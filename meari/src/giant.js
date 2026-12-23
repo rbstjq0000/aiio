@@ -7,7 +7,7 @@ export class Giants{constructor(sv){this.sv=sv;this.S=REG.map((r,i)=>{const[x,z,
   at(x,z,y,m=2.5){for(const s of this.S)if(Math.hypot(x-s.x,z-s.z)<s.R+m&&Math.abs(y-s.y)<14)return s;return null}
   isUp(i){return now()<this.S[i].awake}
   /* team: [{ins,q,real}] 돌 둘레에서 연주하는 모두 */
-  update(dt,s,team){for(const g of this.S)if(g!==s&&g.p>0&&!this.isUp(g.i))g.p=Math.max(0,g.p-dt*1.2);if(!s)return;this.cur=s;if(this.isUp(s.i))return;const kinds=new Set(team.map(t=>t.ins)),real=team.filter(t=>t.real).length;if(!real){s.p=Math.max(0,s.p-dt*1.5);s.kinds=kinds.size;return}let v=0;for(const t of team)v+=(t.real?1:.42)*(.35+.65*t.q);v*=.55+.16*kinds.size;s.v=v;s.kinds=kinds.size;s.real=real;s.p=Math.min(100,s.p+v*dt*.86);if(s.p>=100)this.wake(s,real)}
+  update(dt,s,team,stir){for(const g of this.S)if(g!==s&&g.p>0&&!this.isUp(g.i))g.p=Math.max(0,g.p-dt*1.2);if(!s)return;this.cur=s;if(this.isUp(s.i))return;const kinds=new Set(team.map(t=>t.ins)),real=team.filter(t=>t.real).length;if(!real){s.p=Math.max(0,s.p-dt*1.5);s.kinds=kinds.size;return}let v=0;for(const t of team)v+=(t.real?1:.42)*(.35+.65*t.q);v*=.55+.16*kinds.size;if(stir)v*=1.6;s.v=v;s.kinds=kinds.size;s.real=real;s.p=Math.min(100,s.p+v*dt*.86);if(s.p>=100)this.wake(s,real)}
   wake(s,real,from){s.p=0;s.awake=(Math.floor(now()/BAR)+FORM)*BAR;s.t0=now();this.ev('wake',s,real,from);this.act(s)}
   ev(){}
   /* 거인의 몸짓 */
