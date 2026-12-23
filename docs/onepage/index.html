@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>섬 키우는 게임 기획</title>
+<meta name="claude:search" content="다 같이 섬 하나 키우는 게임 기획이에요. 우리 섬에서 집 짓고, 항구에서 사람 만나고, 먼바다로 탐험 가는 하루를 그림으로 그려놨어요. 어느 게임에서 뭘 가져왔는지, 아직 뭘 정해야 하는지도 있어요.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17343c;--sea:#238c9e;--deep:#0f4654;--paper:#fff8ea;--round:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--read:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:400 17px/1.7 var(--read);color:var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:break-word}
+section,header,footer{padding:76px 24px;overflow:hidden}
+.in{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:var(--round);font-weight:400;line-height:1.24;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,52px)}
+h2{font-size:clamp(28px,3.5vw,38px)}
+h3{font-size:22px}
+p{text-wrap:pretty;max-width:38em}
+h1+p,h2+p{margin-top:16px}p+p{margin-top:12px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+img{display:block;width:100%;height:auto}
+.pic{position:relative}
+/* 바다 */
+header{background:linear-gradient(#e4f4f2 0,#b9e1e2 220px,#5fb3c0 420px,var(--sea) 640px);padding-top:56px;padding-bottom:64px}
+header .top{display:grid;grid-template-columns:1fr 1fr;gap:12px 48px;align-items:end}
+header .lead{font-size:19px;line-height:1.6}
+.note{font-size:15px;color:#2c5a64;margin-top:10px}
+.world{max-width:980px;margin:-6px auto 0}
+.world b{position:absolute;transform:translate(-50%,0);font:400 19px/1.1 var(--round);color:#fff;white-space:nowrap;text-shadow:0 1px 2px #0c4452,0 0 9px #0c4452,0 0 3px #0c4452}
+.world b.big{font-size:26px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;color:#fff;margin-top:26px}
+.three p{margin-top:8px}
+/* 표 */
+table{border-collapse:collapse;width:100%;margin-top:28px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:13px 16px 13px 0;border-top:1px solid #dccfb4}
+thead th{font-family:var(--round);font-weight:400;font-size:19px;border-top:0}
+tbody th{font-family:var(--round);font-weight:400}
+.cmp td:last-child,.cmp th:last-child{background:#d5efe9;padding-left:16px}
+.cmp thead th:last-child{border-radius:14px 14px 0 0}.cmp tbody tr:last-child td:last-child{border-radius:0 0 14px 14px}
+.cmp th:first-child{width:21%}.cmp td,.cmp thead th{width:26%}
+.after{margin-top:24px}
+/* 눈 뜨는 물건 */
+.wake{background:#ffd593;color:#46290f}
+.wake .fam{margin:6px auto 0;max-width:1040px}
+.steps{margin-top:6px}
+.steps ol{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0;margin:0 5.6%;text-align:center;font-family:var(--round);font-size:20px;line-height:1.35}
+.wake .txt{display:grid;grid-template-columns:1fr 1fr;gap:14px 48px;margin-top:30px}
+.wake .txt p{margin:0}
+/* 하루 */
+.day .in{display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:center}
+.day{padding-top:52px;padding-bottom:52px}
+.m{background:#fdecbe;color:#4a3410}.n{background:#96d8f0;color:#0f3a4e}.s{background:#f7b08c;color:#541f17}.d{background:#1b2048;color:#eef0ff}
+.say{position:absolute;background:#fff;color:#2b2630;font:400 16px/1.35 var(--round);padding:7px 13px;border-radius:16px;white-space:nowrap;transform:translate(var(--x,-50%),-100%);box-shadow:0 3px 10px rgba(40,25,10,.18)}
+.say::after{content:"";position:absolute;left:var(--t,50%);bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.loop{margin-top:14px;font-family:var(--round);font-size:20px;line-height:1.5}
+/* 가져올 재미 */
+.mix th:first-child{width:22%}.mix td:nth-child(2){width:34%}
+.grow{background:#dcefc2;color:#24401d}.grow .three{color:inherit;margin-top:28px}
+.ask{background:var(--deep);color:#eaf7f5}
+.ask dl{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin:30px 0 34px}
+.ask dt{font-family:var(--round);font-size:22px;line-height:1.3}.ask dd{margin:8px 0 0}
+@media(max-width:860px){
+ body{font-size:16px}
+ section,header{padding-left:20px;padding-right:20px;padding-top:56px;padding-bottom:56px}
+ header{padding-top:34px;padding-bottom:48px}
+ header .top,.wake .txt{grid-template-columns:1fr}
+ header .lead{font-size:17px}
+ .world{margin:4px -20px 0}
+ .world b{font-size:15px}.world b.big{font-size:20px}
+ .three,.ask dl{grid-template-columns:1fr;gap:24px}
+ .day{padding-top:44px;padding-bottom:34px}
+ .day .in{grid-template-columns:1fr;gap:4px}
+ .day .pic{margin:0 -52px}
+ .say{font-size:14px;padding:6px 11px}
+ .wake .fam{margin:8px -20px 0}.steps{margin:4px -12px 0}.steps ol{font-size:16px}
+ th,td{padding:11px 10px 11px 0;font-size:15px}thead th{font-size:16px}
+ .cmp td:last-child,.cmp th:last-child{padding-left:10px}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <div class="top">
+  <h1>다 같이 섬 하나 키우는 게임</h1>
+  <div><p class="lead">우리 섬에선 맘대로 짓고, 사람 만나고 싶으면 항구로 나가요.</p><p class="note">아직 만든 건 없고 그림만 그려봤어요.</p></div>
+ </div>
+ <div class="pic world"><img src="img/world.webp" width="1500" height="1240" alt="가운데 큰 항구가 있고 논, 꽃, 눈, 숲 마을 섬이 둘러 있고, 구름 너머에 먼바다 섬들이 있는 그림">
+  <b class="big" style="left:50%;top:76.5%">큰 항구</b><b style="left:19.6%;top:75.4%">논 마을</b><b style="left:80%;top:76.6%">꽃 마을</b><b style="left:25%;top:48.6%">눈 마을</b><b style="left:76%;top:50%">숲 마을</b><b style="left:39.6%;top:94.6%">갓 시작한 섬</b><b class="big" style="left:55%;top:27.4%">먼바다</b>
+ </div>
+ <div class="three">
+  <div><h3>우리 섬은 샌드박스</h3><p>20명쯤 같이 살아요. 땅 파고 집 짓고 밭 갈고 가게도 내고. 나 자는 사이에 누가 벽을 더 쌓아놨을 수도 있어서, 들어올 때마다 뭐가 바뀌어 있어요.</p></div>
+  <div><h3>항구는 온라인</h3><p>하나밖에 없어서 다들 여기로 몰려요. 장사하는 사람, 노래하는 사람, 같이 살 사람 찾는 사람. 할 거 없으면 그냥 앉아서 떠들어도 돼요.</p></div>
+  <div><h3>먼바다는 탐험</h3><p>배 타고 나가면 매번 다른 섬이 나와요. 고물도 줍고 처음 보는 씨앗도 캐 오고. 뭐가 나올지는 가봐야 알아요.</p></div>
+ </div>
+</div></header>
+
+<section><div class="in">
+ <h2>샌드박스냐 온라인이냐</h2>
+ <p>하나만 고르기 아까워서 반씩 섞었어요. 짓는 건 우리 섬에서 하고, 모이는 건 항구에서 하고.</p>
+ <table class="cmp">
+  <thead><tr><th scope="col"></th><th scope="col">친구끼리 샌드박스</th><th scope="col">다 같이 온라인</th><th scope="col">섞으면</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">사람 없을 때</th><td>둘이서도 재밌음</td><td>휑함</td><td>둘이서도 재밌음</td></tr>
+   <tr><th scope="row">맘대로 짓기</th><td>됨</td><td>땅 때문에 싸움</td><td>우리 섬에선 됨</td></tr>
+   <tr><th scope="row">새로운 사람</th><td>만나기 힘듦</td><td>많음</td><td>항구 가면 많음</td></tr>
+   <tr><th scope="row">혼자 만들기</th><td>할 만함</td><td>엄두가 안 남</td><td>섬부터 하나씩</td></tr>
+  </tbody>
+ </table>
+ <p class="after">팰월드도 알고 보면 <a href="https://en.wikipedia.org/wiki/Palworld">한 서버에 32명</a>까지예요. 올해 나온 포코피아도 같이 하는 건 <a href="https://nintendolife.com/guides/pokemon-pokopia-multiplayer-guide-how-to-play-with-friends">4명까지</a>인데 <a href="https://www.businesswire.com/news/home/20260813580796/en/Global-Sales-of-Pokmon-Pokopia-for-Nintendo-Switch-2-Surpass-5-Million-Units">500만 장</a> 넘게 팔렸고요. 사람 적게 들어가도 대박 나더라고요.</p>
+ <p>뉴월드는 동접 90만 넘게 찍고도 <a href="https://www.pcgamer.com/games/mmo/new-world-will-join-the-graveyard-of-defunct-mmos-when-it-goes-offline-in-2027/">내년 1월에 서버 닫아요</a>. 처음부터 크게 벌이면 혼자 감당 못 하니까, 섬부터 만들고 항구는 나중에 붙이려고요.</p>
+</div></section>
+
+<section class="wake"><div class="in">
+ <h2>물뿌리개도 오래 쓰면 눈을 떠요</h2>
+ <p>팰월드에 팰이 있으면 우린 이거예요. 맨날 쓰던 물건이 어느 날 눈을 뜨고 일을 도와줘요.</p>
+ <div class="pic fam"><img src="img/e.webp" width="1400" height="520" alt="눈이랑 다리가 생긴 사다리, 빗자루, 등불, 라디오, 주전자, 손수레, 냄비, 물뿌리개가 마루에 모여 있는 그림"></div>
+ <div class="steps"><img src="img/f.webp" width="1400" height="470" alt="그냥 물뿌리개, 눈 감고 웃는 물뿌리개, 눈 뜨고 일어선 물뿌리개 그림"><ol><li>맨날 쓰다 보면</li><li>손때가 타고</li><li>어느 날 눈을 떠요</li></ol></div>
+ <div class="txt"><p>물뿌리개는 알아서 물 주고, 손수레는 벽돌 나르고, 라디오는 노래 틀어줘요. 새벽에 혼자 들어와도 얘네가 돌아다녀서 덜 심심해요.</p><p>언제 뜰지는 운이에요. 대신 확률은 다 보여주고, 계속 쓰면 언젠간 무조건 떠요. 색깔도 여러 가지인데 금색은 진짜 안 나와요.</p></div>
+</div></section>
+
+<section class="day m"><div class="in">
+ <div><h2>아침엔 국밥집 공사</h2><p>벽 쌓고 지붕 올리고 솥까지 걸면 국밥집이에요. 솥 말고 탕을 놓으면 목욕탕, 화덕을 놓으면 빵집이고요.</p></div>
+ <div class="pic"><img src="img/a.webp" width="1400" height="1000" alt="동물 이웃들이 국밥집 지붕을 올리고 간판을 달고, 눈 뜬 물뿌리개가 밭에 물 주는 아침 마을 그림"><span class="say" style="left:27%;top:26%;--x:-46%;--t:46%">물뿌리개 눈 떴다!</span><span class="say" style="left:52%;top:41%;--x:-32%;--t:32%">간판 좀만 왼쪽으로요</span></div>
+</div></section>
+<section class="day n"><div class="in">
+ <div><h2>낮엔 배 타고 탐험</h2><p>누가 다리를 놔두고 갔으면 그냥 건너면 돼요. 고마우면 한마디 남기고요. 땅 파다 옛날 라디오가 나왔는데, 이것도 가져가서 쓰다 보면 눈을 떠요.</p></div>
+ <div class="pic"><img src="img/b.webp" width="1400" height="1000" alt="큰 버섯이랑 돌문이 있는 섬에서 한 사람은 나무다리를 건너고 두 사람은 땅에서 라디오를 찾은 그림"><span class="say" style="left:42%;top:33%;--x:-50%">다리 놔준 분 감사요</span><span class="say" style="left:64%;top:22.5%;--x:-50%;--t:50%">라디오 나왔어요 ㅋㅋ</span></div>
+</div></section>
+<section class="day s"><div class="in">
+ <div><h2>해 질 때쯤 항구</h2><p>논 마을은 쌀이 남고 눈 마을은 꿀이 남아서, 여기 나와서 서로 바꿔요.</p><p>웃어서 돼지 잡기, 투명망토 숨바꼭질도 가끔 여기서 해요. 조이시티 하던 사람들 모이라고요.</p></div>
+ <div class="pic"><img src="img/c.webp" width="1400" height="1130" alt="시계탑이랑 줄무늬 좌판이 있는 항구에서 사람들이 물건 바꾸고 손풍금 연주 듣는 그림"><span class="say" style="left:34.5%;top:41.5%;--x:-52%;--t:52%">꽃씨랑 바꾸실 분</span><span class="say" style="left:63.5%;top:43.5%;--x:-33%;--t:33%">저희 마을 목수 구해요</span></div>
+</div></section>
+<section class="day d"><div class="in">
+ <div><h2>밤엔 그 집에서 국밥</h2><p>솥에 각자 하나씩 넣어요. 무 넣는 사람, 파 넣는 사람. 많이 넣을수록 맛있어요. 든든하게 먹고 목욕탕 들렀다 자면 다음 날 더 멀리 갈 수 있고요.</p><p class="loop">멀리 가서 좋은 거 주워 오면, 그걸로 또 지어요.</p></div>
+ <div class="pic"><img src="img/d.webp" width="1400" height="1130" alt="불 켜진 국밥집이랑 목욕탕 앞에서 이웃들이 큰 솥에 재료 넣고 평상에 앉아 국밥 먹는 밤 그림"><span class="say" style="left:41%;top:39.5%;--x:-62%;--t:62%">무 넣을게요</span><span class="say" style="left:56%;top:67%;--x:-34%;--t:34%">내일 어디 가지</span></div>
+</div></section>
+
+<section><div class="in">
+ <h2>어디서 뭘 가져왔냐면</h2>
+ <table class="mix">
+  <thead><tr><th scope="col">게임</th><th scope="col">재밌는 거</th><th scope="col">우리는</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">동물의 숲</th><td>마을 꾸미는 맛</td><td>주민이 다 사람</td></tr>
+   <tr><th scope="row">마크, 빌더즈</th><td>내 손으로 짓는 맛</td><td>솥 걸면 국밥집</td></tr>
+   <tr><th scope="row">팰월드</th><td>모은 애들이 일해줌</td><td>물뿌리개가 일해줌</td></tr>
+   <tr><th scope="row">스타듀밸리</th><td>"하루만 더 하고 자야지"</td><td>밭이랑 도구가 조금씩 좋아짐</td></tr>
+   <tr><th scope="row">발하임</th><td>배 타고 모르는 땅 가기</td><td>나갈 때마다 다른 섬</td></tr>
+   <tr><th scope="row">데스 스트랜딩</th><td>모르는 사람이 놔둔 다리</td><td>다리, 등불, 쪽지 남기기</td></tr>
+   <tr><th scope="row">마비노기</th><td>모닥불에 둘러앉아 떠들기</td><td>국밥집, 목욕탕, 항구 공연</td></tr>
+   <tr><th scope="row">조이시티</th><td>사람 구경, 좌판, 웃긴 일</td><td>항구랑 추억 이벤트</td></tr>
+  </tbody>
+ </table>
+ <p class="after">총 쏘고 뺏는 거, 뽑기 결제, 출석 도장은 뺐어요.</p>
+</div></section>
+
+<section class="grow"><div class="in">
+ <h2>오래 할 거리</h2>
+ <div class="three">
+  <div><h3>마을</h3><p>텐트 두 개로 시작해요. 사람이 늘면 가게가 생기고, 배도 큰 걸로 바꿔서 더 멀리 나가요.</p></div>
+  <div><h3>직업</h3><p>농사, 낚시, 요리, 목공, 도자기, 연주. 3차까지 있는데 혼자 다는 못 해요. 그래서 서로 부탁하게 돼요.</p></div>
+  <div><h3>수집</h3><p>눈 뜬 물건, 고물, 희귀한 씨앗. 색깔별로 따로 모으고, 맨 처음 찾은 사람은 도감에 이름이 올라가요.</p></div>
+ </div>
+</div></section>
+
+<section><div class="in">
+ <h2>베끼다 걸리면 골치 아프니까</h2>
+ <p>재밌는 방식만 빌리고 이름, 그림, 캐릭터, 음악, 맵은 다 새로 만들어요. 게임 하나를 통째로 따라 하는 것도 안 하고요.</p>
+ <p>팰월드는 닌텐도한테 소송당해서 <a href="https://automaton-media.com/en/news/nintendo-and-the-pokemon-company-have-reportedly-narrowed-palworld-lawsuit-to-older-versions-of-the-game-only-likely-thanks-to-preventive-updates-by-pocketpair/">게임을 좀 고쳤어요</a>. 국내에선 리니지M이랑 비슷하다고 소송당한 R2M이 2심에서 <a href="https://www.hankyung.com/article/202503273305i">169억 물어주라는 판결</a>을 받았고요. 도깨비 모으는 것도 생각했는데, 펄어비스가 <a href="https://gematsu.com/2026/12/dokev-launches-in-2028-for-ps5-xbox-series-and-pc-gameplay-trailer">2028년에 그런 게임을 낸다고</a> 해서 뺐어요.</p>
+</div></section>
+
+<section class="ask"><div class="in">
+ <h2>세 개만 정해줘요</h2>
+ <p>제가 그냥 낸 의견이라 별로면 바로 바꾸면 돼요.</p>
+ <dl>
+  <div><dt>우리 섬, 항구, 먼바다</dt><dd>이렇게 세 군데로 나눠도 괜찮아요?</dd></div>
+  <div><dt>눈 뜨는 물건</dt><dd>이걸 우리 게임 간판으로 밀까요? 동물 친구가 나으면 그걸로 바꿀게요.</dd></div>
+  <div><dt>카메라</dt><dd>이 그림처럼 위에서 볼까요, 캐릭터 뒤에서 따라갈까요?</dd></div>
+ </dl>
+ <p>정해지면 우리 섬 하나랑 가까운 섬 하나부터 만들게요. 여럿이 들어가서 놀 수 있게요. 마을이 계속 저장되려면 서버가 있어야 해서, 그 전엔 아는 사람끼리만 해볼 수 있어요.</p>
+</div></section>
+</body>
+</html>
