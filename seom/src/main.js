@@ -1,5 +1,5 @@
 // 여기서 다 묶는다. 섬 열기, 매번 돌리기, 저장, 있었던 일 알리기
-import T from'./three.js';import{G,on,fire}from'./g.js';import{U}from'./gfx.js';import{View,hourAt}from'./view.js';import{home,yOf,dayOf}from'./land.js';import{World}from'./world.js';import'./models.js';import'./stuff.js';import'./things.js';import{Homes}from'./build.js';import{Isle}from'./isle.js';import{Net,packLook,EMO}from'./net.js';import{Me}from'./me.js';import{bind,read,I,typing}from'./input.js';import{Fx,Rain}from'./fx.js';import{my,save,rest,buff}from'./my.js';import{rainAt,NODE}from'./live.js';import*as act from'./act.js';import{clamp,damp,lerp,J,TAU}from'./base.js';
+import T from'./three.js';import{G,on,fire}from'./g.js';import{U}from'./gfx.js';import{View,hourAt}from'./view.js';import{home,yOf,dayOf}from'./land.js';import{World}from'./world.js';import'./models.js';import'./stuff.js';import'./things.js';import{Homes}from'./build.js';import{Isle}from'./isle.js';import{Net,packLook,EMO}from'./net.js';import{Me}from'./me.js';import{bind,read,I,typing}from'./input.js';import{Fx,Rain}from'./fx.js';import{my,save,rest,buff}from'./my.js';import{rainAt,NODE,clockFrom}from'./live.js';import*as act from'./act.js';import{clamp,damp,lerp,J,TAU}from'./base.js';
 import{Ui,el}from'./ui.js';import'./sheets.js';import{Town,log,uid}from'./town.js';import{Make}from'./make.js';import{Farm}from'./farm.js';import{Fish}from'./fish.js';import{Pals}from'./pals.js';import{Trip}from'./trip.js';import{Guide,story}from'./guide.js';import{Others,Send}from'./others.js';import{Snd}from'./snd.js';import{IT,TOWN,CROP,ROOFS,info}from'./data.js';import{floorAt}from'./solid.js';import{drawMap}from'./map.js';import{Gate}from'./gate.js';import{HAT}from'./avatar.js';
 export const SEED=7;const R=Math.random,cv=document.getElementById('c');
 Object.assign(G,{T,I,act,packLook,story,drawMap,booting:true,beat:0,bar:0,em:[],near:{can:[],well:[],crow:[]}});
@@ -7,7 +7,7 @@ const V=G.V=new View(cv,I.touch?1:2);V.onQ=()=>G.W?.dirtyAll();const fit=()=>{V.
 G.net=new Net();
 /* ───────── 섬 열기 ───────── */
 let un=[],quiet=0;
-export function useStore(st){for(const f of un)f();G.st=st;un=[st.on('soup/',p=>{const m=/^soup\/([ht])(\d+)$/.exec(p),L=G.L;if(m&&L&&G.W&&(m[1]==='h')===(G.where==='home')&&+m[2]<L.n*L.n)G.W.dirty(+m[2]%L.n,(+m[2]/L.n)|0,false)})];G.pals?.bind()}
+export function useStore(st){for(const f of un)f();G.st=st;clockFrom(0);un=[st.on('soup/',p=>{const m=/^soup\/([ht])(\d+)$/.exec(p),L=G.L;if(m&&L&&G.W&&(m[1]==='h')===(G.where==='home')&&+m[2]<L.n*L.n)G.W.dirty(+m[2]%L.n,(+m[2]/L.n)|0,false)}),st.on('isle/town',(p,v)=>clockFrom(v?.t0))];G.pals?.bind()}
 /* 솥 안 국물 빛깔 */
 const HOT=new Set(['chili','firechili','tomato','glasstomato']),PALE=new Set(['rice','clam']),PINK=new Set(['berry','strawberry','duskberry']);
 const soup=i=>{const s=G.st.get(act.soupP(i));if(!s)return 0;const q=act.soupS(s),L=q.L.map(e=>e.i);if(!L.length)return 0;const g=L.map(k=>IT[k].g);return L.some(k=>HOT.has(k))?2:L.some(k=>PALE.has(k))?3:L.some(k=>PINK.has(k))?6:g.includes('과일')||L.some(k=>/umpkin/.test(k))?5:g.includes('나물')||g.includes('잎')?4:1};

@@ -3,7 +3,9 @@
 import{clamp,lerp,smooth,fbm,noise,h2,rng,TAU}from'./base.js';
 export const LV=.5,Y0=.22,C=16;                 // 한 층 높이, 모래사장 높이, 묶음 한 변
 export const DAY=32*60e3;                       // 섬의 하루는 32분
-export const dayOf=now=>Math.floor(now/DAY);
+/* 섬마다 시계가 조금씩 다르다. 맨 처음 들어온 때가 아침이 되게 민다 */
+export const CL={z:0};
+export const dayOf=now=>Math.floor((now+CL.z)/DAY);
 export const yOf=h=>h*LV+Y0;
 /* 땅 종류 */
 export const G={GRASS:0,SAND:1,DIRT:2,STONE:3,PLANK:4,BRICK:5,SOIL:6,ROCK:7,SNOW:8,TILE:9,MOSS:10,RED:11,CLAY:12,BED:13,GLASS:14};
@@ -113,4 +115,6 @@ function grow(L,R){const n=L.n,used=new Uint8Array(n*n),near=(x,z,r)=>{for(let a
   // 줍는 것: 나무 곁에 나뭇가지, 바닷가에 조개, 숲에 버섯
   for(const i of order){if(used[i])continue;const x=L.x(i),z=L.z(i),t=L.T[i],Z=L.Z[i],e=R(),tree=near(x,z,2);if(t===1){if(e<.035)put(x,z,'shell');else if(e<.05)put(x,z,'pebble');else if(e<.062)put(x,z,'twig');continue}if(e<(tree?.034:.006))put(x,z,'twig');else if(e<(tree?.044:.017))put(x,z,'pebble');else if((Z===1||Z===3)&&tree&&e<.075)put(x,z,'mush');else if(Z===0&&e<.024)put(x,z,'herb')}
   // 처음 내린 자리 둘레에는 꼭 있게
-  let k=0;for(let r=4;r<17&&k<20;r++)for(let a=0;a<5&&k<20;a++){const x=Math.round(sx-6+Math.cos(a*1.257+r*2.4)*r),z=Math.round(sz-6+Math.sin(a*1.257+r*2.4)*r);if(!L.in(x,z))continue;const i=L.i(x,z);if(L.h(x,z)>=0&&!L.w(x,z)&&!used[i]&&!near(x,z,1)){put(x,z,k%3===2?'pebble':'twig');k++}}}
+  let k=0;for(let r=4;r<17&&k<20;r++)for(let a=0;a<5&&k<20;a++){const x=Math.round(sx-6+Math.cos(a*1.257+r*2.4)*r),z=Math.round(sz-6+Math.sin(a*1.257+r*2.4)*r);if(!L.in(x,z))continue;const i=L.i(x,z);if(L.h(x,z)>=0&&!L.w(x,z)&&!used[i]&&!near(x,z,1)){put(x,z,k%3===2?'pebble':'twig');k++}}
+  // 첫날 국거리도
+  k=0;for(let r=7;r<20&&k<10;r++)for(let a=0;a<4&&k<10;a++){const x=Math.round(sx-9+Math.cos(a*1.571+r*1.7)*r),z=Math.round(sz-9+Math.sin(a*1.571+r*1.7)*r);if(!L.in(x,z))continue;const i=L.i(x,z);if(L.h(x,z)===1&&L.T[i]===0&&!L.w(x,z)&&!used[i]&&!near(x,z,1)&&Math.hypot(x-sx+8,z-sz+8)>5){put(x,z,k%2?'herb':'mush');k++}}}

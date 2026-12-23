@@ -1,5 +1,5 @@
 // 시계만 보면 알 수 있는 것들: 다시 자란 정도, 작물, 비. 아무도 없는 사이에도 섬은 제 할 일을 한다
-import{CROP,TREES}from'./data.js';import{clamp,h2,rng}from'./base.js';import{DAY,dayOf}from'./land.js';
+import{CROP,TREES}from'./data.js';import{clamp,h2,rng}from'./base.js';import{DAY,CL,dayOf}from'./land.js';
 export const MIN=60e3;
 /* 자연물. tool 드는 연장, hp 몇 번, d 나오는 것 [무엇,적게,많이], x 가끔 나오는 것 [무엇,확률], re 다시 자라는 분, sk 느는 솜씨, xp */
 const tree=(d,x=[],re=26,hp=3)=>({kind:'tree',v:'베기',tool:'axe',hp,d,x:[...x,['twig',.35]],re,sk:'wood',xp:5});
@@ -15,10 +15,12 @@ export const back=(o,now)=>{const N=NODE[o.k];if(!N||!o.p)return 1;return clamp(
 export const ready=(o,now)=>back(o,now)>=1;
 /* 비. 날마다 정해져 있어서 누가 봐도 같은 때 온다 */
 const RD=new Map();export function rainOf(day){let r=RD.get(day);if(r===undefined){const a=h2(day,71,5);r=a<.24?[.08+h2(day,3,9)*.42,0]:null;if(r)r[1]=r[0]+.14+h2(day,8,2)*.14;RD.set(day,r)}return r}
-export function rainAt(now){const d=Math.floor(now/DAY),r=rainOf(d);if(!r)return 0;const f=(now%DAY)/DAY;return clamp(Math.min(f-r[0],r[1]-f)/.012)}
-export function rainMs(a,b){let s=0;for(let d=Math.floor(a/DAY),n=0;d<=Math.floor(b/DAY)&&n<400;d++,n++){const r=rainOf(d);if(!r)continue;s+=Math.max(0,Math.min(b,(d+r[1])*DAY)-Math.max(a,(d+r[0])*DAY))}return s}
+export function rainAt(now){now+=CL.z;const d=Math.floor(now/DAY),r=rainOf(d);if(!r)return 0;const f=(now%DAY)/DAY;return clamp(Math.min(f-r[0],r[1]-f)/.012)}
+export function rainMs(a,b){let s=0;a+=CL.z;b+=CL.z;for(let d=Math.floor(a/DAY),n=0;d<=Math.floor(b/DAY)&&n<400;d++,n++){const r=rainOf(d);if(!r)continue;s+=Math.max(0,Math.min(b,(d+r[1])*DAY)-Math.max(a,(d+r[0])*DAY))}return s}
 /* 작물. e: {can 물뿌리개 친구, well 우물, crow 허수아비} */
 export function grown(o,now,e={}){const c=CROP[o.c];if(!c)return{f:1};const d=Math.max(0,now-o.t),wet=e.can?d:Math.min(d,Math.max(0,Math.min(o.w||0,now)-o.t)+rainMs(o.t,now)),g=(o.g||0)+(d+wet*.7+(e.crow?d*.15:0))/MIN,f=g/c.t,wn=e.can||now<(o.w||0)||rainAt(now)>.3,rate=1+(wn?.7:0)+(e.crow?.15:0);return{f,g,wet:wn,left:Math.max(0,(c.t-g)/rate)*MIN}}
 export const WETMS=9*MIN;
 /* 날마다 새로 떨어져 있는 것들 */
 export function daily(L,day){const r=rng(L.seed*131+day*977),out=new Map(),n=L.n;let g=0;while(out.size<Math.round(n*n/260)&&g++<9000){const x=Math.floor(r()*n),z=Math.floor(r()*n),i=z*n+x,h=L.b0.H[i];if(h<0||L.b0.W[i]||L.b0.O.has(i))continue;const t=L.b0.T[i],q=r();out.set(i,t===1?(q<.55?'shell':q<.75?'drift':q<.9?'pebble':'twig'):t===7?'pebble':h>=3?(q<.4?'mush':q<.7?'twig':'herb'):(q<.42?'twig':q<.74?'herb':q<.88?'mush':'pebble'))}return out}
+/* 처음 들어온 때를 아침 일곱 시쯤으로. 첫날이랑 다음 날은 비가 안 오는 날로 */
+export function clockFrom(t){if(typeof t!=='number'||!(t>1.6e12&&t<9e12)){CL.z=0;return}const z=((.0915*DAY-t%DAY)%DAY+DAY)%DAY;for(let k=0;k<80;k++){const d=Math.floor((t+z+k*DAY)/DAY);if(!rainOf(d)&&!rainOf(d+1)){CL.z=z+k*DAY;return}}CL.z=z}
