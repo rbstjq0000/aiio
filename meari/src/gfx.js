@@ -1,11 +1,11 @@
 // 빛, 안개, 바람을 모든 물체가 똑같이 쓰게 하는 곳
 import T from'./three.js';import{pnoise,clamp,rng,TAU,hstr}from'./base.js';
-export const U={uT:{value:0},uSun:{value:new T.Vector3(.4,.7,.3)},uZen:{value:new T.Color('#2f7fd6')},uHor:{value:new T.Color('#bfe4f2')},uGlow:{value:new T.Color('#fff2cf')},uFog:{value:.00085},uN:{value:null},uNight:{value:0},uShade:{value:.42},uP:{value:new T.Vector3()},uBeat:{value:0},uWind:{value:1},uStar:{value:0},uMute:{value:new T.Vector4(0,0,1,0)},uMutI:{value:0}};
+export const U={uT:{value:0},uSun:{value:new T.Vector3(.4,.7,.3)},uZen:{value:new T.Color('#2f7fd6')},uHor:{value:new T.Color('#bfe4f2')},uGlow:{value:new T.Color('#fff2cf')},uFog:{value:.00085},uN:{value:null},uNight:{value:0},uShade:{value:.42},uP:{value:new T.Vector3()},uBeat:{value:0},uWind:{value:1},uStar:{value:0},uMute:{value:new T.Vector4(0,0,1,0)},uMutI:{value:0},uCmp:{value:new T.Vector3()},uFire:{value:new T.Vector4(0,-999,0,0)}};
 /* 되풀이 소음 그림: r 큰 덩어리, g 다른 덩어리, b 결, a 잔 알갱이 */
 {const n=256,d=new Uint8Array(n*n*4),o=(x,y,p,k,s)=>{let v=0,a=.5,f=p;for(let i=0;i<k;i++){v+=pnoise(x*f,y*f,f,s+i*7)*a;a*=.5;f*=2}return v};
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=i/n,y=j/n,q=(j*n+i)*4;d[q]=clamp(.5+o(x,y,4,5,1)*.95)*255;d[q+1]=clamp(.5+o(x,y,6,4,50)*.95)*255;d[q+2]=clamp(1-Math.abs(o(x,y,8,3,90))*2.6)*255;d[q+3]=clamp(.5+o(x,y,32,2,130)*1.1)*255}
  const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;U.uN.value=t}
-export const HEAD=`uniform float uT,uFog,uNight,uShade,uBeat,uWind,uStar;uniform vec3 uSun,uZen,uHor,uGlow,uP;uniform sampler2D uN;uniform vec4 uMute;uniform float uMutI;`;
+export const HEAD=`uniform float uT,uFog,uNight,uShade,uBeat,uWind,uStar;uniform vec3 uSun,uZen,uHor,uGlow,uP;uniform sampler2D uN;uniform vec4 uMute;uniform float uMutI;uniform vec3 uCmp;uniform vec4 uFire;`;
 export const AIR=`
 vec3 aerial(vec3 c,vec3 w){if(uMute.w>.002){float q=distance(w.xz,uMute.xy);float m=uMute.w*smoothstep(uMute.z*1.32,uMute.z*.9,q)*smoothstep(uMutI-2.,uMutI+2.,q);c=mix(c,vec3(.60,.66,.98)*dot(c,vec3(.30,.56,.14))*.74,m*.94);}vec3 v=w-cameraPosition;float d=length(v);v/=max(d,.001);float s=max(dot(v,uSun),0.);
  float lo=exp(-max(min(w.y,cameraPosition.y),0.)*.007);float f=1.-exp(-pow(d*uFog*mix(.5,1.,lo),1.3));
@@ -27,7 +27,7 @@ export function mat(o={}){
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\n${HEAD}\nvarying vec3 vW;${AIR}${o.fh||''}`)
       .replace('#include <lights_lambert_pars_fragment>',T.ShaderChunk.lights_lambert_pars_fragment.replace('saturate( dot( geometryNormal, directLight.direction ) )',`saturate((dot(geometryNormal,directLight.direction)+${w})/(1.+${w}))`))
       .replace('#include <color_fragment>',`#include <color_fragment>\n${o.fc||''}`)
-      .replace('#include <emissivemap_fragment>',`${o.fn||''}\n#include <emissivemap_fragment>\n${o.fe||''}`)
+      .replace('#include <emissivemap_fragment>',`${o.fn||''}\n#include <emissivemap_fragment>\n${o.fe||''}\nif(uFire.w>.001){float fq=distance(vW,uFire.xyz);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.52,.2)*uFire.w/(1.+fq*fq*.075);}`)
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\nreflectedLight.directDiffuse*=cloudShade(vW);`+(o.rim?`{vec3 V=normalize(vViewPosition);float r=pow(1.-saturate(dot(normal,V)),3.);reflectedLight.directDiffuse+=diffuseColor.rgb*mix(uHor,uGlow,.5)*r*${o.rim.toFixed(2)};}`:''))
       .replace('#include <opaque_fragment>',o.nofog?'#include <opaque_fragment>':'outgoingLight=aerial(outgoingLight,vW);\n#include <opaque_fragment>')};
   return m}

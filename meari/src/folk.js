@@ -1,8 +1,12 @@
 // 화면에 보이는 사람들과 메아리. 이름표와 말풍선도 여기서
-import T from'./three.js';import{Avatar}from'./avatar.js';import{clamp}from'./base.js';import{now}from'./clock.js';
+import T from'./three.js';import{Avatar}from'./avatar.js';import{clamp}from'./base.js';import{now}from'./clock.js';import{crestEl}from'./camp.js';
 const V=new T.Vector3();
 export class Folk{constructor(scene,box){this.s=scene;this.box=box;this.A=new Map();this.T=new Map();this.max=36}
-  tag(id,name,kind){let t=this.T.get(id);if(!t){const e=document.createElement('div');e.className='tag '+(kind||'');const b=document.createElement('p'),n=document.createElement('span');e.append(b,n);this.box.append(e);t={e,b,n,name:null,till:0};this.T.set(id,t)}if(t.name!==name){t.name=name;t.n.textContent=name}return t}
+  tag(id,name,kind){let t=this.T.get(id);if(!t){const e=document.createElement('div');e.className='tag '+(kind||'');const b=document.createElement('p'),n=document.createElement('span'),r=document.createElement('div');r.className='nm';r.append(n);e.append(b,r);this.box.append(e);t={e,b,n,r,bk:'',name:null,till:0};this.T.set(id,t)}if(t.name!==name){t.name=name;t.n.textContent=name}return t}
+  /* 악단 문장을 이름 앞에 */
+  badge(id,q){const t=this.T.get(id),k=q?q.s+','+q.c:'';if(!t||t.bk===k)return;t.bk=k;t.c&&t.c.remove();t.c=null;if(q){t.c=crestEl(q.s,q.c,18);t.r.prepend(t.c)}}
+  /* 꿈에 들 때 섬의 이름표를 모두 감춘다. 섬으로 돌아오면 put이 다시 켠다 */
+  hush(){for(const t of this.T.values())t.e.style.display='none'}
   say(id,text,sec){const t=this.T.get(id);if(!t)return;t.b.textContent=text;t.b.className='on';t.till=performance.now()+(sec||Math.min(9,3.2+text.length*.09))*1000}
   drop(id){const a=this.A.get(id);if(a){a.dispose();this.A.delete(id)}const t=this.T.get(id);if(t){t.e.remove();this.T.delete(id)}}
   av(id,look,ghost){let a=this.A.get(id);if(!a){a=new Avatar(this.s,look,false);if(ghost)a.ghost(true);this.A.set(id,a)}return a}

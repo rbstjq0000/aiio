@@ -1,6 +1,7 @@
 // 부딪히고 올라설 수 있는 것들. 기둥(r), 상자(hx,hz,돌림), 공(ball)
 const C=16,M=new Map(),k=(i,j)=>i*8192+j;export const all=[];
 export function solid(o){const R=o.ball||o.r||Math.hypot(o.hx,o.hz);for(let i=Math.floor((o.x-R-1)/C);i<=Math.floor((o.x+R+1)/C);i++)for(let j=Math.floor((o.z-R-1)/C);j<=Math.floor((o.z+R+1)/C);j++){const q=k(i,j);M.has(q)||M.set(q,[]);M.get(q).push(o)}if(o.hx){o.c=Math.cos(o.a||0);o.s=Math.sin(o.a||0)}all.push(o);return o}
+export function take(o){for(const L of M.values()){const i=L.indexOf(o);if(i>=0)L.splice(i,1)}const i=all.indexOf(o);if(i>=0)all.splice(i,1)}
 export const pole=(x,z,r,y0,y1,o)=>solid({x,z,r,y0,y1,...o});
 export const slab=(x,z,hx,hz,a,y0,y1,o)=>solid({x,z,hx,hz,a,y0,y1,...o});
 export const orb=(x,y,z,ball)=>solid({x,y,z,ball});
