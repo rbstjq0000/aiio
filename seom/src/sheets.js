@@ -6,8 +6,9 @@ const stars=n=>el('span','st','★'.repeat(n)+'☆'.repeat(5-n));
 const needs=(need,mul=1)=>el('div','nd',Object.entries(need).filter(([,v])=>v).map(([k,v])=>el('span',cnt(k)>=v*mul?'':'no',icon(k),`${info(k).n} ${cnt(k)}/${v*mul}`)));
 const KO=['재료','먹거리','요리','씨앗','살림','고물'];
 const bagList=f=>Object.keys(my.bag).map(id=>[id,info(id),my.bag[id]]).filter(e=>e[2]>0&&(!f||f(e[1]))).sort((a,b)=>KO.indexOf(a[1].k)-KO.indexOf(b[1].k)||ORD(a[0])-ORD(b[0]));
-/* 친구 부르기. 누르면 클로드의 공유 창이 뜨고, 그게 안 되는 데서는 아예 안 보인다 */
-const IV={},invite=k=>{const t=IV[k]||(IV[k]=(()=>{const e=document.createElement('claude-share'),b=bt('',()=>{},'rc');e.hidden=true;b.style.cssText='width:100%;text-align:left';b.replaceChildren(ic('ic_people'),el('div','m',el('h3','','친구 부르기'),el('p')));e.append(b);return e})());t.querySelector('p').textContent=G.own?'메일로 초대하고 편집 권한을 주면 같이 지을 수 있어요':'이 섬 링크 보내기';return t};
+/* 친구 부르기. 누르면 클로드의 공유 창이 뜨고, 그게 안 되는 데서는 아예 안 보인다.
+   누른 걸 바깥 claude-share 가 받아야 창이 뜨니까 단추에서 stopPropagation 하면 안 된다 */
+const IV={},invite=k=>{const t=IV[k]||(IV[k]=(()=>{const e=document.createElement('claude-share'),b=bt('',()=>{},'rc');e.hidden=true;b.style.cssText='width:100%;text-align:left';b.replaceChildren(ic('ic_people'),el('div','m',el('h3','','친구 부르기'),el('p')));e.append(b);b.onclick=()=>G.snd?.play('tap');e.addEventListener('click',v=>v.stopPropagation());return e})());t.querySelector('p').textContent=G.own?'메일로 초대하고 편집 권한을 주면 같이 지을 수 있어요':'이 섬 링크 보내기';return t};
 const OI=new Map(Object.keys(IT).map((k,i)=>[k,i])),ORD=id=>OI.get(id)??999;
 const usedIn=id=>RC.filter(r=>r.need[id]).map(r=>r.id);
 const S=G.sheets={
