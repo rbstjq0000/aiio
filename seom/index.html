@@ -6,11 +6,34 @@
 <meta name="claude:search" content="우리 섬은 여럿이 섬 하나를 같이 키우는 생활 게임이에요. 나무 베고, 땅 끌어서 집 짓고, 밭 갈고, 솥 하나에 각자 하나씩 넣어 국 끓여 먹어요. 오래 쓴 물건은 눈을 뜨고 따라다녀요. 배 타고 나가면 세 시간마다 다른 섬이 나와요.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#1b86a8">
+<style>
+#boot{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#c9eef0,#8fdadf 54%,#46b3c4 55%,#1b86a8);color:#4b3626;font:19px/1.4 'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;text-align:center;transition:opacity .35s}
+#boot svg{width:132px;animation:bob 1.5s infinite alternate ease-in-out}#boot p{margin:0;padding:6px 18px;max-width:min(330px,86vw);background:#fff8e8;border-radius:22px;word-break:keep-all}
+#boot i{display:block;width:180px;height:13px;border-radius:9px;background:rgba(255,248,232,.5);padding:3px}#boot i b{display:block;height:100%;width:4%;border-radius:9px;background:#ffcf5a;transition:width .25s}
+#boot.slow i b{width:92%;transition:width 9s cubic-bezier(.1,.7,.3,1)}#boot.bad i{display:none}#boot.bad svg{animation:none}
+@keyframes bob{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-7px)}}
+</style>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="c" tabindex="-1"></canvas>
 <div id="ui"></div>
+<div id="boot">
+<svg viewBox="0 0 132 104" aria-hidden="true"><path d="M66 8v62" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><path d="M71 12c24 12 33 30 35 48H71z" fill="#fff8e8"/><path d="M60 24C44 34 37 46 34 60h26z" fill="#ffd98a"/><path d="M14 70h104c-4 18-16 27-32 27H46c-16 0-28-9-32-27z" fill="#e8683f"/><path d="M14 70h104l-2 8H16z" fill="#c14f2b"/></svg>
+<p>섬으로 가는 중</p><i><b></b></i>
+</div>
+<script>
+{
+  // 파일을 미리 받아 두고, 받은 만큼 막대를 채운다
+  const B=document.getElementById('boot'),bar=B.querySelector('b'),say=B.querySelector('p');
+  const all=['lib/three.module.min.js',...'act avatar base body build data farm fish fx g gate gfx ground guide icon input isle land live main make map me models my nature net others pals pool sheets snd solid song store stuff things three tone tonework town trip ui view world'.split(' ').map(n=>`src/${n}.js`)],big=14,sum=all.length-1+big;
+  let got=0;
+  if(document.createElement('link').relList?.supports?.('modulepreload'))all.forEach((u,i)=>{const l=document.createElement('link');l.rel='modulepreload';l.href=u;l.onload=l.onerror=()=>{got+=i?1:big;bar.style.width=Math.round(got/sum*96)+4+'%'};document.head.append(l)});
+  else requestAnimationFrame(()=>B.classList.add('slow'));
+  const bad=()=>{if(window.READY)return;B.classList.add('bad');say.textContent='섬을 못 띄웠어요. 다시 열어 보고, 그래도 안 되면 크롬이나 사파리로 열어 주세요'};
+  addEventListener('error',bad);addEventListener('unhandledrejection',bad);
+}
+</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@ on('town',l=>{G.snd.play('fan')});
 const hat=h=>{const k=h==null?my.look:{...my.look,h};me.body.dress(k);G.net.set({k:packLook(k)})};let hs=0;on('sit',o=>{const h=o.kind==='bath'?HAT.indexOf('수건 양머리'):o.kind==='sleep'?0:-1;if(h>=0){hs=1;hat(h)}});on('stand',()=>{if(hs){hs=0;hat(null)}});
 let held=0,ONE=new Set(['wave','laugh','clap','bow','cry','cheer','shy','angry','point']);
 /* ───────── 말하기 ───────── */
-G.chat=t=>{ui.bubble('me',t);ui.line(my.name||'나',t);G.send.say(t);G.snd.play('pop',.6)};
+let lone=0;G.chat=t=>{if(!G.net.on&&G.st.kind==='db'&&!lone){lone=1;ui.toast(G.st.can?'연결이 끊겨서 지금은 나한테만 보여요':'지금은 나한테만 보여요. 초대받으면 같이 얘기할 수 있어요','ic_talk',5000)}ui.bubble('me',t);ui.line(my.name||'나',t);G.send.say(t);G.snd.play('pop',.6)};
 G.net.ev=(k,o,...a)=>{if(k==='chat'){if(G.booting)return;ui.line(o.n+(o.where!==G.where?' (다른 섬)':''),a[0]);if(o.where===G.where)ui.bubble(o.id,a[0]);G.snd.play('pop',.7,1.2)}else if(k==='act')G.others.act(o,...a);else if(k==='join'){if(!G.booting&&performance.now()-G.t0>4000){ui.line('',`${J(o.n,'이','가')} 왔어요`);G.snd.play('hello')}}else if(k==='leave'){if(!G.booting)ui.line('',`${J(o.n,'이','가')} 갔어요`)}else if(k==='off'&&!G.booting)ui.toast('다른 사람들이랑 연결이 끊겼어요')};
 /* ───────── 자기 ───────── */
 function sleep(dt){const s=me.sit;if(s?.kind!=='sleep'){if(nz.on){nz.on=0;nz.style.opacity=0}return}if(s.t>1.6&&!nz.on){nz.on=1;nz.style.opacity=.62}if(R()<dt*.9)G.fx.add(0,me.x+.2,me.y+1,me.z,{vy:.45,vx:.18,l:1.8,s:.06,e:.14,c:'#ffffff',a:.8});
@@ -89,3 +89,5 @@ const wakeA=()=>G.snd.start();for(const k of['pointerdown','keydown','touchend']
 document.fonts?.load?.("36px 'Jua'",'국밥집').then(()=>{const H=G.H;if(H){for(const e of H.sig.values()){H.g.remove(e);e.userData.t.dispose()}H.sig.clear();H.touch()}}).catch(()=>{});
 Object.assign(window,{G,V,U,my:()=>my,act,I,step,home,party});
 const c0=G.L.spots.camp;me.spawn(c0[0]+.4,c0[1]+2.9,Math.PI/4);V.cam(.016,me.x,me.y,me.z,{snap:1});G.W.settle();G.gate=new Gate();requestAnimationFrame(frame);window.READY=1;
+/* 첫 장면이 그려지면 기다리는 화면을 걷는다 */
+const unveil=()=>{if(G.gate.hold&&performance.now()<15e3)return void setTimeout(unveil,100);const b=document.getElementById('boot');if(b){b.style.opacity=0;setTimeout(()=>b.remove(),380)}};requestAnimationFrame(()=>requestAnimationFrame(unveil));
