@@ -1,9 +1,11 @@
 // 잠든 거인 열. 여덟 돌 둘레에서 함께 연주하면 깨어난다
-import{REG,RI,height}from'./island.js';import*as P from'./places.js';import{BAR,FORM}from'./song.js';import{now,dayNo}from'./clock.js';import{clamp,damp,TAU,lerp}from'./base.js';
+import T from'./three.js';import{U,HEAD}from'./gfx.js';import{REG,RI,height}from'./island.js';import*as P from'./places.js';import{BAR,FORM}from'./song.js';import{now,dayNo}from'./clock.js';import{clamp,damp,TAU,lerp}from'./base.js';
 export const GN=REG.map(r=>P.NAME[r.id]);
 /* 처음 깨우면 얻는 힘 */
 export const GIFT=[['종소리 여행','지도에서 깨운 거인을 고르면 종소리를 타고 바로 갑니다'],['숨 뛰기','공중에서 한 번 더 뜁니다'],['물결 헤엄','헤엄이 빨라지고 지치지 않습니다'],['얼음 손','오를 때 힘이 절반만 듭니다'],['큰 심장','힘이 크게 늘어납니다'],['물 위 달리기','달리는 동안 물 위를 밟습니다'],['긴 바람','우산이 더 빠르고 더 멀리 납니다'],['모래 썰매','썰매가 더 빠르고 평지에서도 미끄러집니다'],['별 눈','멀리 숨은 음이 빛기둥으로 보입니다'],['소라 부름','온 섬에 들리게 부릅니다. 부름을 들은 사람은 내 곁으로 올 수 있습니다']];
-export class Giants{constructor(sv){this.sv=sv;this.S=REG.map((r,i)=>{const[x,z,R]=P.SEAT[r.id];return{i,id:r.id,x,z,R,y:height(x,z),p:0,awake:0,peer:0}});this.cur=null}
+/* 깨어난 거인에게서 솟는 빛기둥. 섬 어디서나 보인다 */
+const beam=(s,c)=>{const g=new T.PlaneGeometry(1,1,1,1);g.translate(0,.5,0);const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{...U,uC:{value:new T.Color(c)},uA:{value:0}},vertexShader:`varying vec2 vQ;varying float vD;uniform float uA;void main(){vQ=vec2(position.x*2.,position.y);vec4 o=modelMatrix*vec4(0.,0.,0.,1.);vec3 f=cameraPosition-o.xyz;f.y=0.;float d=length(f);f/=max(d,.01);vec3 r=vec3(f.z,0.,-f.x);float w=(20.+d*.05);vec3 p=o.xyz+r*position.x*2.*w+vec3(0.,position.y*520.,0.);vD=d;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,fragmentShader:`${HEAD}varying vec2 vQ;varying float vD;uniform vec3 uC;uniform float uA;void main(){float x=abs(vQ.x),y=vQ.y;float n=texture2D(uN,vec2(vQ.x*.16+uT*.012,y*.6-uT*.07)).r,b=pow(1.-uBeat,2.);float core=exp(-x*x*26.)*.75,wide=exp(-x*x*4.2)*(.16+.40*smoothstep(.38,.72,n));float a=(core+wide)*pow(1.-y,1.5)*smoothstep(0.,.012,y)*(.62+.38*b)*uA*smoothstep(1.,.8,x);a*=mix(1.,.34,smoothstep(46.,6.,vD));gl_FragColor=vec4(mix(uC,vec3(1.),core*.55)*a,1.);}`}));m.position.set(s.x,s.y,s.z);m.frustumCulled=false;m.renderOrder=14;m.visible=false;return m};
+export class Giants{constructor(sv,scene,NC){this.sv=sv;this.S=REG.map((r,i)=>{const[x,z,R]=P.SEAT[r.id];return{i,id:r.id,x,z,R,y:height(x,z),p:0,awake:0,peer:0}});this.cur=null;if(scene)for(const s of this.S){s.bm=beam(s,NC[s.i]);scene.add(s.bm)}}
   at(x,z,y,m=2.5){for(const s of this.S)if(Math.hypot(x-s.x,z-s.z)<s.R+m&&Math.abs(y-s.y)<14)return s;return null}
   isUp(i){return now()<this.S[i].awake}
   /* team: [{ins,q,real}] 돌 둘레에서 연주하는 모두 */
@@ -12,4 +14,4 @@ export class Giants{constructor(sv){this.sv=sv;this.S=REG.map((r,i)=>{const[x,z,
   ev(){}
   /* 거인의 몸짓 */
   act(s){const f={port(){P.BELL.v+=4.2},mirror(){P.GONG.v+=3.4},star(){P.ORB.k=9}}[s.id];f?.()}
-  tick(dt,beat,bar){for(const s of this.S){const up=this.isUp(s.i);if(s.id==='star')P.ORB.k=damp(P.ORB.k,up?6:1,.6,dt);if(up&&bar!==s.lb){s.lb=bar;if(s.id==='port'&&bar%2===0){P.BELL.v+=2.6;this.ev('toll',s)}if(s.id==='mirror'&&bar%4===0){P.GONG.v+=2.4;this.ev('toll',s)}}}}}
+  tick(dt,beat,bar){for(const s of this.S){const up=this.isUp(s.i);if(s.bm){const u=s.bm.material.uniforms.uA;u.value=damp(u.value,up?1:0,up?1.3:.8,dt);s.bm.visible=u.value>.01}if(s.id==='star')P.ORB.k=damp(P.ORB.k,up?6:1,.6,dt);if(up&&bar!==s.lb){s.lb=bar;if(s.id==='port'&&bar%2===0){P.BELL.v+=2.6;this.ev('toll',s)}if(s.id==='mirror'&&bar%4===0){P.GONG.v+=2.4;this.ev('toll',s)}}}}}

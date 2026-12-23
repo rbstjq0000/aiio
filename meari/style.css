@@ -1,12 +1,13 @@
 :root{--ink:#153f4d;--ink2:#54747f;--paper:#fdfefe;--soft:#eef5f6;--line:#d9e6e9;--coral:#ef5f48;--lagoon:#1f8f8f;--sun:#ffc24a;--t:'Gowun Batang','AppleMyungjo','Nanum Myeongjo',serif;--b:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#8fc4da;overflow:hidden;color:#fff;font:16px/1.5 var(--b);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#8fc4da;overflow:hidden;color:#fff;font:16px/1.5 var(--b);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-touch-callout:none;word-break:keep-all}
 [hidden]{display:none!important}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #06283799,0 0 14px #06283755}
 #hud button,#hud form,#hud input,#joyz{pointer-events:auto}
+#hud.side #comp,#hud.side #next,#hud.side #menu,#hud.side #place,#hud.side #act,#hud.side #pads,#hud.side #joy{visibility:hidden}
 #comp{position:absolute;left:50%;top:8px;width:min(600px,calc(100vw - 24px));height:74px;transform:translateX(-50%)}
 #next{position:absolute;left:50%;top:94px;transform:translateX(-50%);margin:0;max-width:min(560px,86vw);text-align:center;font-size:15px;line-height:1.4;opacity:0;transition:opacity .6s;text-wrap:balance}
 #next.on{opacity:.96}

@@ -93,16 +93,19 @@ let FG;const faceGeo=()=>{if(FG)return FG;const n=18,p=[],uv=[],nn=[],ix=[];for(
 const NB=13,VH=`uniform mat4 uBn[${NB}];uniform vec3 uVel;uniform float uGo;attribute float aB,aW;varying float vG;`,VN='mat4 bm=uBn[int(aB+.5)];objectNormal=mat3(bm)*objectNormal;',VB='vG=color.a;vec3 pp=position;pp-=uVel*aW*(.10+.03*sin(uT*9.+position.y*9.));pp.x+=sin(uT*(3.+uGo*5.)+position.y*8.)*aW*(.012+.03*uGo);vec3 transformed=(uBn[int(aB+.5)]*vec4(pp,1.)).xyz;';
 const id=()=>new T.Matrix4();const E=new T.Euler(),Q=new T.Quaternion(),P=new T.Vector3(),S=new T.Vector3(),X=new T.Matrix4();
 const set=(m,x,y,z,rx,ry,rz,s=1,o='YXZ')=>{E.set(rx,ry,rz,o);Q.setFromEuler(E);P.set(x,y,z);S.set(s,s,s);return m.compose(P,Q,S)};
-export class Avatar{constructor(scene,look,cast=true){this.scene=scene;this.bn=Array.from({length:NB},id);this.vel=new T.Vector3();const u={uBn:{value:this.bn},uVel:{value:this.vel},uGo:{value:0},uGh:{value:0}};this.u=u;
-    const mk=(M)=>{const k=M.onBeforeCompile;return M};this.mat=mat({vh:VH,vn:VN,vb:VB,fh:'varying float vG;uniform float uGh;',fc:'if(uGh>.5){if(mod(floor(gl_FragCoord.x*.5)+floor(gl_FragCoord.y*.5),2.)<.5)discard;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.86,1.),.62);}',fe:'totalEmissiveRadiance+=diffuseColor.rgb*vG*(.4+uNight*1.2)+uGh*diffuseColor.rgb*.35;diffuseColor.a=1.;',wrap:.38,rim:.5,side:T.DoubleSide,u});
+export class Avatar{constructor(scene,look,cast=true){this.scene=scene;this.bn=Array.from({length:NB},id);this.vel=new T.Vector3();const u={uBn:{value:this.bn},uVel:{value:this.vel},uGo:{value:0},uGh:{value:0},uFill:{value:0}};this.u=u;
+    const mk=(M)=>{const k=M.onBeforeCompile;return M};this.mat=mat({vh:VH,vn:VN,vb:VB,fh:'varying float vG;uniform float uGh,uFill;',fc:'if(uGh>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.86,1.),.6);',fe:'totalEmissiveRadiance+=diffuseColor.rgb*(vG*(.4+uNight*1.2)+uFill);diffuseColor.a=1.;if(uGh>.5){float gf=pow(1.-abs(dot(normalize(vViewPosition),normal)),1.6);diffuseColor.a=mix(.40,.96,gf);totalEmissiveRadiance+=diffuseColor.rgb*.3+vec3(.45,.72,1.)*gf*.55;}',wrap:.38,rim:.5,side:T.DoubleSide,u});
     this.dep=depthMat({vh:VH.replace('varying float vG;',''),vb:VB.replace('vG=color.a;',''),side:T.DoubleSide});const d=this.dep.onBeforeCompile;this.dep.onBeforeCompile=s=>{d(s);Object.assign(s.uniforms,u)};
     this.g=new T.Group();this.m=new T.Mesh(new T.BufferGeometry(),this.mat);this.m.customDepthMaterial=this.dep;this.m.castShadow=cast;this.m.receiveShadow=true;this.m.frustumCulled=false;this.g.add(this.m);
     const ft=faceTex();this.uf={uC:{value:new T.Vector2()},uBn:{value:this.bn[1]}};this.face=new T.Mesh(faceGeo(),mat({vc:false,map:ft,transparent:true,wrap:.5,depthWrite:false,vh:'uniform mat4 uBh;uniform vec2 uC;',vn:'objectNormal=mat3(uBh)*objectNormal;',vb:'vec3 transformed=(uBh*vec4(position,1.)).xyz;vMapUv=vec2((uv.x*.96+.02+uC.x)*.25,1.-((1.-uv.y)*.96+.02+uC.y)*.25);',fe:'totalEmissiveRadiance+=diffuseColor.rgb*.12;',u:{uC:this.uf.uC,uBh:this.uf.uBn}}));this.face.frustumCulled=false;this.face.renderOrder=2;this.g.add(this.face);
     scene.add(this.g);this.dress(look);this.t=Math.random()*9;this.ph=0;this.mode='walk';this.sp=0;this.lean=0;this.blink=2;this.tilt=0;this.pose={};this.k={umb:0,sled:0,tool:0,play:0,sq:0,sit:0}}
-  dress(l){this.look={b:0,t:0,h:0,n:1,i:1,u:0,nc:0,...l};this.m.geometry=bodyGeo(this.look)}
+  dress(l){this.look={b:0,t:0,h:0,n:1,i:1,u:0,nc:0,...l};this.m.geometry=bodyGeo(this.look);if(this.pre)this.pre.geometry=this.m.geometry}
   hide(v){this.g.visible=!v}
-  ghost(v){this.u.uGh.value=v?1:0;this.m.castShadow=!v;this.face.material.opacity=v?.55:1}
-  dispose(){this.scene.remove(this.g);this.mat.dispose();this.dep.dispose();this.face.material.dispose()}
+  /* 비치는 모습. 먼저 깊이만 그려 겹친 살이 두 번 비치지 않게 한다 */
+  ghost(v){this.u.uGh.value=v?1:0;this.m.castShadow=!v;this.face.material.opacity=v?.6:1;const m=this.mat;m.transparent=!!v;m.depthWrite=!v;m.needsUpdate=true;if(v&&!this.pre){const d=this.pd=mat({vh:VH,vn:VN,vb:VB,fh:'varying float vG;uniform float uGh,uFill;',side:T.DoubleSide,transparent:true,u:this.u});d.colorWrite=false;this.pre=new T.Mesh(this.m.geometry,d);this.pre.frustumCulled=false;this.g.add(this.pre);this.pre.renderOrder=9;this.m.renderOrder=9.1;this.face.renderOrder=9.2}else if(!v&&this.pre){this.g.remove(this.pre);this.pd.dispose();this.pre=null;this.m.renderOrder=0;this.face.renderOrder=2}}
+  /* 얼굴 쪽에서 비추는 빛. 거울 볼 때 */
+  fill(v){this.u.uFill.value=v}
+  dispose(){this.scene.remove(this.g);this.pd&&this.pd.dispose();this.mat.dispose();this.dep.dispose();this.face.material.dispose()}
   setFace(k){this.uf.uC.value.set(k&3,k>>2)}
   /* s: {mode, sp 빠르기, vy, turn, emo, play, beat, slope, hand(잡은 손 방향)} */
   update(dt,s){this.t+=dt;const t=this.t,k=this.k,b=this.bn,m=s.mode||'walk',sp=s.sp||0,run=clamp(sp/7),D=(q,v,r)=>k[q]=damp(k[q],v,r,dt);
