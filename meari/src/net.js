@@ -3,8 +3,8 @@ import{now}from'./clock.js';import{clamp}from'./base.js';
 export const MODE=['walk','air','glide','climb','swim','slide'];export const EMO=['wave','laugh','clap','bow','cry','cheer','shy','angry','sleep','sit','point','dance1','dance2','dance3'];
 export const clean=(s,n)=>String(s??'').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff\ufff0-\uffff]/g,'').replace(/\s+/g,' ').trim().slice(0,n);
 const num=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):d,int=(v,a,b,d)=>Math.round(num(v,a,b,d)),arr=v=>Array.isArray(v)?v:[];
-const KEYS=['n','k','p','y','e','c','h','o','g','l','i','tt','s','m','fd','w','f','x','ec','b'];
-const LM=[17,11,13,2,7,7,5],LK=['b','t','h','n','i','u','nc'];
+const KEYS=['n','k','p','y','e','c','h','o','g','l','i','tt','s','m','fd','w','f','x','ec','b','d','dd'];
+const LM=[17,11,13,2,7,7,5,10],LK=['b','t','h','n','i','u','nc','a'];
 export const packLook=l=>LK.map(k=>l[k]||0),openLook=a=>Object.fromEntries(LK.map((k,i)=>[k,int(arr(a)[i],0,LM[i],0)]));
 export const openEcho=e=>{e=arr(e);const id=clean(e[0],14),x=num(e[3],-2040,2040,NaN),y=num(e[4],-6,420,NaN),z=num(e[5],-2040,2040,NaN),t=clean(e[6],40);if(!id||!t||!isFinite(x+y+z))return null;return{id,n:clean(e[1],12)||'누군가',k:openLook(e[2]),x,y,z,t,s:clean(e[7],8).replace(/[^0-8.]/g,'.'),d:int(e[8],0,1e6,0),h:int(e[9],0,99,0)}};
 export const packEcho=e=>[e.id,e.n,packLook(e.k),Math.round(e.x*10)/10,Math.round(e.y*10)/10,Math.round(e.z*10)/10,e.t,e.s,e.d,e.h];
@@ -26,7 +26,8 @@ export class Net{constructor(){this.r=null;this.P=new Map();this.my={};this.q={}
     if(ch.s){const a=arr(s.s);o.hs2=typeof a[0]==='string'&&typeof a[1]==='string'?[a[0].slice(0,24),a[1].slice(0,16)]:null}
     if(ch.m){const a=arr(s.m);if(!first&&typeof a[1]==='string'&&a[0]!==o.lm){o.lm=a[0];this.ev('sing',o,a[1].slice(0,16).replace(/[^0-8.]/g,'.'))}}
     if(ch.fd){const a=arr(s.fd);if(!first&&typeof a[1]==='string')this.ev('food',o,a[1].slice(0,8),int(a[2],1,3,1))}if(ch.w)o.sat=!!s.w;if(ch.f)o.fish=int(s.f,0,3,0);
-    if(ch.x){o.x2=arr(s.x);this.ev('gift',o,o.x2)}if(ch.ec)for(const e of arr(s.ec).slice(0,6)){const q=openEcho(e);if(q)this.ev('echo',o,q)}if(ch.b){o.call=arr(s.b);if(!first&&o.call.length)this.ev('horn',o,o.call)}}
+    if(ch.x){o.x2=arr(s.x);this.ev('gift',o,o.x2)}if(ch.ec)for(const e of arr(s.ec).slice(0,6)){const q=openEcho(e);if(q)this.ev('echo',o,q)}if(ch.d){const a=arr(s.d),f=int(a[11],0,31,0);if(a.length<16){o.dm=null;o.dx=null}else o.dm={id:int(a[0],1,4e9,1),reg:int(a[1],0,9,0),f0:int(a[2],1,9999,1),f:int(a[3],1,9999,1),st:int(a[4],0,4,0),sb:int(a[5],0,1e10,0),rd:!!a[6],hp:int(a[7],0,100,100),x:num(a[8],-300,300)/20,z:num(a[9],-300,300)/20,a:num(a[10],0,700)/100,dn:f&1,ds:f>>1&1,sh:f>>2&1,hd:f>>3&1,day:f>>4&1,uc:int(a[12],0,1e9,0),bits:int(a[13],0,0x7fffffff,0),ins:int(a[14],0,7,0),hc:num(a[15],0,1e9)}}
+    if(ch.dd)o.dd=arr(s.dd).slice(0,34).map(v=>num(v,0,9e14));if(ch.b){o.call=arr(s.b);if(!first&&o.call.length)this.ev('horn',o,o.call)}}
   /* 받은 자취를 조금 뒤에서 부드럽게 따라간다 */
   move(dt){const T=performance.now()-150;for(const o of this.P.values()){const b=o.buf;if(!b.length)continue;let i=b.length-1;while(i>0&&b[i].t>T)i--;const a=b[i],c=b[i+1]||a;let x,y,z,yaw;if(c===a){const e=Math.min(.35,Math.max(0,(T-a.t)/1000)),k=a.s>.5?1:0;x=a.x+Math.sin(a.a)*a.s*e*k;z=a.z+Math.cos(a.a)*a.s*e*k;y=a.y+(a.m==='air'||a.m==='glide'?a.v*e:0);yaw=a.a}else{const u=clamp((T-a.t)/Math.max(1,c.t-a.t));x=a.x+(c.x-a.x)*u;y=a.y+(c.y-a.y)*u;z=a.z+(c.z-a.z)*u;let d=(c.a-a.a)%6.28318;if(d>3.14159)d-=6.28318;if(d<-3.14159)d+=6.28318;yaw=a.a+d*u}
       const far=Math.hypot(x-o.x,z-o.z)>18,k=far?1:1-Math.exp(-14*dt);o.x+=(x-o.x)*k;o.y+=(y-o.y)*k;o.z+=(z-o.z)*k;let e=(yaw-o.yaw)%6.28318;if(e>3.14159)e-=6.28318;if(e<-3.14159)e+=6.28318;o.yaw+=e*(1-Math.exp(-12*dt));o.turn=e/Math.max(dt,.001)*.1;o.mode=c.m;o.sp=c.s;o.vy=c.v;o.et=(o.et||0)+dt}}}

@@ -35,16 +35,18 @@ export class Sound{
   n(k,m,t,d,g,dst,rel=.16){const L=this.K[k];if(!L||!L.length||g<.004)return;let r=L[0];for(const q of L)if(Math.abs(q[0]-m)<Math.abs(r[0]-m))r=q;const x=this.x,s=x.createBufferSource(),e=x.createGain();s.buffer=r[1];s.playbackRate.value=Math.pow(2,(m-r[0])/12);e.gain.setValueAtTime(g,t);e.gain.setTargetAtTime(0,t+d,rel*.34);s.connect(e);e.connect(dst.i||dst);s.start(Math.max(t,x.currentTime));s.stop(t+d+rel*2.4)}
   hit(b,t,g,dst,r=1){if(!b||g<.004)return;const x=this.x,s=x.createBufferSource(),e=x.createGain();s.buffer=b;s.playbackRate.value=r;e.gain.value=g;s.connect(e);e.connect(dst.i||dst);s.start(Math.max(t,x.currentTime));return s}
   /* 박자. 귀에 닿는 때에 맞춘다. 0..1 */
-  phase(){const b=(now()-this.lat)/BAR;return{bar:b-Math.floor(b),beat:(b*4)%1,form:Math.floor(b)%FORM,n:Math.floor(b*4)}}
+  phase(){const b=(now()-this.lat)/BAR;return{bar:b-Math.floor(b),beat:(b*4)%1,form:this.form(Math.floor(b)),n:Math.floor(b*4)}}
+  /* 몇째 마디가 노래의 어디인가. 꿈속에서는 층이 열릴 때 첫 마디부터 돌고(0), 쉴 때는 느린 마디만 돈다(1) */
+  form(q){const P=this.st.plan;if(P)for(let i=P.length-1;i>=0;i--)if(q>=P[i][0]){const d=q-P[i][0];return P[i][1]?24+d%8:d%24}return((q%FORM)+FORM)%FORM}
   get song(){return SC[this.cur]}
-  chord(t=now()){const c=this.song,b=t/BAR;return c.at((((b%FORM)+FORM)%FORM)*c.div)}
+  chord(t=now()){const c=this.song,b=t/BAR,q=Math.floor(b);return c.at((this.form(q)+b-q)*c.div)}
   /* 지금 화음에 맞는 음. i가 커질수록 높다 */
   tone(i,lo=60){const c=this.chord(),p=c.pcs.slice(0,4),L=[];for(let m=lo;m<lo+40;m++)if(p.includes(m%12))L.push(m);return L[Math.min(L.length-1,Math.max(0,i))]}
   /* 0.1초쯤마다. 앞으로 울릴 음을 미리 걸어 둔다 */
   tick(ct){if(!this.on)return;const x=this.x;if(!ct&&x.state!=='running')return;if(!this.rev.buffer)this.verb();ct=ct??x.currentTime;const w=this.off==null||Math.abs(ct-this.w0()-this.off)>.09;if(w){this.off=ct-this.w0();this.pos=null}else this.off+=(ct-this.w0()-this.off)*.03;this.lat=clamp((x.outputLatency||x.baseLatency||.02),0,.35);
     const a=this.pos??ct+.05,b=ct+(this.ahead||.34);if(b<=a)return;this.pos=b;const A=a-this.off,Z=b-this.off;for(let q=Math.floor(A/BAR);q<=Math.floor(Z/BAR);q++){const t0=q*BAR;if(t0>=A&&t0<Z&&this.want!==this.cur){this.cur=this.want;this.turn?.(this.cur)}this.bar(q,t0,A,Z)}}
   w0(){return this.fake??now()}
-  bar(q,t0,A,Z){const S=this.st,c=this.song,f=((q%FORM)+FORM)%FORM,st=c.step,B=c.B,on=(n)=>{const t=t0+(n[0]-f*c.div)*st;return t>=A&&t<Z?t+this.off:-1},L=this.L;const hum=()=>(Math.random()-.5)*.012;
+  bar(q,t0,A,Z){const S=this.st,c=this.song,f=this.form(q),st=c.step,B=c.B,on=(n)=>{const t=t0+(n[0]-f*c.div)*st;return t>=A&&t<Z?t+this.off:-1},L=this.L;const hum=()=>(Math.random()-.5)*.012;
     for(const n of B.pad[f]){const t=on(n);if(t>=0)this.n('pad',n[2],t,n[1]*st,n[3],L.pad,.8)}
     if(L.bass.v>.01)for(const n of B.bass[f]){const t=on(n);if(t>=0)this.n('bass',n[2],t,n[1]*st,n[3],L.bass,.25)}
     // 선율: 되찾은 음만
@@ -55,10 +57,10 @@ export class Sound{
     // 연주하는 사람들
     for(const[id,v]of this.vo){if(!v.on||v.b.v<.012)continue;const P=PART[v.ins],r=RING.has(P.k);if(v.ins===4){for(const n of B.P[4][f]){const t=on(n);if(t>=0){this.hit(this.D[n[2]],t,P.g*n[3]*2.2*v.q,v.b);v.note?.(n,t)}}continue}for(const n of(v.ins===1?B.mel:B.P[v.ins])[f]){const t=on(n);if(t>=0){this.n(P.k,n[2],t+hum(),r?n[1]*st+.7:n[1]*st*.97,P.g*n[3]*1.9*v.q,v.b,.18);v.note?.(n,t)}}}}
   /* 연주하는 사람 한 명. vol 0..1, pan -1..1 */
-  voice(id,o){let v=this.vo.get(id);if(!o){if(v){this.set(v.b.i.gain,0,.15);this.vo.delete(id);setTimeout(()=>{v.b.i.disconnect();v.b.d.disconnect();v.b.e.disconnect()},900)}return}if(!this.on)return;if(!v){v={b:this.bus(0,0,.4),on:0,ins:1,q:.8};this.vo.set(id,v)}v.on=o.on;v.ins=o.ins;v.q=o.q??.8;v.note=o.note;v.b.v=o.vol;this.set(v.b.i.gain,o.vol,.12);this.set(v.b.d.pan,clamp(o.pan||0,-.9,.9),.12);this.set(v.b.e.gain,lerp(.22,.6,1-o.vol),.2);return v}
+  voice(id,o){let v=this.vo.get(id);if(!o){if(v){this.set(v.b.i.gain,0,.15);this.vo.delete(id);setTimeout(()=>{v.b.i.disconnect();v.b.d.disconnect();v.b.e.disconnect()},900)}return}if(!this.on)return;if(!v){v={b:this.bus(0,0,.4),on:0,ins:1,q:.8};if(o.dark){const f=this.x.createBiquadFilter();f.type='lowpass';f.frequency.value=780;f.Q.value=.6;v.b.i.disconnect();v.b.i.connect(f);f.connect(v.b.d);f.connect(v.b.e);v.f=f}this.vo.set(id,v)}v.on=o.on;v.ins=o.ins;v.q=o.q??.8;v.note=o.note;v.b.v=o.vol;this.set(v.b.i.gain,o.vol,.12);this.set(v.b.d.pan,clamp(o.pan||0,-.9,.9),.12);this.set(v.b.e.gain,lerp(.22,.6,1-o.vol),.2);return v}
   /* 배경 겹의 크기를 상황에 맞춘다 */
-  mood(){if(!this.on)return;const S=this.st,L=this.L;for(const k in LAY){const[at,g]=LAY[k];let v=at===0?1:smooth(at-.02,at+.10,S.full);if(k==='drum'&&S.live>=2)v=Math.max(v,.75);if(k==='bass'&&S.live>=1)v=1;if(k==='arp'&&S.live>=3)v=1;v*=g*(1-S.under*.4)*(1-(S.hush||0)*.8);if(k==='pad')v*=1+S.lift*.7;if(k==='cnt')v=Math.max(v,S.lift*.13);if(S.calm)v*=1-S.calm*.6;if(Math.abs(L[k].v-v)>.003){L[k].v=v;this.set(L[k].i.gain,v,.8)}}
-    const lv=(1-S.calm*.6)*(1-(S.hush||0)*.8);if(L.lead.v!==lv){L.lead.v=lv;this.set(L.lead.i.gain,lv,.5)}const w=S.whale*.55;if(Math.abs(L.whale.v-w)>.004){L.whale.v=w;this.set(L.whale.i.gain,w,.6)}
+  mood(){if(!this.on)return;const S=this.st,L=this.L,ly=S.lay?.6+.05*['arp','lead','cnt','bell','drum','ac','gt','vox'].reduce((a,k)=>a+(S.lay[k]?1:0),0):1;for(const k in LAY){const[at,g]=LAY[k];let v=S.lay?(S.lay[k]||0)*(k==='pad'||k==='bass'?ly:1.42):at===0?1:smooth(at-.02,at+.10,S.full);if(k==='drum'&&S.live>=2)v=Math.max(v,.75);if(k==='bass'&&S.live>=1)v=1;if(k==='arp'&&S.live>=3)v=1;v*=g*(1-S.under*.4)*(1-(S.hush||0)*.8);if(k==='pad')v*=1+S.lift*.7;if(k==='cnt')v=Math.max(v,S.lift*.13);if(S.calm)v*=1-S.calm*.6;if(Math.abs(L[k].v-v)>.003){L[k].v=v;this.set(L[k].i.gain,v,.8)}}
+    const lv=(1-S.calm*.6)*(1-(S.hush||0)*.8)*(S.lay?(S.lay.lead||0)*1.22:1);if(L.lead.v!==lv){L.lead.v=lv;this.set(L.lead.i.gain,lv,.5)}const w=S.whale*.55;if(Math.abs(L.whale.v-w)>.004){L.whale.v=w;this.set(L.whale.i.gain,w,.6)}
     this.set(this.lp.frequency,S.under?620:S.hush?lerp(16000,520,Math.sqrt(S.hush)):16000,.12);const a=this.amb,set=(k,v)=>{const e=a[k];if(!e.s&&this.F[k]){e.s=this.x.createBufferSource();e.s.buffer=this.F[k];e.s.loop=true;e.s.connect(e.f||e.g);e.s.start()}if(Math.abs((e.v||0)-v)>.002){e.v=v;this.set(e.g.gain,v,.35)}};const sp=clamp(S.speed/24);set('wind',.05+S.height*.22+sp*.5+S.under*0);this.set(a.wind.f.frequency,360+sp*900+S.height*240,.3);set('wave',S.sea*.42*(1-S.under*.7));set('water',(S.wet||0)*.3);set('cricket',S.night*S.green*.10)}
   /* 새와 벌레가 이따금 운다 */
   life(dt,S){if(!this.on)return;this.lt=(this.lt||3)-dt;if(this.lt>0)return;this.lt=1.4+Math.random()*4.5;const t=this.x.currentTime+.02,p=Math.random()*1.6-.8,b=this.bus(1,p,.5,this.fx),go=(k,g,r=1)=>this.hit(this.F[k],t,g*(.5+Math.random()*.5),b,r*(.94+Math.random()*.12));if(S.sea>.35&&Math.random()<.4&&S.night<.5)go('gull',.10);else if(S.night>.5){if(Math.random()<.35)go(Math.random()<.5&&S.wetland?'frog':'owl',.09)}else if(S.green>.2)go('bird'+Math.floor(Math.random()*4),.085*S.green);setTimeout(()=>{b.i.disconnect();b.d.disconnect();b.e.disconnect()},4000)}
