@@ -1,0 +1,13 @@
+// 화면: 등 뒤에서 따라가고, 언덕과 벽에 파묻히지 않는다
+import T from'./three.js';import{ground}from'./world.js';import*as S from'./solid.js';import{clamp,damp,lerp,angDiff,smooth}from'./base.js';
+const out=[0,0,0,0,null];
+export class Cam{constructor(c){this.c=c;this.yaw=0;this.pit=-.16;this.d=6.4;this.dd=6.4;this.t=new T.Vector3();this.fov=60;this.shake=0;this.k=1;this.idle=9}
+  snap(m,yaw){this.yaw=yaw??m.yaw+Math.PI;this.t.set(m.x,m.y+1.25,m.z);this.k=1}
+  update(dt,m,I,now){if(I.lx||I.ly){this.yaw-=I.lx;this.pit=clamp(this.pit-I.ly,-1.25,.62);I.lx=I.ly=0;this.idle=0}this.idle+=dt;if(I.zoom){this.dd=clamp(this.dd+I.zoom,2.2,13);I.zoom=0}
+    // 손대지 않으면 천천히 등 뒤로
+    if(this.idle>1.1&&m.sp>2&&!this.free){const back=m.yaw+Math.PI,d=angDiff(this.yaw,back),r=m.mode==='slide'?2.4:m.mode==='glide'?1.35:.85*Math.abs(Math.sin(d));if(Math.abs(d)<2.7)this.yaw+=d*(1-Math.exp(-r*dt));const p=m.mode==='glide'?-.30:m.mode==='slide'?-.24:-.17;this.pit=damp(this.pit,p,m.mode==='glide'?.7:.35,dt)}
+    const e=m.mode==='climb'?.95:1.25;const ky=m.mode==='walk'?12:16;this.t.x=damp(this.t.x,m.x,22,dt);this.t.z=damp(this.t.z,m.z,22,dt);this.t.y=damp(this.t.y,m.y+e,ky,dt);if(Math.abs(this.t.x-m.x)+Math.abs(this.t.z-m.z)>12)this.t.set(m.x,m.y+e,m.z);
+    const want=this.dd*(m.mode==='glide'?1.32:m.mode==='slide'?1.16:1);this.d=damp(this.d,want,3,dt);const cp=Math.cos(this.pit),fx=-Math.sin(this.yaw)*cp,fy=Math.sin(this.pit),fz=-Math.cos(this.yaw)*cp;let k=1;const n=12;for(let i=1;i<=n;i++){const s=i/n*this.d,x=this.t.x-fx*s,y=this.t.y+.25-fy*s,z=this.t.z-fz*s;if(y<ground(x,z)+.32||s>.8&&S.near(x,z).length&&this.in(x,y,z)){k=Math.max(.16,(i-1)/n);break}}
+    this.k=k<this.k?damp(this.k,k,26,dt):damp(this.k,k,2.6,dt);const q=this.d*this.k;let y=this.t.y+.25-fy*q;const x=this.t.x-fx*q,z=this.t.z-fz*q;y=Math.max(y,ground(x,z)+.35,.22);const c=this.c;c.position.set(x,y,z);this.shake=damp(this.shake,0,5,dt);const j=this.shake*.05;c.rotation.set(this.pit+Math.sin(now*47)*j,this.yaw+Math.sin(now*39)*j,clamp(-m.turn*.02*(m.mode==='glide'||m.mode==='slide'?1:0),-.06,.06),'YXZ');
+    const v=Math.hypot(m.sp,Math.min(0,m.vy)*.5),F=(c.aspect<1?72:58)+12*smooth(9,26,v);this.fov=damp(this.fov,F,2.4,dt);if(Math.abs(c.fov-this.fov)>.02){c.fov=this.fov;c.updateProjectionMatrix()}c.updateMatrixWorld()}
+  in(x,y,z){for(const o of S.near(x,z)){if(o.ball){if(o.ball>1.1&&(x-o.x)**2+(y-o.y)**2+(z-o.z)**2<(o.ball+.2)**2)return true}else if(y<o.y0-.15||y>o.y1+.15)continue;else if(o.r){if(o.r>.9&&(x-o.x)**2+(z-o.z)**2<(o.r+.2)**2)return true}else{const dx=x-o.x,dz=z-o.z;if(Math.abs(dx*o.c-dz*o.s)<o.hx+.2&&Math.abs(dx*o.s+dz*o.c)<o.hz+.2)return true}}return false}}

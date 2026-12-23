@@ -45,3 +45,28 @@ export function hall(sec=3.1,seed=5){const n=sec*SR|0,out=[];for(let c=0;c<2;c++
 /* 파트가 쓰는 악기와 크기 */
 export const PART=[{k:'harp',g:.36,p:-.34,w:.34},{k:'flute',g:.40,p:.08,w:.46},{k:'string',g:.27,p:.32,w:.42},{k:'celesta',g:.22,p:-.16,w:.5},{k:'drum',g:.52,p:0,w:.16},{k:'reed',g:.15,p:.24,w:.3},{k:'guitar',g:.34,p:-.22,w:.24},{k:'voice',g:.26,p:0,w:.55}];
 export const LEAD={reed:['reed',.24],flute:['flute',.36],piano:['piano',.46],string:['string',.30],marimba:['marimba',.44],celesta:['celesta',.34]};
+
+/* 거인들의 소리와 바깥 소리 */
+const noiseB=(n,r,k=.985)=>{const o=new Float32Array(n);let a=0,b=0,c=0;for(let i=0;i<n;i++){const w=r()*2-1;a=.99765*a+w*.099;b=.963*b+w*.2965;c=.57*c+w*1.0527;o[i]=(a+b+c+w*.1848)*.16}return o};
+const loop=(d,x)=>{const n=x*SR|0,m=d.length-n,o=new Float32Array(m);for(let i=0;i<m;i++)o[i]=i<n?d[i]*Math.sqrt(i/n)+d[m+i]*Math.sqrt(1-i/n):d[i];return o};
+export const FX={
+ bell:()=>bar(43,7,[[.5,.55,9],[1,1,7],[1.183,.5,5],[1.506,.42,4],[2,.7,3.6],[2.514,.22,2.4],[2.662,.2,2],[3.011,.26,1.8],[4.166,.12,1.1],[5.433,.07,.7]],{click:.2,cf:900,at:.002}),
+ gong:()=>{const d=bar(33,7,[[1,.8,8],[1.41,.5,6],[1.97,.6,6],[2.44,.5,5],[3.12,.55,4.2],[3.87,.4,3.6],[4.63,.36,3],[5.71,.3,2.6],[7.13,.2,2],[8.9,.14,1.5]],{click:.1,cf:500,at:.02});const n=d.length,r=rng(4),h=bq('bp',900,.4);for(let i=0;i<n;i++){const t=i/SR;d[i]+=h(r()*2-1)*.5*Math.min(1,t/.35)*Math.exp(-t/1.6)}return norm(d)},
+ horn:()=>{const n=5.5*SR|0,o=new Float32Array(n);const a=sustain(38,5.4,{h:k=>Math.pow(k,-1.02),nh:40,v:[-4,5],vd:9,vr:4.4,on:.8,at:.35,sc:-60,eq:[[260,1.6,6],[560,1.8,4],[1300,1.6,2]],lp:2600,air:.03,airf:()=>900,sw:1});o.set(a.subarray(0,n));return o},
+ roar:()=>{const r=rng(6),d=noiseB(4*SR,r),l=bq('lp',900,.6),b=bq('hp',70,.7);for(let i=0;i<d.length;i++){const t=i/SR;d[i]=b(l(d[i]))*Math.min(1,t/.12)*Math.exp(-t/1.15)}return norm(d)},
+ drum:()=>{const n=1.8*SR|0,o=new Float32Array(n),r=rng(12),l=bq('lp',240,.8);let p=0;for(let i=0;i<n;i++){const t=i/SR,f=44+46*Math.exp(-t/.05);p+=TA*f/SR;o[i]=Math.sin(p)*Math.pow(10,-3*t/1.7)+Math.sin(p*1.59)*.3*Math.pow(10,-3*t/.7)+l(r()*2-1)*.9*Math.exp(-t/.03)}return tail(norm(o))},
+ wind:()=>loop(noiseB(9*SR,rng(21)),2),
+ wave:()=>{const d=noiseB(13*SR,rng(22)),l=bq('lp',1500,.5);for(let i=0;i<d.length;i++){const t=i/SR,s=Math.pow(.5+.5*Math.sin(t*TA/6.4),2.2),q=Math.pow(.5+.5*Math.sin(t*TA/4.1+1.3),3);d[i]=l(d[i])*(.16+.62*s+.3*q)}return norm(loop(d,2.5),.8)},
+ water:()=>{const d=noiseB(6*SR,rng(23)),b=bq('bp',1700,.7);const r=rng(24);let g=0,q=0;for(let i=0;i<d.length;i++){if(i%700===0)g=.35+r()*.65;q+=(g-q)*.002;d[i]=b(d[i])*q}return norm(loop(d,1),.7)},
+ cricket:()=>{const n=6*SR|0,o=new Float32Array(n),r=rng(25);for(const[f,p,ph,a]of[[4300,1.05,0,.6],[4720,1.37,.5,.45],[3650,2.1,1.1,.3]])for(let t0=ph;t0<5.6;t0+=p*(.94+r()*.12))for(let k=0;k<4;k++){const s=(t0+k*.052)*SR|0,m=.034*SR|0;for(let i=0;i<m&&s+i<n;i++)o[s+i]+=Math.sin(TA*f*i/SR)*Math.sin(Math.PI*i/m)**2*a}return norm(o,.5)},
+ bird0:()=>chirp([[3200,4300,.07],[4300,3500,.06],[0,0,.04],[3300,4400,.07],[4400,3400,.09]]),bird1:()=>chirp([[2700,2650,.16],[0,0,.05],[3400,3350,.12],[0,0,.04],[2700,2300,.2]]),bird2:()=>chirp([[5200,4200,.035],[0,0,.03],[5200,4200,.035],[0,0,.03],[5200,4200,.035],[0,0,.03],[5200,4100,.035],[0,0,.03],[4700,5600,.09]]),bird3:()=>chirp([[1750,1950,.12],[1950,1500,.22],[0,0,.16],[1750,1950,.12],[1950,1450,.26]]),
+ gull:()=>{const n=1.1*SR|0,o=new Float32Array(n);let p=0;for(let i=0;i<n;i++){const t=i/SR,u=(t%.36)/.36,k=t/.36|0,f=(1150-k*60)*(1+.32*Math.sin(Math.PI*Math.min(1,u*1.5)));p+=TA*f/SR;const e=u<.85?Math.sin(Math.PI*u/.85):0;o[i]=(Math.sin(p)+.55*Math.sin(p*2)+.4*Math.sin(p*3)+.2*Math.sin(p*4))*e*(1-k*.2)}return norm(o,.6)},
+ owl:()=>{const n=1.7*SR|0,o=new Float32Array(n);let p=0;for(const[a,d,f]of[[0,.18,390],[.32,.16,390],[.62,.62,372]])for(let i=0,s=a*SR|0;i<d*SR&&s+i<n;i++){p+=TA*f/SR;o[s+i]+=(Math.sin(p)+.12*Math.sin(2*p))*Math.sin(Math.PI*i/(d*SR))}return norm(o,.7)},
+ frog:()=>{const n=.5*SR|0,o=new Float32Array(n),b=bq('bp',950,5);for(let i=0;i<n;i++){const t=i/SR;o[i]=b(((t*46)%1<.25?1:-.3))*Math.sin(Math.PI*Math.min(1,t/.42))}return norm(o,.6)},
+ puff:()=>{const r=rng(31),n=.42*SR|0,o=new Float32Array(n),l=bq('bp',420,.6);for(let i=0;i<n;i++){const t=i/SR;o[i]=l(r()*2-1)*Math.min(1,t/.02)*Math.exp(-t/.09)}return norm(o)},
+ splash:()=>{const r=rng(32),n=.9*SR|0,o=new Float32Array(n),l=bq('bp',1100,.5),h=bq('hp',2500,.7);for(let i=0;i<n;i++){const t=i/SR,w=r()*2-1;o[i]=l(w)*Math.min(1,t/.01)*Math.exp(-t/.16)+h(w)*.5*Math.min(1,t/.09)*Math.exp(-t/.25)}return norm(o)},
+ // 발소리: 풀, 돌, 모래, 눈, 나무, 물
+ ...Object.fromEntries([['grass',2600,.7,.045,.5],['stone',1500,1.4,.018,.8],['sand',1900,.5,.06,.55],['snow',900,.6,.075,.7],['wood',420,2.2,.03,1],['wet',1300,.8,.07,.8]].map(([k,f,q,d,g],i)=>['st_'+k,()=>{const r=rng(40+i),n=.24*SR|0,o=new Float32Array(n),b=bq('bp',f,q),l=bq('lp',190,1);for(let j=0;j<n;j++){const t=j/SR,w=r()*2-1,cr=k==='snow'?(.55+.45*Math.sin(t*900+Math.sin(t*300)*3)):1;o[j]=b(w)*g*Math.min(1,t/.004)*Math.exp(-t/d)*cr+l(w)*(k==='wood'?2.4:1.1)*Math.exp(-t/.022)}return tail(norm(o))}])),
+ brush:()=>{const r=rng(55),n=.5*SR|0,o=new Float32Array(n),b=bq('bp',3100,.7);for(let i=0;i<n;i++){const t=i/SR,g=Math.pow(Math.abs(Math.sin(t*26+Math.sin(t*9))),3);o[i]=b(r()*2-1)*g*Math.exp(-t/.17)}return norm(o)},
+ clink:()=>bar(86,.6,[[1,1,.35],[2.31,.6,.25],[3.87,.5,.18],[5.9,.3,.1]],{click:.5,cf:3800})};
+function chirp(S){let L=0;for(const s of S)L+=s[2];const n=(L+.05)*SR|0,o=new Float32Array(n);let p=0,i=0;for(const[a,b,d]of S){const m=d*SR|0;for(let k=0;k<m;k++,i++){if(!a)continue;const u=k/m;p+=TA*(a+(b-a)*u)/SR;o[i]=Math.sin(p)*Math.sin(Math.PI*u)}}return norm(o,.6)}

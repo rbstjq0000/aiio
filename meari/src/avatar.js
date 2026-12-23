@@ -38,7 +38,7 @@ function instrument(m,k,tone=0){const gold='#e9b95a',wood=['#a5683f','#c98d58'];
  case 7:m.add(ball(1),{p:[0,0,0],s:[.085,.08,.1],c:'#ffd76a',c2:'#fff0a8'});m.add(ball(1),{p:[0,.075,.05],s:.06,c:'#ffd76a',c2:'#fff0a8'});m.add(cone(5),{p:[0,.07,.12],r:[Math.PI/2,0,0],s:[.018,.045,.018],c:'#ef8a3c'});for(const s of[-1,1]){m.add(ball(0),{p:[s*.03,.09,.095],s:.009,c:'#2a2020'});m.add(ball(1),{p:[s*.075,.0,-.015],r:[.3,0,s*.3],s:[.025,.05,.08],c:'#f2b845'})}m.add(box(.2),{p:[0,.01,-.13],r:[.4,0,0],s:[.05,.015,.12],c:'#e8a53a'})}}
 /* ── 몸 만들기 ── look: {b 품종, t 옷, h 모자, n 목, i 악기, u 우산색} */
 const GEO=new Map();
-export function bodyGeo(L){const key=[L.b,L.t,L.h,L.n,L.i,L.u].join();if(GEO.has(key))return GEO.get(key);const b=BR[L.b]||BR[0],[,A,M,K,pt,ear,tl,nose]=b,o=TOP[L.t]||TOP[0],[,c1,c2,c3]=o,m=new Rig(),cur=pt==='curly'||pt==='fluff';
+export function bodyGeo(L){const key=[L.b,L.t,L.h,L.n,L.i,L.u,L.nc||0].join();if(GEO.has(key))return GEO.get(key);const b=BR[L.b]||BR[0],[,A,M,K,pt,ear,tl,nose]=b,o=TOP[L.t]||TOP[0],[,c1,c2,c3]=o,m=new Rig(),cur=pt==='curly'||pt==='fluff';
   // 몸통과 옷
   m.bone=0;const long=[0,3,4,5,7,8,10].includes(L.t);const prof=long?[[0,-.1],[.2,-.12],[.275,-.13],[.27,-.02],[.245,.12],[.215,.28],[.165,.41],[.1,.475],[0,.48]]:[[0,-.06],[.15,-.055],[.225,-.01],[.245,.08],[.235,.2],[.205,.32],[.16,.42],[.1,.475],[0,.48]];
   {const g=lathe(prof,20),a=g.attributes.position;g.computeVertexNormals();m.raw(g,i=>{const y=a.getY(i),x=a.getX(i),z=a.getZ(i),an=Math.atan2(x,z);let c=hex(c1);if(L.t===1)c=Math.floor((y+.2)*17)%2?hex(c1):hex(c2);if(L.t===2)c=y<.2||(y<.3&&z>0&&Math.abs(x)<.12)?hex(c2):hex(c1);if(L.t===11)c=(Math.floor((an+Math.PI)/TAU*8)%2)?hex(c1):hex(c2);if(L.t===6&&y>.0&&y<.12)c=Math.sin(an*9)>0?hex(c2):hex(c3);if(L.t===5)c=y>.17?hex(c1):hex(c2);if(long&&y<-.07&&L.t!==5)c=hex(c2);if(y>.44)c=hex(L.t===2?c1:c2);return c})}
@@ -93,14 +93,15 @@ let FG;const faceGeo=()=>{if(FG)return FG;const n=18,p=[],uv=[],nn=[],ix=[];for(
 const NB=13,VH=`uniform mat4 uBn[${NB}];uniform vec3 uVel;uniform float uGo;attribute float aB,aW;varying float vG;`,VN='mat4 bm=uBn[int(aB+.5)];objectNormal=mat3(bm)*objectNormal;',VB='vG=color.a;vec3 pp=position;pp-=uVel*aW*(.10+.03*sin(uT*9.+position.y*9.));pp.x+=sin(uT*(3.+uGo*5.)+position.y*8.)*aW*(.012+.03*uGo);vec3 transformed=(uBn[int(aB+.5)]*vec4(pp,1.)).xyz;';
 const id=()=>new T.Matrix4();const E=new T.Euler(),Q=new T.Quaternion(),P=new T.Vector3(),S=new T.Vector3(),X=new T.Matrix4();
 const set=(m,x,y,z,rx,ry,rz,s=1,o='YXZ')=>{E.set(rx,ry,rz,o);Q.setFromEuler(E);P.set(x,y,z);S.set(s,s,s);return m.compose(P,Q,S)};
-export class Avatar{constructor(scene,look,cast=true){this.scene=scene;this.bn=Array.from({length:NB},id);this.vel=new T.Vector3();const u={uBn:{value:this.bn},uVel:{value:this.vel},uGo:{value:0}};this.u=u;
-    const mk=(M)=>{const k=M.onBeforeCompile;return M};this.mat=mat({vh:VH,vn:VN,vb:VB,fh:'varying float vG;',fe:'totalEmissiveRadiance+=diffuseColor.rgb*vG*(.4+uNight*1.2);diffuseColor.a=1.;',wrap:.38,rim:.5,side:T.DoubleSide,u});
+export class Avatar{constructor(scene,look,cast=true){this.scene=scene;this.bn=Array.from({length:NB},id);this.vel=new T.Vector3();const u={uBn:{value:this.bn},uVel:{value:this.vel},uGo:{value:0},uGh:{value:0}};this.u=u;
+    const mk=(M)=>{const k=M.onBeforeCompile;return M};this.mat=mat({vh:VH,vn:VN,vb:VB,fh:'varying float vG;uniform float uGh;',fc:'if(uGh>.5){if(mod(floor(gl_FragCoord.x*.5)+floor(gl_FragCoord.y*.5),2.)<.5)discard;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.86,1.),.62);}',fe:'totalEmissiveRadiance+=diffuseColor.rgb*vG*(.4+uNight*1.2)+uGh*diffuseColor.rgb*.35;diffuseColor.a=1.;',wrap:.38,rim:.5,side:T.DoubleSide,u});
     this.dep=depthMat({vh:VH.replace('varying float vG;',''),vb:VB.replace('vG=color.a;',''),side:T.DoubleSide});const d=this.dep.onBeforeCompile;this.dep.onBeforeCompile=s=>{d(s);Object.assign(s.uniforms,u)};
     this.g=new T.Group();this.m=new T.Mesh(new T.BufferGeometry(),this.mat);this.m.customDepthMaterial=this.dep;this.m.castShadow=cast;this.m.receiveShadow=true;this.m.frustumCulled=false;this.g.add(this.m);
     const ft=faceTex();this.uf={uC:{value:new T.Vector2()},uBn:{value:this.bn[1]}};this.face=new T.Mesh(faceGeo(),mat({vc:false,map:ft,transparent:true,wrap:.5,depthWrite:false,vh:'uniform mat4 uBh;uniform vec2 uC;',vn:'objectNormal=mat3(uBh)*objectNormal;',vb:'vec3 transformed=(uBh*vec4(position,1.)).xyz;vMapUv=vec2((uv.x*.96+.02+uC.x)*.25,1.-((1.-uv.y)*.96+.02+uC.y)*.25);',fe:'totalEmissiveRadiance+=diffuseColor.rgb*.12;',u:{uC:this.uf.uC,uBh:this.uf.uBn}}));this.face.frustumCulled=false;this.face.renderOrder=2;this.g.add(this.face);
     scene.add(this.g);this.dress(look);this.t=Math.random()*9;this.ph=0;this.mode='walk';this.sp=0;this.lean=0;this.blink=2;this.tilt=0;this.pose={};this.k={umb:0,sled:0,tool:0,play:0,sq:0,sit:0}}
   dress(l){this.look={b:0,t:0,h:0,n:1,i:1,u:0,nc:0,...l};this.m.geometry=bodyGeo(this.look)}
   hide(v){this.g.visible=!v}
+  ghost(v){this.u.uGh.value=v?1:0;this.m.castShadow=!v;this.face.material.opacity=v?.55:1}
   dispose(){this.scene.remove(this.g);this.mat.dispose();this.dep.dispose();this.face.material.dispose()}
   setFace(k){this.uf.uC.value.set(k&3,k>>2)}
   /* s: {mode, sp 빠르기, vy, turn, emo, play, beat, slope, hand(잡은 손 방향)} */
