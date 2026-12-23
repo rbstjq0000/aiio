@@ -20,6 +20,10 @@ export function rainMs(a,b){let s=0;a+=CL.z;b+=CL.z;for(let d=Math.floor(a/DAY),
 /* 작물. e: {can 물뿌리개 친구, well 우물, crow 허수아비} */
 export function grown(o,now,e={}){const c=CROP[o.c];if(!c)return{f:1};const d=Math.max(0,now-o.t),wet=e.can?d:Math.min(d,Math.max(0,Math.min(o.w||0,now)-o.t)+rainMs(o.t,now)),g=(o.g||0)+(d+wet*.7+(e.crow?d*.15:0))/MIN,f=g/c.t,wn=e.can||now<(o.w||0)||rainAt(now)>.3,rate=1+(wn?.7:0)+(e.crow?.15:0);return{f,g,wet:wn,left:Math.max(0,(c.t-g)/rate)*MIN}}
 export const WETMS=9*MIN;
+/* 우리 섬 X 표시 아홉 군데. 아침마다 자리가 바뀐다. 처음 땅 모양이랑 날짜만 보고 정하니까 누가 봐도 같은 데 있다.
+   하나는 텐트 가까이, 나머지는 멀리 흩어서. 걸어서 못 가는 벼랑 위랑 나무에 가려 안 보이는 데는 뺀다 */
+export function xmarks(L,day){const n=L.n,H=L.b0.H,[a,b]=L.spots.camp;let M=L.rch;if(!M){M=L.rch=new Uint8Array(n*n);const q=[b*n+a];M[q[0]]=1;while(q.length){const i=q.pop();for(const e of[1,-1,n,-n]){const j=i+e;if(j<0||j>=n*n||M[j]||H[j]<0||Math.abs(H[j]-H[i])>1)continue;M[j]=1;q.push(j)}}}
+  const r=rng(L.seed*57+day*313),o=[];let g=0;while(o.length<9&&g++<6000){const x=4+Math.floor(r()*(n-8)),z=4+Math.floor(r()*(n-8)),i=z*n+x,h=H[i];if(!M[i]||h<0||L.b0.W[i]||L.b0.O.has(i)||L.P0.has(i))continue;const d=Math.hypot(x-a,z-b);if(o.length?d<26:d<11||d>24)continue;let tr=0;for(let e=-2;e<=2&&!tr;e++)for(let f=-2;f<=2;f++){const k=NODE[L.b0.O.get(i+e+f*n)?.k]?.kind;if(k==='tree'||k==='fruit'){tr=1;break}}if(tr||[1,-1,n,-n].some(e=>H[i+e]!==h||L.b0.W[i+e])||o.some(j=>Math.hypot(j%n-x,((j/n)|0)-z)<20))continue;o.push(i)}return o}
 /* 날마다 새로 떨어져 있는 것들 */
 export function daily(L,day){const r=rng(L.seed*131+day*977),out=new Map(),n=L.n;let g=0;while(out.size<Math.round(n*n/260)&&g++<9000){const x=Math.floor(r()*n),z=Math.floor(r()*n),i=z*n+x,h=L.b0.H[i];if(h<0||L.b0.W[i]||L.b0.O.has(i))continue;const t=L.b0.T[i],q=r();out.set(i,t===1?(q<.55?'shell':q<.75?'drift':q<.9?'pebble':'twig'):t===7?'pebble':h>=3?(q<.4?'mush':q<.7?'twig':'herb'):(q<.42?'twig':q<.74?'herb':q<.88?'mush':'pebble'))}return out}
 /* 처음 들어온 때를 아침 일곱 시쯤으로. 첫날이랑 다음 날은 비가 안 오는 날로 */

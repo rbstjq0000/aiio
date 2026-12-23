@@ -7,6 +7,8 @@ export function drawMap(c){const L=G.L,n=L.n,W=c.width=c.height=720,g=c.getConte
   const at=(x,z)=>{const a=(x-m)*k*.7071,b=(z-m)*k*.7071;return[W/2+a-b,W/2+a+b]},dot=(x,z,r,f,s='#fffaf0',w=4)=>{const[a,b]=at(x,z);g.beginPath();g.arc(a,b,r,0,6.3);g.fillStyle=f;g.fill();g.lineWidth=w;g.strokeStyle=s;g.stroke()},tx=(t,x,z,dy=0,s=24)=>{const[a,b]=at(x,z);g.font=`${s}px 'Jua','Gowun Dodum',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.lineJoin='round';g.strokeStyle='rgba(75,54,38,.75)';g.strokeText(t,a,b+dy);g.fillStyle='#fffaf0';g.fillText(t,a,b+dy)};
   const B=L.spots.boat;if(B){dot(B[0],B[1],9,'#c1663c');tx('배',B[0],B[1],-24)}if(!L.trip&&L.spots.camp)tx('텐트',L.spots.camp[0],L.spots.camp[1]-1,-18,22);
   if(G.H&&!L.trip)for(const b of G.H.list)if(b.ok&&b.title)tx(b.title,b.c[0],b.c[1],0,22);
+  // 오늘 아침 X 표시. 삽이 있어야 보인다
+  if(!L.trip&&my.tl.shovel)for(const[i,p]of L.P){if(p.k!=='digspot'||L.O.has(i)||L.F.has(i)||L.B.has(i)||L.room?.[i]||L.T[i]===6)continue;const[a,b]=at(i%n+.5,((i/n)|0)+.5),r=9;g.lineCap='round';for(const[w,c]of[[13,'#fffaf0'],[6.5,'#d8402f']]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(a-r,b-r);g.lineTo(a+r,b+r);g.moveTo(a+r,b-r);g.lineTo(a-r,b+r);g.stroke()}}
   for(const q of G.pals.all()){const r=G.pals.rt.get(q.id);if(r)dot(r.x,r.z,6,'#ffd35f','#8a5a2a',3)}
   for(const p of G.net.P.values())if(p.where===G.where){dot(p.x,p.z,10,'#2f9296');tx(p.n,p.x,p.z,-26,22)}
   const me=G.me,[a,b]=at(me.x,me.z),w=Math.atan2(Math.cos(me.yaw)+Math.sin(me.yaw),Math.sin(me.yaw)-Math.cos(me.yaw));g.save();g.translate(a,b);g.rotate(w);g.beginPath();g.moveTo(27,0);g.lineTo(9,-12);g.lineTo(9,12);g.closePath();g.fillStyle='#fffaf0';g.fill();g.restore();dot(me.x,me.z,12,'#e8683f')}

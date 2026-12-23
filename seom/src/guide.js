@@ -20,7 +20,7 @@ const S=[
 {k:'pot',i:'pot',t:()=>'방 안에 솥 걸기',d:()=>'솥 하나 걸면 국밥집이 돼요. 짓기에서 살림을 눌러요',ok:()=>c('put:pot')||c('cook'),md:'build'},
 {k:'soup',i:'i_bowl',t:()=>c('cook')?'국 떠먹기':'국 끓이기',d:()=>c('cook')?'다 끓으면 솥을 다시 눌러요':food()?'버섯, 산나물, 무. 아무거나 넣어도 돼요':'넣을 게 없네요. 버섯이나 산나물부터 주워요',ok:()=>c('bowl'),at:home(()=>G.mode!=='hand'?null:c('cook')||food()?lift(nearest(o=>o.k==='pot',60),1.2):lift(pick('mush','herb','berry')||nearest(o=>['mush','herb'].includes(PICKN[o.k]?.[0]),70),.5))},
 {k:'boat',i:'plank',t:()=>`배 고치기 · 판자 ${mn(6,G.town.sum('plank',0))}/6 · 밧줄 ${mn(2,G.town.sum('rope',0))}/2`,d:()=>'만들기에서 만들어서 마을 알림판에 보태요. 밧줄은 풀을 뜯어서',ok:()=>G.town.lv>=1,at:home(()=>cnt('plank')>=6&&cnt('rope')>=2||G.town.ok()?lift(nearest(o=>o.k==='board',60),1.7):null)},
-{k:'shovel',i:'shovel',t:()=>'삽 만들기',d:()=>'바깥 섬에 가면 팔 데가 많아요',ok:()=>tool('shovel')||c('craft:shovel')||c('dig'),craft:'shovel',hi:'craft'},
+{k:'shovel',i:'shovel',t:()=>'삽 만들기',d:()=>'삽이 있으면 지도에 X 표시가 보여요',ok:()=>tool('shovel')||c('craft:shovel')||c('dig'),craft:'shovel',hi:'craft'},
 {k:'trip',i:'ic_boat',t:()=>'배 타고 바깥 섬 가기',d:()=>'세 시간마다 다른 섬이 떠올라요',ok:()=>c('trip'),at:home(()=>{const b=G.L.spots.boat;return[b[0],2.2,b[1]]})},
 {k:'dig',i:'digspot',t:()=>`X 표시 파보기 ${mn(2,c('dig'))}/2`,d:()=>'고물이 나오면 꼭 챙겨 와요',ok:()=>c('dig')>=2,at:()=>G.where==='home'?null:lift(nearest(o=>o.k==='digspot',70),.8)},
 {k:'junk',i:'p_radio',t:()=>'고물 놓고 써보기',d:()=>'우리 섬에 놓고 자꾸 쓰면 눈을 떠요',ok:()=>c('junk')>=1||c('woke')>=2,md:()=>G.where==='home'&&Object.keys(my.bag).some(k=>IT[k]?.k==='고물')?'build':null}];

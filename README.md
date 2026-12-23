@@ -3,7 +3,7 @@
 여럿이 섬 하나를 같이 키우는 생활 게임이에요. 지금 만드는 게 이거고, `seom/` 폴더에 다 들어 있어요. 이름은 아직 임시예요.
 
 - **해 보기**: claude.ai에 올려 둔 「우리 섬」 페이지를 열면 돼요. 내 컴퓨터에서 볼 땐 `seom` 폴더에서 `python3 -m http.server`를 켜고 `http://localhost:8000`을 열어요. 파일을 그냥 두 번 눌러서는 안 열려요.
-- **지금 되는 것**: 줍기, 베기, 캐기, 만들기, 끌어서 집 짓기, 땅 파고 쌓기, 밭, 낚시, 솥에 같이 넣어 끓이기, 오래 쓴 물건 눈 뜨기, 배 타고 바깥 섬 가기, 다리랑 등불이랑 쪽지 남기기, 채팅, 몸짓, 솜씨랑 직업, 마을 키우기
+- **지금 되는 것**: 줍기, 베기, 캐기, 만들기, 끌어서 집 짓기, 땅 파고 쌓기, 밭, 낚시, 솥에 같이 넣어 끓이기, 오래 쓴 물건 눈 뜨기, 아침마다 자리 바뀌는 X 표시 파기, 배 타고 바깥 섬 가기, 다리랑 등불이랑 쪽지 남기기, 채팅, 몸짓, 솜씨랑 직업, 마을 키우기
 - **아직 없는 것**: 큰 항구, 우리 서버, 광고
 - **기획**: `docs/onepage/`
 
@@ -15,6 +15,7 @@
 | 눈 뜨는 물건, 확률 | `seom/src/data.js`, `seom/src/pals.js` |
 | 집 짓기, 무슨 집이 되는지 | `seom/src/make.js`, `seom/src/build.js` |
 | 바깥 섬 | `seom/src/trip.js`, `seom/src/land.js` |
+| 우리 섬 X 표시 자리, 나오는 것 | `seom/src/live.js`의 `xmarks`, `seom/src/trip.js`의 `homeLoot` |
 | 처음 온 사람 길잡이 | `seom/src/guide.js` |
 | 창이랑 글 | `seom/src/sheets.js`, `seom/src/ui.js`, `seom/style.css` |
 | 노래랑 소리 | `seom/src/song.js`, `seom/src/snd.js`, `seom/src/tone.js` |
