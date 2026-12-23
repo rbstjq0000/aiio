@@ -1,11 +1,11 @@
 // 메아리섬. 모든 것을 잇는 곳
 import T from'./three.js';import{View,Q}from'./view.js';import{Me}from'./me.js';import{Cam}from'./cam.js';import{I,bind,read,onKey}from'./input.js';import{Sound,PARTN,SC}from'./sound.js';import{PART}from'./tone.js';import{Avatar,BR,TOP,HAT,NECK}from'./avatar.js';import*as P from'./places.js';import*as C from'./clock.js';import{BAR,FORM}from'./song.js';
-import{REG,RI,height,region,inland,road}from'./island.js';import{ground}from'./world.js';import*as S from'./solid.js';import{U}from'./gfx.js';import{Notes,spots,L,NC,SH,MI,PER,KIND}from'./notes.js';import{Stage,IC}from'./stage.js';import{Giants,GIFT,GN}from'./giant.js';import{Hush,WAVE}from'./hush.js';import{Life,POT}from'./life.js';import{Net,packLook,MODE,EMO}from'./net.js';import{Folk}from'./folk.js';import{People}from'./people.js';import{UI,$,h}from'./ui.js';import{Panel,UMB}from'./panel.js';import{Goal,MEDAL,LV,TITLE,medalOf,insLv,cnt,tot,power}from'./goal.js';import{IT,REWARD,EFF,lvOf}from'./data.js';import{pic}from'./art.js';import{wakeBy,lift}from'./air.js';
+import{REG,RI,height,region,inland,road}from'./island.js';import{ground}from'./world.js';import*as S from'./solid.js';import{U}from'./gfx.js';import{Notes,spots,L,NC,SH,MI,PER,KIND}from'./notes.js';import{Stage,IC}from'./stage.js';import{Giants,GIFT,GN}from'./giant.js';import{Hush,WAVE}from'./hush.js';import{Life,POT}from'./life.js';import{Net,packLook,openLook,MODE,EMO}from'./net.js';import{Folk}from'./folk.js';import{People}from'./people.js';import{UI,$,h}from'./ui.js';import{Panel,UMB}from'./panel.js';import{Goal,MEDAL,LV,TITLE,medalOf,insLv,cnt,tot,power}from'./goal.js';import{IT,REWARD,EFF,lvOf}from'./data.js';import{pic}from'./art.js';import{wakeBy,lift}from'./air.js';
 import*as SV from'./save.js';import{clamp,lerp,smooth,damp,angDiff,TAU,J,h2}from'./base.js';
 const cv=$('c'),wait=(ms=0)=>new Promise(r=>setTimeout(r,ms)),now=C.now,TEST=!!window.STOP;
 const G=window.G={on:false,rid:0,pin:null,listen:null,mirror:0,sv:SV.load(),W:innerWidth,H:innerHeight,C,P,I,L};
 {const old=await SV.hot(()=>G.sv);if(old&&(old.st.t||0)>=(G.sv.st.t||0))G.sv=old}
-let sv=G.sv;sv.tl=sv.tl||{};sv.song=sv.song&&sv.song.length?sv.song:[1,0,3,2,5,0,4,3];sv.lv=sv.lv||0;
+let sv=G.sv;sv.look=openLook(packLook(sv.look));sv.tl=sv.tl||{};sv.song=sv.song&&sv.song.length?sv.song:[1,0,3,2,5,0,4,3];sv.lv=sv.lv||0;
 const isNew=!sv.name;
 /* ── 섬 띄우기 ── */
 const prog=(p,t)=>{$('load').firstElementChild.style.width=(p*100).toFixed(1)+'%';if(t)$('loadt').textContent=t};
