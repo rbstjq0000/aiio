@@ -1,6 +1,6 @@
 // 빛, 안개, 바람을 모든 물체가 똑같이 쓰게 하는 곳
 import T from'./three.js';import{pnoise,clamp,rng,TAU,hstr}from'./base.js';
-export const U={uT:{value:0},uSun:{value:new T.Vector3(.4,.7,.3)},uZen:{value:new T.Color('#2f7fd6')},uHor:{value:new T.Color('#bfe4f2')},uGlow:{value:new T.Color('#fff2cf')},uFog:{value:.00085},uN:{value:null},uNight:{value:0},uShade:{value:.42},uP:{value:new T.Vector3()},uBeat:{value:0},uWind:{value:1},uStar:{value:0},uMute:{value:new T.Vector4()},uMutI:{value:0}};
+export const U={uT:{value:0},uSun:{value:new T.Vector3(.4,.7,.3)},uZen:{value:new T.Color('#2f7fd6')},uHor:{value:new T.Color('#bfe4f2')},uGlow:{value:new T.Color('#fff2cf')},uFog:{value:.00085},uN:{value:null},uNight:{value:0},uShade:{value:.42},uP:{value:new T.Vector3()},uBeat:{value:0},uWind:{value:1},uStar:{value:0},uMute:{value:new T.Vector4(0,0,1,0)},uMutI:{value:0}};
 /* 되풀이 소음 그림: r 큰 덩어리, g 다른 덩어리, b 결, a 잔 알갱이 */
 {const n=256,d=new Uint8Array(n*n*4),o=(x,y,p,k,s)=>{let v=0,a=.5,f=p;for(let i=0;i<k;i++){v+=pnoise(x*f,y*f,f,s+i*7)*a;a*=.5;f*=2}return v};
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=i/n,y=j/n,q=(j*n+i)*4;d[q]=clamp(.5+o(x,y,4,5,1)*.95)*255;d[q+1]=clamp(.5+o(x,y,6,4,50)*.95)*255;d[q+2]=clamp(1-Math.abs(o(x,y,8,3,90))*2.6)*255;d[q+3]=clamp(.5+o(x,y,32,2,130)*1.1)*255}
@@ -11,6 +11,8 @@ vec3 aerial(vec3 c,vec3 w){if(uMute.w>.002){float q=distance(w.xz,uMute.xy);floa
  float lo=exp(-max(min(w.y,cameraPosition.y),0.)*.007);float f=1.-exp(-pow(d*uFog*mix(.5,1.,lo),1.3));
  vec3 k=mix(uHor,uGlow,(pow(s,5.)*.55+pow(s,40.)*.3)*(1.-uNight*.7));k=mix(k,uZen,clamp(v.y*1.3,0.,.55));return mix(c,k,f);}
 float cloudShade(vec3 w){vec2 p=(w.xz+uSun.xz/max(uSun.y,.25)*(260.-w.y))*.00075+vec2(uT*.0011,uT*.0004);float n=texture2D(uN,p).r*.65+texture2D(uN,p*2.7+.3).g*.35;return mix(1.-uShade,1.,1.-smoothstep(.5,.63,n));}`;
+/* 그림자 그림의 가장자리에서 그림자를 서서히 푼다 */
+{const k='shadowmap_pars_fragment',a='return mix( 1.0, shadow, shadowIntensity );',s=T.ShaderChunk[k];if(s.includes(a))T.ShaderChunk[k]=s.replace(a,'vec2 sEd=min(shadowCoord.xy,1.-shadowCoord.xy);return mix(1.0,shadow,shadowIntensity*smoothstep(.0,.13,min(sEd.x,sEd.y)));')}
 /* 재질 하나를 만든다. 갈고리: vh 꼭짓점 머리, vn 방향 뒤, vb 자리, vp 화면 자리 뒤, fh 조각 머리, fc 색 뒤, fe 스스로 빛남 */
 const cache=new Map();
 export function mat(o={}){

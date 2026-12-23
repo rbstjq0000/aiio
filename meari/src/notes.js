@@ -8,7 +8,7 @@ export const SH=[],MI=[];SC.forEach((c,r)=>{const u=new Map(),D=c.div,A=SH[r]=ne
 /* ── 자리 정하기 ── */
 export const L=[];
 export function*spots(){if(L.length)return;const sp=REG.map(()=>[]),a=(id,x,y,z,tag,o)=>sp[RI[id]].push({x,y,z,tag,...o});
-  {const h=height(-1392,368);a('port',P.PIER[0]-6,2.7,P.PIER[1]+5,'부두 끝');a('port',-1250,height(-1250,128)+1.3,116,'광장 한가운데');a('port',-1250,height(-1250,128)+10.9,116,'등불 기둥 꼭대기');a('port',-1387.6,h+26,368,'종 등대 난간');a('port',-1392,1.1,250,'작은 배 위');const r=rng(5),R=P.ROOF.slice();for(let i=0;i<6&&R.length;i++){const q=R.splice(Math.floor(r()*R.length),1)[0];a('port',q[0],q[1]+1.2,q[2],'지붕 위')}}
+  {const h=height(-1392,368);a('port',P.PIER[0]-Math.sin(P.PIER[2])*15,2.75,P.PIER[1]-Math.cos(P.PIER[2])*15,'부두 위');a('port',-1250,height(-1250,128)+1.3,116,'광장 한가운데');a('port',-1250,height(-1250,128)+10.9,116,'등불 기둥 꼭대기');a('port',-1387.6,h+26,368,'종 등대 난간');a('port',-1392,1.1,250,'작은 배 위');const r=rng(5),R=P.ROOF.slice();for(let i=0;i<6&&R.length;i++){const q=R.splice(Math.floor(r()*R.length),1)[0];a('port',q[0],q[1]+1.2,q[2],'지붕 위')}}
   {const h=height(-800,-272);a('breath',-800,h+1.3,-272,'숨구멍 바닥');a('breath',-800,h+102,-272,'큰 물기둥 꼭대기');const g=P.GEY;a('breath',g[2][0],g[2][1]+33,g[2][2],'물기둥 위');a('breath',g[7][0],g[7][1]+30,g[7][2],'물기둥 위')}
   {const h=height(-845,150);a('eye',-838.7,h+31.2,150,'버들 하프 꼭대기');a('eye',-806,.7,176,'호수 위');a('eye',-880,.7,118,'호수 위')}
   {for(const i of[1,3,5,6,8]){const[x,t,z,H]=P.RIBS[i];a('ridge',x+2,t+H+2.7,z,'고래 갈비뼈 위')}a('ridge',140.3,height(140.3,-231)+15.4,-231,'얼음 피리 위');let b=[0,0,-9];for(let i=0;i<GN*GN;i++)if(H8[i]>b[2])b=[i%GN*G-HALF,Math.floor(i/GN)*G-HALF,H8[i]];a('ridge',b[0],height(b[0],b[1])+1.4,b[1],'섬에서 가장 높은 곳')}

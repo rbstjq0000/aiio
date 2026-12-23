@@ -65,7 +65,7 @@ export function makeSea(){const d=new Uint16Array(GN*GN*2);for(let i=0;i<GN*GN;i
     vec3 r=reflect(v,n);r.y=abs(r.y);float f=mix(.03,1.,pow(1.-max(dot(-v,n),0.),mix(4.6,2.6,calm)));f=mix(f,max(f,.5),calm*.9);
     vec3 s=skyCol(normalize(r));if(uRfOn>.5){vec4 q=texture2DProj(uRf,vR+vec4(n.xz*vR.w*.03,0.,0.));s=mix(s,q.rgb,q.a);}
     vec3 body=mix(uShal,uDeep,1.-exp(-max(dep,0.)*.13))*uLit;body*=.88+.3*texture2D(uNM,vW.xz*.004).b;
-    float al=mix(mix(.30,.86,1.-exp(-max(dep,0.)*.30)),.35,calm*.4);vec3 c=mix(body,s,clamp(f,0.,1.));al=max(al,f);
+    float al=mix(mix(.30,.86,1.-exp(-max(dep,0.)*.30)),.35,calm*.4);vec3 c=mix(body,s,clamp(f,0.,1.));al=max(max(al,f),smoothstep(5.5,10.5,dep));
     vec3 hf=normalize(uSun-v);float sp=pow(max(dot(n,hf),0.),420.)*2.2+pow(max(dot(n,hf),0.),60.)*.10;c+=uGlow*sp*(1.-uNight*.6)*(1.-calm*.6);
     float cr=texture2D(uN,vW.xz*.009+vec2(uT*.004,0.)).r;float fm=smoothstep(.66,.74,cr+texture2D(uNM,vW.xz*.05+uT*.01).b*.18)*(1.-calm)*smoothstep(2.,9.,dep);c=mix(c,vec3(.9)*uLit+uGlow*.1,fm*.10*smoothstep(900.,120.,dist));
     c=aerial(c,vW);gl_FragColor=vec4(c,al);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`});
