@@ -100,14 +100,14 @@ export class Avatar{constructor(scene,look,cast=true){this.scene=scene;this.bn=A
     const ft=faceTex();this.uf={uC:{value:new T.Vector2()},uBn:{value:this.bn[1]}};this.face=new T.Mesh(faceGeo(),mat({vc:false,map:ft,transparent:true,wrap:.5,depthWrite:false,vh:'uniform mat4 uBh;uniform vec2 uC;',vn:'objectNormal=mat3(uBh)*objectNormal;',vb:'vec3 transformed=(uBh*vec4(position,1.)).xyz;vMapUv=vec2((uv.x*.96+.02+uC.x)*.25,1.-((1.-uv.y)*.96+.02+uC.y)*.25);',fh:'uniform float uDk;',fe:'totalEmissiveRadiance+=diffuseColor.rgb*.12;if(uDk>0.){float dl=dot(diffuseColor.rgb,vec3(.33));float dm=smoothstep(.55,.12,dl)+smoothstep(.8,1.,dl);totalEmissiveRadiance+=vec3(.86,.95,1.)*uDk*dm*1.1;diffuseColor.a*=mix(1.,clamp(dm,0.,1.),uDk);}',u:{uC:this.uf.uC,uBh:this.uf.uBn,uDk:u.uDk}}));this.face.frustumCulled=false;this.face.renderOrder=2;this.g.add(this.face);
     scene.add(this.g);this.dress(look);this.t=Math.random()*9;this.ph=0;this.mode='walk';this.sp=0;this.lean=0;this.blink=2;this.tilt=0;this.pose={};this.k={umb:0,sled:0,tool:0,play:0,sq:0,sit:0}}
   dress(l){this.look={b:0,t:0,h:0,n:1,i:1,u:0,nc:0,...l};this.m.geometry=bodyGeo(this.look);if(this.pre)this.pre.geometry=this.m.geometry}
-  hide(v){this.g.visible=!v}
+  hide(v){this.g.visible=!v;if(this.sd&&v)this.sd.visible=false}
   /* 비치는 모습. 먼저 깊이만 그려 겹친 살이 두 번 비치지 않게 한다 */
   ghost(v){this.u.uGh.value=v?1:0;this.m.castShadow=!v;this.face.material.opacity=v?.6:1;const m=this.mat;m.transparent=!!v;m.depthWrite=!v;m.needsUpdate=true;if(v&&!this.pre){const d=this.pd=mat({vh:VH,vn:VN,vb:VB,fh:'varying float vG;uniform float uGh,uFill;',side:T.DoubleSide,transparent:true,u:this.u});d.colorWrite=false;this.pre=new T.Mesh(this.m.geometry,d);this.pre.frustumCulled=false;this.g.add(this.pre);this.pre.renderOrder=9;this.m.renderOrder=9.1;this.face.renderOrder=9.2}else if(!v&&this.pre){this.g.remove(this.pre);this.pd.dispose();this.pre=null;this.m.renderOrder=0;this.face.renderOrder=2}}
   /* 그림자에 물든 모습. 1이면 까맣고 눈만 빛난다 */
   dark(v,c){this.u.uDk.value=v;if(c)this.u.uDc.value.copy(c)}
   /* 얼굴 쪽에서 비추는 빛. 거울 볼 때 */
   fill(v){this.u.uFill.value=v}
-  dispose(){this.scene.remove(this.g);this.pd&&this.pd.dispose();this.mat.dispose();this.dep.dispose();this.face.material.dispose()}
+  dispose(){this.scene.remove(this.g);if(this.sd)this.scene.remove(this.sd);this.pd&&this.pd.dispose();this.mat.dispose();this.dep.dispose();this.face.material.dispose()}
   setFace(k){this.uf.uC.value.set(k&3,k>>2)}
   /* s: {mode, sp 빠르기, vy, turn, emo, play, beat, slope, hand(잡은 손 방향)} */
   update(dt,s){this.t+=dt;const t=this.t,k=this.k,b=this.bn,m=s.mode||'walk',sp=s.sp||0,run=clamp(sp/7),D=(q,v,r)=>k[q]=damp(k[q],v,r,dt);
@@ -140,4 +140,8 @@ export class Avatar{constructor(scene,look,cast=true){this.scene=scene;this.bn=A
     this.blink-=dt;if(this.blink<0)this.blink=2+Math.random()*3.5;if(e===0&&this.blink<.13)e=1;this.setFace(s.face??e);
     this.vel.set(0,(s.vy||0)*-.12*0,clamp(sp*.32,0,2.6)*-1);this.u.uGo.value=clamp(sp/10);this.e=e}
   land(v){this.k.sq=clamp(v/16)}
-  place(x,y,z,yaw,pitch=0,roll=0){this.g.position.set(x,y,z);this.g.rotation.set(pitch,yaw,roll,'YXZ')}}
+  place(x,y,z,yaw,pitch=0,roll=0){this.g.position.set(x,y,z);this.g.rotation.set(pitch,yaw,roll,'YXZ');if(SPOT.on)this.spot(x,y,z);else if(this.sd)this.sd.visible=false}
+  /* 그림자를 끈 화질에서 발밑에 까는 둥근 그늘. 땅의 기울기를 따라 눕는다 */
+  spot(x,y,z){const f=SPOT.at,h=f(x,z,y),k=clamp(1-(y-h)/7);let q=this.sd;if(k<=0||h<.03||this.u.uGh.value>.5){if(q)q.visible=false;return}if(!q){SPOT.m||(SPOT.g=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),SPOT.m=new T.MeshBasicMaterial({map:spotTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6,color:'#0a1420'}));q=this.sd=new T.Mesh(SPOT.g,SPOT.m);q.renderOrder=1;this.scene.add(q)}q.visible=true;const e=.35;SN.set(f(x-e,z,y)-f(x+e,z,y),2*e,f(x,z-e,y)-f(x,z+e,y)).normalize();if(SN.y<.55)SN.set(0,1,0);q.quaternion.setFromUnitVectors(UP,SN);q.position.set(x,h+.04,z);q.scale.setScalar(1.15+(1-k)*.9)}}
+const UP=new T.Vector3(0,1,0),SN=new T.Vector3();export const SPOT={on:false,at:()=>0};
+const spotTex=()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(255,255,255,.52)');r.addColorStop(.45,'rgba(255,255,255,.36)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)};

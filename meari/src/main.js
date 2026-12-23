@@ -1,5 +1,5 @@
 // 메아리섬. 모든 것을 잇는 곳
-import T from'./three.js';import{View,Q}from'./view.js';import{Me}from'./me.js';import{Cam}from'./cam.js';import{I,bind,read,onKey}from'./input.js';import{Sound,PARTN,SC}from'./sound.js';import{PART}from'./tone.js';import{Avatar,BR,TOP,HAT,NECK}from'./avatar.js';import*as P from'./places.js';import*as C from'./clock.js';import{BAR,FORM}from'./song.js';
+import T from'./three.js';import{View,Q}from'./view.js';import{Me}from'./me.js';import{Cam}from'./cam.js';import{I,bind,read,onKey}from'./input.js';import{Sound,PARTN,SC}from'./sound.js';import{PART}from'./tone.js';import{Avatar,BR,TOP,HAT,NECK,SPOT}from'./avatar.js';import*as P from'./places.js';import*as C from'./clock.js';import{BAR,FORM}from'./song.js';
 import{REG,RI,height,region,inland,road}from'./island.js';import{ground}from'./world.js';import*as S from'./solid.js';import{U}from'./gfx.js';import{Notes,spots,L,NC,SH,MI,PER,KIND}from'./notes.js';import{Stage,IC}from'./stage.js';import{Giants,GIFT,GN}from'./giant.js';import{Hush,WAVE}from'./hush.js';import{Life,POT}from'./life.js';import{Net,packLook,openLook,MODE,EMO}from'./net.js';import{Folk}from'./folk.js';import{People}from'./people.js';import{UI,$,h}from'./ui.js';import{Panel,UMB}from'./panel.js';import{Goal,MEDAL,LV,TITLE,medalOf,insLv,cnt,tot,power}from'./goal.js';import{IT,REWARD,EFF,lvOf}from'./data.js';import{pic}from'./art.js';import{wakeBy,lift}from'./air.js';
 import{Crew}from'./crew.js';import{Dream}from'./dream.js';import{DreamUI}from'./dreamui.js';import{sane,AURA,hasAura}from'./gear.js';import*as SV from'./save.js';import{clamp,lerp,smooth,damp,angDiff,TAU,J,h2}from'./base.js';
 const cv=$('c'),wait=(ms=0)=>new Promise(r=>setTimeout(r,ms)),now=C.now,TEST=!!window.STOP;
@@ -101,7 +101,8 @@ onKey.push((e,typing)=>{if(typing||!G.on||dream.on)return;const k=e.code;if(G.ph
 cv.addEventListener('pointerdown',e=>{if(dream.on){if(e.pointerType==='mouse'?e.button===0:e.clientX>innerWidth*.42)dream.tap();return}if(G.ph&&e.pointerType!=='mouse'){G.photo();return}if(!$('pop').hidden)$('pop').hidden=true;if(!$('wheel').hidden)ui.wheel(false);if(stage.on&&(e.pointerType==='mouse'?e.button===0:e.clientX>innerWidth*.42))hit()});
 /* ── 그리기 ── */
 const lvPh={bar:0,beat:0};let last=0,LK={},gho=[{id:'g0',ins:2},{id:'g1',ins:3},{id:'g2',ins:0}];
-function frame(dt,ft0){const ph=snd.phase(),t=now(),ct=snd.x?snd.x.currentTime:0;G.W=cv.clientWidth;G.H=cv.clientHeight;net.move(dt);const F=[...net.P.values()].filter(o=>o.look);G.near=F.filter(o=>G.dist(o)<72);
+SPOT.at=(x,z,y)=>Math.max(ground(x,z),S.top(x,z,y,.3));
+function frame(dt,ft0){SPOT.on=V.q===0&&!dream.on;const ph=snd.phase(),t=now(),ct=snd.x?snd.x.currentTime:0;G.W=cv.clientWidth;G.H=cv.clientHeight;net.move(dt);const F=[...net.P.values()].filter(o=>o.look);G.near=F.filter(o=>G.dist(o)<72);
   if(dream.on){dream.sound(dt);snd.want=dream.on?dream.r.reg:G.rid;if(snd.x){snd.tick();if((last+=dt)>.12){snd.mood();last=0}if(!snd.done&&snd.slow)snd.build(4)}nq.length=0;if(dream.on)dream.frame(dt,ph);panel.tick();crew.beat(dt);sT-=dt;if(sT<0){sT=8;keep();goal.roll();net.set({l:power(sv)})}return}
   const r=region(me.x,me.z);if(r!==rc){rc=r;rt=0}rt+=dt;if(rt>.9&&r!==G.rid||G.rid==null){G.rid=r;if(G.on){ui.place(REG[r].n,REG[r].sub);share()}}
   // 소리
