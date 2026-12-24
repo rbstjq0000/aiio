@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
 // 시험용 빌드에만. Makcha.exe -ddaktest 폴더 [-games 판수] [-skill 0~1] [-every 초] [-cheat] : 가짜 마우스로 접고 치면서 사진이랑 숫자를 남기고 꺼짐
-public class DdakTest : MonoBehaviour
+[DefaultExecutionOrder(200)] public class DdakTest : MonoBehaviour
 {
     static string dir; static Keyboard key; static Mouse mouse; static string Arg(string k, string d) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-" + k); return i < 0 || i + 1 >= a.Length ? d : a[i + 1]; }
     static bool Has(string k) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-" + k) > 0;
@@ -24,6 +24,14 @@ public class DdakTest : MonoBehaviour
     {
         var c = d.cam.GetComponent<Camera>(); if (!d.cam.enabled || p == "") return; float o = 0; foreach (var k in d.cam.keep) { var v = c.WorldToViewportPoint((Vector3)k); o = Mathf.Max(o, v.z < 0 ? 1 : Mathf.Max(-v.x, v.x - 1, -v.y, v.y - 1)); } if (!frame.TryGetValue(p, out var f)) frame[p] = f = new float[3]; f[0] += Time.unscaledDeltaTime; if (o > .002f) { f[1] += Time.unscaledDeltaTime; if (o > f[2] && o > .06f) Pic("밖_" + p); } f[2] = Mathf.Max(f[2], o);
     }
+    // 디딘 발이 몸 따라 미끄러지는지. 몸이 옮겨 가는 동안만 잼
+    readonly Transform[] foot = new Transform[4]; readonly Vector3[] fw = new Vector3[4], bw = new Vector3[2]; readonly bool[] dw = new bool[4]; float slip, slipT, bodyGo, most; int took;
+    void LateUpdate()
+    {
+        if (!d || !d.me || !d.cam.enabled || Time.deltaTime <= 0) return; if (!foot[0]) for (int w = 0; w < 2; w++) { var a = w == 0 ? d.me : d.him; a.Step += () => took++; foreach (var t in a.GetComponentsInChildren<Transform>()) { if (t.name == "FootL") foot[w * 2] = t; if (t.name == "FootR") foot[w * 2 + 1] = t; } }
+        for (int w = 0; w < 2; w++) { var a = w == 0 ? d.me : d.him; var g = a.transform.position - bw[w]; g.y = 0; bw[w] = a.transform.position; bool go = g.magnitude / Time.deltaTime > .15f && g.magnitude < .3f; if (go) bodyGo += g.magnitude; for (int i = 0; i < 2; i++) { int k = w * 2 + i; var p = foot[k].position; var s = p - fw[k]; s.y = 0; fw[k] = p; bool on = a.Down(i); if (go && on && dw[k]) { slip += s.magnitude; slipT += g.magnitude; } dw[k] = on; } }
+        if (d.phase != "" && d.phase != "걸어감") most = Mathf.Max(most, d.spot.magnitude);
+    }
     void Note(string s) { Debug.Log("[딱지] " + s); }
     void Pic(string s) => ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"{n++:000}_{s.Replace(" ", "")}.png"));
     void Mouse_(Vector2 delta, bool press, float wheel = 0) { var m = new MouseState { delta = delta, scroll = new Vector2(0, wheel) }; if (press) m = m.WithButton(MouseButton.Left); InputSystem.QueueStateEvent(mouse, m); }
@@ -33,12 +41,12 @@ public class DdakTest : MonoBehaviour
     IEnumerator Start()
     {
         Application.logMessageReceived += (m, s, t) => { if (t == LogType.Error || t == LogType.Exception) { errors++; File.AppendAllText(Path.Combine(dir, "errors.txt"), m + "\n" + s + "\n"); } };
-        if (Has("last")) Ddak.Began = 11; skill = float.Parse(Arg("skill", "0.6"), System.Globalization.CultureInfo.InvariantCulture); int want = int.Parse(Arg("games", "1")); float every = float.Parse(Arg("every", "0"), System.Globalization.CultureInfo.InvariantCulture); d = FindAnyObjectByType<Ddak>(); yield return new WaitForSeconds(1.5f); Pic("시작 전"); yield return Tap(Key.E); yield return new WaitForSeconds(.5f); if (!FindAnyObjectByType<Walker>().busy) { Note("시작 안 됨"); Application.Quit(); yield break; } t0 = Time.realtimeSinceStartup; bool cheat = Has("cheat"); float shut = 0; bool stuffed = false, turned = false; float quiet = 0;
+        if (Has("last")) Ddak.Began = 11; if (Has("wild")) Rule.Wild = 1; skill = float.Parse(Arg("skill", "0.6"), System.Globalization.CultureInfo.InvariantCulture); int want = int.Parse(Arg("games", "1")); float every = float.Parse(Arg("every", "0"), System.Globalization.CultureInfo.InvariantCulture); d = FindAnyObjectByType<Ddak>(); yield return new WaitForSeconds(1.5f); Pic("시작 전"); yield return Tap(Key.E); yield return new WaitForSeconds(.5f); if (!FindAnyObjectByType<Walker>().busy) { Note("시작 안 됨"); Application.Quit(); yield break; } t0 = Time.realtimeSinceStartup; bool cheat = Has("cheat"); float shut = 0; bool stuffed = false, turned = false; float quiet = 0;
         while (games < want && Time.realtimeSinceStartup - t0 < float.Parse(Arg("sec", (60 * want + 60).ToString()), System.Globalization.CultureInfo.InvariantCulture))
         {
             string p = d.phase; quiet += Time.unscaledDeltaTime; if (p != was) { flow += $"{p}({inPhase:0.0}) "; was = p; inPhase = 0; quiet = 0; err = new Vector2(Bell(), Bell()) * Mathf.Lerp(.055f, .010f, skill); hold = Rule.Full + .12f + Bell() * Mathf.Lerp(.25f, .05f, skill); stuffed = turned = false; shotT = .01f; if (p == "끝") { games++; Note($"끝난 판 {games}, 이긴 쪽 {(d.rule != null ? d.rule.Winner : -1)}, 흐른 시간 {Time.realtimeSinceStartup - t0:0}초"); } }
             inPhase += Time.unscaledDeltaTime; Edge(p); if (Has("burst") && p.EndsWith("치기") && p.StartsWith(Arg("burst", "0"))) { shut += Time.unscaledDeltaTime; if (shut > .066f) { shut = 0; Pic(p); } } else if (every > 0) { shut += Time.unscaledDeltaTime; if (shut > every) { shut = 0; Pic(p); } } else { if (shotT > 0 && inPhase > .45f) { shotT = 0; Pic(p); } }
-            if (d.last != null && d.last != seen) { seen = d.last; bool mine = p.StartsWith("0"); hits++; if (mine) { myHits++; if (seen.flip) myFlips++; } if (seen.flip) flips++; Note($"{(mine ? "나" : "덕배")} 침: 세기 {seen.power:0.00}, 겨냥 {seen.fit:0.00}, 합 {seen.q:0.00}, 제일 선 각도 {seen.peak:0}, 넘어감 {seen.flip}, 구른 시간 {seen.a.Sec:0.00}/{seen.b.Sec:0.00}"); }
+            if (d.last != null && d.last != seen) { seen = d.last; bool mine = p.StartsWith("0"); hits++; if (mine) { myHits++; if (seen.flip) myFlips++; } if (seen.flip) flips++; Note($"{(mine ? "나" : "덕배")} 침: 세기 {seen.power:0.00}, 겨냥 {seen.fit:0.00}, 합 {seen.q:0.00}, 제일 선 각도 {seen.peak:0}, 넘어감 {seen.flip}, 구른 시간 {seen.a.Sec:0.00}/{seen.b.Sec:0.00}, 멈춘 자리 ({seen.stop.x * 100:0}, {seen.stop.y * 100:0})cm{(seen.far ? " 너무 멀어서 다시 놓음" : "")}"); }
             // 단계마다 손이 할 일
             bool press = false; var delta = Vector2.zero; float wheel = 0;
             if (p == "고르기") { delta.x = Mathf.Sin(inPhase * 5) * 6; press = inPhase > .9f && Mathf.Repeat(inPhase, .3f) < .1f; }
@@ -49,7 +57,7 @@ public class DdakTest : MonoBehaviour
             else if (p == "끝" && inPhase > 1.2f && games < want) { yield return Tap(Key.E); }
             Mouse_(delta, press, wheel); down = press; yield return null;
         }
-        Note("흐름 " + flow); foreach (var f in frame) Note($"화면 {f.Key}: {f.Value[0]:0.0}초 가운데 밖에 {f.Value[1]:0.00}초, 제일 많이 나간 것 {f.Value[2] * 100:0}%"); Note($"다 함. 판 {games}, 친 것 {hits}, 넘어간 것 {flips}, 내가 친 것 {myHits} 넘긴 것 {myFlips}, 오류 {errors}, 화면 수 {Time.frameCount / Time.realtimeSinceStartup:0}"); InputSystem.QueueStateEvent(key, new KeyboardState()); Mouse_(Vector2.zero, false); yield return Tap(Key.Escape); yield return new WaitForSeconds(1.5f); Pic("그만둠"); Note("그만둔 뒤 멈춘 시간 " + Time.timeScale + ", 걷기 " + !FindAnyObjectByType<Walker>().busy); yield return new WaitForSeconds(.5f); Application.Quit();
+        Note("흐름 " + flow); foreach (var f in frame) Note($"화면 {f.Key}: {f.Value[0]:0.0}초 가운데 밖에 {f.Value[1]:0.00}초, 제일 많이 나간 것 {f.Value[2] * 100:0}%"); Note($"자리 옮긴 것 {bodyGo:0.0}m, 걸음 {took}, 그동안 디딘 발이 밀린 것 몸이 간 거리의 {100 * slip / Mathf.Max(.01f, slipT):0}%, 가운데가 제일 멀리 간 것 {most * 100:0}cm"); Note($"다 함. 판 {games}, 친 것 {hits}, 넘어간 것 {flips}, 내가 친 것 {myHits} 넘긴 것 {myFlips}, 오류 {errors}, 화면 수 {Time.frameCount / Time.realtimeSinceStartup:0}"); InputSystem.QueueStateEvent(key, new KeyboardState()); Mouse_(Vector2.zero, false); yield return Tap(Key.Escape); yield return new WaitForSeconds(1.5f); Pic("그만둠"); Note("그만둔 뒤 멈춘 시간 " + Time.timeScale + ", 걷기 " + !FindAnyObjectByType<Walker>().busy); yield return new WaitForSeconds(.5f); Application.Quit();
     }
 }
 #endif

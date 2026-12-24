@@ -90,7 +90,7 @@ public class Acting : MonoBehaviour
     {
         float dt = Mathf.Min(Time.deltaTime, .05f); w = Mathf.MoveTowards(w, want, dt * 3.2f); if (w <= 0) { fresh = true; return; }
         foreach (var b in all) b.was = b.t.localRotation; var hipWas = hips.t.localPosition;
-        if (fresh) { for (int i = 0; i < N; i++) { x[i] = to.v[i]; vel[i] = 0; } fresh = false; }
+        if (fresh) { for (int i = 0; i < N; i++) { x[i] = to.v[i]; vel[i] = 0; } fresh = false; foot[0] = Spot(0); foot[1] = Spot(1); bodyWas = transform.position; footT[0] = footT[1] = 1; }
         else if (dt > 0)
             for (int i = 0; i < N; i++)
             {
@@ -108,17 +108,37 @@ public class Acting : MonoBehaviour
             float yaw = Mathf.Clamp(Mathf.Atan2(loc.x, loc.z) * Mathf.Rad2Deg, -72, 72), pit = Mathf.Clamp(-Mathf.Asin(Mathf.Clamp(loc.y, -1, 1)) * Mathf.Rad2Deg, -48, 42);
             head.t.rotation = Quaternion.Slerp(q, c * Quaternion.Euler(pit, yaw, 0), lw) * head.rest;
         }
-        for (int i = 0; i < 2; i++)
+        Feet(dt); for (int i = 0; i < 2; i++)
         {
             float s = i == 0 ? 1 : -1; int h = 15 + i * 3, f = 27 + i * 3;
             var at = transform.TransformPoint(new Vector3(x[h], x[h + 1] + hop, x[h + 2])); if (i == 0) { if (shake > 0) at += body * new Vector3(Mathf.PerlinNoise(t * 21, 0) - .5f, Mathf.PerlinNoise(0, t * 24) - .5f, Mathf.PerlinNoise(t * 19, 7) - .5f) * shake; at = Vector3.Lerp(at, reach, reachW); }
             Two(au[i], al[i], aUp[i], aFore[i], aU, aF, at, body * new Vector3(s * x[21 + i], -1, -x[23 + i]), x[25 + i] * s);
             // 발. 뒤꿈치를 들면 발끝으로 버팀
-            float tip = x[33 + i], r = Mathf.Max(0, tip) * Mathf.Deg2Rad, toe = .088f; var a = ankle[i] + new Vector3(x[f], x[f + 1] + hop, x[f + 2]); a.z += toe - toe * Mathf.Cos(r) + ankle[i].y * Mathf.Sin(r) ; a.y += toe * Mathf.Sin(r) + ankle[i].y * (Mathf.Cos(r) - 1);
-            Two(lu[i], ll[i], lUp[i], lFore[i], lU, lF, transform.TransformPoint(a), body * new Vector3(s * .16f + Mathf.Sin(x[35 + i] * Mathf.Deg2Rad) * .7f, .1f, 1), 0);
+            float up = Mathf.Sin(footT[i] * Mathf.PI); float tip = x[33 + i] + 16 * up * (footT[i] < .5f ? 1 : .3f), r = Mathf.Max(0, tip) * Mathf.Deg2Rad, toe = .088f; var a = ankle[i] + new Vector3(x[f], x[f + 1] + hop, x[f + 2]); a.z += toe - toe * Mathf.Cos(r) + ankle[i].y * Mathf.Sin(r) ; a.y += toe * Mathf.Sin(r) + ankle[i].y * (Mathf.Cos(r) - 1);
+            Two(lu[i], ll[i], lUp[i], lFore[i], lU, lF, transform.TransformPoint(a) + foot[i] - Spot(i) + Vector3.up * footH[i] * up, body * new Vector3(s * .16f + Mathf.Sin(x[35 + i] * Mathf.Deg2Rad) * .7f, .1f, 1), 0);
             ft[i].t.rotation = body * Quaternion.Euler(tip, x[35 + i], 0) * ft[i].rest;
         }
         if (w < 1) { float k = Mathf.SmoothStep(0, 1, w); foreach (var b in all) b.t.localRotation = Quaternion.Slerp(b.was, b.t.localRotation, k); hips.t.localPosition = Vector3.Lerp(hipWas, hips.t.localPosition, k); }
+    }
+
+    // 발은 디딘 데 붙어 있다가, 몸이 멀어지면 한 발씩 떼서 따라옴. 서서 미끄러지지 않게
+    readonly Vector3[] foot = new Vector3[2], footA = new Vector3[2]; readonly float[] footT = { 1, 1 }, footS = { .2f, .2f }, footH = new float[2]; Vector3 bodyWas; public event System.Action Step;
+    public bool Down(int i) => footT[i] >= 1 && x[28 + i * 3] <= .06f && hop < .01f;
+    Vector3 Spot(int i) { var p = transform.TransformPoint(new Vector3(ankle[i].x + x[27 + i * 3], 0, ankle[i].z + x[29 + i * 3])); p.y = transform.position.y; return p; }      // 자세대로면 발이 있을 자리
+    void Feet(float dt)
+    {
+        float Lag(int i) => (foot[i] - Spot(i)).magnitude; bool Up(int i) => x[28 + i * 3] > .06f;
+        var at = transform.position; var go = at - bodyWas; go.y = 0; bodyWas = at; float speed = dt > 0 ? go.magnitude / dt : 0;
+        for (int i = 0; i < 2; i++)
+        {
+            foot[i].y = at.y; var to = Spot(i); if (hop > .01f || Lag(i) > .7f) { foot[i] = to; footT[i] = 1; continue; }
+            if (Up(i)) { foot[i] = Vector3.MoveTowards(foot[i], to, dt * 4); footT[i] = 1; continue; }      // 자세가 들고 있는 발은 그냥 따라옴
+            if (footT[i] < 1) { footT[i] = Mathf.Min(1, footT[i] + dt / footS[i]); foot[i] = Vector3.Lerp(footA[i], to, Mathf.SmoothStep(0, 1, footT[i])); if (footT[i] >= 1 && footH[i] > .026f) Step?.Invoke(); }
+        }
+        int k; if (footT[0] < 1 && footT[1] < 1) return;
+        if (footT[0] >= 1 && footT[1] >= 1) { float a = Lag(0), b = Lag(1); k = Mathf.Abs(a - b) < .01f ? Vector3.Dot(Spot(0) - foot[0], transform.right) >= 0 ? 0 : 1 : a > b ? 0 : 1; if (Lag(k) < (speed > .10f ? .055f : .03f)) return; }      // 가는 쪽 발부터
+        else { k = footT[0] < 1 ? 1 : 0; if (Lag(k) < .17f || footT[1 - k] < .5f) return; }
+        if (Up(k)) return; footA[k] = foot[k]; footT[k] = 0; footS[k] = Mathf.Clamp(.21f - Lag(k) * .35f, .12f, .20f); footH[k] = Mathf.Clamp(.015f + Lag(k) * .22f, .02f, .055f);
     }
 
     // 마디 둘짜리(팔, 다리)를 to에 갖다 댐. pole은 팔꿈치나 무릎이 나갈 쪽

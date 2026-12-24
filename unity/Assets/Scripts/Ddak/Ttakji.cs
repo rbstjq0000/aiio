@@ -14,10 +14,10 @@ public class Ttakji : MonoBehaviour
     }
 
     // 손에 쥠. sec를 주면 있던 자리에서 손으로 빨려 들듯 옮겨 감
-    Vector3 ha; Quaternion hq; float holdT = 1, holdSec; Vector3 Grip => new Vector3(-.016f, .002f, .016f + card.Half * .60f); static readonly Quaternion GripR = Quaternion.Euler(0, 0, -90);
-    public void Hold(Transform palm, float sec = 0)
+    Vector3 ha; Quaternion hq; float holdT = 1, holdSec; int slot; Vector3 Grip => new Vector3(-.016f - .012f * slot, .002f, .016f + card.Half * .60f); static readonly Quaternion GripR = Quaternion.Euler(0, 0, -90);
+    public void Hold(Transform palm, float sec = 0, int slot = 0)   // slot은 겹쳐 쥘 때 몇 번째인지
     {
-        track = null; restU = 1; gap = curl = flutter = 0; transform.SetParent(palm, sec > 0); transform.localScale = Vector3.one; ha = transform.localPosition; hq = transform.localRotation; holdSec = sec; holdT = sec > 0 ? 0 : 1; if (sec <= 0) { transform.localPosition = Grip; transform.localRotation = GripR; }
+        this.slot = slot;         track = null; restU = 1; gap = curl = flutter = 0; transform.SetParent(palm, sec > 0); transform.localScale = Vector3.one; ha = transform.localPosition; hq = transform.localRotation; holdSec = sec; holdT = sec > 0 ? 0 : 1; if (sec <= 0) { transform.localPosition = Grip; transform.localRotation = GripR; }
     }
 
     public void ToStage() { holdT = 1; transform.SetParent(stage, true); transform.localScale = Vector3.one; }
