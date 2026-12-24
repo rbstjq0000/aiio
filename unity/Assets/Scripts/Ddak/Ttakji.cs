@@ -1,0 +1,74 @@
+using UnityEngine;
+
+// 딱지 한 장의 겉모습. 어디로 튀고 뒤집히는지는 Rule이 정해 주고, 여기선 그대로 따라 그리면서 종이가 휘고 떠는 것만 보탬
+public class Ttakji : MonoBehaviour
+{
+    [HideInInspector] public Card card; [HideInInspector] public float gap, flutter; Vector3 lift = Vector3.forward;   // 들뜬 쪽(판 기준)
+    Mesh mesh; Vector3[] src, now, nor, nn; float curl, shown = -1, fat, soak; float restU = 1, restT, time, spin; Vector3 shownDir, p0, p1; Quaternion q0, q1; Rule.Track track; Vector3 up0; Transform stage; Ddak game;
+    public bool Flying => track != null; public float Turned => Vector3.Angle(up0, transform.localRotation * Vector3.up); public float Clock => time;
+
+    public static Ttakji Make(Ddak g, Card card, Mesh shape, Material m)
+    {
+        var o = new GameObject("딱지 " + card.Name); var t = o.AddComponent<Ttakji>(); t.game = g; t.stage = g.stage; t.card = card; t.mesh = Instantiate(shape); t.mesh.MarkDynamic(); t.mesh.bounds = new Bounds(Vector3.zero, Vector3.one * card.Half * 3); o.AddComponent<MeshFilter>().sharedMesh = t.mesh; o.AddComponent<MeshRenderer>().sharedMaterial = m;
+        t.src = shape.vertices; t.nor = shape.normals; t.now = new Vector3[t.src.Length]; t.nn = new Vector3[t.src.Length]; return t;
+    }
+
+    // 손에 쥠
+    public void Hold(Transform palm)
+    {
+        track = null; restU = 1; gap = curl = flutter = 0; transform.SetParent(palm, false); transform.localScale = Vector3.one; transform.localPosition = new Vector3(-.016f, .002f, .016f + card.Half * .60f); transform.localRotation = Quaternion.Euler(0, 0, -90);
+    }
+
+    public void ToStage() { transform.SetParent(stage, true); transform.localScale = Vector3.one; }
+
+    public void Play(Rule.Track t) { ToStage(); track = t; time = 0; restU = 1; flutter = 0; up0 = t.r[0] * Vector3.up; Follow(); }
+
+    void Follow()
+    {
+        float x = Mathf.Min(time / Rule.Tick, track.p.Count - 1.001f); int i = Mathf.Max(0, (int)x); float u = x - i; var p = Vector3.Lerp(track.p[i], track.p[i + 1], u); p.y += game.Floor(p.x, p.z);
+        var r = Quaternion.Slerp(track.r[i], track.r[i + 1], u); spin = Quaternion.Angle(track.r[i], track.r[i + 1]) / Rule.Tick; transform.localPosition = p; transform.localRotation = r;
+    }
+
+    // 손이나 바닥에서 딴 데로 포물선을 그리며 옮겨 감
+    public System.Collections.IEnumerator Fly(Vector3 to, Quaternion r, float sec, float high)
+    {
+        ToStage(); track = null; restU = 1; gap = curl = flutter = 0; Vector3 a = transform.localPosition; var q = transform.localRotation;
+        for (float t = 0; t < sec; t += Time.deltaTime) { if (!this) yield break; float u = t / sec; transform.localPosition = Vector3.Lerp(a, to, u) + Vector3.up * high * 4 * u * (1 - u); transform.localRotation = Quaternion.Slerp(q, r, Mathf.SmoothStep(0, 1, u)); yield return null; }
+        if (!this) yield break; transform.localPosition = to; transform.localRotation = r;
+    }
+
+    public bool Done => track == null || time >= track.Sec;
+
+    // 바닥에 자리 잡음. 종이가 도로 펴지면서 한쪽이 스르르 들뜸
+    public void Lie(Vector2 at, float yaw, bool face, float gap, float side, float sec)
+    {
+        ToStage(); track = null; this.gap = gap; float a = (yaw + side * 90) * Mathf.Deg2Rad; lift = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)); p0 = transform.localPosition; q0 = transform.localRotation; p1 = new Vector3(at.x, Rule.Lie(card, gap) + game.Floor(at.x, at.y), at.y);
+        q1 = Quaternion.AngleAxis(Rule.Tilt(gap), Vector3.Cross(lift, Vector3.up)) * Quaternion.Euler(0, yaw, 0) * (face ? Quaternion.identity : Quaternion.Euler(0, 0, 180)); if (!face) { var alt = Quaternion.AngleAxis(Rule.Tilt(gap), Vector3.Cross(lift, Vector3.up)) * Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(180, 0, 0); if (Quaternion.Angle(q0, alt) < Quaternion.Angle(q0, q1)) q1 = alt; }
+        restT = Mathf.Max(.01f, sec); restU = 0; if (sec <= 0) { restU = .999f; }
+    }
+
+    void Update()
+    {
+        float dt = Time.deltaTime, c;
+        if (track != null) { time += dt; Follow(); curl = Mathf.MoveTowards(curl, 0, dt * .06f); c = curl + Mathf.Sin(time * 70) * .0045f * Mathf.Clamp01(spin / 500); }
+        else
+        {
+            if (restU < 1) { restU = Mathf.Min(1, restU + dt / restT); float u = 1 - Mathf.Pow(1 - restU, 3); transform.localPosition = Vector3.Lerp(p0, p1, u); transform.localRotation = Quaternion.Slerp(q0, q1, u); curl = Mathf.Lerp(0, .0040f + .0065f * gap, u); }
+            c = curl; if (gap > 0 && restU >= 1) c += Mathf.Max(0, Mathf.PerlinNoise(Time.time * 1.7f, card.paper * 3.1f) - .55f) * .012f * gap + flutter * (.0050f + .0042f * Mathf.Sin(Time.time * 47));
+        }
+        Bend(c); float want = card.wet ? 1 : 0; if (soak != want) { soak = Mathf.MoveTowards(soak, want, dt * 1.5f); var b = new MaterialPropertyBlock(); b.SetColor("_BaseColor", Color.Lerp(Color.white, new Color(.56f, .55f, .60f), soak)); GetComponent<Renderer>().SetPropertyBlock(b); }
+    }
+
+    // 들뜬 쪽을 말아 올림
+    void Bend(float c)
+    {
+        var d = transform.parent == stage ? Quaternion.Inverse(transform.localRotation) * lift : Vector3.forward; d.y = 0; d.Normalize(); if (fat == card.Fat && Mathf.Abs(c - shown) < .00004f && (d - shownDir).sqrMagnitude < 1e-4f) return; shown = c; shownDir = d; float s = transform.up.y >= 0 ? c : -c, h = card.Half; if (fat != card.Fat) fat = card.Fat;
+        for (int i = 0; i < src.Length; i++)
+        {
+            var p = src[i]; p.y *= fat; float t = Mathf.Max(0, (p.x * d.x + p.z * d.z) / h * .8f + .2f); p.y += s * t * t; now[i] = p; float k = s * 1.6f * t / h; var n = nor[i]; nn[i] = new Vector3(n.x - d.x * k * n.y, n.y + k * (n.x * d.x + n.z * d.z), n.z - d.z * k * n.y);
+        }
+        mesh.vertices = now; mesh.normals = nn;
+    }
+
+    void OnDestroy() { Destroy(mesh); }
+}

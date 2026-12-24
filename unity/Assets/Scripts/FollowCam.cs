@@ -14,6 +14,9 @@ public class FollowCam : MonoBehaviour
     [HideInInspector] public Pose shot; [HideInInspector] public float shotFov = 40, near; [HideInInspector] public bool shooting, still;
     Vector3 at; float d, mix, close, fov; Camera cam;
 
+    // 놀이 카메라한테 넘겨줬다가 그 자리에서부터 다시 따라감
+    public void Back(Vector3 p, Quaternion r, float f) { shot = new Pose(p, r); shotFov = f; mix = 1; shooting = false; enabled = true; }
+
     void Start() { cam = GetComponent<Camera>(); fov = cam.fieldOfView; if (target) at = target.position + aim; d = dist; Lock(true); Place(1000); }
 
     static void Lock(bool on) { Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None; Cursor.visible = !on; }

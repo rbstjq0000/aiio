@@ -36,10 +36,19 @@ def star(d, x, y, r, c, n=5, k=.45, a0=-math.pi / 2):
     d.polygon([(x + math.cos(a0 + i * math.pi / n) * (r if i % 2 == 0 else r * k), y + math.sin(a0 + i * math.pi / n) * (r if i % 2 == 0 else r * k)) for i in range(n * 2)], fill=c)
 
 
-def rays(d, x, y, r, c, n=16):
-    for i in range(n):
-        a = i / n * math.tau
-        d.polygon([(x, y), (x + math.cos(a) * r, y + math.sin(a) * r), (x + math.cos(a + math.pi / n) * r, y + math.sin(a + math.pi / n) * r)], fill=c)
+def dots(d, box, c, gap=64, r0=20, r1=4, slant=.5):
+    """점무늬. 위에서 아래로 갈수록 작아짐. 햇살처럼 퍼지는 무늬는 욱일기로 보여서 안 씀"""
+    x0, y0, x1, y1 = box; j = 0; y = y0
+    while y < y1 + r0:
+        r = r0 + (r1 - r0) * (y - y0) / max(1, y1 - y0); x = x0 + (gap * slant if j % 2 else 0)
+        while x < x1 + r0: d.ellipse((x - r, y - r, x + r, y + r), fill=c); x += gap
+        y += gap * .5; j += 1
+
+
+def slash(d, box, c, w=44, gap=96, lean=.45):
+    """비스듬한 줄무늬"""
+    x0, y0, x1, y1 = box; k = (y1 - y0) * lean; x = x0 - k
+    while x < x1 + k: d.polygon([(x + k, y0), (x + k + w, y0), (x + w, y1), (x, y1)], fill=c); x += gap
 
 
 # ── 간판 ── 글씨만 하얀 그림(칠은 블렌더에서)
@@ -60,7 +69,7 @@ def bags():
     for i, (t, bg, fg, c3, k, sub) in enumerate(L):
         p = new(W, H, bg); d = ImageDraw.Draw(p)
         light = tuple(min(255, int(int(bg[j:j + 2], 16) * 1.18 + 14)) for j in (1, 3, 5))
-        rays(d, W / 2, 400, 560, light, 18)
+        (dots(d, (0, 40, W, 420), light, 60, 24, 5) if i % 2 == 0 else slash(d, (0, 0, W, H), light, 40, 92))
         d.rectangle((0, 0, W, 46), fill=c3); d.rectangle((0, H - 46, W, H), fill=c3)
         for x in range(0, W, 16): d.line((x, 0, x, 40), fill=bg, width=3); d.line((x, H - 40, x, H), fill=bg, width=3)
         d.ellipse((W / 2 - 170, 270, W / 2 + 170, 560), fill=c3)
@@ -117,7 +126,7 @@ def chalk():
 # ── 종이 ── 포스터, 손글씨, 전단지
 def papers():
     W = 2048; im = new(W, 1024, '#f4ead2')
-    a = new(512, 680, '#f6ecd0'); d = ImageDraw.Draw(a); d.rectangle((24, 24, 488, 440), fill='#2f6fb4'); rays(d, 256, 440, 400, '#3f82c8', 20); d.rectangle((0, 441, 512, 680), fill='#f6ecd0'); d.rectangle((0, 0, 23, 680), fill='#f6ecd0'); d.rectangle((489, 0, 512, 680), fill='#f6ecd0'); d.rectangle((0, 0, 512, 23), fill='#f6ecd0')
+    a = new(512, 680, '#f6ecd0'); d = ImageDraw.Draw(a); d.rectangle((24, 24, 488, 440), fill='#2f6fb4'); dots(d, (40, 40, 480, 430), '#3f82c8', 56, 6, 20); d.rectangle((0, 441, 512, 680), fill='#f6ecd0'); d.rectangle((0, 0, 23, 680), fill='#f6ecd0'); d.rectangle((489, 0, 512, 680), fill='#f6ecd0'); d.rectangle((0, 0, 512, 23), fill='#f6ecd0')
     d.ellipse((136, 96, 376, 336 + 60), fill='#fff6e0')
     for q, c in ((1.0, '#e8583a'), (.66, '#f2a52c'), (.34, '#ffe27a')): d.polygon([(256 + x * 88 * q, 366 - y * 236 * q) for x, y in ((0, 1), (.30, .72), (.42, .80), (.78, .42), (.86, .18), (.62, 0), (-.62, 0), (-.88, .20), (-.72, .50), (-.40, .60), (-.28, .82))], fill=c)
     text(a, (256, 520), '불조심', 118, '#c8382a', bold=.08); text(a, (256, 622), '꺼진 불도 다시 보자', 44, '#2a2a30', bold=.05); im.paste(a, (0, 0))
@@ -125,7 +134,7 @@ def papers():
     d.polygon([(214, 196), (298, 196), (278, 352), (234, 352)], fill='#4a4a54'); d.ellipse((196, 118, 316, 238), fill='#8a8a94'); [d.line((200 + k * 16, 130, 200 + k * 16, 226), fill='#5a5a64', width=3) for k in range(1, 7)]; d.rectangle((196, 206, 316, 222), fill='#e0b040'); star(d, 150, 150, 26, '#f2a52c'); star(d, 366, 300, 30, '#f2a52c'); star(d, 352, 140, 18, '#3f82c8')
     text(b, (256, 520), '노래자랑', 108, '#2a2a30', bold=.08); text(b, (256, 622), '토요일 샛별 슈퍼 앞', 44, '#c8382a', bold=.05); im.paste(b, (512, 0))
     c = new(512, 340, '#f7efd8'); text(c, (256, 120), '외상 사절', 104, '#1f3f9a', bold=.03, ang=2); text(c, (256, 240), '주인 백', 44, '#c8382a', bold=.02, ang=-1); im.paste(c, (1024, 0))
-    e = new(512, 340, '#fdf6e4'); text(e, (256, 110), '얼음 있음', 104, '#c8382a', bold=.04, ang=-2); text(e, (256, 236), '막걸리 두부 콩나물', 50, '#24262c', bold=.02, ang=1); im.paste(e, (1024, 340))
+    e = new(512, 340, '#fdf6e4'); text(e, (256, 110), '얼음 있음', 104, '#c8382a', bold=.04, ang=-2); text(e, (256, 236), '두부 콩나물 부탄가스', 50, '#24262c', bold=.02, ang=1); im.paste(e, (1024, 340))
     f = new(512, 340, '#f6e9c4'); text(f, (256, 84), '자전거 수리', 66, '#24262c', bold=.05); text(f, (256, 178), '골목 끝 파란 대문', 46, '#24262c', bold=.02); [ImageDraw.Draw(f).line((x, 236, x, 340), fill='#a89a78', width=3) for x in range(0, 513, 64)]; im.paste(f, (1536, 0))
     g = new(512, 340, '#ffe08a'); text(g, (256, 100), '방 있음', 116, '#b8281e', bold=.06); text(g, (256, 230), '햇볕 잘 듦', 56, '#24262c', bold=.03); im.paste(g, (1536, 340))
     h = new(1024, 340, '#e2432c'); d = ImageDraw.Draw(h); d.rounded_rectangle((14, 14, 1009, 325), 26, outline='#fff3d2', width=8)
@@ -147,7 +156,7 @@ def arcade():
     for i in range(6): d.ellipse((10 + i * 22, 590 + (i % 2) * 26, 90 + i * 22, 670 + (i % 2) * 26), fill='#b8c4d8')
     for x, y in ((600, 380), (700, 300), (790, 420), (880, 340), (680, 470)): d.rectangle((x, y, x + 34, y + 22), fill='#ff8a7a'); d.rectangle((x - 14, y - 14, x + 12, y), fill='#d8e4ff'); d.rectangle((x + 20, y - 14, x + 46, y), fill='#d8e4ff')
     text(im, (512, 110), '1등 SGU 98800', 62, '#ffd35a', bold=.06); text(im, (512, 210), '동전을 넣으시오', 56, '#ff8a7a', bold=.05)
-    m = new(1024, 256, '#f7c83a'); d = ImageDraw.Draw(m); rays(d, 512, 128, 700, '#ffdb6a', 24); text(m, (512, 128), '방구차 대작전', 128, '#c8281e', bold=.09, edge='#fffaf0', ew=10, ang=2); im.paste(m, (0, 768))
+    m = new(1024, 256, '#f7c83a'); d = ImageDraw.Draw(m); slash(d, (0, 0, 1024, 256), '#ffdb6a', 52, 118); text(m, (512, 128), '방구차 대작전', 128, '#c8281e', bold=.09, edge='#fffaf0', ew=10, ang=2); im.paste(m, (0, 768))
     save(im, 'arcade.png')
 
 
@@ -169,5 +178,69 @@ def bars():
     save(im, 'bars.png')
 
 
-chalk(); tags(); bags(); papers(); arcade(); bars()
+# ── 딱지 접을 종이 ── 한 장에 여섯 가지. 달력, 우유갑, 시험지, 과자 상자, 숙제장 표지, 장판. 2002년 6월 1일은 토요일
+def papers2():
+    Q = 1024; im = new(Q * 3, Q * 2, '#ffffff'); r = random.Random(11)
+
+    def pen(d, pts, c, w):   # 손으로 그은 펜 자국
+        for a, b in zip(pts, pts[1:]):
+            n = max(2, int(math.dist(a, b) / 2))
+            for i in range(n): t = i / n; x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t; q = w * (.8 + .25 * math.sin(x * .05 + y * .03)); d.ellipse((x - q, y - q, x + q, y + q), fill=c)
+    ring = lambda x, y, a, b, k=0: [(x + math.cos(i / 30 * 6.7 + k) * a * (1 + i * .003), y + math.sin(i / 30 * 6.7 + k) * b * (1 + i * .003)) for i in range(31)]
+    # 달력
+    a = new(Q, Q, '#fbf8ee'); d = ImageDraw.Draw(a); d.rectangle((0, 0, Q, 170), fill='#2d5fa6'); text(a, (150, 88), '6', 170, '#ffffff', bold=.09); text(a, (400, 62), '2002', 74, '#ffffff', bold=.05, gap=6); text(a, (390, 126), '샛별상회', 44, '#cfe0f6', bold=.04)
+    for i, t in enumerate('일월화수목금토'): text(a, (84 + i * 143, 222), t, 52, '#d23a2e' if i == 0 else '#2d5fa6' if i == 6 else '#3a3a42', bold=.05)
+    d = ImageDraw.Draw(a); d.line((20, 262, Q - 20, 262), fill='#2d5fa6', width=6)
+    for n in range(1, 31):
+        i = n + 5; x, y = 84 + (i % 7) * 143, 330 + (i // 7) * 124; c = '#d23a2e' if i % 7 == 0 or n == 6 or n == 13 else '#2d5fa6' if i % 7 == 6 else '#26262c'; text(a, (x, y), str(n), 86, c, bold=.05); text(a, (x + 34, y + 50), str((n + 19) % 30 + 1), 22, '#8a8a90', bold=.02)
+    d = ImageDraw.Draw(a); [pen(d, ring(84 + ((n + 5) % 7) * 143, 332 + ((n + 5) // 7) * 124, 62, 56, n), '#d8402f', 4.5) for n in (4, 10, 14)]
+    # 우유갑
+    b = new(Q, Q, '#f8faf6'); d = ImageDraw.Draw(b); d.polygon([(0, 640)] + [(x, 640 + 46 * math.sin(x / 95)) for x in range(0, Q + 1, 16)] + [(Q, Q), (0, Q)], fill='#2f9d62'); d.polygon([(0, 700)] + [(x, 700 + 46 * math.sin(x / 95 + .5)) for x in range(0, Q + 1, 16)] + [(Q, Q), (0, Q)], fill='#1f7f4c')
+    for x, y, q, w in ((120, 120, 90, 70), (860, 170, 120, 84), (210, 500, 70, 54), (800, 540, 80, 60), (520, 60, 60, 40)): d.polygon([(x + math.cos(t / 14 * math.tau) * q * (1 + .25 * math.sin(t * 2.3 + x)), y + math.sin(t / 14 * math.tau) * w * (1 + .2 * math.cos(t * 1.7 + y))) for t in range(14)], fill='#33333a')
+    text(b, (512, 330), '우유', 330, '#2f6fc0', bold=.1, edge='#ffffff', ew=16); text(b, (512, 806), '샛별우유', 120, '#ffffff', bold=.08); text(b, (512, 928), '200ml', 84, '#ffe27a', bold=.05)
+    # 시험지. 갱지에 45점
+    c = new(Q, Q, '#d8ceb2'); d = ImageDraw.Draw(c); px = c.load()
+    for _ in range(9000): x, y = r.randrange(Q), r.randrange(Q); v = r.choice((-26, -14, 12)); q = px[x, y]; d.line((x, y, x + r.randrange(-7, 8), y + r.randrange(-3, 4)), fill=tuple(max(0, min(255, q[k] + v)) for k in range(3)))
+    text(c, (420, 70), '4학년 1학기 수학', 58, '#33312e', bold=.04); d = ImageDraw.Draw(c); d.line((30, 122, Q - 30, 122), fill='#4a4742', width=4)
+    for i, t in enumerate(('32 × 15 = 470', '604 - 278 = 336', '84 ÷ 6 = 14', '3000g = 30kg', '125 × 8 = 1000', '큰 수에 ○표 하시오')):
+        y = 200 + i * 142; text(c, (330, y), f'{i + 1}. ' + t, 56, '#3d3a36', bold=.02); d = ImageDraw.Draw(c); ok = i in (2, 4)
+        if ok: pen(d, ring(110, y, 66, 54, i), '#d23226', 6)
+        else: pen(d, [(60, y + 56), (170, y - 60)], '#d23226', 6)
+    text(c, (820, 330), '45', 260, '#d23226', bold=.03, ang=6); d = ImageDraw.Draw(c); pen(d, [(690, 470), (950, 446)], '#d23226', 6); pen(d, [(700, 496), (946, 474)], '#d23226', 6)
+    # 과자 상자
+    e = new(Q, Q, '#d8362c'); d = ImageDraw.Draw(e); slash(d, (0, 0, Q, Q), '#e4513f', 64, 150); d.ellipse((190, 400, 834, 990), fill='#ffd94a')
+    for i in range(15): x, y = 300 + r.random() * 420, 480 + r.random() * 400; d.ellipse((x - 62, y - 62, x + 62, y + 62), fill='#b8641e', outline='#7a3a10', width=7); d.ellipse((x - 34, y - 42, x - 4, y - 14), fill='#f0b070')
+    text(e, (512, 210), '콩콩볼', 270, '#ffffff', bold=.1, edge='#5a1410', ew=20, ang=4)
+    # 숙제장 표지
+    f = new(Q, Q, '#46b0a4'); d = ImageDraw.Draw(f); d.rectangle((0, 610, Q, Q), fill='#f2cf62'); dots(d, (0, 0, Q, 600), '#5cc2b4', 84, 14, 14); d.ellipse((620, 380, 960, 720), fill='#ffe9a8'); d.rectangle((600, 610, Q, 760), fill='#f2cf62'); [d.line((610 + k * 40, 640 + (k % 3) * 22, 660 + k * 40, 640 + (k % 3) * 22), fill='#d8a83c', width=8) for k in range(9)]
+    d.polygon([(150, 610), (300, 330), (450, 610)], fill='#2f7f5a'); d.polygon([(330, 610), (440, 420), (560, 610)], fill='#3a966c'); text(f, (430, 190), '여름방학', 200, '#ffffff', bold=.09, edge='#1f5f58', ew=14); text(f, (430, 830), '숙제장', 180, '#c8382a', bold=.08); text(f, (860, 940), '4학년', 74, '#3a3a40', bold=.05)
+    # 장판. 노란 무늬 장판에 매직으로 왕, 청테이프
+    g = new(Q, Q, '#d9a75c'); d = ImageDraw.Draw(g)
+    for x in range(0, Q, 128):
+        for y in range(0, Q, 128):
+            k = (x // 128 + y // 128) % 2; d.rectangle((x + 4, y + 4, x + 123, y + 123), fill='#cf9a4c' if k else '#dfb06a')
+            for q in range(5): (d.line((x + 8, y + 18 + q * 24, x + 120, y + 14 + q * 24 + (q % 2) * 6), fill='#b98238', width=3) if k else d.line((x + 18 + q * 24, y + 8, x + 14 + q * 24 + (q % 2) * 6, y + 120), fill='#c48f46', width=3))
+    for i, p in enumerate((a, b, c, e, f, g)): im.paste(p, ((i % 3) * Q, (i // 3) * Q))
+    save(im, 'papers2.png')
+
+
+
+# 딱지 접는 종이. 윗줄 달력, 우유갑, 시험지, 과자 상자. 아랫줄 숙제장, 속에 끼울 신문지, 종이 뒷면, 두꺼운 종이 뒷면
+def fold():
+    Q = 1024; src = Image.open(os.path.join(IMG, 'papers2.png')).convert('RGB'); im = new(Q * 4, Q * 2, '#ffffff'); r = random.Random(5)
+    for i, k in enumerate((0, 1, 2, 3, 4)): im.paste(src.crop(((k % 3) * Q, (k // 3) * Q, (k % 3 + 1) * Q, (k // 3 + 1) * Q)), ((i % 4) * Q, (i // 4) * Q))
+    def fiber(p, n, k):
+        d = ImageDraw.Draw(p); px = p.load()
+        for _ in range(n): x, y = r.randrange(Q), r.randrange(Q); q = px[x, y]; v = r.choice((-k, k)); d.line((x, y, x + r.randrange(-9, 10), y + r.randrange(-4, 5)), fill=tuple(max(0, min(255, c + v)) for c in q))
+    n = new(Q, Q, '#cfc8b6'); fiber(n, 7000, 7); text(n, (512, 74), '동네 소식', 104, '#2b2a28', bold=.08); d = ImageDraw.Draw(n); d.line((30, 140, Q - 30, 140), fill='#2b2a28', width=5); text(n, (300, 214), '골목 화단에 꽃 피어', 60, '#2b2a28', bold=.06); text(n, (790, 560), '장마 온다', 58, '#2b2a28', bold=.06)
+    syl = '가나다라마바사아자차기니디리미비시이지로소노도고보우수구무부서너더어는은을를에서의한그이저'; d = ImageDraw.Draw(n); d.rectangle((640, 170, 990, 510), fill='#8f897b'); d.polygon([(640, 510), (760, 330), (850, 420), (910, 360), (990, 470), (990, 510)], fill='#4d4a43'); d.ellipse((880, 200, 950, 270), fill='#d8d2c2')
+    for cx, y0, w in ((40, 270, 180), (240, 270, 180), (440, 270, 180), (650, 610, 160), (830, 610, 160)):
+        y = y0
+        while y < Q - 40: text(n, (cx + w / 2, y), ''.join(r.choice(syl) if r.random() > .16 else ' ' for _ in range(int(w / 19))), 21, '#4a4842', bold=.01); y += 29
+    b = new(Q, Q, '#f1ebdc'); fiber(b, 5000, 5); c = new(Q, Q, '#b9a98b'); fiber(c, 14000, 12)
+    for i, p in ((5, n), (6, b), (7, c)): im.paste(p, ((i % 4) * Q, (i // 4) * Q))
+    os.makedirs('../Assets/Art/ddakji', exist_ok=True); im.convert('RGB').save('../Assets/Art/ddakji/fold_C.jpg', quality=92)
+
+
+chalk(); papers2(); fold(); tags(); bags(); papers(); arcade(); bars()
 print('ok', sorted(os.listdir(IMG)))

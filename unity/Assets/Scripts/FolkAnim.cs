@@ -29,9 +29,12 @@ public class FolkAnim : MonoBehaviour
     readonly Bone[] armU = new Bone[2], armL = new Bone[2], legU = new Bone[2], legL = new Bone[2], foot = new Bone[2];
     Vector2 gaze; float walk, blinkAt, clock, leg, ankle, back, thigh, shin, thighRest, shinRest;
     bool bound, shut; Renderer skin; MaterialPropertyBlock block;
-    static readonly int Blink = Shader.PropertyToID("_Blink");
+    static readonly int Blink = Shader.PropertyToID("_Blink"), FaceMap = Shader.PropertyToID("_FaceMap"), BlinkMap = Shader.PropertyToID("_BlinkMap");
 
     public event System.Action Step;
+
+    // 표정 바꾸기. shutEyes를 안 주면 눈을 안 깜빡임(웃는 눈, 질끈 감은 눈)
+    public void Mood(Texture2D face, Texture2D shutEyes) { Bind(); block.SetTexture(FaceMap, face); block.SetTexture(BlinkMap, shutEyes ? shutEyes : face); skin.SetPropertyBlock(block); }
 
     void Awake() { Bind(); }
 

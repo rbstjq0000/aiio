@@ -23,6 +23,21 @@ public static class Pad
         }
     }
 
+    // 겨누고 치는 놀이. 마우스나 스틱으로 겨누고(미터), 왼쪽 단추나 A를 눌렀다 뗌
+    public static Vector2 Aim(float dt)
+    {
+        var v = Vector2.zero; var m = Mouse.current; var g = Gamepad.current;
+        if (m != null) { var d = m.delta.ReadValue(); if (d.sqrMagnitude > 1) pad = false; v += d * .00040f; }
+        if (g != null) { var s = g.leftStick.ReadValue(); if (s.magnitude > .15f) { pad = true; v += s * .30f * dt; } }
+        return v;
+    }
+    public static bool Hit { get { var m = Mouse.current; return m != null && m.leftButton.isPressed || Fire; } }
+    public static int Wheel { get { var m = Mouse.current; var g = Gamepad.current; float w = m == null ? 0 : m.scroll.ReadValue().y; if (w != 0) return w > 0 ? -1 : 1; if (G(g != null && g.leftShoulder.wasPressedThisFrame)) return -1; if (G(g != null && g.rightShoulder.wasPressedThisFrame)) return 1; return K(Key.Q) ? -1 : 0; } }
+
+    // 딱지에 물 묻히기는 누르고 있는 것, 다시 접기는 한 번
+    public static bool Sneak { get { var k = Keyboard.current; var g = Gamepad.current; return k != null && k.rKey.isPressed || g != null && g.buttonNorth.isPressed; } }
+    public static bool Again => K(Key.Q) || Gamepad.current != null && G(Gamepad.current.buttonNorth.wasPressedThisFrame);
+
     // 화면에 적을 이름. 마지막에 만진 쪽으로
-    public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "A D" ? "스틱" : key;
+    public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "A D" || key == "마우스" ? "스틱" : key == "왼쪽 단추" ? "A" : key == "휠" ? "LB RB" : key == "R" || key == "Q" ? "Y" : key;
 }

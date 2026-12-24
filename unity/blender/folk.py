@@ -94,14 +94,20 @@ def shoe(x, c, s, sole, side, L=.182, w=.034):
     P = [(.004, w, -.120, .056), (.020, w + .002, -.124, .058), (.032, w, -.120, .058), (.044, w - .002, -.108, .058), (.056, w - .005, -.076, .056), (.068, w - .008, -.044, .053), (.080, w - .008, -.028, .048)]; f = ring(P, 2.4); up = toon('shoe', c, s); so = toon('sole', '#f3ead6', '#cbb7a4')
     with rec() as r:
         o = loop(lambda u, v: f(u, .018 + .060 * v), 40, 14, up, .004); loop(lambda u, v: f(u, .002 + .020 * v, .003), 40, 4, so, .004); ball((.028, .030, .016), (0, -.094, .024), so, sub=3); sheet(lambda u, v: Vector(((u - .5) * .06, -.10 + v * .14, .004)), 4, 6, so)
-        for i in range(3): y = -.066 + i * .018; z = .053 + i * .009; tube([(-.017, y, z - .004), (0, y - .003, z + .002), (.017, y, z - .004)], .0030, so, 6, 4)
+        for i in range(2):   # 찍찍이 끈 두 줄
+            y = -.060 + i * .024; z = .0575 + i * .0125; tube([(-.031, y + .004, z - .020), (-.022, y, z - .004), (0, y - .002, z + .0035), (.022, y, z - .004), (.031, y + .004, z - .020)], .0088, so, 8, 5, True, .34)
     move(r.o, (x, 0, 0), (0, 0, side * .20))
 
 
-def arm(s, sh, el, wr, r0, r1, mat, sk, folds=.0045, cuff=None, seed=0, curl=.5, hs=.86, bunch=((.52, .10, .0055), (.86, .08, .0045)), k=(1, 1), hd=None, up=(0, -1, 0)):
-    """hd는 손이 뻗는 쪽, up은 엄지가 가는 쪽. 안 주면 팔을 따라 뻗음"""
+def arm(s, sh, el, wr, r0, r1, mat, sk, folds=.0045, cuff=None, seed=0, curl=.5, hs=.86, bunch=((.52, .10, .0055), (.86, .08, .0045)), k=(1, 1), hd=None, up=(0, -1, 0), short=0):
+    """short면 위팔에서 그만큼만 소매. hd는 손이 뻗는 쪽, up은 엄지가 가는 쪽. 안 주면 팔을 따라 뻗음"""
     n = side(s); sh = Vector(sh); el = Vector(el); wr = Vector(wr); d = (wr - el).normalized(); a = el - sh; bend = (a.normalized() + d).normalized()
     def w(p): i = ss((p - sh).dot(a) / a.length_squared, -.25, .25); j = ss((p - el).dot(bend), -.03, .03); return {'Chest': 1 - i, 'ArmU' + n: i * (1 - j), 'ArmL' + n: i * j}
+    if short:
+        sleeve([sh, sh.lerp(el, .5), el, el.lerp(wr, .5), wr + d * .004], lambda t: r0 * .80 + (.0212 * hs - r0 * .80) * ss(t, .22, 1.02) + .0040 * math.exp(-((t - .64) / .13) ** 2), sk, 0, 32, 44, thick=0); e = sh.lerp(el, short)
+        sleeve([sh - Vector((s * .034, 0, -.010)), sh, sh.lerp(el, short * .5), e], lambda t: (r0 * .90 + r0 * .32 * ss(t, .25, 1)) * (.22 + .78 * ss(t, -.05, .34) ** .7), mat, folds, 44, 34, seed, bunch, k); mark(w)
+        if cuff: ax = a.normalized(); sleeve([e - ax * .012, e - ax * .004, e + ax * .003], lambda t: r0 * 1.22 + .0022, cuff, 0, 40, 4, thick=.004); mark(w)
+        hh = Vector(hd).normalized() if hd else d; hand(s, wr + hh * .010, hh, sk, hs, curl, up); mark('ArmL' + n); return
     sleeve([sh - Vector((s * .034, 0, -.010)), sh, el, wr], lambda t: (r0 + (r1 - r0) * t) * (.30 + .70 * ss(t, -.05, .20) ** .6), mat, folds, 40, 50, seed, bunch, k); mark(w)
     if cuff: sleeve([wr - d * .020, wr - d * .006, wr + d * .010], lambda t: r1 + .0065, cuff, 0, 32, 5, thick=.004)
     h = Vector(hd).normalized() if hd else d; hand(s, wr + h * .010, h, sk, hs, curl, up); mark('ArmL' + n)
@@ -120,20 +126,71 @@ def boy():
     hr = toon('hair', '#4e3329', '#33201b', strands('#271511', '#80604f')); bowl(hc, rad, edge, lambda a, th: .010 + .011 * math.exp(-((th - 1.05) / .5) ** 2), hr)
     mark('Head'); top = hc + Vector((0, 0, rad[2] + .008)); hp = toon('hair2', '#4e3329', '#33201b'); tube([top, top + Vector((.004, -.002, .018)), top + Vector((.018, -.004, .034)), top + Vector((.034, -.004, .040))], lambda t: .0052 * (1 - t * .75), hp, 8, 6); tube([top, top + Vector((-.006, 0, .014)), top + Vector((-.020, 0, .024))], lambda t: .0045 * (1 - t * .75), hp, 8, 6)
     mark('Tuft'); bd = body(.58, .70, .70, .84)
-    # 줄무늬 티에 멜빵 반바지
-    def st(g, u, v, a, b): k = g.step(g.math('SINE', v * 9.5 * TAU), -.06, .06); return g.mix(a, '#c8463a', k), g.mix(b, '#93303a', k)
-    tee = toon('tee', '#f7efdd', '#cdb5ac', st); rb = toon('rib', '#c8463a', '#93303a'); dn = toon('denim', '#3f618f', '#2b4168'); dl = toon('stitch', '#e0b870', '#a87c50'); br = toon('brass', '#e8bd58', '#a9793a')
-    T = ring([(.590, .114, -.082, .082), (.66, .110, -.082, .076), (.75, .109, -.078, .076), (.84, .114, -.072, .078), (.885, .110, -.062, .074), (.912, .086, -.050, .062), (.928, .056, -.040, .056), (.936, .043, -.036, .052)], 2.3)
-    loop(lambda u, v: (lambda p: p + Vector((math.sin(u * TAU), -math.cos(u * TAU), 0)) * fold(p, .0035, 1, 2))(T(u, .60 + .336 * v)), 72, 44, tee, .004); tube([T(i / 40, .934, .001) for i in range(41)], .0062, rb, 10); mark(bd)
-    arm(-1, (-.112, .010, .872), (-.150, .024, .735), (-.170, -.018, .612), .043, .034, tee, sk, seed=2, cuff=rb); arm(1, (.112, .010, .872), (.150, .024, .735), (.170, -.018, .612), .043, .034, tee, sk, seed=6, cuff=rb)
-    PT = ring([(.52, .104, -.080, .084), (.56, .116, -.088, .092), (.63, .117, -.090, .086), (.685, .112, -.086, .082)], 2.3); loop(lambda u, v: PT(u, .528 + .157 * v, .003), 72, 12, dn, .005)
-    bib = lambda u, v, ex=0: T((( u - .5) * (.34 - .10 * v)) % 1, .68 + .150 * v, .008 + ex); sheet(bib, 24, 16, dn, .006); pk = lambda u, v: bib(.24 + u * .52, .28 + v * .46, .006); sheet(pk, 16, 10, dn, .004); tube([pk(u / 16, .84) + Vector((0, -.003, 0)) for u in range(17)], .0011, dl, 5); tube([bib(u / 20, .95, .003) + Vector((0, -.001, 0)) for u in range(21)], .0011, dl, 5)
+    # 헐렁한 박스티에 무릎까지 오는 청반바지. 소매랑 어깨만 남색
+    def rag(g, u, v, a, b): q = g.math('ABSOLUTE', g.math('PINGPONG', u, .5) - .25); k = g.step(q - .165 * g.step(v, .60, 1.0), .012, .008) * g.step(v, .60, .605); return g.mix(a, '#2f5490', k), g.mix(b, '#203a6c', k)
+    tee, nvy, rb = toon('tee', '#f7f1e2', '#cbbcbb', rag), toon('navy', '#2f5490', '#203a6c'), toon('rib', '#26467c', '#1a305c'); dn, dl, hm = toon('denim', '#5b80ac', '#3d5a86'), toon('stitch', '#e0b870', '#a87c50'), toon('hem', '#7d9cc0', '#566f98')
+    T = ring([(.535, .138, -.106, .106), (.60, .134, -.105, .100), (.68, .129, -.101, .094), (.76, .126, -.094, .090), (.84, .122, -.080, .086), (.885, .112, -.064, .078), (.912, .087, -.051, .064), (.928, .057, -.041, .057), (.936, .044, -.037, .053)], 2.3); fo = lambda uu, p: p + Vector((math.sin(uu * TAU), -math.cos(uu * TAU), 0)) * fold(p, .0048, 1, 2)
+    loop(lambda u, v: fo(u, T(u, .533 + .403 * v)), 84, 54, tee, .004); tube([T(i / 40, .934, .001) for i in range(41)], .0064, rb, 10); tube([T(i / 60, .536, .002) for i in range(61)], .0034, toon('white', '#f7f1e2', '#cbbcbb'), 8)
+
+    def pic(g, u, v, a, b): t, _ = g.image('boy_tee.png', g.vec(u, v, 0)); return g.mix(a, t, 1), g.mix(t, '#d2c3c6', 1, 'MULTIPLY')
+    q = sheet(lambda u, v: (lambda uu, z: fo(uu, T(uu, z, .0014)))(((u - .5) * .235) % 1, .668 + .170 * v), 40, 40, toon('chest', '#f7f1e2', '#cbbcbb', pic)); q['ol'] = 0; mark(bd)
+    for s in (-1, 1): arm(s, (s * .108, .010, .866), (s * .150, .024, .735), (s * .170, -.018, .612), .050, .036, nvy, sk, seed=s * 2 + 4, cuff=rb, short=.88)
+    PT = ring([(.47, .112, -.086, .092), (.52, .120, -.092, .098), (.57, .121, -.094, .096)], 2.3); loop(lambda u, v: PT(u, .478 + .092 * v), 72, 10, dn, .005); mark(bd)
     for s in (-1, 1):
-        P = [bib(.5 + s * .40, .96, .004)] + [T((s * u) % 1, z, .009) for u, z in ((.105, .86), (.120, .89))] + [Vector((s * .068, y, z)) for y, z in ((-.034, .928), (.010, .940), (.050, .928))] + [T((.5 - s * a) % 1, z, .009) for a, z in ((.13, .88), (.09, .82), (.05, .75), (.03, .69))]; tube(P, .0125, dn, 8, 5, True, .28); q = bib(.5 + s * .40, .90, .010); ball((.0085, .004, .0085), q, br, sub=2); mark(bd); lw = leg(s, .47, .56, .29, .36)
-        hx = s * .060; sleeve([(hx * .92, .002, .575), (hx, 0, .50), (hx * 1.12, -.004, .395)], lambda t: .056 + .008 * t, dn, .0045, 44, 24, s * 4, ((.5, .15, .003),)); sleeve([(hx * 1.11, -.004, .414), (hx * 1.12, -.004, .402), (hx * 1.125, -.004, .388)], lambda t: .0675, dn, .001, 44, 5, thick=.005)
+        lw = leg(s, .44, .54, .29, .36); hx = s * .060; LG = [Vector((hx * .94, .002, .560)), Vector((hx * 1.04, 0, .455)), Vector((hx * 1.20, -.004, .338))]; rr = lambda t: .061 + .014 * t
+        sleeve(LG, rr, dn, .0060, 48, 30, s * 4, ((.45, .14, .0045), (.80, .09, .0045))); sleeve([LG[2] + Vector((0, 0, z)) for z in (.013, .004, -.006)], lambda t: rr(1) + .0030, hm, .0018, 48, 5, s, thick=.004)
+        on = lambda t, a, ex: (lambda x: (lambda i: LG[i].lerp(LG[i + 1], x - i))(min(1, int(x))))(t * 2) + Vector((math.sin(a), -math.cos(a), 0)) * (rr(t) + ex)
+        q = sheet(lambda u, v, s=s: on(.40 + .34 * v, s * (.95 + 1.15 * u), .0075), 14, 12, dn, .005); q = sheet(lambda u, v, s=s: on(.39 + .11 * v, s * (.92 + 1.21 * u), .0125), 14, 5, dn, .004)   # 옆 주머니랑 뚜껑
+        for t in (.93, .955): q = tube([on(t, i / 40 * TAU, .0045) for i in range(41)], .0009, dl, 5); q['ol'] = 0
+        q = tube([on(.41 + .09, s * (.94 + 1.17 * i / 14), .0165) for i in range(15)], .0009, dl, 5); q['ol'] = 0; mark(lw)
         kx = hx * 1.10; flesh('leg', [('c', (kx, 0, .44), (kx, -.006, .335), .043, .036), ('b', (kx, -.016, .325), (.030, .028, .034)), ('c', (kx, -.002, .31), (kx, .010, .22), .036, .037), ('c', (kx, .010, .22), (kx, .010, .08), .036, .024)], sk, .006, 6, .7); mark(lw)
-        sock = toon('sock', '#fbf5e8', '#cdbab6'); sleeve([(kx, .010, .185 - .03 * (s > 0)), (kx, .010, .13), (kx, .008, .07)], lambda t: .0405 - .010 * t, sock, 0, 36, 24, s, ((.3, .2, .0035),), thick=.003); z = .172 - .03 * (s > 0); tube([(kx + math.cos(a) * .0425, .010 + math.sin(a) * .0425, z) for a in [i / 24 * TAU for i in range(25)]], .0032, rb, 6); mark('LegL' + side(s)); shoe(kx, '#d8503c', '#99343a', None, s); mark('Foot' + side(s))
+        sock = toon('sock', '#fbf5e8', '#cdbab6'); sleeve([(kx, .010, .138), (kx, .010, .105), (kx, .008, .06)], lambda t: .0345 - .005 * t, sock, 0, 36, 24, s, ((.3, .2, .0030),), thick=.003); mark('LegL' + side(s)); shoe(kx, '#3b69ad', '#27477f', None, s); mark('Foot' + side(s))
     J = bones((0, 0, .55), (0, 0, .64), (0, .004, .765), (0, .014, .925), ((.112, .010, .872), (.150, .024, .735), (.170, -.018, .612)), ((.058, 0, .52), (.066, -.004, .325), (.066, .010, .075))); J['Tuft'] = (top, top + Vector((0, 0, .04)), 'Head'); return 1.305, C, K, J
+
+
+def deok():
+    """덕배. 스포츠머리에 넓적한 얼굴, 반창고, 빨간 응원 티, 추리닝 반바지, 맨발에 슬리퍼. 주인공보다 한 뼘 넓음"""
+    C = .955; K = 1.27; q0 = K / 1.17; SK, SS = '#eebb8b', '#cf8c68'; sk = toon('skin', SK, SS); fa = toon('face', SK, SS, ball=(0, .07, C + .12), face=('deok', C, .1 * K), cut=.07)
+    H2 = [(z, w * (1.10 - .05 * ss(z, .13, .22)) + .004 * math.exp(-((z - .055) / .035) ** 2), a - .002, b) for z, w, a, b in HEAD]; headshape(C, H2, fa, nose=(.008, .013, .009, .066), k=2.25, scale=K); hc = Vector((0, .008, C + .122 * K))
+    for s in (-1, 1):
+        with rec() as r: ball((.013, .021, .028), (0, 0, 0), sk, sub=3); tube([(s * .0115, -.008, .014), (s * .0150, .005, .016), (s * .0150, .011, .002), (s * .0115, .001, -.013)], .0014, toon('earl', '#bf7450', '#9c573f'), 6, 6)
+        move(r.o, (s * .131 * q0, .012, C + .092 * q0), (.10, 0, s * .45))
+    mark('Head'); tube([(0, .024, C + .04), (0, .020, C - .01), (0, .012, C - .05)], lambda t: .038 + .012 * max(0, t - .5) * 2, sk, 20); mark(neck(.915, .965))
+
+    def stub(g, u, v, a, b):   # 짧게 민 머리. 가까이서 보면 잔털이 콕콕
+        q = g.vec(u * 92, v * 34, 0); d = g.cell(1.0, v=q, rand=.8); k = g.step(d, .27, .16); w = g.step(g.cell(1.0, v=g.vec(u * 60 + 9, v * 22, 0), rand=.9), .20, .10); return g.mix(g.mix(a, '#1f1614', k * .75), '#6e5447', w * .7), g.mix(g.mix(b, '#17100f', k * .6), '#4a3831', w * .4)
+    rad = tuple(x * K for x in (.1085, .0985, .1210))
+
+    def edge(a):   # 이마는 반듯하고 귀 앞에 구레나룻이 짧게
+        b = abs(a); fr = 1.13 + .05 * math.cos(b * 2.4) + .012 * math.sin(a * 23); sd = 1.36 + .34 * math.exp(-((b - 1.32) / .13) ** 2); bk = 1.80 + .02 * math.sin(a * 19); k = ss(b, .80, 1.02); q = ss(b, 1.46, 1.86); return (fr * (1 - k) + sd * k) * (1 - q) + bk * q
+    hr = toon('hair', '#3a2a25', '#261a18', stub); bowl(hc, rad, edge, lambda a, th: .0035 + .006 * math.exp(-((th - .25) / .5) ** 2), hr, thick=.006); mark('Head'); bd = body(.58, .70, .70, .84)
+    # 티셔츠. 배가 살짝 나와서 앞이 들림
+    ye, yr = toon('tee', '#b9252c', '#82192d'), toon('rib', '#a11d26', '#6d1628')
+    T = ring([(.570, .158, -.148, .124), (.62, .153, -.153, .113), (.70, .145, -.148, .100), (.78, .138, -.122, .094), (.85, .139, -.094, .092), (.895, .130, -.074, .086), (.922, .098, -.058, .072), (.940, .064, -.046, .062), (.948, .052, -.042, .058)], 2.35)
+    loop(lambda u, v: (lambda p: p + Vector((math.sin(u * TAU), -math.cos(u * TAU), 0)) * fold(p, .0045, 1, 4))(T(u, .568 + .378 * v)), 84, 52, ye, .004); tube([T(i / 44, .945, .001) for i in range(45)], .0068, yr, 10); tube([T(i / 60, .571, .002) for i in range(61)], .0038, ye, 8)
+
+    def pic(g, u, v, a, b): t, _ = g.image('deok_tee.png', g.vec(u, v, 0)); return g.mix(a, t, 1), g.mix(t, '#ab9aa8', 1, 'MULTIPLY')
+    q = sheet(lambda u, v: (lambda uu, z: (lambda p: p + Vector((math.sin(uu * TAU), -math.cos(uu * TAU), 0)) * fold(p, .0045, 1, 4))(T(uu, z, .0014)))(((u - .5) * .290) % 1, .628 + .230 * v), 40, 40, toon('chest', '#b9252c', '#82192d', pic)); q['ol'] = 0; mark(bd)
+    SH, EL, WR = (.126, .012, .866), (.184, .026, .742), (.208, -.022, .624)
+    for s in (-1, 1): arm(s, (s * SH[0], *SH[1:]), (s * EL[0], *EL[1:]), (s * WR[0], *WR[1:]), .052, .043, ye, sk, seed=s * 2 + 5, cuff=yr, short=.80, hs=.94)
+    # 추리닝 반바지. 옆에 흰 줄 하나
+    nv, wh = toon('short', '#2b2f45', '#1c1d33'), toon('white', '#f7f1e2', '#c4b3b0'); PT = ring([(.50, .134, -.100, .104), (.55, .148, -.124, .112), (.60, .150, -.136, .106)], 2.3); loop(lambda u, v: PT(u, .505 + .095 * v), 72, 10, nv, .005); mark(bd)
+    for s in (-1, 1):
+        hx = s * .076; lw = leg(s, .46, .56, .29, .36); LG = [Vector((hx * .90, .002, .575)), Vector((hx, 0, .50)), Vector((hx * 1.14, -.004, .365))]; rr = lambda t: .073 + .010 * t
+        sleeve(LG, rr, nv, .0055, 48, 28, s * 4 + 1, ((.5, .15, .004), (.86, .08, .004))); mark(lw)
+        def strip(u, v, s=s, LG=LG, rr=rr): t = .10 + v * .90; x = t * 2; i = min(1, int(x)); c = LG[i].lerp(LG[i + 1], x - i); a = (u - .5) * .42 + s * math.pi / 2; r = rr(t) + .0062; return c + Vector((math.sin(a) * r, -math.cos(a) * r, 0))
+        q = sheet(strip, 6, 26, wh); q['ol'] = .5; mark(lw)
+        kx = hx * 1.10; flesh('leg', [('c', (kx, 0, .43), (kx, -.006, .325), .052, .044), ('b', (kx, -.016, .315), (.037, .034, .039)), ('c', (kx, -.002, .30), (kx, .012, .21), .043, .045), ('c', (kx, .012, .21), (kx, .010, .07), .044, .030)], sk, .006, 6, .7); mark(lw)
+        if s > 0:   # 무릎 반창고
+            ba, pd = toon('band', '#e2a878', '#b67b58'), toon('pad', '#f4d6b2', '#cba286'); cc = Vector((kx, -.012, .318)); bf = lambda u, v, w, h, ex: (lambda a, z: cc + Vector((math.sin(a) * (.043 + ex), -math.cos(a) * (.040 + ex), z)))((u - .5) * w, (v - .5) * h + (u - .5) * .012); sheet(lambda u, v: bf(u, v, 1.55, .024, .0035), 20, 5, ba, .002)['ol'] = .5; sheet(lambda u, v: bf(u, v, .55, .021, .0050), 10, 5, pd, .001)['ol'] = 0; mark('LegL' + side(s))
+        # 맨발에 고무 슬리퍼
+        rub, bnd = toon('slip', '#2c6a9e', '#204a72'), toon('strap', '#2f77b3', '#235482')
+        with rec() as r:
+            flesh('foot', [('c', (0, .030, .046), (0, -.045, .040), .031, .029), ('b', (0, -.062, .037), (.037, .036, .018))] + [('b', ((-s) * (.026 - i * .0135), -.104 + (.0, .001, .005, .010, .016)[i], .0345), ((.0118, .0092, .0088, .0084, .0078)[i],) * 3) for i in range(5)], sk, .0038, 4, .7)
+            P = ring([(.002, .047, -.132, .066), (.024, .049, -.134, .068)], 2.6); loop(lambda u, v: P(u, .002 + .022 * v), 44, 3, rub, .003); sheet(lambda u, v: (lambda a, k: Vector((math.sin(a) * .047 * k, -.032 - math.cos(a) * .098 * k, .0235)))(u * TAU, v), 40, 6, rub)
+            st = lambda u, v, ex=0: Vector((-math.cos(u * math.pi) * (.050 + ex), -.040 - .046 * v + .006 * math.sin(u * math.pi), .016 + math.sin(u * math.pi) ** .75 * (.053 - .010 * v + ex))); sheet(st, 28, 8, bnd, .006); sheet(lambda u, v: st(u, .38 + .24 * v, .0035), 28, 3, wh, .001)['ol'] = 0
+        move(r.o, (kx, 0, 0), (0, 0, s * .24)); mark('Foot' + side(s))
+    return 1.345, C, K, bones((0, 0, .55), (0, 0, .64), (0, .004, .775), (0, .016, .935), (SH, EL, WR), ((.072, 0, .52), (.084, -.004, .315), (.084, .010, .078)))
 
 
 def lady():
@@ -211,8 +268,8 @@ def finish(o, C):
 if __name__ == '__main__':
     A = args(); prev = A[0] == 'preview'; w = A[1] if prev else A[0]; reset(); H, C, K, J = globals()[w](); print('[kit] parts', len(bpy.data.objects))
     if prev:
-        outline([o for o in bpy.data.objects if o.type == 'MESH']); p = A[-1]; Z = H - .150 if w == 'boy' else H - .165
-        V = {'': ((-1.15, -3.3, H * .75), (0, 0, H * .49), 26, (640, 900), (-.65, -.70, .75)), '_front': ((-.30, -1.45, Z + .03), (0, -.01, Z - .035), 25, (1200, 1200), (-.65, -.70, .75)), '_side': ((-1.42, -.40, Z + .03), (0, .0, Z - .035), 25, (900, 900), (-.75, -.45, .75)), '_back': ((1.5, 3.1, H * .75), (0, 0, H * .49), 26, (640, 900), (.75, .60, .75)), '_hands': ((-.35, -1.2, 1.0), (0, -.05, .74 if w == 'boy' else .82), 25, (900, 900), (-.65, -.70, .75))}
+        outline([o for o in bpy.data.objects if o.type == 'MESH']); p = A[-1]; Z = H - (.150, .165)[w == 'lady']
+        V = {'': ((-1.15, -3.3, H * .75), (0, 0, H * .49), 26, (640, 900), (-.65, -.70, .75)), '_front': ((-.30, -1.45, Z + .03), (0, -.01, Z - .035), 25, (1200, 1200), (-.65, -.70, .75)), '_side': ((-1.42, -.40, Z + .03), (0, .0, Z - .035), 25, (900, 900), (-.75, -.45, .75)), '_back': ((1.5, 3.1, H * .75), (0, 0, H * .49), 26, (640, 900), (.75, .60, .75)), '_hands': ((-.35, -1.2, 1.0), (0, -.05, .82 if w == 'lady' else .74), 25, (900, 900), (-.65, -.70, .75))}
         for v in os.environ.get('VIEW', ' _front _side _back').split(' '): shoot(p.replace('.png', v + '.png'), *V[v])
     else:
         dress(C, K); o = join(w); bake(o, w, 4096, 8, floor=False, kinds=(('EMIT', '_e1', 'C', 1, 94), ('EMIT', '_e2', 'S', 1, 94))); finish(o, C); o.data.materials.clear(); o.data.materials.append(bpy.data.materials.new(w)); o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons)); a = rig(w, J, o); export(w, [a, o], arm=True)

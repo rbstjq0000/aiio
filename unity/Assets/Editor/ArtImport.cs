@@ -7,7 +7,7 @@ using UnityEngine;
 public class ArtImport : AssetPostprocessor
 {
     bool Ours => assetPath.StartsWith("Assets/Art/");
-    public override uint GetVersion() => 5;
+    public override uint GetVersion() => 6;
 
     void OnPreprocessModel()
     {
@@ -21,8 +21,8 @@ public class ArtImport : AssetPostprocessor
         m.importAnimation = false;
         m.animationType = folk ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
         m.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
-        m.bakeAxisConversion = folk;
-        m.isReadable = false;
+        m.bakeAxisConversion = folk || Loose(assetPath);
+        m.isReadable = Loose(assetPath);   // 딱지는 게임 안에서 종이를 휘어야 해서 꼭짓점을 읽음
         m.meshCompression = ModelImporterMeshCompression.Off;
     }
 
@@ -36,7 +36,7 @@ public class ArtImport : AssetPostprocessor
         t.alphaSource = TextureImporterAlphaSource.None;
         if (n.EndsWith("_N")) t.textureType = TextureImporterType.NormalMap;
         else if (n.EndsWith("_M")) { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromGrayScale; }
-        bool face = n.EndsWith("_F") || n.EndsWith("_B"); if (face) { t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = true; }
+        bool face = n.EndsWith("_B") || n.Length > 3 && (n.EndsWith("_F") || n[n.Length - 3] == '_' && n[n.Length - 2] == 'F'); if (face) { t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = true; }
         var p = t.GetPlatformTextureSettings("Standalone");
         p.overridden = true; p.maxTextureSize = 4096;
         p.format = n.EndsWith("_N") ? TextureImporterFormat.BC5 : n.EndsWith("_C") || n.EndsWith("_S") ? TextureImporterFormat.DXT1 : face ? TextureImporterFormat.BC7 : TextureImporterFormat.DXT5;
@@ -54,5 +54,6 @@ public class ArtImport : AssetPostprocessor
         }
     }
 
-    public static bool IsFolk(string path) => path.Contains("/boy/") || path.Contains("/lady/");
+    public static bool IsFolk(string path) => path.Contains("/boy/") || path.Contains("/lady/") || path.Contains("/deok/");
+    static bool Loose(string path) => path.Contains("/ddakji/");
 }

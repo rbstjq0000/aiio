@@ -74,24 +74,29 @@ public class Talk : MonoBehaviour
     public void Hint(params string[] kv) { if (kv.Length > 0) hint.Set(kv); hint.want = kv.Length > 0 ? 1 : 0; }
 
     // 말풍선. alone이면 혼잣말이라 꼬리가 없음
-    public void Tell(Transform who, string s, bool alone = false)
+    public void Tell(Transform who, string s, bool alone = false, bool tailed = false)
     {
         var q = says[alone ? 1 : 0]; q.who = who; q.alone = alone; q.left = 1.5f + s.Length * .085f; q.show = 0; q.w.text = s; q.w.fontSize = alone ? 30 : 34;
-        var z = q.w.GetPreferredValues(s, 470, 0); q.r.sizeDelta = new Vector2(Mathf.Min(z.x, 470) + 72, z.y + 36); q.tail.gameObject.SetActive(!alone);
+        var z = q.w.GetPreferredValues(s, 600, 0); q.r.sizeDelta = new Vector2(Mathf.Min(z.x, 600) + 72, z.y + 36); q.tail.gameObject.SetActive(!alone || tailed); if (tailed) { q.alone = false; q.left = 1.1f + s.Length * .07f; }
     }
 
+    public void Hush() { foreach (var q in says) q.left = Mathf.Min(q.left, 0); }
     public bool Telling(bool alone) => says[alone ? 1 : 0].left > 0;
     public string Last { get { foreach (var q in says) if (q.left > 0) return q.w.text; return ""; } }
 
+    // 가운데 큰 글씨가 떠 있는 동안 말풍선이 비켜 줄 너비(반쪽)
+    [System.NonSerialized] public float part; float parted;
+
     void LateUpdate()
     {
+        parted = Mathf.MoveTowards(parted, part, Time.unscaledDeltaTime * 2600);
         mark.want = marked ? 1 : 0; marked = false; mark.Tick(Time.deltaTime); hint.Tick(Time.deltaTime);
         foreach (var q in says)
         {
             q.left -= Time.deltaTime; q.show = Mathf.MoveTowards(q.show, q.left > 0 ? 1 : 0, Time.deltaTime * 6); q.g.alpha = q.show; if (!q.who) continue;
             bool on = On(q.who.position + Vector3.up * (q.alone ? .50f : .47f), out var p); if (q.alone && low) p = new Vector2(0, -root.rect.height / 2 + 100); else if (!on) q.g.alpha = 0; float s = Mathf.LerpUnclamped(.7f, 1, Pop(q.show)); q.r.localScale = new Vector3(s, s, 1);
             // 화면 밖으로 안 나가게 밀어 넣음. 꼬리는 말한 사람 쪽에 남김
-            var half = root.rect.size / 2; float w = q.r.sizeDelta.x / 2, x = Mathf.Clamp(p.x, -half.x + w + 24, half.x - w - 24), y = Mathf.Clamp(p.y + 34, -half.y + 60, half.y - q.r.sizeDelta.y - roof);
+            var half = root.rect.size / 2; float w = q.r.sizeDelta.x / 2; float aside = p.x; if (parted > 1 && !q.alone && p.y > 120) aside = p.x < 0 ? Mathf.Min(p.x, -parted - w) : Mathf.Max(p.x, parted + w); float x = Mathf.Clamp(aside, -half.x + w + 24, half.x - w - 24), y = Mathf.Clamp(p.y + 34, -half.y + 60, half.y - q.r.sizeDelta.y - roof);
             q.r.anchoredPosition = new Vector2(x, y); q.tail.anchoredPosition = new Vector2(Mathf.Clamp(p.x - x, -w + 50, w - 50), 7);
         }
     }

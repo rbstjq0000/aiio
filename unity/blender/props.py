@@ -349,10 +349,54 @@ def shelf():
                 x += .26
 
 
+def cloth(name, c, seed=0, weave=1.0, wear=1.0):
+    """가방 천. 올이 보이고 모서리가 닳음"""
+    g = Graph(name); x, y, z = g.xyz(); v = g.sc((1, 1, 1), off=(seed, 0, 0)); mid = g.noise(9, 5, .6, v=v); col = g.mix(c, g.mix(c, '#ffffff', .30), g.step(mid, .46, .74) * .5); col = g.mix(col, g.mix(c, '#120c10', .5), g.step(mid, .46, .28) * .4)
+    col = g.mix(col, g.mix(c, '#fff4e0', .55), g.edge(.008, 40, .46, .68) * .55 * wear); col = g.mix(col, '#6a5638', g.step(z + (g.noise(12, 4) - .5) * .08, .05, .0) * .45); col = g.mix(col, '#1c1418', g.step(g.dirt(.05), .32, .95) * .6)
+    fo = g.noise(7, 4, .55, v=g.warp(.10, 6, v=v)); return g.done(col, .82, 0, g.noise(700, 2) * .12 * weave + fo * .9, .010, .004)
+
+
+def sack(prof, mat, nu=48, nv=36, k=3.2, seed=0, slump=.0, loc=(0, 0, 0), rot=(0, 0, 0)):
+    """물건 든 자루. prof는 (높이, 반폭, 반두께)"""
+    from doll import mono, fold
+    M = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4(); z0, z1 = prof[0][0], prof[-1][0]
+
+    def f(u, v):
+        z = z0 + (z1 - z0) * v; w, d = mono(prof, z); a = u * TAU; c, s = math.sin(a), -math.cos(a); q = (abs(c) ** k + abs(s) ** k) ** (-1 / k); n = mnoise.noise(Vector((c * 1.6 + seed, s * 1.6, z * 9))); r = 1 + n * .05; p = Vector((c * q * w * r, s * q * d * r, z)); p += Vector((c, s, 0)) * fold(p, .006, 1.4, seed) * min(1, min(v, 1 - v) * 8); p.y += slump * v * v; return M @ p
+    o = sheet(lambda u, v: f(u % 1, v), nu, nv, mat); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0); bm.to_mesh(o.data); bm.free(); o.data.shade_smooth(); return M
+
+
+def gabang():
+    """딱지 친다고 던져 놓은 책가방 둘이랑 신발주머니"""
+    yl = plastic('buck', '#e8e2d2', .4, 2); zp = steel('zip', '#b9b4a6', .2)
+
+    def pack(c, c2, loc, rot, seed):
+        m, m2 = cloth('b%d' % seed, c, seed), cloth('p%d' % seed, c2, seed + 3); L = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4()
+        P = [(0, .135, .070), (.02, .150, .085), (.10, .154, .092), (.24, .150, .086), (.33, .132, .070), (.375, .100, .046), (.390, .060, .024)]; sack(P, m, seed=seed, loc=loc, rot=rot)
+        q = Matrix.Translation(L @ Vector((0, -.088, .02))) @ Euler(rot).to_matrix().to_4x4(); sack([(0, .110, .026), (.015, .122, .036), (.09, .124, .040), (.155, .116, .034), (.175, .096, .018)], m2, 40, 20, seed=seed + 1, loc=q.translation, rot=rot)
+        from doll import mono
+        tube([L @ Vector((math.sin(a) * (mono(P, z)[0] + .003), -.030, z)) for a, z in [(-1.2, .10), (-1.2, .20), (-1.2, .30), (-1.1, .345), (-.80, .376), (0, .392), (.80, .376), (1.1, .345), (1.2, .30), (1.2, .20), (1.2, .10)]], .0045, zp, 6, 5)
+        for s in (-1, 1): tube([L @ Vector(p) for p in ((s * .055, .075, .355), (s * .070, .135, .30), (s * .085, .150, .19), (s * .100, .115, .07), (s * .105, .070, .025))], .021, m2, 8, 8, True, .22)
+        tube([L @ Vector(p) for p in ((-.035, .030, .378), (-.030, .032, .425), (.030, .032, .425), (.035, .030, .378))], .0075, m2, 8, 6); box((.030, .008, .042), tuple(L @ Vector((.085, -.128, .09))), yl, rot, bev=.003); return L
+    pack('#2f63b0', '#d9b13c', (-.02, .0, .012), (-.16, .05, .35), 1)
+    L = pack('#c23a34', '#3a3a48', (.33, .10, .085), (1.36, .06, -.55), 5)
+    # 신발주머니. 끈으로 조인 천 자루, 옆으로 쓰러짐
+    b = cloth('shoe', '#3f9a68', 9); st = cloth('cord', '#efe6d0', 11); S0 = (-.36, -.16, .070); R0 = (1.45, .10, .9); M = sack([(0, .070, .045), (.02, .095, .062), (.10, .104, .068), (.19, .092, .058), (.235, .050, .036), (.250, .030, .024), (.275, .052, .044), (.290, .060, .050)], b, seed=8, loc=S0, rot=R0, k=2.4)
+    tube([M @ Vector((math.cos(a) * .034, math.sin(a) * .028, .251)) for a in [i / 16 * TAU for i in range(17)]], .0045, st, 6); tube([M @ Vector((.034, 0, .251))] + [(lambda o: Vector((o.x + a, o.y + b, h)))(M @ Vector((0, 0, .27))) for a, b, h in ((.05, -.02, .03), (.10, -.07, .006), (.06, -.13, .006), (-.02, -.12, .006), (-.05, -.07, .006))], .0045, st, 6, 8)
+
+
+def daeya():
+    """물 받아 둔 빨간 고무 대야"""
+    m = plastic('daeya', '#a8402c', .55, 4); w = plastic('water', '#5d7f86', .04, 6)
+    lathe([(0, 0), (.118, 0), (.124, .004), (.150, .070), (.163, .104), (.176, .108), (.180, .114), (.176, .119), (.160, .116), (.154, .108), (.142, .070), (.117, .010), (0, .008)], (0, 0, 0), m, 48, wob=.004, seed=3)
+    for z in (.045, .078): lathe([(.137 + z * .10, z - .003), (.145 + z * .12, z), (.137 + z * .10, z + .003)], (0, 0, 0), m, 48)
+    lathe([(0, .0735), (.05, .0742), (.09, .0732), (.120, .0738), (.146, .0728)], (0, 0, 0), w, 48, wob=.003, seed=7)
+
+
 ALONE = []   # 색을 안 굽고 그대로 내보낼 것
 SPP = {'shelf': 8, 'stand': 12}
-RES = {'pyeong': 2048, 'stand': 4096, 'icebox': 4096, 'shelf': 2048, 'stool': 1024, 'pots': 1024, 'scallion': 1024, 'posters': 1024, 'bottles': 1024}
-CAM = {'icebox': ((1.15, -1.35, 1.9), (.30, 0, .66), 34), 'pole': ((-3, -8, 4), (0, -.1, 3.2), 46), 'shelf': ((0, -5, 1.6), (0, 0, 1.1), 50), 'tank': ((-2.6, -4, 2.2), (0, 0, .9), 36), 'jars': ((-1.4, -2.8, 1.7), (0, 0, .4), 36), 'posters': ((9, 1.5, 1.8), (3.75, 2.9, 1.5), 36), 'arcade': ((-1.5, -2.8, 1.8), (0, 0, .85), 40), 'stool': ((-.5, -1, .8), (0, 0, .17), 34), 'pots': ((-.8, -1.5, .9), (0, 0, .28), 36), 'scallion': ((-.8, -1.7, 1.1), (0, 0, .3), 36), 'bottles': ((-.7, -1.4, .95), (0, 0, .3), 36)}
+RES = {'daeya': 1024, 'gabang': 2048, 'pyeong': 2048, 'stand': 4096, 'icebox': 4096, 'shelf': 2048, 'stool': 1024, 'pots': 1024, 'scallion': 1024, 'posters': 1024, 'bottles': 1024}
+CAM = {'daeya': ((-.35, -.6, .5), (0, 0, .05), 34), 'gabang': ((-.5, -1.3, .9), (.0, 0, .14), 40), 'icebox': ((1.15, -1.35, 1.9), (.30, 0, .66), 34), 'pole': ((-3, -8, 4), (0, -.1, 3.2), 46), 'shelf': ((0, -5, 1.6), (0, 0, 1.1), 50), 'tank': ((-2.6, -4, 2.2), (0, 0, .9), 36), 'jars': ((-1.4, -2.8, 1.7), (0, 0, .4), 36), 'posters': ((9, 1.5, 1.8), (3.75, 2.9, 1.5), 36), 'arcade': ((-1.5, -2.8, 1.8), (0, 0, .85), 40), 'stool': ((-.5, -1, .8), (0, 0, .17), 34), 'pots': ((-.8, -1.5, .9), (0, 0, .28), 36), 'scallion': ((-.8, -1.7, 1.1), (0, 0, .3), 36), 'bottles': ((-.7, -1.4, .95), (0, 0, .3), 36)}
 
 if __name__ == '__main__':
     A = args(); prev = 'preview' in A; what = [a for a in A if a != 'preview'][0]

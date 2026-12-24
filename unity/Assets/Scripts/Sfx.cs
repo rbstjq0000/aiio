@@ -58,6 +58,29 @@ public static class Sfx
             case "tin": return Fill(n, .6f, (t, r) => (Mathf.Sin(t * 2 * Mathf.PI * 910) + Mathf.Sin(t * 2 * Mathf.PI * 1570) * .7f + Mathf.Sin(t * 2 * Mathf.PI * 2680) * .5f) * .36f * Mathf.Exp(-t * 9) * (.7f + .3f * Mathf.Sin(t * 90)) + Noise(r) * .6f * Mathf.Exp(-t * 90));
             case "yay": return Fill(n, .75f, (t, r) => { int k = Mathf.Min(3, (int)(t / .11f)); float f = new[] { 523f, 659, 784, 1047 }[k], u = t - k * .11f; ph += f / Rate; return (Mathf.Repeat(ph, 1) < .5f ? .28f : -.28f) * Mathf.Exp(-u * (k == 3 ? 5 : 9)); });
             case "aww": return Fill(n, .7f, (t, r) => { int k = Mathf.Min(2, (int)(t / .18f)); float f = new[] { 392f, 330, 247 }[k], u = t - k * .18f; ph += f / Rate; return (Mathf.Repeat(ph, 1) < .5f ? .24f : -.24f) * Mathf.Exp(-u * (k == 2 ? 5 : 8)); });
+            // 딱지치기. 딱 하는 소리는 종이가 바닥을 때린 소리, 바닥이 울린 소리, 골목 벽에 부딪혀 돌아온 소리를 겹침
+            case "ttak": case "ttakbig":
+            {
+                bool big = n == "ttakbig"; float sec = big ? .85f : .45f; var d = new float[(int)(sec * Rate)]; var q = new System.Random(5); float a1 = 0, a2 = 0;
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)Rate, x = Noise(q); a1 += (x - a1) * .62f; a2 += (x - a2) * .09f; float hi = a1 - a2;
+                    d[i] = hi * 1.25f * Mathf.Exp(-t * 95) * Mathf.Clamp01(t * 9000) + (Mathf.Sin(t * 6.2832f * 1240) * .30f + Mathf.Sin(t * 6.2832f * 1930) * .16f) * Mathf.Exp(-t * 120) + Mathf.Sin(6.2832f * (175 * t - 210 * t * t)) * (big ? .95f : .55f) * Mathf.Exp(-t * 24) + hi * .20f * Mathf.Exp(-t * 26);
+                }
+                foreach (var (back, k) in big ? new[] { (.061f, .30f), (.118f, .20f), (.197f, .12f), (.283f, .07f) } : new[] { (.061f, .12f), (.118f, .06f) }) { int s = (int)(back * Rate); float w = 0; for (int i = d.Length - 1; i >= s; i--) { d[i] += d[i - s] * k; } for (int i = s; i < d.Length; i++) { w += (d[i] - w) * .75f; d[i] = w; } }
+                float top = 1e-4f; foreach (var v in d) top = Mathf.Max(top, Mathf.Abs(v)); for (int i = 0; i < d.Length; i++) d[i] *= .95f / top; var c = AudioClip.Create(n, d.Length, 1, Rate, false); c.SetData(d, 0); return c;
+            }
+            case "gust": return Fill(n, .40f, (t, r) => { float u = t / .40f; return Low(Noise(r), .05f + .22f * Mathf.Exp(-u * 5)) * 2.0f * Mathf.Exp(-u * 4.2f) * Mathf.Clamp01(t * 90); });
+            case "flap": return Fill(n, .55f, (t, r) => { float x = Noise(r), h = x - Low(x, .18f), beat = Mathf.Pow(Mathf.Max(0, Mathf.Sin(t * 2 * Mathf.PI * (15 - 9 * t))), 3); return h * .55f * beat * Mathf.Clamp01((.55f - t) * 5); });
+            case "tok": return Fill(n, .14f, (t, r) => (Low(Noise(r), .42f) * 1.2f * Mathf.Exp(-t * 90) + Mathf.Sin(t * 2 * Mathf.PI * (260 - 500 * t)) * .5f * Mathf.Exp(-t * 48)));
+            case "fold": return Fill(n, .17f, (t, r) => { float x = Noise(r), h = x - Low(x, .30f); return h * (.35f * Mathf.Exp(-t * 26) + .85f * Mathf.Exp(-Mathf.Abs(t - .085f) * 130)); });
+            case "press": return Fill(n, .24f, (t, r) => Mathf.Sin(t * 2 * Mathf.PI * (120 - 160 * t)) * .9f * Mathf.Exp(-t * 22) + (Noise(r) - Low(Noise(r), .4f)) * .30f * Mathf.Exp(-t * 34));
+            case "rip": return Fill(n, .36f, (t, r) => { if (r.NextDouble() < .05) amp = .4f + .6f * (float)r.NextDouble(); amp *= .996f; float x = Noise(r); return (x - Low(x, .4f)) * amp * .9f * Mathf.Sin(Mathf.Clamp01(t / .36f) * Mathf.PI); });
+            case "dip": return Fill(n, .5f, (t, r) => { ph += (340 + 520 * Mathf.Repeat(t * 7, 1)) / Rate; float x = Noise(r); return Mathf.Sin(ph * 6.2832f) * .30f * Mathf.Exp(-Mathf.Repeat(t * 7, 1) * 5) + (x - Low(x, .10f)) * .22f * Mathf.Exp(-t * 7); });
+            case "ting": return Fill(n, .5f, (t, r) => (Mathf.Sin(t * 2 * Mathf.PI * 2093) * .5f + Mathf.Sin(t * 2 * Mathf.PI * 3136) * .35f + Mathf.Sin(t * 2 * Mathf.PI * 5274) * .12f) * .42f * Mathf.Exp(-t * 11) * Mathf.Clamp01(t * 400));
+            case "pull": return Fill(n, .9f, (t, r) => { float u = t / .9f; ph += (150 + 190 * u) / Rate; return (Low(Noise(r), .06f + .10f * u) * 1.1f + Mathf.Sin(ph * 6.2832f) * .10f) * u * Mathf.Clamp01((.9f - t) * 25); });
+            case "win": return Fill(n, 1.5f, (t, r) => { int k = Mathf.Min(5, (int)(t / .115f)); float f = new[] { 392f, 523.3f, 659.3f, 784, 659.3f, 1046.5f }[k], u = t - k * .115f; return (Mathf.Sin(u * 6.2832f * f) * .5f + Mathf.Sin(u * 6.2832f * f * 2) * .22f + Mathf.Sin(u * 6.2832f * f * 3.01f) * .10f) * .55f * Mathf.Exp(-u * (k == 5 ? 3.2f : 9)) * Mathf.Clamp01(u * 300); });
+            case "lose": return Fill(n, 1.3f, (t, r) => { int k = Mathf.Min(3, (int)(t / .20f)); float f = new[] { 440f, 392, 349.2f, 293.7f }[k], u = t - k * .20f; return (Mathf.Sin(u * 6.2832f * f) * .5f + Mathf.Sin(u * 6.2832f * f * 2) * .18f) * .55f * Mathf.Exp(-u * (k == 3 ? 3 : 7)) * Mathf.Clamp01(u * 300); });
             default: return Fill(n, .16f, (t, r) => Low(Noise(r), .12f) * 1.6f * Mathf.Exp(-t * 30));                                                       // 발 디딤, 옷 스침
         }
     }
