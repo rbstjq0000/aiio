@@ -101,11 +101,11 @@ def plastic(name, c, rough=.38, seed=0, dirt=.5):
     return g.done(col, rough + mid * .16, 0, mid * .1 - g.step(sc, .69, .74) * .1, .003, .005)
 
 
-def label(name, file, rough=.5, foil=False, aged=.35, wrinkle=.0, glow=0):
+def label(name, file, rough=.5, foil=False, aged=.35, wrinkle=.0, glow=0, rim=.4):
     """그림을 붙인 것. lab 자리에 맞춰 붙는다"""
     g = Graph(name); c, _ = g.image(file, g.uv('lab')); n = g.noise(7, 6, .65); f = g.noise(60, 3, .7)
     col = g.mix(c, g.mix(c, '#b08a50', .55, 'MULTIPLY'), g.step(n, .35, .72) * aged); col = g.mix(col, '#4a3826', g.step(g.noise(3.2, 6, .7, v=g.warp(.3, 3)), .62, .76) * aged * .6)
-    col = g.mix(col, '#2a1e16', g.step(g.dirt(.06), .35, .95) * .55); ed = g.edge(.008, 30, .5, .7); col = g.mix(col, '#fff6e4', ed * .4)
+    col = g.mix(col, '#2a1e16', g.step(g.dirt(.06), .35, .95) * .55); ed = g.edge(.008, 30, .5, .7); col = g.mix(col, '#fff6e4', ed * rim)
     w = g.noise(11, 3, .5, v=g.warp(.12, 7)); w = g.math('ABSOLUTE', w - .5) * 2
     return g.done(col, rough + n * .1, .0, w * wrinkle + f * .03, .008, .003)
 

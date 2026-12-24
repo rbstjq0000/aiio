@@ -32,6 +32,8 @@ public static class Pad
         return v;
     }
     public static bool Hit { get { var m = Mouse.current; return m != null && m.leftButton.isPressed || Fire; } }
+    public static bool Tap => K(Key.Space) || Gamepad.current != null && G(Gamepad.current.buttonSouth.wasPressedThisFrame);
+    public static bool Menu => K(Key.Tab) || Gamepad.current != null && G(Gamepad.current.startButton.wasPressedThisFrame);
     public static int Wheel { get { var m = Mouse.current; var g = Gamepad.current; float w = m == null ? 0 : m.scroll.ReadValue().y; if (w != 0) return w > 0 ? -1 : 1; if (G(g != null && g.leftShoulder.wasPressedThisFrame)) return -1; if (G(g != null && g.rightShoulder.wasPressedThisFrame)) return 1; return K(Key.Q) ? -1 : 0; } }
 
     // 딱지에 물 묻히기는 누르고 있는 것, 다시 접기는 한 번
@@ -39,5 +41,5 @@ public static class Pad
     public static bool Again => K(Key.Q) || Gamepad.current != null && G(Gamepad.current.buttonNorth.wasPressedThisFrame);
 
     // 화면에 적을 이름. 마지막에 만진 쪽으로
-    public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "A D" || key == "마우스" ? "스틱" : key == "왼쪽 단추" ? "A" : key == "휠" ? "LB RB" : key == "R" || key == "Q" ? "Y" : key;
+    public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "Tab" ? "START" : key == "A D" || key == "마우스" ? "스틱" : key == "왼쪽 단추" ? "A" : key == "휠" ? "LB RB" : key == "R" || key == "Q" ? "Y" : key;
 }

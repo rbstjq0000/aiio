@@ -7,7 +7,7 @@ using UnityEngine;
 public class ArtImport : AssetPostprocessor
 {
     bool Ours => assetPath.StartsWith("Assets/Art/");
-    public override uint GetVersion() => 6;
+    public override uint GetVersion() => 7;
 
     void OnPreprocessModel()
     {
@@ -55,5 +55,5 @@ public class ArtImport : AssetPostprocessor
     }
 
     public static bool IsFolk(string path) => path.Contains("/boy/") || path.Contains("/lady/") || path.Contains("/deok/");
-    static bool Loose(string path) => path.Contains("/ddakji/");
+    static bool Loose(string path) => path.Contains("/ddakji/") || path.Contains("/paeng/") || path.Contains("/gomu/");
 }

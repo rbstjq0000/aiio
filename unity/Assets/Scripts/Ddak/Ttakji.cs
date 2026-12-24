@@ -4,14 +4,19 @@ using UnityEngine;
 public class Ttakji : MonoBehaviour
 {
     [HideInInspector] public Card card; [HideInInspector] public float gap, flutter; Vector3 lift = Vector3.forward;   // 들뜬 쪽(판 기준)
+    public static readonly Color[] Jelly = { new Color(.36f, .86f, .16f), new Color(1, .46f, .06f), new Color(1, .28f, .58f), new Color(.52f, .30f, .92f), new Color(.12f, .50f, 1), new Color(.94f, .12f, .14f), new Color(1, .84f, .08f), new Color(.86f, .93f, .95f) }; public static readonly string[] Hues = { "형광 초록", "주황", "분홍", "보라", "파랑", "빨강", "노랑", "투명" };
     Mesh mesh; Vector3[] src, now, nor, nn; float curl, shown = -1, fat, soak; float restU = 1, restT, time, spin; Vector3 shownDir, p0, p1; Quaternion q0, q1; Rule.Track track; Vector3 up0; Transform stage; Ddak game;
     public bool Flying => track != null; public float Turned => Vector3.Angle(up0, transform.localRotation * Vector3.up); public float Clock => time;
 
     public static Ttakji Make(Ddak g, Card card, Mesh shape, Material m)
     {
         var o = new GameObject("딱지 " + card.Name); var t = o.AddComponent<Ttakji>(); t.game = g; t.stage = g.stage; t.card = card; t.mesh = Instantiate(shape); t.mesh.MarkDynamic(); t.mesh.bounds = new Bounds(Vector3.zero, Vector3.one * card.Half * 3); o.AddComponent<MeshFilter>().sharedMesh = t.mesh; o.AddComponent<MeshRenderer>().sharedMaterial = m;
-        t.src = shape.vertices; t.nor = shape.normals; t.now = new Vector3[t.src.Length]; t.nn = new Vector3[t.src.Length]; return t;
+        t.src = shape.vertices; t.nor = shape.normals; if (card.Rubber) { var b = shape.bounds; float k = card.Half * 2 / Mathf.Max(b.size.x, b.size.z), h = card.Thick / b.size.y; for (int i = 0; i < t.src.Length; i++) { var q = t.src[i] - b.center; t.src[i] = new Vector3(q.x * k, q.y * h, q.z * k); } var pb = new MaterialPropertyBlock(); var c = Jelly[card.hue]; c.a = card.hue == 7 ? .42f : .80f; pb.SetColor("_BaseColor", c); pb.SetColor("_EmissionColor", c * .16f); o.GetComponent<Renderer>().SetPropertyBlock(pb); if (card.stuff > 0) t.Coin(g); } t.now = new Vector3[t.src.Length]; t.nn = new Vector3[t.src.Length]; return t;
     }
+
+    // 뒤에 박아 넣은 동전
+    void Coin(Ddak g) { var c = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(c.GetComponent<Collider>()); c.name = "동전"; c.transform.SetParent(transform, false); c.transform.localPosition = new Vector3(0, -card.Thick * .42f, 0); c.transform.localScale = new Vector3(.0226f, .0007f, .0226f); c.GetComponent<Renderer>().sharedMaterial = g.coinMat; }
+    float squash, squashV, yWas; int beat;   // 말랑하게 눌렸다 퍼지는 정도
 
     // 손에 쥠. sec를 주면 있던 자리에서 손으로 빨려 들듯 옮겨 감
     Vector3 ha; Quaternion hq; float holdT = 1, holdSec; int slot; Vector3 Grip => new Vector3(-.016f - .012f * slot, .002f, .016f + card.Half * .60f); static readonly Quaternion GripR = Quaternion.Euler(0, 0, -90);
@@ -22,12 +27,12 @@ public class Ttakji : MonoBehaviour
 
     public void ToStage() { holdT = 1; transform.SetParent(stage, true); transform.localScale = Vector3.one; }
 
-    public void Play(Rule.Track t) { ToStage(); track = t; time = 0; restU = 1; flutter = 0; up0 = t.r[0] * Vector3.up; Follow(); }
+    public void Play(Rule.Track t) { ToStage(); track = t; time = 0; restU = 1; flutter = 0; yWas = 0; beat = 0; up0 = t.r[0] * Vector3.up; Follow(); }
 
     void Follow()
     {
         float x = Mathf.Min(time / Rule.Tick, track.p.Count - 1.001f); int i = Mathf.Max(0, (int)x); float u = x - i; var p = Vector3.Lerp(track.p[i], track.p[i + 1], u); p.y += game.Floor(p.x, p.z);
-        var r = Quaternion.Slerp(track.r[i], track.r[i + 1], u); spin = Quaternion.Angle(track.r[i], track.r[i + 1]) / Rule.Tick; transform.localPosition = p; transform.localRotation = r;
+        var r = Quaternion.Slerp(track.r[i], track.r[i + 1], u); spin = Quaternion.Angle(track.r[i], track.r[i + 1]) / Rule.Tick; if (card.Rubber) { float vy = (track.p[i + 1].y - track.p[i].y) / Rule.Tick; if (yWas < -.25f && vy > yWas + .3f) { squashV += (vy - yWas) * 9; if (beat++ < 5) Sfx.Play(game.ear, "boing", Mathf.Clamp01(-yWas * .45f), Random.Range(.9f, 1.25f)); } yWas = vy; } transform.localPosition = p; transform.localRotation = r;
     }
 
     // 손이나 바닥에서 딴 데로 포물선을 그리며 옮겨 감
@@ -57,6 +62,7 @@ public class Ttakji : MonoBehaviour
             if (restU < 1) { restU = Mathf.Min(1, restU + dt / restT); float u = 1 - Mathf.Pow(1 - restU, 3); transform.localPosition = Vector3.Lerp(p0, p1, u); transform.localRotation = Quaternion.Slerp(q0, q1, u); curl = Mathf.Lerp(0, .0040f + .0065f * gap, u); }
             c = curl; if (gap > 0 && restU >= 1) c += Mathf.Max(0, Mathf.PerlinNoise(Time.time * 1.7f, card.paper * 3.1f) - .55f) * .012f * gap + flutter * (.0050f + .0042f * Mathf.Sin(Time.time * 47));
         }
+        if (card.Rubber) { squashV += (-squash * 1700 - squashV * 16) * Mathf.Min(dt, .02f); squash = Mathf.Clamp(squash + squashV * Mathf.Min(dt, .02f), -.35f, .35f); if (track != null) c = 0; var up = Mathf.Abs(transform.up.y); transform.localScale = new Vector3(1 + squash * .5f, 1 - squash * up, 1 + squash * .5f); Bend(c * .7f); return; }
         Bend(c); float want = card.wet ? 1 : 0; if (soak != want) { soak = Mathf.MoveTowards(soak, want, dt * 1.5f); var b = new MaterialPropertyBlock(); b.SetColor("_BaseColor", Color.Lerp(Color.white, new Color(.56f, .55f, .60f), soak)); GetComponent<Renderer>().SetPropertyBlock(b); }
     }
 
@@ -66,7 +72,7 @@ public class Ttakji : MonoBehaviour
         var d = transform.parent == stage ? Quaternion.Inverse(transform.localRotation) * lift : Vector3.forward; d.y = 0; d.Normalize(); if (fat == card.Fat && Mathf.Abs(c - shown) < .00004f && (d - shownDir).sqrMagnitude < 1e-4f) return; shown = c; shownDir = d; float s = transform.up.y >= 0 ? c : -c, h = card.Half; if (fat != card.Fat) fat = card.Fat;
         for (int i = 0; i < src.Length; i++)
         {
-            var p = src[i]; p.y *= fat; float t = Mathf.Max(0, (p.x * d.x + p.z * d.z) / h * .8f + .2f); p.y += s * t * t; now[i] = p; float k = s * 1.6f * t / h; var n = nor[i]; nn[i] = new Vector3(n.x - d.x * k * n.y, n.y + k * (n.x * d.x + n.z * d.z), n.z - d.z * k * n.y);
+            var p = src[i]; p.y *= card.Rubber ? 1 : fat; float t = Mathf.Max(0, (p.x * d.x + p.z * d.z) / h * .8f + .2f); p.y += s * t * t; now[i] = p; float k = s * 1.6f * t / h; var n = nor[i]; nn[i] = new Vector3(n.x - d.x * k * n.y, n.y + k * (n.x * d.x + n.z * d.z), n.z - d.z * k * n.y);
         }
         mesh.vertices = now; mesh.normals = nn;
     }

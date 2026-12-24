@@ -1,6 +1,6 @@
 # 티셔츠 가슴 그림. 보통 파이썬으로 돌림: python tees.py
 # 덕배 글씨는 붓으로 새로 그린 것. 그때 티에 있던 영어 문구랑 도깨비 로고는 안 씀
-import math, os, random
+import math, os, random, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from faces import cr
 N = 2048; IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'img')
@@ -47,4 +47,17 @@ def boy():
     b.save(os.path.join(IMG, 'boy_tee.png'))
 
 
-if __name__ == '__main__': deok(); boy()
+def shade():
+    """구운 그늘 그림에서 글씨 네모만 붉은 톤이 달라 튀는 걸 셔츠 그늘색에 맞춤. folk.py로 덕배를 다시 구웠으면 python tees.py shade 한 번"""
+    p = os.path.join(os.path.dirname(IMG), '..', 'Assets', 'Art', 'deok', 'deok_S.jpg'); im = Image.open(p).convert('RGB'); W, H = im.size; box = (int(.490 * W), int(.878 * H), int(.611 * W), H); want = im.getpixel((int(.06 * W), int(.70 * H))); q = im.crop(box); L = list(q.getdata()); red = sorted(c for c in L if c[0] > 110 and c[2] < 60); base = red[len(red) // 2]
+    def f(c):
+        if sum(c) < 60: return c
+        k = 1 - min(1, max(0, (c[1] - base[1]) / (170 - base[1]))); return tuple(min(255, max(0, int(v + (w - b) * k))) for v, w, b in zip(c, want, base))
+    q.putdata([f(c) for c in L]); im.paste(q, box)
+    if want[2] > 38:      # 그늘진 빨강이 자주색으로 보여서 파란 기를 뺌
+        from PIL import ImageChops as X
+        a, b, c = im.split(); m = X.multiply(X.multiply(a.point(lambda v: 255 * (v > 90)), b.point(lambda v: 255 * (v < 70))), c.point(lambda v: 255 * (v < 90))); im = Image.merge('RGB', (Image.composite(a.point(lambda v: min(255, int(v * 1.08))), a, m), b, Image.composite(c.point(lambda v: int(v * .66)), c, m)))
+    im.save(p, quality=95); print(base, want)
+
+
+if __name__ == '__main__': shade() if 'shade' in sys.argv else (deok(), boy())

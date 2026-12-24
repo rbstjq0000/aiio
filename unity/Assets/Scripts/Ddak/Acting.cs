@@ -48,9 +48,10 @@ public class Acting : MonoBehaviour
 
     public FolkAnim folk; public Texture2D[] faces;        // 보통, 눈 감음, 함박웃음, 깜짝, 시무룩, 노려봄, 기합
     [HideInInspector] public float w, want, hz = 2.6f, damp = .72f, hop, shake;    // w는 덮어쓰는 정도, hop은 뛴 높이
-    [HideInInspector] public Vector3 reach; [HideInInspector] public float reachW; [System.NonSerialized] public int grip; // 오른손을 세계 자리에 갖다 대기. grip은 지금 손을 움직이는 쪽이 누군지
+    [HideInInspector] public Vector3 reach, reach2; [HideInInspector] public float reachW, reachW2; [System.NonSerialized] public int grip; // 오른손을 세계 자리에 갖다 대기. grip은 지금 손을 움직이는 쪽이 누군지
     [HideInInspector] public Vector3 look; [HideInInspector] public float lookW;
     Pose to = Stand; readonly float[] x = new float[N], vel = new float[N]; bool fresh = true; Vector3 seen; float lw;
+    public readonly float[] Lack = new float[2];      // 손이 가야 할 데에 팔이 모자란 길이. 시험할 때 봄
     public int Mood { get; private set; } = -1; public Transform Head => head.t; public Vector3 Palm => folk.palm.position;
 
     class Bone { public Transform t; public Quaternion rest, inv, was; public Vector3 pos; }
@@ -77,7 +78,7 @@ public class Acting : MonoBehaviour
 
     public void Go(Pose p, float hz = 2.6f, float damp = .72f) { to = p; this.hz = hz; this.damp = damp; want = 1; }
     public void Snap(Pose p) { to = p; want = w = 1; fresh = true; }
-    public void Off() { want = 0; reachW = 0; lookW = 0; }
+    public void Off() { want = 0; reachW = reachW2 = 0; lookW = 0; }
     public void Kick(int i, float v) => vel[i] += v;          // 한 군데를 툭 침. 0~2 골반 자리, 3~5 골반 각도, 6~ 등
     public void Face(int m) { if (m == Mood) return; Mood = m; folk.Mood(faces[m], m == 0 || m == 4 ? faces[1] : null); }
     public void See(Vector3 p, float k = 1) { look = p; lookW = k; }
@@ -111,7 +112,8 @@ public class Acting : MonoBehaviour
         Feet(dt); for (int i = 0; i < 2; i++)
         {
             float s = i == 0 ? 1 : -1; int h = 15 + i * 3, f = 27 + i * 3;
-            var at = transform.TransformPoint(new Vector3(x[h], x[h + 1] + hop, x[h + 2])); if (i == 0) { if (shake > 0) at += body * new Vector3(Mathf.PerlinNoise(t * 21, 0) - .5f, Mathf.PerlinNoise(0, t * 24) - .5f, Mathf.PerlinNoise(t * 19, 7) - .5f) * shake; at = Vector3.Lerp(at, reach, reachW); }
+            var at = transform.TransformPoint(new Vector3(x[h], x[h + 1] + hop, x[h + 2])); if (i == 0) { if (shake > 0) at += body * new Vector3(Mathf.PerlinNoise(t * 21, 0) - .5f, Mathf.PerlinNoise(0, t * 24) - .5f, Mathf.PerlinNoise(t * 19, 7) - .5f) * shake; at = Vector3.Lerp(at, reach, reachW); } else at = Vector3.Lerp(at, reach2, reachW2);
+            Lack[i] = Mathf.Max(0, (at - au[i].t.position).magnitude - aU - aF);
             Two(au[i], al[i], aUp[i], aFore[i], aU, aF, at, body * new Vector3(s * x[21 + i], -1, -x[23 + i]), x[25 + i] * s);
             // 발. 뒤꿈치를 들면 발끝으로 버팀
             float up = Mathf.Sin(footT[i] * Mathf.PI); float tip = x[33 + i] + 16 * up * (footT[i] < .5f ? 1 : .3f), r = Mathf.Max(0, tip) * Mathf.Deg2Rad, toe = .088f; var a = ankle[i] + new Vector3(x[f], x[f + 1] + hop, x[f + 2]); a.z += toe - toe * Mathf.Cos(r) + ankle[i].y * Mathf.Sin(r) ; a.y += toe * Mathf.Sin(r) + ankle[i].y * (Mathf.Cos(r) - 1);

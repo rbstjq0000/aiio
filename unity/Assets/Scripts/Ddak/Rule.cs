@@ -4,13 +4,14 @@ using UnityEngine;
 // 딱지 한 장. 무슨 종이로 접었고, 속에 몇 장 끼웠고, 얼마나 밟았고, 물을 먹였는지
 [System.Serializable] public class Card
 {
-    public int paper, stuff, flat; public bool wet;
+    public int paper, stuff, flat, hue; public bool wet;      // hue는 고무 딱지 색. 고무는 paper 6부터
     public Card(int paper, int stuff = 0, int flat = 0, bool wet = false) { this.paper = paper; this.stuff = stuff; this.flat = flat; this.wet = wet; }
-    public Card Copy() => new Card(paper, stuff, flat, wet);
+    public Card Copy() => new Card(paper, stuff, flat, wet) { hue = hue };
+    public bool King => paper == 5 || paper == 11; public bool Rubber => paper > 5; public float Size => Rubber ? Half / .064f : 1;
     public float Half => Rule.Halves[paper]; public float Fat => (1 + .34f * stuff) * (1 - .11f * Mathf.Min(flat, 3)); public float Thick => Rule.Thicks[paper] * Fat;
     public float Heavy => Rule.Heavies[paper] * (1 + .26f * stuff) * (wet ? 1.45f : 1);
     // 칠 때 무게. 왕딱지는 너무 커서 휘두르기 둔함
-    public float Swing => paper == 5 ? Mathf.Min(Heavy, .95f) : Heavy;
+    public float Swing => King ? Mathf.Min(Heavy, .95f) : Heavy;
     // 들뜨는 정도. 두꺼우면 바람이 잘 들어가고, 밟아 두면 바닥에 붙음. 너무 밟으면 찢어져서 도로 벌어짐
     public float Loose => Rule.Looses[paper] * (1 + .28f * stuff) * (flat > 3 ? 1.25f : 1 - .13f * flat);
     public string Name => Rule.Names[paper];
@@ -25,8 +26,8 @@ public class Rule
 
     public const float Tick = 1 / 120f, Reach = .24f;
     // 달력, 우유갑, 시험지, 과자 상자, 숙제장, 장판. 블렌더 ddakji.py의 KIND랑 크기를 맞출 것
-    public static readonly string[] Names = { "달력", "우유갑", "시험지", "과자 상자", "숙제장", "장판 왕딱지" };
-    public static readonly float[] Halves = { .066f, .058f, .062f, .065f, .067f, .088f }, Thicks = { .0076f, .0090f, .0056f, .0100f, .0084f, .0160f }, Heavies = { 1, .85f, .72f, 1.30f, 1.12f, 2.2f }, Looses = { .92f, .78f, .72f, 1.08f, 1, .74f };
+    public static readonly string[] Names = { "달력", "우유갑", "시험지", "과자 상자", "숙제장", "장판 왕딱지", "아기 공룡", "문어", "깡통 로봇", "꼬마 유령", "개구리", "대왕 괴물" };
+    public static readonly float[] Halves = { .066f, .058f, .062f, .065f, .067f, .088f, .031f, .031f, .032f, .031f, .028f, .046f }, Thicks = { .0076f, .0090f, .0056f, .0100f, .0084f, .0160f, .0110f, .0115f, .0100f, .0100f, .0110f, .0140f }, Heavies = { 1, .85f, .72f, 1.30f, 1.12f, 2.2f, 1, .95f, 1.20f, .80f, .90f, 2.1f }, Looses = { .92f, .78f, .72f, 1.08f, 1, .74f, .95f, 1.06f, .80f, 1, .88f, .74f };
 
     public readonly List<Card> all = new List<Card>(); public readonly List<int>[] hand = { new List<int>(), new List<int>() }; public int turn, ground = -1, owner; public Vector2 at; public float yaw, gap, lift; public bool face = true;   // 바닥에 깔린 것. lift는 들뜬 변(0~3)
     public Vector2 mid;   // 둘이 마주 선 가운데. 딱지가 자리를 옮기면 따라감
@@ -45,7 +46,7 @@ public class Rule
     public int Winner => hand[1].Count == 0 ? 0 : hand[0].Count == 0 ? 1 : -1;
     static Vector2 Dir(float deg) => new Vector2(Mathf.Sin(deg * Mathf.Deg2Rad), Mathf.Cos(deg * Mathf.Deg2Rad));
     public Vector2 Lift => Dir(yaw + lift * 90);
-    public Vector2 Best => at + Lift * (all[ground].Half + .026f);
+    public Vector2 Best => at + Lift * (all[ground].Half + .026f * Mathf.Sqrt(all[ground].Size));
 
     // 모은 시간이 세기가 됨. 다 모인 순간에 놓으면 조금 더 세고, 너무 끌면 팔에 힘이 빠짐
     public const float Full = .85f, Late = 1.12f;
@@ -55,7 +56,7 @@ public class Rule
     // 들뜬 모서리 바로 바깥 바닥이 제일 좋음. 딱지 위를 치면 눌러 버려서 반 토막
     public float Fit(Vector2 aim)
     {
-        if (ground < 0) return 0; float d = (aim - Best).magnitude, f = Mathf.Exp(-(d / .072f) * (d / .072f)); var v = aim - at; float x = Mathf.Abs(Vector2.Dot(v, Dir(yaw))), y = Mathf.Abs(Vector2.Dot(v, Dir(yaw + 90))), h = all[ground].Half;
+        if (ground < 0) return 0; float d = (aim - Best).magnitude, s = .072f * Mathf.Pow(all[ground].Size, .4f), f = Mathf.Exp(-(d / s) * (d / s)); var v = aim - at; float x = Mathf.Abs(Vector2.Dot(v, Dir(yaw))), y = Mathf.Abs(Vector2.Dot(v, Dir(yaw + 90))), h = all[ground].Half;
         return x < h && y < h ? f * .60f : f;
     }
 
@@ -90,9 +91,9 @@ public class Rule
         float Bad(Vector2 q) => (h.flip ? 0 : Mathf.Max(0, gapTo - (q - hit).magnitude)) + Mathf.Max(0, (q.x - mid.x) * (me == 0 ? -1 : 1) - .24f) + (Room(q) ? 0 : .05f + (q - Heart).magnitude);
         for (int k = 0; k < 16 && least > 0; k++)
         {
-            var side = (aim - at).sqrMagnitude < 1e-5f ? Lift : (aim - at).normalized; var v = side * Rnd(.16f, .46f) + new Vector2(Rnd(-.16f, .16f), Rnd(-.16f, .16f)); float hop = .55f + .75f * Mathf.Min(1, h.power), spin = 1; bool wild = k < 4 && !h.flip && Rnd() < Wild; if (wild) v *= 2;      // 가끔은 진짜로 멀리 튐. 주워다 가운데 다시 놓음
+            var side = (aim - at).sqrMagnitude < 1e-5f ? Lift : (aim - at).normalized; var v = side * Rnd(.16f, .46f) + new Vector2(Rnd(-.16f, .16f), Rnd(-.16f, .16f)); float hop = .55f + .75f * Mathf.Min(1, h.power), spin = 1; bool wild = k < 4 && !h.flip && Rnd() < Wild; if (wild) v *= 2; float z = Mathf.Sqrt(all[card].Size); hop *= z;      // 가끔은 진짜로 멀리 튐. 주워다 가운데 다시 놓음
             if (k >= 4) { var goal = Heart; for (int n = 0; n < 24; n++) { goal = Heart + new Vector2(Rnd(-.28f, .28f), Rnd(-.21f, .21f)); if (Bad(goal) <= 0) break; } v = (goal - aim) * 2.3f; spin = .5f; }
-            var b = Sim(all[card], new Vector3(aim.x, all[card].Thick / 2 + .004f, aim.y), Quaternion.Euler(0, Rnd(-40, 40), 0), new Vector3(v.x, hop, v.y), new Vector3(Rnd(-5, 5), Rnd(-6, 6), Rnd(-5, 5)) * spin, out _); var e = b.p[b.p.Count - 1]; var q = new Vector2(e.x, e.z); float bad = Bad(q);
+            var b = Sim(all[card], new Vector3(aim.x, all[card].Thick / 2 + .004f, aim.y), Quaternion.Euler(0, Rnd(-40, 40), 0), new Vector3(v.x, hop, v.y), new Vector3(Rnd(-5, 5), Rnd(-6, 6), Rnd(-5, 5)) * (spin / z), out _); var e = b.p[b.p.Count - 1]; var q = new Vector2(e.x, e.z); float bad = Bad(q);
             wild = wild && !Room(q, 1.25f) && Room(q, 1.8f);
             if (bad < least || wild) { least = wild ? 0 : bad; h.b = b; h.stop = q; end = b.r[b.r.Count - 1]; } if (wild) break;
         }
@@ -106,8 +107,8 @@ public class Rule
     Track Blow(int card, Hit h)
     {
         var l = Lift; var g = new Vector3(l.x, 0, l.y); float q = Mathf.Max(0, h.q); q = q < 1 ? q * .71f : .71f + Mathf.Min(.18f, (q - 1) * .30f); float k = Mathf.Clamp01(q * 2.4f), tilt = Tilt(gap); var ax = Vector3.Cross(g, Vector3.up); var r = Quaternion.AngleAxis(tilt, ax) * Quaternion.Euler(0, yaw, 0) * (face ? Quaternion.identity : Quaternion.Euler(0, 0, 180));
-        var side = h.aim - at; float off = side.x * l.y - side.y * l.x;   // 옆으로 비껴 치면 비스듬히 돎
-        var t = Sim(all[card], new Vector3(at.x, Lie(all[card], gap), at.y), r, Vector3.up * (.18f + 1.42f * q) * k - g * (.08f + .16f * q), ax * (1 + 8.3f * q) * k + Vector3.up * off * 26, out h.peak); h.flip = Vector3.Dot(t.r[t.r.Count - 1] * Vector3.up, Vector3.up) > 0 != face;
+        float z = Mathf.Sqrt(all[card].Size); var side = h.aim - at; float off = side.x * l.y - side.y * l.x;   // 옆으로 비껴 치면 비스듬히 돎
+        var t = Sim(all[card], new Vector3(at.x, Lie(all[card], gap), at.y), r, (Vector3.up * (.18f + 1.42f * q) * k - g * (.08f + .16f * q)) * z, (ax * (1 + 8.3f * q) * k + Vector3.up * off * 26) / z, out h.peak); h.flip = Vector3.Dot(t.r[t.r.Count - 1] * Vector3.up, Vector3.up) > 0 != face;
         for (int i = 0; i < t.r.Count; i++) if (((t.r[i] * Vector3.up).y >= 0) != face) { h.flipAt = i * Tick; break; }
         return t;
     }
@@ -118,7 +119,7 @@ public class Rule
     // 납작한 상자가 바닥에서 튀고 구르는 계산. 유니티 물리를 안 써서 어디서 돌려도 같음
     static Track Sim(Card card, Vector3 p, Quaternion r, Vector3 v, Vector3 w, out float peak)
     {
-        const float dt = 1 / 960f, G = 7.6f; float a = card.Half, t = card.Thick / 2, iX = 3 / (a * a + t * t), iY = 3 / (2 * a * a); var up0 = r * Vector3.up; var tr = new Track(); tr.p.Add(p); tr.r.Add(r); peak = 0; float still = 0, fall = 0; var ii = new Vector3(iX, iY, iX);
+        const float dt = 1 / 960f, G = 7.6f; float a = card.Half, t = card.Thick / 2, spring = card.Rubber ? .46f : .20f, iX = 3 / (a * a + t * t), iY = 3 / (2 * a * a); var up0 = r * Vector3.up; var tr = new Track(); tr.p.Add(p); tr.r.Add(r); peak = 0; float still = 0, fall = 0; var ii = new Vector3(iX, iY, iX);
         Vector3 Inv(Vector3 m) { var l = Quaternion.Inverse(r) * m; return r * Vector3.Scale(l, ii); }
         for (int n = 1; n < 960 * 3; n++)
         {
@@ -127,7 +128,7 @@ public class Rule
                 for (int c = 0; c < 8; c++)
                 {
                     var o = r * new Vector3((c & 1) == 0 ? a : -a, (c & 2) == 0 ? t : -t, (c & 4) == 0 ? a : -a); float y = p.y + o.y; if (y > 0) continue; touch++;
-                    var u = v + Vector3.Cross(w, o); float bounce = it == 0 && u.y < -.35f ? -.20f * u.y : 0, want = bounce + Mathf.Min(.25f, -y * 18) - u.y; if (want <= 0) continue;
+                    var u = v + Vector3.Cross(w, o); float bounce = it == 0 && u.y < -.35f ? -spring * u.y : 0, want = bounce + Mathf.Min(.25f, -y * 18) - u.y; if (want <= 0) continue;
                     float kn = 1 + Vector3.Dot(Vector3.Cross(Inv(Vector3.Cross(o, Vector3.up)), o), Vector3.up), jn = want / kn; var j = Vector3.up * jn; var s = new Vector3(u.x, 0, u.z); float sm = s.magnitude;
                     if (sm > 1e-4f) { var d = s / sm; float kt = 1 + Vector3.Dot(Vector3.Cross(Inv(Vector3.Cross(o, d)), o), d); j -= d * Mathf.Min(sm / kt, .55f * jn); }
                     v += j; w += Inv(Vector3.Cross(o, j));
@@ -168,7 +169,7 @@ public class Bot : Seat
     public System.Random dice; float R() => dice != null ? (float)dice.NextDouble() : Random.value; float R(float a, float b) => a + (b - a) * R(); float Bell() => (R() + R() + R() - 1.5f) / .87f;   // dice를 주면 거기서만 뽑음
     public override void Begin(Rule r, int me)
     {
-        base.Begin(r, me); card = r.hand[me][Mathf.Min((int)(R() * r.hand[me].Count), r.hand[me].Count - 1)]; if (r.hand[me].Count > 1 && r.all[card].paper == 5) card = r.hand[me].Find(c => r.all[c].paper != 5); from = aim; t = 0; think = R(.9f, 1.5f); float e = Mathf.Lerp(.055f, .018f, sure);
+        base.Begin(r, me); card = r.hand[me][Mathf.Min((int)(R() * r.hand[me].Count), r.hand[me].Count - 1)]; if (r.hand[me].Count > 1 && r.all[card].King) card = r.hand[me].Find(c => !r.all[c].King); from = aim; t = 0; think = R(.9f, 1.5f); float e = Mathf.Lerp(.055f, .018f, sure);
         goal = r.Best + new Vector2(Bell(), Bell()) * e; until = Mathf.Clamp(Rule.Full + .10f + Bell() * Mathf.Lerp(.24f, .07f, sure), .45f, 1.5f);
         if (!show) return; show = false; float best = 1e9f;
         for (int i = 0; i < 40; i++) { var g = r.Best + new Vector2(Bell(), Bell()) * .05f; float s = R(.55f, 1.1f); var h = r.Guess(card, g, s); float d = h.flip ? 1e6f : Mathf.Abs(h.peak - 78); if (d < best) { best = d; goal = g; until = s; } }

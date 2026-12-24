@@ -13,8 +13,8 @@ using UnityEngine.Rendering.Universal;
 public static class BuildSuper
 {
     const string ScenePath = "Assets/Scenes/Super.unity";
-    static Vector3 P(float x, float y, float z = 0) => new Vector3(-x, z, -y);
-    static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
+    internal static Vector3 P(float x, float y, float z = 0) => new Vector3(-x, z, -y);
+    internal static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
 
     // 이름, x, y, z, 돌린 각도, 부딪히기(0 없음, 1 상자)
     static readonly (string n, float x, float y, float z, float a, int hit)[] Put =
@@ -43,7 +43,7 @@ public static class BuildSuper
         {
             var scene = EditorSceneManager.OpenScene(ScenePath); AssetDatabase.Refresh();
             var world = GameObject.Find("막힌 데").transform.parent;
-            foreach (var n in new[] { "화면 색", "boy", "lady", "Main Camera", "사진 자리", "막힌 데", "기둥", "icebox", "arcade", "stool", "pyeong", "화면 글", "deok", "gabang", "daeya", "딱지판", "딱지 화면", "흐림" }) UnityEngine.Object.DestroyImmediate(GameObject.Find(n));
+            foreach (var n in new[] { "화면 색", "boy", "lady", "Main Camera", "사진 자리", "막힌 데", "기둥", "icebox", "arcade", "stool", "pyeong", "화면 글", "deok", "gabang", "daeya", "딱지판", "딱지 화면", "흐림", "놀이 고르기", "서는 자리", "길목 새싹문구 앞" }) { var o = GameObject.Find(n); if (o) UnityEngine.Object.DestroyImmediate(o); }
             foreach (var p in Put.Where(p => p.n == "icebox" || p.n == "arcade" || p.n == "stool" || p.n == "pyeong" || p.n == "gabang" || p.n == "daeya")) Place(p.n, P(p.x, p.y, p.z), -p.a, p.hit, world);
             Post(); Sky(); Walls(world); Raise(); People(); Things(); Shots(); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
             if (Shot.Arg("nofolk", "0") == "1") foreach (var f in UnityEngine.Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None)) f.gameObject.SetActive(false);
@@ -83,13 +83,12 @@ public static class BuildSuper
         if (Shot.Arg("gi", "1") != "0") Bounce();
         Reflection();
         EditorSceneManager.SaveScene(scene, ScenePath);
-        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         AssetDatabase.SaveAssets();
         Debug.Log("[Build] 다 짬. 해 " + sun.name);
     }
 
     // ── 그리는 방식 ──
-    static void Pipeline()
+    internal static void Pipeline()
     {
         var a = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
         var s = new SerializedObject(a);
@@ -111,7 +110,7 @@ public static class BuildSuper
     }
 
     // ── 물건 ──
-    static Material Mat(string n)
+    internal static Material Mat(string n)
     {
         string d = "Assets/Art/" + n + "/", path = d + n + ".mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -121,9 +120,9 @@ public static class BuildSuper
         m.SetTexture("_BaseMap", T("_C")); m.SetTexture("_BumpMap", nm); m.SetTexture("_MetallicGlossMap", ms); m.SetTexture("_OcclusionMap", ms);
         m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", n == "backdrop" ? .5f : 1); m.SetFloat("_OcclusionStrength", n == "shop" ? .8f : .9f); m.SetFloat("_BumpScale", 1);
         CoreUtils.SetKeyword(m, "_NORMALMAP", nm); CoreUtils.SetKeyword(m, "_METALLICSPECGLOSSMAP", ms); CoreUtils.SetKeyword(m, "_OCCLUSIONMAP", ms);
-        bool two = n == "grass" || n == "scallion" || n == "pots" || n == "backdrop";
+        bool two = n == "mtree" || n == "mcurb" || n == "gyo_curt" || n == "grass" || n == "scallion" || n == "pots" || n == "backdrop";
         m.SetFloat("_Cull", two ? 0 : 2); m.doubleSidedGI = two;
-        if (n == "shop_glass")
+        if (n == "shop_glass" || n == "mun_glass")
         {
             m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_SrcBlend", (float)BlendMode.One); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetFloat("_Cull", 0);
@@ -135,7 +134,7 @@ public static class BuildSuper
         return m;
     }
 
-    static GameObject Place(string n, Vector3 pos, float yaw, int hit, Transform parent)
+    internal static GameObject Place(string n, Vector3 pos, float yaw, int hit, Transform parent)
     {
         var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/" + n + "/" + n + ".fbx");
         if (!src) throw new Exception("모델 없음: " + n);
@@ -145,8 +144,8 @@ public static class BuildSuper
         foreach (var r in g.GetComponentsInChildren<Renderer>())
         {
             r.sharedMaterials = Enumerable.Repeat(mat, r.sharedMaterials.Length).ToArray();
-            r.shadowCastingMode = n == "shop_glass" || n.StartsWith("cem") || n.StartsWith("walk") || n == "road" ? ShadowCastingMode.Off : n == "shop_awning" ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
-            if (r is MeshRenderer mr) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | (n == "shop_glass" ? 0 : StaticEditorFlags.ReflectionProbeStatic)); mr.receiveGI = ReceiveGI.LightProbes; }
+            r.shadowCastingMode = n == "shop_glass" || n == "mun_glass" || n == "gyo_fl" || n == "gyo_out" || n.StartsWith("munW") || n == "munRd" || n.StartsWith("cem") || n.StartsWith("walk") || n == "road" ? ShadowCastingMode.Off : n == "shop_awning" || n == "mun_sign" || n == "munB" || n == "gyo" ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
+            if (r is MeshRenderer mr) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | (n == "shop_glass" || n == "mun_glass" ? 0 : StaticEditorFlags.ReflectionProbeStatic)); mr.receiveGI = ReceiveGI.LightProbes; }
         }
         if (hit == 1)
         {
@@ -166,7 +165,7 @@ public static class BuildSuper
         foreach (int s in new[] { -1, 1 }) { var q = GameObject.CreatePrimitive(PrimitiveType.Cube); q.name = "먼 길"; q.transform.SetParent(w); q.transform.position = P(s * 43, -11.5f, -.20f); q.transform.localScale = new Vector3(60, .1f, 9); q.GetComponent<Renderer>().sharedMaterial = r; UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>()); }
     }
 
-    static Material Simple(string path, Color c, float sm)
+    internal static Material Simple(string path, Color c, float sm)
     {
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
@@ -174,7 +173,7 @@ public static class BuildSuper
     }
 
     // 낮은 물건은 몸통 둥근 아래쪽이 모서리를 타고 넘어가서, 안 보이는 벽만 허리 높이까지 올림
-    static void Raise()
+    internal static void Raise()
     {
         foreach (var c in UnityEngine.Object.FindObjectsByType<BoxCollider>(FindObjectsSortMode.None))
         {
@@ -184,7 +183,7 @@ public static class BuildSuper
     }
 
     // ── 막힌 데 ── x0 x1 y0 y1 높이
-    const int Thin = 8;
+    internal const int Thin = 8;
     static void Walls(Transform w)
     {
         var g = new GameObject("막힌 데"); g.transform.SetParent(w);
@@ -216,7 +215,7 @@ public static class BuildSuper
         return s;
     }
 
-    static void Lamp(Transform p, Vector3 at, float power, float range, bool shadow)
+    internal static void Lamp(Transform p, Vector3 at, float power, float range, bool shadow)
     {
         var l = new GameObject("알전구").AddComponent<Light>(); l.transform.SetParent(p); l.transform.position = at; l.type = LightType.Point; l.color = new Color(1, .76f, .46f); l.intensity = power; l.range = range; l.shadows = shadow ? LightShadows.Soft : LightShadows.None; l.lightmapBakeType = LightmapBakeType.Mixed;
     }
@@ -238,26 +237,26 @@ public static class BuildSuper
     }
 
     // 벽이랑 바닥에서 튕긴 빛을 미리 구워 둠. 그늘이 까맣게 죽지 않고 바닥 색이 올라옴
-    static void Bounce()
+    static void Bounce() => Bounce("Super", ScenePath, P(0, -2.5f, 2.4f), new Vector3(26, 9, 18), .6f);
+    internal static void Bounce(string n, string scene, Vector3 at, Vector3 size, float gap)
     {
-        var v = new GameObject("튕긴 빛").AddComponent<ProbeVolume>(); v.mode = ProbeVolume.Mode.Local; v.transform.position = P(0, -2.5f, 2.4f); v.size = new Vector3(26, 9, 18);
-        const string path = "Assets/Settings/SuperBounce.asset"; var guid = AssetDatabase.AssetPathToGUID(ScenePath);
+        var v = new GameObject("튕긴 빛").AddComponent<ProbeVolume>(); v.mode = ProbeVolume.Mode.Local; v.transform.position = at; v.size = size;
+        string path = $"Assets/Settings/{n}Bounce.asset"; var guid = AssetDatabase.AssetPathToGUID(scene);
         var set = AssetDatabase.LoadAssetAtPath<ProbeVolumeBakingSet>(path);
         if (!set) { set = ScriptableObject.CreateInstance<ProbeVolumeBakingSet>(); typeof(ProbeVolumeBakingSet).GetMethod("SetDefaults", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.Invoke(set, null); AssetDatabase.CreateAsset(set, path); }
-        set.minDistanceBetweenProbes = .6f; set.simplificationLevels = 2; Debug.Log("[Build] 장면 넣기 " + set.TryAddScene(guid)); EditorUtility.SetDirty(set);
-        const string lp = "Assets/Settings/SuperLighting.lighting"; var ls = AssetDatabase.LoadAssetAtPath<LightingSettings>(lp);
+        set.minDistanceBetweenProbes = gap; set.simplificationLevels = 2; Debug.Log("[Build] 장면 넣기 " + set.TryAddScene(guid)); EditorUtility.SetDirty(set);
+        string lp = $"Assets/Settings/{n}Lighting.lighting"; var ls = AssetDatabase.LoadAssetAtPath<LightingSettings>(lp);
         if (!ls) { ls = new LightingSettings(); AssetDatabase.CreateAsset(ls, lp); }
-        ls.bakedGI = true; ls.realtimeGI = false; ls.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU; ls.mixedBakeMode = MixedLightingMode.IndirectOnly; ls.directSampleCount = 32; ls.indirectSampleCount = 256; ls.environmentSampleCount = 128; ls.maxBounces = 3; ls.albedoBoost = 1.2f; ls.indirectScale = 1.15f;
+        ls.bakedGI = true; ls.realtimeGI = false; ls.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU; ls.mixedBakeMode = MixedLightingMode.IndirectOnly; ls.directSampleCount = 32; ls.indirectSampleCount = 256; ls.environmentSampleCount = 128; ls.maxBounces = n == "Gyo" ? 5 : 3; ls.albedoBoost = 1.2f; ls.indirectScale = n == "Gyo" ? 1.5f : 1.15f;
         Lightmapping.lightingSettings = ls; EditorUtility.SetDirty(ls); AssetDatabase.SaveAssets();
         var t = DateTime.Now; bool ok = Lightmapping.Bake(); Debug.Log("[Build] 튕긴 빛 " + ok + " " + (DateTime.Now - t).TotalSeconds.ToString("0") + "초");
     }
 
-    static void Reflection()
+    static void Reflection() => Reflection("Super", P(0, -3.2f, 1.6f), new Vector3(40, 14, 30));
+    internal static void Reflection(string n, Vector3 at, Vector3 size)
     {
-        var p = new GameObject("비침").AddComponent<ReflectionProbe>(); p.transform.position = P(0, -3.2f, 1.6f); p.size = new Vector3(40, 14, 30); p.resolution = 256; p.mode = ReflectionProbeMode.Baked; p.hdr = true; p.boxProjection = false; p.intensity = .85f; p.farClipPlane = 120;
-        bool ok = Lightmapping.BakeReflectionProbe(p, "Assets/Settings/SuperReflection.exr");
-        var tex = AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/Settings/SuperReflection.exr");
-        Debug.Log("[Build] 비침 " + ok + " " + tex);
+        var p = new GameObject("비침").AddComponent<ReflectionProbe>(); p.transform.position = at; p.size = size; p.resolution = 256; p.mode = ReflectionProbeMode.Baked; p.hdr = true; p.boxProjection = false; p.intensity = .85f; p.farClipPlane = 120; string f = $"Assets/Settings/{n}Reflection.exr";
+        bool ok = Lightmapping.BakeReflectionProbe(p, f); var tex = AssetDatabase.LoadAssetAtPath<Cubemap>(f); Debug.Log("[Build] 비침 " + ok + " " + tex);
         p.mode = ReflectionProbeMode.Custom; p.customBakedTexture = tex;
         RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.customReflectionTexture = tex;
     }
@@ -272,7 +271,7 @@ public static class BuildSuper
         Player(boy); var deok = Folk("deok", StageX + Ddak.Stand, StageY, 90); deok.seed = 5.2f; deok.wrist = new Vector3(.208f, .624f, .022f);
     }
 
-    static Material Cartoon(string n)
+    internal static Material Cartoon(string n)
     {
         string d = "Assets/Art/" + n + "/", path = d + n + ".mat"; var sh = Shader.Find("Makcha/Cartoon");
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -287,9 +286,9 @@ public static class BuildSuper
     // 해 질 무렵 빛깔. 노을이 닿은 데는 노랗게, 그늘은 푸르스름하게
     static readonly Color LitTint = new Color(1.02f, .95f, .87f), ShadeTint = new Color(1f, .95f, .96f);
 
-    static Transform Bone(Transform r, string n) => r.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
+    internal static Transform Bone(Transform r, string n) => r.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
 
-    static FolkAnim Folk(string n, float x, float y, float yaw)
+    internal static FolkAnim Folk(string n, float x, float y, float yaw)
     {
         var g = Place(n, P(x, y), yaw, 0, null); g.transform.GetChild(0).localRotation *= Quaternion.Euler(0, 180, 0); var a = g.AddComponent<FolkAnim>();
         foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>()) { r.updateWhenOffscreen = true; r.quality = SkinQuality.Bone4; }
@@ -297,7 +296,7 @@ public static class BuildSuper
         return a;
     }
 
-    static void Player(FolkAnim boy)
+    internal static void Player(FolkAnim boy)
     {
         var cc = boy.gameObject.AddComponent<CharacterController>(); cc.height = 1.2f; cc.radius = .19f; cc.center = new Vector3(0, .62f, 0); cc.stepOffset = .17f; cc.skinWidth = .02f; cc.slopeLimit = 50;   // 보도블록 턱(.14)까지만 그냥 올라감
         var w = boy.gameObject.AddComponent<Walker>(); w.anim = boy;
@@ -308,7 +307,7 @@ public static class BuildSuper
         cam.transform.SetPositionAndRotation(boy.transform.position + f.aim + Quaternion.Euler(f.pitch, f.yaw, 0) * Vector3.back * f.dist, Quaternion.Euler(f.pitch, f.yaw, 0));
     }
 
-    static void Eye(Camera c, float fov)
+    internal static void Eye(Camera c, float fov)
     {
         c.fieldOfView = fov; c.nearClipPlane = .08f; c.farClipPlane = 520; c.allowHDR = true;
         var d = c.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing; d.antialiasingQuality = AntialiasingQuality.High; d.dithering = true;
@@ -333,7 +332,7 @@ public static class BuildSuper
         var sp = cab.gameObject.AddComponent<AudioSource>(); sp.playOnAwake = false; sp.spatialBlend = .5f; sp.minDistance = 1.2f; sp.maxDistance = 9; sp.volume = .5f; cab.speaker = sp; cab.song = GameObject.Find("노래").GetComponent<AudioSource>();
 
         var talk = new GameObject("화면 글", typeof(RectTransform)).AddComponent<Talk>(); talk.bubble = Pic("bubble", 44); talk.key = Pic("key", 26); talk.tail = Pic("tail", 0); talk.font = Letters();
-        var t = boy.AddComponent<Toucher>(); t.walk = walk; t.body = boy.GetComponent<FolkAnim>(); t.lady = lady; t.cam = Camera.main.GetComponent<FollowCam>(); t.talk = talk; t.things = new Thing[] { bench, box, cab, Board(t, cab.song) }; t.ear = boy.AddComponent<AudioSource>(); t.ear.playOnAwake = false; t.ear.spatialBlend = 0;
+        var t = boy.AddComponent<Toucher>(); t.walk = walk; t.body = boy.GetComponent<FolkAnim>(); t.lady = lady; t.cam = Camera.main.GetComponent<FollowCam>(); t.talk = talk; t.things = new Thing[] { bench, box, cab, Board(t, cab.song), BuildPlaces.Way(P(9.9f, -4.2f), "Mun", "슈퍼 쪽 길", "새싹문구 앞", "문방구 가기", P(11.0f, -4.2f)) }; BuildPlaces.Pick(t, (P(StageX - .75f, StageY - .5f), 205, "딱지"), (P(9.0f, -4.2f), 90, "문방구 쪽 길")); t.ear = boy.AddComponent<AudioSource>(); t.ear.playOnAwake = false; t.ear.spatialBlend = 0;
     }
 
     // ── 딱지판 ── 이음매 없는 시멘트 한 칸 위
@@ -343,23 +342,35 @@ public static class BuildSuper
     static Ddak Board(Toucher t, AudioSource song)
     {
         var g = new GameObject("딱지판"); g.transform.SetPositionAndRotation(P(StageX, StageY), Quaternion.Euler(0, 180, 0)); var d = g.AddComponent<Ddak>(); d.word = "딱지치기"; d.near = .85f; d.stage = g.transform; d.basin = GameObject.Find("daeya").transform; d.granny = Bone(t.lady.transform, "Head"); d.talk = t.talk; d.song = song; d.walkCam = t.cam;
-        Acting Act(string n) { var f = GameObject.Find(n).GetComponent<FolkAnim>(); var a = f.gameObject.AddComponent<Acting>(); a.folk = f; a.faces = new[] { "_F", "_B", "_F1", "_F2", "_F3", "_F4", "_F5" }.Select(s => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{n}/{n}{s}.png")).ToArray(); if (a.faces.Any(x => !x)) Debug.LogError("표정 없음 " + n); return a; }
         d.me = Act("boy"); d.him = Act("deok"); d.cardMat = Mat("ddakji");
         var fbx = AssetDatabase.LoadAllAssetsAtPath("Assets/Art/ddakji/ddakji.fbx").OfType<Mesh>().ToArray(); d.shapes = Papers.Select(p => fbx.First(m => m.name.Contains("dk_" + p))).ToArray(); foreach (var m in d.shapes) Debug.Log($"[Build] 딱지 {m.name} {m.vertexCount} 가운데 {m.bounds.center * 1000} 크기 {m.bounds.size * 1000}");
         d.sheetMat = Simple("Assets/Settings/Sheet.mat", Color.white, .12f); d.sheetMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/ddakji/fold_C.jpg"));
         d.ringMat = Glow("Assets/Fx/ring.mat", null); d.puffMat = Glow("Assets/Fx/puff.mat", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Fx/dot.png"));
-        // 바닥 높낮이를 미리 재 둠
-        var temp = UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).Where(m => m.transform.root.name == "골목" && m.GetComponentsInParent<Transform>().Any(q => q.name.StartsWith("cem"))).Select(m => { var c = m.gameObject.AddComponent<MeshCollider>(); c.sharedMesh = m.sharedMesh; return c; }).ToArray(); Physics.SyncTransforms(); const int N = Ddak.Grid; var raw = new float[N * N]; int miss = 0;
-        for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { var o = g.transform.TransformPoint(new Vector3((i / (N - 1f) * 2 - 1) * Ddak.Span, .5f, (j / (N - 1f) * 2 - 1) * Ddak.Span)); float y = -9; foreach (var h in Physics.RaycastAll(o, Vector3.down, 1)) if (h.collider is MeshCollider) y = Mathf.Max(y, h.point.y); if (y < -1) { miss++; y = 0; } raw[j * N + i] = y; }
-        foreach (var c in temp) UnityEngine.Object.DestroyImmediate(c); d.floor = new float[N * N]; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { float s = 0; int n = 0; for (int v = -1; v <= 1; v++) for (int u = -1; u <= 1; u++) { int a = i + u, b = j + v; if (a < 0 || b < 0 || a >= N || b >= N) continue; s += raw[b * N + a]; n++; } d.floor[j * N + i] = Mathf.Lerp(s / n, raw[j * N + i], .3f); } Debug.Log($"[Build] 딱지판 바닥 {raw.Min() * 1000:0.0}~{raw.Max() * 1000:0.0}mm, 못 잰 데 {miss}, 타일 {temp.Length}");
+        Measure(d, "골목", "cem");
         AudioSource A() { var a = g.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 0; return a; } d.ear = A(); d.mouth0 = A(); d.mouth1 = A();
         var hud = new GameObject("딱지 화면", typeof(RectTransform)).AddComponent<Hud>(); hud.icons = Icons(d); hud.paper = t.talk.bubble; hud.font = t.talk.font; d.hud = hud;
-        // 놀이 카메라. 뒤가 살짝 흐려짐
-        var cam = Camera.main.gameObject.AddComponent<DdakCam>(); cam.enabled = false; cam.stage = g.transform; d.cam = cam; const string vp = "Assets/Settings/DdakBlur.asset"; AssetDatabase.DeleteAsset(vp); var pr = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(pr, vp); var dof = pr.Add<DepthOfField>(true); dof.name = "DepthOfField"; AssetDatabase.AddObjectToAsset(dof, pr); dof.mode.Override(DepthOfFieldMode.Bokeh); dof.focusDistance.Override(1.5f); dof.focalLength.Override(38); dof.aperture.Override(4.5f); dof.bladeCount.Override(6); EditorUtility.SetDirty(pr);
-        var vol = new GameObject("흐림").AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 2; vol.weight = 0; vol.sharedProfile = pr; cam.blur = vol; return d;
+        Stage(d.cam = Lens(), g.transform); return d;
     }
 
-    static Material Glow(string p, Texture2D t)
+    // 놀이 카메라. 뒤가 살짝 흐려짐. 한 장면에 놀이가 여럿이면 판만 바꿔 가며 씀
+    internal static DdakCam Lens()
+    {
+        var cam = Camera.main.gameObject.AddComponent<DdakCam>(); cam.enabled = false; const string vp = "Assets/Settings/DdakBlur.asset"; var pr = AssetDatabase.LoadAssetAtPath<VolumeProfile>(vp);
+        if (!pr) { pr = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(pr, vp); var dof = pr.Add<DepthOfField>(true); dof.name = "DepthOfField"; AssetDatabase.AddObjectToAsset(dof, pr); dof.mode.Override(DepthOfFieldMode.Bokeh); dof.focusDistance.Override(1.5f); dof.focalLength.Override(38); dof.aperture.Override(4.5f); dof.bladeCount.Override(6); EditorUtility.SetDirty(pr); }
+        var vol = new GameObject("흐림").AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 2; vol.weight = 0; vol.sharedProfile = pr; cam.blur = vol; return cam;
+    }
+    static void Stage(DdakCam c, Transform t) => c.stage = t;
+    internal static Acting Act(string n) { var f = GameObject.Find(n).GetComponent<FolkAnim>(); var a = f.gameObject.AddComponent<Acting>(); a.folk = f; a.faces = new[] { "_F", "_B", "_F1", "_F2", "_F3", "_F4", "_F5" }.Select(s => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{n}/{n}{s}.png")).ToArray(); if (a.faces.Any(x => !x)) Debug.LogError("표정 없음 " + n); return a; }
+
+    // 바닥 높낮이를 미리 재 둠
+    internal static void Measure(Ddak d, string root, string tile)
+    {
+        var g = d.gameObject; var temp = UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).Where(m => m.transform.root.name == root && m.GetComponentsInParent<Transform>().Any(q => q.name.StartsWith(tile))).Select(m => { var c = m.gameObject.AddComponent<MeshCollider>(); c.sharedMesh = m.sharedMesh; return c; }).ToArray(); Physics.SyncTransforms(); const int N = Ddak.Grid; var raw = new float[N * N]; int miss = 0;
+        for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { var o = g.transform.TransformPoint(new Vector3((i / (N - 1f) * 2 - 1) * Ddak.Span, .5f, (j / (N - 1f) * 2 - 1) * Ddak.Span)); float y = -9; foreach (var h in Physics.RaycastAll(o, Vector3.down, 1)) if (h.collider is MeshCollider) y = Mathf.Max(y, h.point.y); if (y < -1) { miss++; y = 0; } raw[j * N + i] = y; }
+        foreach (var c in temp) UnityEngine.Object.DestroyImmediate(c); d.floor = new float[N * N]; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { float s = 0; int n = 0; for (int v = -1; v <= 1; v++) for (int u = -1; u <= 1; u++) { int a = i + u, b = j + v; if (a < 0 || b < 0 || a >= N || b >= N) continue; s += raw[b * N + a]; n++; } d.floor[j * N + i] = Mathf.Lerp(s / n, raw[j * N + i], .3f); } Debug.Log($"[Build] {g.name} 바닥 {raw.Min() * 1000:0.0}~{raw.Max() * 1000:0.0}mm, 못 잰 데 {miss}, 타일 {temp.Length}");
+    }
+
+    internal static Material Glow(string p, Texture2D t)
     {
         var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")); AssetDatabase.CreateAsset(m, p); }
         m.SetTexture("_BaseMap", t); m.SetColor("_BaseColor", Color.white); m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = 3000; EditorUtility.SetDirty(m); return m;
@@ -376,7 +387,7 @@ public static class BuildSuper
         RenderSettings.fog = fog; RenderTexture.active = null; cam.targetTexture = null; UnityEngine.Object.DestroyImmediate(cam.gameObject); AssetDatabase.Refresh(); return Enumerable.Range(0, 6).Select(i => Pic("Ddak/dk" + i, 0)).ToArray();
     }
 
-    static Texture2D Ui(string n, bool dots)
+    internal static Texture2D Ui(string n, bool dots)
     {
         string p = "Assets/Ui/" + n + ".png"; AssetDatabase.ImportAsset(p); var i = (TextureImporter)AssetImporter.GetAtPath(p);
         if (i.isReadable != dots || i.mipmapEnabled || i.textureCompression != TextureImporterCompression.Uncompressed || i.npotScale != TextureImporterNPOTScale.None)
@@ -384,7 +395,7 @@ public static class BuildSuper
         return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
     }
 
-    static Sprite Pic(string n, float edge)
+    internal static Sprite Pic(string n, float edge)
     {
         Ui(n, false); string p = "Assets/Ui/" + n + ".png"; var i = (TextureImporter)AssetImporter.GetAtPath(p);
         if (i.textureType != TextureImporterType.Sprite || i.spriteImportMode != SpriteImportMode.Single || i.spriteBorder.x != edge) { i.textureType = TextureImporterType.Sprite; i.spriteImportMode = SpriteImportMode.Single; i.spriteBorder = Vector4.one * edge; i.mipmapEnabled = false; i.SaveAndReimport(); }
@@ -392,10 +403,10 @@ public static class BuildSuper
     }
 
     // 글꼴. 윈도우에 깔린 나눔고딕에서 스크립트에 나오는 글자만 구워 옴. 글꼴 파일은 저장소에 안 넣음. 대사를 고치면 알아서 다시 구움
-    static TMPro.TMP_FontAsset Letters()
+    internal static TMPro.TMP_FontAsset Letters()
     {
         const string p = "Assets/Ui/Nanum.asset"; var set = new SortedSet<char>(Enumerable.Range(32, 95).Select(i => (char)i)) { '…', '“', '”', '·' };
-        foreach (var f in Directory.GetFiles("Assets/Scripts", "*.cs").Concat(Directory.GetFiles("Assets/Scripts/Ddak", "*.cs"))) foreach (var c in File.ReadAllText(f)) if (c >= '가' && c <= '힣') set.Add(c);
+        foreach (var f in Directory.GetFiles("Assets/Scripts", "*.cs").Concat(Directory.GetFiles("Assets/Scripts/Ddak", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Matdae", "*.cs"))) foreach (var c in File.ReadAllText(f)) if (c >= '가' && c <= '힣') set.Add(c);
         var all = new string(set.ToArray()); var old = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p); if (old && all.All(c => old.HasCharacter(c))) return old;
         AssetDatabase.DeleteAsset(p); var a = TMPro.TMP_FontAsset.CreateFontAsset("C:/Windows/Fonts/NanumGothic.ttf", 0, 64, 7, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048);
         bool ok = a.TryAddCharacters(all, out var miss); a.name = "Nanum"; AssetDatabase.CreateAsset(a, p); a.atlasTexture.name = "Nanum Atlas"; a.material.name = "Nanum Material"; AssetDatabase.AddObjectToAsset(a.atlasTexture, a); AssetDatabase.AddObjectToAsset(a.material, a);
@@ -417,7 +428,7 @@ public static class BuildSuper
     }
 
     // ── 먼지 ──
-    static void Dust()
+    internal static void Dust()
     {
         Directory.CreateDirectory("Assets/Fx"); const string tp = "Assets/Fx/dot.png", mp = "Assets/Fx/dot.mat";
         if (!File.Exists(tp))
@@ -438,7 +449,7 @@ public static class BuildSuper
         var r = p.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off;
     }
 
-    static void Sound()
+    internal static void Sound()
     {
         AudioSource A(string n, string clip, float v, bool loop) { var a = new GameObject(n).AddComponent<AudioSource>(); a.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/" + clip); a.volume = v; a.loop = loop; a.playOnAwake = loop; a.spatialBlend = 0; return a; }
         A("바람", "wind.wav", .10f, true); A("노래", "dusk.ogg", .55f, false).gameObject.AddComponent<SongLoop>();
