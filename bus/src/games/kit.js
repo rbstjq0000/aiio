@@ -12,6 +12,6 @@ export function open(o={}){const r=el('div','gm keep keepoff '+(o.cls||'')),top=
   g.top('');G.game={own:o.own??1,update:o.update};return g}
 /* 놀기 전 설명 한 장. 그림 대신 짧은 글 */
 export const how=(g,t,L,go='시작')=>new Promise(ok=>{const h=el('div','how',`<h2>${t}</h2>${L.map(s=>`<p>${s}</p>`).join('')}`);const b=el('button','btn r',go);h.append(b);g.r.append(h);const f=()=>{if(!h.parentNode)return;h.remove();G.snd?.play('done');ok()};b.addEventListener('click',e=>{e.stopPropagation();f()});const k=g.L.key;g.L.key=()=>{g.L.key=k;f()};if(window.AUTO)wait(.2).then(f)});
-export const bot=()=>window.AUTO?(window.BOT||'win'):null;
+export const bot=()=>window.BOT||(window.AUTO?'win':null);
 /* 막대 */
 export const bar=(v,a,b)=>`<i class="pw"><s style="left:${a*100}%;width:${(b-a)*100}%"></s><u style="left:${v*100}%"></u></i>`;
