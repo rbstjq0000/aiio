@@ -2,7 +2,7 @@
 import{NODE,back}from'./live.js';import{wallBox}from'./build.js';import{size}from'./things.js';import{IT}from'./data.js';import{SOFT}from'./land.js';import{clamp}from'./base.js';
 export const STEP=.68;
 /* 숫자는 둥근 반지름, 0 이면 그냥 지나간다 */
-const RAD={oak:.27,oak2:.27,pine:.25,cherry:.25,birch:.2,maple:.25,redtree:.25,snowpine:.24,palm:.2,bamboo:.2,apple:.24,persimmon:.24,peach:.24,bigmush:.3,bigmush2:.24,rock:.44,copper:.44,iron:.44,gem:.4,crystal:.38,crystal2:.34,claypit:.3,bush:.36,reed:0,grass:0,
+const RAD={agungf:0,lpile:0,pole:.2,meju:.42,bike:.42,gasbox:.4,mailb:.25,notice:.42,stybox:.42,oak:.27,oak2:.27,pine:.25,cherry:.25,birch:.2,maple:.25,redtree:.25,snowpine:.24,palm:.2,bamboo:.2,apple:.24,persimmon:.24,peach:.24,bigmush:.3,bigmush2:.24,rock:.44,copper:.44,iron:.44,gem:.4,crystal:.38,crystal2:.34,claypit:.3,bush:.36,reed:0,grass:0,
  fire:.44,lampst:.18,lantern:.28,signpost:.15,stool:.24,chair:.27,vase:.24,candle:.14,flowerpot:.28,notep:.12,scarecrow:.16,chime:.1,basket:.36,jangdok:.42,statue:.36,drum:.4,crate:.36,well:.52,crop:0,rug:0,stage:0,gate:0,dockp:0,bridge:0,plate:0,digspot:0,hole:0,pillar:.36,pillar2:.42,snowman:.38,stakes:0,relic_box:.42,relic_open:.42,bottle:0,twig:0,pebble:0,shell:0,mush:0,herb:0,berry:0,coconut:0,drift:0,star:0};
 export function solidR(o,now){const N=NODE[o.k];if(N&&o.p){const f=back(o,now);if(f<1){if(N.kind==='tree')return f<.06?.24:f<.4?0:.2;if(N.kind==='rock')return 0;}}return RAD[o.k]}
 const BX=[];

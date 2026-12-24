@@ -97,3 +97,10 @@ input.in,textarea.in{width:100%;border:3px solid var(--ln);background:#fffdf6;bo
 @media(max-width:760px){#ts{top:calc(178px + var(--st));max-width:88vw}#ui.sh #ts{top:calc(14px + var(--st))}}
 #gd{transition:opacity .3s}#ui.hb #gd{opacity:0}#ui.hb:not(.sh) #ts{top:calc(21% + 132px)}#ui.sh .bn{visibility:hidden}#ui.sh #ts .t:not(:last-child){display:none}
 claude-share:not([hidden]){display:block}
+
+/* 이야기 장면 */
+.blk{inset:0;background:#0c1420;z-index:3;pointer-events:none}
+.cap{left:50%;bottom:calc(9% + var(--sb));transform:translateX(-50%);z-index:5;max-width:min(560px,86vw);padding:10px 22px;border-radius:20px;background:rgba(20,16,24,.62);color:#fff8e8;font:20px/1.45 'Jua','Apple SD Gothic Neo',sans-serif;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}.cap.on{opacity:1}.cap:empty{visibility:hidden}
+.skp{right:calc(14px + var(--sr));top:calc(14px + var(--st));z-index:6}
+#ui.pre #md,#ui.pre #tr .rb[title="만들기"],#ui.pre #tr .rb[title="도감"]{display:none}#ui.sea #ch,#ui.sea #em,#ui.sea #md,#ui.sea #act{opacity:0;pointer-events:none}
+@media(max-width:760px){.cap{font-size:17px;padding:8px 18px;bottom:calc(16% + var(--sb))}}

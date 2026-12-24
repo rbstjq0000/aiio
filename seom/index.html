@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>우리 섬</title>
-<meta name="claude:search" content="우리 섬은 여럿이 섬 하나를 같이 키우는 생활 게임이에요. 나무 베고, 땅 끌어서 집 짓고, 밭 갈고, 솥 하나에 각자 하나씩 넣어 국 끓여 먹어요. 오래 쓴 물건은 눈을 뜨고 따라다녀요. 배 타고 나가면 세 시간마다 다른 섬이 나와요.">
+<title>떠내려온 동네</title>
+<meta name="claude:search" content="재개발로 없어진 동네가 바다에 조각조각 떠다녀요. 이삿짐 상자에서 떨어진 고양이가 돼서, 우산이랑 솥이랑 라디오를 깨워 데리고 다니면서 국밥집부터 다시 여는 게임이에요. 여럿이 같이 해요.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#1b86a8">
 <style>
@@ -19,14 +19,14 @@
 <canvas id="c" tabindex="-1"></canvas>
 <div id="ui"></div>
 <div id="boot">
-<svg viewBox="0 0 132 104" aria-hidden="true"><path d="M66 8v62" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><path d="M71 12c24 12 33 30 35 48H71z" fill="#fff8e8"/><path d="M60 24C44 34 37 46 34 60h26z" fill="#ffd98a"/><path d="M14 70h104c-4 18-16 27-32 27H46c-16 0-28-9-32-27z" fill="#e8683f"/><path d="M14 70h104l-2 8H16z" fill="#c14f2b"/></svg>
-<p>섬으로 가는 중</p><i><b></b></i>
+<svg viewBox="0 0 132 104" aria-hidden="true"><path d="M44 50l4-24 13 11h12l13-11 4 24c0 12-10 20-23 20S44 62 44 50z" fill="#fff3da"/><path d="M50 33l1 9 6-5zM84 33l-1 9-6-5z" fill="#f2a58c"/><circle cx="58" cy="51" r="3" fill="#4b3626"/><circle cx="76" cy="51" r="3" fill="#4b3626"/><path d="M63 57q4 4 8 0" stroke="#4b3626" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M20 62h94l-7 34H27z" fill="#d9a066"/><path d="M20 62h94l-2 9H22z" fill="#b97f48"/><path d="M12 54l14 8h20l-10-9zM122 54l-14 8H88l10-9z" fill="#eec08a"/><path d="M59 62h16v18H59z" fill="#f4dcb0"/></svg>
+<p>둥둥 떠가는 중</p><i><b></b></i>
 </div>
 <script>
 {
   // 파일을 미리 받아 두고, 받은 만큼 막대를 채운다
   const B=document.getElementById('boot'),bar=B.querySelector('b'),say=B.querySelector('p');
-  const all=['lib/three.module.min.js',...'act avatar base body build data farm fish fx g gate gfx ground guide icon input isle land live main make map me models my nature net others pals pool sheets snd solid song store stuff things three tone tonework town trip ui view world'.split(' ').map(n=>`src/${n}.js`)],big=14,sum=all.length-1+big;
+  const all=['lib/three.module.min.js',...'act alley avatar base body build data farm fish fx g gang gate gfx ground guide icon input isle land live main make map me models my nature net others pals pool props sheets snd solid song store stuff tale things three tone tonework town trip ui view world'.split(' ').map(n=>`src/${n}.js`)],big=14,sum=all.length-1+big;
   let got=0;
   if(document.createElement('link').relList?.supports?.('modulepreload'))all.forEach((u,i)=>{const l=document.createElement('link');l.rel='modulepreload';l.href=u;l.onload=l.onerror=()=>{got+=i?1:big;bar.style.width=Math.round(got/sum*96)+4+'%'};document.head.append(l)});
   else requestAnimationFrame(()=>B.classList.add('slow'));

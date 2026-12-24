@@ -25,5 +25,5 @@ export class Send{
   act(k,x,z,e){if(this.q.length<6)this.q.push([k,Math.round((x||0)*10)/10,Math.round((z||0)*10)/10,e||''])}
   say(t){this.cn=(this.cn||0)+1;G.net.set({c:[this.cn+Math.floor(performance.now()),t,Date.now()]})}
   update(dt){const N=G.net,m=G.me;this.qt-=dt;if(this.q.length&&this.qt<=0){this.qt=.14;const a=this.q.shift();N.set({a:[++this.n+Math.floor(performance.now()),...a]})}if((this.t-=dt)>0)return;this.t=.1;const s=m.sit,f=G.fish?.s;
-    N.set({p:[Math.round(m.x*20),Math.round(m.z*20),Math.round(m.y*20),Math.round(m.yaw*100),m.air?1:m.mode==='swim'?2:0,Math.round(m.sp*10)],w:G.where,s:s?[{sit:1,sleep:2,bath:3}[s.kind]||1]:0,f:f?(f.st==='bite'||f.st==='pull'?2:1):0,h:m.hold||'',e:m.emo?[EMO.indexOf(m.emo),this.en||0]:0})}
+    N.set({p:[Math.round(m.x*20),Math.round(m.z*20),Math.round(m.y*20),Math.round(m.yaw*100),m.air?1:m.mode==='swim'?2:0,Math.round(m.sp*10)],w:G.where==='sea'?'sea'+String(N.id).replace(/[^a-z0-9]/gi,'').slice(-12):G.where,g:G.tale.big(),s:s?[{sit:1,sleep:2,bath:3}[s.kind]||1]:0,f:f?(f.st==='bite'||f.st==='pull'?2:1):0,h:m.hold||'',e:m.emo?[EMO.indexOf(m.emo),this.en||0]:0})}
 }

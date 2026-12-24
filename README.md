@@ -1,10 +1,11 @@
-# 우리 섬
+# 떠내려온 동네
 
-여럿이 섬 하나를 같이 키우는 생활 게임이에요. 지금 만드는 게 이거고, `seom/` 폴더에 다 들어 있어요. 이름은 아직 임시예요.
+이삿짐 상자째 바다에 떠내려온 고양이가 흩어진 우리 동네를 찾아다가 다시 세우는 생활 게임이에요. 여럿이 같이 해요. 지금 만드는 게 이거고, `seom/` 폴더에 다 들어 있어요. 이름은 아직 임시예요.
 
-- **해 보기**: claude.ai에 올려 둔 「우리 섬」 페이지를 열면 돼요. 내 컴퓨터에서 볼 땐 `seom` 폴더에서 `python3 -m http.server`를 켜고 `http://localhost:8000`을 열어요. 파일을 그냥 두 번 눌러서는 안 열려요.
-- **지금 되는 것**: 줍기, 베기, 캐기, 만들기, 끌어서 집 짓기, 땅 파고 쌓기, 밭, 낚시, 솥에 같이 넣어 끓이기, 오래 쓴 물건 눈 뜨기, 아침마다 자리 바뀌는 X 표시 파기, 배 타고 바깥 섬 가기, 다리랑 등불이랑 쪽지 남기기, 채팅, 몸짓, 솜씨랑 직업, 마을 키우기
-- **아직 없는 것**: 큰 항구, 우리 서버, 광고
+- **해 보기**: claude.ai에 올려 둔 「떠내려온 동네」 페이지를 열면 돼요. 내 컴퓨터에서 볼 땐 `seom` 폴더에서 `python3 -m http.server`를 켜고 `http://localhost:8000`을 열어요. 파일을 그냥 두 번 눌러서는 안 열려요.
+- **지금 되는 것**: 1장(우산 깨워서 불 피우기), 2장(골목 가서 애들 깨우고, 솥 같이 들고 와서 국밥집 열기), 그 뒤에 골목 돌면서 애들 깨우고 잃어버린 것 찾고 국 끓여서 불빛 키우기, 밭, 낚시, 집 짓기, 채팅, 몸짓, 솜씨랑 직업
+- **아직 없는 것**: 3장부터(목욕탕, 빵집, 문방구, 사진관), 큰 항구, 우리 서버, 광고
+- **이야기**: `docs/이야기.md`. 뭘 새로 넣기 전에 여기부터 봐요
 - **기획**: `docs/onepage/`
 
 ## 고칠 때 볼 데
@@ -14,9 +15,12 @@
 | 물건, 재료, 요리, 물고기, 직업, 마을 단계 | `seom/src/data.js` |
 | 눈 뜨는 물건, 확률 | `seom/src/data.js`, `seom/src/pals.js` |
 | 집 짓기, 무슨 집이 되는지 | `seom/src/make.js`, `seom/src/build.js` |
-| 바깥 섬 | `seom/src/trip.js`, `seom/src/land.js` |
+| 이야기 진행, 자는 애들 깨우는 법, 솥 | `seom/src/tale.js` |
+| 골목 모양 | `seom/src/alley.js`, `seom/src/props.js` |
+| 상자 타고 가기, 골목 이름이랑 거기 있는 애들 | `seom/src/trip.js` |
+| 따라다니는 애들, 같이 들기 | `seom/src/gang.js` |
 | 우리 섬 X 표시 자리, 나오는 것 | `seom/src/live.js`의 `xmarks`, `seom/src/trip.js`의 `homeLoot` |
-| 처음 온 사람 길잡이 | `seom/src/guide.js` |
+| 왼쪽 위 할 일이랑 화살표 | `seom/src/guide.js`, 글은 `tale.js`의 `task` |
 | 창이랑 글 | `seom/src/sheets.js`, `seom/src/ui.js`, `seom/style.css` |
 | 노래랑 소리 | `seom/src/song.js`, `seom/src/snd.js`, `seom/src/tone.js` |
 | 저장, 같이 하기 | `seom/src/store.js`, `seom/src/net.js`, `seom/src/gate.js` |

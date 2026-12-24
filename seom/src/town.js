@@ -26,7 +26,7 @@ export const firstOf=id=>{const e=plain(G.st.get('isle/first'))[hk(id)];return A
 export function claim(id,n){if(!G.st.can||firstOf(id))return false;G.st.put('isle/first',{[hk(id)]:[my.name||'누구',G.now(),clean(n,20)]});return true}
 on('first',id=>{const t=IT[id];if(!t||G.booting)return;const rare=t.fish||t.rare||t.k==='고물'||id==='gem';if(rare&&claim(id,t.n)&&G.st.kind==='db')G.ui?.toast(`${t.n}, 우리 섬에서 맨 처음이에요`,id);else if(rare)G.ui?.toast(`${t.n} 처음 봤어요`,id)});
 /* ───── 있었던 일 ───── 사람마다 제 쪽지에 최근 열두 줄 */
-const W={wake:a=>`${a} 눈을 떴어요`,house:a=>`${a} 지었어요`,town:a=>`마을이 '${TOWN[+a]?.n||''}' 됐어요`,boat:a=>`${a} 다녀왔어요`,bridge:()=>'바깥 섬에 다리를 놨어요',fish:a=>`${a} 낚았어요`,dish:a=>`${a} 끓였어요`,join:()=>'섬에 처음 왔어요'};
+const W={wake:a=>`${a} 눈을 떴어요`,house:a=>`${a} 지었어요`,town:a=>`마을이 '${TOWN[+a]?.n||''}' 됐어요`,boat:a=>`${a} 다녀왔어요`,bridge:()=>'골목에 다리를 놨어요',fish:a=>`${a} 낚았어요`,dish:a=>`${a} 끓였어요`,join:()=>'섬에 떠내려왔어요',fire:()=>'첫 불을 피웠어요',gook:()=>'국밥집 문을 열었어요',light:a=>`국 끓여서 불빛이 ${a}까지 닿았어요`};
 export function log(k,a=''){if(!G.st.can)return;const p='log/'+uid(),L=G.st.get(p)?.L,o=(Array.isArray(L)?L:[]).slice(-11);o.push([G.now(),k,String(a).slice(0,40)]);G.st.put(p,{n:my.name||'누구',L:o})}
 export function news(since=0,mine=true){const o=[];for(const[k,d]of G.st.D){if(!k.startsWith('log/')||(!mine&&k==='log/'+uid()))continue;const n=clean(d?.n,10);for(const e of Array.isArray(d?.L)?d.L:[])if(Array.isArray(e)&&W[e[1]]&&num(e[0],0,1e14)>since)o.push([e[0],n,W[e[1]](clean(e[2],40)),e[1]])}return o.sort((a,b)=>b[0]-a[0])}
 export const ago=t=>{const m=Math.max(0,(G.now()-t)/6e4);return m<1?'방금':m<60?`${Math.floor(m)}분 전`:m<1440?`${Math.floor(m/60)}시간 전`:`${Math.floor(m/1440)}일 전`};

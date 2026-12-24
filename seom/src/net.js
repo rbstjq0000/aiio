@@ -6,7 +6,7 @@ export const clean=(s,n)=>String(s??'').normalize('NFC').replace(/[\u0000-\u001f
 export const num=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):d;const int=(v,a,b,d)=>Math.round(num(v,a,b,d)),arr=v=>Array.isArray(v)?v:[];
 const LM=[17,11,13,2,99,5,10],LK=['b','t','h','n','i','u','nc'];
 export const packLook=l=>LK.map(k=>l[k]||0),openLook=a=>Object.fromEntries(LK.map((k,i)=>[k,int(arr(a)[i],0,LM[i],0)]));
-const KEYS=['n','k','p','w','e','c','h','a','s','f','u','m'];
+const KEYS=['n','k','p','w','e','c','h','a','s','f','u','m','g'];
 /* 같은 기기의 창끼리 만나는 방. 함께 쓰는 방이 없을 때만 */
 class Tabs{constructor(){this.id=Math.random().toString(36).slice(2,9);this.st={};this.P=new Map();this.f=[];this.b=new BroadcastChannel('seom-room');this.b.onmessage=e=>{const m=e.data;if(m.t==='hi')this.say();if(m.t==='bye'){this.P.delete(m.id);this.out()}if(m.t==='st'){this.P.set(m.id,{peer:m.id,presence:m.st,at:Date.now()});this.out()}};this.b.postMessage({t:'hi'});this.say();setInterval(()=>{this.say();const n=Date.now();let d=0;for(const[k,p]of this.P)if(n-p.at>7000){this.P.delete(k);d=1}if(d)this.out()},2000);addEventListener('pagehide',()=>this.b.postMessage({t:'bye',id:this.id}))}
   say(){this.b.postMessage({t:'st',id:this.id,st:this.st})}presence(x){Object.assign(this.st,x);this.say();return Promise.resolve()}onPeers(f){this.f.push(f);this.out()}out(){const L=[{peer:this.id,sameTab:true,presence:this.st},...this.P.values()];for(const f of this.f)f({peers:L})}}
@@ -27,6 +27,7 @@ export class Net{constructor(){this.r=null;this.P=new Map();this.my={};this.q={}
     if(ch.e){const e=arr(s.e);o.emo=e[0]==null||e[0]<0?null:EMO[int(e[0],0,13,0)];o.et=0}
     if(ch.c){const c=arr(s.c),k=int(c[0],0,1e9,0),t=clean(c[1],80);if(t&&k!==o.lastC){o.lastC=k;if(!first||Math.abs(num(c[2],0,1e14)-Date.now())<15000)this.ev('chat',o,t)}}
     if(ch.h)o.hold=typeof s.h==='string'?s.h.slice(0,24):'';if(ch.s)o.sit=s.s?num(arr(s.s)[0],0,3,.4):0;if(ch.f)o.fish=int(s.f,0,3,0);if(ch.m)o.lv=int(s.m,0,999,0);
+    if(ch.g){const g=arr(s.g);o.big=g.length>4?{x:num(g[0],0,6400)/20,z:num(g[1],0,6400)/20,y:num(g[2],-200,2000)/20,yaw:num(g[3],-9999,9999)/100,rl:num(g[4],-99999,99999)/100,st:int(g[5],1,2,1)}:null}
     if(ch.a&&!first){const a=arr(s.a);this.ev('act',o,clean(a[1],12),num(a[2],0,400),num(a[3],0,400),clean(a[4],30))}}
   /* 받은 자취를 조금 뒤에서 부드럽게 따라간다 */
   move(dt){const T=performance.now()-150;for(const o of this.P.values()){const b=o.buf;if(!b.length)continue;let i=b.length-1;while(i>0&&b[i].t>T)i--;const a=b[i],c=b[i+1]||a;let x,y,z,yaw;if(c===a){const e=Math.min(.3,Math.max(0,(T-a.t)/1000)),k=a.s>.5?1:0;x=a.x+Math.sin(a.a)*a.s*e*k;z=a.z+Math.cos(a.a)*a.s*e*k;y=a.y;yaw=a.a}else{const u=clamp((T-a.t)/Math.max(1,c.t-a.t));x=a.x+(c.x-a.x)*u;y=a.y+(c.y-a.y)*u;z=a.z+(c.z-a.z)*u;let d=(c.a-a.a)%6.28318;if(d>3.14159)d-=6.28318;if(d<-3.14159)d+=6.28318;yaw=a.a+d*u}
