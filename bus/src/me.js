@@ -1,5 +1,5 @@
 // 나. 걷고, 뛰고, 우산 펴고 떠다니고, 뭘 들고 다닌다
-import{G,fire}from'./g.js';import{Avatar}from'./avatar.js';import{KIND}from'./land.js';import{clamp,damp,angDiff,lerp}from'./base.js';
+import{G,fire}from'./g.js';import{Avatar}from'./avatar.js';import{KIND}from'./land.js';import{clamp,damp,angDiff,lerp}from'./base.js';import{gaze,tocam}from'./folk.js';
 const KEY=Object.keys(KIND),SND={dirt:'dirt',yard:'dirt',grass:'grass',wood:'wood',room:'wood'};
 export class Me{
   constructor(look){Object.assign(this,{x:0,z:0,y:0,yaw:.8,vy:0,vx:0,vz:0,sp:0,turn:0,path:null,emo:null,et:0,air:0,step:0,lock:0,hold:'',lift:0,act:null,rate:1,up:0,trail:[],gl:0,coy:0,umb:0,ax:0,az:0});this.a=new Avatar(G.V.s,look);this.a.u.uOwn.value=1}
@@ -25,5 +25,5 @@ export class Me{
     const t=this.trail,q=t[t.length-1];if(!q||Math.hypot(q[0]-this.x,q[2]-this.z)>.22||Math.abs(q[1]-this.y)>.25){t.push([this.x,this.y,this.z]);if(t.length>90)t.shift()}
     this.draw(dt)}
   ground(){const L=G.L,X=Math.floor(this.x),Z=Math.floor(this.z);return L.in(X,Z)&&Math.abs(L.ground(this.x,this.z)-this.y)<.2?SND[KEY[L.K[Z*L.w+X]]]||'stone':'stone'}
-  draw(dt){const b=this.a;b.update(dt,{mode:this.gl?'glide':this.air?'air':'walk',sp:this.sp,vy:this.air?this.vy:0,turn:this.turn,emo:this.emo,et:this.et,beat:G.beat||0,bar:G.bar||0,act:this.act,lift:this.lift,umb:this.umb,face:this.fc,idle:!this.lock});b.place(this.x,this.y+(this.dy||0),this.z,this.yaw,this.lie?-1.45:0);if(this.sc)b.g.scale.setScalar(this.sc)}
+  draw(dt){const b=this.a;this.talk=Math.max(0,(this.talk||0)-dt);this.tk_=(this.tk_||0)+dt;b.update(dt,{mode:this.gl?'glide':this.air?'air':'walk',sp:this.sp,vy:this.air?this.vy:0,turn:this.turn,emo:this.emo,et:this.et,beat:G.beat||0,bar:G.bar||0,act:this.act,lift:this.lift,umb:this.umb,face:this.talk>0&&(!this.emo||this.emo==='sit')&&Math.sin(this.tk_*17)+Math.sin(this.tk_*11.3)*.6>0?12:this.fc,hand:this.hand,hx:G.busy&&G.spk&&G.spk!==this&&!G.spk.hide?gaze(this,G.spk):0,idle:!this.lock,tc:tocam(this)});b.place(this.x,this.y+(this.dy||0),this.z,this.yaw,this.lie?-1.45:0);if(this.sc)b.g.scale.setScalar(this.sc)}
 }

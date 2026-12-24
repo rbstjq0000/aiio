@@ -2,9 +2,9 @@
 import{G}from'./g.js';import{S}from'./state.js';import{Folk}from'./folk.js';import{BUD}from'./buddy.js';import{Y}from'./alley88.js';import{say,me,ask,scene,one,two}from'./talk.js';
 export const F=k=>G.folk.find(f=>f.k===k);const pal=k=>G.pals.find(p=>p.k===k);
 const N={mom:['엄마',1.2,'#c8607a'],dad:['아빠',.74,'#5a7a4a'],sis:['{누}',1.3,'#4a6ab0'],sang:['상구',1.5,'#d8862a'],deok:['덕배',1.15,'#3f6fa8'],eun:['은주',1.6,'#e0607a'],mak:['막내',1.8,'#4a9a6a'],grand:['윗집 할아버지',.7,'#8a7a5a'],shop:['슈퍼 아줌마',1.1,'#c0483a'],barb:['이발사 아저씨',.85,'#4a7fb0'],rice:['쌀집 아저씨',.72,'#7a6a4a'],dal:['달고나 아저씨',.8,'#a8703a'],fix:['전파사 아저씨',.95,'#5a6aa0'],yj:['미용실 언니',1.25,'#a05088'],baby:['아기 엄마',1.15,'#5a90b0'],tong:['통장님',.82,'#7a6a3a'],aj1:['파마 아줌마',1.1,'#4a9a6a'],aj2:['노란 옷 아줌마',1.2,'#c08a2a'],hal:['콩나물 할머니',.95,'#7a6aa0'],bus:['기사님',.62,'#3f6f8a'],tv:['테레비',1,'#5a5f6a'],dj:['달빛 우체통',1.05,'#c8443a'],tel:['아빠',.7,'#5a7a4a'],nw:['팀장님',.9,'#6a7080']};
-export function cast(){G.cast={};for(const k in N)G.cast[k]={n:N[k][0],p:N[k][1],c:N[k][2],f:()=>F(k)};for(const k in BUD)G.cast[k]={n:BUD[k].n,p:BUD[k].p,c:BUD[k].c,f:()=>pal(k)};G.cast.na={n:'{나}',p:G.adult?.95:1.45,c:'#e2674f',f:()=>null};G.sib=S.sib;G.name=S.name||'나'}
+export function cast(){G.cast={};for(const k in N)G.cast[k]={n:N[k][0],p:N[k][1],c:N[k][2],f:()=>F(k)};for(const k in BUD)G.cast[k]={n:BUD[k].n,p:BUD[k].p,c:BUD[k].c,f:()=>pal(k)};G.cast.na={n:'{나}',p:G.adult?.95:1.45,c:'#e2674f',f:()=>G.me};G.sib=S.sib;G.name=S.name||'나'}
 /* 처음 서 있는 자리: x z 보는쪽 [앉기] */
-const P={mom:[25.3,39.4,.5],sis:[38.15,14.95,1.0],sang:[27.6,31.4,2.4],deok:[36.5,33.0,0],eun:[31.0,25.6,1.57],mak:[34.0,25.6,-1.57],grand:[24.95,19.35,-1.4],shop:[23.4,50.4,.5],barb:[16.2,50.6,.4],rice:[30.4,50.7,.2],dal:[49.3,40.4,.7],fix:[38.7,50.4,.3],yj:[48.0,32.4,.2],baby:[17.0,42.2,.6],tong:[42.4,18.75,2.6],aj1:[43.3,18.6,.2],aj2:[44.2,18.8,-2.6],hal:[44.95,18.5,-1.2]};
+const P={mom:[25.3,39.4,.5],sis:[38.15,14.95,1.0],sang:[27.6,31.4,2.4],deok:[36.5,33.0,0],eun:[31.0,25.6,1.57],mak:[34.0,25.6,-1.57],grand:[24.95,19.55,.30],shop:[23.4,50.4,.5],barb:[16.2,50.6,.4],rice:[30.4,50.7,.2],dal:[49.3,40.4,.7],fix:[38.7,50.4,.3],yj:[48.0,32.4,.2],baby:[17.0,42.2,.6],tong:[42.4,18.75,2.6],aj1:[43.3,18.6,.2],aj2:[44.2,18.8,-2.6],hal:[44.95,18.5,-1.2]};
 export function place(skip=[]){for(const k in P){if(skip.includes(k))continue;const[x,z,yaw]=P[k],o={x,z,yaw,sc:['sang','deok','eun','mak'].includes(k)?(k==='mak'?.78:.92):k==='sis'?1.05:1.2};if(k==='sis')o.y=Y[3]+3.04;if(k==='grand'){o.y=Y[3]+.46;o.emo='sit';o.idle='sit'}if(k==='deok')o.emo='angry';if(['tong','aj1','aj2','hal'].includes(k))o.keep=1;const f=new Folk(k,o);if(k==='grand')f.pose();G.folk.push(f)}}
 /* 심심할 때 말 걸면 */
 const T0={
@@ -14,7 +14,7 @@ const T0={
  deok:['이 골목은 다 내 거야. 저 연탄재까지','한 판 붙자. 나 딱지 새로 접었어','울 엄마한테 달력 찢은 거 말하지 마라','난 커서 대통령 할 거야. 숙제 없애는 대통령'],
  eun:['고무줄 끊고 도망가면 평생 저주할 거야','깍두기는 져도 안 죽어. 대신 이겨도 안 이긴 거야','머리 양쪽 똑같아? 엄마가 맨날 짝짝이로 묶어'],
  mak:['나도 끼워 줘!','나 이빨 흔들려. 볼래?','형아들이 나보고 맨날 술래만 하래'],
- grand:['비 온 뒤라 공기가 달다','계단은 세지 마라. 세면 더 힘들어','할멈은 윷 던질 때 꼭 소리를 질렀어. 그럼 진짜 모가 나와'],
+ grand:['비 온 뒤라 공기가 달다','버스 몰 때는 하루도 안 늦었어. 기다리는 사람이 있는데 어떻게 늦나','짠 거는 못 먹어. 의사가 먹으면 혼난대','계단은 세지 마라. 세면 더 힘들어','할멈은 윷 던질 때 꼭 소리를 질렀어. 그럼 진짜 모가 나와'],
  shop:['뽑기 말고 밥을 먹어, 밥을','외상값 적는 공책이 세 권째야. 무거워서 못 들고 다녀','쥐포 구워 줄까? 냄새는 공짜다'],
  barb:['상고머리로 할래, 스포츠로 할래. 두 개밖에 못 해','가만있으라니까 꼭 재채기를 해','머리 감을 때 물뿌리개 쓰는 거, 그거 우리 집 자랑이야'],
  rice:['연탄은 두 손으로. 던지면 하루 종일 비질해야 돼','쌀이 떨어지면 집안이 조용해져. 그래서 내가 바빠','무거운 걸 오래 들면 요령이 생겨. 안 드는 요령이'],
@@ -25,7 +25,7 @@ const T0={
  tong:['반상회 안 나오면 벌금이 천 원이야. 근데 나도 까먹어','소독차 오는 날은 창문 닫아. 애들은 안 말려, 못 말려'],
  aj1:['통장님 춤추는 거 봤어? 한 달은 놀릴 수 있어','김장 같이 하자고 했는데 다들 허리가 아프대'],
  aj2:['계단 청소 순번 바뀐 거 알지? 나 아니야, 이번 주'],
- hal:['콩나물은 물만 주면 돼. 사람도 비슷해','요 앞에서 만날 앉아 있던 애는 어디 갔나. 꼬리 요래 흔들고']};
+ hal:['콩나물은 물만 주면 돼. 사람도 비슷해','정류장에 만날 앉아 있던 애는 오늘 안 보이네. 비 와도 나와 있더니']};
 const cnt={};
 const PL={dal:'한 판 뽑기',deok:'딱지 치기',sang:'구슬 치기',grand:'윷놀이 하기',eun:'고무줄 하기',mak:'고무줄 하기'};
 export async function chat(k){const f=F(k),L=T0[k]||['…'],i=cnt[k]=(cnt[k]??-1)+1,pl=G.playOK?.(k);let go=0;await scene(async()=>{f.face(G.me);two(f,G.me);await say(k,L[i%L.length],k==='sis'&&i%L.length===2?{emo:'shy'}:{});if(pl)go=await ask(null,'{나}',[PL[k],'그냥 갈래'],{auto:1})===0;f.emo=null;f.back()});if(go&&pl)await G.play[k]()}

@@ -83,3 +83,17 @@ h1,h2,h3,.j{font-family:'Jua','Gowun Dodum',sans-serif;font-weight:400;margin:0}
 .ec{inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:12px;pointer-events:auto;background:rgba(18,14,20,.4)}.ec .pp{padding:20px 24px 24px;text-align:center;align-items:center;overflow:auto;width:min(520px,100%)}.ec .ph{width:min(330px,66vw);transform:rotate(-2deg)}.ec h2{font-size:26px;margin:18px 0 8px}.ec ul{list-style:none;margin:0;padding:0;display:flex;gap:10px}.ec li{display:flex;flex-direction:column;align-items:center}.ec li img{width:60px;height:60px}.ec li b{font:15px 'Jua'}.ec p{margin:10px 0 0;color:var(--sub);font-size:15px}.ec .nx{background:var(--pa2);border-radius:14px;padding:10px 16px;color:var(--ink)}.ec .nx b{font:17px 'Jua';display:block}.ec .btn{margin-top:16px}@media(max-height:480px){.ec .ph{width:180px}}
 
 @media(max-height:460px){.lane{height:60px;top:58px}.lane i{top:5px;width:50px;height:50px}.lane b{top:6px;width:48px;height:48px;line-height:48px;font-size:18px}}
+
+/* 휴대폰 */
+.mob{left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;height:min(560px,86vh);aspect-ratio:.52;background:#15161c;border-radius:34px;padding:9px;box-shadow:0 26px 70px rgba(4,6,18,.65),inset 0 0 0 2px #3a3d48;animation:mobin .45s cubic-bezier(.2,.9,.3,1.1);transition:opacity .4s,transform .4s!important}
+.mob.o{opacity:0;transform:translate(-50%,-38%)}@keyframes mobin{from{opacity:0;transform:translate(-50%,-30%)}}
+.mob.bz{animation:mobz .09s linear infinite}@keyframes mobz{0%{transform:translate(calc(-50% - 2px),-50%)}50%{transform:translate(calc(-50% + 2px),-50%)}}
+.mob .sc{height:100%;border-radius:26px;overflow:hidden;background:linear-gradient(170deg,#24304e,#4a3f63 55%,#8a5a5e);color:#fff;display:flex;flex-direction:column;padding:12px 13px 14px;box-sizing:border-box;gap:8px}
+.mob .st{display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.85;padding:0 6px}.mob .st i{width:19px;height:9px;border:1.5px solid #fff;border-radius:3px;position:relative}.mob .st i:after{content:'';position:absolute;left:1px;top:1px;bottom:1px;width:3px;background:#ff6a5a;border-radius:1px}
+.mob h1{font-size:46px;line-height:1;margin:20px 0 0;text-align:center;font-weight:600;letter-spacing:0;color:#fff;text-shadow:none}.mob h4{margin:0 0 10px;text-align:center;font-size:14px;font-weight:500;opacity:.85}
+.mob .nt{background:rgba(250,248,252,.92);color:#2b2a33;border-radius:16px;padding:9px 12px 10px;opacity:0;transform:translateY(12px);transition:.35s;text-align:left}.mob .nt.on{opacity:1;transform:none}
+.mob .nt b{font-size:13px}.mob .nt small{float:right;font-size:11px;color:#77757f}.mob .nt p{margin:3px 0 0;font-size:14px;line-height:1.45;word-break:keep-all}.mob .nt em{display:block;font-style:normal;margin:6px 0 0 auto;width:max-content;max-width:100%;background:#ffe07a;border-radius:11px;padding:3px 9px;font-size:13px}
+.mob .bt{margin-top:auto;display:flex;flex-direction:column;gap:7px;min-height:44px}.mob .bt .btn{width:100%;margin:0;font-size:15px;padding:9px 8px;position:static}
+@media(max-height:480px){.mob{height:94vh}.mob h1{font-size:30px;margin-top:4px}.mob h4{margin-bottom:2px;font-size:12px}.mob .nt p{font-size:12.5px}.mob .bt .btn{font-size:13px;padding:6px}.mob .sc{gap:5px;padding:9px 11px}}
+/* 이야기 장면일 때 가장자리를 어둡게, 위아래는 살짝 흐리게 */
+#ui:before{content:'';position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;background:radial-gradient(ellipse 78% 82% at 50% 48%,transparent 62%,rgba(16,10,24,.40) 118%)}#ui.cut:before{opacity:1}

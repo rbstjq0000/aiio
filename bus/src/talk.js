@@ -18,7 +18,7 @@ function talkTick(dt){const c=cur;if(!c)return;if(c.n<c.s.length){const a=Math.f
 /* {나} 내 이름, {야} 부를 때, {누} 누나나 언니 */
 export const sub=s=>s.replace(/\{나\}/g,G.name||'나').replace(/\{야\}/g,call()).replace(/\{누\}/g,G.sib||'누나');
 /* 사람 이름은 G.cast 에서 찾는다: {n 이름, p 목소리 높이, c 색, f 몸} */
-export function say(who,s,o={}){const c=who?G.cast?.[who]||{n:who}:null;s=sub(s);return new Promise(k=>{if(cur){const p=cur;cur=null;p.k()}nm.textContent=sub(c?.n||'');nm.style.background=c?.c||'#c2703a';bx.className='say keep on'+(c?'':' me')+(o.cls?' '+o.cls:'');cur={s,n:0,k,p:o.p??c?.p??(c?1:0),t0:TM.t,v:o.v,who:c?.f?.()};if(o.emo&&cur.who){cur.who.emo=o.emo;cur.who.et=0}show(cur)})}
+export function say(who,s,o={}){const c=who?G.cast?.[who]||{n:who}:null;s=sub(s);return new Promise(k=>{if(cur){const p=cur;cur=null;p.k()}nm.textContent=sub(c?.n||'');nm.style.background=c?.c||'#c2703a';bx.className='say keep on'+(c?'':' me')+(o.cls?' '+o.cls:'');cur={s,n:0,k,p:o.p??c?.p??(c?1:0),t0:TM.t,v:o.v,who:c?.f?.()};if(o.emo&&cur.who){cur.who.emo=o.emo;cur.who.et=0}if(cur.who){if(cur.who!==G.me)G.spk=cur.who}show(cur)})}
 const call=()=>{const n=G.name||'나',c=n.charCodeAt(n.length-1);return n+(c>=0xac00&&c<=0xd7a3?((c-0xac00)%28?'아':'야'):'야')};
 export const me=(s,o)=>say(null,s,o);
 /* 고르기. 답은 0부터 */

@@ -2,7 +2,7 @@
 import T from'./three.js';import{G,fire}from'./g.js';import{Mold,ball,ownMat,tor}from'./gfx.js';import{kit,OBJ,geoOf}from'./things.js';import{clamp,damp,angDiff,lerp,TAU}from'./base.js';import{bubble}from'./folk.js';
 const R=Math.random;
 /* 눈 자리: [x, y, z, 크기, 벌어짐], 입 */
-const EYE={umb:[0,.66,.165,.042,.075],marble:[0,.34,.285,.05,.10],kettle:[0,.25,.335,.046,.105],radio:[0,.30,.138,.05,.24],can:[0,.26,.195,.036,.07],hoe:[0,.27,.052,.026,.03]};
+const EYE={umb:[0,.47,.195,.042,.075],marble:[0,.34,.285,.05,.10],kettle:[0,.25,.335,.046,.105],radio:[0,.30,.138,.05,.24],can:[0,.26,.195,.036,.07],hoe:[0,.27,.052,.026,.03]};
 export const BUD={umb:{n:'우산',c:'#e06a90',p:1.35},marble:{n:'왕구슬',c:'#3f8fc8',p:1.6},kettle:{n:'주전자',c:'#b8862a',p:.8},radio:{n:'라디오',c:'#c8443a',p:1.1},can:{n:'말랑이',c:'#3a8f9f',p:1.45},hoe:{n:'둥이',c:'#a8703c',p:1}};
 const GG={};export function budGeo(k,st=0){const id=k+st;if(GG[id])return GG[id];const m=new Mold(),q=kit(m);OBJ[k](q,m);const[x,y,z,s,w]=EYE[k];for(const e of[-1,1]){if(k==='radio')m.add(ball(1),{p:[x+e*w,y-.06,z+.012],s:[.10,.10,.02],c:'#fff6e4'});if(st===1)q.B(x+e*w,y-(k==='radio'?.06:0),z+.02,s*2.1,s*.45,.02,'#3a2a2a');else{m.add(ball(1),{p:[x+e*w,y-(k==='radio'?.06:0),z+(k==='radio'?.026:.006)],s:[s,s*1.25,s*.6],c:'#3a2a2a'});m.add(ball(0),{p:[x+e*w+s*.3,y+s*.5-(k==='radio'?.06:0),z+(k==='radio'?.026:.006)+s*.5],s:s*.34,c:'#ffffff',g:.6})}if(k!=='radio')m.add(ball(0),{p:[x+e*(w+s*1.5),y-s*1.5,z-.006],s:[s*.8,s*.5,s*.25],c:'#ff9a94'})}
   if(k!=='radio')m.add(tor(.24,5,10,Math.PI),{p:[x,y-s*.9,z+.006],r:[0,0,Math.PI],s:[s*.62,s*.62,s*.5],c:'#3a2a2a'});return GG[id]=m.build()}

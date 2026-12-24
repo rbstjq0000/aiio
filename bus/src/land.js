@@ -64,7 +64,8 @@ function floorGeo(L){const out=[],C=16;for(let cz=0;cz<L.d;cz+=C)for(let cx=0;cx
       const big=Math.max(ya-la,yb-lb)>.7,cap=big?.16:0,o=big?.05:0;if(big&&!r){const T1=hx('#ddd6c8');b.quad([[p[0]+a*o,ya-cap,p[1]+c*o],[q[0]+a*o,yb-cap,q[1]+c*o],[q[0]+a*o,yb+.01,q[1]+c*o],[p[0]+a*o,ya+.01,p[1]+c*o]],N,T1,16);b.quad([[p[0]+a*o,ya+.01,p[1]+c*o],[q[0]+a*o,yb+.01,q[1]+c*o],[q[0],yb+.01,q[1]],[p[0],ya+.01,p[1]]],UP,T1,16)}
       b.quad([[p[0],la,p[1]],[q[0],lb,q[1]],[q[0],yb,q[1]],[p[0],ya,p[1]]],N,cs,big?K[3]:16,[.78,.78,1,1])}}
   if(b.m)out.push(b.geo())}return out}
-const PAT=`varying float vK;varying vec3 vN2;
+const PAT=`float gPud=0.;
+varying float vK;varying vec3 vN2;
 vec3 vor(vec2 p){vec2 g=floor(p),f=fract(p);float a=9.,b=9.;vec2 id=vec2(0.);for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 o=vec2(float(i),float(j)),q=g+o;vec2 r=o+.5+.36*sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))-f;float d=dot(r,r);if(d<a){b=a;a=d;id=q;}else if(d<b)b=d;}return vec3(sqrt(b)-sqrt(a),fract(sin(dot(id,vec2(12.98,78.23)))*4375.85),0.);}
 float h21(vec2 p){return fract(sin(dot(p,vec2(41.3,17.9)))*733.1);}`;
 const FC=`{vec2 P=vW.xz;vec4 n1=texture2D(uN,P*.021),n2=texture2D(uN,P*.083+.31),n3=texture2D(uN,P*.31);vec3 c=diffuseColor.rgb;float K=floor(vK+.5);vec2 S=vec2(abs(vN2.x)>.5?vW.z:vW.x,vW.y);
@@ -78,5 +79,7 @@ else if(K==13.){/* 축대. 돌을 비스듬히 쌓았다 */vec2 q=mat2(.7071,.70
 else if(K==14.){vec2 q=P*2.;q.x+=floor(q.y)*.5;vec2 i=floor(q),f=fract(q);float m=min(min(f.x,1.-f.x),min(f.y,1.-f.y));c*=.90+.2*h21(i);c=mix(c*.62,c,smoothstep(.02,.07,m));}
 else if(K==15.){c*=.90+.18*n2.r+.10*(n3.a-.5);}
 else if(K==16.){c*=.92+.14*texture2D(uN,S*.12+P*.02).r;c*=1.-.12*smoothstep(.5,.75,texture2D(uN,vec2(S.x*.5,S.y*.06)).g);}
-c*=1.-uWet*.20;diffuseColor.rgb=c;}`;
-let GM;export const groundMat=()=>GM||(GM=mat({vh:'attribute float aK;varying float vK;varying vec3 vN2;',vb:'#include <begin_vertex>\nvK=aK;vN2=normal;',fh:PAT,fc:FC,wrap:.14}));
+c*=1.-uWet*.24;
+ if(uWet>.02&&vN2.y>.8){float pn=texture2D(uN,vW.xz*.085+.13).r*.62+texture2D(uN,vW.xz*.27+.4).g*.38;float pu=smoothstep(.56-.05*uWet,.70-.05*uWet,pn)*min(1.,uWet*2.2);vec3 sk=mix(c*.62+vec3(.17,.22,.26),vec3(.075,.10,.20),uNight);float rg=0.;for(int k=0;k<2;k++){vec2 g=vW.xz*(1.5+float(k)*.7)+float(k)*3.7,id=floor(g),f=fract(g)-.5;float h1=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5),h2=fract(h1*57.31),t=fract(uT*1.15+h1);rg+=smoothstep(.030,.0,abs(length(f-(vec2(h1,h2)-.5)*.6)-t*.20))*(1.-t)*step(.45,h2);}rg*=smoothstep(.16,.5,uWet);c=mix(c,sk,pu*.72);c+=rg*(.05+.10*pu)*mix(1.,.5,uNight);gPud=pu*.8+.2*min(1.,uWet*2.);}
+ diffuseColor.rgb=c;}`;
+let GM;export const groundMat=()=>GM||(GM=mat({vh:'attribute float aK;varying float vK;varying vec3 vN2;',vb:'#include <begin_vertex>\nvK=aK;vN2=normal;',fh:PAT,fc:FC,fe:'totalEmissiveRadiance+=gL*gPud*.34*uNight;',wrap:.14}));
