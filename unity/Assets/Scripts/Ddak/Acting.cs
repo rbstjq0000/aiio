@@ -39,13 +39,16 @@ public class Acting : MonoBehaviour
         Fold = new Pose().Hip(0, -.235f, -.10f, 50).Back(30, 0, 0, 20, 0, 0).Head(-14).Hand(.12f, .14f, .62f, -.10f, .10f, .56f).Elbow(1.3f, 1.3f, .1f, .1f).Foot(.055f, 0, .015f, -.055f, 0, .015f).Tip(8, 8, 22, -22),
         Sulk = new Pose().Hip(0, -.055f, 0, 8).Back(15, 0, 0, 14, 0, 0).Head(14).Hand(.150f, .560f, .060f, -.150f, .560f, .060f).Foot(.015f, 0, 0, -.015f, 0, 0).Tip(0, 0, 4, -4),
         Pick = new Pose().Hip(0, -.300f, -.03f, 34, -6).Back(24, -4, 0, 16, -4, 0).Head(-10).Hand(.060f, .200f, .340f, -.100f, .360f, .200f).Elbow(1, 1.3f).Foot(.040f, 0, -.05f, -.040f, 0, .08f).Tip(18, 0, 12, -10),
+        Side = new Pose().Hip(-.03f, -.300f, -.05f, 28, -40).Back(22, -18, 4, 16, -16, 4).Head(-6).Hand(-.16f, .10f, .34f, -.20f, .33f, .12f).Elbow(1, 1.4f, .1f, .1f).Foot(.045f, 0, .015f, -.045f, 0, .015f).Tip(12, 0, 6, -24),
+        Lean = new Pose().Hip(0, -.265f, -.07f, 44).Back(28, 0, 0, 18, 0, 0).Head(-16).Hand(.10f, .13f, .52f, -.075f, .30f, .30f).Elbow(1.2f, 1.4f, .1f, .1f).Foot(.050f, 0, .015f, -.050f, 0, .015f).Tip(8, 8, 20, -20),
+        SideR = new Pose().Hip(.03f, -.300f, -.05f, 28, 34).Back(22, 14, -4, 16, 12, -4).Head(-6).Hand(.26f, .10f, .28f, -.10f, .36f, .20f).Elbow(1, 1.4f, .1f, .1f).Foot(.045f, 0, .015f, -.045f, 0, .015f).Tip(0, 12, 24, -6),
         Show = new Pose().Hip(0, -.010f, 0, -3).Back(-3, -4, 0, -4, -6, 0).Head(4).Hand(.075f, .860f, .270f, -.170f, .640f, .050f).Elbow(1, .7f).Foot(.030f, 0, 0, -.030f, 0, .03f).Tip(0, 0, 10, -10),
         Point = new Pose().Hip(0, -.020f, .02f, 5, -10).Back(4, -8, 0, 4, -10, 0).Hand(.040f, .790f, .345f, -.150f, .600f, -.020f).Elbow(.8f, 1.2f, .2f, .8f).Foot(.030f, 0, -.04f, -.030f, 0, .06f).Tip(0, 0, 14, -4),
         Hips = new Pose().Hip(0, -.010f, .01f, -4).Back(-3, 0, 0, -4, 0, 0).Head(-3).Hand(.165f, .625f, .040f, -.165f, .625f, .040f).Elbow(3, 3, .5f, .5f).Foot(.045f, 0, 0, -.045f, 0, .02f).Tip(0, 0, 14, -14);
 
     public FolkAnim folk; public Texture2D[] faces;        // 보통, 눈 감음, 함박웃음, 깜짝, 시무룩, 노려봄, 기합
     [HideInInspector] public float w, want, hz = 2.6f, damp = .72f, hop, shake;    // w는 덮어쓰는 정도, hop은 뛴 높이
-    [HideInInspector] public Vector3 reach; [HideInInspector] public float reachW; // 오른손을 세계 자리에 갖다 대기
+    [HideInInspector] public Vector3 reach; [HideInInspector] public float reachW; [System.NonSerialized] public int grip; // 오른손을 세계 자리에 갖다 대기. grip은 지금 손을 움직이는 쪽이 누군지
     [HideInInspector] public Vector3 look; [HideInInspector] public float lookW;
     Pose to = Stand; readonly float[] x = new float[N], vel = new float[N]; bool fresh = true; Vector3 seen; float lw;
     public int Mood { get; private set; } = -1; public Transform Head => head.t; public Vector3 Palm => folk.palm.position;

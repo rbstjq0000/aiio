@@ -225,10 +225,44 @@ def papers2():
 
 
 
-# 딱지 접는 종이. 윗줄 달력, 우유갑, 시험지, 과자 상자. 아랫줄 숙제장, 속에 끼울 신문지, 종이 뒷면, 두꺼운 종이 뒷면
+# 딱지 겉에 나오는 그림. 종이 두 장을 십자로 물려 접으니 위아래 세모(가)랑 양옆 세모(나)가 다른 데가 나옴. 윗두 줄 가, 아랫두 줄 나. 한 칸이 딱지 한 면
+def flaps():
+    Q = 1024; src = Image.open(os.path.join(IMG, 'papers2.png')).convert('RGB'); r = random.Random(23); cell = lambda k: src.crop(((k % 3) * Q, (k // 3) * Q, (k % 3 + 1) * Q, (k // 3 + 1) * Q)); A, B = [], []
+
+    def fiber(p, n, k):
+        d = ImageDraw.Draw(p); px = p.load()
+        for _ in range(n): x, y = r.randrange(Q), r.randrange(Q); q = px[x, y]; v = r.choice((-k, k)); d.line((x, y, x + r.randrange(-9, 10), y + r.randrange(-4, 5)), fill=tuple(max(0, min(255, c + v)) for c in q))
+
+    def blob(d, x, y, q, w, c): d.polygon([(x + math.cos(t / 14 * math.tau) * q * (1 + .25 * math.sin(t * 2.3 + x)), y + math.sin(t / 14 * math.tau) * w * (1 + .2 * math.cos(t * 1.7 + y))) for t in range(14)], fill=c)
+    # 달력: 날짜 / 파란 머리
+    a = cell(0).crop((20, 280, 764, 1024)).resize((Q, Q), Image.LANCZOS); A.append(a)
+    b = new(Q, Q, '#2d5fa6'); d = ImageDraw.Draw(b); [d.line((x, 0, x, Q), fill='#386db8', width=10) for x in range(30, Q, 64)]; text(b, (170, 512), '6월', 230, '#ffffff', bold=.04, ang=90); text(b, (850, 512), '2002', 170, '#cfe0f6', bold=.07, ang=-90); B.append(b)
+    # 우유갑: 흰 바탕 얼룩소 / 초록
+    a = new(Q, Q, '#f8faf6'); d = ImageDraw.Draw(a); [blob(d, *q, '#33333a') for q in ((200, 90, 90, 60), (850, 120, 110, 80), (420, 420, 70, 46), (180, 930, 110, 70), (860, 900, 80, 70), (610, 610, 60, 44))]; text(a, (512, 200), '우유', 290, '#2f6fc0', bold=.1, edge='#ffffff', ew=16); text(a, (512, 850), '우유', 250, '#2f6fc0', bold=.1, edge='#ffffff', ew=16); A.append(a)
+    b = new(Q, Q, '#1f7f4c'); d = ImageDraw.Draw(b); [d.polygon([(x0 + 40 * math.sin(y / 95), y) for y in range(0, Q + 1, 16)] + [(x1, Q), (x1, 0)], fill='#2f9d62') for x0, x1 in ((330, Q // 2), (690, Q // 2))]; text(b, (160, 512), '샛별우유', 150, '#ffffff', bold=.08, ang=90); text(b, (860, 512), '200ml', 170, '#ffe27a', bold=.06, ang=-90); B.append(b)
+    # 시험지: 45점 / 뒷면에 한 낙서
+    a = cell(2).copy(); t = new(Q, Q, '#d8ceb2'); fiber(t, 9000, 14); t.paste(a.crop((560, 180, Q, 560)).resize((720, 622), Image.LANCZOS).crop((40, 0, 720, 470)), (200, 0)); t.paste(a.crop((40, 420, 700, 1010)).resize((800, 715), Image.LANCZOS).crop((0, 100, 800, 520)), (130, 600)); A.append(t)
+    b = new(Q, Q, '#a99d86'); fiber(b, 14000, 12); d = ImageDraw.Draw(b); g = '#4c4840'
+    for q in range(3): d.ellipse((70 + q, 400 + q, 300 + q, 630 + q), outline=g, width=7)
+    d.line((140, 480, 140, 510), fill=g, width=12); d.line((225, 480, 225, 510), fill=g, width=12); d.arc((125, 480, 245, 590), 20, 160, fill=g, width=8); [d.line((185 + k * 26, 402, 175 + k * 40, 350), fill=g, width=7) for k in range(-2, 3)]
+    st = [(840 + math.cos(-math.pi / 2 + k * math.tau * 2 / 5) * 120, 512 + math.sin(-math.pi / 2 + k * math.tau * 2 / 5) * 120) for k in range(6)]; d.line(st, fill=g, width=8); text(b, (850, 700), '심심하다', 62, g, bold=.02, ang=-6); B.append(b)
+    # 과자 상자: 빨강 / 노랑
+    a = new(Q, Q, '#d8362c'); d = ImageDraw.Draw(a); slash(d, (0, 0, Q, Q), '#e4513f', 64, 150); text(a, (512, 190), '콩콩볼', 270, '#ffffff', bold=.1, edge='#5a1410', ew=20, ang=4); text(a, (512, 850), '고소한 맛', 170, '#ffd94a', bold=.1, edge='#5a1410', ew=16, ang=-3); A.append(a)
+    b = new(Q, Q, '#ffd23c'); d = ImageDraw.Draw(b)
+    for x, y in ((120, 380), (90, 560), (230, 480), (210, 640), (330, 560), (900, 400), (800, 500), (930, 560), (830, 650), (690, 480), (60, 740), (970, 260), (110, 230)): d.ellipse((x - 74, y - 74, x + 74, y + 74), fill='#b8641e', outline='#7a3a10', width=8); d.ellipse((x - 42, y - 50, x - 6, y - 16), fill='#f0b070')
+    B.append(b)
+    # 숙제장: 청록 산 / 노란 모래
+    a = new(Q, Q, '#46b0a4'); d = ImageDraw.Draw(a); dots(d, (0, 0, Q, Q), '#5cc2b4', 84, 14, 14); d.polygon([(220, Q), (440, 640), (640, Q)], fill='#2f7f5a'); d.polygon([(480, Q), (660, 730), (840, Q)], fill='#3a966c'); text(a, (512, 170), '여름방학', 210, '#ffffff', bold=.09, edge='#1f5f58', ew=14); A.append(a)
+    b = new(Q, Q, '#f2cf62'); d = ImageDraw.Draw(b); [d.line((60 + r.randrange(Q), y, 120 + r.randrange(Q), y), fill='#d8a83c', width=8) for y in range(20, Q, 46)]; d.rectangle((60, 170, 300, 860), fill='#f2cf62'); text(b, (170, 512), '숙제장', 200, '#c8382a', bold=.08, ang=90); d = ImageDraw.Draw(b); d.rectangle((760, 280, 950, 750), fill='#f2cf62'); text(b, (850, 512), '4학년', 150, '#3a3a40', bold=.05, ang=-90); B.append(b)
+    # 장판: 무늬 / 뒷면 천
+    A.append(cell(5)); b = new(Q, Q, '#8a6a42'); d = ImageDraw.Draw(b); [d.line((0, y, Q, y), fill='#7a5c38', width=5) for y in range(0, Q, 16)]; [d.line((x, 0, x, Q), fill='#987850', width=3) for x in range(0, Q, 16)]; fiber(b, 9000, 14); B.append(b)
+    im = new(Q * 3, Q * 4, '#ffffff'); [im.paste(p, ((i % 3) * Q, (i // 3) * Q)) for i, p in enumerate(A + B)]; save(im, 'flaps.png'); return A, B
+
+
+# 딱지 접는 종이. 첫 줄 낱장 다섯(달력, 우유갑, 시험지, 과자 상자, 숙제장), 속에 끼울 신문지, 얇은 뒷면, 두꺼운 뒷면. 둘째 줄 접었을 때 가, 셋째 줄 나
 def fold():
-    Q = 1024; src = Image.open(os.path.join(IMG, 'papers2.png')).convert('RGB'); im = new(Q * 4, Q * 2, '#ffffff'); r = random.Random(5)
-    for i, k in enumerate((0, 1, 2, 3, 4)): im.paste(src.crop(((k % 3) * Q, (k // 3) * Q, (k % 3 + 1) * Q, (k // 3 + 1) * Q)), ((i % 4) * Q, (i // 4) * Q))
+    Q = 1024; src = Image.open(os.path.join(IMG, 'papers2.png')).convert('RGB'); P = 512; im = new(P * 8, P * 4, '#ffffff'); r = random.Random(5); fl = Image.open(os.path.join(IMG, 'flaps.png')).convert('RGB'); put = lambda p, c: im.paste(p.convert('RGB').resize((P, P), Image.LANCZOS), ((c % 8) * P, (c // 8) * P)); cell = lambda q, k: q.crop(((k % 3) * Q, (k // 3) * Q, (k % 3 + 1) * Q, (k // 3 + 1) * Q))
+    for k in range(5): put(cell(src, k), k); put(cell(fl, k), 8 + k); put(cell(fl, 6 + k), 16 + k)
     def fiber(p, n, k):
         d = ImageDraw.Draw(p); px = p.load()
         for _ in range(n): x, y = r.randrange(Q), r.randrange(Q); q = px[x, y]; v = r.choice((-k, k)); d.line((x, y, x + r.randrange(-9, 10), y + r.randrange(-4, 5)), fill=tuple(max(0, min(255, c + v)) for c in q))
@@ -238,9 +272,9 @@ def fold():
         y = y0
         while y < Q - 40: text(n, (cx + w / 2, y), ''.join(r.choice(syl) if r.random() > .16 else ' ' for _ in range(int(w / 19))), 21, '#4a4842', bold=.01); y += 29
     b = new(Q, Q, '#f1ebdc'); fiber(b, 5000, 5); c = new(Q, Q, '#b9a98b'); fiber(c, 14000, 12)
-    for i, p in ((5, n), (6, b), (7, c)): im.paste(p, ((i % 4) * Q, (i // 4) * Q))
+    for i, p in ((5, n), (6, b), (7, c)): put(p, i)
     os.makedirs('../Assets/Art/ddakji', exist_ok=True); im.convert('RGB').save('../Assets/Art/ddakji/fold_C.jpg', quality=92)
 
 
-chalk(); papers2(); fold(); tags(); bags(); papers(); arcade(); bars()
+chalk(); papers2(); flaps(); fold(); tags(); bags(); papers(); arcade(); bars()
 print('ok', sorted(os.listdir(IMG)))

@@ -11,7 +11,7 @@ public class Sheet : MonoBehaviour
         var g = new GameObject("종이"); g.transform.SetParent(stage, false); var s = g.AddComponent<Sheet>(); s.print = print; s.back = print == 1 || print == 3 || print == 4 ? 7 : 6; s.half = Rule.Halves[print]; s.mesh = new Mesh(); s.mesh.MarkDynamic(); g.AddComponent<MeshFilter>().sharedMesh = s.mesh; g.AddComponent<MeshRenderer>().sharedMaterial = m; return s;
     }
 
-    static Vector2 Cell(int c, float x, float y) => new Vector2((c % 4 + Mathf.Lerp(.012f, .988f, x)) / 4, (1 - c / 4 + Mathf.Lerp(.012f, .988f, y)) / 2);
+    static Vector2 Cell(int c, float x, float y) => new Vector2((c % 8 + Mathf.Lerp(.012f, .988f, x)) / 8, (3 - c / 8 + Mathf.Lerp(.012f, .988f, y)) / 4);   // 0~4 낱장, 5 신문지, 6 7 뒷면, 8~ 띠 가, 16~ 띠 나
 
     // 점 네 개짜리 조각을 앞뒤로
     void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud, int top, int bottom)
@@ -25,9 +25,9 @@ public class Sheet : MonoBehaviour
     }
 
     // 앞면이랑 뒷면 그림이 다른 조각
-    void Both(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 a0, Vector2 b0, Vector2 c0, Vector2 d0, Vector2 a1, Vector2 b1, Vector2 c1, Vector2 d1)
+    void Both(int cell, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 a0, Vector2 b0, Vector2 c0, Vector2 d0, Vector2 a1, Vector2 b1, Vector2 c1, Vector2 d1)
     {
-        int m = n; Quad(a, b, c, d, a0, b0, c0, d0, print, print); if (n == m) return; uv[m + 4] = Cell(print, a1.x, a1.y); uv[m + 5] = Cell(print, b1.x, b1.y); uv[m + 6] = Cell(print, c1.x, c1.y); uv[m + 7] = Cell(print, d1.x, d1.y);
+        int m = n; Quad(a, b, c, d, a0, b0, c0, d0, cell, cell); if (n == m) return; uv[m + 4] = Cell(cell, a1.x, a1.y); uv[m + 5] = Cell(cell, b1.x, b1.y); uv[m + 6] = Cell(cell, c1.x, c1.y); uv[m + 7] = Cell(cell, d1.x, d1.y);
     }
 
     void LateUpdate() => Draw();
@@ -42,8 +42,8 @@ public class Sheet : MonoBehaviour
         }
         else
         {
-            float h = half; Vector2 U(Vector3 p) => new Vector2(.5f + p.x / h * .47f, .5f + p.z / h * .47f); void Sq(float r, float y, int c, float turn) { var q = Quaternion.Euler(0, turn, 0); Vector3 a = q * new Vector3(-r, 0, -r), b = q * new Vector3(-r, 0, r), e = q * new Vector3(r, 0, r), d = q * new Vector3(r, 0, -r); var o = Vector3.up * y; Quad(a + o, b + o, e + o, d + o, new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0), c, c); }
-            Quad(new Vector3(-h, .002f, -h), new Vector3(-h, .002f, h), new Vector3(h, .002f, h), new Vector3(h, .002f, -h), Vector2.one * .335f, new Vector2(.335f, .665f), Vector2.one * .665f, new Vector2(.665f, .335f), print, print); for (int i = 0; i < stuff; i++) Sq(h * .90f, .0045f + i * .003f, 5, i * 90 + 4);
+            float h = half; Vector2 U(Vector3 p) => new Vector2(.5f + p.x / h * .455f, .5f + p.z / h * .455f); void Sq(float r, float y, int c, float turn) { var q = Quaternion.Euler(0, turn, 0); Vector3 a = q * new Vector3(-r, 0, -r), b = q * new Vector3(-r, 0, r), e = q * new Vector3(r, 0, r), d = q * new Vector3(r, 0, -r); var o = Vector3.up * y; Quad(a + o, b + o, e + o, d + o, new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0), c, c); }
+            Quad(new Vector3(-h, .002f, -h), new Vector3(-h, .002f, h), new Vector3(h, .002f, h), new Vector3(h, .002f, -h), Vector2.one * .045f, new Vector2(.045f, .955f), Vector2.one * .955f, new Vector2(.955f, .045f), 8 + print, 8 + print); for (int i = 0; i < stuff; i++) Sq(h * .90f, .0045f + i * .003f, 5, i * 90 + 4);
             for (int f = 0; f < 4; f++)
             {
                 var q = Quaternion.Euler(0, 90 - f * 90, 0); float a = fold[f] * Mathf.PI, bend = Mathf.Sin(a) * 1.1f, base_ = .002f + (.0016f * (f + 1) + stuff * .003f) * fold[f]; var pos = new Vector2(h, base_); float seg = 2 * h / Rows; var was_ = pos;   // 앞(+z)이 바깥쪽
@@ -51,8 +51,8 @@ public class Sheet : MonoBehaviour
                 for (int r = 0; r < Rows; r++)
                 {
                     float s0 = r / (float)Rows, s1 = (r + 1f) / Rows, th = a - bend * (.5f - s0); pos += new Vector2(Mathf.Cos(th), Mathf.Sin(th)) * seg; if (pos.y < base_) pos.y = base_;
-                    Vector3 Open(float s, float u) => q * new Vector3(-h + u * 2 * h * (1 - s), 0, h + s * 2 * h); Vector2 W(Vector3 p) => new Vector2(.5f + p.x / h * .165f, .5f + p.z / h * .165f);
-                    Both(At(was_, s0, 0), At(pos, s1, 0), At(pos, s1, 1), At(was_, s0, 1), W(Open(s0, 0)), W(Open(s1, 0)), W(Open(s1, 1)), W(Open(s0, 1)), U(Flat(s0, 0)), U(Flat(s1, 0)), U(Flat(s1, 1)), U(Flat(s0, 1))); was_ = pos;
+                    Vector3 Open(float s, float u) => q * new Vector3(-h + u * 2 * h * (1 - s), 0, -h + s * 2 * h);
+                    Both(f % 2 == 1 ? 8 + print : 16 + print, At(was_, s0, 0), At(pos, s1, 0), At(pos, s1, 1), At(was_, s0, 1), U(Open(s0, 0)), U(Open(s1, 0)), U(Open(s1, 1)), U(Open(s0, 1)), U(Flat(s0, 0)), U(Flat(s1, 0)), U(Flat(s1, 1)), U(Flat(s0, 1))); was_ = pos;
                 }
             }
         }

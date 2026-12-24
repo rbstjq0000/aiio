@@ -26,7 +26,7 @@ public class Rule
     public const float Tick = 1 / 120f, Reach = .24f;
     // 달력, 우유갑, 시험지, 과자 상자, 숙제장, 장판. 블렌더 ddakji.py의 KIND랑 크기를 맞출 것
     public static readonly string[] Names = { "달력", "우유갑", "시험지", "과자 상자", "숙제장", "장판 왕딱지" };
-    public static readonly float[] Halves = { .066f, .058f, .062f, .065f, .067f, .088f }, Thicks = { .0145f, .0185f, .0115f, .0200f, .0170f, .0300f }, Heavies = { 1, .85f, .72f, 1.30f, 1.12f, 2.2f }, Looses = { .92f, .78f, .72f, 1.08f, 1, .74f };
+    public static readonly float[] Halves = { .066f, .058f, .062f, .065f, .067f, .088f }, Thicks = { .0076f, .0090f, .0056f, .0100f, .0084f, .0160f }, Heavies = { 1, .85f, .72f, 1.30f, 1.12f, 2.2f }, Looses = { .92f, .78f, .72f, 1.08f, 1, .74f };
 
     public readonly List<Card> all = new List<Card>(); public readonly List<int>[] hand = { new List<int>(), new List<int>() }; public int turn, ground = -1, owner; public Vector2 at; public float yaw, gap, lift; public bool face = true;   // 바닥에 깔린 것. lift는 들뜬 변(0~3)
     uint seed;

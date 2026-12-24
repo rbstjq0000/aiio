@@ -13,13 +13,14 @@ public class Ttakji : MonoBehaviour
         t.src = shape.vertices; t.nor = shape.normals; t.now = new Vector3[t.src.Length]; t.nn = new Vector3[t.src.Length]; return t;
     }
 
-    // 손에 쥠
-    public void Hold(Transform palm)
+    // 손에 쥠. sec를 주면 있던 자리에서 손으로 빨려 들듯 옮겨 감
+    Vector3 ha; Quaternion hq; float holdT = 1, holdSec; Vector3 Grip => new Vector3(-.016f, .002f, .016f + card.Half * .60f); static readonly Quaternion GripR = Quaternion.Euler(0, 0, -90);
+    public void Hold(Transform palm, float sec = 0)
     {
-        track = null; restU = 1; gap = curl = flutter = 0; transform.SetParent(palm, false); transform.localScale = Vector3.one; transform.localPosition = new Vector3(-.016f, .002f, .016f + card.Half * .60f); transform.localRotation = Quaternion.Euler(0, 0, -90);
+        track = null; restU = 1; gap = curl = flutter = 0; transform.SetParent(palm, sec > 0); transform.localScale = Vector3.one; ha = transform.localPosition; hq = transform.localRotation; holdSec = sec; holdT = sec > 0 ? 0 : 1; if (sec <= 0) { transform.localPosition = Grip; transform.localRotation = GripR; }
     }
 
-    public void ToStage() { transform.SetParent(stage, true); transform.localScale = Vector3.one; }
+    public void ToStage() { holdT = 1; transform.SetParent(stage, true); transform.localScale = Vector3.one; }
 
     public void Play(Rule.Track t) { ToStage(); track = t; time = 0; restU = 1; flutter = 0; up0 = t.r[0] * Vector3.up; Follow(); }
 
@@ -49,7 +50,7 @@ public class Ttakji : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.deltaTime, c;
+        float dt = Time.deltaTime, c; if (holdT < 1) { holdT = Mathf.Min(1, holdT + dt / holdSec); float u = Mathf.SmoothStep(0, 1, holdT); transform.localPosition = Vector3.Lerp(ha, Grip, u); transform.localRotation = Quaternion.Slerp(hq, GripR, u); }
         if (track != null) { time += dt; Follow(); curl = Mathf.MoveTowards(curl, 0, dt * .06f); c = curl + Mathf.Sin(time * 70) * .0045f * Mathf.Clamp01(spin / 500); }
         else
         {

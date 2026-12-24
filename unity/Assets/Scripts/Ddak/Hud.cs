@@ -8,7 +8,7 @@ public class Hud : MonoBehaviour
 {
     public Sprite[] icons; public Sprite paper; public TMP_FontAsset font;
     static readonly Color Ink = new Color32(51, 34, 31, 255), Cream = new Color32(255, 247, 226, 255);
-    class Chip { public RectTransform r; public Image i; public int id; public float show; public bool gone; public Vector2 at; }
+    class Chip { public RectTransform r; public Image i; public int id; public float show, big; public bool gone; public Vector2 at; }
     readonly List<Chip>[] row = { new List<Chip>(), new List<Chip>() }; RectTransform root; CanvasGroup all; TextMeshProUGUI big, name_, trait; readonly List<TextMeshProUGUI> under = new List<TextMeshProUGUI>(); RectTransform bigR, tag; CanvasGroup tagG; float bigT = 9, bigSec = 1, want, tagW;
 
     void Awake()
@@ -22,6 +22,8 @@ public class Hud : MonoBehaviour
 
     TextMeshProUGUI Word(Transform p, float size, Color c) { var w = new GameObject("글").AddComponent<TextMeshProUGUI>(); w.transform.SetParent(p, false); w.font = font; w.fontSize = size; w.color = c; w.raycastTarget = false; w.textWrappingMode = TextWrappingModes.NoWrap; w.alignment = TextAlignmentOptions.Center; w.rectTransform.sizeDelta = new Vector2(1600, size * 1.6f); w.fontStyle = size > 100 ? FontStyles.Bold : 0; return w; }
 
+    [System.NonSerialized] public int pick = -1;   // 지금 쥐려는 내 딱지. 그림이 커짐
+    public float Row(int s) => row[s].Count == 0 ? 0 : 70 + row[s].Count * 92;   // 위쪽 구석에 딱지 그림이 차지한 폭. 말풍선이 비켜 감
     public void Show(bool on) => want = on ? 1 : 0;
     public float Wide => big.alpha > .05f ? big.preferredWidth / 2 + 36 : 0;
     public void Big(string s, float sec, Color? c = null) { big.text = s; foreach (var u in under) u.text = s; big.color = c ?? Cream; bigT = 0; bigSec = sec; }
@@ -53,7 +55,7 @@ public class Hud : MonoBehaviour
         for (int s = 0; s < 2; s++)
         {
             int n = 0; for (int i = row[s].Count - 1; i >= 0; i--) if (row[s][i].gone) { var c = row[s][i]; c.show -= dt * 5; if (c.show <= 0) { Destroy(c.r.gameObject); row[s].RemoveAt(i); } }
-            foreach (var c in row[s]) { if (!c.gone) c.show = Mathf.Min(1, c.show + dt * 3.2f); var to = new Vector2((s == 0 ? 1 : -1) * (92 + n * 92), -84); c.at = c.at == Vector2.zero ? to : Vector2.Lerp(c.at, to, 1 - Mathf.Exp(-12 * dt)); c.r.anchoredPosition = c.at; c.r.localScale = Vector3.one * Mathf.Max(0, Pop(c.show)); n++; }
+            foreach (var c in row[s]) { if (!c.gone) c.show = Mathf.Min(1, c.show + dt * 3.2f); var to = new Vector2((s == 0 ? 1 : -1) * (92 + n * 92), -84); c.at = c.at == Vector2.zero ? to : Vector2.Lerp(c.at, to, 1 - Mathf.Exp(-12 * dt)); c.big = Mathf.Lerp(c.big, s == 0 && c.id == pick ? 1 : 0, 1 - Mathf.Exp(-14 * dt)); c.r.anchoredPosition = c.at + Vector2.down * 12 * c.big; c.r.localScale = Vector3.one * Mathf.Max(0, Pop(c.show)) * (1 + .28f * c.big); n++; }
         }
         bigT += dt; float a = Mathf.Clamp01(bigT / .26f), o = Mathf.Clamp01((bigT - bigSec) / .22f); bigR.localScale = Vector3.one * Mathf.LerpUnclamped(1.9f, 1, Pop(a)) * (1 + o * .12f); bigR.localRotation = Quaternion.Euler(0, 0, -4 + 2 * a); big.alpha = Mathf.Clamp01(a * 2.5f) * (1 - o); foreach (var u in under) u.alpha = big.alpha;
         tagG.alpha = Mathf.MoveTowards(tagG.alpha, tagW, dt * 8);
