@@ -154,5 +154,20 @@ def arcade():
 sign('sign_super.png', '샛별 슈퍼')
 sign('sign_barber.png', '멋쟁이 이발관', w=1800, h=250, size=165, gap=14)
 sign('sign_rice.png', '대풍 쌀, 연탄', w=1700, h=230, size=150, gap=14)
-chalk(); tags(); bags(); papers(); arcade()
+# ── 하드 봉지 ── 한 장에 세 개. 이름은 통 앞 그림이랑 같음
+def bars():
+    W, H = 960, 384; im = new(W, H * 3, '#ffffff')
+    for i, (t, bg, c, fg, sub) in enumerate((('눈꽃바', '#e9f6fc', '#5db4e4', '#1f5fae', '이가 시린 맛'), ('수박얼음', '#3f9a4c', '#e8483a', '#fff6d8', '씨까지 들어 있음'), ('딸기구름', '#ffb0c4', '#fff6f8', '#c8285a', '구름처럼 사르르'))):
+        p = new(W, H, bg); d = ImageDraw.Draw(p); r = random.Random(i + 5)
+        if i == 0: [star(d, r.randrange(60, 900), r.randrange(20, 364), r.randrange(12, 30), '#bfe3f6', 6, .3) for _ in range(26)]
+        if i == 1: [d.polygon([(x, 0), (x + 46, 0), (x + 20, H), (x - 26, H)], fill='#2f7a3c') for x in range(0, W, 104)]; d.ellipse((250, 40, 910, 344), fill=c); [d.ellipse((x, y, x + 14, y + 24), fill='#2a1a18') for x, y in ((300, 150), (850, 180), (330, 236), (820, 262), (560, 62), (640, 306))]
+        if i == 2: [d.ellipse((x - q, y - q * .7, x + q, y + q * .7), fill=c) for x, y, q in ((330, 210, 90), (430, 160, 110), (570, 150, 130), (700, 170, 110), (810, 215, 90), (570, 235, 230))]
+        d.rectangle((0, 0, 40, H), fill=c); d.rectangle((W - 40, 0, W, H), fill=c)
+        k = (('#9fd8f4', '#1f5fae'), ('#7ac46a', '#fff6d8'), ('#ff98b4', '#c8285a'))[i]
+        d.rounded_rectangle((104, 70, 196, 246), 44, fill=k[0], outline=k[1], width=8); d.rounded_rectangle((138, 246, 162, 326), 8, fill='#e0b070', outline=k[1], width=5); d.ellipse((120, 90, 138, 140), fill='#ffffff')
+        text(p, (570, 168), t, 138, fg, bold=.09, edge='#ffffff' if i != 1 else '#8a1e16', ew=9); text(p, (570, 290), sub, 50, fg, bold=.05); im.paste(p, (0, H * i))
+    save(im, 'bars.png')
+
+
+chalk(); tags(); bags(); papers(); arcade(); bars()
 print('ok', sorted(os.listdir(IMG)))

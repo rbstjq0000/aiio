@@ -41,7 +41,10 @@
 - 장면은 `unity/Assets/Editor/BuildSuper.cs`가 처음부터 짬. 돌리는 법은 `unity/shot.sh` 맨 위 줄
 - 모델은 `unity/blender/`에서 뽑음. 사람은 `folk.py`, 얼굴 그림은 `faces.py`
 - 걸음은 그림 파일 없이 `FolkAnim.cs`가 계산함. Shift는 달리기 말고 투스텝
-- 물건 만지기(평상 앉기, 아이스크림 통 열기, 오락기)는 아직 없음. 다음에 붙일 것
+- 물건 만지기 붙임. E로 평상 앉기, 통 열어 하드 꺼내기, 오락기에서 방구차 대작전. 코드는 `Toucher.cs`, `Bench.cs`, `IceBox.cs`, `Cabinet.cs`, `Banggu.cs`
+- 고친 다음 시험: `./shot.sh test -`로 시험용 빌드를 뽑고 `Builds/시험/Makcha.exe -walktest <폴더> -things`. 안 된 게 있으면 적어 줌
+- 추억 물건 목록: `docs/추억목록.html`(보기), `docs/추억목록.csv`(원본). csv를 고치면 `python -X utf8 docs/추억목록.py`. 스팀 칸이 `그대로`인 것부터 쓰기
+- 다음: 시대를 2000년 전후 초등학생 때로 옮기기. 70~80년대 물건(연탄, 막걸리 같은 것) 빼고 목록에서 골라 바꿈. 하드 통이랑 오락기는 살림. 위에 적힌 1988년이랑 `docs/시나리오.md`도 그때 맞추기
 
 ## 윈도우에 깔 것
 깔기 전에 뭘 왜 까는지 한 줄로 말하고 허락받기. `winget search`로 이름부터 확인하기.

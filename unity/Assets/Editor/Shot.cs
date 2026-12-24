@@ -71,6 +71,30 @@ public static class Shot
         EditorApplication.Exit(code);
     }
 
+    // 물건 만지는 자세를 하나씩 멈춰 놓고 찍기
+    public static void Things()
+    {
+        int code = 0;
+        try
+        {
+            string dir = Arg("out", "Shots"); Directory.CreateDirectory(dir); int n = 0;
+            for (int i = 0; i < 3; i++) for (int k = 0; ; k++)
+            {
+                EditorSceneManager.OpenScene("Assets/Scenes/Super.unity", OpenSceneMode.Single); var t = UnityEngine.Object.FindAnyObjectByType<Toucher>(); var all = UnityEngine.Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None); foreach (var f in all) f.Bind();
+                foreach (var th in t.things) if (PrefabUtility.IsAnyPrefabInstanceRoot(th.gameObject)) PrefabUtility.UnpackPrefabInstance(th.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);   // 안 풀면 하드를 손에 못 옮김
+                var cam = t.cam.GetComponent<Camera>(); var was = cam.transform.position; if (!t.things[i].Still(t, k)) break;
+                for (int q = 0; q < 2; q++) foreach (var f in all) f.Pose(1.2f, 0);
+                if (t.Holding) foreach (var r in t.body.palm.GetComponentsInChildren<Renderer>()) Debug.Log($"[Shot] 손에 든 것 {r.name} 크기 {r.bounds.size} 자리 {r.bounds.center} 손 {t.body.palm.position} 배율 {t.body.palm.lossyScale.x} {r.transform.lossyScale.x} 입 {t.body.Mouth} 목표 {t.body.grip[0].at}");
+                if (cam.transform.position == was) { var b = t.transform; cam.transform.position = b.position + b.forward * 1.9f + b.right * 1.0f + Vector3.up * 1.15f; cam.transform.LookAt(b.position + Vector3.up * .68f); cam.fieldOfView = 34; }
+                foreach (var p in UnityEngine.Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) if (p.name != "김" || k == 0) p.Simulate(p.name == "김" ? 1.6f : 14, true, true);
+                Take(cam, Path.Combine(dir, t.things[i].name + k + ".png"), 1280, 720); n++;
+            }
+            Debug.Log("[Shot] 물건 " + n + "장");
+        }
+        catch (Exception e) { Debug.LogException(e); code = 1; }
+        EditorApplication.Exit(code);
+    }
+
     static void Take(Camera cam, string path, int w, int h)
     {
         var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 1 };

@@ -1,0 +1,98 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 화면에 뜨는 글. 물건 위 E 표시, 아래쪽 조작 안내, 말풍선
+public class Talk : MonoBehaviour
+{
+    public Sprite bubble, key, tail; public TMP_FontAsset font;
+    static readonly Color Ink = new Color32(51, 34, 31, 255);
+    RectTransform root; Camera cam; Row mark, hint; Say[] says; bool marked; public bool low;   // 화면을 봐야 할 때는 혼잣말을 아래로 내림
+
+    // 글쇠 그림이랑 낱말이 한 줄로 늘어선 종이
+    class Row
+    {
+        public RectTransform r; public CanvasGroup g; public float want, show; string now; readonly Talk t; readonly float size;
+        public Row(Talk t, string n, float size) { this.t = t; this.size = size; r = t.Paper(n, t.root); g = r.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0; }
+
+        public void Set(params string[] kv)
+        {
+            var s = string.Join("|", kv) + Pad.Name("E"); if (s == now) return; now = s;
+            for (int i = r.childCount - 1; i >= 0; i--) Destroy(r.GetChild(i).gameObject);
+            float x = size * .55f;
+            for (int i = 0; i + 1 < kv.Length; i += 2)
+            {
+                var name = Pad.Name(kv[i]);
+                if (name != "")
+                {
+                    var k = t.Pic("글쇠", t.key, r); var w = t.Word(name, k, size * .74f); float kw = Mathf.Max(size * 1.36f, w.preferredWidth + size * .8f);
+                    Put(k, x, kw, size * 1.36f); w.rectTransform.anchorMin = Vector2.zero; w.rectTransform.anchorMax = Vector2.one; w.rectTransform.offsetMin = new Vector2(0, size * .10f); w.rectTransform.offsetMax = Vector2.zero; x += kw + size * .34f;
+                }
+                var q = t.Word(kv[i + 1], r, size); Put(q.rectTransform, x, q.preferredWidth + 2, size * 1.5f); x += q.preferredWidth + size * .85f;
+            }
+            r.sizeDelta = new Vector2(x - size * .20f, size * 2.0f);
+        }
+
+        static void Put(RectTransform q, float x, float w, float h) { q.anchorMin = q.anchorMax = q.pivot = new Vector2(0, .5f); q.anchoredPosition = new Vector2(x, 0); q.sizeDelta = new Vector2(w, h); }
+
+        public void Tick(float dt) { show = Mathf.MoveTowards(show, want, dt * 7); g.alpha = show; float s = Mathf.LerpUnclamped(.8f, 1, Pop(show)); r.localScale = new Vector3(s, s, 1); }
+    }
+
+    class Say { public RectTransform r, tail; public CanvasGroup g; public TextMeshProUGUI w; public Transform who; public float left, show; public bool alone; }
+
+    static float Pop(float u) { u = Mathf.Clamp01(u) - 1; return 1 + u * u * (2.7f * u + 1.7f); }
+
+    void Awake()
+    {
+        var c = gameObject.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 10;
+        var s = gameObject.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1; root = (RectTransform)transform;
+        mark = new Row(this, "표시", 30); hint = new Row(this, "안내", 28); hint.r.anchorMin = hint.r.anchorMax = new Vector2(.5f, 0); hint.r.pivot = new Vector2(.5f, 0); hint.r.anchoredPosition = new Vector2(0, 46);
+        says = new Say[2];
+        for (int i = 0; i < 2; i++)
+        {
+            var q = new Say { r = Paper("말풍선", root) }; q.r.pivot = new Vector2(.5f, 0); q.g = q.r.gameObject.AddComponent<CanvasGroup>(); q.g.alpha = 0;
+            q.tail = Pic("꼬리", tail, q.r); q.tail.anchorMin = q.tail.anchorMax = new Vector2(.5f, 0); q.tail.pivot = new Vector2(.4f, 1); q.tail.sizeDelta = new Vector2(44, 37); q.tail.anchoredPosition = new Vector2(0, 7);
+            q.w = Word("", q.r, 34); q.w.textWrappingMode = TextWrappingModes.Normal; var t = q.w.rectTransform; t.anchorMin = Vector2.zero; t.anchorMax = Vector2.one; t.offsetMin = new Vector2(34, 16); t.offsetMax = new Vector2(-34, -16); q.w.alignment = TextAlignmentOptions.Center; says[i] = q;
+        }
+    }
+
+    RectTransform Pic(string n, Sprite s, Transform p) { var i = new GameObject(n).AddComponent<Image>(); i.transform.SetParent(p, false); i.sprite = s; i.raycastTarget = false; return i.rectTransform; }
+    RectTransform Paper(string n, Transform p) { var r = Pic(n, bubble, p); var i = r.GetComponent<Image>(); i.type = Image.Type.Sliced; i.pixelsPerUnitMultiplier = 1.25f; return r; }
+    TextMeshProUGUI Word(string s, Transform p, float size) { var w = new GameObject("글").AddComponent<TextMeshProUGUI>(); w.transform.SetParent(p, false); w.font = font; w.fontSize = size; w.color = Ink; w.text = s; w.raycastTarget = false; w.textWrappingMode = TextWrappingModes.NoWrap; w.alignment = TextAlignmentOptions.Center; return w; }
+
+    // 세계 자리를 화면 자리로. 뒤에 있으면 false
+    bool On(Vector3 at, out Vector2 p) { if (!cam) cam = Camera.main; var v = cam.WorldToViewportPoint(at); var s = root.rect.size; p = new Vector2((v.x - .5f) * s.x, (v.y - .5f) * s.y); return v.z > .05f; }
+
+    // 이번 화면에 물건 위에 표시를 띄움. 안 부르면 사라짐
+    public void Mark(Vector3 at, string k, string word)
+    {
+        if (!On(at, out var p)) return;
+        mark.Set(k, word); mark.r.anchoredPosition = p + Vector2.up * Mathf.Sin(Time.time * 3) * 3; marked = true;
+    }
+
+    public void Hint(params string[] kv) { if (kv.Length > 0) hint.Set(kv); hint.want = kv.Length > 0 ? 1 : 0; }
+
+    // 말풍선. alone이면 혼잣말이라 꼬리가 없음
+    public void Tell(Transform who, string s, bool alone = false)
+    {
+        var q = says[alone ? 1 : 0]; q.who = who; q.alone = alone; q.left = 1.5f + s.Length * .085f; q.show = 0; q.w.text = s; q.w.fontSize = alone ? 30 : 34;
+        var z = q.w.GetPreferredValues(s, 470, 0); q.r.sizeDelta = new Vector2(Mathf.Min(z.x, 470) + 72, z.y + 36); q.tail.gameObject.SetActive(!alone);
+    }
+
+    public bool Telling(bool alone) => says[alone ? 1 : 0].left > 0;
+    public string Last { get { foreach (var q in says) if (q.left > 0) return q.w.text; return ""; } }
+
+    void LateUpdate()
+    {
+        mark.want = marked ? 1 : 0; marked = false; mark.Tick(Time.deltaTime); hint.Tick(Time.deltaTime);
+        foreach (var q in says)
+        {
+            q.left -= Time.deltaTime; q.show = Mathf.MoveTowards(q.show, q.left > 0 ? 1 : 0, Time.deltaTime * 6); q.g.alpha = q.show; if (!q.who) continue;
+            bool on = On(q.who.position + Vector3.up * (q.alone ? .50f : .47f), out var p); if (q.alone && low) p = new Vector2(0, -root.rect.height / 2 + 100); else if (!on) q.g.alpha = 0; float s = Mathf.LerpUnclamped(.7f, 1, Pop(q.show)); q.r.localScale = new Vector3(s, s, 1);
+            // 화면 밖으로 안 나가게 밀어 넣음. 꼬리는 말한 사람 쪽에 남김
+            var half = root.rect.size / 2; float w = q.r.sizeDelta.x / 2, x = Mathf.Clamp(p.x, -half.x + w + 24, half.x - w - 24), y = Mathf.Clamp(p.y + 34, -half.y + 60, half.y - q.r.sizeDelta.y - 24);
+            q.r.anchoredPosition = new Vector2(x, y); q.tail.anchoredPosition = new Vector2(Mathf.Clamp(p.x - x, -w + 50, w - 50), 7);
+        }
+    }
+}

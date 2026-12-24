@@ -27,6 +27,7 @@ public class WalkTest : MonoBehaviour
         w = FindAnyObjectByType<Walker>(); f = w.anim; boy = w.transform; f.Step += () => steps++;
         foreach (var t in boy.GetComponentsInChildren<Transform>()) { if (t.name == "FootL") footL = t; if (t.name == "FootR") footR = t; }
         yield return new WaitForSeconds(2);
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-things") > 0) { yield return Things(); Application.Quit(); yield break; }
         yield return Do("가만히", 1.2f);
         yield return Do("왼쪽으로 걷기", 1.0f, Key.A);
         yield return Do("앞으로 걷기", 1.1f, Key.S);
@@ -57,6 +58,41 @@ public class WalkTest : MonoBehaviour
             }
         }
         Debug.Log($"[시험] 올라서기: {tried}번 밀어 봄, 제일 높이 올라간 것 {worst:0.00}m, 올라선 물건:{(bad == "" ? " 없음" : bad)}");
+    }
+
+    // ── 물건 만지기 시험 ── 글쇠를 눌러서 평상, 하드 통, 오락기를 차례로 해 봄
+    Toucher t; int bad;
+    void Say(bool ok, string s) { if (!ok) bad++; Debug.Log("[시험] " + (ok ? "됨  " : "안됨 ") + s); }
+    void Pic(string s) => ScreenCapture.CaptureScreenshot(Path.Combine(dir, s + ".png"));
+    void Hold(params Key[] k) => InputSystem.QueueStateEvent(key, new KeyboardState(k));
+    IEnumerator Tap(Key k) { Hold(k); yield return null; yield return null; Hold(); yield return null; yield return null; }
+    IEnumerator Until(System.Func<bool> f, float sec, string what) { float a = Time.realtimeSinceStartup; while (!f() && Time.realtimeSinceStartup - a < sec) yield return null; Say(f(), what + $" ({Time.realtimeSinceStartup - a:0.0}초)"); }
+    IEnumerator Stand(Vector3 at, float yaw) { var cc = boy.GetComponent<CharacterController>(); cc.enabled = false; at.y = .03f; boy.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); cc.enabled = true; yield return new WaitForSeconds(.9f); }
+    bool Free => !w.busy && boy.GetComponent<CharacterController>().enabled && boy.position.y < .12f && f.sit == 0 && f.lean == 0 && f.tiptoe == 0 && !w.cam.GetComponent<FollowCam>().shooting;
+
+    IEnumerator Things()
+    {
+        t = boy.GetComponent<Toucher>(); var bench = FindAnyObjectByType<Bench>(); var box = FindAnyObjectByType<IceBox>(); var cab = FindAnyObjectByType<Cabinet>(); var talk = t.talk; float sing = cab.song.volume;
+        // 평상
+        yield return Stand(bench.transform.TransformPoint(new Vector3(.2f, 0, 1.55f)), 0); Pic("a0"); yield return Tap(Key.E); Say(w.busy, "평상에서 E 누르니 앉으러 감"); yield return Until(() => f.sit >= 1, 4, "평상에 앉음");
+        yield return new WaitForSeconds(1.2f); Pic("a1"); float hip = 0; foreach (var q in boy.GetComponentsInChildren<Transform>()) if (q.name == "Hips") hip = q.position.y; Say(Mathf.Abs(hip - f.seat) < .05f, $"골반 높이 {hip:0.00}, 앉을 높이 {f.seat:0.00}"); yield return new WaitForSeconds(1.5f); Pic("a2");
+        Hold(Key.S); yield return new WaitForSeconds(.3f); Hold(); yield return Until(() => Free, 3, "움직이니 일어남");
+        // 하드 통: 열었다가 그냥 닫기
+        var front = box.transform.TransformPoint(new Vector3(-.282f, 0, .85f)); yield return Stand(front, 180); Pic("b0"); yield return Tap(Key.E); yield return Until(() => Mathf.DeltaAngle(0, box.lid.localEulerAngles.x) < -70, 5, "뚜껑 열림"); yield return new WaitForSeconds(.9f); Pic("b1");
+        yield return Tap(Key.Escape); yield return Until(() => Free, 4, "Esc 누르니 닫고 물러남"); Say(Mathf.Abs(Mathf.DeltaAngle(0, box.lid.localEulerAngles.x)) < 1, "뚜껑 닫힘"); Say(!t.Holding, "안 꺼냈으니 빈손");
+        // 꺼내 먹기
+        yield return new WaitForSeconds(.4f); yield return Tap(Key.E); yield return Until(() => Mathf.DeltaAngle(0, box.lid.localEulerAngles.x) < -70, 5, "다시 열림"); yield return new WaitForSeconds(.8f); yield return Tap(Key.D); yield return new WaitForSeconds(.5f); Pic("b2"); yield return Tap(Key.E); yield return new WaitForSeconds(.45f); Pic("b3");
+        yield return Until(() => t.Holding && Free, 5, "하드 꺼내 듦"); yield return new WaitForSeconds(.9f); Pic("b4"); float l = t.Left; yield return Until(() => t.Left < l, 5, "한 입 먹음"); Pic("b5");
+        yield return Tap(Key.E); yield return new WaitForSeconds(.5f); Say(Free, "하드 들고는 통 못 엶, 말: " + talk.Last);
+        yield return Stand(bench.transform.TransformPoint(new Vector3(-.6f, 0, 1.5f)), 0); yield return Tap(Key.E); yield return Until(() => f.sit >= 1, 4, "하드 들고 평상에 앉음"); yield return new WaitForSeconds(1); Pic("b6");
+        Time.timeScale = 4; yield return Until(() => !t.Holding, 12, "다 먹음. 마지막 말: " + talk.Last); Time.timeScale = 1; yield return Tap(Key.E); yield return Until(() => Free, 3, "일어남"); Say(box.bars[2].gameObject.activeSelf && box.bars[2].parent == box.lid.parent, "통에 하드 다시 채워짐");
+        // 오락기. 의자 뒤에서 시작
+        yield return Stand(cab.transform.TransformPoint(new Vector3(-.1f, 0, 1.15f)), 180); Pic("c0"); yield return Tap(Key.E); yield return Until(() => cab.Game.mode == Banggu.Mode.Play, 7, "동전 넣고 시작"); Pic("c1"); float a0 = Time.time; bool pic = false;
+        while (Time.time - a0 < 14 && cab.Game.mode == Banggu.Mode.Play) { float u = Mathf.Repeat(Time.time * .5f, 1); if (Mathf.Repeat(Time.time, 1.6f) < 1) Hold(u < .5f ? Key.D : Key.A, Key.Space); else Hold(u < .5f ? Key.D : Key.A); if (!pic && Time.time - a0 > 6) { pic = true; Pic("c2"); } yield return null; }
+        Hold(); Say(cab.Game.score > 0, "점수 " + cab.Game.score); Time.timeScale = 5; yield return Until(() => cab.Game.mode == Banggu.Mode.Over, 25, "가만두니 끝남"); Time.timeScale = 1; yield return new WaitForSeconds(.6f); Pic("c3");
+        yield return Tap(Key.E); Say(cab.Game.mode == Banggu.Mode.Play && cab.Game.score == 0, "한 판 더"); yield return new WaitForSeconds(.5f); yield return Tap(Key.Escape); yield return Until(() => Free, 3, "Esc 누르니 그만둠"); yield return new WaitForSeconds(1); Pic("c4"); Say(cab.Game.mode == Banggu.Mode.Demo, "시범 화면으로 돌아감"); Say(Mathf.Abs(cab.song.volume - sing) < .02f, "노래 소리 돌아옴");
+        var p = boy.position; Hold(Key.S); yield return new WaitForSeconds(.8f); Hold(); Say((boy.position - p).magnitude > .4f, $"다시 걸어 다님 {(boy.position - p).magnitude:0.00}m"); yield return new WaitForSeconds(.3f);
+        Debug.Log("[시험] 물건 끝. 안 된 것 " + bad + "개, 평균 화면 수 " + (Time.frameCount / Time.realtimeSinceStartup).ToString("0"));
     }
 
     int steps, film;

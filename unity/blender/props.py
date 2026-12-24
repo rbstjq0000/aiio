@@ -65,13 +65,65 @@ def pyeong():
         move(r.o, (x, y, .53 + (i == 2) * .035), (0, .06, a))
 
 
+def bar_wrap(k, loc, rot=(0, 0, 0), seed=0):
+    """하드 봉지. k는 0~2, 긴 쪽이 x, 글씨는 위(+z)를 봄"""
+    m = bpy.data.materials.get('bars') or label('bars', 'bars.png', .3, aged=.05, wrinkle=.8); w, h = .152, .061
+    M = Matrix.Translation(loc) @ Euler(rot).to_matrix().to_4x4(); out = []
+    for side in (-1, 1):
+        def f(u, v, side=side):
+            x, y = (u - .5) * 2, (v - .5) * 2; e = max(0, 1 - abs(x) ** 7) * max(0, 1 - abs(y) ** 3); n = mnoise.noise(Vector((x * 3 + seed, y * 1.6, side * 3 + seed)))
+            return M @ Vector((x * w / 2 + (.0016 * math.sin(v * 70) if abs(x) > .97 else 0), y * h / 2 * (1 - .07 * (1 - abs(x) ** 4)), side * (.0105 * e ** .6 + n * .0042 * e) + (.0012 * math.sin(v * 60) if abs(x) > .92 else 0)))
+        o = sheet(f, 20, 9, m, uv=lambda u, v: (u, ((2 - k) + v) / 3)); out.append(o)
+        if side < 0: o.data.flip_normals()
+    return out
+
+
+def frost(name='frost', c='#e4eef2', c2='#a9c4d2'):
+    g = Graph(name); n = g.noise(9, 6, .65, v=g.warp(.08, 6)); f = g.noise(70, 4, .75); col = g.mix(c, c2, g.step(n, .38, .7) * .8); col = g.mix(col, '#ffffff', g.step(f, .5, .7) * .6)
+    return g.done(col, .55 + f * .3, 0, n * .7 + f * .35, .012, .004)
+
+
+def ice(name, c, c2, w=.5):
+    g = Graph(name); n = g.noise(26, 4, .6, v=g.warp(.02, 30)); col = g.mix(c, c2, g.step(n, .5, .64) * w); return g.done(col, .22 + g.noise(160, 3, .7) * .25, 0, n * .4 + g.noise(200, 2) * .3, .0015, 0)
+
+
+ICE = 3
+
+
 def icebox():
-    """아이스크림 통. 칠 벗겨진 흰 통에 유리 뚜껑"""
-    wh = metal('white', '#eceade', .75, .34, 7, 1.4, .85); la = label('ice', 'papers.png', .42, aged=.3); al = steel('al', '#b8bcbc', .15); rb = plastic('rub', '#3a3a38', .7); bl = metal('lid', '#6fb2cc', .35, .3, 9)
-    w, d, h = 1.16, .68, .82
-    box((w, d, h - .1), (0, 0, .1 + (h - .1) / 2), wh, bev=.045, seg=4); box((w - .1, d - .1, .1), (0, .01, .06), rb, bev=.01)
-    box((w + .012, d + .012, .035), (0, 0, h - .02), al, bev=.01, seg=2); box((w - .06, d - .06, .02), (0, 0, h + .004), rb, bev=.004)
-    for s, z in ((-1, .032), (1, .05)): box((w / 2 - .02, d - .09, .032), (s * (w / 4 - .008), 0, h + z), bl, bev=.012, seg=3); box((.14, .035, .03), (s * .16, -.2, h + z + .025), al, bev=.012, seg=3)
+    """아이스크림 통. 칠 벗겨진 흰 통. 오른쪽 뚜껑만 뒤로 젖혀 열림. 왼쪽은 돌로 눌러 놔서 안 열림"""
+    wh = metal('white', '#eceade', .75, .34, 7, 1.4, .85); la = label('ice', 'papers.png', .42, aged=.3); al = steel('al', '#b8bcbc', .15); rb = plastic('rub', '#3a3a38', .7); bl = metal('lid', '#6fb2cc', .35, .3, 9); fr = frost(); pl = plastic('lin', '#dfe3e0', .45, 3)
+    w, d, h = 1.16, .68, .82; X0, X1, Y, Z0 = .035, .52, .28, .48
+    hole = lambda o: cut(o, [box((X1 - X0, Y * 2, .8), ((X0 + X1) / 2, 0, Z0 + .4), None, bev=0)])
+    hole(box((w, d, h - .1), (0, 0, .1 + (h - .1) / 2), wh, bev=.045, seg=4)); box((w - .1, d - .1, .1), (0, .01, .06), rb, bev=.01)
+    hole(box((w + .012, d + .012, .035), (0, 0, h - .02), al, bev=.01, seg=2)); hole(box((w - .06, d - .06, .02), (0, 0, h + .004), rb, bev=.004))
+    # 속. 벽에 성에가 두껍게 낌
+    def wall(p, eu, ev, nu, nv, q):
+        n = Vector(eu).cross(Vector(ev)).normalized()
+
+        def f(u, v):
+            c = Vector(p) + Vector(eu) * u + Vector(ev) * v; k = math.sin(min(1, u * 9, (1 - u) * 9) * math.pi / 2)
+            return c + n * (.004 + k * (.012 * max(0, mnoise.noise(c * 9 + Vector((q, 0, 0))) + .35) + .020 * max(0, v - .55) * (1 - v) * 4 * (1 + mnoise.noise(c * 24)))) * (1 if v < .97 else 0)
+        sheet(f, nu, nv, fr)
+    D = h - .012 - Z0; W = X1 - X0
+    wall((X1, -Y, Z0), (-W, 0, 0), (0, 0, D), 60, 40, 1); wall((X0, Y, Z0), (W, 0, 0), (0, 0, D), 60, 40, 2); wall((X0, -Y, Z0), (0, 2 * Y, 0), (0, 0, D), 60, 40, 3); wall((X1, Y, Z0), (0, -2 * Y, 0), (0, 0, D), 60, 40, 4)
+    box((W, 2 * Y, .01), ((X0 + X1) / 2, 0, Z0 + .004), fr, bev=0)
+    cw = W / ICE; cx = [X0 + cw * (i + .5) for i in range(ICE)]
+    for i in range(1, ICE): box((.005, Y * 2 - .02, .20), (X0 + cw * i, 0, Z0 + .10), pl, bev=.002)
+    for k in range(ICE):
+        for lay in range(3):
+            for r in range(8):
+                y = -.232 + r * .0655
+                if lay == 2 and R.random() < (.55 if r < 3 else .15): continue
+                bar_wrap(k, (cx[k] + R.uniform(-.003, .003), y + R.uniform(-.008, .008), .575 + lay * .021 + R.uniform(-.003, .003)), (R.uniform(-.28, .28), R.uniform(-.05, .05), R.uniform(-.10, .10)), R.random() * 50)
+        part(f'bar{k}', bar_wrap(k, (cx[k], -.075, .668), (.16, 0, (.07, -.05, .09)[k]), 60 + k), (cx[k], -.075, .668))
+    # 뚜껑
+    z = h + .032
+    box((w / 2 - .02, d - .09, .032), (-(w / 4 - .008), 0, z), bl, bev=.012, seg=3); box((.14, .035, .03), (-.16, -.2, z + .025), al, bev=.012, seg=3)
+    lx = w / 4 - .008; hinge = (lx, (d - .09) / 2, z)
+    with rec() as r: box((w / 2 - .02, d - .09, .032), (lx, 0, z), bl, bev=.012, seg=3); box((.14, .035, .03), (lx, -.235, z + .025), al, bev=.012, seg=3); box((W - .02, Y * 2 - .03, .012), (lx, 0, z - .019), pl, bev=.005, seg=2)
+    part('lid', r.o, hinge, (0, 0, 1.6))
+    for s in (-1, 1): cyl(.012, .07, (lx + s * .19, (d - .09) / 2 + .012, z), al, (0, math.pi / 2, 0), n=14)
     card(.98, .325, (0, -d / 2 - .0025, .47), la, uv=(0, 0, .5, .332), bend=.0, nu=8, nv=4); card(.34, .225, (w / 2 + .003, .02, .52), la, (0, 0, math.pi / 2), (.5, 0, .75, .332))
     for i in range(7): box((.2, .006, .008), (-.38, -d / 2 - .002, .14 + i * .016), rb, bev=.002)
     for x in (-w / 2 + .08, w / 2 - .08):
@@ -79,6 +131,13 @@ def icebox():
     cord = plastic('cord', '#2a2826', .6); tube([(w / 2 - .1, d / 2, .16), (w / 2 + .04, d / 2 + .03, .03), (w / 2 + .1, d / 2 - .1, .012), (w / 2 + .05, d / 2 + .02, .01)], .009, cord, 8, 8)
     # 위에 올려 둔 돌멩이랑 손글씨
     ball((.07, .05, .035), (-.4, .12, h + .082), concrete('stone', '#8f887c', '#5f5a52', 7), sub=3, f=lambda c: c * (1 + .14 * mnoise.noise(c * 22))); card(.3, .2, (-.36, .08, h + .053), la, (-math.pi / 2, 0, .12), (.5, .335, .75, .667), curl=.012, seed=2)
+    # 껍질 깐 하드. 통 안에 숨겨 두고 꺼낼 때 손에 붙임. 기준점은 얼음 밑동
+    at = Vector((.28, 0, .53)); off = Vector((0, 0, 0)); K = 1.2; st = wood('stk', '#e6c48c', '#c89a5a', 'z', .6, .3)
+    with rec() as r: box((.0125 * K, .004 * K, .092 * K), at + Vector((0, 0, -.026 * K)), st, bev=.0018, seg=2)
+    part('stick', r.o, at, (1.6, 0, 0))
+    for k, (c, c2, q) in enumerate((('#8fd0f2', '#e4f6ff', .7), ('#6cbf5c', '#b8e49a', .5), ('#ff8fb0', '#fff0f4', .9))):
+        with rec() as r: o = lathe([(0, 0), (.017, 0), (.0225, .005), (.0235, .02), (.0235, .064), (.021, .077), (.0135, .0855), (0, .0885)], (0, 0, 0), ice(f'ice{k}', c, c2, q), 28); o.data.transform(Matrix.Translation(at) @ Matrix.Diagonal((K, K * .5, K, 1)))
+        part(f'pop{k}', r.o, at, (1.9 + k * .3, 0, 0))
 
 
 def stand():
@@ -160,11 +219,19 @@ def arcade():
 
     def scr(u, v):
         x, y = (u - .5) * 2, (v - .5) * 2; p = Vector((x * .27, -.026 - .014 * (1 - x * x) * (1 - y * y), y * .215)); p.rotate(M); return p + Vector((0, -.035, 1.265))
-    sheet(scr, 16, 14, la, uv=lambda u, v: (u, .25 + v * .75)); card(.74, .19, (0, -.175, 1.655), la, (-.72 + 1.57 - 1.57, 0, 0), (0, 0, 1, .25), nu=8, nv=3)
+    # 화면은 따로. 게임이 그림을 그려 넣음
+    o = sheet(scr, 16, 14, bpy.data.materials.new('screen'), uv=lambda u, v: (u, v)); o.name = o.data.name = 'screen'; ALONE.append(o); card(.74, .19, (0, -.175, 1.655), la, (-.72 + 1.57 - 1.57, 0, 0), (0, 0, 1, .25), nu=8, nv=3)
     box((.76, .03, .2), (0, -.155, 1.655), bk, (-.72, 0, 0), bev=.006)
+    box((.76, .02, .16), (0, -.078, .93), bk, bev=.004); box((.76, .3, .26), (0, .15, .86), rd, bev=.004)   # 조종판 뒤로 뒤가 비치지 않게
     # 조종판
-    for x in (-.2,): cyl(.03, .012, (x, -.22, .885), bk, (-.12, 0, 0)); cyl(.007, .09, (x, -.225, .925), al, (-.05, .08, 0), n=10); ball(.026, (x + .005, -.228, .975), re, sub=3)
-    for i, x in enumerate((.04, .13, .22)): cyl(.026, .012, (x, -.22 - i * .012, .887), bk, (-.12, 0, 0)); cyl(.019, .02, (x, -.221 - i * .012, .895), (yl, re, yl)[i], (-.12, 0, 0), bev=.005)
+    for x in (-.2,): 
+        cyl(.03, .012, (x, -.22, .885), bk, (-.12, 0, 0))
+        with rec() as r: cyl(.007, .09, (x, -.22, .925), al, n=10); ball(.026, (x, -.22, .975), re, sub=3)
+        part('stick', r.o, (x, -.22, .886))
+    for i, x in enumerate((.04, .13, .22)): 
+        cyl(.026, .012, (x, -.22 - i * .012, .887), bk, (-.12, 0, 0))
+        with rec() as r: cyl(.019, .02, (x, -.221 - i * .012, .895), (yl, re, yl)[i], (-.12, 0, 0), bev=.005)
+        part(f'btn{i}', r.o, (x, -.221 - i * .012, .895))
     box((.3, .02, .34), (0, -.225, .36), al, bev=.008); box((.05, .016, .07), (-.07, -.24, .44), bk, bev=.004); box((.006, .02, .035), (-.07, -.247, .445), al, bev=.001); cyl(.011, .014, (.06, -.238, .43), al, (math.pi / 2, 0, 0), n=14); card(.12, .06, (.06, -.2365, .3), la, uv=(.2, .85, .8, .93), nu=2, nv=2)
     for i in range(6): box((.2, .008, .007), (0, -.236, .22 + i * .016), bk, bev=.001)
 
@@ -282,14 +349,15 @@ def shelf():
                 x += .26
 
 
+ALONE = []   # 색을 안 굽고 그대로 내보낼 것
 SPP = {'shelf': 8, 'stand': 12}
-RES = {'pyeong': 2048, 'stand': 4096, 'shelf': 2048, 'stool': 1024, 'pots': 1024, 'scallion': 1024, 'posters': 1024, 'bottles': 1024}
-CAM = {'pole': ((-3, -8, 4), (0, -.1, 3.2), 46), 'shelf': ((0, -5, 1.6), (0, 0, 1.1), 50), 'tank': ((-2.6, -4, 2.2), (0, 0, .9), 36), 'jars': ((-1.4, -2.8, 1.7), (0, 0, .4), 36), 'posters': ((9, 1.5, 1.8), (3.75, 2.9, 1.5), 36), 'arcade': ((-1.5, -2.8, 1.8), (0, 0, .85), 40), 'stool': ((-.5, -1, .8), (0, 0, .17), 34), 'pots': ((-.8, -1.5, .9), (0, 0, .28), 36), 'scallion': ((-.8, -1.7, 1.1), (0, 0, .3), 36), 'bottles': ((-.7, -1.4, .95), (0, 0, .3), 36)}
+RES = {'pyeong': 2048, 'stand': 4096, 'icebox': 4096, 'shelf': 2048, 'stool': 1024, 'pots': 1024, 'scallion': 1024, 'posters': 1024, 'bottles': 1024}
+CAM = {'icebox': ((1.15, -1.35, 1.9), (.30, 0, .66), 34), 'pole': ((-3, -8, 4), (0, -.1, 3.2), 46), 'shelf': ((0, -5, 1.6), (0, 0, 1.1), 50), 'tank': ((-2.6, -4, 2.2), (0, 0, .9), 36), 'jars': ((-1.4, -2.8, 1.7), (0, 0, .4), 36), 'posters': ((9, 1.5, 1.8), (3.75, 2.9, 1.5), 36), 'arcade': ((-1.5, -2.8, 1.8), (0, 0, .85), 40), 'stool': ((-.5, -1, .8), (0, 0, .17), 34), 'pots': ((-.8, -1.5, .9), (0, 0, .28), 36), 'scallion': ((-.8, -1.7, 1.1), (0, 0, .3), 36), 'bottles': ((-.7, -1.4, .95), (0, 0, .3), 36)}
 
 if __name__ == '__main__':
     A = args(); prev = 'preview' in A; what = [a for a in A if a != 'preview'][0]
-    reset(); R.seed(sum(map(ord, what))); globals()[what](); o = join(what); soft(o)
+    reset(); R.seed(sum(map(ord, what))); globals()[what](); o = join(what, [q for q in bpy.data.objects if q.type == 'MESH' and q not in ALONE]); soft(o)
     if prev:
         c = CAM.get(what, ((-1.3, -2.5, 1.7), (0, 0, .6), 40)); preview(A[-1], c[0], c[1], c[2], (800, 600), 24)
     else:
-        bake(o, what, RES.get(what, 2048), SPP.get(what, 14), floor=what not in ('posters', 'shelf')); one_material(o, what); export(what, [o])
+        bake(o, what, RES.get(what, 2048), SPP.get(what, 14), floor=what not in ('posters', 'shelf')); one_material(o, what); export(what, split(o) + ALONE)

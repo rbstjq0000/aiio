@@ -10,20 +10,22 @@ public class FollowCam : MonoBehaviour
     public Vector2 yawLimit = new Vector2(132, 228), pitchLimit = new Vector2(3, 48), distLimit = new Vector2(2.2f, 9);
     public LayerMask walls = ~0;
 
-    Vector3 at; float d;
+    // 물건 만질 때 카메라가 가 있을 자리. 비우면 다시 따라다님. near는 앉았을 때처럼 조금 다가가기(0~1)
+    [HideInInspector] public Pose shot; [HideInInspector] public float shotFov = 40, near; [HideInInspector] public bool shooting, still;
+    Vector3 at; float d, mix, close, fov; Camera cam;
 
-    void Start() { if (target) at = target.position + aim; d = dist; Lock(true); Place(1000); }
+    void Start() { cam = GetComponent<Camera>(); fov = cam.fieldOfView; if (target) at = target.position + aim; d = dist; Lock(true); Place(1000); }
 
     static void Lock(bool on) { Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None; Cursor.visible = !on; }
 
     void LateUpdate()
     {
         var m = Mouse.current; var g = Gamepad.current; var k = Keyboard.current;
-        if (k != null && k.escapeKey.wasPressedThisFrame) { if (Cursor.lockState == CursorLockMode.Locked) Lock(false); else Application.Quit(); }
+        if (k != null && k.escapeKey.wasPressedThisFrame && !still) { if (Cursor.lockState == CursorLockMode.Locked) Lock(false); else Application.Quit(); }
         if (m != null)
         {
             if (m.leftButton.wasPressedThisFrame) Lock(true);
-            if (Cursor.lockState == CursorLockMode.Locked) { var v = m.delta.ReadValue(); yaw += v.x * .09f; pitch -= v.y * .07f; }
+            if (Cursor.lockState == CursorLockMode.Locked && !shooting) { var v = m.delta.ReadValue(); yaw += v.x * .09f; pitch -= v.y * .07f; }
             dist -= Mathf.Clamp(m.scroll.ReadValue().y, -1, 1) * .45f;
         }
         if (g != null) { var v = g.rightStick.ReadValue(); yaw += v.x * 130 * Time.deltaTime; pitch -= v.y * 80 * Time.deltaTime; }
@@ -34,11 +36,14 @@ public class FollowCam : MonoBehaviour
     void Place(float dt)
     {
         if (!target) return;
-        at = Vector3.Lerp(at, target.position + aim, 1 - Mathf.Exp(-9 * dt));
+        close = Mathf.MoveTowards(close, near, dt * 1.3f); float c = Mathf.SmoothStep(0, 1, close), far = Mathf.Lerp(dist, Mathf.Min(dist, 3.1f), c);
+        at = Vector3.Lerp(at, target.position + aim - Vector3.up * .22f * c, 1 - Mathf.Exp(-9 * dt));
         var back = Quaternion.Euler(pitch, yaw, 0) * Vector3.back;
-        float want = dist;
-        if (Physics.SphereCast(at, .16f, back, out var h, dist, walls, QueryTriggerInteraction.Ignore)) want = Mathf.Max(.9f, h.distance);
+        float want = far;
+        if (Physics.SphereCast(at, .16f, back, out var h, far, walls, QueryTriggerInteraction.Ignore)) want = Mathf.Max(.9f, h.distance);
         d = want < d ? Mathf.Lerp(d, want, 1 - Mathf.Exp(-20 * dt)) : Mathf.Lerp(d, want, 1 - Mathf.Exp(-3 * dt));
-        transform.SetPositionAndRotation(at + back * d, Quaternion.Euler(pitch, yaw, 0));
+        mix = Mathf.MoveTowards(mix, shooting ? 1 : 0, dt * 1.6f); float s = Mathf.SmoothStep(0, 1, mix);
+        transform.SetPositionAndRotation(Vector3.Lerp(at + back * d, shot.position, s), Quaternion.Slerp(Quaternion.Euler(pitch, yaw, 0), shot.rotation, s));
+        cam.fieldOfView = Mathf.Lerp(fov, shotFov, s);
     }
 }

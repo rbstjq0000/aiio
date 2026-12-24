@@ -10,6 +10,7 @@ public class Walker : MonoBehaviour
     public float walkSpeed = 1.35f, runSpeed = 2.9f;
     public AudioClip[] steps;
     public AudioSource feet;
+    [HideInInspector] public bool busy;   // 물건 만지는 중. 이때는 물건이 몸을 움직임
 
     CharacterController cc;
     Vector3 vel; float fall;
@@ -23,6 +24,7 @@ public class Walker : MonoBehaviour
 
     void Update()
     {
+        if (busy) { vel = Vector3.zero; fall = 0; return; }
         var m = Vector2.zero; bool run = false;
         var k = Keyboard.current;
         if (k != null)

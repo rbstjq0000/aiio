@@ -12,6 +12,18 @@ public class FolkAnim : MonoBehaviour
     public float lookRange = 5f;
     [HideInInspector] public float phase;
 
+    // 물건 만질 때 쓰는 것. Toucher랑 물건들이 넣어 줌
+    [HideInInspector] public float sit, seat = .52f, kick;     // 앉은 정도, 앉았을 때 골반 높이, 다리 흔드는 정도
+    [HideInInspector] public float lean, tiptoe, hop;          // 앞으로 숙인 각도, 까치발(0~1), 붕 뜬 높이
+    [HideInInspector] public float lookTilt = 24;              // 고개를 위아래로 돌릴 수 있는 만큼
+    public Vector3 wrist = new Vector3(.170f, .612f, .018f);   // 처음 자세에서 손목 자리. 손에 뼈가 없어서 적어 둠
+
+    // 손 뻗기. w가 1이면 at에 손이 닿음. ext는 손목에서 더 나간 길이, spread는 팔꿈치를 벌린 정도, roll은 손목 비튼 각도
+    public class Grip { public float w, ext = .05f, spread = .7f, roll; public Vector3 at; }
+    public readonly Grip[] grip = { new Grip(), new Grip() };  // 0이 자기 오른손, 1이 왼손
+    [HideInInspector] public Transform palm;                   // 오른손에 쥔 것이 붙는 자리. 위쪽이 엄지 쪽
+    readonly Vector3[] upDir = new Vector3[2], foreDir = new Vector3[2]; float upLen, foreLen, hipY;
+
     class Bone { public Transform t; public Quaternion rest, parentInv; public Vector3 pos; }
     Bone hips, spine, chest, head, tuft;   // tuft는 정수리에 삐친 머리. 없는 사람도 있음
     readonly Bone[] armU = new Bone[2], armL = new Bone[2], legU = new Bone[2], legL = new Bone[2], foot = new Bone[2];
@@ -35,7 +47,36 @@ public class FolkAnim : MonoBehaviour
         }
         Vector3 a = transform.InverseTransformPoint(legU[0].t.position), b = transform.InverseTransformPoint(legL[0].t.position), c = transform.InverseTransformPoint(foot[0].t.position);
         leg = a.y - c.y; ankle = c.y; back = c.z - a.z; a.x = b.x = c.x = 0; thigh = Vector3.Distance(a, b); shin = Vector3.Distance(b, c);
-        thighRest = Mathf.Atan2(a.z - b.z, a.y - b.y); shinRest = Mathf.Atan2(b.z - c.z, b.y - c.y); lastY = transform.position.y; lastYaw = transform.eulerAngles.y; bound = true;
+        thighRest = Mathf.Atan2(a.z - b.z, a.y - b.y); shinRest = Mathf.Atan2(b.z - c.z, b.y - c.y); lastY = transform.position.y; lastYaw = transform.eulerAngles.y; hipY = transform.InverseTransformPoint(hips.t.position).y;
+        for (int i = 0; i < 2; i++)
+        {
+            Vector3 u = transform.InverseTransformPoint(armU[i].t.position), e = transform.InverseTransformPoint(armL[i].t.position), w = new Vector3(wrist.x * (i == 0 ? 1 : -1), wrist.y, wrist.z);
+            upDir[i] = (e - u).normalized; foreDir[i] = (w - e).normalized; upLen = (e - u).magnitude; foreLen = (w - e).magnitude;
+        }
+        if (!hold && !palm)
+        {
+            palm = new GameObject("Palm").transform; palm.SetParent(armL[0].t, false); var thumb = Vector3.ProjectOnPlane(Vector3.forward, foreDir[0]).normalized;
+            palm.SetPositionAndRotation(armL[0].t.position + transform.TransformVector(foreDir[0] * (foreLen + .040f)), transform.rotation * Quaternion.LookRotation(foreDir[0], thumb)); palm.position += palm.up * .012f;
+        }
+        bound = true;
+    }
+
+    // 입 자리
+    public Vector3 Mouth => head.t.position + head.t.rotation * Quaternion.Inverse(head.rest) * new Vector3(0, .078f, .165f);
+
+    // 어깨랑 팔꿈치를 돌려서 손을 at에 갖다 댐
+    void Reach(int i)
+    {
+        var g = grip[i]; if (g.w <= .001f) return;
+        float a = upLen, b = foreLen + g.ext, side = i == 0 ? 1 : -1; var body = transform.rotation; var from = armU[i].t.position; var to = g.at - from;
+        float d = Mathf.Clamp(to.magnitude, Mathf.Abs(a - b) + .01f, (a + b) * .998f); var dir = to.normalized;
+        var pole = body * new Vector3(side * g.spread, -1, -.45f); pole = Vector3.ProjectOnPlane(pole, dir).normalized;
+        float c = Mathf.Clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1); var elbow = from + dir * (a * c) + pole * (a * Mathf.Sqrt(1 - c * c)); var hand = from + dir * d;
+        var u = Quaternion.FromToRotation(body * upDir[i], elbow - from) * body * armU[i].rest; var foreFK = armL[i].t.localRotation;
+        armU[i].t.rotation = Quaternion.Slerp(armU[i].t.rotation, u, g.w);
+        // 아래팔은 위팔을 따라 돈 다음에 모자란 만큼만 더 돌림. 그래야 손목이 안 꼬임
+        var q = Quaternion.FromToRotation(body * upDir[i], elbow - from) * body; var l = Quaternion.AngleAxis(g.roll * side, (hand - elbow).normalized) * Quaternion.FromToRotation(q * foreDir[i], hand - elbow) * q * armL[i].rest;
+        armL[i].t.localRotation = Quaternion.Slerp(foreFK, Quaternion.Inverse(armU[i].t.rotation) * l, g.w);
     }
 
     Bone Get(string n, bool must = true)
@@ -104,13 +145,24 @@ public class FolkAnim : MonoBehaviour
         if (r > 0) { z += toe * (1 - Mathf.Cos(r)) + ankle * Mathf.Sin(r); y += toe * Mathf.Sin(r) + ankle * (Mathf.Cos(r) - 1); }   // 뒤꿈치 들 땐 발끝으로 버팀
         else y -= .07f * leg * Mathf.Sin(r);
         z = z * walk + back; y = leg - drop - y * walk; tip *= walk;
+        if (tiptoe > 0) { float t = tiptoe * 32 * Mathf.Deg2Rad; z += toe * (1 - Mathf.Cos(t)) + ankle * Mathf.Sin(t); y += Heel(tiptoe) - (toe * Mathf.Sin(t) + ankle * (Mathf.Cos(t) - 1)); tip += tiptoe * 32; }
         float d = Mathf.Min(Mathf.Sqrt(z * z + y * y), (thigh + shin) * .9995f);
         float up = -Mathf.Atan2(z, y) - Mathf.Acos(Mathf.Clamp((thigh * thigh + d * d - shin * shin) / (2 * thigh * d), -1, 1));
         float down = up + Mathf.PI - Mathf.Acos(Mathf.Clamp((thigh * thigh + shin * shin - d * d) / (2 * thigh * shin), -1, 1));
         float hip = (up - thighRest) * Mathf.Rad2Deg, knee = (down - shinRest) * Mathf.Rad2Deg - hip;
-        float side = Mathf.Atan(slip / leg) * Mathf.Rad2Deg;   // 골반이 비틀리고 옆으로 가도 발은 제자리
-        Turn(legU[i], hip, -hipYaw, -hipRoll - side); Turn(legL[i], knee); Turn(foot[i], tip - hip - knee, 0, side);
+        float side = Mathf.Atan(slip / leg) * Mathf.Rad2Deg, open = 0;   // 골반이 비틀리고 옆으로 가도 발은 제자리
+        if (sit > 0)
+        {
+            // 앉으면 허벅지는 앞으로, 종아리는 늘어뜨리고 번갈아 흔듦
+            float k = i == 0 ? 1 : -1, beat = Mathf.Sin(swingAt + (k > 0 ? 0 : 2.7f)), hipS = -78 - thighRest * Mathf.Rad2Deg - beat * 1.5f * kick, shinS = (k > 0 ? 5 : 1) - beat * 21 * kick - shinRest * Mathf.Rad2Deg;
+            hip = Mathf.Lerp(hip, hipS, sit); knee = Mathf.Lerp(knee, shinS - hipS, sit); tip = Mathf.Lerp(tip, 14 - beat * 26 * kick, sit); open = k * 5 * sit; side *= 1 - sit;
+        }
+        Turn(legU[i], hip, -hipYaw, -hipRoll - side + open); Turn(legL[i], knee); Turn(foot[i], tip - hip - knee, 0, side - open);
     }
+
+    // 까치발 들었을 때 몸이 올라간 높이
+    float Heel(float k) { float t = k * 32 * Mathf.Deg2Rad; return .2f * leg * Mathf.Sin(t) + ankle * (Mathf.Cos(t) - 1); }
+    float swingAt;
 
     // 닿아서 발바닥을 붙이고, 반쯤 지나면 뒤꿈치를 듦
     static float Roll(float u, float land, float push) => u < .15f ? Mathf.Lerp(land, 0, u / .15f) : push * Mathf.SmoothStep(0, 1, (u - .5f) / .5f);
@@ -149,13 +201,14 @@ public class FolkAnim : MonoBehaviour
         float drop = leg * walk * Mathf.Lerp(.115f + .022f * Mathf.Cos(4 * Mathf.PI * (turn - .04f)), -Rise(0), skip) + .002f * idle * (1 - breath);
         float slip = sway * .012f * idle + Mathf.Lerp(over * .013f, h * .020f, skip) * walk;   // 디딘 발 쪽으로 몸이 실림
         float hipYaw = Mathf.Lerp(-s * 8, h * 10, skip) * walk, hipRoll = sway * 1.8f * idle + Mathf.Lerp(over * 2.8f, -h * 6, skip) * walk;
-        Shift(hips, new Vector3(slip, climb - drop, 0));
-        Turn(hips, 0, hipYaw, hipRoll);
+        swingAt += dt * 3.4f; if (dt <= 0) swingAt = time * 3.4f;
+        Shift(hips, new Vector3(slip * (1 - sit), Mathf.Lerp(climb - drop + Heel(tiptoe), seat - hipY, sit) + hop, 0));
+        Turn(hips, -7 * sit, hipYaw, hipRoll * (1 - sit * .7f));
 
         // 허리랑 가슴. 골반이랑 반대로 비틀고, 가슴은 허리보다 늦게. 디딜 땐 웅크리고 뜰 땐 펴짐
         float late1 = .30f, late2 = .62f, s1 = Mathf.Cos(phase - late1 * .6f), s2 = Mathf.Cos(phase - late2 * .6f);
-        float bendA = stoop * .5f + breath * .5f * idle + Mathf.Lerp(1.5f, 3 - Rise(.05f) * 34, skip) * walk + surgeX * .45f;
-        float bendB = stoop * .5f + breath * 1.1f * idle + Mathf.Lerp(2f + Mathf.Cos(2 * phase - .5f) * 1.4f, 3 - Rise(.12f) * 40, skip) * walk + surgeX * .55f;
+        float bendA = stoop * .5f + breath * .5f * idle + Mathf.Lerp(1.5f, 3 - Rise(.05f) * 34, skip) * walk + surgeX * .45f + lean * .5f + 3 * sit;
+        float bendB = stoop * .5f + breath * 1.1f * idle + Mathf.Lerp(2f + Mathf.Cos(2 * phase - .5f) * 1.4f, 3 - Rise(.12f) * 40, skip) * walk + surgeX * .55f + lean * .5f + 5 * sit;
         float yawA = Mathf.Lerp(s1 * 8, -Swing(late1) * 12, skip) * walk + twistX * .4f, yawB = Mathf.Lerp(s2 * 10, -Swing(late2) * 17, skip) * walk + twistX * .6f;
         float rollA = -sway * 1.4f * idle + Mathf.Lerp(-over * 2.6f, Swing(late1) * 6, skip) * walk + bankX * .5f, rollB = -sway * 1.2f * idle + Mathf.Lerp(-Mathf.Cos(phase - .70f * Mathf.PI) * 2.6f, Swing(late2) * 6, skip) * walk + bankX * .5f;
         Turn(spine, bendA, yawA, rollA);
@@ -191,12 +244,14 @@ public class FolkAnim : MonoBehaviour
             var d = transform.InverseTransformPoint(look.position) - transform.InverseTransformPoint(head.t.position);
             float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
             if (d.magnitude < lookRange && Mathf.Abs(yaw) < 100)
-                want = new Vector2(Mathf.Clamp(yaw, -62, 62), Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -24, 24));
+                want = new Vector2(Mathf.Clamp(yaw, -62, 62), Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -lookTilt, lookTilt));
         }
         gaze = dt > 0 ? Vector2.Lerp(gaze, want, 1 - Mathf.Exp(-4.5f * dt)) : want;
         // 몸이 어떻게 비틀려도 눈은 앞을 봄. 대신 통통 뛸 때 한 박자 늦게 끄덕임
         float nod = Mathf.Lerp(Mathf.Cos(2 * phase - 1.2f) * 1.6f, (Rise(.02f) - Rise(.16f)) * 48, skip) * walk, bend = bendA + bendB;
         Turn(head, gaze.y - bend * .82f + nod - breath * .5f * idle, gaze.x - (hipYaw + yawA + yawB) * .92f + Mathf.Clamp(rate * .03f, -14, 14), sway * 1.6f * idle - (hipRoll + rollA + rollB) * .55f + Swing(1.1f) * 5 * skip * walk + gaze.x * .04f);
+
+        Reach(0); Reach(1);
 
         if (tuft != null)
         {

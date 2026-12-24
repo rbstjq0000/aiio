@@ -414,6 +414,27 @@ def bake(o, name, res, spp=16, floor=True, keep_uv=False, kinds=(('EMIT', '_e1',
     if floor: bpy.data.objects.remove(fl)
 
 
+# ── 따로 움직일 조각 ── 색은 한 장에 같이 굽고, 다 구운 다음 떼어 냄. lift는 굽는 동안만 옮겨 둘 거리(뚜껑 덮인 속이 까맣게 구워지지 않게)
+PARTS = {}
+
+
+def part(name, objs, pivot, lift=(0, 0, 0)):
+    for o in objs:
+        o.vertex_groups.new(name='part_' + name).add(list(range(len(o.data.vertices))), 1, 'REPLACE'); o.data.transform(Matrix.Translation(lift))
+    PARTS[name] = (Vector(pivot), Vector(lift))
+
+
+def split(o):
+    out = [o]
+    for n, (pv, up) in PARTS.items():
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        o.vertex_groups.active_index = o.vertex_groups['part_' + n].index; was = set(bpy.data.objects)
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.vertex_group_select(); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
+        q = (set(bpy.data.objects) - was).pop(); q.name = n; q.data.name = n; q.data.transform(Matrix.Translation(-up - pv)); q.location = pv; out.append(q)
+    for q in out: q.vertex_groups.clear()
+    return out
+
+
 def one_material(o, name):
     o.data.materials.clear()
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)

@@ -1,0 +1,96 @@
+using System.Collections;
+using UnityEngine;
+
+// 가까이 있는 물건을 찾아 E 표시를 띄우고, 누르면 그 물건한테 몸을 맡김. 손에 든 하드 먹는 것도 여기
+public class Toucher : MonoBehaviour
+{
+    public Walker walk; public FolkAnim body, lady; public FollowCam cam; public Talk talk; public AudioSource ear; public Thing[] things;
+    [HideInInspector] public Transform eye;       // 쳐다볼 자리
+    CharacterController cc; Transform oldLook; float oldRange, quiet; Thing near;
+
+    // 손에 든 하드
+    Transform stick, ice; float left; string prize; System.Action done;
+    public bool Holding => stick; public float Left => left;
+
+    void Awake() { cc = GetComponent<CharacterController>(); Eye(); }
+    void Eye() { if (!eye) eye = new GameObject("눈길").transform; }
+
+    void Update()
+    {
+        quiet -= Time.deltaTime; if (stick) Eat(Time.deltaTime); if (walk.busy) return;
+        near = null; float best = 1e9f; foreach (var q in things) { float d = q.Far(transform.position); if (d < q.near && d < best) { best = d; near = q; } }
+        if (!near) return;
+        talk.Mark(near.Mark, "E", near.word); if (Pad.Use) StartCoroutine(Run(near));
+    }
+
+    IEnumerator Run(Thing q)
+    {
+        walk.busy = true; cam.still = true; yield return q.Use(this);
+        talk.Hint(); Unlook(); cam.shooting = false; cam.near = 0; body.speed = 0; body.lean = body.tiptoe = body.hop = body.sit = body.kick = 0; body.grip[1].w = 0; if (!Holding) body.grip[0].w = 0; cc.enabled = true; walk.busy = false; yield return null; cam.still = false;
+    }
+
+    public void Look(Vector3 at) { Eye(); if (body.look != eye) { oldLook = body.look; oldRange = body.lookRange; } eye.position = at; body.look = eye; body.lookRange = 9; body.lookTilt = 55; }
+    public void Unlook() { if (body.look == eye) { body.look = oldLook; body.lookRange = oldRange; } body.lookTilt = 24; }
+
+    // to까지 걸어가서 yaw로 돌아섬. 중간에 피해 갈 데가 있으면 via
+    public IEnumerator Go(Vector3 to, float yaw, Vector3? via = null)
+    {
+        cc.enabled = false; to.y = transform.position.y; float v = 0;
+        if (via is Vector3 m) { m.y = to.y; while ((m - transform.position).magnitude > .12f) { v = Mathf.MoveTowards(v, walk.walkSpeed, 7 * Time.deltaTime); Step(m, v); yield return null; } }
+        for (float t = 0; t < 4 && (to - transform.position).magnitude > .012f; t += Time.deltaTime)
+        {
+            float d = (to - transform.position).magnitude; v = Mathf.MoveTowards(v, Mathf.Clamp(d * 4.5f, .25f, walk.walkSpeed), 7 * Time.deltaTime); Step(to, v, d < .22f ? yaw : (float?)null); yield return null;
+        }
+        transform.position = to; body.speed = 0;
+        while (Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, yaw)) > 1) { transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0, yaw, 0), 420 * Time.deltaTime); yield return null; }
+        transform.rotation = Quaternion.Euler(0, yaw, 0);
+    }
+
+    void Step(Vector3 to, float v, float? yaw = null)
+    {
+        var d = to - transform.position; transform.position = Vector3.MoveTowards(transform.position, to, v * Time.deltaTime); body.speed = v;
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, yaw is float y ? Quaternion.Euler(0, y, 0) : Quaternion.LookRotation(d), 480 * Time.deltaTime);
+    }
+
+    // 할머니가 한마디. 방금 했으면 가만히 있음
+    public void Lady(bool must, params string[] s) { if (!lady || !must && (quiet > 0 || talk.Telling(false))) return; quiet = 9; talk.Tell(Head(lady), Pick(s)); }
+    public void Me(params string[] s) => talk.Tell(Head(body), Pick(s), true);
+    string last; string Pick(string[] s) { string p; do p = s[Random.Range(0, s.Length)]; while (s.Length > 1 && p == last); return last = p; }
+    static Transform Head(FolkAnim f) { foreach (var t in f.GetComponentsInChildren<Transform>()) if (t.name == "Head") return t; return f.transform; }
+
+    // ── 하드 ──
+    public void Take(Transform stick, Transform ice, string taste, System.Action done)
+    {
+        this.stick = stick; this.ice = ice; this.done = done; left = 1; prize = Random.value < .25f ? "한 개 더" : "꽝"; bites = 0; next = 2.2f; raise = 0;
+        foreach (var q in new[] { stick, ice }) { q.gameObject.SetActive(true); q.SetParent(body.palm, true); q.localPosition = Vector3.zero; q.localRotation = Quaternion.identity; }
+        full = ice.localScale;
+        this.taste = taste;
+    }
+
+    string taste; Vector3 full; int bites; float next, raise, hold; const int Bites = 6;
+
+    // 가슴 앞에 들고 다니다가 몇 초마다 한 입
+    void Eat(float dt)
+    {
+        var g = body.grip[0]; hold = Mathf.MoveTowards(hold, 1, dt * 3); next -= dt; bool bite = next < .75f && next > .1f; float was = raise; raise = Mathf.MoveTowards(raise, bite ? 1 : 0, dt * 3.4f);
+        if (raise >= 1 && was < 1 && left > 0)
+        {
+            bites++; left = 1 - bites / (float)Bites; ice.localScale = new Vector3(full.x, full.y * Mathf.Max(left, .001f), full.z); if (left <= .01f) ice.gameObject.SetActive(false); Sfx.Play(ear, "bite", .7f, Random.Range(.9f, 1.15f)); if (bites == 1) Me(taste);
+        }
+        if (next < 0)
+        {
+            if (left > .01f) next = Random.Range(2.2f, 3.6f);
+            else if (prize != null) { Me(prize == "꽝" ? "꽝이다." : "어, 한 개 더!"); if (prize != "꽝") StartCoroutine(Won()); prize = null; next = 2.4f; }
+            else { stick.gameObject.SetActive(false); stick = null; hold = 0; g.w = 0; done?.Invoke(); return; }
+        }
+        PoseHand(raise, hold);
+    }
+
+    IEnumerator Won() { yield return new WaitForSeconds(1.6f); Lady(true, "또 나왔니. 너 때문에 망하겠다, 망하겠어.", "아이고, 삼백 원 날아갔네. 삼백 원."); }
+
+    public void PoseHand(float raise, float hold)
+    {
+        var g = body.grip[0]; g.w = hold; g.ext = .04f; g.spread = Mathf.Lerp(.5f, 1.1f, raise); var chest = transform.TransformPoint(new Vector3(.13f, body.sit > .5f ? .74f : .79f, .22f)); var mouth = body.Mouth + transform.rotation * new Vector3(.035f, -.10f - .05f * (1 - left), .075f);
+        g.at = Vector3.Lerp(chest, mouth, Mathf.SmoothStep(0, 1, raise));
+    }
+}
