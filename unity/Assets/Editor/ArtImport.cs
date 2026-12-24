@@ -1,0 +1,58 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+// 블렌더에서 뽑은 것 불러오는 규칙.
+// 사람은 이름_C 밝은 색, 이름_S 그늘 색, 이름_F 얼굴, 이름_B 눈 감은 얼굴. 나머지는 이름_C 색, 이름_N 결, 이름_M은 빨강=쇠 초록=그늘 파랑=매끈함. 유니티는 매끈함을 투명 자리에서 읽어서 옮겨 줌
+public class ArtImport : AssetPostprocessor
+{
+    bool Ours => assetPath.StartsWith("Assets/Art/");
+    public override uint GetVersion() => 5;
+
+    void OnPreprocessModel()
+    {
+        if (!Ours) return;
+        var m = (ModelImporter)assetImporter;
+        bool folk = IsFolk(assetPath);
+        m.materialImportMode = ModelImporterMaterialImportMode.None;
+        m.importCameras = m.importLights = m.importVisibility = m.importBlendShapes = false;
+        m.importNormals = ModelImporterNormals.Import;
+        m.importTangents = ModelImporterTangents.CalculateMikk;
+        m.importAnimation = false;
+        m.animationType = folk ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
+        m.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+        m.bakeAxisConversion = folk;
+        m.isReadable = false;
+        m.meshCompression = ModelImporterMeshCompression.Off;
+    }
+
+    void OnPreprocessTexture()
+    {
+        if (!Ours) return;
+        var t = (TextureImporter)assetImporter;
+        var n = Path.GetFileNameWithoutExtension(assetPath);
+        t.maxTextureSize = 4096; t.anisoLevel = 8; t.mipmapEnabled = true; t.streamingMipmaps = true;
+        t.wrapMode = TextureWrapMode.Clamp;
+        t.alphaSource = TextureImporterAlphaSource.None;
+        if (n.EndsWith("_N")) t.textureType = TextureImporterType.NormalMap;
+        else if (n.EndsWith("_M")) { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromGrayScale; }
+        bool face = n.EndsWith("_F") || n.EndsWith("_B"); if (face) { t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = true; }
+        var p = t.GetPlatformTextureSettings("Standalone");
+        p.overridden = true; p.maxTextureSize = 4096;
+        p.format = n.EndsWith("_N") ? TextureImporterFormat.BC5 : n.EndsWith("_C") || n.EndsWith("_S") ? TextureImporterFormat.DXT1 : face ? TextureImporterFormat.BC7 : TextureImporterFormat.DXT5;
+        t.SetPlatformTextureSettings(p);
+    }
+
+    void OnPostprocessTexture(Texture2D tex)
+    {
+        if (!Ours || !Path.GetFileNameWithoutExtension(assetPath).EndsWith("_M")) return;
+        for (int m = 0; m < tex.mipmapCount; m++)
+        {
+            var c = tex.GetPixels32(m);
+            for (int i = 0; i < c.Length; i++) c[i].a = c[i].b;
+            tex.SetPixels32(c, m);
+        }
+    }
+
+    public static bool IsFolk(string path) => path.Contains("/boy/") || path.Contains("/lady/");
+}
