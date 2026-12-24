@@ -44,6 +44,20 @@ public static class Sfx
             case "creak": return Fill(n, .38f, (t, r) => { ph += (190 - 90 * t + 30 * Mathf.Sin(t * 40)) / Rate; float s = Mathf.Repeat(ph, 1) * 2 - 1; return Low(s, .16f) * .55f * (.4f + .6f * Mathf.Abs(Mathf.Sin(t * 62))) * Mathf.Sin(Mathf.Clamp01(t / .38f) * Mathf.PI) + Mathf.Sin(t * 2 * Mathf.PI * 95) * .5f * Mathf.Exp(-t * 28); });   // 널빤지 삐걱
             case "coin": return Fill(n, .5f, (t, r) => (Mathf.Sin(t * 2 * Mathf.PI * 2350) + Mathf.Sin(t * 2 * Mathf.PI * 3710) * .6f) * .28f * Mathf.Exp(-t * 14) + (t > .13f ? (Mathf.Sin(t * 2 * Mathf.PI * 2790) + Mathf.Sin(t * 2 * Mathf.PI * 4300) * .5f) * .26f * Mathf.Exp(-(t - .13f) * 13) : 0));
             case "click": return Fill(n, .05f, (t, r) => (Low(Noise(r), .6f) * .8f + Mathf.Sin(t * 2 * Mathf.PI * 900) * .3f) * Mathf.Exp(-t * 110));
+            // 놀이에서 쓰는 소리
+            case "slap": return Fill(n, .26f, (t, r) => (Low(Noise(r), .45f) * 1.5f * Mathf.Exp(-t * 42) + Mathf.Sin(t * 2 * Mathf.PI * (170 - 260 * t)) * .8f * Mathf.Exp(-t * 26)) + Noise(r) * .35f * Mathf.Exp(-t * 130));
+            case "glass": return Fill(n, .22f, (t, r) => (Mathf.Sin(t * 2 * Mathf.PI * 3120) + Mathf.Sin(t * 2 * Mathf.PI * 5230) * .55f + Mathf.Sin(t * 2 * Mathf.PI * 7410) * .25f) * .42f * Mathf.Exp(-t * 34) + Noise(r) * .3f * Mathf.Exp(-t * 240));
+            case "wood": return Fill(n, .18f, (t, r) => (Mathf.Sin(t * 2 * Mathf.PI * 640) + Mathf.Sin(t * 2 * Mathf.PI * 1130) * .45f) * .55f * Mathf.Exp(-t * 48) + Low(Noise(r), .4f) * .5f * Mathf.Exp(-t * 120));
+            case "clack": return Fill(n, .16f, (t, r) => (Mathf.Sin(t * 2 * Mathf.PI * 1480) + Mathf.Sin(t * 2 * Mathf.PI * 2350) * .6f) * .5f * Mathf.Exp(-t * 60) + Noise(r) * .5f * Mathf.Exp(-t * 170));
+            case "flick": return Fill(n, .12f, (t, r) => Mathf.Sin(t * 2 * Mathf.PI * (420 + 900 * t)) * .5f * Mathf.Exp(-t * 46) + Noise(r) * .35f * Mathf.Exp(-t * 110));
+            case "splash": return Fill(n, .55f, (t, r) => { float x = Noise(r); return (x - Low(x, .12f)) * .6f * Mathf.Exp(-t * 9) * Mathf.Clamp01(t * 60) + Mathf.Sin(t * 2 * Mathf.PI * (300 + 500 * t)) * .35f * Mathf.Exp(-t * 18); });
+            case "whoosh": return Fill(n, .34f, (t, r) => { float u = t / .34f; float x = Low(Noise(r), .10f + .28f * Mathf.Sin(u * Mathf.PI)); return x * 1.5f * Mathf.Sin(u * Mathf.PI); });
+            case "cannon": return Fill(n, .5f, (t, r) => Mathf.Sin(t * 2 * Mathf.PI * (150 - 160 * t)) * .9f * Mathf.Exp(-t * 11) + Low(Noise(r), .35f) * .9f * Mathf.Exp(-t * 24));
+            case "boom": return Fill(n, .8f, (t, r) => Low(Noise(r), .16f) * 2.1f * Mathf.Exp(-t * 6.5f) + Mathf.Sin(t * 2 * Mathf.PI * (74 - 40 * t)) * .8f * Mathf.Exp(-t * 7));
+            case "kick": return Fill(n, .24f, (t, r) => Mathf.Sin(t * 2 * Mathf.PI * (210 - 480 * t)) * .95f * Mathf.Exp(-t * 20) + Low(Noise(r), .5f) * .7f * Mathf.Exp(-t * 80));
+            case "tin": return Fill(n, .6f, (t, r) => (Mathf.Sin(t * 2 * Mathf.PI * 910) + Mathf.Sin(t * 2 * Mathf.PI * 1570) * .7f + Mathf.Sin(t * 2 * Mathf.PI * 2680) * .5f) * .36f * Mathf.Exp(-t * 9) * (.7f + .3f * Mathf.Sin(t * 90)) + Noise(r) * .6f * Mathf.Exp(-t * 90));
+            case "yay": return Fill(n, .75f, (t, r) => { int k = Mathf.Min(3, (int)(t / .11f)); float f = new[] { 523f, 659, 784, 1047 }[k], u = t - k * .11f; ph += f / Rate; return (Mathf.Repeat(ph, 1) < .5f ? .28f : -.28f) * Mathf.Exp(-u * (k == 3 ? 5 : 9)); });
+            case "aww": return Fill(n, .7f, (t, r) => { int k = Mathf.Min(2, (int)(t / .18f)); float f = new[] { 392f, 330, 247 }[k], u = t - k * .18f; ph += f / Rate; return (Mathf.Repeat(ph, 1) < .5f ? .24f : -.24f) * Mathf.Exp(-u * (k == 2 ? 5 : 8)); });
             default: return Fill(n, .16f, (t, r) => Low(Noise(r), .12f) * 1.6f * Mathf.Exp(-t * 30));                                                       // 발 디딤, 옷 스침
         }
     }

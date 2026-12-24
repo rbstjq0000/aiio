@@ -8,7 +8,7 @@ public class Talk : MonoBehaviour
 {
     public Sprite bubble, key, tail; public TMP_FontAsset font;
     static readonly Color Ink = new Color32(51, 34, 31, 255);
-    RectTransform root; Camera cam; Row mark, hint; Say[] says; bool marked; public bool low;   // 화면을 봐야 할 때는 혼잣말을 아래로 내림
+    RectTransform root; Camera cam; Row mark, hint; Say[] says; bool marked; public float roof = 24; public bool low;   // 화면을 봐야 할 때는 혼잣말을 아래로 내림
 
     // 글쇠 그림이랑 낱말이 한 줄로 늘어선 종이
     class Row
@@ -91,7 +91,7 @@ public class Talk : MonoBehaviour
             q.left -= Time.deltaTime; q.show = Mathf.MoveTowards(q.show, q.left > 0 ? 1 : 0, Time.deltaTime * 6); q.g.alpha = q.show; if (!q.who) continue;
             bool on = On(q.who.position + Vector3.up * (q.alone ? .50f : .47f), out var p); if (q.alone && low) p = new Vector2(0, -root.rect.height / 2 + 100); else if (!on) q.g.alpha = 0; float s = Mathf.LerpUnclamped(.7f, 1, Pop(q.show)); q.r.localScale = new Vector3(s, s, 1);
             // 화면 밖으로 안 나가게 밀어 넣음. 꼬리는 말한 사람 쪽에 남김
-            var half = root.rect.size / 2; float w = q.r.sizeDelta.x / 2, x = Mathf.Clamp(p.x, -half.x + w + 24, half.x - w - 24), y = Mathf.Clamp(p.y + 34, -half.y + 60, half.y - q.r.sizeDelta.y - 24);
+            var half = root.rect.size / 2; float w = q.r.sizeDelta.x / 2, x = Mathf.Clamp(p.x, -half.x + w + 24, half.x - w - 24), y = Mathf.Clamp(p.y + 34, -half.y + 60, half.y - q.r.sizeDelta.y - roof);
             q.r.anchoredPosition = new Vector2(x, y); q.tail.anchoredPosition = new Vector2(Mathf.Clamp(p.x - x, -w + 50, w - 50), 7);
         }
     }
