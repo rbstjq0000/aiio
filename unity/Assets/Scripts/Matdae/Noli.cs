@@ -33,6 +33,12 @@ public abstract class Noli : Duel
     // 두는 손. 어디로 옮길지(판 위 미터)랑 누를지. 덕배도 시험도 이걸 부름. skill 0~1
     public abstract void Brain(float skill, float t, ref Vector2 mv, ref bool press, ref float wheel);
     protected static Vector2 Px(Vector2 to, float k = .3f, float max = 40) => Vector2.ClampMagnitude(new Vector2(-to.y, to.x) / .0004f * k, max);      // 판 위에서 갈 거리를 마우스 움직임으로
+    // 마우스가 화면에서 간 만큼이 바닥에서는 얼마인가. 카메라가 돌아가 있거나 비스듬해도 화면 방향 그대로. ax는 오른쪽 한 칸, ay는 위 한 칸(판의 x, z)
+    protected void Floor(Vector3 at, float gain, out Vector2 ax, out Vector2 ay)
+    {
+        var c = cam.transform; var v = W(at) - c.position; var up = stage.up; float k = 2 * Mathf.Max(.2f, Vector3.Dot(v, c.forward)) * Mathf.Tan(cam.GetComponentInChildren<Camera>().fieldOfView * Mathf.Deg2Rad * .5f) / 1080 * gain, fall = Mathf.Min(Vector3.Dot(v, up), -.45f * v.magnitude);
+        Vector2 F(Vector3 d) { d *= k; d -= v * (Vector3.Dot(d, up) / fall); d = stage.InverseTransformVector(d); return new Vector2(d.x, d.z); } ax = F(c.right); ay = F(c.up);
+    }
     protected static Vector2 Turned(Vector2 aim) => new Vector2(aim.y, -aim.x);      // 마우스 위가 x, 오른쪽이 -z
     protected static float Bell() => (Random.value + Random.value + Random.value - 1.5f) / .87f;
 }
