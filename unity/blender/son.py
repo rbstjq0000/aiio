@@ -38,7 +38,7 @@ def son():
     for n in F: names[n] = chain(n)[0]
     def seg(p, a, b): t = max(0, min(1, (p - a).dot(b - a) / (b - a).length_squared)); return (p - a.lerp(b, t)).length
     def w(p):
-        if p.y > .004: k = ss(p.y, .004, .026); return {'Wrist': 1 - k, 'Arm': k * (1 - ss(p.y, .100, .175)), 'Sleeve': k * ss(p.y, .100, .175)}
+        if p.y > .004: k = ss(p.y, .004, .026); return {'Wrist': 1 - k, 'Arm': k * (1 - ss(p.y, .108, .185)), 'Sleeve': k * ss(p.y, .108, .185)}
         best, bd = "M", 1e9
         for n, Q in names.items():
             e = min(seg(p, a, b) for a, b in zip(Q, Q[1:])) / F[n][2]
@@ -51,9 +51,9 @@ def son():
         return {'Wrist': 1 - k[0], best + '1': k[0] * (1 - k[1]), best + '2': k[0] * k[1] * (1 - k[2]), best + '3': k[0] * k[1] * k[2]}
     mark(w)
     nv, rb = toon('navy', '#2f5490', '#203a6c', cut=.40), toon('rib', '#26467c', '#1a305c', cut=.40); from doll import sleeve
-    sleeve([(0, .140, 0), (0, .23, .005), (0, .34, .010), (0, .46, .02)], lambda t: .0465 + .009 * ss(t, 0, .5), nv, .0050, 48, 50, 3, ((.10, .07, .0035), (.34, .10, .0050), (.66, .10, .0040)), thick=.004)
-    sleeve([(0, .134, 0), (0, .144, .0006), (0, .153, .0012)], lambda t: .0490, rb, .0008, 48, 6, 2, thick=.005)
-    mark(lambda p: (lambda k: {'Arm': 1 - k, 'Sleeve': k})(ss(p.y, .100, .175)))
+    sleeve([(0, .158, 0), (0, .24, .005), (0, .34, .010), (0, .46, .02)], lambda t: .0435 + .006 * ss(t, 0, .5), nv, .0050, 48, 50, 3, ((.10, .07, .0035), (.34, .10, .0050), (.66, .10, .0040)), thick=.004)
+    sleeve([(0, .152, 0), (0, .162, .0006), (0, .171, .0012)], lambda t: .0458, rb, .0008, 48, 6, 2, thick=.005)
+    mark(lambda p: (lambda k: {'Arm': 1 - k, 'Sleeve': k})(ss(p.y, .108, .185)))
     J = {'Wrist': ((0, .012, 0), (0, -.06, 0), None), 'Arm': ((0, .012, 0), (0, .137, 0), 'Wrist'), 'Sleeve': ((0, .137, 0), (0, .46, 0), 'Arm')}
     for n, Q in names.items():
         for i in range(3): J[n + str(i + 1)] = (Q[i], Q[i + 1], 'Wrist' if i == 0 else n + str(i))

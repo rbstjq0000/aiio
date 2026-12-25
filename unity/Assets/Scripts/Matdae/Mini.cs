@@ -27,7 +27,7 @@ public class Mini : Duel
     }
     MeshFilter Bit(string n, Transform p) { var o = new GameObject(n); o.transform.SetParent(p, false); var i = new GameObject("모양"); i.transform.SetParent(o.transform, false); i.transform.localRotation = Quaternion.Euler(0, Flip, 0); var f = i.AddComponent<MeshFilter>(); f.sharedMesh = mesh[n]; i.AddComponent<MeshRenderer>().sharedMaterial = carMat; return f; } public float Flip = 0;
 
-    protected override float Big => 1.4f;
+    protected override float Big => 1.5f;
     protected override string[] Hello => new[] { "문방구 아저씨가 트랙 깔아 놨다. 붙자!" }; protected override string[] Again => new[] { "또 달려? 건전지 있냐?", "이번엔 모터 바꿔 왔다." };
     protected override Acting.Pose Rest => Acting.Watch; protected override Vector3 Stand_(int w) => new Vector3(w == 0 ? -.36f : .40f, 0, Back_); protected override float Turn(int w) => 180; protected override Vector3 Fore(int w) => new Vector3(0, 0, -1);
     static Vector3[] Round_(Vector3 from, float x) { if (from.z > .92f) return new Vector3[0]; float s = from.x < 0 ? -2.02f : 2.02f; var l = new List<Vector3>(); if (from.z < -.2f && Mathf.Abs(from.x) < 1.9f) l.Add(new Vector3(s, 0, Mathf.Min(from.z, -1.1f))); l.Add(new Vector3(s, 0, Back_ + .02f)); return l.ToArray(); }
@@ -119,7 +119,7 @@ public class Mini : Duel
         while (again)
         {
             // 차를 들고 출발선 위에 섬
-            again = false; phase = "준비"; clock = -9; rule = new MiniRule((uint)Random.Range(1, int.MaxValue), set[0], set[1], la, lb); StartCoroutine(Slide(0, -.86f, .7f)); StartCoroutine(Slide(1, -.26f, .7f)); me.Go(Lean_, 3); him.Go(Lean_, 3); me.Face(5); him.Face(5); Eye(true); cam.To(new Vector3(-.76f, .37f, 1.02f), new Vector3(-.70f, .03f, .58f), 56, .7f, .10f); var push = new Queue<(float t, Vector2 v)>(); var a = new[] { view[0].t.localPosition, view[1].t.localPosition }; var r = new[] { view[0].t.localRotation, view[1].t.localRotation }; var line = new[] { MiniTrack.At(la, 0, out _), MiniTrack.At(lb, 0, out _) }; Snd("rustle", .4f, 1.3f);
+            again = false; phase = "준비"; clock = -9; rule = new MiniRule((uint)Random.Range(1, int.MaxValue), set[0], set[1], la, lb); StartCoroutine(Slide(0, -.86f, .7f)); StartCoroutine(Slide(1, -.26f, .7f)); me.Go(Lean_, 3); him.Go(Lean_, 3); me.Face(5); him.Face(5); Eye(true); cam.To(new Vector3(-.72f, .33f, .94f), new Vector3(-.68f, .03f, .58f), 60, .7f, .10f); var push = new Queue<(float t, Vector2 v)>(); var a = new[] { view[0].t.localPosition, view[1].t.localPosition }; var r = new[] { view[0].t.localRotation, view[1].t.localRotation }; var line = new[] { MiniTrack.At(la, 0, out _), MiniTrack.At(lb, 0, out _) }; Snd("rustle", .4f, 1.3f);
             for (float x = 0; x < .8f; x += Time.deltaTime) { float u = Mathf.SmoothStep(0, 1, x / .8f); for (int w = 0; w < 2; w++) { view[w].t.localPosition = Vector3.Lerp(a[w], line[w] + Vector3.up * .085f, u) + Vector3.up * .06f * 4 * u * (1 - u); view[w].t.localRotation = Quaternion.Slerp(r[w], back, u); Grab(w, view[w].t.localPosition, Mathf.Clamp01(x * 4)); } yield return null; }
             talk.Hint("왼쪽 단추", "누르고 있다가", "마우스", "출발 하면 오른쪽으로 밀면서 놓기"); float t0 = 0; while (!Held) { t0 += Time.deltaTime; for (int w = 0; w < 2; w++) { view[w].t.localPosition = line[w] + Vector3.up * (.085f + .004f * Mathf.Sin(Time.time * 5 + w)); Grab(w, view[w].t.localPosition, 1); } if (t0 > 5) { t0 = 0; Say(1, "빨리 잡아라.", "뭐 해, 안 달려?"); } yield return null; }
             // 셋 둘 하나 출발. 소리에 맞춰 떼면 됨. 먼저 놓으면 다시
@@ -144,7 +144,7 @@ public class Mini : Duel
 
     IEnumerator Run()
     {
-        phase = "달리기"; good = bad = 0; StartCoroutine(Slide(0, -.02f, 1.1f)); StartCoroutine(Slide(1, 1.16f, 1.2f)); me.Go(Lean_, 2.4f); him.Go(Lean_, 2.4f); var look = new Vector3(-.7f, .03f, .5f); cam.To(Eye_, look, 58, .7f, .10f); talk.Hint("마우스", "들썩이는 데로 손 옮기기", "왼쪽 단추", "내 차가 지날 때 꾹 누르기"); far_ = false; int seen = 0, lap = -1; float plan = 0, press0 = 9, press1 = 9; int hisLap = -1; bool dash = false, over = false; float tail = 0; int[] was = { 0, 0 }; var far0 = 0f;
+        phase = "달리기"; good = bad = 0; StartCoroutine(Slide(0, -.02f, 1.1f)); StartCoroutine(Slide(1, 1.16f, 1.2f)); me.Go(Lean_, 2.4f); him.Go(Lean_, 2.4f); var look = new Vector3(-.7f, .03f, .5f); cam.To(Eye_, look, 62, .7f, .10f); talk.Hint("마우스", "들썩이는 데로 손 옮기기", "왼쪽 단추", "내 차가 지날 때 꾹 누르기"); far_ = false; int seen = 0, lap = -1; float plan = 0, press0 = 9, press1 = 9; int hisLap = -1; bool dash = false, over = false; float tail = 0; int[] was = { 0, 0 }; var far0 = 0f;
         while (!over || tail > 0)
         {
             float dt = Time.deltaTime; acc += dt; while (acc >= MiniRule.Step) { acc -= MiniRule.Step; if (!rule.Over || rule.car[0].done >= 0 || rule.car[1].done >= 0) rule.Tick(); if (rule.notes.Count > seen) break; } Show(dt); for (int w = 0; w < 2; w++) { var c = rule.car[w]; Buzz(w, c.v, c.off ? 0 : w == 0 ? .085f : .06f); if (c.kind != was[w]) { if (c.kind == 1) Snd("clack", .16f, 1.5f); was[w] = c.kind; } }
@@ -173,7 +173,7 @@ public class Mini : Duel
         if (win == 0) Say(1, "모터가 덜 식었어.", set[1].weak ? "이상하네, 새 건전지인데..." : "아, 바퀴에 먼지 꼈다."); else Say(0, "다음엔 바퀴 바꿔야지.", "아, 다리에서 놓쳤어.", "한 판만 더."); yield return new WaitForSeconds(1.1f); view[0].t.localRotation = view[1].t.localRotation = Quaternion.Euler(0, 180, 0); for (int w = 0; w < 2; w++) StartCoroutine(Fly(view[w].t, view[w].t.localPosition, Bench(w), .3f, .1f)); yield return new WaitForSeconds(.3f);
     }
     // 바깥 벽을 손으로 꾹. 안 누를 때는 위에 대고 있음
-    static readonly Vector3 Eye_ = new Vector3(-.02f, .50f, 1.04f); float rattle; bool far_;
+    static readonly Vector3 Eye_ = new Vector3(.02f, .42f, .95f); float rattle; bool far_;
     void Push(int w, float ago, float dt) { var b = Body(w); float k = ago < .30f ? 1 - Mathf.Clamp01((ago - .12f) / .18f) : 0; if (w == 0 && fp) { if (near || flying) son.Hide(); else { down_ = Mathf.MoveTowards(down_, k, dt * 16); son.bend = 6; son.Palm(W(new Vector3(palm.x, .135f - .085f * down_, palm.y + .03f)), stage.TransformDirection(new Vector3(-.12f, -.22f, -1).normalized), stage.TransformDirection(new Vector3(0, 1, -.2f)), Son.Flat); } } var at = W(new Vector3(w == 0 ? .17f : fp ? .80f : .36f, .145f - .085f * k, .725f)); if (w == 0) { b.reach2 = b.reachW2 < .05f ? at : Vector3.Lerp(b.reach2, at, 1 - Mathf.Exp(-26 * dt)); b.reachW2 = Mathf.MoveTowards(b.reachW2, 1, dt * 2.0f); } else { b.grip++; b.reach = b.reachW < .05f ? at : Vector3.Lerp(b.reach, at, 1 - Mathf.Exp(-26 * dt)); b.reachW = Mathf.MoveTowards(b.reachW, 1, dt * 2.0f); } if (ago < .05f) b.Kick(3, 9); }
 
     // 다리에서 튀어 나간 차. 느린 화면으로 뒤집히며 날아가서 바닥에 구름
@@ -181,7 +181,7 @@ public class Mini : Duel
     {
         var t = view[w].t; var c = rule.car[w]; var p = t.localPosition; var v = c.offV * .62f; v = new Vector3(v.x, 1.55f, v.z + .55f * (w == 0 ? 1 : -1) * 0 - .9f); flying = true; near = true; hot = t.position; pace = .16f; var b = Body(w); b.Face(3); Body(1 - w).Face(3); b.Go(Acting.Shock, 3, .5f); Snd("gust", .6f, 1.2f); Snd("whoosh", .5f); hud.Big("날아간다!", 1.1f, w == 1 ? Gold : Pale); cam.Shake(.5f); Rumble(.8f, .15f); cam.To(new Vector3(p.x + .05f, .52f, 1.14f), new Vector3(p.x - .30f, .10f, p.z - .20f), 56, .3f, .10f); int hop = 0; var ax = new Vector3(.8f, .2f, .5f).normalized; float wait = 0;
         for (float x = 0; x < 2.4f && hop < 5; x += Time.deltaTime) { float dt = Time.deltaTime; v.y -= 9.8f * dt; p += v * dt; float fl = Mathf.Abs(p.x) < 1.68f && p.z > -.765f && p.z < .935f ? .012f : Ground + .012f; if (p.y < fl && v.y < 0 && p.y > fl - .12f) { p.y = fl; v.y *= -.36f; v.x *= .62f; v.z *= .62f; hop++; Snd("clack", .7f / hop, .8f); Snd("tok", .4f / hop, .9f); puffs.Dust(new Vector2(p.x, p.z), .1f, 4); cam.Shake(.2f / hop); } t.localPosition = p; t.localRotation = Quaternion.AngleAxis((hop == 0 ? 620 : 300 / (hop + 1)) * dt, ax) * t.localRotation; hot = t.position; cam.Focus(p); wait += Time.unscaledDeltaTime; pace = Mathf.MoveTowards(pace, 1, Time.unscaledDeltaTime * (hop == 0 ? .22f : 1.2f)); yield return null; }
-        var up = t.localEulerAngles.y; t.localRotation = Quaternion.Euler(0, up, 180); t.localPosition = new Vector3(p.x, p.y + .030f, p.z); hum[w].Stop(); if (!rule.Over) { yield return new WaitForSeconds(.2f); near = false; flying = false; cam.To(Eye_, new Vector3(0, .03f, .4f), 58, .5f, .10f); } b.Face(4); b.Go(Acting.Sulk);
+        var up = t.localEulerAngles.y; t.localRotation = Quaternion.Euler(0, up, 180); t.localPosition = new Vector3(p.x, p.y + .030f, p.z); hum[w].Stop(); if (!rule.Over) { yield return new WaitForSeconds(.2f); near = false; flying = false; cam.To(Eye_, new Vector3(0, .03f, .4f), 62, .5f, .10f); } b.Face(4); b.Go(Acting.Sulk);
     }
 
     IEnumerator Finish(int w)
