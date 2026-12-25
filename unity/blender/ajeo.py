@@ -1,0 +1,60 @@
+# 달고나 아저씨. 낮은 의자에 앉아 상 위로 몸을 숙임. 운동모자에 조끼, 걷어 올린 체크 셔츠
+# 미리 보기: PV=폴더 ./run.sh ajeo.py ajeo   뽑기: ./run.sh ajeo.py ajeo   얼굴 그림: python -X utf8 ajeo_face.py
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from folk import *
+
+
+def ajeo():
+    C = 1.035; K = 1.24; q0 = K / 1.17; SK, SS = '#d99e6c', '#b06f4c'; sk = toon('skin', SK, SS); Y = -.115   # 머리는 앞으로 나와 있음
+    fa = toon('face', SK, SS, ball=(0, .07 + Y, C + .12), face=('ajeo', C, .1 * K), cut=.07); A0 = set(bpy.data.objects)
+    H2 = [(z, w * 1.05 + .006 * math.exp(-((z - .03) / .03) ** 2), a - .001, b) for z, w, a, b in HEAD]; headshape(C, H2, fa, nose=(.015, .016, .015, .070), k=2.35, scale=K); hc = Vector((0, .008, C + .122 * K))
+    for s in (-1, 1):
+        with rec() as r: ball((.014, .023, .031), (0, 0, 0), sk, sub=3); tube([(s * .0115, -.008, .014), (s * .0150, .005, .016), (s * .0150, .011, .002), (s * .0115, .001, -.013)], .0015, toon('earl', '#9c5a3c', '#7c4530'), 6, 6)
+        move(r.o, (s * .126 * q0, .012, C + .092 * q0), (.10, 0, s * .40))
+    rad = tuple(x * K for x in (.1070, .0985, .1190))
+    def edge(a): b = abs(a); k = ss(b, .80, 1.05); q = ss(b, 1.46, 1.80); return (1.10 * (1 - k) + (1.40 + .24 * math.exp(-((b - 1.32) / .12) ** 2)) * k) * (1 - q) + (1.86 + .02 * math.sin(a * 21)) * q
+    bowl(hc, rad, edge, lambda a, th: .004, toon('hair', '#3b3431', '#272120'), thick=.006)
+    # 챙 달린 운동모자. 햇빛에 바랜 초록
+    cp, cb = toon('cap', '#3f7a55', '#295241'), toon('capb', '#e8dfc6', '#b8a890')
+    def cap(u, v): a = (u - .5) * TAU; th = v * (1.30 + .16 * (1 - math.cos(a)) * .5); d = Vector((math.sin(a) * math.sin(th), -math.cos(a) * math.sin(th), math.cos(th))); o = .012 + .010 * math.sin(th) + .0016 * abs(math.sin(a * 3)); return hc + Vector((d.x * (rad[0] + o), d.y * (rad[1] + o), d.z * (rad[2] + o * 1.5) + .006))
+    loop(cap, 72, 30, cp, .005); ball((.010, .010, .006), hc + Vector((0, 0, rad[2] + .026)), cp, sub=3)
+    def brim(u, v): a = (u - .5) * 2.15; th = 1.30 + .08 * (1 - math.cos(a)); d = Vector((math.sin(a) * math.sin(th), -math.cos(a) * math.sin(th), math.cos(th))); p = hc + Vector((d.x * (rad[0] + .020), d.y * (rad[1] + .020), d.z * (rad[2] + .024) + .006)); return p + Vector((math.sin(a) * .020 * v, -.082 * v * math.cos(a * .62), -.012 * v - .020 * v * (abs(a) / 1.07) ** 2))
+    sheet(brim, 40, 10, cp, .005)
+    for o in set(bpy.data.objects) - A0: o.data.transform(Matrix.Translation((0, Y, 0))) if o.type == 'MESH' else None
+    mark('Head'); tube([(0, Y + .030, C + .04), (0, Y * .8 + .024, C - .02), (0, Y * .45 + .012, C - .08)], lambda t: .046 + .016 * max(0, t - .5) * 2, sk, 24); mark(neck(.965, 1.03))
+    # 몸통. 배가 나오고 앞으로 숙임
+    bd = body(.44, .54, .60, .74); L = lambda z: -.175 * ss(z, .36, 1.02) ** 1.15
+    def T(u, z, ex=0): p = TR(u, z, ex); return p + Vector((0, L(z), 0))
+    TR = ring([(.340, .165, -.140, .150), (.40, .178, -.176, .150), (.48, .180, -.186, .142), (.58, .176, -.172, .136), (.70, .178, -.146, .134), (.80, .184, -.126, .130), (.88, .180, -.106, .120), (.945, .142, -.084, .104), (.985, .084, -.064, .084), (1.000, .062, -.054, .072)], 2.35)
+    def plaid(g, u, v, a, b):
+        x, y = g.math('FRACT', u * 22), g.math('FRACT', v * 11); s1, s2 = g.step(x, .34, .30), g.step(y, .34, .30); t = g.step(g.math('ABSOLUTE', x - .67), .035, .02); k = g.step(g.math('ABSOLUTE', y - .67), .035, .02)
+        c = g.mix(g.mix(a, '#7f9fc2', s1 * .55), '#6f8fb6', s2 * .55); c = g.mix(g.mix(c, '#b4523f', t * .7), '#b4523f', k * .7); return c, g.mix(c, '#8d7f9c', 1, 'MULTIPLY')
+    sh, ve, vb, btn = toon('plaid', '#e8e2d2', '#b3a7a8', plaid), toon('vest', '#8a7a58', '#5f523f'), toon('vbind', '#6d5f43', '#4a3e30'), toon('btn', '#d8c79a', '#a08a62'); fo = lambda p, u: p + Vector((math.sin(u * TAU), -math.cos(u * TAU), 0)) * fold(p, .0045, 1, 6)
+    loop(lambda u, v: fo(T(u, .34 + .658 * v), u), 84, 54, sh, .004)
+    for s in (-1, 1): sheet(lambda u, v, s=s: Vector((s * (.006 + math.sin(u * 2.5) * (.058 + .034 * v)), L(1.0) + .012 - math.cos(u * 2.5) * (.056 + .034 * v), 1.004 - .034 * v)), 20, 6, sh, .004)
+    from mathutils.bvhtree import BVHTree
+    for s in (-1, 1):      # 주머니 많은 조끼
+        vf = lambda u, v, s=s, ex=0: (lambda uu: T(uu if s > 0 else 1 - uu, .400 + .565 * v, .010 + ex))(.050 + .035 * ss(v, .6, 1) + u * (.450 - .035 * ss(v, .6, 1)))
+        o = sheet(vf, 60, 50, ve); aa = Vector((s * .19, L(.88) + .005, .865)); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[q for q in bm.verts if ((q.co.y - aa.y) / .074) ** 2 + ((q.co.z - aa.z) / .088) ** 2 < 1 and q.co.x * s > .10], context='VERTS'); bm.to_mesh(o.data); bm.free(); md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = .009; md.offset = 1; apply(o); tube([vf(0, v / 30, ex=.008) for v in range(31)], .0070, vb, 8)
+        for z0, z1 in ((.10, .34), (.56, .74)): sheet(lambda u, v, z0=z0, z1=z1: vf(.13 + .26 * u, z0 + (z1 - z0) * v, ex=.016 + .006 * math.sin(u * math.pi) * math.sin(v * math.pi)), 14, 10, ve, .004); sheet(lambda u, v, z1=z1: vf(.12 + .28 * u, z1 - .035 + .05 * v, ex=.026), 14, 4, ve, .004); ball((.0055, .004, .0055), vf(.26, z1 - .015, ex=.032), btn, sub=2)
+    mark(bd); SH, EL, WR = (.178, L(.90) + .008, .905), (.268, L(.90) - .085, .655), (.150, L(.90) - .300, .640)
+    for s in (-1, 1): arm(s, (s * SH[0], *SH[1:]), (s * EL[0], *EL[1:]), (s * WR[0], *WR[1:]), .066, .050, sh, sk, .0060, sh, s * 3 + 4, 1.15, 1.18, short=.86, hd=(-s * .25, -1, -.12), up=(-s * .25, 0, 1))
+    # 바지, 무릎, 슬리퍼. 상에 가려서 간단히
+    pt = toon('pants', '#54524c', '#393744'); sl = toon('slip', '#3b3530', '#272220')
+    for s in (-1, 1):
+        hx = s * .095; kn = Vector((s * .205, -.330, .335)); an = Vector((s * .190, -.235, .070)); sleeve([(hx, .020, .395), Vector((hx, .02, .395)).lerp(kn, .5) + Vector((0, 0, .012)), kn, kn.lerp(an, .5), an], lambda t: .098 - .034 * t, pt, .0060, 48, 50, s * 5, ((.52, .09, .008), (.93, .06, .006))); mark('Hips')
+        with rec() as r: ball((.046, .112, .034), (0, -.055, .040), toon('sock', '#cfc8b8', '#978f92'), sub=3); P = ring([(.002, .052, -.170, .062), (.026, .054, -.172, .064)], 2.6); loop(lambda u, v: P(u, .002 + .024 * v), 40, 3, sl, .003); sheet(lambda u, v: Vector((-math.cos(u * math.pi) * .056, -.062 - .070 * v, .020 + math.sin(u * math.pi) ** .8 * (.062 - .016 * v))), 24, 8, sl, .006)
+        move(r.o, (an.x, an.y, 0), (0, 0, s * .22)); mark('Hips')
+    ball((.150, .130, .070), (0, .03, .345), pt, sub=3); mark('Hips')
+    # 앉은뱅이 의자
+    st = toon('stool', '#c43a30', '#8a2430'); cyl(.150, .024, (0, .045, .268), st, bev=.008); [tube([(math.cos(a) * .10, .045 + math.sin(a) * .10, .262), (math.cos(a) * .15, .045 + math.sin(a) * .15, .004)], .013, st, 10) for a in (.78, 2.35, 3.92, 5.49)]; mark('Root')
+    return 1.35, C, K, bones((0, .02, .36), (0, L(.5), .50), (0, L(.68), .68), (0, Y * .6, .99), (SH, EL, WR), ((.095, .02, .39), (.205, -.33, .335), (.190, -.235, .07)))
+
+
+if __name__ == '__main__':
+    A = args(); prev = A[0] == 'preview'; reset(); H, C, K, J = ajeo(); w = 'ajeo'
+    if prev:
+        outline([o for o in bpy.data.objects if o.type == 'MESH']); p = A[-1]
+        for v, a in {'': ((-1.1, -2.6, 1.15), (0, -.1, .72), 30, (760, 800), (-.65, -.70, .75)), '_front': ((-.12, -1.9, 1.22), (0, -.1, 1.02), 24, (760, 800), (-.65, -.70, .75))}.items(): shoot(p.replace('.png', v + '.png'), *a)
+    else:
+        dress(C, K); o = join(w); bake(o, w, 2048, 8, floor=False, kinds=(('EMIT', '_e1', 'C', 1, 94), ('EMIT', '_e2', 'S', 1, 94))); finish(o, C); o.data.materials.clear(); o.data.materials.append(bpy.data.materials.new(w)); o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons)); a = rig(w, J, o); export(w, [a, o], arm=True)

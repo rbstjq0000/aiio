@@ -45,6 +45,7 @@ Material:
     - _LineWidth: 0.0019
     - _Low: 0
     - _Vivid: 1.25
+    - _Wash: 1
     - _ZOut: 0
     m_Colors:
     - _LineColor: {r: 0.09999997, g: 0.059999965, b: 0.12999997, a: 1}

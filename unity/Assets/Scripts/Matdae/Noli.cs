@@ -1,0 +1,38 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 새 놀이들이 같이 쓰는 바탕. 조각 꺼내기, 점수, 다시 하기, 이기고 진 몸짓. 덕배가 두는 손(Brain)을 시험할 때도 같이 씀
+public abstract class Noli : Duel
+{
+    public Mesh[] parts; public Material partMat; public Sprite[] marks; Sprite[] icons; [HideInInspector] public int[] score = new int[2]; [HideInInspector] public string last = ""; [HideInInspector] public int bouts; readonly Dictionary<string, Mesh> mesh = new Dictionary<string, Mesh>();
+    protected override void Start() { if (parts != null) foreach (var m in parts) mesh[m.name] = m; base.Start(); Set(); }
+    protected virtual void Set() { }
+    protected Mesh Shape(string n) => mesh[n];
+    protected Transform Part(string n, Vector3 at, Material m = null, Transform p = null) => Put(n, mesh[n], m ? m : partMat, at, p);
+    protected Transform Put(string n, Mesh g, Material m, Vector3 at, Transform p = null) { var o = new GameObject(n); o.transform.SetParent(p ? p : stage, false); o.transform.localPosition = at; o.AddComponent<MeshFilter>().sharedMesh = g; o.AddComponent<MeshRenderer>().sharedMaterial = m; return o.transform; }
+
+    protected virtual int Goal => 2;
+    protected void Count() { if (marks != null && marks.Length > 1) for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, Goal, s, i => new Color(1, 1, 1, i < score[w] ? 1 : .22f), 64); } }
+    protected override IEnumerator Play()
+    {
+        hud.TagUp(true); while (true) { if (marks != null && marks.Length > 1 && hud.icons != marks) { icons = hud.icons; hud.icons = marks; } score[0] = score[1] = 0; Count(); me.Face(0); him.Face(0); yield return Match(); bouts++; phase = "끝"; talk.Hint("E", "한 판 더", "Esc", "그만하기"); while (!Pad.Use) yield return null; talk.Hint(); }
+    }
+    protected abstract IEnumerator Match();
+    protected override void Clean() { if (icons != null) { hud.icons = icons; icons = null; } Wipe(); hud.TagUp(false); }
+    protected virtual void Wipe() { }
+
+    // 이기고 진 몸짓. 옆에서 둘 다 보이게
+    protected virtual void Side(float sec) => cam.To(new Vector3(0, .84f, -1.85f), new Vector3(0, .42f, 0), 38, sec);
+    protected IEnumerator Result(int w, string big, string[] his)
+    {
+        phase = "끝남"; Eye(false); Side(0); step[0] = step[1] = 0; if (w < 0) { hud.Big(big ?? "비겼다", 1.8f, Cream); Snd("ting", .6f); Say(1, his); yield return new WaitForSeconds(2); yield break; }
+        var b = Body(w); var o = Body(1 - w); hud.Big(big ?? (w == 0 ? "이겼다!" : "졌다"), 2, w == 0 ? Gold : Pale); Snd(w == 0 ? "win" : "lose", .8f); b.Go(Acting.Cheer, 3, .5f); b.Face(2); o.Go(Acting.Sulk); o.Face(4); b.See(o.Head.position); o.See(b.Head.position); StartCoroutine(Hop(b, 3)); yield return new WaitForSeconds(1.35f); Say(1, his); yield return new WaitForSeconds(1.5f);
+    }
+
+    // 두는 손. 어디로 옮길지(판 위 미터)랑 누를지. 덕배도 시험도 이걸 부름. skill 0~1
+    public abstract void Brain(float skill, float t, ref Vector2 mv, ref bool press, ref float wheel);
+    protected static Vector2 Px(Vector2 to, float k = .3f, float max = 40) => Vector2.ClampMagnitude(new Vector2(-to.y, to.x) / .0004f * k, max);      // 판 위에서 갈 거리를 마우스 움직임으로
+    protected static Vector2 Turned(Vector2 aim) => new Vector2(aim.y, -aim.x);      // 마우스 위가 x, 오른쪽이 -z
+    protected static float Bell() => (Random.value + Random.value + Random.value - 1.5f) / .87f;
+}

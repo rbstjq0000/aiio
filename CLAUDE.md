@@ -53,7 +53,7 @@
 - 딱지치기 본게임판: `Scripts/Ddak/`. 샛별 슈퍼 앞 덕배한테 E. 규칙이랑 구르는 계산은 `Rule.cs`에 화면이랑 떼어 둠(씨앗이 같으면 결과도 같음. 나중에 온라인용). 종이 고르기, 신문지 끼우기, 밟기, 몰래 물 묻히기 다 있음
 - 딱지 시험: 시험용 빌드를 `-ddaktest <폴더> -games 1 -skill 0~1`로 켜면 혼자 두면서 사진 찍음. `-cheat`, `-stomp`는 반칙, `-last`는 마지막 판(다 먹기)부터, `-burst 0`은 치는 순간 연속 사진. 이기는 비율은 에디터에서 `DdakLab.Run -only play -out <파일>`
 - 딱지 화면: 꼭 나와야 하는 사람이랑 딱지는 `Ddak.Keep()`에 적고, 벗어나려 하면 `DdakCam.Frame`이 알아서 물러남. 시험 로그 끝의 `화면 ...` 줄이 단계마다 밖에 있던 시간. 5%를 자주 넘으면 구도를 고칠 것
-- 장면 셋: `Super`(슈퍼 앞), `Mun`(문방구 앞), `Gyo`(교실). 뒤의 둘은 `Editor/BuildPlaces.cs`가 짬. `./shot.sh mun <폴더>`, `./shot.sh gyo <폴더>`. 앞에 `QUICK=1`을 붙이면 구운 빛은 두고 사람이랑 놀이만 다시. 길목이나 문에서 E로 오가고, Tab이면 놀이 고르기(`Menu.cs`, 카드 그림은 `Assets/Ui/Menu/`)
+- 장면: `Super`(슈퍼 앞), `Mun`(문방구 앞), `Gyo`(교실), `Nol`(놀이터). 뒤의 셋은 `Editor/BuildPlaces.cs`가 짬. `./shot.sh mun <폴더>`, `./shot.sh gyo <폴더>`. 앞에 `QUICK=1`을 붙이면 구운 빛은 두고 사람이랑 놀이만 다시. 길목이나 문에서 E로 오가고, Tab이면 놀이 고르기(`Menu.cs`, 카드 그림은 `Assets/Ui/Menu/`)
 - 둘이 마주 보고 하는 새 놀이는 `Scripts/Matdae/Duel.cs`를 바탕으로 씀(걷기, 카메라, 손 뻗기, 말, 치우기). 팽이는 `Paeng.cs`랑 `PaengRule.cs`, 학종이는 `Hak.cs`랑 `HakRule.cs`. 고무 딱지는 `Ddak.cs`에서 `rubber`를 켠 것이고 알 까기는 `Drawing.cs`
 - 새 놀이 시험: 시험용 빌드를 `-matdae <폴더> -which paeng|hak|tour [-games 1 -skill 0~1 -sec 초 -every 초 -only 단계 -cheat]`로 켬. `tour`는 장면 오가기. 고무 딱지는 `-ddaktest <폴더> -at Mun -spot 고무`. 숫자는 `./shot.sh lab - [paeng|hak]` 돌리고 `Logs/matdaelab.txt`
 - 새 놀이 셋: 미니카 `Mini.cs`랑 `MiniRule.cs`(Mun, 문방구 옆 트랙), 지우개 `Jiu.cs`랑 `JiuRule.cs`(Gyo, 학종이 건너편 책상), 알까기 `Alkka.cs`랑 `AlkkaRule.cs`(Super, 평상 앞 상자). 모델은 `unity/blender/toys2.py`. `-which mini|jiu|alkka`로 시험, 비율은 `./shot.sh lab - new`
@@ -66,6 +66,14 @@
 - 큰 손은 `Son.cs`(손가락 마디마다 뼈), 모델은 `unity/blender/son.py`. `Son.Put(칠 자리, 쪽, 손 모양, ...)`이면 검지 끝을 거기 맞춤. 손바닥을 놓을 땐 `Son.Palm`, 왼손은 `left`를 켠 `Son`(오른손을 거울에 비춤). 내 눈 켜고 끄기는 `Son.View()`(`Duel`은 `Eye()`). 당겼다 미는 동작은 `Flick.cs`(세기, 쏠림, 떨림까지)
 - 팔이 길게 늘어지면 기괴하다고 함(2026-12-25). 팔뚝은 짧고 통통하게, 남색 반팔 소매가 화면 아래 어깨까지 이어지게. `Son.Limb()`가 알아서 하고, 손 크기는 `Duel.Big`. 새 놀이도 사진에서 팔부터 볼 것
 - 손목이 꺾이면 부자연스럽다고 함(2026-12-25). `Son.Ease()`가 손을 팔 쪽으로 돌려서 옆 10도, 위 20도 안쪽으로 묶고(`side`, `lift`), 팔꿈치를 내린 것처럼 팔을 눕힘(`drop`). 시험 로그의 `손목` 줄이 단계마다 평균·제일 큰 각도. 40도를 넘으면 고칠 것. 먼 데를 짚을 땐 팔을 늘이지 말고 눈을 기울이거나 가리키기만
+- 놀이 기준이 더 올라감(2026-12-25 저녁 사용자: "실제 모래뺏기의 그 디테일이 없어 시뮬레이터수준으로"). 만들기 전에 실제로 하는 차례(누가 만들어 주는지, 어디 두는지, 어떻게 쥐는지)부터 적고, 재료가 진짜처럼 움직이고 자국이 남게, 손끝은 물건에 닿게
+- 네 번째 장면 `Nol`(은하 놀이터). `./shot.sh nol <폴더>`. 모델은 `unity/blender/nol.py`
+- 새 놀이는 `Scripts/Matdae/Noli.cs`(`Duel` 위에 얹은 것)를 바탕으로 씀. `Match()`, `Wipe()`, `Brain()`만 채우면 되고, `Brain`은 덕배랑 시험이 같이 씀. 붙이는 건 `BuildPlaces.Add<T>()`. 시험은 `-which 클래스이름`(morae, dalgo, gong, muk). `MatdaeTest.Kinds`는 놀이 고르기 순서랑 같아야 함
+- 모래: 규칙 `MoraeRule.cs`(높이 칸. 비탈, 젖은 속, 손날, 가지), 알갱이 `Sand.cs`(버스트로 4만 7천 알), 칠 `Shaders/Sand.shader`. 다른 엔진도 찾아봤음: PhysX 5 알갱이는 엔비디아 전용, Obi는 60달러에 모래가 되는지 안 적혀 있음, Jolt는 딱딱한 물건용. 그래서 직접 만든 걸 씀
+- 달고나: 놀이 `Dalgo.cs`, 달고나 판 `Candy.cs`, 아저씨 `Ajeossi.cs`(모델 `ajeo.py`, 얼굴 `ajeo_face.py`), 연장은 `nol.py`의 `dalja`
+- 손은 2026-12-25 저녁에 모델부터 다시 만듦. 팔꿈치가 진짜로 접힘(`Son.Elbow`), 어깨 자리는 `Duel.Arm`(오른쪽, 위, 앞), 놓은 다음 `Son.Touch(손가락, 자리)`로 손가락 끝을 물건에 붙임. 아래에 적힌 `drop`은 이제 없음
+- 공책 RPG는 메인 스토리용(2026-12-25 사용자). 이야기 내내 키워서 마왕 도전. 조사랑 생각은 `docs/공책RPG.md`. 연필 튕기기 첫 판은 퇴짜라 꺼 둠
+- 놀이 고르기에 카드를 더하거나 빼면 네 장면(retouch, mun, gyo, nol)을 다 새로 짤 것. 메뉴가 장면마다 들어 있음. 판 이름표는 `hud.TagUp`이면 왼쪽 위로 감
 - 시험 창은 `Boot.cs`가 소리 끄고 초당 60장으로 묶고 화면 구석으로 치움. 사용자가 같은 컴퓨터를 쓰니 하나씩만 돌리기
 - 새 놀이는 `./shot.sh lab -`에서 솜씨별 이기는 비율이 확 벌어지는지 볼 것.
 - 지우개는 같은 걸 넣어도 물리가 가끔 조금 다르게 구름. 온라인으로 붙일 땐 다시 굴리지 말고 `Play_` 기록을 보낼 것. 나머지 놀이는 씨앗이 같으면 결과도 같음

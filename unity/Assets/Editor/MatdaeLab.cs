@@ -15,6 +15,11 @@ public static class MatdaeLab
         try
         {
             var b = new StringBuilder(); var t0 = DateTime.Now; string only = Shot.Arg("only", "all"); var six = new ParallelOptions { MaxDegreeOfParallelism = 6 }; object key = new object();
+            // 공책 RPG: 솜씨별로 마왕까지 가는 비율, 어디서 죽나
+            if (only == "all" || only == "rpg") foreach (float sk in new[] { .1f, .4f, .7f, 1f })
+            {
+                int G = 120, win = 0, turns = 0; var die = new int[5]; Parallel.For(0, G, six, g => { var q = new System.Random(g * 7 + 1); var u = new RpgRule(g * 31 + 5); int n = 0, tt = 0; for (; n < 5; n++) { u.Room(n); for (int k = 0; k < 60 && !u.Clear && !u.Dead; k++) { tt++; var (d, p) = u.Best(sk); float a = B(q) * Mathf.Lerp(20, 3, sk) * Mathf.Deg2Rad; u.Mine(new Vector2(d.x * Mathf.Cos(a) - d.y * Mathf.Sin(a), d.x * Mathf.Sin(a) + d.y * Mathf.Cos(a)), Mathf.Clamp(p + B(q) * Mathf.Lerp(.3f, .05f, sk), .1f, 1)); if (u.Clear || u.Dead) break; foreach (var m in u.mons.ToArray()) { if (m.dead) continue; if (u.Calls(m) && u.Call(m) != null) continue; for (int i = u.Moves(m); i > 0 && !u.Dead; i--) u.His(m); } } if (!u.Clear) break; switch (q.Next(4)) { case 0: u.cut++; break; case 1: u.cap++; u.hp = Mathf.Min(u.cap, u.hp + 2); break; case 2: u.shield++; break; default: u.len += .045f; break; } } lock (key) { turns += tt; if (n == 5) win++; else die[n]++; } }); b.AppendLine($"공책 RPG 솜씨 {sk:0.0}: 마왕 잡음 {100 * win / G}%, 한 판에 {turns / (float)G:0}번 튕김, 죽은 장 {string.Join(" ", die)}");
+            }
             // 팽이: 부품마다 이기는 비율, 걸린 시간, 어떻게 끝나나
             if (only == "all" || only == "paeng")
             {

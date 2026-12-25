@@ -9,8 +9,8 @@ public abstract class Duel : Thing
     [HideInInspector] public string phase = ""; protected Puffs puffs; protected bool on, met; protected float pace = 1; bool hitNow, hitWas, done; float songVol; readonly string[] lastSaid = new string[2]; protected readonly Vector3[] foot = new Vector3[2]; protected readonly float[] step = new float[2]; readonly float[] stepV = new float[2], stepNow = new float[2];
 
     // ── 내 눈 ── 켜면 내 몸은 안 보이고 큰 손만 보임. son은 오른손, left는 왼손
-    public Son son, left; protected bool fp; protected virtual float Big => 1; protected virtual Vector2 Arm => new Vector2(.13f, -.31f);      // 손 크기, 눈에서 본 어깨 자리
-    protected void Eye(bool on) { if (fp == on) return; fp = on; if (on) { foreach (var h in new[] { son, left }) if (h) { h.Size(Big); h.shoulder = Arm; } } Son.View(me, cam, on, son, left); if (on) cam.Cut(); }
+    public Son son, left; protected bool fp; protected virtual float Big => 1; protected virtual Vector3 Arm => new Vector3(.155f, -.15f, -.07f); protected virtual float Elbow => .55f; protected virtual Vector2 Bent => new Vector2(10, 20);      // 손 크기, 눈에서 어깨까지(오른쪽, 위, 앞), 팔꿈치가 벌어지는 만큼, 손목이 꺾이는 끝
+    protected void Eye(bool on) { if (fp == on) return; fp = on; if (on) { foreach (var h in new[] { son, left }) if (h) { h.Size(Big); h.body = Arm; h.elbow = Elbow; h.side = Bent.x; h.lift = Bent.y; } } Son.View(me, cam, on, son, left); if (on) cam.Cut(); }
     // 큰 손이 물건을 따라가며 집어 나름
     protected IEnumerator Carry(Transform t, float sec, Vector3 off, Vector2 dir, Son.Pose p, float pitch = 24) { for (float x = 0; x < sec + .22f; x += Time.deltaTime) { if (!fp || !t) break; float u = Mathf.Clamp01((x - sec) / .22f); son.bend = 8; son.Put(t.position + stage.TransformDirection(off + Vector3.up * .04f * u) - Wd(dir) * .14f * u, Wd(dir), p, -22, pitch, p); yield return null; } son.Hide(); }
     protected static Vector2 Dir(float a) => new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)); protected static Vector3 Flat(Vector2 d) => new Vector3(d.x, 0, d.y); protected Vector3 Wd(Vector2 d) => stage.TransformDirection(Flat(d));
@@ -38,11 +38,13 @@ public abstract class Duel : Thing
     protected virtual Vector3 Stand_(int w) => new Vector3(w == 0 ? -stand : stand, 0, 0); protected virtual float Turn(int w) => w == 0 ? 90 : -90; protected virtual Vector3 Fore(int w) => new Vector3(w == 0 ? 1 : -1, 0, 0);
     protected virtual Vector3[] Way(Vector3 from) => Via(from) is Vector3 v ? new[] { v } : new Vector3[0]; protected virtual Vector3[] HisWay(Vector3 from) => new Vector3[0];
     protected virtual void Tick(float dt) { }
+    // 옆으로 돌아서 겨눌 때 덕배 머리가 눈앞을 덮으면 잠깐 안 그림
+    bool shy; Renderer[] hisSkin; void Shy() { bool h = on && fp && him.Head && Vector3.Distance(cam.transform.position, him.Head.position + Vector3.up * .10f) < (shy ? .46f : .40f); if (h == shy) return; shy = h; hisSkin ??= him.GetComponentsInChildren<Renderer>(true); foreach (var r in hisSkin) if (r) r.forceRenderingOff = h; }
 
     void Update()
     {
         hitWas = hitNow; hitNow = Pad.Hit; if (talk && hud) { talk.part = on ? hud.Wide : 0; talk.left = hud.Row(0); talk.right = hud.Row(1); }
-        if (!on) { if (!Here || phase == "걸어감") return; var h = me.Head.position; bool near = (h - him.Head.position).sqrMagnitude < 9; him.See(near ? h : W(new Vector3(.1f, 0, 0)), 1); Idle(); return; }
+        Shy(); if (!on) { if (!Here || phase == "걸어감") return; var h = me.Head.position; bool near = (h - him.Head.position).sqrMagnitude < 9; him.See(near ? h : W(new Vector3(.1f, 0, 0)), 1); Idle(); return; }
         Time.timeScale = pace; for (int i = 0; i < 2; i++) { stepNow[i] = Mathf.SmoothDamp(stepNow[i], step[i], ref stepV[i], .16f); var p = foot[i] + Fore(i) * stepNow[i]; Body(i).transform.position = W(p); }
         cam.keep.Clear(); if (phase != "" && phase != "걸어감") Keep(); Tick(Time.deltaTime); if (song) song.volume = Mathf.MoveTowards(song.volume, songVol * .45f, Time.unscaledDeltaTime * .3f);
     }

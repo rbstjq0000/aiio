@@ -55,7 +55,7 @@ public partial class Ddak : Thing
     readonly float[] air = new float[2];   // 말하는 동안 머리 위에 말풍선 자리를 비움
     bool fan, zoom, swap; int eyeA = -1, eyeB = -1;
     // ── 내 눈 ──
-    void Eye(bool on) { if (fp == on) return; fp = on; if (on) { son.Size(1.1f); son.shoulder = new Vector2(.17f, -.31f); } Son.View(me, cam, on, son); if (on) cam.Cut(); else if (held[0] >= 0 && card.TryGetValue(held[0], out var c) && c) c.Hold(me.folk.palm); }
+    void Eye(bool on) { if (fp == on) return; fp = on; if (on) { son.Size(1.1f);  } Son.View(me, cam, on, son); if (on) cam.Cut(); else if (held[0] >= 0 && card.TryGetValue(held[0], out var c) && c) c.Hold(me.folk.palm); }
     Vector3 Wd(Vector3 v) => stage.TransformDirection(v);
     // 큰 손으로 딱지 윗면을 잡음. 엄지는 밑으로
     void Pinch(Ttakji t, Vector3 p, Quaternion q) { t.transform.localPosition = p; t.transform.localRotation = q; float h = t.card.Half; son.bend = 14; son.Put(stage.TransformPoint(p + q * new Vector3(-h * .30f, t.card.Thick * .5f + .004f, -h * .25f)), Wd(q * new Vector3(1, 0, .22f)), Son.Pinch, -8, 12, Son.Pinch); }
