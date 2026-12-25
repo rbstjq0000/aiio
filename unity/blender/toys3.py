@@ -60,6 +60,13 @@ def yoki():
         def pip(p, ax, c=dk, s=.0013): q = [s, s, s]; q[ax] = .0004; ball(tuple(q), p, c, sub=2)
         pip((0, 0, .0131), 2, dr, .0021); [pip((x, -h - .0001, h + z), 1) for x, z in ((-e, -e), (e, e))]; [pip((h + .0001, y, h + z), 0) for y, z in ((-e, -e), (0, 0), (e, e))]; [pip((x, h + .0001, h + z), 1) for x in (-e, e) for z in (-e, 0, e)]; [pip((-h - .0001, y, h + z), 0) for y in (-e, e) for z in (-e, e)]
     part('dice', r.o, (0, 0, 0), (.07, 0, 0))
+    ts = plastic('tis', '#f4f3ee', .9, 5, .35); sn = shiny('snot', '#a8c83a', .10)
+    def crum(u, v):      # 뭉친 휴지. 접힌 데가 각지게
+        a, b = u * TAU, (v - .5) * math.pi; d = Vector((math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b))); k = 0
+        for i, (x, y, z) in enumerate(((3.1, 1.7, .6), (-1.2, 2.9, 2.3), (2.2, -2.6, 3.4), (4.7, 1.1, -3.8), (-3.3, 4.6, 1.9))): k += abs(math.sin(d.x * x + d.y * y + d.z * z + i * 1.3)) * (.30 - .03 * i)
+        return Vector((0, 0, .0115)) + d * (.0092 + .0062 * k)
+    with rec() as r: sheet(crum, 64, 40, ts); ball((.0050, .0040, .0028), (.003, -.004, .0225), sn, sub=3); ball((.0026, .0030, .0020), (-.005, .001, .0220), sn, sub=2)
+    part('wad', r.o, (0, 0, 0), (.10, 0, 0))
 
 
 if __name__ == '__main__':

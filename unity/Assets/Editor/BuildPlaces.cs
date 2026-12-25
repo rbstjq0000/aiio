@@ -158,7 +158,7 @@ public static class BuildPlaces
         // 공기놀이. 교실 뒤 마룻바닥
         var go = Add<Gong>("공기 자리", P(GonX, GonY, .001f), 180, "공기놀이", t, hud, cam, GameObject.Find("노래").GetComponent<AudioSource>(), h.me, h.him, h.son, "nolja"); go.stand = .44f; go.marks = Icons("gong", 2, i => (go.parts.First(m => m.name == "gg" + i), go.partMat, Quaternion.identity));
         // 끈끈이 손. 창가 쪽 책상
-        var kk = Add<Kkeun>("끈끈이 자리", P(RpgX, DeskY, DeskTop), 90, "끈끈이 손", t, hud, cam, GameObject.Find("노래").GetComponent<AudioSource>(), h.me, h.him, h.son, "yoki"); kk.stand = stand; kk.near = 1.0f; kk.chair0 = c3; kk.chair1 = c4; kk.gelMat = new[] { Simple("Assets/Art/nori/gel0.mat", Hex("#7fe04a"), .92f), Simple("Assets/Art/nori/gel1.mat", Hex("#ff6cab"), .92f) }; kk.marks = Icons("kk", 2, i => (kk.parts.First(m => m.name == "kk" + i), kk.partMat, Quaternion.Euler(-90, 0, 0)));
+        var kk = Add<Kkeun>("끈끈이 자리", P(RpgX, DeskY, DeskTop), 90, "끈끈이 손", t, hud, cam, GameObject.Find("노래").GetComponent<AudioSource>(), h.me, h.him, h.son, "yoki"); kk.stand = stand; kk.near = 1.0f; kk.chair0 = c3; kk.chair1 = c4; kk.gelMat = new[] { Simple("Assets/Art/nori/gel0.mat", Hex("#7fe04a"), .92f), Simple("Assets/Art/nori/gel1.mat", Hex("#ff6cab"), .92f) }; kk.marks = Icons("kk", 2, i => (kk.parts.First(m => m.name == "kk" + i), kk.partMat, Quaternion.Euler(0, 90, 0)));
         t.things = new Thing[] { h, ji, go, kk, Way(P(3.45f, -3.05f, 0), "Mun", "학교 앞", "새싹문구 앞", "학교 끝! 문방구 가기", null) };
         Pick(t, (P(1.30f, -1.05f), 150, "학종이"), (P(-1.0f, -1.05f), 160, "지우개"), (P(GonX + 1.1f, GonY + .1f), 270, "공기"), (P(3.05f, -1.05f), 200, "끈끈이"), (P(2.9f, -2.9f), 135, "뒷문"));
 
