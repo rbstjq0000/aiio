@@ -20,8 +20,13 @@ using UnityEngine.InputSystem.LowLevel;
 
     Ddak d; string was = ""; float inPhase, shotT; int n, errors; readonly List<string> log = new List<string>(); bool down; float skill; Vector2 err; float hold, slantBy, want_; bool pushed; int hits, flips, myFlips, myHits; Rule.Hit seen; int games; float t0; string flow = "";
     readonly Dictionary<string, float[]> frame = new Dictionary<string, float[]>();   // 단계마다 꼭 나와야 하는 게 화면 밖에 있던 시간
+    // 손목이 꺾인 각도. 단계마다 평균이랑 제일 큰 것, 45도 넘은 시간
+    readonly Dictionary<string, float[]> bent = new Dictionary<string, float[]>();
+    void Wrist(string p, params Son[] hands) { foreach (var h in hands) if (h && h.Shown && p != "") { var k = p + (h.left ? " 왼손" : ""); if (!bent.TryGetValue(k, out var b)) bent[k] = b = new float[4]; float dt = Time.unscaledDeltaTime; b[0] += dt; b[1] += h.wrist * dt; b[2] = Mathf.Max(b[2], h.wrist); if (h.wrist > 45) b[3] += dt; } }
+    string Wrists() { var s = "손목"; foreach (var b in bent) s += $" / {b.Key} {b.Value[1] / Mathf.Max(.01f, b.Value[0]):0}·{b.Value[2]:0}도 {b.Value[3]:0.0}초"; return s; }
     void Edge(string p)
     {
+        Wrist(p, d.son);
         var c = d.cam.GetComponent<Camera>(); if (!d.cam.enabled || p == "") return; float o = 0; foreach (var k in d.cam.keep) { var v = c.WorldToViewportPoint((Vector3)k); o = Mathf.Max(o, v.z < 0 ? 1 : Mathf.Max(-v.x, v.x - 1, -v.y, v.y - 1)); } if (!frame.TryGetValue(p, out var f)) frame[p] = f = new float[3]; f[0] += Time.unscaledDeltaTime; if (o > .002f) { f[1] += Time.unscaledDeltaTime; if (o > f[2] && o > .06f) Pic("밖_" + p); } f[2] = Mathf.Max(f[2], o);
     }
     // 디딘 발이 몸 따라 미끄러지는지. 몸이 옮겨 가는 동안만 잼
@@ -63,7 +68,7 @@ using UnityEngine.InputSystem.LowLevel;
             else if (p == "끝" && inPhase > 1.2f && games < want) { yield return Tap(Key.E); }
             Mouse_(delta, press, wheel); down = press; yield return null;
         }
-        Note("흐름 " + flow); foreach (var f in frame) Note($"화면 {f.Key}: {f.Value[0]:0.0}초 가운데 밖에 {f.Value[1]:0.00}초, 제일 많이 나간 것 {f.Value[2] * 100:0}%"); Note($"자리 옮긴 것 {bodyGo:0.0}m, 걸음 {took}, 그동안 디딘 발이 밀린 것 몸이 간 거리의 {100 * slip / Mathf.Max(.01f, slipT):0}%, 가운데가 제일 멀리 간 것 {most * 100:0}cm"); Note($"다 함. 판 {games}, 친 것 {hits}, 넘어간 것 {flips}, 내가 친 것 {myHits} 넘긴 것 {myFlips}, 오류 {errors}, 화면 수 {Time.frameCount / Time.realtimeSinceStartup:0}"); InputSystem.QueueStateEvent(key, new KeyboardState()); Mouse_(Vector2.zero, false); yield return Tap(Key.Escape); yield return new WaitForSeconds(1.5f); Pic("그만둠"); Note("그만둔 뒤 멈춘 시간 " + Time.timeScale + ", 걷기 " + !FindAnyObjectByType<Walker>().busy); yield return new WaitForSeconds(.5f); Application.Quit();
+        Note("흐름 " + flow); Note(Wrists()); foreach (var f in frame) Note($"화면 {f.Key}: {f.Value[0]:0.0}초 가운데 밖에 {f.Value[1]:0.00}초, 제일 많이 나간 것 {f.Value[2] * 100:0}%"); Note($"자리 옮긴 것 {bodyGo:0.0}m, 걸음 {took}, 그동안 디딘 발이 밀린 것 몸이 간 거리의 {100 * slip / Mathf.Max(.01f, slipT):0}%, 가운데가 제일 멀리 간 것 {most * 100:0}cm"); Note($"다 함. 판 {games}, 친 것 {hits}, 넘어간 것 {flips}, 내가 친 것 {myHits} 넘긴 것 {myFlips}, 오류 {errors}, 화면 수 {Time.frameCount / Time.realtimeSinceStartup:0}"); InputSystem.QueueStateEvent(key, new KeyboardState()); Mouse_(Vector2.zero, false); yield return Tap(Key.Escape); yield return new WaitForSeconds(1.5f); Pic("그만둠"); Note("그만둔 뒤 멈춘 시간 " + Time.timeScale + ", 걷기 " + !FindAnyObjectByType<Walker>().busy); yield return new WaitForSeconds(.5f); Application.Quit();
     }
 }
 #endif

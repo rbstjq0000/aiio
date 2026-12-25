@@ -18,7 +18,11 @@ using UnityEngine.InputSystem.LowLevel;
     void Mouse_(Vector2 d, bool press, float wheel = 0) { var m = new MouseState { delta = d, scroll = new Vector2(0, wheel) }; if (press) m = m.WithButton(MouseButton.Left); InputSystem.QueueStateEvent(mouse, m); }
     IEnumerator Tap(Key k) { InputSystem.QueueStateEvent(key, new KeyboardState(k)); yield return null; yield return null; InputSystem.QueueStateEvent(key, new KeyboardState()); yield return null; }
     static float Bell() => (Random.value + Random.value + Random.value - 1.5f) / .87f;
-    void Edge(Duel d) { var c = d.cam.GetComponent<Camera>(); if (!d.cam.enabled || d.phase == "") return; float o = 0; foreach (var k in d.cam.keep) { var v = c.WorldToViewportPoint((Vector3)k); o = Mathf.Max(o, v.z < 0 ? 1 : Mathf.Max(-v.x, v.x - 1, -v.y, v.y - 1)); } if (!frame.TryGetValue(d.phase, out var f)) frame[d.phase] = f = new float[3]; f[0] += Time.unscaledDeltaTime; if (o > .002f) f[1] += Time.unscaledDeltaTime; f[2] = Mathf.Max(f[2], o); }
+    // 손목이 꺾인 각도. 단계마다 평균이랑 제일 큰 것, 45도 넘은 시간
+    readonly Dictionary<string, float[]> bent = new Dictionary<string, float[]>();
+    void Wrist(string p, params Son[] hands) { foreach (var h in hands) if (h && h.Shown && p != "") { var k = p + (h.left ? " 왼손" : ""); if (!bent.TryGetValue(k, out var b)) bent[k] = b = new float[4]; float dt = Time.unscaledDeltaTime; b[0] += dt; b[1] += h.wrist * dt; b[2] = Mathf.Max(b[2], h.wrist); if (h.wrist > 45) b[3] += dt; } }
+    string Wrists() { var s = "손목"; foreach (var b in bent) s += $" / {b.Key} {b.Value[1] / Mathf.Max(.01f, b.Value[0]):0}·{b.Value[2]:0}도 {b.Value[3]:0.0}초"; return s; }
+    void Edge(Duel d) { Wrist(d.phase, d.son, d.left); var c = d.cam.GetComponent<Camera>(); if (!d.cam.enabled || d.phase == "") return; float o = 0; foreach (var k in d.cam.keep) { var v = c.WorldToViewportPoint((Vector3)k); o = Mathf.Max(o, v.z < 0 ? 1 : Mathf.Max(-v.x, v.x - 1, -v.y, v.y - 1)); } if (!frame.TryGetValue(d.phase, out var f)) frame[d.phase] = f = new float[3]; f[0] += Time.unscaledDeltaTime; if (o > .002f) f[1] += Time.unscaledDeltaTime; f[2] = Mathf.Max(f[2], o); }
 
     // 놀이 고르기 일곱 장을 다 눌러 보고, 길목마다 걸어서도 넘어가 봄
     IEnumerator Tour()
@@ -74,7 +78,7 @@ using UnityEngine.InputSystem.LowLevel;
             }
             Mouse_(mv, press, wheel); yield return null;
         }
-        Note("흐름 " + flow); if (d is Paeng) Note($"손이 틀에서 떨어진 것 나 {slip[0] * 100:0.0}cm, 덕배 {slip[1] * 100:0.0}cm"); foreach (var f in frame) Note($"화면 {f.Key}: {f.Value[0]:0.0}초 가운데 밖에 {f.Value[1]:0.00}초, 제일 많이 나간 것 {f.Value[2] * 100:0}%"); if (d is Paeng z) Note($"부딪힌 것 {z.bumps}, 제일 센 것 {z.biggest:0.00}, 찬 것 {z.kicks}"); Mouse_(Vector2.zero, false); yield return Tap(Key.Escape); yield return new WaitForSeconds(1.6f); Pic("그만둠"); Note($"다 함. 판 {games}, 오류 {errors}, 화면 수 {Time.frameCount / Time.realtimeSinceStartup:0}, 그만둔 뒤 걷기 {!FindAnyObjectByType<Walker>().busy}, 시간 {Time.timeScale}"); yield return new WaitForSeconds(.5f); Application.Quit();
+        Note("흐름 " + flow); Note(Wrists()); if (d is Paeng) Note($"손이 틀에서 떨어진 것 나 {slip[0] * 100:0.0}cm, 덕배 {slip[1] * 100:0.0}cm"); foreach (var f in frame) Note($"화면 {f.Key}: {f.Value[0]:0.0}초 가운데 밖에 {f.Value[1]:0.00}초, 제일 많이 나간 것 {f.Value[2] * 100:0}%"); if (d is Paeng z) Note($"부딪힌 것 {z.bumps}, 제일 센 것 {z.biggest:0.00}, 찬 것 {z.kicks}"); Mouse_(Vector2.zero, false); yield return Tap(Key.Escape); yield return new WaitForSeconds(1.6f); Pic("그만둠"); Note($"다 함. 판 {games}, 오류 {errors}, 화면 수 {Time.frameCount / Time.realtimeSinceStartup:0}, 그만둔 뒤 걷기 {!FindAnyObjectByType<Walker>().busy}, 시간 {Time.timeScale}"); yield return new WaitForSeconds(.5f); Application.Quit();
     }
 }
 #endif

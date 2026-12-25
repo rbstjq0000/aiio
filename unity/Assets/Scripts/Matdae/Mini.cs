@@ -144,7 +144,7 @@ public class Mini : Duel
 
     IEnumerator Run()
     {
-        phase = "달리기"; good = bad = 0; StartCoroutine(Slide(0, -.02f, 1.1f)); StartCoroutine(Slide(1, 1.16f, 1.2f)); me.Go(Lean_, 2.4f); him.Go(Lean_, 2.4f); var look = new Vector3(-.7f, .03f, .5f); cam.To(Eye_, look, 62, .7f, .10f); talk.Hint("마우스", "들썩이는 데로 손 옮기기", "왼쪽 단추", "내 차가 지날 때 꾹 누르기"); far_ = false; int seen = 0, lap = -1; float plan = 0, press0 = 9, press1 = 9; int hisLap = -1; bool dash = false, over = false; float tail = 0; int[] was = { 0, 0 }; var far0 = 0f;
+        phase = "달리기"; good = bad = 0; over_ = Vector3.zero; StartCoroutine(Slide(0, -.02f, 1.1f)); StartCoroutine(Slide(1, 1.16f, 1.2f)); me.Go(Lean_, 2.4f); him.Go(Lean_, 2.4f); var look = new Vector3(-.7f, .03f, .5f); cam.To(Eye_, look, 62, .7f, .10f); talk.Hint("마우스", "들썩이는 데로 손 옮기기", "왼쪽 단추", "내 차가 지날 때 꾹 누르기"); far_ = false; int seen = 0, lap = -1; float plan = 0, press0 = 9, press1 = 9; int hisLap = -1; bool dash = false, over = false; float tail = 0; int[] was = { 0, 0 }; var far0 = 0f;
         while (!over || tail > 0)
         {
             float dt = Time.deltaTime; acc += dt; while (acc >= MiniRule.Step) { acc -= MiniRule.Step; if (!rule.Over || rule.car[0].done >= 0 || rule.car[1].done >= 0) rule.Tick(); if (rule.notes.Count > seen) break; } Show(dt); for (int w = 0; w < 2; w++) { var c = rule.car[w]; Buzz(w, c.v, c.off ? 0 : w == 0 ? .085f : .06f); if (c.kind != was[w]) { if (c.kind == 1) Snd("clack", .16f, 1.5f); was[w] = c.kind; } }
@@ -153,7 +153,7 @@ public class Mini : Duel
             var sp = s3; ringY = s3.y + .012f; if (live && go > -.12f) { bool hit = m.press >= 0; goal.Set(new Vector2(sp.x, sp.z), .050f + .006f * Mathf.Sin(Time.time * 22), hit ? Gold : m.lane == 2 ? new Color(1, .55f, .30f, 1) : new Color(1, 1, 1, .95f)); ring.Hide(); if (!hit && Time.time > rattle) { rattle = Time.time + .16f; Snd("tok", .07f, 1.8f); } } else { goal.Hide(); ring.Hide(); }
             if (!m.off && !dash) { var c0 = view[0].t.localPosition; mine.Set(new Vector2(c0.x, c0.z), .034f, Gold); } else mine.Hide();      // 내 차 위에 노란 점
             // 고개는 내 차를 따라가다가, 눌러 줄 데가 가까워지면 그쪽을 봄
-            if (!flying && !dash) { var c1 = m.off ? view[1].t.localPosition : view[0].t.localPosition; float to = live ? Mathf.SmoothStep(1, 0, Mathf.InverseLerp(.35f, 1.1f, go)) : 0; look = Vector3.Lerp(look, Vector3.Lerp(new Vector3(c1.x * .8f, .02f, c1.z * .75f + .10f), new Vector3(s3.x * .9f - .03f, .04f, s3.z), .30f + .62f * to), 1 - Mathf.Exp(-6 * Time.unscaledDeltaTime)); cam.Move(Eye_, look); }
+            if (!flying && !dash) { var c1 = m.off ? view[1].t.localPosition : view[0].t.localPosition; float to = live ? Mathf.SmoothStep(1, 0, Mathf.InverseLerp(.35f, 1.1f, go)) : 0; look = Vector3.Lerp(look, Vector3.Lerp(new Vector3(c1.x * .8f, .02f, c1.z * .75f + .10f), new Vector3(s3.x * .9f - .03f, .04f, s3.z), .30f + .62f * to), 1 - Mathf.Exp(-6 * Time.unscaledDeltaTime)); over_ = Vector3.Lerp(over_, new Vector3(s3.x * .50f, 0, Mathf.Clamp((s3.z - .45f) * .55f, -.22f, .05f)) * to, 1 - Mathf.Exp(-5 * Time.unscaledDeltaTime)); cam.Move(Eye_ + over_, look); }
             // 덕배도 자기 차가 지날 때 눌러 줌
             var o = rule.car[1]; if (o.lap != hisLap) { hisLap = o.lap; plan = Random.value < .14f ? -9 : (Random.value + Random.value + Random.value - 1.5f) / .87f * .085f; } if (plan > -8 && !o.off && o.done < 0 && !o.passed && o.press < 0 && rule.ToGo(1) <= plan) { rule.Press(1); press1 = 0; Snd("press", .35f, .95f); }
             Push(0, press0, dt); Push(1, press1, dt); me.See(m.off ? view[0].t.position : W(m.p)); him.See(o.off ? view[1].t.position : W(o.p)); cam.Focus((view[0].t.localPosition + view[1].t.localPosition) / 2);
@@ -173,7 +173,7 @@ public class Mini : Duel
         if (win == 0) Say(1, "모터가 덜 식었어.", set[1].weak ? "이상하네, 새 건전지인데..." : "아, 바퀴에 먼지 꼈다."); else Say(0, "다음엔 바퀴 바꿔야지.", "아, 다리에서 놓쳤어.", "한 판만 더."); yield return new WaitForSeconds(1.1f); view[0].t.localRotation = view[1].t.localRotation = Quaternion.Euler(0, 180, 0); for (int w = 0; w < 2; w++) StartCoroutine(Fly(view[w].t, view[w].t.localPosition, Bench(w), .3f, .1f)); yield return new WaitForSeconds(.3f);
     }
     // 바깥 벽을 손으로 꾹. 안 누를 때는 위에 대고 있음
-    static readonly Vector3 Eye_ = new Vector3(.02f, .42f, .95f); float rattle; bool far_;
+    static readonly Vector3 Eye_ = new Vector3(.02f, .42f, .95f); float rattle; bool far_; Vector3 over_;      // 먼 데를 누를 땐 몸을 그쪽으로 기울임
     void Push(int w, float ago, float dt) { var b = Body(w); float k = ago < .30f ? 1 - Mathf.Clamp01((ago - .12f) / .18f) : 0; if (w == 0 && fp) { if (near || flying) son.Hide(); else { down_ = Mathf.MoveTowards(down_, k, dt * 16); son.bend = 6; son.Palm(W(new Vector3(palm.x, .135f - .085f * down_, palm.y + .03f)), stage.TransformDirection(new Vector3(-.12f, -.22f, -1).normalized), stage.TransformDirection(new Vector3(0, 1, -.2f)), Son.Flat); } } var at = W(new Vector3(w == 0 ? .17f : fp ? .80f : .36f, .145f - .085f * k, .725f)); if (w == 0) { b.reach2 = b.reachW2 < .05f ? at : Vector3.Lerp(b.reach2, at, 1 - Mathf.Exp(-26 * dt)); b.reachW2 = Mathf.MoveTowards(b.reachW2, 1, dt * 2.0f); } else { b.grip++; b.reach = b.reachW < .05f ? at : Vector3.Lerp(b.reach, at, 1 - Mathf.Exp(-26 * dt)); b.reachW = Mathf.MoveTowards(b.reachW, 1, dt * 2.0f); } if (ago < .05f) b.Kick(3, 9); }
 
     // 다리에서 튀어 나간 차. 느린 화면으로 뒤집히며 날아가서 바닥에 구름

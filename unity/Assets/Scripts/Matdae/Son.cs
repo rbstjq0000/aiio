@@ -25,10 +25,21 @@ public class Son : MonoBehaviour
     public static Transform eye; float long_; int axis; Vector3 size0; public Vector2 shoulder = new Vector2(.13f, -.31f);      // 눈에서 본 어깨 자리(오른쪽, 위)
     public void Size(float k) { transform.localScale = size0 * k; if (twin) twin.localScale = Vector3.Scale(transform.localScale, new Vector3(-1, 1, 1)); }
     // 팔뚝은 손목에서 어깨 쪽으로 꺾이고(너무 꺾이면 멈춤), 소매는 팔꿈치에서 어깨까지 이어짐. 그래서 팔이 화면 안에서 끊기지 않음
+    // 팔이 향하는 자리. 어깨 그대로면 팔이 위에서 내리꽂혀 손목이 꺾이니까, 팔꿈치를 내린 것처럼 손목 높이 쪽으로 낮춤
+    public float drop = .6f; Vector3 Shoulder { get { var s = M(eye.position + eye.right * (left ? -shoulder.x : shoulder.x) + eye.up * shoulder.y - eye.forward * .04f); float low = bone[1].position.y + .04f; if (s.y > low) s.y = Mathf.Lerp(s.y, low, drop); return s; } }
+    // 손목은 옆으로 side도, 위로 lift도까지만 꺾임. 넘치는 만큼은 손이 팔을 따라 돎. 닿은 자리는 그대로
+    public float side = 10, lift = 20; [HideInInspector] public float wrist; public float Far => eye ? Mathf.Min((bone[1].position - M(eye.position)).magnitude, (Tip_ - M(eye.position)).magnitude) : 9;      // 눈에서 손까지
+    public bool Shown => skin != null && skin.Length > 0 && skin[0].enabled;
+    Quaternion Ease(Quaternion q)
+    {
+        if (!eye) return q; var a = bone[1].position - Shoulder; var f = q * -Y; Vector3 ah = a, fh = f; ah.y = fh.y = 0; if (ah.magnitude < .03f) return q;
+        if (fh.magnitude > .15f) { float d = Vector3.SignedAngle(fh, ah, Vector3.up); q = Quaternion.AngleAxis(d - Mathf.Clamp(d, -side, side), Vector3.up) * q; f = q * -Y; }
+        float up = (Mathf.Asin(Mathf.Clamp(f.normalized.y, -1, 1)) - Mathf.Asin(Mathf.Clamp(a.normalized.y, -1, 1))) * Mathf.Rad2Deg, over = up - Mathf.Clamp(up, -26, lift); return Quaternion.AngleAxis(over, Vector3.Cross(Vector3.up, ah).normalized) * q;
+    }
     void Limb()
     {
-        if (!eye) return; var s = M(eye.position + eye.right * (left ? -shoulder.x : shoulder.x) + eye.up * shoulder.y - eye.forward * .04f); var back = transform.rotation * Y; var d = s - bone[1].position; if (d.sqrMagnitude < .0004f) return;
-        var arm = Vector3.RotateTowards(back, d.normalized, 68 * Mathf.Deg2Rad, 0); bone[0].rotation = Quaternion.FromToRotation(back, arm) * transform.rotation * rest[0]; var e = s - bone[17].position; bone[17].rotation = Quaternion.FromToRotation(back, e.normalized) * transform.rotation * rest[17]; var k = Vector3.one; k[axis] = Mathf.Max(1, e.magnitude / (long_ * transform.lossyScale.y)); bone[17].localScale = k;
+        if (!eye) return; var s = Shoulder; var back = transform.rotation * Y; var d = s - bone[1].position; if (d.sqrMagnitude < .0004f) return;
+        wrist = Vector3.Angle(back, d); var arm = Vector3.RotateTowards(back, d.normalized, 50 * Mathf.Deg2Rad, 0); bone[0].rotation = Quaternion.FromToRotation(back, arm) * transform.rotation * rest[0]; var e = s - bone[17].position; bone[17].rotation = Quaternion.FromToRotation(back, e.normalized) * transform.rotation * rest[17]; var k = Vector3.one; k[axis] = Mathf.Max(1, e.magnitude / (long_ * transform.lossyScale.y)); bone[17].localScale = k;
     }
 
     public bool left; Transform twin; Transform[] from_, to_;
@@ -53,10 +64,11 @@ public class Son : MonoBehaviour
     // 편 검지 끝이 at에 닿게 손을 놓고, 손가락은 now 모양으로. dir는 치는 쪽, roll은 엄지 쪽이 들리는 각도, pitch는 손목이 들리는 각도
     public void Put(Vector3 at, Vector3 dir, Pose now, float roll, float pitch, Pose by = null)
     {
-        at = M(at); dir = M(dir); foreach (var r in skin) r.enabled = true; var q = Quaternion.LookRotation(dir, Vector3.up) * Quaternion.Euler(pitch, 0, roll); var own = Quaternion.LookRotation(-Y, Z); transform.rotation = q * Quaternion.Inverse(own); Set(by ?? Shot); transform.position += at - Tip_; if (now != (by ?? Shot)) Set(now); Mirror();
+        at = M(at); dir = M(dir); foreach (var r in skin) r.enabled = true; var q = Quaternion.LookRotation(dir, Vector3.up) * Quaternion.Euler(pitch, 0, roll) * Quaternion.Inverse(Quaternion.LookRotation(-Y, Z));
+        for (int i = 0; i < 4; i++) { transform.rotation = q; Set(by ?? Shot); transform.position += at - Tip_; if (i < 3) q = Ease(q); } if (now != (by ?? Shot)) Set(now); Mirror();
     }
     // 손바닥 한가운데가 at에 오게. fingers는 손가락이 뻗는 쪽, back은 손등이 보는 쪽
-    public void Palm(Vector3 at, Vector3 fingers, Vector3 back, Pose now) { at = M(at); foreach (var r in skin) r.enabled = true; transform.rotation = Quaternion.LookRotation(M(fingers), M(back)) * Quaternion.Inverse(Quaternion.LookRotation(-Y, Z)); Set(now); transform.position += at - Vector3.Lerp(bone[1].position, bone[5].position, .75f); Mirror(); }
+    public void Palm(Vector3 at, Vector3 fingers, Vector3 back, Pose now) { at = M(at); foreach (var r in skin) r.enabled = true; var q = Quaternion.LookRotation(M(fingers), M(back)) * Quaternion.Inverse(Quaternion.LookRotation(-Y, Z)); for (int i = 0; i < 4; i++) { transform.rotation = q; Set(now); transform.position += at - Vector3.Lerp(bone[1].position, bone[5].position, .75f); if (i < 3) q = Ease(q); } Mirror(); }
     // 내 눈 켜기. 내 몸은 안 보이고 큰 손만 보임
     public static void View(Acting me, DdakCam cam, bool on, params Son[] hands) { eye = cam.transform; if (on) cam.keep.Clear(); foreach (var m in me.GetComponentsInChildren<Renderer>()) if (m is SkinnedMeshRenderer) m.enabled = !on; if (!on) { foreach (var h in hands) if (h) h.Hide(); cam.Cut(); } cam.GetComponent<Camera>().nearClipPlane = on ? .02f : .08f; }
     public void Hide() { foreach (var r in skin) r.enabled = false; }

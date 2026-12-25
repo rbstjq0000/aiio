@@ -55,11 +55,12 @@ public partial class Ddak : Thing
     readonly float[] air = new float[2];   // 말하는 동안 머리 위에 말풍선 자리를 비움
     bool fan, zoom, swap; int eyeA = -1, eyeB = -1;
     // ── 내 눈 ──
-    void Eye(bool on) { if (fp == on) return; fp = on; if (on) son.Size(1.1f); Son.View(me, cam, on, son); if (on) cam.Cut(); else if (held[0] >= 0 && card.TryGetValue(held[0], out var c) && c) c.Hold(me.folk.palm); }
+    void Eye(bool on) { if (fp == on) return; fp = on; if (on) { son.Size(1.1f); son.shoulder = new Vector2(.17f, -.31f); } Son.View(me, cam, on, son); if (on) cam.Cut(); else if (held[0] >= 0 && card.TryGetValue(held[0], out var c) && c) c.Hold(me.folk.palm); }
     Vector3 Wd(Vector3 v) => stage.TransformDirection(v);
     // 큰 손으로 딱지 윗면을 잡음. 엄지는 밑으로
     void Pinch(Ttakji t, Vector3 p, Quaternion q) { t.transform.localPosition = p; t.transform.localRotation = q; float h = t.card.Half; son.bend = 14; son.Put(stage.TransformPoint(p + q * new Vector3(-h * .30f, t.card.Thick * .5f + .004f, -h * .25f)), Wd(q * new Vector3(1, 0, .22f)), Son.Pinch, -8, 12, Son.Pinch); }
-    IEnumerator Drop_(Vector3 p, Quaternion q) { for (float t = 0; t < .42f; t += Time.unscaledDeltaTime) { if (!fp) yield break; float u = Mathf.Clamp01(t / .05f), o = Mathf.SmoothStep(0, 1, (t - .06f) / .34f); son.Put(stage.TransformPoint(p + new Vector3(-.03f - .22f * o, .012f + .03f * u + .16f * o, -.02f - .12f * o)), Wd(q * new Vector3(1, 0, .22f)), Son.Pose.Mix(Son.Pinch, Son.Flat, u), -8, 12, Son.Pinch); yield return null; } son.Hide(); }
+    // 친 뒤 손은 오른쪽 아래로 뺌. 화면이 바닥으로 내려갈 때 눈앞을 지나가지 않게
+    IEnumerator Drop_(Vector3 p, Quaternion q) { var out_ = stage.InverseTransformDirection(cam.transform.right * .30f - cam.transform.up * .16f); for (float t = 0; t < .24f; t += Time.unscaledDeltaTime) { if (!fp) yield break; float u = Mathf.Clamp01(t / .05f), o = Mathf.SmoothStep(0, 1, (t - .05f) / .19f); son.Put(stage.TransformPoint(p + new Vector3(-.03f, .012f + .03f * u, -.02f) + out_ * o), Wd(q * new Vector3(1, 0, .22f)), Son.Pose.Mix(Son.Pinch, Son.Flat, u), -8, 12, Son.Pinch); if (son.Far < .24f) break; yield return null; } son.Hide(); }
 
     void Keep()
     {
