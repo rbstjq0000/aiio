@@ -13,7 +13,7 @@ using UnityEngine.InputSystem.LowLevel;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Go() { dir = Arg("matdae", ""); if (dir == "") return; Directory.CreateDirectory(dir); Application.runInBackground = true; InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; foreach (var d in InputSystem.devices.ToArray()) InputSystem.RemoveDevice(d); key = InputSystem.AddDevice<Keyboard>(); mouse = InputSystem.AddDevice<Mouse>(); var g = new GameObject("시험"); DontDestroyOnLoad(g); g.AddComponent<MatdaeTest>(); }
 
-    static readonly string[] Kinds = { "Ddak", "Paeng", "Ddak", "Hak", "Mini", "Jiu", "Alkka", "Morae", "Dalgo", "Gong", "Muk" };      // 놀이 고르기 순서대로
+    static readonly string[] Kinds = { "Ddak", "Paeng", "Ddak", "Hak", "Mini", "Jiu", "Alkka", "Morae", "Dalgo", "Gong", "Muk", "Kkeun", "Yoyo" };      // 놀이 고르기 순서대로
     int n, errors; readonly float[] slip = new float[2]; readonly Dictionary<string, float[]> frame = new Dictionary<string, float[]>(); string flow = ""; readonly Dictionary<string, Vector3> slow = new Dictionary<string, Vector3>();      // 단계마다 화면 수, 걸린 시간, 제일 오래 걸린 한 장
     void Note(string s) => Debug.Log("[맞대] " + s); void Pic(string s) => ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"{n++:000}_{s.Replace(" ", "")}.png"));
     void Mouse_(Vector2 d, bool press, float wheel = 0) { var m = new MouseState { delta = d, scroll = new Vector2(0, wheel) }; if (press) m = m.WithButton(MouseButton.Left); InputSystem.QueueStateEvent(mouse, m); }

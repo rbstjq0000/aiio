@@ -55,5 +55,5 @@ public class ArtImport : AssetPostprocessor
     }
 
     public static bool IsFolk(string path) => path.Contains("/boy/") || path.Contains("/lady/") || path.Contains("/deok/") || path.Contains("/ajeo/") || path.Contains("/baekho/") || path.Contains("/son/");
-    static bool Loose(string path) => path.Contains("/ddakji/") || path.Contains("/paeng/") || path.Contains("/yong/") || path.Contains("/gomu/") || path.Contains("/jiu/") || path.Contains("/baduk/") || path.Contains("/mini/") || path.Contains("/nolja/") || path.Contains("/dalja/") || path.Contains("/muk/");
+    static bool Loose(string path) => path.Contains("/ddakji/") || path.Contains("/paeng/") || path.Contains("/yong/") || path.Contains("/gomu/") || path.Contains("/jiu/") || path.Contains("/baduk/") || path.Contains("/mini/") || path.Contains("/nolja/") || path.Contains("/dalja/") || path.Contains("/muk/") || path.Contains("/yoki/");
 }

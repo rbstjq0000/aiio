@@ -31,7 +31,7 @@ public class Hud : MonoBehaviour
 
     // 딱지 이름이랑 성질. 비우면 사라짐
     // 손을 가리는 놀이는 이름표를 왼쪽 위로
-    Vector2 tagAt; bool tagUp; public void TagUp(bool on) { if (on == tagUp) return; tagUp = on; if (on) tagAt = tag.anchoredPosition; tag.anchorMin = tag.anchorMax = tag.pivot = on ? new Vector2(0, 1) : new Vector2(.5f, 0); tag.anchoredPosition = on ? new Vector2(28, -104) : tagAt; }
+    Vector2 tagAt; bool tagUp; public void TagUp(bool on) { if (on == tagUp) return; tagUp = on; if (on) tagAt = tag.anchoredPosition; tag.anchorMin = tag.anchorMax = tag.pivot = on ? new Vector2(0, 1) : new Vector2(.5f, 0); tag.anchoredPosition = on ? new Vector2(28, -128) : tagAt; }
     public void Tag(string a = null, string b = null)
     {
         tagW = a == null ? 0 : 1; if (a == null || name_.text == a && trait.text == b) return; name_.text = a; trait.text = b ?? ""; float w = Mathf.Max(name_.preferredWidth, trait.preferredWidth) + 76; bool two = !string.IsNullOrEmpty(b); tag.sizeDelta = new Vector2(w, two ? 104 : 70);
