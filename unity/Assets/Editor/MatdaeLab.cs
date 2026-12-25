@@ -53,14 +53,14 @@ public static class MatdaeLab
 
     static void Alkka(StringBuilder b)
     {
-        object key = new object(); var six = new ParallelOptions { MaxDegreeOfParallelism = 6 }; foreach (float me in new[] { .3f, .6f, .9f })
+        object key = new object(); var six = new ParallelOptions { MaxDegreeOfParallelism = 6 }; foreach (float me in new[] { 4f, 2.2f, 1f }) foreach (float deok in new[] { 4.6f, 3.4f, 2.4f, 1.6f })
         {
-            int G = 60, win = 0, tie = 0, shots = 0, mine = 0, got = 0, own = 0, his = 0, hisGot = 0, multi = 0; float sec = 0; Parallel.For(0, G, six, g =>
+            int G = 48, win = 0, tie = 0, shots = 0, mine = 0, got = 0, own = 0, his = 0, hisGot = 0, multi = 0; float sec = 0; Parallel.For(0, G, six, g =>
             {
                 var q = new System.Random(g * 91 + 7); var r = new AlkkaRule(); r.Lay(q.Next(3), q.Next(3)); r.turn = g % 2; int a = 0, ag = 0, ao = 0, h = 0, hg = 0, mu = 0; float sc = 0;
-                while (!r.Over && r.shots < 80) { int w = r.turn; var best = r.Ideas(w).Select(s => { s.score = r.Score(s, w); return s; }).OrderByDescending(s => s.score).Skip(w == 0 && q.NextDouble() > me ? 6 : 0).First(); var m = w == 1 ? AlkkaRule.Miss(best, B(q) * Global.Alkka, B(q) * .12f) : AlkkaRule.Miss(best, B(q) * Mathf.Lerp(4.5f, 1.0f, me), B(q) * .12f); r.Shoot(m.id, m.dir, m.power); r.Run(); sc += r.t; if (w == 0) { a++; ag += r.Fell(1); ao += r.Fell(0); if (r.Fell(1) > 1) mu++; } else { h++; hg += r.Fell(0); } r.turn = 1 - w; }
+                while (!r.Over && r.shots < 80) { int w = r.turn; var all = r.Ideas(w); var best = all.Select(s => { s.score = r.Score(s, w); return s; }).OrderByDescending(s => s.score).Skip(AlkkaRule.Dull(w == 0 ? me : deok, (float)q.NextDouble(), all.Count)).First(); var m = w == 1 ? AlkkaRule.Miss(best, B(q) * deok, B(q) * .12f) : AlkkaRule.Miss(best, B(q) * me, B(q) * .12f); r.Shoot(m.id, m.dir, m.power); r.Run(); sc += r.t; if (w == 0) { a++; ag += r.Fell(1); ao += r.Fell(0); if (r.Fell(1) > 1) mu++; } else { h++; hg += r.Fell(0); } r.turn = 1 - w; }
                 lock (key) { mine += a; got += ag; own += ao; his += h; hisGot += hg; shots += r.shots; sec += sc; multi += mu; if (r.Winner == 0) win++; if (r.Winner < 0) tie++; }
-            }); b.AppendLine($"알까기 솜씨 {me:0.0}: 이긴 판 {100 * win / G}% 비김 {100 * tie / G}%, 한 판에 {shots / (float)G:0.0}번, 한 번에 떨군 알 나 {got / (float)mine:0.00} 덕배 {hisGot / (float)his:0.00}, 제 알 떨군 것 {own / (float)mine:0.00}, 둘 넘게 {100 * multi / mine}%, 구르는 시간 {sec / shots:0.00}초");
+            }); b.AppendLine($"알까기 내가 {me:0.0}도, 덕배가 {deok:0.0}도 빗나감: 이긴 판 {100 * win / G}% 비김 {100 * tie / G}%, 한 판에 {shots / (float)G:0.0}번, 한 번에 떨군 알 나 {got / (float)mine:0.00} 덕배 {hisGot / (float)his:0.00}, 제 알 떨군 것 {own / (float)mine:0.00}, 둘 넘게 {100 * multi / mine}%, 구르는 시간 {sec / shots:0.00}초");
         }
         var x = new AlkkaRule(); x.Lay(0, 1); var y = x.Copy(); foreach (var z in new[] { x, y }) { z.Shoot(2, new Vector2(1, .03f), .9f); z.Run(); } b.AppendLine("  같은 걸 넣으면 같은 결과: " + x.all.Zip(y.all, (p, o) => p.p == o.p && p.off == o.off).All(v => v));
     }
@@ -94,5 +94,4 @@ public static class MatdaeLab
         }
         finally { r.Dispose(); UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(sc); }
     }
-    static class Global { public const float Alkka = 2.6f; }
 }

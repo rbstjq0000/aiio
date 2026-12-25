@@ -43,7 +43,7 @@ public static class BuildSuper
         {
             var scene = EditorSceneManager.OpenScene(ScenePath); AssetDatabase.Refresh();
             var world = GameObject.Find("막힌 데").transform.parent;
-            foreach (var n in new[] { "화면 색", "boy", "lady", "Main Camera", "사진 자리", "막힌 데", "기둥", "icebox", "arcade", "stool", "pyeong", "화면 글", "deok", "gabang", "daeya", "딱지판", "딱지 화면", "crate", "알까기 자리", "흐림", "놀이 고르기", "서는 자리", "길목 새싹문구 앞" }) { var o = GameObject.Find(n); if (o) UnityEngine.Object.DestroyImmediate(o); }
+            foreach (var n in new[] { "화면 색", "boy", "lady", "Main Camera", "사진 자리", "막힌 데", "기둥", "icebox", "arcade", "stool", "pyeong", "화면 글", "deok", "gabang", "daeya", "딱지판", "딱지 화면", "crate", "내 손", "알까기 자리", "흐림", "놀이 고르기", "서는 자리", "길목 새싹문구 앞" }) { var o = GameObject.Find(n); if (o) UnityEngine.Object.DestroyImmediate(o); }
             foreach (var p in Put.Where(p => p.n == "icebox" || p.n == "arcade" || p.n == "stool" || p.n == "pyeong" || p.n == "gabang" || p.n == "daeya" || p.n == "crate")) Place(p.n, P(p.x, p.y, p.z), -p.a, p.hit, world);
             Post(); Sky(); Walls(world); Raise(); People(); Things(); Shots(); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
             if (Shot.Arg("nofolk", "0") == "1") foreach (var f in UnityEngine.Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None)) f.gameObject.SetActive(false);
@@ -343,7 +343,13 @@ public static class BuildSuper
     const float AlkX = -.35f, AlkY = -4.95f;
     static Alkka Stones(Toucher t, AudioSource song)
     {
-        var d = UnityEngine.Object.FindFirstObjectByType<Ddak>(); var g = new GameObject("알까기 자리"); g.transform.SetPositionAndRotation(P(AlkX, AlkY, .312f), Quaternion.Euler(0, 180, 0)); var a = g.AddComponent<Alkka>(); BuildPlaces.Hook(a, t, d.hud, d.cam, song, "알까기", d.me, d.him); a.home = false; a.stand = .48f; a.near = .8f; a.woodMat = Mat("baduk"); a.parts = BuildPlaces.Meshes("baduk"); a.marks = BuildPlaces.Icons("al", 2, i => (a.parts.First(m => m.name == "al" + i), a.woodMat, Quaternion.identity)); return a;
+        var d = UnityEngine.Object.FindFirstObjectByType<Ddak>(); var g = new GameObject("알까기 자리"); g.transform.SetPositionAndRotation(P(AlkX, AlkY, .312f), Quaternion.Euler(0, 180, 0)); var a = g.AddComponent<Alkka>(); BuildPlaces.Hook(a, t, d.hud, d.cam, song, "알까기", d.me, d.him); a.home = false; a.stand = .48f; a.near = .8f; a.woodMat = Mat("baduk"); a.parts = BuildPlaces.Meshes("baduk"); a.marks = BuildPlaces.Icons("al", 2, i => (a.parts.First(m => m.name == "al" + i), a.woodMat, Quaternion.identity)); a.son = Fist(LitTint, ShadeTint); return a;
+    }
+
+    // 내 눈 시점에서만 보이는 큰 손
+    internal static Son Fist(Color lit, Color shade)
+    {
+        var g = Place("son", Vector3.zero, 0, 0, null); g.name = "내 손"; g.transform.localScale = Vector3.one * .78f; var m = Cartoon("son"); m.SetFloat("_LineWidth", .0007f); m.SetFloat("_LinePixels", 2.4f); m.SetColor("_LitTint", lit); m.SetColor("_ShadeTint", shade); foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>()) { r.updateWhenOffscreen = true; r.quality = SkinQuality.Bone4; } return g.AddComponent<Son>();
     }
 
     static Ddak Board(Toucher t, AudioSource song)

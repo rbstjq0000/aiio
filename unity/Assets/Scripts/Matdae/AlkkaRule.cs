@@ -45,5 +45,7 @@ public class AlkkaRule
         var r = Copy(); r.Shoot(s.id, s.dir, s.power); r.Run(); float v = r.Fell(1 - w) - 1.15f * r.Fell(w); if (r.Left(1 - w) == 0) v += 4; if (r.Left(w) == 0) v -= 5;
         foreach (var a in r.all) if (!a.off) { float e = Mathf.Min(Hx - Mathf.Abs(a.p.x), Hz - Mathf.Abs(a.p.y)); v += (a.side == w ? -1 : 1) * .10f * Mathf.Clamp01(1 - e / .05f); } return v;
     }
+    // 서툴수록 제일 좋은 수를 못 보고 몇 번째로 좋은 걸 고름. u는 0~1 주사위
+    public static int Dull(float miss, float u, int n) => (int)(Mathf.InverseLerp(1.4f, 4.6f, miss) * u * Mathf.Min(26, n * .5f));
     public static Shot Miss(Shot s, float a, float p) { s.dir = Quaternion.Euler(0, 0, a) * s.dir; s.power = Mathf.Clamp(s.power * (1 + p), .1f, 1); return s; }
 }
