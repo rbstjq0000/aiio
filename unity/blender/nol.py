@@ -170,6 +170,17 @@ def nolD():
         for k in range(6): q = r.uniform(.85, 1.35); ball((q, q, q * .9), F(x + r.uniform(-.8, .8), 2.2 + r.uniform(-.7, .7), 3.6 + r.uniform(-.3, 1.2)), lf[k % 2], (0, 0, r.random() * 6), 3, lambda c, k=k, x=x: c * (1 + .28 * mnoise.noise(c * 1.7 + Vector((k + x, 0, 0))) + .12 * mnoise.noise(c * 5 + Vector((0, k, 0)))))
 
 
+def nolE():
+    """뛰어넘는 타이어 두 줄, 기어 들어가는 시멘트 토관. 경찰과 도둑에서 넘고 빠져나가는 자리"""
+    cn = concrete('tk', '#b7ab98', '#8a7f6e', 7, 1.4); cs = ('#c8403a', '#d9a42e', '#3d74ae', '#4c9160', '#e8e0cc')
+    def tire(x, y, k): lathe([(.17, -.10), (.36, -.115), (.415, -.07), (.43, 0), (.415, .07), (.36, .115), (.17, .10), (.20, 0), (.17, -.10)], (x, y, .03), PT('ty%d' % (k % 5), cs[k % 5], 5 + k % 5, .25), 40, (0, math.pi / 2, math.pi / 2 + R.uniform(-.05, .05))); [ball((.09, .05, .025), (x + R.uniform(-.3, .3), y + s * R.uniform(.12, .2), .0), bpy.data.materials.get('sd') or sand()) for s in (-1, 1)]
+    for i in range(4): tire(-11.2 + i * .82, -5.2, i); tire(5.95 + i * .82, 4.7, i + 2)
+    # 토관. 두께가 있는 큰 관을 반쯤 묻음. 양옆에 모래가 쌓임
+    X, Y, L_ = -5.1, -4.25, 2.4; lathe([(.50, -L_ / 2), (.63, -L_ / 2), (.66, -L_ / 2 + .03), (.66, -L_ / 2 + .20), (.61, -L_ / 2 + .24), (.61, L_ / 2 - .03), (.59, L_ / 2), (.50, L_ / 2), (.50, -L_ / 2)], (X, Y, .47), cn, 64, (0, math.pi / 2, 0))
+    for s in (-1, 1):
+        for i in range(5): ball((.42, .22, .16), (X - 1 + i * .5, Y + s * .60, -.02), bpy.data.materials.get('sd') or sand())
+
+
 def geune():
     """그네 하나. 매단 데가 원점"""
     st = steel('ch', '#8d9294', 1.0, 2); rb = plastic('seat', '#2b2a2c', .75, 1, .9)
@@ -253,7 +264,7 @@ if __name__ == '__main__':
         globals()[what](); obs = [q for q in bpy.data.objects if q.type == 'MESH']
         if prev:
             if what not in ('nolC', 'nolD'): obj('g', [(-60, -60, -.001), (60, -60, -.001), (60, 60, -.001), (-60, 60, -.001)], [(0, 1, 2, 3)], sand())
-            v = dict(nolA=((-1, -11, 4.2), (0, 2.5, .8), 66), nolB=((-2, -14, 6), (0, 4, .4), 66), nolC=((0, -8, 1.6), (0, 30, 9), 74), nolD=((0, -5, 1.5), (0, -30, 5.5), 84), geune=((1.4, -2.4, -.6), (0, 0, -1.0), 44), nolja=((.02, -.26, .22), (.01, .02, .03), 50), muk=((-.6, -1.7, 1.2), (0, 0, .6), 40), dalja=((.25, -.36, .32), (.02, .05, .04), 40), dalgo=((.7, -2.9, 1.7), (-.2, .3, .9), 48))[what]
+            v = dict(nolA=((-1, -11, 4.2), (0, 2.5, .8), 66), nolB=((-2, -14, 6), (0, 4, .4), 66), nolC=((0, -8, 1.6), (0, 30, 9), 74), nolD=((0, -5, 1.5), (0, -30, 5.5), 84), nolE=((-8.0, -8.6, 1.7), (-7.2, -4.4, .3), 62), geune=((1.4, -2.4, -.6), (0, 0, -1.0), 44), nolja=((.02, -.26, .22), (.01, .02, .03), 50), muk=((-.6, -1.7, 1.2), (0, 0, .6), 40), dalja=((.25, -.36, .32), (.02, .05, .04), 40), dalgo=((.7, -2.9, 1.7), (-.2, .3, .9), 48))[what]
             preview(A[-1], *v, (1200, 760), 28, power=3)
         else:
-            o = join(what, obs); soft(o, 42); bake(o, what, 1024 if what in ('geune',) else 4096 if what in ('nolA', 'nolC', 'nolB', 'nolD') else 2048, 10, floor=what in ('nolA', 'nolB', 'muk', 'dalgo')); one_material(o, what); L = split(o) if PARTS else [o]; export(what, [q for q in L if len(q.data.polygons)])
+            o = join(what, obs); soft(o, 42); bake(o, what, 1024 if what in ('geune',) else 4096 if what in ('nolA', 'nolC', 'nolB', 'nolD') else 2048, 10, floor=what in ('nolA', 'nolB', 'nolE', 'muk', 'dalgo')); one_material(o, what); L = split(o) if PARTS else [o]; export(what, [q for q in L if len(q.data.polygons)])

@@ -8,7 +8,8 @@ using UnityEngine;
 public abstract class Tte : Noli
 {
     public Acting[] pals; public string[] names; protected override bool Free => phase != "" && phase != "걸어감";
-    public class Kid { public Acting a; public FolkAnim f; public string name; public Mom m = new Mom(); public Mom.Nerve nerve = new Mom.Nerve(); public float skill, high, scale, y, clock, hopAt = 1; public Vector2 want, help; public int id, step; public Vector3 home; public Quaternion turn; public AudioSource mouth; public bool set; public float fell; }
+    public class Kid { public Acting a; public FolkAnim f; public string name; public Mom m = new Mom(); public Mom.Nerve nerve = new Mom.Nerve(); public float skill, high, scale, y, clock, hopAt = 1; public Vector2 want, help; public int id, step; public Vector3 home; public Quaternion turn; public AudioSource mouth; public bool set; public float fell, skid, slowPass = 1; public Vector2 vWas, acc; public Pass pass = new Pass(); public bool Busy => pass.t >= 0; }
+    public class Pass { public float t = -1, sec, high; public Vector2 from, to; public bool low, clean; public int hops, wall; }      // 넘기랑 빠져나가기. clean은 달리던 채로 딱 맞춰 넘은 것
     protected readonly List<Kid> kid = new List<Kid>(); protected Kid My => kid[0]; protected Kid Deok => kid[1];
     protected static readonly float[] High = { 1.10f, .94f, 1.04f, 1.26f, 1.20f, .84f, 1.42f };      // 나, 덕배, 현우, 은지, 보라, 동수, 덕순
 
@@ -25,15 +26,51 @@ public abstract class Tte : Noli
     protected void Block(Mom m) { foreach (var w in walls) { float dx = m.p.x - w.x, dz = m.p.y - w.y, ox = w.z + Girth - Mathf.Abs(dx), oz = w.w + Girth - Mathf.Abs(dz); if (ox <= 0 || oz <= 0) continue; if (ox < oz) { float s = Mathf.Sign(dx); m.p.x += s * ox; if (m.v.x * s < 0) m.v.x *= -.1f; } else { float s = Mathf.Sign(dz); m.p.y += s * oz; if (m.v.y * s < 0) m.v.y *= -.1f; } } }
     protected bool See(Vector2 a, Vector2 b, float low = .9f) { for (int i = 0; i < walls.Count; i++) { if (tall[i] < low) continue; var w = walls[i]; float t0 = 0, t1 = 1; var d = b - a; bool Cut(float o, float q, float c, float r) { if (Mathf.Abs(q) < 1e-5f) return Mathf.Abs(o - c) < r; float x = (c - r - o) / q, y = (c + r - o) / q; if (x > y) (x, y) = (y, x); t0 = Mathf.Max(t0, x); t1 = Mathf.Min(t1, y); return t0 < t1; } if (Cut(a.x, d.x, w.x, w.z) && Cut(a.y, d.y, w.y, w.w)) return false; } return true; }
     // 애들끼리는 겹치지 않고 살짝 밀림
-    protected void Bump(float r = .19f) { for (int i = 0; i < kid.Count; i++) for (int j = i + 1; j < kid.Count; j++) { var a = kid[i].m; var b = kid[j].m; if (kid[i].set || kid[j].set) continue; var d = b.p - a.p; float q = d.magnitude, o = r * 2 - q; if (o <= 0 || q < 1e-4f) continue; d /= q; a.p -= d * o * .5f; b.p += d * o * .5f; float s = Vector2.Dot(a.v - b.v, d); if (s > 0) { a.v -= d * s * .45f; b.v += d * s * .45f; } } }
+    protected void Bump(float r = .19f) { for (int i = 0; i < kid.Count; i++) for (int j = i + 1; j < kid.Count; j++) { var a = kid[i].m; var b = kid[j].m; if (kid[i].set || kid[j].set || kid[i].Busy || kid[j].Busy) continue; var d = b.p - a.p; float q = d.magnitude, o = r * 2 - q; if (o <= 0 || q < 1e-4f) continue; d /= q; a.p -= d * o * .5f; b.p += d * o * .5f; float s = Vector2.Dot(a.v - b.v, d); if (s > 0) { a.v -= d * s * .45f; b.v += d * s * .45f; } } }
 
     protected void Pose(Kid k, float dt, bool frozen = false)
     {
         var m = k.m; var t = k.a.transform; float lx = m.lean.x, lz = m.lean.y; k.f.still = frozen; k.f.speed = frozen ? 0 : m.one ? 0 : m.Speed; k.f.dash = m.one ? 0 : Mathf.InverseLerp(1.9f, 2.7f, m.Speed); k.f.arms = Mathf.MoveTowards(k.f.arms, frozen || m.one ? Mathf.Clamp01(m.Tilt * 1.5f + m.leanV.magnitude * .5f) : 0, dt * 4);
-        k.fell = Mathf.MoveTowards(k.fell, m.down ? 1 : 0, dt * (m.down ? 5 : 2)); var q = stage.rotation * Quaternion.Euler(0, 90 - m.yaw * Mathf.Rad2Deg, 0); var ax = stage.TransformDirection(new Vector3(lz, 0, -lx)); float ang = Mathf.Min(ax.magnitude * (third ? 105 : 62), third ? 34 : 24) * (1 - k.fell);
+        k.fell = Mathf.MoveTowards(k.fell, m.down ? 1 : 0, dt * (m.down ? 5 : 2)); var q = stage.rotation * Quaternion.Euler(0, 90 - m.yaw * Mathf.Rad2Deg, 0); var ax = stage.TransformDirection(new Vector3(lz, 0, -lx)); float ang = Mathf.Min(ax.magnitude * (third ? 105 : 62), third ? 34 : 24) * (1 - k.fell); if (dt > 0) { k.acc = Vector2.Lerp(k.acc, frozen || m.one || m.down ? Vector2.zero : Vector2.ClampMagnitude((m.v - k.vWas) / dt, 15), 1 - Mathf.Exp(-9 * dt)); k.vWas = m.v; } var lead = stage.TransformDirection(new Vector3(k.acc.y, 0, -k.acc.x)); q = Quaternion.AngleAxis(lead.magnitude * 1.25f, lead.sqrMagnitude > 1e-6f ? lead.normalized : Vector3.up) * q;
         t.SetPositionAndRotation(W(new Vector3(m.p.x, k.y, m.p.y)), Quaternion.AngleAxis(ang, ax.sqrMagnitude > 1e-8f ? ax.normalized : Vector3.up) * q);
         if (m.down && k.a.want < 1) { k.a.Go(Flop, 3.4f, .62f); k.a.Face(2); Snd("kung", .5f * Near(k)); puffs.Dust(m.p, 1, 10); }
     }
+    // ── 막힌 것 넘기, 빠져나가기 ── 타이어나 시소는 뛰어넘고, 토관, 뺑뺑이, 미끄럼틀 밑은 숙여서 지나감. 달리던 채로 알맞게 떨어져서 누르면 안 느려짐
+    protected int First(Vector2 a, Vector2 b, float g, int skip = -1)
+    {
+        int best = -1; float bt = 1; var d = b - a; for (int i = 0; i < walls.Count; i++) { if (i == skip) continue; var w = walls[i]; float t0 = 0, t1 = 1; bool Cut(float o, float q, float c, float r) { if (Mathf.Abs(q) < 1e-5f) return Mathf.Abs(o - c) < r; float x = (c - r - o) / q, y = (c + r - o) / q; if (x > y) (x, y) = (y, x); t0 = Mathf.Max(t0, x); t1 = Mathf.Min(t1, y); return t0 < t1; } if (Cut(a.x, d.x, w.x, w.z + g) && Cut(a.y, d.y, w.y, w.w + g) && t0 < bt) { bt = t0; best = i; } } return best;
+    }
+    protected bool Inside(Vector2 p, float g) { foreach (var w in walls) if (Mathf.Abs(p.x - w.x) < w.z + g && Mathf.Abs(p.y - w.y) < w.w + g) return true; return false; }
+    protected bool CanPass(Vector2 p, Vector2 dir, out Pass ps, float far = .80f)
+    {
+        ps = null; float bg = 9; for (int i = 0; i < walls.Count; i++)
+        {
+            var w = walls[i]; if (w.z > 5 || w.w > 5) continue; float dx = p.x - w.x, dy = p.y - w.y, ox = Mathf.Abs(dx) - w.z, oy = Mathf.Abs(dy) - w.w; bool alongX = ox > oy; float gap = alongX ? ox : oy; if (gap > far || gap > bg || Mathf.Min(ox, oy) > .12f) continue; float thick = 2 * (alongX ? w.z : w.w); if (thick > 2.6f || thick < .2f || Mathf.Max(w.z, w.w) < .4f) continue; bool low = tall[i] < .85f; if (!low && tall[i] < 1.3f && alongX != w.z > w.w) continue;
+            var n = alongX ? new Vector2(-Mathf.Sign(dx), 0) : new Vector2(0, -Mathf.Sign(dy)); if (Vector2.Dot(dir, n) < .45f) continue; float side = Mathf.Clamp(alongX ? dy : dx, -(alongX ? w.w : w.z) + .15f, (alongX ? w.w : w.z) - .15f); if (!low && tall[i] < 1.3f) side = 0; var to = alongX ? new Vector2(w.x + n.x * (w.z + .30f), w.y + side) : new Vector2(w.x + side, w.y + n.y * (w.w + .30f)); if (Inside(to, .18f)) continue; bg = gap; float len = (to - p).magnitude; ps = new Pass { from = p, to = to, low = low, high = low ? tall[i] * .62f + .12f : 0, hops = low ? Mathf.Max(1, Mathf.RoundToInt((thick + .3f) / 1.0f)) : 0, wall = i, clean = gap > .16f, sec = len };
+        }
+        return ps != null;
+    }
+    protected bool Leap_(Kid k, Vector2 dir) { if (k.Busy || k.m.down || !CanPass(k.m.p, dir, out var ps)) return false; float s = k.m.Speed; ps.clean &= s > 2.7f; float len = ps.sec; ps.sec = (ps.low ? len / (ps.clean ? Mathf.Max(3.5f, s) : 2.2f) : len / (ps.clean ? 2.9f : 2.0f)) * k.slowPass + (ps.clean ? .03f : .13f); ps.t = 0; k.pass = ps; Snd(ps.low ? "hwak" : "sarak", .5f * Near(k), ps.low ? .8f : .9f); if (ps.low) puffs.Dust(k.m.p, .4f, 5); if (k.id == 0) Rumble(.3f, .06f); return true; }
+    bool Passing(Kid k, float dt)
+    {
+        var s = k.pass; if (s.t < 0) return false; s.t += dt / s.sec; float u = Mathf.Clamp01(s.t); var d = s.to - s.from; k.m.p = Vector2.Lerp(s.from, s.to, u); k.m.v = d / s.sec; k.m.lean = k.m.leanV = Vector2.zero; Aim(k.m, d, dt, 18);
+        if (s.low) { float a = Mathf.Abs(Mathf.Sin(u * s.hops * Mathf.PI)); k.f.hop = a * s.high; k.f.fold[0] = a * .85f; k.f.fold[1] = a * .55f; var w = walls[s.wall]; if (s.hops == 1) { k.a.reach = W(new Vector3((s.from.x + s.to.x) / 2, tall[s.wall], (s.from.y + s.to.y) / 2)) + stage.TransformDirection(F3(new Vector2(d.y, -d.x).normalized)) * .22f; k.a.reachW = Mathf.Sin(u * Mathf.PI); } }
+        else { k.f.crouch = Mathf.Lerp(k.f.crouch, .42f, 1 - Mathf.Exp(-16 * dt)); }
+        if (s.t >= 1) { s.t = -1; k.f.hop = 0; k.f.fold[0] = k.f.fold[1] = 0; k.a.reachW = 0; if (s.low) { Snd("step", .6f * Near(k), .8f); puffs.Dust(k.m.p, .5f, 7); if (k.id == 0) cam.Shake(.10f); } if (!s.clean) k.m.v *= .55f; }
+        return true;
+    }
+    // 발로 뛰기. 달리다 확 돌면 발을 박고 미끄러졌다가 튀어 나감
+    protected void Drive(Kid k, float dt, float push)
+    {
+        if (Passing(k, dt)) return; var m = k.m; float s = m.Speed; k.skid -= dt; if (s > 2.8f && k.want.sqrMagnitude > 1 && Vector2.Dot(k.want.normalized, m.v / s) < -.2f && k.skid < -.35f) { k.skid = .13f; Snd("sabak", .55f * Near(k), .8f); puffs.Dust(m.p + m.v * .06f, .55f, 7); }
+        m.push = k.skid > -.2f && k.skid < 0 ? push * 1.35f : push; m.grip = push * 1.2f; m.Step(dt, k.skid > 0 ? Vector2.zero : k.want, Vector2.zero); m.lean *= Mathf.Exp(-5 * dt); if (m.down) Up(k); Block(m);
+    }
+    // 돌아가는 길. 막은 것의 모서리 가운데 덜 도는 쪽으로. side를 주면 그쪽으로만 돎
+    protected Vector2 Route(Vector2 p, Vector2 to, int side = 0)
+    {
+        int w = First(p, to, .14f); var d = to - p; if (w < 0) return d.sqrMagnitude < 1e-4f ? Vector2.zero : d.normalized; var q = walls[w]; float best = 99; var at = to; for (int i = 0; i < 4; i++) { var c = new Vector2(q.x + (i % 2 == 0 ? 1 : -1) * (q.z + .40f), q.y + (i < 2 ? 1 : -1) * (q.w + .40f)); var e = c - p; if (e.magnitude < .16f || First(p, c, .14f) == w || Inside(c, .10f)) continue; float s = d.x * e.y - d.y * e.x, cost = e.magnitude + (to - c).magnitude + (First(c, to, .14f) == w ? 1.2f : 0) + (side != 0 && s * side < 0 ? 5 : 0); if (cost < best) { best = cost; at = c; } } return (at - p).normalized;
+    }
+
     // 엉덩방아
     protected static readonly Acting.Pose Flop = new Acting.Pose().Hip(0, -.44f, -.10f, -16).Back(10, 0, 0, 12, 0, 0).Head(-6).Hand(.26f, .10f, -.16f, -.26f, .10f, -.16f).Elbow(.6f, .6f, .9f, .9f).Foot(.07f, .02f, .30f, -.07f, .02f, .30f).Tip(-18, -18, 14, -14);
     protected static readonly Acting.Pose Hide_ = new Acting.Pose().Hip(0, -.035f, .03f, 9).Back(8, 0, 0, 9, 0, 0).Head(12).Hand(.075f, .985f, .235f, -.075f, .985f, .235f).Elbow(1.8f, 1.8f, .2f, .2f).Foot(.03f, 0, -.03f, -.03f, 0, .03f).Tip(0, 0, 8, -8);      // 나무에 팔 대고 눈 가림
@@ -68,11 +105,14 @@ public abstract class Tte : Noli
     void Chase_(float fov)
     {
         float dt = Time.deltaTime; var m = My.m; var b = Behind; for (int i = 0; i < 2; i++) if (used[i] >= 0 && Time.frameCount - used[i] > 1) { float w = Mathf.MoveTowards(i == 0 ? My.a.reachW : My.a.reachW2, 0, dt * 7); if (i == 0) My.a.reachW = w; else My.a.reachW2 = w; if (w <= 0) used[i] = -9; }
-        fovNow = Mathf.Lerp(fovNow, fov, 1 - Mathf.Exp(-9 * dt)); fov = fovNow; float pit = Mathf.Clamp(b.z + lookP * .75f, -1.05f, .35f), want = b.x * close * (1 + My.f.dash * .10f); var dir = F3(Ahead) * Mathf.Cos(pit) + Vector3.up * Mathf.Sin(pit); lift_ = Mathf.Lerp(lift_, My.f.crouch * .6f + (m.down ? .35f : 0), 1 - Mathf.Exp(-8 * dt)); side_ = Vector2.Lerp(side_, m.p, 1 - Mathf.Exp(-22 * dt)); if ((side_ - m.p).magnitude > 1.2f) side_ = m.p;
-        var piv = new Vector3(side_.x, b.y - lift_ + My.a.hop * .35f, side_.y) + F3(Right_) * .26f * Mathf.Min(1, close); float free = want; for (float d = .3f; d < want; d += .08f) { var p = piv - dir * d; bool hit = p.y < .12f; for (int i = 0; i < walls.Count && !hit; i++) { var w = walls[i]; hit = (w.z > 5 || w.w > 5 ? 1.0f : tall[i]) > p.y - .05f && Mathf.Abs(p.x - w.x) < w.z + .10f && Mathf.Abs(p.z - w.y) < w.w + .10f; } foreach (var o in posts) hit |= new Vector2(p.x - o.x, p.z - o.y).magnitude < o.z; if (hit) { free = d - .08f; break; } }
+        fovNow = Mathf.Lerp(fovNow, fov, 1 - Mathf.Exp(-9 * dt)); fov = fovNow; float pit = Mathf.Clamp(b.z + lookP * .75f, -1.05f, .35f), want = b.x * close * wide * (1 + My.f.dash * .10f); Peek(dt); wideNow = Mathf.Lerp(wideNow, wide, 1 - Mathf.Exp(-3 * dt)); want *= wideNow / wide; var ah = Spin_(Ahead); var ri = Spin_(Right_); var dir = F3(ah) * Mathf.Cos(pit) + Vector3.up * Mathf.Sin(pit); lift_ = Mathf.Lerp(lift_, My.f.crouch * .6f + (m.down ? .35f : 0), 1 - Mathf.Exp(-8 * dt)); side_ = Vector2.Lerp(side_, m.p, 1 - Mathf.Exp(-22 * dt)); if ((side_ - m.p).magnitude > 1.2f) side_ = m.p;
+        var piv = new Vector3(side_.x, b.y - lift_ + My.a.hop * .35f, side_.y) + F3(ri) * .26f * Mathf.Min(1, close); float free = want; for (float d = .3f; d < want; d += .08f) { var p = piv - dir * d; bool hit = p.y < .12f; for (int i = 0; i < walls.Count && !hit; i++) { var w = walls[i]; if (tall[i] > 1.3f && w.z < 5 && w.w < 5) continue; hit = (w.z > 5 || w.w > 5 ? 1.0f : tall[i]) > p.y - .05f && Mathf.Abs(p.x - w.x) < w.z + .10f && Mathf.Abs(p.z - w.y) < w.w + .10f; } foreach (var o in posts) hit |= new Vector2(p.x - o.x, p.z - o.y).magnitude < o.z; if (hit) { free = d - .08f; break; } }
         far_ = Mathf.Lerp(far_, Mathf.Max(.45f, free), 1 - Mathf.Exp(-(free < far_ ? 20 : 4) * dt)); camP = piv - dir * far_; camD = dir; cam.roll = Mathf.Lerp(cam.roll, -Vector2.Dot(m.v, Right_) * .45f, 1 - Mathf.Exp(-8 * dt)); cam.clear = true; cam.To(camP, camP + dir * 3, fov - 6 + My.f.dash * 6, 0, .12f);
         Veil(My, far_ < (veiled[0] ? .85f : .70f)); foreach (var k in kid) if (k.id > 0) { var d = new Vector3(k.m.p.x, .85f, k.m.p.y) - camP; float z = Vector3.Dot(d, dir), o = (d - dir * z).magnitude; Veil(k, z > -.3f && z < (veiled[k.id] ? .98f : .85f) && o < 1.1f && z < far_ - .25f); }
     }
+    // Q나 오른쪽 단추를 누르고 있는 동안만 뒤를 봄. 발은 그대로 앞으로 뜀
+    float peek, wideNow = 1; protected float wide = 1; protected bool Behind_ => peek > 1.6f; void Peek(float dt) { var kb = UnityEngine.InputSystem.Keyboard.current; var ms = UnityEngine.InputSystem.Mouse.current; bool b = kb != null && kb.qKey.isPressed || ms != null && ms.rightButton.isPressed; peek = Mathf.MoveTowards(peek, b ? Mathf.PI : 0, dt * 16); }
+    Vector2 Spin_(Vector2 d) { float c = Mathf.Cos(peek), s = Mathf.Sin(peek); return new Vector2(d.x * c - d.y * s, d.x * s + d.y * c); }
     // 내 몸이 보는 쪽. 등 뒤 시점에서는 가는 쪽으로 몸을 돌림
     protected void Face_(float dt, bool lockOn = false) { if (!third) { My.m.yaw = -lookY; return; } var k = My.want; Aim(My.m, !lockOn && k.sqrMagnitude > .2f ? k : lockOn || Pad.Hit ? Ahead : Vector2.zero, dt, 13); }
 
@@ -99,13 +139,13 @@ public abstract class Tte : Noli
             var fing = Vector3.Lerp((f + up * (.5f + .7f * Mathf.Max(0, w)) - r * s * .15f).normalized, (f * .8f + r * s * .75f + up * .1f).normalized, bob); var back = Vector3.Lerp((r * s + up * .2f).normalized, up, bob); fing = Vector3.Slerp(fing, (f + up * .35f).normalized, q); back = Vector3.Slerp(back, up, q); h.Palm(W(at), stage.TransformDirection(fing), stage.TransformDirection(back), Son.Pose.Mix(Son.Fist, Son.Flat, Mathf.Max(bob, q)));
         }
     }
-    [System.NonSerialized] public bool kW, kA, kS, kD, kSpace;      // 시험 손이 누를 자판
+    [System.NonSerialized] public bool kW, kA, kS, kD, kSpace, kR, kQ;      // 시험 손이 누를 자판
     protected void Press(Vector2 to) { float x = Vector2.Dot(to, Right_), y = Vector2.Dot(to, Ahead); kW = y > .25f; kS = y < -.25f; kD = x > .25f; kA = x < -.25f; }
     protected bool Swipe(float fast = 1.1f) => stroke.magnitude / Mathf.Max(Time.deltaTime, .004f) > fast;      // 마우스를 휙
     protected Vector2 Keys(float fast) { var k = Pad.Move; return Vector2.ClampMagnitude(Ahead * k.y + Right_ * k.x * .85f, 1) * fast; }
     protected void Pant(float dt) { heart -= dt; }
     protected override void Keep() { }
-    protected override void Wipe() { son.ghost = left.ghost = null; foreach (var k in kid) Veil(k, false); close = 1; Tidy(false); foreach (var g in marks_) if (g) Destroy(g); marks_.Clear(); cam.roll = 0; cam.clear = false; son.Hide(); left.Hide(); foreach (var k in kid) { k.f.still = false; k.f.dash = k.f.arms = k.f.crouch = k.f.speed = 0; k.f.fold[0] = k.f.fold[1] = 0; k.f.look = null; k.a.hop = 0; k.m.Stand(k.m.p, k.m.yaw); k.a.Off(); k.a.Face(0); if (k.id > 0) { k.a.transform.SetPositionAndRotation(k.home, k.turn); } else { var p = W(new Vector3(k.m.p.x, k.y, k.m.p.y)); k.a.transform.SetPositionAndRotation(p, Quaternion.Euler(0, k.a.transform.eulerAngles.y, 0)); } } foot[1] = L(Deok.home); }
+    protected override void Wipe() { son.ghost = left.ghost = null; foreach (var k in kid) Veil(k, false); close = wide = 1; peek = 0; Tidy(false); foreach (var g in marks_) if (g) Destroy(g); marks_.Clear(); cam.roll = 0; cam.clear = false; son.Hide(); left.Hide(); foreach (var k in kid) { k.f.still = false; k.f.dash = k.f.arms = k.f.crouch = k.f.speed = 0; k.f.fold[0] = k.f.fold[1] = 0; k.f.look = null; k.f.lookWide = 100; k.f.hop = k.f.lean = 0; k.pass.t = -1; k.a.hop = 0; k.m.Stand(k.m.p, k.m.yaw); k.a.Off(); k.a.Face(0); if (k.id > 0) { k.a.transform.SetPositionAndRotation(k.home, k.turn); } else { var p = W(new Vector3(k.m.p.x, k.y, k.m.p.y)); k.a.transform.SetPositionAndRotation(p, Quaternion.Euler(0, k.a.transform.eulerAngles.y, 0)); } } foot[1] = L(Deok.home); }
     protected override IEnumerator Match() { Tidy(false); Tidy(true); foreach (var k in kid) { var p = L(k.a.transform.position); k.m.Stand(new Vector2(p.x, p.z), YawOf(k.a.transform)); k.a.Off(); k.fell = 0; } yield return Rounds(); }
     protected abstract IEnumerator Rounds();
     protected float YawOf(Transform t) { var d = stage.InverseTransformDirection(t.forward); return Mathf.Atan2(d.z, d.x); }

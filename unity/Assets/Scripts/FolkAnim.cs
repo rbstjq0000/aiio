@@ -17,7 +17,7 @@ public class FolkAnim : MonoBehaviour
     [HideInInspector] public float lean, tiptoe, hop;          // 앞으로 숙인 각도, 까치발(0~1), 붕 뜬 높이
     // 떼로 뛰는 놀이. dash 전력 달리기(0~1), still이면 걸음 도중 그대로 얼어붙음, fold는 접어 든 다리(깽깽이. 0이 자기 오른쪽), arms는 균형 잡느라 벌린 팔
     [HideInInspector] public float dash, arms, crouch; [HideInInspector] public bool still; [HideInInspector] public readonly float[] fold = new float[2]; float skipWas;
-    [HideInInspector] public float lookTilt = 24;              // 고개를 위아래로 돌릴 수 있는 만큼
+    [HideInInspector] public float lookWide = 100; [HideInInspector] public float lookTilt = 24;              // 고개를 위아래로 돌릴 수 있는 만큼
     public Vector3 wrist = new Vector3(.170f, .612f, .018f);   // 처음 자세에서 손목 자리. 손에 뼈가 없어서 적어 둠
 
     // 손 뻗기. w가 1이면 at에 손이 닿음. ext는 손목에서 더 나간 길이, spread는 팔꿈치를 벌린 정도, roll은 손목 비튼 각도
@@ -261,8 +261,8 @@ public class FolkAnim : MonoBehaviour
         {
             var d = transform.InverseTransformPoint(look.position) - transform.InverseTransformPoint(head.t.position);
             float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-            if (d.magnitude < lookRange && Mathf.Abs(yaw) < 100)
-                want = new Vector2(Mathf.Clamp(yaw, -62, 62), Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -lookTilt, lookTilt));
+            if (d.magnitude < lookRange && Mathf.Abs(yaw) < lookWide)
+                want = new Vector2(Mathf.Clamp(yaw, -62 - (lookWide - 100) * .25f, 62 + (lookWide - 100) * .25f), Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -lookTilt, lookTilt));
         }
         gaze = dt > 0 ? Vector2.Lerp(gaze, want, 1 - Mathf.Exp(-4.5f * dt)) : want;
         // 몸이 어떻게 비틀려도 눈은 앞을 봄. 대신 통통 뛸 때 한 박자 늦게 끄덕임

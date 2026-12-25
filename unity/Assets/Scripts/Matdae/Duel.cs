@@ -6,7 +6,7 @@ using UnityEngine;
 public abstract class Duel : Thing
 {
     public Transform stage; public Acting me, him; public DdakCam cam; public FollowCam walkCam; public Material ringMat, puffMat; public AudioSource ear, mouth0, mouth1, song; public Talk talk; public Hud hud; public float stand = .60f; public bool home = true;      // home이면 처음부터 덕배가 여기 있음
-    [HideInInspector] public string phase = ""; protected virtual bool Free => false; protected Puffs puffs; protected bool on, met; protected float pace = 1; bool hitNow, hitWas, done; float songVol; readonly string[] lastSaid = new string[2]; protected readonly Vector3[] foot = new Vector3[2]; protected readonly float[] step = new float[2]; readonly float[] stepV = new float[2], stepNow = new float[2];
+    [HideInInspector] public string phase = ""; public virtual string Shot => phase; protected virtual bool Free => false; protected Puffs puffs; protected bool on, met; protected float pace = 1; bool hitNow, hitWas, done; float songVol; readonly string[] lastSaid = new string[2]; protected readonly Vector3[] foot = new Vector3[2]; protected readonly float[] step = new float[2]; readonly float[] stepV = new float[2], stepNow = new float[2];
 
     // ── 내 눈 ── 켜면 내 몸은 안 보이고 큰 손만 보임. son은 오른손, left는 왼손
     public Son son, left; protected bool fp; protected virtual float Big => 1; protected virtual Vector3 Arm => new Vector3(.155f, -.15f, -.07f); protected virtual float Elbow => .55f; protected virtual Vector2 Bent => new Vector2(10, 20);      // 손 크기, 눈에서 어깨까지(오른쪽, 위, 앞), 팔꿈치가 벌어지는 만큼, 손목이 꺾이는 끝
