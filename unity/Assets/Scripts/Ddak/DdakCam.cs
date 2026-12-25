@@ -10,8 +10,9 @@ public class DdakCam : MonoBehaviour
 
     void OnEnable() { hard = false; cam = GetComponent<Camera>(); if (blur && blur.profile.TryGet(out dof)) { } p0 = p1 = fp = stage.InverseTransformPoint(transform.position); l0 = l1 = lp = stage.InverseTransformPoint(transform.position + transform.forward * 2.5f); f0 = f1 = cam.fieldOfView; t = 1; shake = push = pushV = back = sx = sy = 0; keep.Clear(); o = off = ov = Vector3.zero; at = l1; focus = 2.5f; }
 
+    [System.NonSerialized] public bool clear;      // 뒤 흐림 끄기. 홀로그램은 깊이를 안 남겨서 같이 흐려짐
     bool hard; public void Cut() => hard = true;      // 바로 다음 To는 끊어서 넘어감
-    public void To(Vector3 p, Vector3 look, float fov, float sec = .8f, float drift = 1) { if (hard) { hard = false; sec = 0; } p0 = fp; l0 = lp; f0 = Mathf.Lerp(f0, f1, S(t)); p1 = p; l1 = look; f1 = fov; this.sec = Mathf.Max(sec, .001f); t = sec <= 0 ? 1 : 0; if (sec <= 0) { cut = true; p0 = p; l0 = look; f0 = fov; } at = look; this.drift = drift; }
+    public void To(Vector3 p, Vector3 look, float fov, float sec = .8f, float drift = 1) { if (hard) { hard = false; sec = 0; } p0 = fp; l0 = lp; f0 = Mathf.Lerp(f0, f1, S(t)); p1 = p; l1 = look; f1 = fov; this.sec = Mathf.Max(sec, .001f); t = sec <= 0 ? 1 : 0; if (sec <= 0) { cut = true; p0 = fp = p; l0 = lp = look; f0 = fov; } at = look; this.drift = drift; }
     public void Move(Vector3 p, Vector3 look) { p1 = p; l1 = look; at = look; }      // 가던 길이면 끝자리만, 다 왔으면 바로 그 자리로. 내 눈 시점에서 매 화면마다 부름
     [System.NonSerialized] public Vector3 off; Vector3 o, ov;   // 노는 자리가 옮겨 간 만큼 카메라도 따라감
     public void Shake(float k) { shake = Mathf.Min(1.2f, shake + k); }
@@ -42,7 +43,7 @@ public class DdakCam : MonoBehaviour
         float N(float a, float s) => Mathf.PerlinNoise(clock * s, a) - .5f;
         var p = Vector3.Lerp(fp, lp, push * .16f) + new Vector3(N(1, .35f), N(2, .3f) * .6f, N(3, .33f)) * .045f * drift; o = cut ? off : Vector3.SmoothDamp(o, off, ref ov, .38f, 99, dt); var q = stage.rotation * Quaternion.LookRotation(lp - p); float k = shake * shake, view = Mathf.Lerp(f0, f1, u) * (1 - push * .05f); p += o; Frame(ref p, q, view, dt, cut); if (cut) { focus = Vector3.Dot(stage.TransformPoint(at) - stage.TransformPoint(p), q * Vector3.forward); cut = false; }
         q *= Quaternion.Euler(N(4, 26) * 5.5f * k, N(5, 26) * 5.5f * k, N(6, 22) * 7 * k); transform.SetPositionAndRotation(stage.TransformPoint(p), q); cam.fieldOfView = view;
-        focus = Mathf.Lerp(focus, Vector3.Dot(stage.TransformPoint(at) - transform.position, transform.forward), 1 - Mathf.Exp(-9 * dt)); if (dof) { dof.focusDistance.Override(Mathf.Max(.2f, focus)); dof.aperture.Override(Mathf.Clamp(30 / (focus * focus), 4, 32)); } if (blur) blur.weight = Mathf.MoveTowards(blur.weight, 1, dt * 2);
+        focus = Mathf.Lerp(focus, Vector3.Dot(stage.TransformPoint(at) - transform.position, transform.forward), 1 - Mathf.Exp(-9 * dt)); if (dof) { dof.focusDistance.Override(Mathf.Max(.2f, focus)); dof.aperture.Override(Mathf.Clamp(30 / (focus * focus), 4, 32)); } if (blur) blur.weight = clear ? 0 : Mathf.MoveTowards(blur.weight, 1, dt * 2);
     }
 
     void OnDisable() { if (blur) blur.weight = 0; }

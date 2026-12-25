@@ -26,6 +26,7 @@ public class Hud : MonoBehaviour
     public float Row(int s) => row[s].Count == 0 ? 0 : 70 + row[s].Count * gap[s];   // 위쪽 구석에 딱지 그림이 차지한 폭. 말풍선이 비켜 감
     public void Show(bool on) => want = on ? 1 : 0;
     public float Wide => big.alpha > .05f ? big.preferredWidth / 2 + 36 : 0;
+    public void Dim(bool on) { foreach (var q in row) foreach (var c in q) if (c.i) c.i.enabled = !on; }      // 장면 볼 때 점수 그림 감춤
     public void Big(string s, float sec, Color? c = null) { big.text = s; foreach (var u in under) u.text = s; big.color = c ?? Cream; bigT = 0; bigSec = sec; }
 
     // 딱지 이름이랑 성질. 비우면 사라짐
