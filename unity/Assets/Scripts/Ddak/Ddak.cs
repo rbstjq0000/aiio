@@ -29,8 +29,8 @@ public partial class Ddak : Thing
     Vector3 At(Vector2 p, float y = 0) => stage.TransformPoint(new Vector3(p.x, y + Floor(p.x, p.y), p.y));
 
     // 문방구 앞에서는 덕배가 팽이판 쪽에 있다가 부르면 걸어옴
-    Vector3 HisSpot => stage.TransformPoint(new Vector3(Stand, 0, 0)); bool Here { get { if (!rubber || on) return true; var d = him.transform.position - HisSpot; d.y = 0; return d.sqrMagnitude < .01f + (phase == "" ? pos[1].sqrMagnitude * 1.2f : 0); } }
-    IEnumerator Over() { yield return Duel.Over(him, HisSpot, stage.eulerAngles.y - 90, Acting.Squat); }
+    Vector3 HisSpot => stage.TransformPoint(new Vector3(Stand, 0, 0)); bool Here { get { if (on) return true; var d = him.transform.position - HisSpot; d.y = 0; return d.sqrMagnitude < .01f + (phase == "" ? pos[1].sqrMagnitude * 1.2f : 0); } }
+    bool coming; IEnumerator Over() { coming = true; yield return Duel.Over(him, HisSpot, stage.eulerAngles.y - 90, Acting.Squat); coming = false; }
 
     void Start()
     {
@@ -44,7 +44,7 @@ public partial class Ddak : Thing
     {
         hitWas = hitNow; hitNow = Pad.Hit;
         if (talk && hud) { talk.part = on ? hud.Wide : 0; talk.left = hud.Row(0); talk.right = hud.Row(1); } if (!(on && phase.EndsWith("겨누기") && (seat[0].hold > 0 || seat[1].hold > 0))) for (int i = 0; i < 2; i++) air[i] = Mathf.MoveTowards(air[i], on && Talking(i) ? 1 : 0, Time.unscaledDeltaTime * 2.2f);
-        if (!on) { if (rubber && (!Here || phase != "")) { foreach (var s in stack) if (s) s.gameObject.SetActive(false); if (idle) idle.gameObject.SetActive(false); return; } if (rubber && !idle.gameObject.activeSelf) { idle.gameObject.SetActive(true); idle.Hold(him.folk.palm); foreach (var s in stack) s.gameObject.SetActive(true); } if (pos[1].sqrMagnitude > 1e-7f || Mathf.Abs(step[1]) > 1e-4f) Place(1, .25f); var h = me.Head.position; bool near = (h - him.Head.position).sqrMagnitude < 9; him.See(near ? h : stage.TransformPoint(new Vector3(.1f, 0, 0)), 1); return; }
+        if (!on) { if (!Here || rubber && phase != "") { foreach (var s in stack) if (s) s.gameObject.SetActive(false); if (idle) idle.gameObject.SetActive(false); return; } if (!idle.gameObject.activeSelf) { idle.gameObject.SetActive(true); idle.Hold(him.folk.palm); foreach (var s in stack) s.gameObject.SetActive(true); } if (pos[1].sqrMagnitude > 1e-7f || Mathf.Abs(step[1]) > 1e-4f) Place(1, .25f); var h = me.Head.position; bool near = (h - him.Head.position).sqrMagnitude < 9; him.See(near ? h : stage.TransformPoint(new Vector3(.1f, 0, 0)), 1); return; }
         Time.timeScale = pace; Place(0, .15f); Place(1, .19f); cam.off = new Vector3(spot.x, 0, spot.y);
         Keep();
         if (song) song.volume = Mathf.MoveTowards(song.volume, songVol * .45f, Time.unscaledDeltaTime * .3f);
@@ -80,9 +80,9 @@ public partial class Ddak : Thing
     // ── 시작이랑 끝 ──
     public override IEnumerator Use(Toucher t)
     {
-        phase = "걸어감"; if (!met) Say(1, rubber ? "고무 딱지 뽑았냐? 나랑 치자." : "야, 딱지 칠래? 나 오늘 두 장 땄다."); else Say(1, "또 하게? 덤벼.", "오, 왔다."); if (rubber && !Here) StartCoroutine(Over());
+        phase = "걸어감"; if (!met) Say(1, rubber ? "고무 딱지 뽑았냐? 나랑 치자." : "야, 딱지 칠래? 나 오늘 두 장 땄다."); else Say(1, "또 하게? 덤벼.", "오, 왔다."); if (!Here) StartCoroutine(Over());
         if (rubber && deck.Count == 0) yield return Crank(t); var from = stage.InverseTransformPoint(t.transform.position); yield return t.Go(stage.TransformPoint(new Vector3(-Stand, 0, 0)), stage.eulerAngles.y + 90, from.x < -.80f && from.z < -.05f ? stage.TransformPoint(new Vector3(-1.25f, 0, .06f)) : (Vector3?)null);
-        baseY[0] = t.transform.position.y; songVol = song ? song.volume : 0; step[0] = stepTo[0] = stepTo[1] = stepV[0] = 0; pos[0] = posV[0] = Vector2.zero; Home(); on = true; pace = 1; walkCam.enabled = false; cam.stage = stage; cam.enabled = true; while (!Here) yield return null; baseY[1] = him.transform.position.y; hud.Show(true); me.Face(0); me.Go(Acting.Stand); talk.low = false; talk.roof = 150; done = false;
+        while (coming) yield return null; baseY[0] = t.transform.position.y; songVol = song ? song.volume : 0; step[0] = stepTo[0] = stepTo[1] = stepV[0] = 0; pos[0] = posV[0] = Vector2.zero; Home(); on = true; pace = 1; walkCam.enabled = false; cam.stage = stage; cam.enabled = true; while (!Here) yield return null; baseY[1] = him.transform.position.y; hud.Show(true); me.Face(0); me.Go(Acting.Stand); talk.low = false; talk.roof = 150; done = false;
         play = StartCoroutine(Play()); while (!done) { if (Pad.Back) { StopAllCoroutines(); swap = fan = zoom = false; hud.pick = -1; break; } yield return null; }
         // 치우고 카메라 돌려주기
         phase = ""; on = false; Time.timeScale = 1; if (song) song.volume = songVol; me.shake = him.shake = 0; me.Off(); me.Face(0); me.reachW = him.reachW = 0; me.hop = him.hop = 0; him.Face(0); him.Go(Acting.Squat); ring.Hide(); talk.Hint(); talk.roof = 24; hud.Show(false); hud.Tag(); hud.Hands(null); Clear(); foreach (var s in FindObjectsByType<Sheet>(FindObjectsSortMode.None)) Destroy(s.gameObject);

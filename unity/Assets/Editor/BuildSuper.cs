@@ -22,7 +22,7 @@ public static class BuildSuper
         ("shop", 0, 0, 0, 0, 0), ("shop_frames", 0, 0, 0, 0, 0), ("shop_sign", 0, 0, 0, 0, 0), ("shop_awning", 0, 0, 0, 0, 0), ("shop_glass", 0, 0, 0, 0, 0), ("posters", 0, 0, 0, 0, 0),
         ("icebox", -2.85f, -.75f, 0, 0, 1), ("stand", -1.62f, -.42f, 0, 0, 1), ("bottles", 1.75f, -.42f, 0, 6, 1), ("arcade", 3.05f, -.55f, 0, 0, 1), ("stool", 2.52f, -1.36f, 0, 25, 1),
         ("pyeong", -.95f, -2.6f, 0, 2, 1), ("pole", -4.25f, -5.2f, 0, 0, 0), ("tank", 2.2f, 3.2f, 3.0f, 0, 0), ("jars", -1.6f, 2.4f, 3.0f, 0, 0), ("scallion", -.1f, 1.2f, 3.0f, 8, 0),
-        ("shelf", 0, 4.35f, 0, 0, 0), ("pots", 4.15f, -.45f, 0, 0, 1), ("gabang", 2.12f, -2.02f, 0, 14, 1), ("daeya", 1.32f, -3.38f, 0, 0, 1),
+        ("shelf", 0, 4.35f, 0, 0, 0), ("pots", 4.15f, -.45f, 0, 0, 1), ("gabang", 2.12f, -2.02f, 0, 14, 1), ("daeya", 1.32f, -3.38f, 0, 0, 1), ("crate", AlkX, AlkY, 0, 0, 1),
         ("cemA", 0, 0, 0, 0, 0), ("cemB", 0, 0, 0, 0, 0), ("cemC", 0, 0, 0, 0, 0), ("cemD", 0, 0, 0, 0, 0), ("cemE", 0, 0, 0, 0, 0), ("walkA", 0, 0, 0, 0, 0), ("walkB", 0, 0, 0, 0, 0), ("road", 0, 0, 0, 0, 0),
         ("curb", 0, 0, 0, 0, 0), ("grass", 0, 0, 0, 0, 0), ("wires", 0, 0, 0, 0, 0), ("barber", 0, 0, 0, 0, 0), ("rice", 0, 0, 0, 0, 0), ("backdrop", 0, 0, 0, 0, 0), ("town", 0, 0, 0, 0, 0),
     };
@@ -43,8 +43,8 @@ public static class BuildSuper
         {
             var scene = EditorSceneManager.OpenScene(ScenePath); AssetDatabase.Refresh();
             var world = GameObject.Find("막힌 데").transform.parent;
-            foreach (var n in new[] { "화면 색", "boy", "lady", "Main Camera", "사진 자리", "막힌 데", "기둥", "icebox", "arcade", "stool", "pyeong", "화면 글", "deok", "gabang", "daeya", "딱지판", "딱지 화면", "흐림", "놀이 고르기", "서는 자리", "길목 새싹문구 앞" }) { var o = GameObject.Find(n); if (o) UnityEngine.Object.DestroyImmediate(o); }
-            foreach (var p in Put.Where(p => p.n == "icebox" || p.n == "arcade" || p.n == "stool" || p.n == "pyeong" || p.n == "gabang" || p.n == "daeya")) Place(p.n, P(p.x, p.y, p.z), -p.a, p.hit, world);
+            foreach (var n in new[] { "화면 색", "boy", "lady", "Main Camera", "사진 자리", "막힌 데", "기둥", "icebox", "arcade", "stool", "pyeong", "화면 글", "deok", "gabang", "daeya", "딱지판", "딱지 화면", "crate", "알까기 자리", "흐림", "놀이 고르기", "서는 자리", "길목 새싹문구 앞" }) { var o = GameObject.Find(n); if (o) UnityEngine.Object.DestroyImmediate(o); }
+            foreach (var p in Put.Where(p => p.n == "icebox" || p.n == "arcade" || p.n == "stool" || p.n == "pyeong" || p.n == "gabang" || p.n == "daeya" || p.n == "crate")) Place(p.n, P(p.x, p.y, p.z), -p.a, p.hit, world);
             Post(); Sky(); Walls(world); Raise(); People(); Things(); Shots(); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
             if (Shot.Arg("nofolk", "0") == "1") foreach (var f in UnityEngine.Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None)) f.gameObject.SetActive(false);
             Shot.TakeAll(Shot.Arg("out", "Shots"), Shot.Arg("only", "all"));
@@ -332,12 +332,19 @@ public static class BuildSuper
         var sp = cab.gameObject.AddComponent<AudioSource>(); sp.playOnAwake = false; sp.spatialBlend = .5f; sp.minDistance = 1.2f; sp.maxDistance = 9; sp.volume = .5f; cab.speaker = sp; cab.song = GameObject.Find("노래").GetComponent<AudioSource>();
 
         var talk = new GameObject("화면 글", typeof(RectTransform)).AddComponent<Talk>(); talk.bubble = Pic("bubble", 44); talk.key = Pic("key", 26); talk.tail = Pic("tail", 0); talk.font = Letters();
-        var t = boy.AddComponent<Toucher>(); t.walk = walk; t.body = boy.GetComponent<FolkAnim>(); t.lady = lady; t.cam = Camera.main.GetComponent<FollowCam>(); t.talk = talk; t.things = new Thing[] { bench, box, cab, Board(t, cab.song), BuildPlaces.Way(P(9.9f, -4.2f), "Mun", "슈퍼 쪽 길", "새싹문구 앞", "문방구 가기", P(11.0f, -4.2f)) }; BuildPlaces.Pick(t, (P(StageX - .75f, StageY - .5f), 205, "딱지"), (P(9.0f, -4.2f), 90, "문방구 쪽 길")); t.ear = boy.AddComponent<AudioSource>(); t.ear.playOnAwake = false; t.ear.spatialBlend = 0;
+        var t = boy.AddComponent<Toucher>(); t.walk = walk; t.body = boy.GetComponent<FolkAnim>(); t.lady = lady; t.cam = Camera.main.GetComponent<FollowCam>(); t.talk = talk; t.things = new Thing[] { bench, box, cab, Board(t, cab.song), Stones(t, cab.song), BuildPlaces.Way(P(9.9f, -4.2f), "Mun", "슈퍼 쪽 길", "새싹문구 앞", "문방구 가기", P(11.0f, -4.2f)) }; BuildPlaces.Pick(t, (P(StageX - .75f, StageY - .5f), 205, "딱지"), (P(AlkX - .72f, AlkY - .35f), 240, "알까기"), (P(9.0f, -4.2f), 90, "문방구 쪽 길")); t.ear = boy.AddComponent<AudioSource>(); t.ear.playOnAwake = false; t.ear.spatialBlend = 0;
     }
 
     // ── 딱지판 ── 이음매 없는 시멘트 한 칸 위
     const float StageX = 2.2f, StageY = -3.0f;
     static readonly string[] Papers = { "cal", "milk", "test", "snack", "book", "king" };
+
+    // 평상 앞 음료 상자. 엎어 놓고 바둑판을 폄
+    const float AlkX = -.35f, AlkY = -4.95f;
+    static Alkka Stones(Toucher t, AudioSource song)
+    {
+        var d = UnityEngine.Object.FindFirstObjectByType<Ddak>(); var g = new GameObject("알까기 자리"); g.transform.SetPositionAndRotation(P(AlkX, AlkY, .312f), Quaternion.Euler(0, 180, 0)); var a = g.AddComponent<Alkka>(); BuildPlaces.Hook(a, t, d.hud, d.cam, song, "알까기", d.me, d.him); a.home = false; a.stand = .48f; a.near = .8f; a.woodMat = Mat("baduk"); a.parts = BuildPlaces.Meshes("baduk"); a.marks = BuildPlaces.Icons("al", 2, i => (a.parts.First(m => m.name == "al" + i), a.woodMat, Quaternion.identity)); return a;
+    }
 
     static Ddak Board(Toucher t, AudioSource song)
     {
@@ -407,8 +414,8 @@ public static class BuildSuper
     {
         const string p = "Assets/Ui/Nanum.asset"; var set = new SortedSet<char>(Enumerable.Range(32, 95).Select(i => (char)i)) { '…', '“', '”', '·' };
         foreach (var f in Directory.GetFiles("Assets/Scripts", "*.cs").Concat(Directory.GetFiles("Assets/Scripts/Ddak", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Matdae", "*.cs"))) foreach (var c in File.ReadAllText(f)) if (c >= '가' && c <= '힣') set.Add(c);
-        var all = new string(set.ToArray()); var old = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p); if (old && all.All(c => old.HasCharacter(c))) return old;
-        AssetDatabase.DeleteAsset(p); var a = TMPro.TMP_FontAsset.CreateFontAsset("C:/Windows/Fonts/NanumGothic.ttf", 0, 64, 7, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048);
+        var all = new string(set.ToArray()); var old = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p); if (old && old.atlasTextures.Length == 1 && all.All(c => old.HasCharacter(c))) return old;
+        AssetDatabase.DeleteAsset(p); var a = TMPro.TMP_FontAsset.CreateFontAsset("C:/Windows/Fonts/NanumGothic.ttf", 0, 54, 6, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048);
         bool ok = a.TryAddCharacters(all, out var miss); a.name = "Nanum"; AssetDatabase.CreateAsset(a, p); a.atlasTexture.name = "Nanum Atlas"; a.material.name = "Nanum Material"; AssetDatabase.AddObjectToAsset(a.atlasTexture, a); AssetDatabase.AddObjectToAsset(a.material, a);
         a.atlasPopulationMode = TMPro.AtlasPopulationMode.Static; a.material.SetFloat("_FaceDilate", .22f); a.material.SetFloat("_WeightNormal", 0); EditorUtility.SetDirty(a); AssetDatabase.SaveAssets(); Debug.Log("[Build] 글꼴 " + all.Length + "자 " + ok + (string.IsNullOrEmpty(miss) ? "" : " 없음 " + miss)); return AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p);
     }

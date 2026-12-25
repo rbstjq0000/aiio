@@ -56,6 +56,11 @@
 - 장면 셋: `Super`(슈퍼 앞), `Mun`(문방구 앞), `Gyo`(교실). 뒤의 둘은 `Editor/BuildPlaces.cs`가 짬. `./shot.sh mun <폴더>`, `./shot.sh gyo <폴더>`. 앞에 `QUICK=1`을 붙이면 구운 빛은 두고 사람이랑 놀이만 다시. 길목이나 문에서 E로 오가고, Tab이면 놀이 고르기(`Menu.cs`, 카드 그림은 `Assets/Ui/Menu/`)
 - 둘이 마주 보고 하는 새 놀이는 `Scripts/Matdae/Duel.cs`를 바탕으로 씀(걷기, 카메라, 손 뻗기, 말, 치우기). 팽이는 `Paeng.cs`랑 `PaengRule.cs`, 학종이는 `Hak.cs`랑 `HakRule.cs`. 고무 딱지는 `Ddak.cs`에서 `rubber`를 켠 것이고 알 까기는 `Drawing.cs`
 - 새 놀이 시험: 시험용 빌드를 `-matdae <폴더> -which paeng|hak|tour [-games 1 -skill 0~1 -sec 초 -every 초 -only 단계 -cheat]`로 켬. `tour`는 장면 오가기. 고무 딱지는 `-ddaktest <폴더> -at Mun -spot 고무`. 숫자는 `./shot.sh lab - [paeng|hak]` 돌리고 `Logs/matdaelab.txt`
+- 새 놀이 셋: 미니카 `Mini.cs`랑 `MiniRule.cs`(Mun, 문방구 옆 트랙), 지우개 `Jiu.cs`랑 `JiuRule.cs`(Gyo, 학종이 건너편 책상), 알까기 `Alkka.cs`랑 `AlkkaRule.cs`(Super, 평상 앞 상자). 모델은 `unity/blender/toys2.py`. `-which mini|jiu|alkka`로 시험, 비율은 `./shot.sh lab - new`
+- 지우개는 같은 걸 넣어도 물리가 가끔 조금 다르게 구름. 온라인으로 붙일 땐 다시 굴리지 말고 `Play_` 기록을 보낼 것. 나머지 놀이는 씨앗이 같으면 결과도 같음
+- 나란히 서는 놀이는 `Duel`의 `Stand_`, `Turn`, `Fore`, `Way`, `HisWay`만 바꿈. 새 놀이 자리는 다른 물건(평상 같은 것)이랑 E가 겹치지 않게 떼고 `-walktest <폴더> -things`로 확인
+- 에디터에서 보이는 것도 켜 볼 파일에서는 안 보일 수 있음(겨누는 동그라미가 그랬음). 확인은 꼭 켜 볼 파일 사진으로
+- 글꼴은 그림 한 장(2048)에 다 들어가야 함. 글자가 넘쳐서 두 장이 되면 말풍선이 뜰 때 멈춤. `BuildSuper.Letters`에서 글자 크기를 줄일 것
 - `folk.py`로 덕배를 다시 구우면 `python -X utf8 unity/blender/tees.py shade`를 한 번 돌릴 것(그늘에서 티가 자주색으로 보이는 걸 잡음)
 - 딱지 자리: 둘이 마주 선 가운데가 `Ddak.spot`이고 딱지를 따라감. 카메라, 딱지 더미도 같이 옮겨 감. 애들을 옮길 땐 `spot`이나 `stray`만 바꾸면 `Acting.Feet`가 발을 떼서 걷게 함. 딱지가 설 수 있는 자리는 `Rule.Room`, 벗어나면 가까운 애가 주워다 가운데 놓음(`Fetch`). 확인은 `DdakLab.Run -only land`, 시험은 `-wild`(자꾸 멀리 튐)
 - 딱지 모양은 실물대로 띠 두 장을 십자로 물린 바람개비. 겉그림은 `labels.py`의 `flaps()`, 모양은 `ddakji.py`. 고르고 바꿔 드는 건 손이 가서 집음(순간 교체 금지)

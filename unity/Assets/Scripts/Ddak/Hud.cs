@@ -50,9 +50,9 @@ public class Hud : MonoBehaviour
     }
 
     // 점수나 모은 장수처럼 아무 그림이나 줄 세우기. alpha가 낮으면 아직 못 딴 것
-    public void Set(int s, int n, int icon, System.Func<int, Color> tint, float size = 92)
+    public void Set(int s, int n, int icon, System.Func<int, Color> tint, float size = 92, System.Func<int, int> which = null)
     {
-        gap[s] = size; for (int i = 0; i < n; i++) { var c = row[s].Find(q => q.id == i && !q.gone); if (c == null) { c = new Chip { id = i, i = new GameObject("그림").AddComponent<Image>() }; c.r = c.i.rectTransform; c.r.SetParent(root, false); c.i.raycastTarget = false; c.r.sizeDelta = Vector2.one * size; c.r.anchorMin = c.r.anchorMax = new Vector2(s, 1); c.r.localRotation = Quaternion.Euler(0, 0, i * 37 % 23 - 11); row[s].Add(c); } c.i.sprite = icons[icon]; var to = tint(i); if (c.i.color != to) { if (to.a > .9f && c.i.color.a < .9f) c.show = .15f; c.i.color = to; } }
+        gap[s] = size; for (int i = 0; i < n; i++) { var c = row[s].Find(q => q.id == i && !q.gone); if (c == null) { c = new Chip { id = i, i = new GameObject("그림").AddComponent<Image>() }; c.r = c.i.rectTransform; c.r.SetParent(root, false); c.i.raycastTarget = false; c.r.sizeDelta = Vector2.one * size; c.r.anchorMin = c.r.anchorMax = new Vector2(s, 1); c.r.localRotation = Quaternion.Euler(0, 0, i * 37 % 23 - 11); row[s].Add(c); } c.i.sprite = icons[which == null ? icon : which(i)]; var to = tint(i); if (c.i.color != to) { if (to.a > .9f && c.i.color.a < .9f) c.show = .15f; c.i.color = to; } }
         foreach (var c in row[s]) if (c.id >= n) c.gone = true;
     }
     readonly float[] gap = { 92, 92 };

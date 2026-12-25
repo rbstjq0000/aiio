@@ -18,7 +18,7 @@ public abstract class Duel : Thing
 
     protected virtual void Start()
     {
-        puffs = new Puffs(stage, puffMat); cam.enabled = false; me.Step += () => { if (on) Snd("step", .30f, Random.Range(.9f, 1.15f)); }; him.Step += () => { if (on) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; foot[1] = L(him.transform.position); if (home) { him.Snap(Rest); him.Face(0); } else foot[1] = new Vector3(stand, foot[1].y, 0);
+        puffs = new Puffs(stage, puffMat); cam.enabled = false; me.Step += () => { if (on) Snd("step", .30f, Random.Range(.9f, 1.15f)); }; him.Step += () => { if (on) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; foot[1] = L(him.transform.position); if (home) { him.Snap(Rest); him.Face(0); } else { var h = Stand_(1); foot[1] = new Vector3(h.x, foot[1].y, h.z); }
     }
 
     protected virtual Acting.Pose Rest => Acting.Squat;      // 놀기 전에 덕배가 하고 있는 자세
@@ -27,34 +27,39 @@ public abstract class Duel : Thing
     protected virtual void Clean() { }
     protected abstract string[] Hello { get; } protected abstract string[] Again { get; }
     protected virtual Vector3? Via(Vector3 from) => null;
+    // 마주 서는 자리. 나란히 서는 놀이는 여기만 바꿈. Fore는 한 발 다가설 때 가는 쪽
+    protected virtual Vector3 Stand_(int w) => new Vector3(w == 0 ? -stand : stand, 0, 0); protected virtual float Turn(int w) => w == 0 ? 90 : -90; protected virtual Vector3 Fore(int w) => new Vector3(w == 0 ? 1 : -1, 0, 0);
+    protected virtual Vector3[] Way(Vector3 from) => Via(from) is Vector3 v ? new[] { v } : new Vector3[0]; protected virtual Vector3[] HisWay(Vector3 from) => new Vector3[0];
     protected virtual void Tick(float dt) { }
 
     void Update()
     {
         hitWas = hitNow; hitNow = Pad.Hit; if (talk && hud) { talk.part = on ? hud.Wide : 0; talk.left = hud.Row(0); talk.right = hud.Row(1); }
         if (!on) { if (!Here || phase == "걸어감") return; var h = me.Head.position; bool near = (h - him.Head.position).sqrMagnitude < 9; him.See(near ? h : W(new Vector3(.1f, 0, 0)), 1); Idle(); return; }
-        Time.timeScale = pace; for (int i = 0; i < 2; i++) { stepNow[i] = Mathf.SmoothDamp(stepNow[i], step[i], ref stepV[i], .16f); var p = foot[i]; p.x += (i == 0 ? 1 : -1) * stepNow[i]; Body(i).transform.position = W(p); }
+        Time.timeScale = pace; for (int i = 0; i < 2; i++) { stepNow[i] = Mathf.SmoothDamp(stepNow[i], step[i], ref stepV[i], .16f); var p = foot[i] + Fore(i) * stepNow[i]; Body(i).transform.position = W(p); }
         cam.keep.Clear(); if (phase != "" && phase != "걸어감") Keep(); Tick(Time.deltaTime); if (song) song.volume = Mathf.MoveTowards(song.volume, songVol * .45f, Time.unscaledDeltaTime * .3f);
     }
     protected virtual void Idle() { }
     protected bool Here => (him.transform.position - W(foot[1])).sqrMagnitude < .01f;
 
     // 덕배가 딴 데 있으면 일어나서 걸어옴. 문방구 앞에서는 팽이판이랑 고무 딱지 자리를 왔다 갔다 함
-    public static IEnumerator Over(Acting a, Vector3 to, float yaw, Acting.Pose rest)
+    public static IEnumerator Over(Acting a, Vector3 to, float yaw, Acting.Pose rest, params Vector3[] via)
     {
         a.Off(); a.Face(0); var b = a.transform; to.y = b.position.y; float v = 0; yield return new WaitForSeconds(.25f);
+        foreach (var q in via) { var m = q; m.y = to.y; while ((m - b.position).magnitude > .15f) { float dt = Time.deltaTime; v = Mathf.MoveTowards(v, 1.9f, 7 * dt); b.rotation = Quaternion.RotateTowards(b.rotation, Quaternion.LookRotation(m - b.position), 480 * dt); b.position = Vector3.MoveTowards(b.position, m, v * dt); a.folk.speed = v; yield return null; } }
         while ((to - b.position).magnitude > .012f) { float d = (to - b.position).magnitude, dt = Time.deltaTime; v = Mathf.MoveTowards(v, Mathf.Clamp(d * 4.5f, .25f, 1.9f), 7 * dt); b.rotation = Quaternion.RotateTowards(b.rotation, d < .25f ? Quaternion.Euler(0, yaw, 0) : Quaternion.LookRotation(to - b.position), 480 * dt); b.position = Vector3.MoveTowards(b.position, to, v * dt); a.folk.speed = v; yield return null; }
         a.folk.speed = 0; while (Mathf.Abs(Mathf.DeltaAngle(b.eulerAngles.y, yaw)) > 1) { b.rotation = Quaternion.RotateTowards(b.rotation, Quaternion.Euler(0, yaw, 0), 420 * Time.deltaTime); yield return null; } b.SetPositionAndRotation(to, Quaternion.Euler(0, yaw, 0)); a.Go(rest);
     }
 
     public override IEnumerator Use(Toucher t)
     {
-        phase = "걸어감"; Say(1, met ? Again : Hello); if (!Here) StartCoroutine(Over(him, W(foot[1]), stage.eulerAngles.y - 90, Rest)); var from = L(t.transform.position); yield return t.Go(W(new Vector3(-stand, 0, 0)), stage.eulerAngles.y + 90, Via(from) is Vector3 v ? W(v) : (Vector3?)null);
-        foot[0] = L(t.transform.position); step[0] = step[1] = stepNow[0] = stepNow[1] = 0; songVol = song ? song.volume : 0; on = true; pace = 1; walkCam.enabled = false; cam.stage = stage; cam.enabled = true; hud.Show(true); while (!Here) yield return null; me.Face(0); me.Go(Acting.Stand); talk.low = false; talk.roof = 170; done = false;
+        phase = "걸어감"; Say(1, met ? Again : Hello); if (!Here) StartCoroutine(Come()); var from = L(t.transform.position); yield return t.Go(W(Stand_(0)), stage.eulerAngles.y + Turn(0), System.Array.ConvertAll(Way(from), W));
+        while (coming) yield return null; foot[0] = L(t.transform.position); step[0] = step[1] = stepNow[0] = stepNow[1] = 0; songVol = song ? song.volume : 0; on = true; pace = 1; walkCam.enabled = false; cam.stage = stage; cam.enabled = true; hud.Show(true); while (!Here) yield return null; me.Face(0); me.Go(Acting.Stand); talk.low = false; talk.roof = 170; done = false;
         StartCoroutine(Loop()); while (!done) { if (Pad.Back) { StopAllCoroutines(); break; } yield return null; }
         phase = ""; on = false; Time.timeScale = 1; if (song) song.volume = songVol; me.shake = him.shake = 0; me.Off(); me.Face(0); him.reachW = him.reachW2 = 0; me.hop = him.hop = 0; him.Face(0); him.Go(Rest); him.transform.position = W(foot[1]); talk.Hint(); talk.roof = 24; hud.Show(false); hud.Tag(); hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); hud.Bar(0, -1); hud.Bar(1, -1); Clean();
         cam.enabled = false; var c = cam.transform; walkCam.Back(c.position, c.rotation, cam.GetComponent<Camera>().fieldOfView); while (me.w > 0) yield return null;
     }
+    bool coming; IEnumerator Come() { coming = true; yield return Over(him, W(foot[1]), stage.eulerAngles.y + Turn(1), Rest, System.Array.ConvertAll(HisWay(L(him.transform.position)), W)); coming = false; }
     IEnumerator Loop() { yield return Play(); done = true; }
 
     // ── 자주 쓰는 것 ──

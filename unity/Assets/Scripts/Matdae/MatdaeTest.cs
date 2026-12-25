@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
-// 시험용 빌드에만. Makcha.exe -matdae 폴더 -which paeng|hak [-games 판수] [-skill 0~1] [-every 초] [-only 단계] [-cheat] : 놀이 고르기로 찾아가서 가짜 마우스로 두면서 사진이랑 숫자를 남기고 꺼짐
+// 시험용 빌드에만. Makcha.exe -matdae 폴더 -which paeng|hak|mini|jiu|alkka [-games 판수] [-skill 0~1] [-every 초] [-only 단계] [-cheat] : 놀이 고르기로 찾아가서 가짜 마우스로 두면서 사진이랑 숫자를 남기고 꺼짐
 [DefaultExecutionOrder(200)] public class MatdaeTest : MonoBehaviour
 {
     static string dir; static Keyboard key; static Mouse mouse; static string Arg(string k, string d) { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-" + k); return i < 0 || i + 1 >= a.Length ? d : a[i + 1]; } static bool Has(string k) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-" + k) > 0; static float Num(string k, string d) => float.Parse(Arg(k, d), System.Globalization.CultureInfo.InvariantCulture);
@@ -20,14 +20,14 @@ using UnityEngine.InputSystem.LowLevel;
     static float Bell() => (Random.value + Random.value + Random.value - 1.5f) / .87f;
     void Edge(Duel d) { var c = d.cam.GetComponent<Camera>(); if (!d.cam.enabled || d.phase == "") return; float o = 0; foreach (var k in d.cam.keep) { var v = c.WorldToViewportPoint((Vector3)k); o = Mathf.Max(o, v.z < 0 ? 1 : Mathf.Max(-v.x, v.x - 1, -v.y, v.y - 1)); } if (!frame.TryGetValue(d.phase, out var f)) frame[d.phase] = f = new float[3]; f[0] += Time.unscaledDeltaTime; if (o > .002f) f[1] += Time.unscaledDeltaTime; f[2] = Mathf.Max(f[2], o); }
 
-    // 놀이 고르기 네 장을 다 눌러 보고, 길목마다 걸어서도 넘어가 봄
+    // 놀이 고르기 일곱 장을 다 눌러 보고, 길목마다 걸어서도 넘어가 봄
     IEnumerator Tour()
     {
         int bad = 0; string Scene() => UnityEngine.SceneManagement.SceneManager.GetActiveScene().name; Vector3 Me() => FindAnyObjectByType<Walker>().transform.position;
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 7; i++)
         {
             yield return new WaitForSeconds(1); yield return Tap(Key.Tab); yield return new WaitForSeconds(.4f); for (int k = 0; k < i; k++) { Mouse_(Vector2.zero, false, -120); yield return null; Mouse_(Vector2.zero, false); yield return new WaitForSeconds(.2f); } if (i == 0) Pic("놀이 고르기"); yield return new WaitForSeconds(.2f); Mouse_(Vector2.zero, true); yield return null; yield return null; Mouse_(Vector2.zero, false); yield return new WaitForSeconds(5); var t = FindAnyObjectByType<Toucher>(); float d = 99; Thing near = null; foreach (var x in t.things) if (x && x.Far(Me()) < d) { d = x.Far(Me()); near = x; }
-            bool ok = Scene() == new[] { "Super", "Mun", "Mun", "Gyo" }[i] && near && near.GetType().Name == new[] { "Ddak", "Paeng", "Ddak", "Hak" }[i]; if (!ok) bad++; Pic("도착" + i); Note($"{(ok ? "됨" : "안 됨")} 카드 {i} -> {Scene()}, 제일 가까운 것 {(near ? near.GetType().Name : "없음")} {d:0.00}m");
+            bool ok = Scene() == new[] { "Super", "Mun", "Mun", "Gyo", "Mun", "Gyo", "Super" }[i] && near && near.GetType().Name == new[] { "Ddak", "Paeng", "Ddak", "Hak", "Mini", "Jiu", "Alkka" }[i]; if (!ok) bad++; Pic("도착" + i); Note($"{(ok ? "됨" : "안 됨")} 카드 {i} -> {Scene()}, 제일 가까운 것 {(near ? near.GetType().Name : "없음")} {d:0.00}m");
         }
         foreach (var go in new[] { "Mun", "Super", "Mun", "Gyo" })
         {
@@ -42,11 +42,11 @@ using UnityEngine.InputSystem.LowLevel;
         string which = Arg("which", "paeng"); float skill = Num("skill", ".6"), every = Num("every", "0"), t0 = Time.realtimeSinceStartup, sec = Num("sec", "90"); int want = (int)Num("games", "1"), games = 0; string only = Arg("only", "");
         if (which == "tour") { yield return Tour(); yield break; }
         // 놀이 고르기로 찾아감
-        yield return new WaitForSeconds(1); yield return Tap(Key.Tab); yield return new WaitForSeconds(.5f); int step = which == "paeng" ? 1 : 3; for (int i = 0; i < step; i++) { Mouse_(Vector2.zero, false, -120); yield return null; Mouse_(Vector2.zero, false); yield return new WaitForSeconds(.2f); } Pic("놀이 고르기"); yield return new WaitForSeconds(.2f); Mouse_(Vector2.zero, true); yield return null; yield return null; Mouse_(Vector2.zero, false); for (float w = 0; w < 25 && !(which == "paeng" ? (Object)FindAnyObjectByType<Paeng>() : FindAnyObjectByType<Hak>()); w += .2f) yield return new WaitForSecondsRealtime(.2f); yield return new WaitForSeconds(2.2f); Pic("도착");
-        Duel d = which == "paeng" ? FindAnyObjectByType<Paeng>() : FindAnyObjectByType<Hak>(); if (!d) { Note("놀이 없음"); Application.Quit(); yield break; } yield return Tap(Key.E); string was = ""; float inp = 0, shut = 0, shot = 0, err = 0, hold = 0; Vector2 miss = default; string last = ""; bool pressed = false;
+        yield return new WaitForSeconds(1); yield return Tap(Key.Tab); yield return new WaitForSeconds(.5f); int step = which switch { "paeng" => 1, "hak" => 3, "mini" => 4, "jiu" => 5, _ => 6 }; Duel Find() => which switch { "paeng" => FindAnyObjectByType<Paeng>(), "hak" => FindAnyObjectByType<Hak>(), "mini" => FindAnyObjectByType<Mini>(), "jiu" => FindAnyObjectByType<Jiu>(), _ => (Duel)FindAnyObjectByType<Alkka>() }; for (int i = 0; i < step; i++) { Mouse_(Vector2.zero, false, -120); yield return null; Mouse_(Vector2.zero, false); yield return new WaitForSeconds(.2f); } Pic("놀이 고르기"); yield return new WaitForSeconds(.2f); Mouse_(Vector2.zero, true); yield return null; yield return null; Mouse_(Vector2.zero, false); for (float w = 0; w < 25 && !Find(); w += .2f) yield return new WaitForSecondsRealtime(.2f); yield return new WaitForSeconds(2.2f); Pic("도착");
+        Duel d = Find(); if (!d) { Note("놀이 없음"); Application.Quit(); yield break; } yield return Tap(Key.E); string was = ""; AlkkaRule.Shot plan = default; int lap = -1; float beat = 0; float inp = 0, shut = 0, shot = 0, err = 0, hold = 0; Vector2 miss = default; string last = ""; bool pressed = false;
         while (games < want && Time.realtimeSinceStartup - t0 < sec)
         {
-            string p = d.phase; if (p != was) { flow += $"{p}({inp:0.0}) "; was = p; inp = 0; shot = .5f; err = Bell() * Mathf.Lerp(.22f, .03f, skill); miss = new Vector2(Bell(), Bell()) * Mathf.Lerp(.035f, .006f, skill); hold = Rule.Full + .12f + Bell() * Mathf.Lerp(.25f, .05f, skill); pressed = false; if (p == "끝") { games++; Pic("끝"); Note($"끝난 판 {games}" + (d is Paeng q0 ? $", 점수 {q0.score[0]}:{q0.score[1]}" : d is Hak q1 ? $", 장수 {q1.Got(0)}:{q1.Got(1)}, 친 횟수 {q1.rule.blows}" : "") + $", 흐른 시간 {Time.realtimeSinceStartup - t0:0}초"); } }
+            string p = d.phase; if (p != was) { flow += $"{p}({inp:0.0}) "; was = p; inp = 0; shot = .5f; err = Bell() * Mathf.Lerp(.22f, .03f, skill); miss = new Vector2(Bell(), Bell()) * Mathf.Lerp(.035f, .006f, skill); hold = Rule.Full + .12f + Bell() * Mathf.Lerp(.25f, .05f, skill); pressed = false; if (p == "끝") { games++; Pic("끝"); Note($"끝난 판 {games}" + (d is Paeng q0 ? $", 점수 {q0.score[0]}:{q0.score[1]}" : d is Hak q1 ? $", 장수 {q1.Got(0)}:{q1.Got(1)}, 친 횟수 {q1.rule.blows}" : d is Mini q2 ? $", 점수 {q2.score[0]}:{q2.score[1]}" : d is Jiu q3 ? $", 딴 것 {q3.Won(0)}:{q3.Won(1)}" : d is Alkka q4 && q4.rule != null ? $", 남은 알 {q4.rule.Left(0)}:{q4.rule.Left(1)}, 친 횟수 {q4.rule.shots}" : "") + $", 흐른 시간 {Time.realtimeSinceStartup - t0:0}초"); } }
             inp += Time.unscaledDeltaTime; Edge(d); if (d is Paeng h0 && p == "쏘기" && inp > .4f && inp < 1.8f) for (int i = 0; i < 2; i++) slip[i] = Mathf.Max(slip[i], h0.Slip(i)); if (every > 0 ? only == "" || p.Contains(only) : false) { shut += Time.unscaledDeltaTime; if (shut > every) { shut = 0; Pic(p); } } else if (every <= 0 && shot > 0 && inp > shot) { shot = 0; Pic(p); }
             var mv = Vector2.zero; bool press = false; float wheel = 0; if (d is Paeng a)
             {
@@ -56,6 +56,19 @@ using UnityEngine.InputSystem.LowLevel;
             else if (d is Hak h && h.rule != null)
             {
                 if (h.last != last) { last = h.last; Note(p + " " + last); } if (p == "0겨누기") { if (inp > .4f && !pressed) { pressed = true; if (Random.value < .25f) wheel = 120; } var to = h.rule.Best(h.way) + miss - h.aim; mv = Vector2.ClampMagnitude(to / .0004f * .25f, 30); press = inp > 1.1f && (to.magnitude < .008f || h.hold > 0) && h.hold < hold; if (Has("cheat") && h.sneaks < 3 && inp > .8f) { press = false; if (inp > 3 || h.sneaks == 1) { yield return Tap(Key.R); } } }
+            }
+            else if (d is Mini c)
+            {
+                if (c.last != last) { last = c.last; Note(last); } if (p == "부품") { if (Has("cheat") && c.away && c.sneaks < 1) { yield return Tap(Key.R); } if (!pressed && Mathf.Repeat(inp, .8f) < .05f) wheel = Random.value < .5f ? 120 : -120; bool wait = Has("cheat") && c.sneaks < 1; press = !wait && Mathf.Repeat(inp, .8f) > .55f && Mathf.Repeat(inp, .8f) < .65f; pressed = wheel != 0; } else if (p == "사이") press = inp > .6f && Mathf.Repeat(inp, .4f) < .1f; else if (p == "준비") { if (inp < .1f || c.clock < -8) beat = Bell() * Mathf.Lerp(.16f, .035f, skill) + (Has("foul") && Random.value < .4f ? -.3f : .02f); press = inp > 1 && !(c.clock > -3 && c.clock >= beat); }
+                else if (p == "달리기" && c.rule != null) { var m = c.rule.car[0]; if (m.lap != lap) { lap = m.lap; beat = Random.value < Mathf.Lerp(.5f, .02f, skill) || Has("lazy") ? -9 : Bell() * Mathf.Lerp(.16f, .035f, skill); } press = beat > -8 && !m.off && m.done < 0 && !m.passed && m.press < 0 && c.rule.ToGo(0) <= beat; } if (p != "달리기") lap = -1;
+            }
+            else if (d is Jiu j)
+            {
+                if (j.last != last) { last = j.last; Note(last); } if (p == "고르기") { if (!pressed && inp > .5f) { pressed = true; wheel = Random.value < .5f ? 120 : -120; } press = inp > 1.4f && Mathf.Repeat(inp, .4f) < .1f; } else if (p == "0겨누기" && j.rule != null) { var foe = new Vector2(j.rule.put[1].p.x, j.rule.put[1].p.z); var from = new Vector2(j.rule.put[0].p.x, j.rule.put[0].p.z); if (inp > .3f && !pressed) { pressed = true; if (Random.value < .2f) wheel = 120; } var to = foe + miss * .6f - j.aim; if (j.hold <= 0) mv = Vector2.ClampMagnitude(to / .0004f * .3f, 40); float far = (foe - from).magnitude + miss.x * .8f + (j.way == 1 ? .1f : 0); press = inp > .9f && (to.magnitude < .008f || j.hold > 0 || inp > 2) && !(j.hold > .1f && j.dist >= far - .004f); if (Has("cheat") && j.sneaks < 3 && inp > .8f) { press = false; if (inp > 3 || j.sneaks == 1) yield return Tap(Key.R); } }
+            }
+            else if (d is Alkka k)
+            {
+                if (k.last != last) { last = k.last; Note(last); } if (p == "모양") { if (!pressed && inp > 1) { pressed = true; wheel = 120; } press = inp > 1.8f && Mathf.Repeat(inp, .4f) < .1f; } else if (p == "0겨누기" && k.rule != null) { if (inp < .3f) { lap = -1; } else if (lap != k.rule.shots) { lap = k.rule.shots; plan.score = -99; foreach (var s in k.rule.Ideas(0)) { var q = s; q.score = k.rule.Score(q, 0); if (q.score > plan.score) plan = q; } plan = AlkkaRule.Miss(plan, Bell() * Mathf.Lerp(4.5f, 1, skill), Bell() * .1f); } else { if (!k.held) { var to = k.rule.all[plan.id].p - k.cursor; mv = Vector2.ClampMagnitude(to / .0004f * .3f, 40); press = inp > .9f && to.magnitude < .003f && k.sel == plan.id; } else { var to = -plan.dir * plan.power * Alkka.Pull - k.pull; mv = Vector2.ClampMagnitude(to / .0004f * .25f, 30); press = to.magnitude > .0015f; } if (Has("cheat") && k.sneaks < 3 && inp > .8f) { press = false; mv = Vector2.zero; if (inp > 3 || k.sneaks == 1) yield return Tap(Key.R); } } }
             }
             Mouse_(mv, press, wheel); yield return null;
         }
