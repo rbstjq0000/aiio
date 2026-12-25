@@ -15,6 +15,8 @@ public class FolkAnim : MonoBehaviour
     // 물건 만질 때 쓰는 것. Toucher랑 물건들이 넣어 줌
     [HideInInspector] public float sit, seat = .52f, kick;     // 앉은 정도, 앉았을 때 골반 높이, 다리 흔드는 정도
     [HideInInspector] public float lean, tiptoe, hop;          // 앞으로 숙인 각도, 까치발(0~1), 붕 뜬 높이
+    // 떼로 뛰는 놀이. dash 전력 달리기(0~1), still이면 걸음 도중 그대로 얼어붙음, fold는 접어 든 다리(깽깽이. 0이 자기 오른쪽), arms는 균형 잡느라 벌린 팔
+    [HideInInspector] public float dash, arms, crouch; [HideInInspector] public bool still; [HideInInspector] public readonly float[] fold = new float[2]; float skipWas;
     [HideInInspector] public float lookTilt = 24;              // 고개를 위아래로 돌릴 수 있는 만큼
     public Vector3 wrist = new Vector3(.170f, .612f, .018f);   // 처음 자세에서 손목 자리. 손에 뼈가 없어서 적어 둠
 
@@ -115,6 +117,8 @@ public class FolkAnim : MonoBehaviour
     // 길이는 다 다리 길이를 1로 본 값
     const float WalkPlant = .58f, WalkTravel = 1.21f;                            // 걷기: 한 발이 땅에 붙어 있는 몫, 그동안 나아가는 거리
     const float Hop = 2.8f, HopOff = .34f, HopLand = .70f, HopEnd = .92f;        // 투스텝: 한 발 몫에 나아가는 거리, 뛰어오름, 같은 발로 내려옴, 발 바꿈
+    const float RunPlant = .34f, RunTravel = .92f; float run;      // 달리기: 발이 붙어 있는 몫, 그동안 나아가는 거리
+    static readonly AnimationCurve RunZ = Curve(0, -.52f, .22f, -.66f, .55f, .10f, .84f, .56f, 1, .40f), RunY = Curve(0, 0, .24f, .44f, .50f, .52f, .80f, .22f, 1, 0), RunTip = Curve(0, 58, .3f, 66, .6f, 24, .9f, -8, 1, -4);
     static readonly AnimationCurve HopBody = Curve(0, -.10f, .14f, -.15f, .34f, -.03f, .52f, .19f, .70f, -.04f, .80f, -.13f, .92f, -.07f, 1, -.10f);
     static readonly AnimationCurve FreeZ = Curve(0, -.336f, .2f, -.42f, .55f, .40f, .8f, .52f, 1, .42f), FreeY = Curve(0, 0, .2f, .30f, .55f, .62f, .8f, .40f, 1, 0), FreeTip = Curve(0, 50, .25f, 35, .55f, 15, .85f, -10, 1, -10);
 
@@ -143,11 +147,19 @@ public class FolkAnim : MonoBehaviour
             else { float u = (q - HopEnd) / (2 - HopEnd); z2 = FreeZ.Evaluate(u); y2 = FreeY.Evaluate(u); tip2 = FreeTip.Evaluate(u); }
             z = Mathf.Lerp(z, z2, skip); y = Mathf.Lerp(y, y2, skip); tip = Mathf.Lerp(tip, tip2, skip);
         }
+        if (run > 0)
+        {
+            // 달리기. 발은 몸 밑에 짧게 닿았다 뒤로 차고, 뒤꿈치가 엉덩이까지 올라왔다 무릎부터 앞으로 나옴
+            float z3, y3 = 0, tip3; if (at < RunPlant) { float u = at / RunPlant; z3 = .40f - RunTravel * u; tip3 = Roll(u, -4, 58); }
+            else { float u = (at - RunPlant) / (1 - RunPlant); z3 = RunZ.Evaluate(u); y3 = RunY.Evaluate(u); tip3 = RunTip.Evaluate(u); }
+            z = Mathf.Lerp(z, z3, run); y = Mathf.Lerp(y, y3, run); tip = Mathf.Lerp(tip, tip3, run);
+        }
         z *= leg; y *= leg;
         float r = tip * Mathf.Deg2Rad, toe = .2f * leg;
         if (r > 0) { z += toe * (1 - Mathf.Cos(r)) + ankle * Mathf.Sin(r); y += toe * Mathf.Sin(r) + ankle * (Mathf.Cos(r) - 1); }   // 뒤꿈치 들 땐 발끝으로 버팀
         else y -= .07f * leg * Mathf.Sin(r);
         z = z * walk + back; y = leg - drop - y * walk; tip *= walk;
+        float own = fold[i], other = fold[1 - i]; if (own > 0 || other > 0) { z = Mathf.Lerp(z, back - .30f * leg, own); y = Mathf.Lerp(y, leg * .60f, own); tip = Mathf.Lerp(tip, 62, own); z = Mathf.Lerp(z, back, other); y = Mathf.Lerp(y, leg - drop, other); tip = Mathf.Lerp(tip, 0, other); slip = Mathf.Lerp(slip, (i == 0 ? 1 : -1) * .055f * leg, other); }
         if (tiptoe > 0) { float t = tiptoe * 32 * Mathf.Deg2Rad; z += toe * (1 - Mathf.Cos(t)) + ankle * Mathf.Sin(t); y += Heel(tiptoe) - (toe * Mathf.Sin(t) + ankle * (Mathf.Cos(t) - 1)); tip += tiptoe * 32; }
         float d = Mathf.Min(Mathf.Sqrt(z * z + y * y), (thigh + shin) * .9995f);
         float up = -Mathf.Atan2(z, y) - Mathf.Acos(Mathf.Clamp((thigh * thigh + d * d - shin * shin) / (2 * thigh * d), -1, 1));
@@ -176,11 +188,11 @@ public class FolkAnim : MonoBehaviour
     {
         time += seed * 17.3f;
         // 걸음. phase가 2파이 돌면 왼발 오른발 한 번씩. 빨라지면 투스텝으로 넘어감
-        float skip = Mathf.SmoothStep(0, 1, (speed - 1.7f) / .9f), before = phase / (2 * Mathf.PI);
-        phase += speed / (Mathf.Lerp(WalkTravel / WalkPlant, 2 * Hop, skip) * leg) * 2 * Mathf.PI * dt;
+        if (!still) run = dt > 0 ? Mathf.MoveTowards(run, dash, dt * 6) : dash; float skip = still ? skipWas : Mathf.SmoothStep(0, 1, (speed - 1.7f) / .9f) * (1 - run), before = phase / (2 * Mathf.PI); skipWas = skip;
+        phase += speed / (Mathf.Lerp(Mathf.Lerp(WalkTravel / WalkPlant, 2 * Hop, skip), RunTravel / RunPlant, run) * leg * transform.lossyScale.x) * 2 * Mathf.PI * dt;
         float turn = phase / (2 * Mathf.PI);
         if (speed > .2f && (Tick(before, turn, 0) || skip > .5f && Tick(before, turn, HopLand * .5f))) Step?.Invoke();
-        walk = dt > 0 ? Mathf.Lerp(walk, Mathf.Clamp01(speed / 1.2f), 1 - Mathf.Exp(-9 * dt)) : Mathf.Clamp01(speed / 1.2f);
+        if (!still) walk = dt > 0 ? Mathf.Lerp(walk, Mathf.Clamp01(speed / 1.2f), 1 - Mathf.Exp(-9 * dt)) : Mathf.Clamp01(speed / 1.2f);
         float s = Mathf.Cos(phase), idle = 1 - walk, h = Mathf.Cos(phase - .52f * Mathf.PI);   // h는 투스텝에서 0번 발로 뛰어오른 순간이 1, 반대 발이 -1
         float breath = Mathf.Sin(time * 1.9f), sway = Mathf.Sin(time * .53f) * .6f + Mathf.Sin(time * .31f + 2) * .4f;
 
@@ -202,7 +214,7 @@ public class FolkAnim : MonoBehaviour
 
         // 걸을 땐 두 발을 벌렸을 때 제일 낮고, 투스텝은 한 발로 콩 뛸 때 붕 뜸
         float drop = leg * walk * Mathf.Lerp(.115f + .022f * Mathf.Cos(4 * Mathf.PI * (turn - .04f)), -Rise(0), skip) + .002f * idle * (1 - breath);
-        float slip = sway * .012f * idle + Mathf.Lerp(over * .013f, h * .020f, skip) * walk;   // 디딘 발 쪽으로 몸이 실림
+        drop = Mathf.Lerp(drop, leg * walk * (.105f - .055f * Mathf.Cos(4 * Mathf.PI * (turn - .42f))), run) + crouch * leg; float slip = sway * .012f * idle + Mathf.Lerp(over * .013f, h * .020f, skip) * walk;   // 디딘 발 쪽으로 몸이 실림
         float hipYaw = Mathf.Lerp(-s * 8, h * 10, skip) * walk, hipRoll = sway * 1.8f * idle + Mathf.Lerp(over * 2.8f, -h * 6, skip) * walk;
         swingAt += dt * 3.4f; if (dt <= 0) swingAt = time * 3.4f;
         Shift(hips, new Vector3(slip * (1 - sit), Mathf.Lerp(climb - drop + Heel(tiptoe), seat - hipY, sit) + hop, 0));
@@ -214,6 +226,8 @@ public class FolkAnim : MonoBehaviour
         float bendB = stoop * .5f + breath * 1.1f * idle + Mathf.Lerp(2f + Mathf.Cos(2 * phase - .5f) * 1.4f, 3 - Rise(.12f) * 40, skip) * walk + surgeX * .55f + lean * .5f + 5 * sit;
         float yawA = Mathf.Lerp(s1 * 8, -Swing(late1) * 12, skip) * walk + twistX * .4f, yawB = Mathf.Lerp(s2 * 10, -Swing(late2) * 17, skip) * walk + twistX * .6f;
         float rollA = -sway * 1.4f * idle + Mathf.Lerp(-over * 2.6f, Swing(late1) * 6, skip) * walk + bankX * .5f, rollB = -sway * 1.2f * idle + Mathf.Lerp(-Mathf.Cos(phase - .70f * Mathf.PI) * 2.6f, Swing(late2) * 6, skip) * walk + bankX * .5f;
+        if (run > 0) { bendA = Mathf.Lerp(bendA, 9 + lean * .5f, run * walk); bendB = Mathf.Lerp(bendB, 8 + lean * .5f, run * walk); yawA = Mathf.Lerp(yawA, s * 9, run * walk); yawB = Mathf.Lerp(yawB, s * 15, run * walk); }
+        bendA += crouch * 60; bendB += crouch * 40;
         Turn(spine, bendA, yawA, rollA);
         Turn(chest, bendB, yawB, rollB);
 
@@ -234,10 +248,11 @@ public class FolkAnim : MonoBehaviour
             // 어깨가 먼저 나가고, 위팔, 아래팔 차례로 늦게 따라옴. 투스텝 땐 뛰어오른 발 쪽 팔이 앞으로 크게 올라감
             float hop0 = Swing(.10f) * k, hop1 = Swing(.38f) * k, hop2 = Swing(.95f) * k, w1 = Mathf.Cos(phase - .22f) * k, w2 = Mathf.Cos(phase - .85f) * k, fore = Mathf.Max(0, hop1);
             Shift(armU[i], new Vector3(0, Mathf.Lerp(0, .006f + .013f * hop0, skip) * walk + breath * .003f * idle, Mathf.Lerp(-w1 * .008f, hop0 * .016f, skip) * walk));
-            Turn(armU[i], Mathf.Lerp(w1 * 27, -hop1 * 66 - 8, skip) * walk + tilt * 1.6f * idle - surgeX * .8f,
+            float ax = Mathf.Lerp(w1 * 58 - 4, 0, arms), rz = run * walk;
+            Turn(armU[i], Mathf.Lerp(Mathf.Lerp(w1 * 27, -hop1 * 66 - 8, skip) * walk + tilt * 1.6f * idle - surgeX * .8f, ax, Mathf.Max(rz, arms)),
                           -side * Mathf.Lerp(Mathf.Max(0, -w1) * 8, fore * 24, skip) * walk,
-                          side * ((2.5f + breath * .8f) * idle + Mathf.Lerp(3, 12 + 10 * Mathf.Max(0, -hop1), skip) * walk) - bankX * .5f);
-            Turn(armL[i], -Mathf.Lerp(15 - w2 * 11, 44 + 30 * hop2, skip) * walk - (7 + tilt * 2) * idle, -side * Mathf.Lerp(4, 14, skip) * walk);
+                          side * Mathf.Lerp((2.5f + breath * .8f) * idle + Mathf.Lerp(3, 12 + 10 * Mathf.Max(0, -hop1), skip) * walk, 74, arms) - bankX * .5f);
+            Turn(armL[i], Mathf.Lerp(Mathf.Lerp(-Mathf.Lerp(15 - w2 * 11, 44 + 30 * hop2, skip) * walk - (7 + tilt * 2) * idle, -88 + w2 * 14, rz), -12, arms), -side * Mathf.Lerp(4, 14, skip) * walk);
         }
 
         // 고개. 가까이 온 걸 쳐다보고, 없으면 두리번거림

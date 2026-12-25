@@ -89,7 +89,7 @@ public class Acting : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Mathf.Min(Time.deltaTime, .05f); w = Mathf.MoveTowards(w, want, dt * 3.2f); if (w <= 0) { fresh = true; return; }
+        float dt = Mathf.Min(Time.deltaTime, .05f); w = Mathf.MoveTowards(w, want, dt * 3.2f); if (w <= 0) { fresh = true; if (reachW > 0 || reachW2 > 0) Arms(); return; }
         foreach (var b in all) b.was = b.t.localRotation; var hipWas = hips.t.localPosition;
         if (fresh) { for (int i = 0; i < N; i++) { x[i] = to.v[i]; vel[i] = 0; } fresh = false; foot[0] = Spot(0); foot[1] = Spot(1); bodyWas = transform.position; footT[0] = footT[1] = 1; }
         else if (dt > 0)
@@ -144,6 +144,11 @@ public class Acting : MonoBehaviour
     }
 
     // 마디 둘짜리(팔, 다리)를 to에 갖다 댐. pole은 팔꿈치나 무릎이 나갈 쪽
+    // 걷거나 뛰는 도중에 손만 뻗기
+    void Arms()
+    {
+        for (int i = 0; i < 2; i++) { float k = i == 0 ? reachW : reachW2; if (k <= 0) continue; float s = i == 0 ? 1 : -1; var now = al[i].t.position + al[i].t.rotation * Quaternion.Inverse(al[i].rest) * aFore[i] * aF; Two(au[i], al[i], aUp[i], aFore[i], aU, aF, Vector3.Lerp(now, i == 0 ? reach : reach2, Mathf.SmoothStep(0, 1, k)), transform.rotation * new Vector3(s * .7f, -1, -.35f), 0); }
+    }
     void Two(Bone u, Bone l, Vector3 uDir, Vector3 lDir, float a, float b, Vector3 to, Vector3 pole, float roll)
     {
         var body = transform.rotation; var from = u.t.position; var v = to - from; float d = Mathf.Clamp(v.magnitude, Mathf.Abs(a - b) + .02f, (a + b) * .997f); var dir = v.normalized; pole = Vector3.ProjectOnPlane(pole, dir).normalized;

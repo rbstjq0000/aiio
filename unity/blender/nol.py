@@ -105,6 +105,71 @@ def nolC():
     for s in range(46): t = R.random(); x, y = R.uniform(-46, 46), R.uniform(13.5, 22); q = R.uniform(.9, 2.3); ball((q, q, q * 1.1), (x, y, q * 1.2), leaf('far%d' % (s % 3), ('#4c7a34', '#3f6b30', '#5f8a3c')[s % 3], ('#86a850', '#7a9c48', '#9cb85c')[s % 3]) if not bpy.data.materials.get('far%d' % (s % 3)) else bpy.data.materials['far%d' % (s % 3)], (0, 0, R.random() * 6), 3, lambda c, s=s: c * (1 + .28 * mnoise.noise(c * 1.7 + Vector((s, 0, 0))) + .12 * mnoise.noise(c * 5 + Vector((0, s, 0)))))
 
 
+def nolD():
+    """놀이터 남쪽 길 건너. 붉은 벽돌 빌라, 일 층에 가게가 든 상가, 주차된 차는 없이 화분이랑 전봇대. 북쪽(+y)이 앞"""
+    from mun import brickw
+    Y = -18.2; bw = [brickw('db0', seed=2), brickw('db1', '#9a5a40', '#7a4030', '#b0a490', 5), brickw('db2', '#74382c', '#5a2a24', '#8f8474', 8)]; pw = [plaster('dp0', '#e3d8bf', '#a59678', .6, 1.1, 3, 10), plaster('dp1', '#cdd3cf', '#8f9790', .6, 1.1, 6, 10), plaster('dp2', '#e6cdb0', '#a8825e', .6, 1.1, 9, 10)]
+    con = concrete('dc', '#b8ac98', '#8d816d', 3); fr = plastic('df', '#dadad4', .5, 3, .8); dk = plastic('dk', '#4a4440', .5, 3, .6); gl = shiny('dg', '#33434d', .10); gs = shiny('dgs', '#4a5a60', .08); st = metal('dst', '#8f9896', .5, .5, 2, .3, .5); gr = metal('dgr', '#5a7a68', .5, .5, 3, .3, .5); tk = [plastic('dt%d' % i, c, .5, i, .7) for i, c in enumerate(('#e2b23a', '#3f7fae'))]; pot = plastic('dpot', '#a4553a', .8); lf = [leaf('dl0', '#3f6e2c', '#7ea044'), leaf('dl1', '#4f7f34', '#98b850')]
+    cl = [plastic('dcl%d' % i, c, .9, i, .3) for i, c in enumerate(('#c96a6a', '#7f9fc4', '#e4cf8a', '#e9e4da'))]; aw = [canvas('da%d' % i, c, '#f4ecda', 12, 0, 6, 1) for i, c in enumerate(('#c8452e', '#3c7a58', '#36659a'))]; r = random.Random(4); pi = math.pi
+    def F(x, dy, z): return (x, Y + dy, z)
+    def win(x, z, w, h, gate=False):
+        box((w + .16, .16, h + .16), F(x, .02, z), con, bev=.01); box((w, .10, h), F(x, .07, z), gl, bev=0); box((w, .05, .07), F(x, .13, z + h * .22), fr, bev=0)
+        for q in (-w / 2, 0, w / 2): box((.06, .06, h), F(x + q, .13, z), fr, bev=0)
+        for q in (-h / 2, h / 2): box((w + .06, .06, .06), F(x, .13, z + q), fr, bev=0)
+        box((w + .3, .26, .07), F(x, .12, z - h / 2 - .10), con, bev=.01)
+        if gate:
+            for i in range(int(w / .16) + 1): box((.018, .018, h + .1), F(x - w / 2 + i * .16, .27, z), gr, bev=0)
+            for q in (-.5, 0, .5): box((w + .1, .018, .03), F(x, .28, z + q * h), gr, bev=0)
+    def sign(f, x, z, w, h, d=.16): box((w + .1, d, h + .1), F(x, .14, z), fr, bev=.02); card(w, h, F(x, .14 + d / 2 + .012, z), label('ds' + f + str(int(x)), 'sign_%s.png' % f, .4), (0, 0, pi))
+    def roof(x, w, D, H, k):
+        for s in (-1, 1): box((.18, D, .7), F(x + s * (w / 2 - .09), -D / 2, H + .3), con, bev=.02)
+        box((w + .2, .22, .75), F(x, 0, H + .3), con, bev=.02); box((2.6, 2.4, 2.2), F(x + w * .22, -3.4, H + 1.1), con, bev=.02); cyl(.75, 1.4, F(x - w * .22, -2.0, H + 1.0), tk[k % 2], n=18); [box((.06, .06, .5), F(x - w * .22 + q, -2.0, H + .2), st, bev=0) for q in (-.5, .5)]
+        tube([Vector(F(x - .2, -1, H)), Vector(F(x - .2, -1, H + 2.6))], .025, st, 6)
+        for i in range(4): tube([Vector(F(x - .2 - .5 + i * .05, -1, H + 2.5 - i * .16)), Vector(F(x - .2 + .5 - i * .05, -1, H + 2.5 - i * .16))], .012, st, 5)
+    def meter(x, z): box((.34, .16, .46), F(x, .08, z), dk, bev=.02); tube([Vector(F(x, .08, 0)), Vector(F(x, .08, z))], .025, st, 6)
+    def unit(x, z): box((.80, .34, .56), F(x, .34, z), fr, bev=.03); cyl(.20, .03, F(x - .12, .52, z), dk, (pi / 2, 0, 0), n=18); [box((.05, .5, .05), F(x + q, .25, z - .31), st, bev=0) for q in (-.3, .3)]
+    # 빌라: 반지하, 가운데 계단실, 층마다 베란다
+    def villa(x, w, n, m, k):
+        H = .9 + n * 2.7; D = 9; box((w, D, H), F(x, -D / 2, H / 2), m, bev=.03); box((w + .06, .12, .9), F(x, .02, .45), con, bev=.02); roof(x, w, D, H, k)
+        box((1.7, .10, H - 2.9), F(x, .03, 2.9 + (H - 2.9) / 2), gs, bev=0); [box((1.7, .05, .07), F(x, .10, 2.9 + i * .9), fr, bev=0) for i in range(int((H - 2.9) / .9) + 1)]; [box((.07, .05, H - 2.9), F(x + q, .10, 2.9 + (H - 2.9) / 2), fr, bev=0) for q in (-.85, 0, .85)]
+        box((1.8, .12, 2.1), F(x, .03, 1.35), dk, bev=.02); box((.06, .05, 2.0), F(x, .11, 1.35), fr, bev=0); box((2.4, 1.0, .16), F(x, .5, 2.65), con, bev=.02); [box((2.0, .32, .16), F(x, 1.0 - i * .32, .08 + i * .15), con, bev=.02) for i in range(3)]
+        for s in (-1, 1):
+            c = x + s * (w / 4 + .5); W = w / 2 - 1.5; box((1.4, .08, .42), F(c, .06, .50), gl, bev=0); [box((.018, .02, .46), F(c - .65 + i * .13, .13, .50), gr, bev=0) for i in range(11)]
+            for f in range(n):
+                z = .9 + f * 2.7
+                if f == 0: win(c, z + 1.45, W * .8, 1.3, True)
+                else:
+                    box((W, .95, .14), F(c, .45, z + .02), con, bev=.02); box((W, .10, .92), F(c, .90, z + .50), m if k % 2 else con, bev=.02); box((W - .06, .04, 1.45), F(c, .88, z + 1.72), gl, bev=0); [box((.06, .07, 1.5), F(c - W / 2 + .03 + i * (W - .06) / 4, .90, z + 1.72), fr, bev=0) for i in range(5)]; [box((W, .08, .07), F(c, .90, z + q), fr, bev=0) for q in (.98, 2.45)]; [box((.10, .9, 2.5), F(c + q * W / 2, .45, z + 1.25), m, bev=.01) for q in (-1, 1)]
+                    if r.random() < .5: q = r.uniform(-.6, .6); sheet(lambda u, v, q=q, c=c, z=z: Vector(F(c + q + (u - .5) * 1.1, .99 + .02 * math.sin(u * 14), z + 1.0 - v * .8)), 8, 3, r.choice(cl), .02)
+            if r.random() < .8: unit(c - s * .2, .9 + 2.7 * r.randrange(1, n) - .62 + .3)
+        meter(x + 1.25, 1.7); meter(x - 1.25, 1.7); tube([Vector(F(x + w / 2 - .25, .08, 0)), Vector(F(x + w / 2 - .25, .08, H))], .045, st, 8)
+    # 상가: 일 층은 유리문이랑 천막, 위층은 창마다 글씨 없는 선팅
+    def shops(x, w, n, m, sg, k):
+        H = 3.3 + (n - 1) * 3; D = 9; box((w, D, H), F(x, -D / 2, H / 2), m, bev=.03); roof(x, w, D, H, k); c = len(sg); u = w / c
+        for i, f in enumerate(sg):
+            q = x - w / 2 + u * (i + .5); box((u - .5, .12, 2.3), F(q, .02, 1.25), gs, bev=0); [box((.07, .10, 2.3), F(q - (u - .5) / 2 + j * (u - .5) / 4, .08, 1.25), fr if i % 2 else dk, bev=0) for j in range(5)]; box((u - .4, .14, .10), F(q, .06, 2.42), fr if i % 2 else dk, bev=0); box((u - .3, .3, .14), F(q, .12, .07), con, bev=.02)
+            sign(f, q, 2.98, u - .7, .62); t = aw[(i + k) % 3]; sheet(lambda a, b, q=q: Vector(F(q + (a - .5) * (u - .5), .16 + b * 1.05, 2.52 - b * .34 - .03 * abs(math.sin(a * 6 * pi)) * (b > .9))), 60, 8, t, .012)
+            for j in range(3):
+                X = q + (j - 1) * .62 * u / 3; box((.5, .42, .30), F(X, .75, .15), tk[(i + j) % 2] if (i + j) % 3 else dk, bev=.03) if i % 2 else None
+        for f in range(1, n):
+            z = 3.3 + (f - 1) * 3; box((w + .1, .16, .18), F(x, .04, z + .02), con, bev=.02); m_ = max(2, int(w / 2.6)); [win(x - w / 2 + w / m_ * (i + .5), z + 1.55, w / m_ - .7, 1.45) for i in range(m_)]
+            if f == 1: unit(x + w / 2 - .7, z + .55)
+        tube([Vector(F(x - w / 2 + .2, .08, 0)), Vector(F(x - w / 2 + .2, .08, H))], .045, st, 8)
+    X = -42; row = ((10.5, 'v', 3, bw[0]), (9.0, 's', 3, pw[0], ('rice',)), (11.0, 'v', 4, bw[1]), (12.0, 's', 3, pw[2], ('bun', 'pia')), (10.5, 'v', 3, bw[2]), (9.0, 's', 2, pw[1], ('barber', 'super')), (11.5, 'v', 4, bw[0]), (10.5, 'v', 3, bw[1]))
+    for i, q in enumerate(row):
+        w = q[0]; c = X + w / 2; (villa(c, w, q[2], q[3], i) if q[1] == 'v' else shops(c, w, q[2], q[3], q[4], i)); X += w + .55
+    # 전봇대랑 전깃줄, 화분, 길가 나무
+    ps = [-31, -17, -3.5, 10, 24, 37]
+    for x in ps: cyl(.15, 8.2, F(x, 1.5, 4.1), con, n=12); box((1.7, .10, .10), F(x, 1.5, 7.5), con, bev=.01); box((1.2, .10, .10), F(x, 1.5, 6.9), con, bev=.01); cyl(.24, .75, F(x + .32, 1.5, 6.2), st, n=14)
+    for a, b in zip(ps, ps[1:]):
+        for q, z, sag in ((-.7, 7.6, .55), (0, 7.6, .7), (.7, 7.6, .5), (.3, 6.95, .8)): tube([Vector(F(a + (b - a) * t / 12, 1.5 + q * .15, z - sag * 4 * (t / 12) * (1 - t / 12))) for t in range(13)], .014, dk, 4)
+    for i in range(34):
+        x = r.uniform(-40, 42); h = r.uniform(.22, .36); lathe([(0, 0), (h * .42, 0), (h * .55, h), (h * .62, h), (h * .62, h * 1.1), (h * .48, h * 1.1), (0, h)], F(x, r.uniform(.5, .8), 0), pot, 14); s = h * r.uniform(1.0, 1.6); ball((s, s, s * 1.1), F(x, .65, h + s * .6), lf[i % 2], (0, 0, r.random() * 6), 3, lambda c, i=i: c * (1 + .35 * mnoise.noise(c * 2.4 + Vector((i, 0, 0)))))
+    for x in (-24, -10.4, 3.4, 17.5, 31): 
+        tube([Vector(F(x, 2.2, 0)), Vector(F(x + .06, 2.2, 1.5)), Vector(F(x - .02, 2.2, 3.0))], .13, wood('dtr', '#6b5a44', '#463826', 'z', .8, 1.3) if not bpy.data.materials.get('dtr') else bpy.data.materials['dtr'], 10)
+        for k in range(6): q = r.uniform(.85, 1.35); ball((q, q, q * .9), F(x + r.uniform(-.8, .8), 2.2 + r.uniform(-.7, .7), 3.6 + r.uniform(-.3, 1.2)), lf[k % 2], (0, 0, r.random() * 6), 3, lambda c, k=k, x=x: c * (1 + .28 * mnoise.noise(c * 1.7 + Vector((k + x, 0, 0))) + .12 * mnoise.noise(c * 5 + Vector((0, k, 0)))))
+
+
 def geune():
     """그네 하나. 매단 데가 원점"""
     st = steel('ch', '#8d9294', 1.0, 2); rb = plastic('seat', '#2b2a2c', .75, 1, .9)
@@ -187,8 +252,8 @@ if __name__ == '__main__':
     else:
         globals()[what](); obs = [q for q in bpy.data.objects if q.type == 'MESH']
         if prev:
-            if what not in ('nolC',): obj('g', [(-60, -60, -.001), (60, -60, -.001), (60, 60, -.001), (-60, 60, -.001)], [(0, 1, 2, 3)], sand())
-            v = dict(nolA=((-1, -11, 4.2), (0, 2.5, .8), 66), nolB=((-2, -14, 6), (0, 4, .4), 66), nolC=((0, -8, 1.6), (0, 30, 9), 74), geune=((1.4, -2.4, -.6), (0, 0, -1.0), 44), nolja=((.02, -.26, .22), (.01, .02, .03), 50), muk=((-.6, -1.7, 1.2), (0, 0, .6), 40), dalja=((.25, -.36, .32), (.02, .05, .04), 40), dalgo=((.7, -2.9, 1.7), (-.2, .3, .9), 48))[what]
+            if what not in ('nolC', 'nolD'): obj('g', [(-60, -60, -.001), (60, -60, -.001), (60, 60, -.001), (-60, 60, -.001)], [(0, 1, 2, 3)], sand())
+            v = dict(nolA=((-1, -11, 4.2), (0, 2.5, .8), 66), nolB=((-2, -14, 6), (0, 4, .4), 66), nolC=((0, -8, 1.6), (0, 30, 9), 74), nolD=((0, -5, 1.5), (0, -30, 5.5), 84), geune=((1.4, -2.4, -.6), (0, 0, -1.0), 44), nolja=((.02, -.26, .22), (.01, .02, .03), 50), muk=((-.6, -1.7, 1.2), (0, 0, .6), 40), dalja=((.25, -.36, .32), (.02, .05, .04), 40), dalgo=((.7, -2.9, 1.7), (-.2, .3, .9), 48))[what]
             preview(A[-1], *v, (1200, 760), 28, power=3)
         else:
-            o = join(what, obs); soft(o, 42); bake(o, what, 1024 if what in ('geune',) else 4096 if what in ('nolA', 'nolC', 'nolB') else 2048, 10, floor=what in ('nolA', 'nolB', 'muk', 'dalgo')); one_material(o, what); L = split(o) if PARTS else [o]; export(what, [q for q in L if len(q.data.polygons)])
+            o = join(what, obs); soft(o, 42); bake(o, what, 1024 if what in ('geune',) else 4096 if what in ('nolA', 'nolC', 'nolB', 'nolD') else 2048, 10, floor=what in ('nolA', 'nolB', 'muk', 'dalgo')); one_material(o, what); L = split(o) if PARTS else [o]; export(what, [q for q in L if len(q.data.polygons)])

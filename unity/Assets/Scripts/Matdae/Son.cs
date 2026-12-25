@@ -80,13 +80,15 @@ public class Son : MonoBehaviour
     Vector3 Tip_ => bone[4].position + bone[4].rotation * tip * transform.lossyScale.x; public Vector3 Tip => M(Tip_);
 
     // 편 검지 끝이 at에 닿게 손을 놓고, 손가락은 now 모양으로. dir는 치는 쪽, roll은 엄지 쪽이 들리는 각도, pitch는 손목이 들리는 각도
+    public System.Action<Vector3> ghost;      // 등 뒤 시점. 큰 손은 안 그리고 내 몸이 거기로 손을 뻗음
     public void Put(Vector3 at, Vector3 dir, Pose now, float roll, float pitch, Pose by = null)
     {
+        if (ghost != null) { ghost(at); return; }
         at = M(at); dir = M(dir); foreach (var r in skin) r.enabled = true; var q = Quaternion.LookRotation(dir, Vector3.up) * Quaternion.Euler(pitch, 0, roll) * Quaternion.Inverse(Quaternion.LookRotation(-Y, Z));
         for (int i = 0; i < 4; i++) { transform.rotation = q; Set(by ?? Shot); transform.position += at - Tip_; if (i < 3) q = Ease(q); } if (now != (by ?? Shot)) Set(now); Mirror();
     }
     // 손바닥 한가운데가 at에 오게. fingers는 손가락이 뻗는 쪽, back은 손등이 보는 쪽
-    public void Palm(Vector3 at, Vector3 fingers, Vector3 back, Pose now) { at = M(at); foreach (var r in skin) r.enabled = true; var q = Quaternion.LookRotation(M(fingers), M(back)) * Quaternion.Inverse(Quaternion.LookRotation(-Y, Z)); for (int i = 0; i < 4; i++) { transform.rotation = q; Set(now); transform.position += at - Vector3.Lerp(bone[1].position, bone[5].position, .75f); if (i < 3) q = Ease(q); } Mirror(); }
+    public void Palm(Vector3 at, Vector3 fingers, Vector3 back, Pose now) { if (ghost != null) { ghost(at); return; } at = M(at); foreach (var r in skin) r.enabled = true; var q = Quaternion.LookRotation(M(fingers), M(back)) * Quaternion.Inverse(Quaternion.LookRotation(-Y, Z)); for (int i = 0; i < 4; i++) { transform.rotation = q; Set(now); transform.position += at - Vector3.Lerp(bone[1].position, bone[5].position, .75f); if (i < 3) q = Ease(q); } Mirror(); }
     // 내 눈 켜기. 내 몸은 안 보이고 큰 손만 보임
     public static void View(Acting me, DdakCam cam, bool on, params Son[] hands) { eye = cam.transform; if (on) cam.keep.Clear(); foreach (var m in me.GetComponentsInChildren<Renderer>()) if (m is SkinnedMeshRenderer) m.enabled = !on; if (!on) { foreach (var h in hands) if (h) h.Hide(); cam.Cut(); } cam.GetComponent<Camera>().nearClipPlane = on ? .02f : .08f; }
     public void Hide() { foreach (var r in skin) r.enabled = false; }

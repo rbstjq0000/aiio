@@ -139,8 +139,43 @@ def lady():
     f.save('lady_F')
 
 
+# 동네 친구들. 같은 붓으로 눈, 눈썹, 입매만 다르게. (눈 가로, 세로, 눈썹 굵기, 눈썹 처진 만큼, 볼 높이)
+KIDS = {'hyun': (5.6, 7.6, .8, 2, 56), 'eun': (6.6, 11.2, .55, 3, 58), 'bora': (7.2, 9.4, .7, -3, 57), 'dong': (6.2, 7.4, 1.5, -4, 55), 'soon': (7.8, 11.6, .8, 4, 57)}
+
+
+def kid(n, m='F'):
+    ex, ey, bt, droop, ch = KIDS[n]; f = Face(); LN = '#a85a40' if n != 'dong' else '#8d4a33'; girl = n in ('eun', 'bora', 'soon'); HR = {'eun': '#4a2d1f', 'dong': '#1d1716'}.get(n, '#2c211e'); bw = lambda t: bt * (1.4 + 2.6 * math.sin(min(1, t * .9 + .1) * math.pi) ** .7)
+    for s in (-1, 1):
+        cheek(f, s * 64, ch + (3 if m == 'F1' else 0), s); x = s * 40
+        if n in ('soon', 'dong'): [f.ell((s * a, b), 1.2, 1.2, '#c0694a', a=170) for a, b in ((52, 66), (59, 69), (65, 64))]
+        if m == 'B': arch(f, x, 82, ex + 3, -4.6)
+        elif m == 'F1': arch(f, x, 78, ex + 5, 9.5, 4.4)
+        elif m == 'F2': f.ell((x, 84), 12.4, 14.6, '#fffaf0'); f.line([(x + math.cos(i / 20 * math.tau) * 12.4, 84 + math.sin(i / 20 * math.tau) * 14.6) for i in range(21)], 1.7, INK); f.ell((x, 84), 5.0, 6.4, INK); f.ell((x - 1.6, 87), 1.7, 2.0, '#fffaf0')
+        elif m == 'F3': dot(f, x, 79, ex * .92, ey * .82); f.line([(x - 11, 89 + s * 2.2), (x, 91.4), (x + 11, 89 - s * 2.2)], 2.0, INK)
+        elif m == 'F4': dot(f, x, 80, ex * .95, ey * .80); f.line([(x - 11, 88 - s * 3.4), (x, 90), (x + 11, 88 + s * 3.4)], 2.6, INK)
+        elif m == 'F5': f.line([(s * 52, 91), (s * 31, 82), (s * 52, 74)], lambda t: 2.0 + 2.2 * math.sin(t * math.pi) ** .7, INK)
+        else: dot(f, x, 82, ex, ey)
+        if girl and m in ('F', 'F3', 'F4', 'B'):
+            for k in (0, 1): f.line([(x + s * (ex + .5), 86 - k * 4), (x + s * (ex + 6.5), 90 - k * 5)], 1.6, INK)
+        if n == 'dong' and m == 'F': f.line([(x - 10, 89.4), (x, 90.6), (x + 10, 89.4)], 2.0, INK)
+        B = {'F1': ((25, 110), (39, 116), (55, 110)), 'F2': ((24, 116), (39, 123), (56, 117)), 'F3': ((24, 112), (39, 109), (55, 101)), 'F4': ((22, 98), (38, 104), (56, 108)), 'F5': ((21, 97), (38, 104), (57, 109))}.get(m, ((25, 107 + droop), (39, 111.5), (55, 107 - droop)))
+        f.line([(s * p[0], p[1]) for p in B], bw, HR)
+    f.line([(-4.6, 62), (0, 59.4), (4.6, 62)] if girl else [(1, 74), (7.4, 63.6), (-1.6, 60.4)], 1.9, LN); gap = {'soon': -5, 'dong': None}.get(n)
+    if m == 'F1': mouth(f, [(-27, 45), (0, 39.5), (27, 45), (20, 24), (0, 14), (-20, 24)], 7.5, 10, gap)
+    elif m == 'F2': mouth(f, [(0, 42), (9, 38), (10, 26), (0, 18), (-10, 26), (-9, 38)], 0, 5)
+    elif m == 'F3': f.line([(-17, 29), (-9, 34.6), (0, 33.4), (9, 34.8), (17, 29.4)], lambda t: 1.4 + 1.5 * math.sin(t * math.pi), LIP)
+    elif m == 'F4': f.line([(-15, 34), (0, 36.6), (15, 34)], lambda t: 1.8 + 1.4 * math.sin(t * math.pi), LIP)
+    elif m == 'F5': mouth(f, [(-21, 46), (0, 48.5), (21, 46), (25, 29), (14, 15.5), (0, 13.5), (-14, 15.5), (-25, 29)], 7, 9, gap)
+    elif n == 'soon' and m == 'F': mouth(f, [(-16, 38), (0, 36), (16, 38), (11, 27), (0, 23.5), (-11, 27)], 6, 4, -4)
+    elif n == 'dong': f.line([(-20, 35), (-4, 32.4), (12, 34.6), (23, 42)], lambda t: 1.4 + 1.7 * math.sin(t * math.pi), LIP)
+    elif n == 'hyun': f.line([(-11, 34.6), (0, 32.6), (11, 34.6)], lambda t: 1.2 + 1.2 * math.sin(t * math.pi), LIP)
+    else: f.line([(-17, 38.5), (-6, 32.5), (6, 32.5), (17, 38.5)], lambda t: 1.2 + 1.5 * math.sin(t * math.pi), LIP)
+    f.save(n + '_' + m)
+
+
 if __name__ == '__main__':
     os.makedirs(os.path.join(OUT, 'deok'), exist_ok=True); A = sys.argv[1:] or ['boy', 'deok', 'lady']
     for w in A:
+        if w in KIDS: os.makedirs(os.path.join(OUT, w), exist_ok=True); [kid(w, m) for m in MOODS]; continue
         if w == 'lady': lady()
         else: [globals()[w](m) for m in MOODS]
