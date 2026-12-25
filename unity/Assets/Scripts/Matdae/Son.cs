@@ -28,7 +28,7 @@ public class Son : MonoBehaviour
     void Limb()
     {
         if (!eye) return; var s = M(eye.position + eye.right * (left ? -shoulder.x : shoulder.x) + eye.up * shoulder.y - eye.forward * .04f); var back = transform.rotation * Y; var d = s - bone[1].position; if (d.sqrMagnitude < .0004f) return;
-        var arm = Vector3.RotateTowards(back, d.normalized, 48 * Mathf.Deg2Rad, 0); bone[0].rotation = Quaternion.FromToRotation(back, arm) * transform.rotation * rest[0]; var e = s - bone[17].position; if (Vector3.Dot(e, arm) < .02f) e = arm * .3f; bone[17].rotation = Quaternion.FromToRotation(back, e.normalized) * transform.rotation * rest[17]; var k = Vector3.one; k[axis] = Mathf.Max(1, e.magnitude / (long_ * transform.lossyScale.y)); bone[17].localScale = k;
+        var arm = Vector3.RotateTowards(back, d.normalized, 68 * Mathf.Deg2Rad, 0); bone[0].rotation = Quaternion.FromToRotation(back, arm) * transform.rotation * rest[0]; var e = s - bone[17].position; bone[17].rotation = Quaternion.FromToRotation(back, e.normalized) * transform.rotation * rest[17]; var k = Vector3.one; k[axis] = Mathf.Max(1, e.magnitude / (long_ * transform.lossyScale.y)); bone[17].localScale = k;
     }
 
     public bool left; Transform twin; Transform[] from_, to_;
@@ -36,7 +36,7 @@ public class Son : MonoBehaviour
     {
         if (left) { left = false; var g = Instantiate(gameObject); left = true; DestroyImmediate(g.GetComponent<Son>()); g.name = name + " 비친 것"; twin = g.transform; twin.localScale = Vector3.Scale(transform.localScale, new Vector3(-1, 1, 1)); }
         var all = GetComponentsInChildren<Transform>(true); for (int i = 0; i < 18; i++) { bone[i] = System.Array.Find(all, t => t.name == names[i]); rest[i] = Quaternion.Inverse(transform.rotation) * bone[i].rotation; }
-        Vector3 At(int i) => transform.InverseTransformPoint(bone[i].position); Y = (At(17) - At(1)).normalized; long_ = .305f; var ax = Quaternion.Inverse(rest[17]) * Y; axis = Mathf.Abs(ax.x) > .7f ? 0 : Mathf.Abs(ax.y) > .7f ? 1 : 2; size0 = transform.localScale; X = At(2) - At(11); X = (X - Y * Vector3.Dot(X, Y)).normalized; Z = -Vector3.Cross(X, Y); var d = At(4) - At(3); tip = Quaternion.Inverse(rest[4]) * (d.normalized * .0175f * (d.magnitude / .024f)); skin = (twin ? twin : transform).GetComponentsInChildren<Renderer>(true); if (twin) { foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false; from_ = GetComponentsInChildren<Transform>(true); to_ = twin.GetComponentsInChildren<Transform>(true); } Hide();
+        Vector3 At(int i) => transform.InverseTransformPoint(bone[i].position); Y = (At(17) - At(1)).normalized; long_ = .323f; var ax = Quaternion.Inverse(rest[17]) * Y; axis = Mathf.Abs(ax.x) > .7f ? 0 : Mathf.Abs(ax.y) > .7f ? 1 : 2; size0 = transform.localScale; X = At(2) - At(11); X = (X - Y * Vector3.Dot(X, Y)).normalized; Z = -Vector3.Cross(X, Y); var d = At(4) - At(3); tip = Quaternion.Inverse(rest[4]) * (d.normalized * .0175f * (d.magnitude / .024f)); skin = (twin ? twin : transform).GetComponentsInChildren<Renderer>(true); if (twin) { foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false; from_ = GetComponentsInChildren<Transform>(true); to_ = twin.GetComponentsInChildren<Transform>(true); } Hide();
     }
     Quaternion R(Vector3 axis, float a) => Quaternion.AngleAxis(-a, axis);
     void Bend(int first, Vector3 a) { for (int k = 0; k < 3; k++) turn[first + k] = R(X, a[k]); }

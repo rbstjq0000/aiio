@@ -28,7 +28,7 @@ public class PaengRule
     // 턱이 트인 데 셋. 1이면 막힘
     public static float Gate(float deg) { float q = Mathf.Repeat(deg / 360 * 3 + .25f, 1), d = Mathf.Abs(q - .5f); return Mathf.SmoothStep(0, 1, (d - .13f) / .07f); }
 
-    public readonly S[] s = { new S(), new S() }; public readonly List<Bump> bumps = new List<Bump>(); public float t; public int loser = -1; public bool rang; public int hits; uint seed; float cool;
+    public readonly S[] s = { new S(), new S() }; public readonly List<Bump> bumps = new List<Bump>(); public float t; public int loser = -1; public bool rang; public int hits; uint seed; float cool, idle;      // idle은 안 부딪히고 지난 시간
     public PaengRule(uint seed) { this.seed = seed == 0 ? 1 : seed; }
     float Rnd() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return (seed & 0xffffff) / 16777216f; }
     float Rnd(float a, float b) => a + (b - a) * Rnd();
@@ -42,12 +42,14 @@ public class PaengRule
 
     public void Tick()
     {
-        t += Step; cool -= Step; for (int i = 0; i < 2; i++)
+        t += Step; cool -= Step; idle += Step; for (int i = 0; i < 2; i++)
         {
             var q = s[i]; if (q.gone || q.dead || q.top == null) continue; if (!q.live) { if (t < q.wait) continue; q.live = true; }
             float r = q.p.magnitude; var n = r > 1e-5f ? q.p / r : Vector2.right; var side = new Vector2(-n.y, n.x);   // 오른쪽으로 도는 팽이가 비탈에서 도는 쪽
             float sp = Mathf.Clamp01(q.w); var a = -n * (G * 2 * Deep / (R * R) * r) + side * q.top.Drive * sp * Mathf.Clamp01(r / .05f) * (.75f + .35f * Mathf.Sin(t * 2.3f + i * 2)) - q.v * q.top.Drag;
             if (q.top.tip == 0) a += q.v.normalized * .30f * sp; if (q.top.tip == 2) a -= n * 1.1f * Mathf.Clamp01(r / .04f);
+            // 서로 피해 돌기만 하면 심심함. 한참 안 부딪히면 슬슬 끌려감
+            var o = s[1 - i]; if (idle > 1.3f && o.live) a += (o.p - q.p).normalized * Mathf.Min(2.4f, (idle - 1.3f) * 1.3f);
             q.v += a * Step; q.p += q.v * Step; q.w -= (q.top.Loss + .010f * q.v.magnitude * q.top.Drag) / Mathf.Pow(q.top.Spin, 1.4f) * Step;
             // 힘이 빠지면 고개를 까딱까딱하다가 쓰러짐
             float want = 1.2f + 26 * Mathf.Pow(Mathf.Clamp01(1 - q.w / .36f), 2.2f); q.lean = Mathf.Lerp(q.lean, want, Step * 2.2f); q.turn += (150 + 420 * (1 - sp)) * Step; q.angle += (900 + 3300 * sp) * Step;
@@ -65,7 +67,7 @@ public class PaengRule
         float Bite(S q) => q.top.Hit * (q.top.ring == 0 ? Rnd(.35f, 1.65f) : q.top.ring == 2 ? Rnd(.55f, 1.45f) : Rnd(.85f, 1.15f)) * (.35f + .65f * Mathf.Clamp01(q.w)); float Snag(S q) => Rnd() < (q.top.ring == 0 ? .16f : q.top.ring == 2 ? .15f : .06f) * (.4f + q.w) ? 2.7f : 1;      // 날이 제대로 걸리면 확 튕겨 나감
         float ba = Bite(x) * Snag(x), bb = Bite(y) * Snag(y), hit = .10f + Mathf.Max(0, rel) * .55f;
         float j = Mathf.Max(0, rel) * 1.62f / (1 / ma + 1 / mb); x.v -= m * (j / ma + bb * hit * .62f / ma); y.v += m * (j / mb + ba * hit * .62f / mb); var tan = new Vector2(-m.y, m.x) * (.16f * hit * (ba + bb)); x.v += tan / ma; y.v -= tan / mb;
-        x.v = Vector2.ClampMagnitude(x.v, 2.3f); y.v = Vector2.ClampMagnitude(y.v, 2.3f); x.w -= hit * .105f * (bb * .62f + .38f) * x.top.Hurt * Rnd(.15f, 1.85f); y.w -= hit * .105f * (ba * .62f + .38f) * y.top.Hurt * Rnd(.15f, 1.85f); float p = Mathf.Clamp01(hit * (ba + bb) * .85f); x.lean += 9 * p; y.lean += 9 * p; cool = .035f; hits++;
+        x.v = Vector2.ClampMagnitude(x.v, 2.3f); y.v = Vector2.ClampMagnitude(y.v, 2.3f); x.w -= hit * .105f * (bb * .62f + .38f) * x.top.Hurt * Rnd(.15f, 1.85f); y.w -= hit * .105f * (ba * .62f + .38f) * y.top.Hurt * Rnd(.15f, 1.85f); float p = Mathf.Clamp01(hit * (ba + bb) * .85f); x.lean += 9 * p; y.lean += 9 * p; cool = .035f; idle = 0; hits++;
         bumps.Add(new Bump { at = (x.p + y.p) / 2, way = new Vector2(-m.y, m.x), power = p, t = t });
     }
 }
