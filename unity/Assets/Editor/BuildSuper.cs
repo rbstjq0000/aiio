@@ -343,7 +343,7 @@ public static class BuildSuper
     const float AlkX = -.35f, AlkY = -4.95f;
     static Alkka Stones(Toucher t, AudioSource song)
     {
-        var d = UnityEngine.Object.FindFirstObjectByType<Ddak>(); var g = new GameObject("알까기 자리"); g.transform.SetPositionAndRotation(P(AlkX, AlkY, .312f), Quaternion.Euler(0, 180, 0)); var a = g.AddComponent<Alkka>(); BuildPlaces.Hook(a, t, d.hud, d.cam, song, "알까기", d.me, d.him); a.home = false; a.stand = .48f; a.near = .8f; a.woodMat = Mat("baduk"); a.parts = BuildPlaces.Meshes("baduk"); a.marks = BuildPlaces.Icons("al", 2, i => (a.parts.First(m => m.name == "al" + i), a.woodMat, Quaternion.identity)); a.son = Fist(LitTint, ShadeTint); return a;
+        var d = UnityEngine.Object.FindFirstObjectByType<Ddak>(); var g = new GameObject("알까기 자리"); g.transform.SetPositionAndRotation(P(AlkX, AlkY, .312f), Quaternion.Euler(0, 180, 0)); var a = g.AddComponent<Alkka>(); BuildPlaces.Hook(a, t, d.hud, d.cam, song, "알까기", d.me, d.him); a.home = false; a.stand = .48f; a.near = .8f; a.woodMat = Mat("baduk"); a.parts = BuildPlaces.Meshes("baduk"); a.marks = BuildPlaces.Icons("al", 2, i => (a.parts.First(m => m.name == "al" + i), a.woodMat, Quaternion.identity)); a.son = d.son = Fist(LitTint, ShadeTint); return a;
     }
 
     // 내 눈 시점에서만 보이는 큰 손

@@ -28,11 +28,20 @@ public class JiuRule : System.IDisposable
         var g = new GameObject(n) { hideFlags = HideFlags.DontSave }; SceneManager.MoveGameObjectToScene(g, scene); g.transform.position = at * K; var b = g.AddComponent<BoxCollider>(); b.size = size * K; var m = new PhysicsMaterial { dynamicFriction = grip, staticFriction = grip * 1.15f, bounciness = spring, frictionCombine = PhysicsMaterialCombine.Average, bounceCombine = PhysicsMaterialCombine.Average }; b.sharedMaterial = m; junk.Add(g); junk.Add(m); return b;
     }
 
+    // 세기(0~1)만큼 치면 얼마나 가나. 무거운 건 덜 가고 가벼운 건 더 감
+    static readonly float[] Light = { .90f, 1.00f, .97f, 1.08f, 1.10f, 1.02f };
+    public static float Reach(int kind, int way, float power) => Mathf.Lerp(way == 1 ? .10f : .05f, way == 1 ? .52f : .37f, power) * Light[kind];
+    public static float Need(int kind, int way, float dist) => Mathf.InverseLerp(way == 1 ? .10f : .05f, way == 1 ? .52f : .37f, dist / Light[kind]);
+    // 치는 쪽으로 반 길이(x)랑 지금 높이(y). 비스듬히 놓였거나 서 있어도 맞음
+    public Vector2 Span(int w, Vector2 d) { var s = Size[put[w].kind] / 2; var q = put[w].q; var f = new Vector3(d.x, 0, d.y); Vector3 a = q * Vector3.right, b = q * Vector3.up, c = q * Vector3.forward; return new Vector2(Mathf.Abs(Vector3.Dot(a, f)) * s.x + Mathf.Abs(Vector3.Dot(b, f)) * s.y + Mathf.Abs(Vector3.Dot(c, f)) * s.z, put[w].p.y + Mathf.Abs(a.y) * s.x + Mathf.Abs(b.y) * s.y + Mathf.Abs(c.y) * s.z); }
     public static float Weight(int kind) { var s = Size[kind]; return s.x * s.y * s.z * 1.4e3f; }
     public void Lay(int a, int b)
     {
         for (int w = 0; w < 2; w++) { int k = w == 0 ? a : b; put[w] = new Put { kind = k, p = new Vector3((w == 0 ? -1 : 1) * (.105f + .02f * Rnd(ref seed)), Size[k].y / 2, (Rnd(ref seed) - .5f) * .14f), q = Quaternion.Euler(0, (Rnd(ref seed) - .5f) * 36, 0) }; } shots = 0;
     }
+
+    // 걸친 건 무효라 친 사람 지우개를 제 쪽에 다시 놓음
+    public void Back(int w) { int k = put[w].kind; float z = Mathf.Clamp(put[1 - w].p.z + (Rnd(ref seed) - .5f) * .10f, -.10f, .10f); put[w] = new Put { kind = k, p = new Vector3((w == 0 ? -1 : 1) * (.125f + .02f * Rnd(ref seed)), Size[k].y / 2, z), q = Quaternion.Euler(0, (Rnd(ref seed) - .5f) * 36, 0) }; var o = put[1 - w]; o.p = new Vector3(o.p.x, Mathf.Max(o.p.y, 0), o.p.z); }
 
     // way 0은 눌러 튕기기(폴짝 뜀), 1은 밀어 치기(미끄러짐), 2는 무릎으로 책상 툭(둘 다 들썩)
     public Play_ Play(int w, Vector2 dir, float dist, int way, uint luck)
@@ -42,9 +51,9 @@ public class JiuRule : System.IDisposable
         {
             var s = Size[put[i].kind]; col[i] = Box("지우개", put[i].p, s, Grip[put[i].kind], Spring[put[i].kind]); col[i].transform.rotation = put[i].q; col[i].contactOffset = .004f; var b = rb[i] = col[i].gameObject.AddComponent<Rigidbody>(); b.useGravity = false; b.mass = Weight(put[i].kind) * 100; b.linearDamping = 0; b.angularDamping = .15f; b.maxAngularVelocity = 60; b.sleepThreshold = 0; b.solverIterations = 12; b.solverVelocityIterations = 6; b.collisionDetectionMode = CollisionDetectionMode.Continuous;
         }
-        Physics.SyncTransforms(); dir = dir.normalized; var f = new Vector3(dir.x, 0, dir.y); var side = Vector3.Cross(Vector3.up, f); dist = Mathf.Max(.01f, dist) * (1 + .02f * N());
-        if (way == 0) { const float A = 60 * Mathf.Deg2Rad; float v = Mathf.Sqrt(G * dist * K / Mathf.Sin(2 * A)); rb[w].linearVelocity = (f * Mathf.Cos(A) + Vector3.up * Mathf.Sin(A)) * v; rb[w].angularVelocity = side * (2.6f * N() + .6f) + Vector3.up * 3.0f * N() + f * 1.2f * N(); }
-        else if (way == 1) { float mu = (Grip[put[w].kind] + .40f) / 2; rb[w].linearVelocity = f * Mathf.Sqrt(2 * mu * G * dist * K) * 1.50f; rb[w].angularVelocity = Vector3.up * 1.6f * N(); }
+        Physics.SyncTransforms(); dir = dir.normalized; var f = new Vector3(dir.x, 0, dir.y); var side = Vector3.Cross(Vector3.up, f); dist = Mathf.Max(.01f, dist) * (1 + .006f * N());
+        if (way == 0) { float A = Mathf.Clamp(Mathf.Atan2(4 * .034f, dist), 60 * Mathf.Deg2Rad, 79 * Mathf.Deg2Rad), v = Mathf.Sqrt(G * dist * K / Mathf.Sin(2 * A)); rb[w].linearVelocity = (f * Mathf.Cos(A) + Vector3.up * Mathf.Sin(A)) * v; rb[w].angularVelocity = side * (.35f * N() + .6f) + Vector3.up * .6f * N() + f * .25f * N(); }
+        else if (way == 1) { float mu = (Grip[put[w].kind] + .40f) / 2; rb[w].linearVelocity = f * Mathf.Sqrt(2 * mu * G * dist * K) * 1.50f; rb[w].angularVelocity = Vector3.up * .5f * N(); }
         else { int o = 1 - w; float s = o == 1 ? 1 : -1; rb[o].linearVelocity = new Vector3(s * (5.7f + 2.0f * N()), 7.0f, N() * 4); rb[o].angularVelocity = new Vector3(N() * 4, N() * 2, N() * 4); rb[w].linearVelocity = new Vector3(0, 3.5f, 0); }
         var was = new[] { rb[0].linearVelocity, rb[1].linearVelocity }; int calm = 0; for (int i = 0; i < 480; i++)
         {
@@ -60,7 +69,7 @@ public class JiuRule : System.IDisposable
     int On(int k)
     {
         var h = Size[put[k].kind] * K / 2; if (!phys.BoxCast(rb[k].position + Vector3.up * .03f, h * .94f, Vector3.down, out var hit, rb[k].rotation, .075f) || hit.collider != col[1 - k] || hit.normal.y < .5f || rb[k].position.y < rb[1 - k].position.y) return 0;
-        float low = 9; for (int i = 0; i < 8; i++) low = Mathf.Min(low, (rb[k].position + rb[k].rotation * new Vector3((i & 1) == 0 ? -h.x : h.x, (i & 2) == 0 ? -h.y : h.y, (i & 4) == 0 ? -h.z : h.z)).y); return low > Size[put[1 - k].kind].y * K * .35f ? 2 : 1;
+        float low = 9; for (int i = 0; i < 8; i++) low = Mathf.Min(low, (rb[k].position + rb[k].rotation * new Vector3((i & 1) == 0 ? -h.x : h.x, (i & 2) == 0 ? -h.y : h.y, (i & 4) == 0 ? -h.z : h.z)).y); return low > Size[put[1 - k].kind].y * K * .24f ? 2 : 1;
     }
 
     // ── 덕배 머리 ── 자리를 안 바꾸고 굴려만 봄

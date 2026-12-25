@@ -121,7 +121,7 @@ public class WalkTest : MonoBehaviour
     IEnumerator After()
     {
         yield return new WaitForEndOfFrame(); if (!footL) yield break;
-        AudioListener.GetOutputData(ear, 0); foreach (var e in ear) loud = Mathf.Max(loud, Mathf.Abs(e));
+        AudioListener.GetOutputData(ear, 0); foreach (var e in ear) loud = Mathf.Max(loud, Mathf.Abs(e) / Boot.Low);
         var l = footL.position; var r = footR.position; if (f.speed > .5f && Time.deltaTime > 0) { float c = Mathf.Repeat(f.phase / (2 * Mathf.PI), 1); for (int i = 0; i < 2; i++) { float q = Mathf.Repeat(c + .5f * i, 1); if (f.speed < 2 ? q < .1f || q > .28f : q < .028f || q > .083f) continue; var d = i == 0 ? l - pl : r - pr; d.y = 0; slide += d.magnitude; slideT += Time.deltaTime; } }
         pl = l; pr = r; var b = new MaterialPropertyBlock(); f.GetComponentInChildren<SkinnedMeshRenderer>().GetPropertyBlock(b); bool now = b.GetFloat("_Blink") > .5f; if (now && !was) shuts++; was = now;
     }

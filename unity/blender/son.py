@@ -1,5 +1,6 @@
 # 내 눈 시점에서 보이는 큰 손. 손가락 마디마다 뼈가 있어서 유니티에서 굽혔다 폈다 함
 # 미리 보기: PV=폴더 ./run.sh son.py son   뽑기: ./run.sh son.py son
+# 팔은 짧고 통통한 팔뚝(Arm)에 남색 반팔 소매(Sleeve). 소매는 유니티에서 어깨 쪽으로 늘 이어지게 돌리고 늘임
 # 자리: 손목이 0, 손가락은 -y로 뻗음, 손등이 +z, 엄지는 +x (오른손). 다 편 모양으로 만들고 굽히는 건 뼈로
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from folk import *
@@ -17,7 +18,7 @@ def chain(n):
 
 
 def son():
-    sk = toon('skin', SKN, SKS, cut=.40); P = [('b', (0, -.043, 0), (.034, .040, .0165)), ('b', (.016, -.034, -.006), (.020, .028, .017)), ('b', (-.020, -.036, -.003), (.017, .032, .0155)), ('c', (0, .012, 0), (0, -.020, 0), .0205, .024), *[('c', (0, .46 - i * .03, 0), (0, .43 - i * .03, 0), .0380 - i * .00115, .03685 - i * .00115) for i in range(15)]]
+    sk = toon('skin', SKN, SKS, cut=.40); P = [('b', (0, -.043, 0), (.034, .040, .0165)), ('b', (.016, -.034, -.006), (.020, .028, .017)), ('b', (-.020, -.036, -.003), (.017, .032, .0155)), ('c', (0, .012, 0), (0, -.020, 0), .0205, .024), ('c', (0, .012, 0), (0, .048, 0), .0220, .0310), ('c', (0, .048, 0), (0, .100, 0), .0310, .0375), ('c', (0, .100, 0), (0, .160, 0), .0375, .0365), ('c', (0, .160, 0), (0, .235, 0), .0365, .0370)]
     for n in F:
         Q, r = chain(n); P.append(('c', Q[0] + Vector((0, .034, -.002)), Q[0], r * 1.10, r * 1.14))
         for i, (a, b) in enumerate(zip(Q, Q[1:])): P.append(('c', a, b, r * (1.06, 1.0, .95)[i], r * (1.0, .95, .84)[i]))
@@ -37,7 +38,7 @@ def son():
     for n in F: names[n] = chain(n)[0]
     def seg(p, a, b): t = max(0, min(1, (p - a).dot(b - a) / (b - a).length_squared)); return (p - a.lerp(b, t)).length
     def w(p):
-        if p.y > .004: k = ss(p.y, .004, .026); return {'Wrist': 1 - k, 'Arm': k}
+        if p.y > .004: k = ss(p.y, .004, .026); return {'Wrist': 1 - k, 'Arm': k * (1 - ss(p.y, .115, .195)), 'Sleeve': k * ss(p.y, .115, .195)}
         best, bd = "M", 1e9
         for n, Q in names.items():
             e = min(seg(p, a, b) for a, b in zip(Q, Q[1:])) / F[n][2]
@@ -49,8 +50,11 @@ def son():
         Q = names[best]; d = (Q[1] - Q[0]).normalized(); q = .0068; k = [ss((p - Q[i]).dot(d), -q * (1.5 if i == 0 else 1), q) for i in range(3)]
         return {'Wrist': 1 - k[0], best + '1': k[0] * (1 - k[1]), best + '2': k[0] * k[1] * (1 - k[2]), best + '3': k[0] * k[1] * k[2]}
     mark(w)
-    # 소매. 주인공은 짧은 소매라 팔뚝 끝에 살짝만
-    J = {'Arm': ((0, .11, 0), (0, .012, 0), None), 'Wrist': ((0, .012, 0), (0, -.06, 0), 'Arm')}
+    nv, rb = toon('navy', '#2f5490', '#203a6c', cut=.40), toon('rib', '#26467c', '#1a305c', cut=.40); from doll import sleeve
+    sleeve([(0, .172, 0), (0, .25, .005), (0, .34, .010), (0, .46, .02)], lambda t: .0465 + .009 * ss(t, 0, .5), nv, .0050, 48, 50, 3, ((.10, .07, .0035), (.34, .10, .0050), (.66, .10, .0040)), thick=.004)
+    sleeve([(0, .166, 0), (0, .176, .0006), (0, .185, .0012)], lambda t: .0490, rb, .0008, 48, 6, 2, thick=.005)
+    mark(lambda p: (lambda k: {'Arm': 1 - k, 'Sleeve': k})(ss(p.y, .115, .195)))
+    J = {'Wrist': ((0, .012, 0), (0, -.06, 0), None), 'Arm': ((0, .012, 0), (0, .155, 0), 'Wrist'), 'Sleeve': ((0, .155, 0), (0, .46, 0), 'Arm')}
     for n, Q in names.items():
         for i in range(3): J[n + str(i + 1)] = (Q[i], Q[i + 1], 'Wrist' if i == 0 else n + str(i))
     for i in range(3): J['T' + str(i + 1)] = (T[i], T[i + 1], 'Wrist' if i == 0 else 'T' + str(i))
@@ -80,7 +84,7 @@ if __name__ == '__main__':
         for n in os.environ.get('VIEW', 'flat cock').split(' '):
             for b in ao.pose.bones: b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = (1, 0, 0, 0)
             pose(ao, *P[n])
-            for k, (c, l) in {'top': ((-.10, .16, .30), (-.01, -.06, 0)), 'side': ((.36, -.06, .06), (.01, -.06, -.01))}.items(): shoot(p.replace('.png', f'_{n}_{k}.png'), Vector(c) + Vector((0, 0, .3)), Vector(l) + Vector((0, 0, .3)), 32, (700, 600))
+            for k, (c, l) in {'top': ((-.10, .40, .42), (-.01, .03, 0)), 'side': ((.36, -.06, .06), (.01, -.06, -.01))}.items(): shoot(p.replace('.png', f'_{n}_{k}.png'), Vector(c) + Vector((0, 0, .3)), Vector(l) + Vector((0, 0, .3)), 32, (700, 600))
     else:
         for o in [o for o in bpy.data.objects if o.type == 'MESH']:
             me = o.data; k = o.get('ol', 1.0); me.shade_smooth(); fu = me.uv_layers.new(name='face', do_init=False); ol = me.uv_layers.new(name='ol', do_init=False); me.attributes.new('ball', 'FLOAT', 'POINT')

@@ -8,6 +8,13 @@ public abstract class Duel : Thing
     public Transform stage; public Acting me, him; public DdakCam cam; public FollowCam walkCam; public Material ringMat, puffMat; public AudioSource ear, mouth0, mouth1, song; public Talk talk; public Hud hud; public float stand = .60f; public bool home = true;      // home이면 처음부터 덕배가 여기 있음
     [HideInInspector] public string phase = ""; protected Puffs puffs; protected bool on, met; protected float pace = 1; bool hitNow, hitWas, done; float songVol; readonly string[] lastSaid = new string[2]; protected readonly Vector3[] foot = new Vector3[2]; protected readonly float[] step = new float[2]; readonly float[] stepV = new float[2], stepNow = new float[2];
 
+    // ── 내 눈 ── 켜면 내 몸은 안 보이고 큰 손만 보임. son은 오른손, left는 왼손
+    public Son son, left; protected bool fp; protected virtual float Big => 1;      // 손 크기
+    protected void Eye(bool on) { if (fp == on) return; fp = on; if (on) { if (son) son.Size(Big); if (left) left.Size(Big); } Son.View(me, cam, on, son, left); if (on) cam.Cut(); }
+    // 큰 손이 물건을 따라가며 집어 나름
+    protected IEnumerator Carry(Transform t, float sec, Vector3 off, Vector2 dir, Son.Pose p, float pitch = 24) { for (float x = 0; x < sec + .22f; x += Time.deltaTime) { if (!fp || !t) break; float u = Mathf.Clamp01((x - sec) / .22f); son.bend = 8; son.Put(t.position + stage.TransformDirection(off + Vector3.up * .04f * u) - Wd(dir) * .14f * u, Wd(dir), p, -22, pitch, p); yield return null; } son.Hide(); }
+    protected static Vector2 Dir(float a) => new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)); protected static Vector3 Flat(Vector2 d) => new Vector3(d.x, 0, d.y); protected Vector3 Wd(Vector2 d) => stage.TransformDirection(Flat(d));
+
     protected Acting Body(int w) => w == 0 ? me : him;
     protected Vector3 W(Vector3 p) => stage.TransformPoint(p); protected Vector3 L(Vector3 p) => stage.InverseTransformPoint(p);
     protected bool Click => hitNow && !hitWas; protected bool Held => hitNow;
@@ -56,7 +63,7 @@ public abstract class Duel : Thing
         phase = "걸어감"; Say(1, met ? Again : Hello); if (!Here) StartCoroutine(Come()); var from = L(t.transform.position); yield return t.Go(W(Stand_(0)), stage.eulerAngles.y + Turn(0), System.Array.ConvertAll(Way(from), W));
         while (coming) yield return null; foot[0] = L(t.transform.position); step[0] = step[1] = stepNow[0] = stepNow[1] = 0; songVol = song ? song.volume : 0; on = true; pace = 1; walkCam.enabled = false; cam.stage = stage; cam.enabled = true; hud.Show(true); while (!Here) yield return null; me.Face(0); me.Go(Acting.Stand); talk.low = false; talk.roof = 170; done = false;
         StartCoroutine(Loop()); while (!done) { if (Pad.Back) { StopAllCoroutines(); break; } yield return null; }
-        phase = ""; on = false; Time.timeScale = 1; if (song) song.volume = songVol; me.shake = him.shake = 0; me.Off(); me.Face(0); him.reachW = him.reachW2 = 0; me.hop = him.hop = 0; him.Face(0); him.Go(Rest); him.transform.position = W(foot[1]); talk.Hint(); talk.roof = 24; hud.Show(false); hud.Tag(); hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); hud.Bar(0, -1); hud.Bar(1, -1); Clean();
+        phase = ""; on = false; Time.timeScale = 1; if (song) song.volume = songVol; me.shake = him.shake = 0; me.Off(); me.Face(0); him.reachW = him.reachW2 = 0; me.hop = him.hop = 0; him.Face(0); him.Go(Rest); him.transform.position = W(foot[1]); talk.Hint(); talk.roof = 24; hud.Show(false); hud.Tag(); hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); hud.Bar(0, -1); hud.Bar(1, -1); Clean(); Eye(false);
         cam.enabled = false; var c = cam.transform; walkCam.Back(c.position, c.rotation, cam.GetComponent<Camera>().fieldOfView); while (me.w > 0) yield return null;
     }
     bool coming; IEnumerator Come() { coming = true; yield return Over(him, W(foot[1]), stage.eulerAngles.y + Turn(1), Rest, System.Array.ConvertAll(HisWay(L(him.transform.position)), W)); coming = false; }

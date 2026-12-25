@@ -34,19 +34,22 @@ public class Mini4
 // 미니카 경주 규칙이랑 판정. 화면은 모름. 들어오는 건 (언제 놓았나, 다리에서 언제 눌러 줬나)뿐이고 씨앗이 같으면 결과도 같음
 public class MiniRule
 {
-    public class Car { public Mini4 m; public int start, lane, lap; public float s, v, wait, done = -1, press = -1, q; public bool off, passed, bump; public Vector3 p, was, offV; public int kind; }
+    public class Car { public Mini4 m; public int start, lane, lap; public float s, v, wait, done = -1, press = -1, q, shift; public bool off, passed, bump; public Vector3 p, was, offV; public int kind; }
     public struct Note { public float t; public int who, what; public float k; }      // what 0 살짝 튐, 1 날아감, 2 잘 넘김, 3 결승
     public const float Step = 1 / 240f; public const int Laps = 6; public const float Good = .085f, Okay = .19f; public readonly Car[] car = new Car[2]; public readonly System.Collections.Generic.List<Note> notes = new System.Collections.Generic.List<Note>(); public float t; uint seed;
 
-    public MiniRule(uint seed, Mini4 a, Mini4 b, int la, int lb) { this.seed = seed == 0 ? 1 : seed; car[0] = new Car { m = a, lane = la, start = la, wait = 99 }; car[1] = new Car { m = b, lane = lb, start = lb, wait = 99 }; for (int i = 0; i < 3; i++) Rnd(); foreach (var c in car) c.p = c.was = MiniTrack.At(c.lane, 0, out _); }
+    public MiniRule(uint seed, Mini4 a, Mini4 b, int la, int lb) { this.seed = seed == 0 ? 1 : seed; car[0] = new Car { m = a, lane = la, start = la, wait = 99 }; car[1] = new Car { m = b, lane = lb, start = lb, wait = 99 }; for (int i = 0; i < 3; i++) Rnd(); foreach (var c in car) { c.shift = Move(c.lane); } foreach (var c in car) c.p = c.was = MiniTrack.At(c.lane, 0, out _); }
     float Rnd() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return (seed & 0xffffff) / 16777216f; } float Rnd(float a, float b) => a + (b - a) * Rnd();
 
     // 신호에서 late초 뒤에 놓음. 딱 맞추면 조금 밀어 준 것처럼 나감
-    public void Drop(int w, float late) { car[w].wait = Mathf.Max(0, late); car[w].v = late < .10f ? .9f : late < .22f ? .4f : 0; }
+    public void Drop(int w, float late, float push = .5f) { car[w].wait = Mathf.Max(0, late); car[w].v = (late < .10f ? .9f : late < .22f ? .4f : .1f) * (.5f + push); }
+    // 들썩이는 이음매. 바퀴마다 조금씩 딴 데라 손을 옮겨야 함
+    public float Spot(int w) { var c = car[w]; return MiniTrack.Sweet(c.lane) + c.shift; }
     // 트랙을 손으로 눌러 잡아 줌. 차가 그 자리를 지날 때랑 가까울수록 좋음
-    public void Press(int w) { var c = car[w]; if (c.press < 0 && !c.passed && c.s > MiniTrack.Sweet(c.lane) - c.v * .45f) c.press = t; }
-    public float ToGo(int w) { var c = car[w]; return (MiniTrack.Sweet(c.lane) - c.s) / Mathf.Max(.6f, c.v); }      // 눌러야 할 때까지 남은 시간
+    public void Press(int w) { var c = car[w]; if (c.press < 0 && !c.passed && c.s > Spot(w) - c.v * .45f) c.press = t; }
+    public float ToGo(int w) { var c = car[w]; return (Spot(w) - c.s) / Mathf.Max(.6f, c.v); }      // 눌러야 할 때까지 남은 시간
     public float Far(int w) { var c = car[w]; float d = c.s; for (int i = 0; i < c.lap; i++) d += MiniTrack.Lap((c.start + i) % 3); return d; }
+    float Move(int lane) => lane == 2 ? Rnd(-.06f, .06f) : Rnd(-.30f, .28f);
     public bool Over { get { bool a = car[0].off || car[0].done >= 0, b = car[1].off || car[1].done >= 0; return a && b || car[0].done >= 0 || car[1].done >= 0; } }
     public int Winner => car[0].done >= 0 && car[1].done >= 0 ? car[0].done <= car[1].done ? 0 : 1 : car[0].done >= 0 ? 0 : car[1].done >= 0 ? 1 : -1;
 
@@ -56,13 +59,13 @@ public class MiniRule
         var c = car[w]; if (c.off) return; if (c.wait > 0) { c.wait -= Step; return; } var m = c.m; float top = m.Top, want = top; c.was = c.p; int k = c.kind; if (c.done >= 0) want = 0;
         else if (k == 1) want = top * (m.Bend - .02f * c.lane); else if (k == 2 && c.lane == 2) { float d = c.s - MiniTrack.SwapAt(2); want = top * (d < .36f ? m.Climb : d > .94f ? 1.06f : .96f); } else if (k == 2) want = top * .95f;
         c.v += (want - c.v) * Step / (c.done >= 0 ? .5f : want < c.v ? .34f : m.Lag); c.s += c.v * Step;
-        float sw = MiniTrack.Sweet(c.lane); if (c.passed && c.press < 0) { } if (!c.passed && c.s >= sw + c.v * .10f && c.done < 0)
+        float sw = Spot(w); if (c.passed && c.press < 0) { } if (!c.passed && c.s >= sw + c.v * .10f && c.done < 0)
         {
             // 눌러 준 때를 보고 넘어가는 걸 정함. 조금 늦게 눌러도 봐줌
             c.passed = true; float at = t - (c.s - sw) / Mathf.Max(.6f, c.v), e = c.press < 0 ? 9 : Mathf.Abs(c.press - at); c.q = e < Good ? 1 : e < Okay ? .5f : 0; float luck = Rnd(-1, 1);
             if (c.lane == 2) { float lim = 2.70f * m.Hold * (1 + .24f * c.q) * (1 + .035f * luck), over = c.v / lim - 1; if (over > .055f) { c.off = true; var a = MiniTrack.At(c.lane, c.s, out _); var b = MiniTrack.At(c.lane, c.s + .01f, out _); c.p = a; c.offV = (b - a).normalized * c.v; notes.Add(new Note { t = t, who = w, what = 1, k = over }); return; } if (over > 0) { c.v *= .84f; c.bump = true; notes.Add(new Note { t = t, who = w, what = 0, k = .5f + over * 8 }); } else { c.v *= .97f + .03f * c.q; notes.Add(new Note { t = t, who = w, what = c.q > 0 ? 2 : 0, k = c.q > 0 ? c.q : .3f }); } }
             else { c.v *= .885f + .115f * c.q; notes.Add(new Note { t = t, who = w, what = c.q > 0 ? 2 : 0, k = c.q > 0 ? c.q : .4f }); }
         }
-        float l = MiniTrack.Lap(c.lane); if (c.s >= l) { c.s -= l; c.lane = (c.lane + 1) % 3; c.lap++; c.passed = false; c.press = -1; c.bump = false; if (c.lap >= Laps && c.done < 0) { c.done = t - c.s / Mathf.Max(.1f, c.v); notes.Add(new Note { t = t, who = w, what = 3 }); } } c.p = MiniTrack.At(c.lane, c.s, out c.kind);
+        float l = MiniTrack.Lap(c.lane); if (c.s >= l) { c.s -= l; c.lane = (c.lane + 1) % 3; c.lap++; c.passed = false; c.press = -1; c.bump = false; c.shift = Move(c.lane); if (c.lap >= Laps && c.done < 0) { c.done = t - c.s / Mathf.Max(.1f, c.v); notes.Add(new Note { t = t, who = w, what = 3 }); } } c.p = MiniTrack.At(c.lane, c.s, out c.kind);
     }
 }

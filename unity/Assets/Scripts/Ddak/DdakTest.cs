@@ -18,7 +18,7 @@ using UnityEngine.InputSystem.LowLevel;
         dir = Arg("ddaktest", ""); if (dir == "") return; Directory.CreateDirectory(dir); Application.runInBackground = true; InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; foreach (var d in InputSystem.devices.ToArray()) InputSystem.RemoveDevice(d); key = InputSystem.AddDevice<Keyboard>(); mouse = InputSystem.AddDevice<Mouse>(); new GameObject("시험").AddComponent<DdakTest>();
     }
 
-    Ddak d; string was = ""; float inPhase, shotT; int n, errors; readonly List<string> log = new List<string>(); bool down; float skill; Vector2 err; float hold; int hits, flips, myFlips, myHits; Rule.Hit seen; int games; float t0; string flow = "";
+    Ddak d; string was = ""; float inPhase, shotT; int n, errors; readonly List<string> log = new List<string>(); bool down; float skill; Vector2 err; float hold, slantBy, want_; bool pushed; int hits, flips, myFlips, myHits; Rule.Hit seen; int games; float t0; string flow = "";
     readonly Dictionary<string, float[]> frame = new Dictionary<string, float[]>();   // 단계마다 꼭 나와야 하는 게 화면 밖에 있던 시간
     void Edge(string p)
     {
@@ -45,14 +45,20 @@ using UnityEngine.InputSystem.LowLevel;
         while (games < want && Time.realtimeSinceStartup - t0 < float.Parse(Arg("sec", (60 * want + 60).ToString()), System.Globalization.CultureInfo.InvariantCulture))
         {
             string p = d.phase; quiet += Time.unscaledDeltaTime; if (p != was) { flow += $"{p}({inPhase:0.0}) "; was = p; inPhase = 0; quiet = 0; err = new Vector2(Bell(), Bell()) * Mathf.Lerp(.055f, .010f, skill); hold = Rule.Full + .12f + Bell() * Mathf.Lerp(.25f, .05f, skill); stuffed = turned = false; shotT = .01f; if (p == "끝") { games++; Note($"끝난 판 {games}, 이긴 쪽 {(d.rule != null ? d.rule.Winner : -1)}, 흐른 시간 {Time.realtimeSinceStartup - t0:0}초"); } }
-            inPhase += Time.unscaledDeltaTime; Edge(p); if (Has("burst") && p.EndsWith("치기") && p.StartsWith(Arg("burst", "0"))) { shut += Time.unscaledDeltaTime; if (shut > .066f) { shut = 0; Pic(p); } } else if (every > 0) { shut += Time.unscaledDeltaTime; if (shut > every) { shut = 0; Pic(p); } } else { if (shotT > 0 && inPhase > .45f) { shotT = 0; Pic(p); } }
+            inPhase += Mathf.Min(.04f, Time.unscaledDeltaTime); Edge(p); if (Has("burst") && p.EndsWith("치기") && p.StartsWith(Arg("burst", "0"))) { shut += Time.unscaledDeltaTime; if (shut > .066f) { shut = 0; Pic(p); } } else if (every > 0) { shut += Time.unscaledDeltaTime; if (shut > every) { shut = 0; Pic(p); } } else { if (shotT > 0 && inPhase > .45f) { shotT = 0; Pic(p); } }
             if (d.last != null && d.last != seen) { seen = d.last; bool mine = p.StartsWith("0"); hits++; if (mine) { myHits++; if (seen.flip) myFlips++; } if (seen.flip) flips++; Note($"{(mine ? "나" : "덕배")} 침: 세기 {seen.power:0.00}, 겨냥 {seen.fit:0.00}, 합 {seen.q:0.00}, 제일 선 각도 {seen.peak:0}, 넘어감 {seen.flip}, 구른 시간 {seen.a.Sec:0.00}/{seen.b.Sec:0.00}, 멈춘 자리 ({seen.stop.x * 100:0}, {seen.stop.y * 100:0})cm{(seen.far ? " 너무 멀어서 다시 놓음" : "")}"); }
             // 단계마다 손이 할 일
             bool press = false; var delta = Vector2.zero; float wheel = 0;
             if (p == "고르기") { delta.x = Mathf.Sin(inPhase * 5) * 6; press = inPhase > .9f && Mathf.Repeat(inPhase, .3f) < .1f; }
             else if (p == "접는 중") { if (!stuffed && inPhase > .55f) { stuffed = true; if (Random.value < .6f) yield return Tap(Key.E); } press = inPhase > .9f && Mathf.Repeat(inPhase, .34f) < .12f; }
             else if (p == "0깔기") { delta = new Vector2(Mathf.Sin(inPhase * 4) * 9, Mathf.Cos(inPhase * 3) * 5); press = inPhase > 2.0f && Mathf.Repeat(inPhase, .4f) < .12f; }
-            else if (p == "0겨누기" && d.rule != null && d.rule.ground >= 0 && d.seat[0] is Human h) { var to = d.rule.Best + err - h.aim; delta = Vector2.ClampMagnitude(to / .0004f * .12f, 40); if (!turned && inPhase > .8f) { turned = true; if (Random.value < .6f) wheel = Random.value < .5f ? 1 : -1; } if (inPhase > 1.3f && to.magnitude < .008f || h.hold > 0) press = h.hold < hold; if (cheat && h.hold <= 0 && inPhase > .6f) { InputSystem.QueueStateEvent(key, new KeyboardState(Key.R)); press = false; if (inPhase > 9) InputSystem.QueueStateEvent(key, new KeyboardState()); else { Mouse_(Vector2.zero, false); yield return null; continue; } } }
+            else if (p == "0겨누기" && d.rule != null && d.rule.ground >= 0 && d.seat[0] is Human h)
+            {
+                if (inPhase < .05f) { slantBy = Bell() * Mathf.Lerp(.35f, .05f, skill); want_ = Mathf.Clamp(1.0f - Mathf.Abs(Bell()) * Mathf.Lerp(.5f, .08f, skill), .15f, 1); pushed = false; } var to = d.rule.Best + err - h.aim;
+                if (!d.wound) { pushed = false; delta = Vector2.ClampMagnitude(new Vector2(-to.y, to.x) / .0004f * .12f, 40); if (!turned && inPhase > .8f) { turned = true; if (Random.value < .6f) wheel = Random.value < .5f ? 1 : -1; } press = inPhase > 1.5f && (to.magnitude < .008f || down); }
+                else { press = true; if (d.draw >= want_ - .01f) pushed = true; delta = pushed ? new Vector2(slantBy, 1) * 2600 * Time.unscaledDeltaTime : new Vector2(0, -3); }
+                if (cheat && !d.wound && inPhase > .6f) { InputSystem.QueueStateEvent(key, new KeyboardState(Key.R)); press = false; if (inPhase > 9) InputSystem.QueueStateEvent(key, new KeyboardState()); else { Mouse_(Vector2.zero, false); yield return null; continue; } }
+            }
             else if (p == "1겨누기" && Has("stomp") && inPhase > .5f && inPhase < .6f) yield return Tap(Key.E);
             else if (p == "끝" && inPhase > 1.2f && games < want) { yield return Tap(Key.E); }
             Mouse_(delta, press, wheel); down = press; yield return null;

@@ -51,6 +51,7 @@ public class Rule
     // 모은 시간이 세기가 됨. 다 모인 순간에 놓으면 조금 더 세고, 너무 끌면 팔에 힘이 빠짐
     public const float Full = .85f, Late = 1.12f;
     public static float Power(float sec) => sec < Full ? Mathf.Pow(sec / Full, .9f) : sec < Late ? 1.06f : Mathf.Max(.55f, 1 - (sec - Late) * .5f);
+    public static float Hold(float pw) => pw >= .92f ? Full + .03f : Full * Mathf.Pow(Mathf.Max(.02f, pw / .92f), 1 / .9f);      // 내 눈 시점에서 민 세기(0~1)를 모은 시간으로
     public static bool Sweet(float sec) => sec >= Full && sec < Late;
 
     // 들뜬 모서리 바로 바깥 바닥이 제일 좋음. 딱지 위를 치면 눌러 버려서 반 토막
@@ -153,13 +154,8 @@ public abstract class Seat
 
 public class Human : Seat
 {
-    bool armed;
-    public override void Begin(Rule r, int me) { base.Begin(r, me); armed = false; }
-    public override void Tick(Rule r, int me, float dt)
-    {
-        aim = r.at + Vector2.ClampMagnitude(aim + Pad.Aim(dt) * (hold > 0 ? .35f : 1) - r.at, Rule.Reach); int w = Pad.Wheel; if (w != 0 && hold <= 0 && r.hand[me].Count > 1) { int i = r.hand[me].IndexOf(card); card = r.hand[me][(i + w + r.hand[me].Count) % r.hand[me].Count]; }
-        if (!Pad.Hit) { if (hold > .13f) fire = true; else hold = 0; armed = true; } else if (armed) hold += dt;
-    }
+    // 겨누기랑 딱지 바꾸기만. 치는 건 Ddak이 마우스 미는 걸 보고 hold랑 fire에 채움. 내 눈으로 보니까 마우스 위가 덕배 쪽(x)
+    public override void Tick(Rule r, int me, float dt) { var m = Pad.Aim(dt); aim = r.at + Vector2.ClampMagnitude(aim + new Vector2(m.y, -m.x) - r.at, Rule.Reach); int w = Pad.Wheel; if (w != 0 && r.hand[me].Count > 1) { int i = r.hand[me].IndexOf(card); card = r.hand[me][(i + w + r.hand[me].Count) % r.hand[me].Count]; } }
 }
 
 // 컴퓨터 상대. sure가 클수록 잘 겨누고 잘 맞춰 놓음. show면 일부러 아슬아슬하게 안 넘어가는 한 방을 골라 침(처음에 어떻게 치는지 보여 줄 때)

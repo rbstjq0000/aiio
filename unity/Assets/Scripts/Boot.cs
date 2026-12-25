@@ -1,0 +1,15 @@
+using System;
+using UnityEngine;
+
+// 켤 때 한 번. 화면 속도를 모니터에 맞춰서 컴퓨터가 헛돌지 않게 함
+// 시험으로 켠 창은 소리를 끄고, 초당 60장까지만 그리고, 화면 구석으로 치움. 쓰던 사람한테 방해 안 되게
+static class Boot
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Go()
+    {
+        if (Application.isEditor) return; QualitySettings.vSyncCount = 1; bool walk = false, test = false; foreach (var a in Environment.GetCommandLineArgs()) { walk |= a == "-walktest"; test |= a == "-ddaktest" || a == "-matdae" || a == "-noritest"; }
+        if (!walk && !test) return; QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; AudioListener.volume = walk ? Low : 0; var d = Screen.mainWindowDisplayInfo; Screen.MoveMainWindowTo(d, new Vector2Int(d.width - 200, d.height - 140));
+    }
+    public const float Low = .02f;      // 걷기 시험은 소리가 나는지도 재서 아주 작게만
+}

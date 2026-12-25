@@ -8,9 +8,10 @@ public class DdakCam : MonoBehaviour
 {
     public Transform stage; public Volume blur; Camera cam; Vector3 p0, l0, p1, l1, fp, lp; float f0, f1, t = 1, sec = 1, shake, push, pushV, want, focus = 2, clock, drift = 1; Vector3 at; DepthOfField dof;
 
-    void OnEnable() { cam = GetComponent<Camera>(); if (blur && blur.profile.TryGet(out dof)) { } p0 = p1 = fp = stage.InverseTransformPoint(transform.position); l0 = l1 = lp = stage.InverseTransformPoint(transform.position + transform.forward * 2.5f); f0 = f1 = cam.fieldOfView; t = 1; shake = push = pushV = back = sx = sy = 0; keep.Clear(); o = off = ov = Vector3.zero; at = l1; focus = 2.5f; }
+    void OnEnable() { hard = false; cam = GetComponent<Camera>(); if (blur && blur.profile.TryGet(out dof)) { } p0 = p1 = fp = stage.InverseTransformPoint(transform.position); l0 = l1 = lp = stage.InverseTransformPoint(transform.position + transform.forward * 2.5f); f0 = f1 = cam.fieldOfView; t = 1; shake = push = pushV = back = sx = sy = 0; keep.Clear(); o = off = ov = Vector3.zero; at = l1; focus = 2.5f; }
 
-    public void To(Vector3 p, Vector3 look, float fov, float sec = .8f, float drift = 1) { p0 = fp; l0 = lp; f0 = Mathf.Lerp(f0, f1, S(t)); p1 = p; l1 = look; f1 = fov; this.sec = Mathf.Max(sec, .001f); t = sec <= 0 ? 1 : 0; if (sec <= 0) { cut = true; p0 = p; l0 = look; f0 = fov; } at = look; this.drift = drift; }
+    bool hard; public void Cut() => hard = true;      // 바로 다음 To는 끊어서 넘어감
+    public void To(Vector3 p, Vector3 look, float fov, float sec = .8f, float drift = 1) { if (hard) { hard = false; sec = 0; } p0 = fp; l0 = lp; f0 = Mathf.Lerp(f0, f1, S(t)); p1 = p; l1 = look; f1 = fov; this.sec = Mathf.Max(sec, .001f); t = sec <= 0 ? 1 : 0; if (sec <= 0) { cut = true; p0 = p; l0 = look; f0 = fov; } at = look; this.drift = drift; }
     public void Move(Vector3 p, Vector3 look) { p1 = p; l1 = look; at = look; }      // 가던 길이면 끝자리만, 다 왔으면 바로 그 자리로. 내 눈 시점에서 매 화면마다 부름
     [System.NonSerialized] public Vector3 off; Vector3 o, ov;   // 노는 자리가 옮겨 간 만큼 카메라도 따라감
     public void Shake(float k) { shake = Mathf.Min(1.2f, shake + k); }

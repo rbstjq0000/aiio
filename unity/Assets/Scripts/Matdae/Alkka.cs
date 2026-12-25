@@ -8,7 +8,7 @@ using UnityEngine;
 // 규칙은 AlkkaRule. 여기는 손, 카메라, 소리. 판(stage)은 바둑판 윗면 한가운데
 public class Alkka : Duel
 {
-    public Material woodMat; public Mesh[] parts; public Sprite[] marks; Sprite[] icons; public AlkkaRule rule; readonly Dictionary<string, Mesh> mesh = new Dictionary<string, Mesh>(); readonly List<Transform> stone = new List<Transform>(); Ring ring; readonly Ring[] dot = new Ring[7]; int black; public Son son; public const float Pull = .072f, Ground = -.312f;
+    public Material woodMat; public Mesh[] parts; public Sprite[] marks; Sprite[] icons; public AlkkaRule rule; readonly Dictionary<string, Mesh> mesh = new Dictionary<string, Mesh>(); readonly List<Transform> stone = new List<Transform>(); Ring ring; readonly Ring[] dot = new Ring[7]; int black; public const float Ground = -.312f;
     [HideInInspector] public Vector2 cursor; [HideInInspector] public float yaw, draw; [HideInInspector] public bool down; float miss = 4.6f; int games; [HideInInspector] public int sel = -1; [HideInInspector] public bool held; [HideInInspector] public string last = ""; [HideInInspector] public int sneaks;
 
     protected override string[] Hello => new[] { "바둑판 있다. 알까기 하자." }; protected override string[] Again => new[] { "또 하게? 알 줍고 와라.", "아까는 바람 불어서 진 거다." };
@@ -28,12 +28,9 @@ public class Alkka : Duel
     void LateUpdate() { if (!on || rule == null) return; for (int w = 0; w < 2; w++) { ang[w] = Mathf.SmoothDamp(ang[w], angTo[w], ref angV[w], .22f); var p = Seat(ang[w]); foot[w].x = p.x; foot[w].z = p.z; var b = Body(w); b.transform.rotation = Quaternion.RotateTowards(b.transform.rotation, Quaternion.Euler(0, stage.eulerAngles.y + Yaw(p, eye[w]), 0), 300 * Time.deltaTime); } }
     Acting.Pose Bend(float need) => Acting.Pose.Mix(Acting.Squat, Reach_, Mathf.InverseLerp(.32f, .60f, need));
 
-    bool near, fp; Vector3 hot; Renderer[] mine;
+    bool near; Vector3 hot;
     // miss는 덕배가 빗나가는 각도. 내가 이기면 줄고 지면 늘어남
-    // ── 내 눈 ── 켜면 내 몸은 안 보이고 큰 손만 보임
-    void Eye(bool on) { if (fp == on) return; fp = on; if (mine == null) mine = me.GetComponentsInChildren<Renderer>(); foreach (var m in mine) m.enabled = !on; if (!on) son.Hide(); cam.GetComponent<Camera>().nearClipPlane = on ? .02f : .08f; }
     void Over(float sec, float x = .23f, float y = 0) => cam.To(new Vector3(-.48f, .37f, 0), new Vector3(x, y, 0), 54, sec, .10f);
-    static Vector2 Dir(float a) => new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)); static Vector3 Flat(Vector2 d) => new Vector3(d.x, 0, d.y); Vector3 Wd(Vector2 d) => stage.TransformDirection(Flat(d));
     void Low(Vector2 at, Vector2 d, float lean) => cam.Move(On(at) - Flat(d) * Mathf.Lerp(.255f, .175f, lean) + Vector3.up * Mathf.Lerp(.175f, .088f, lean), On(at) + Flat(d) * Mathf.Lerp(.07f, .12f, lean));
     protected override void Keep()
     {
@@ -67,10 +64,10 @@ public class Alkka : Duel
     void Finger(Acting b, int w, Vector2 at, Vector2 dir, float back, float dt) { var to = W(On(at - dir * (.050f + back * .055f), .042f)); b.grip++; b.reach = Vector3.Lerp(b.reachW < .05f ? b.Palm : b.reach, to, 1 - Mathf.Exp(-16 * dt)); b.reachW = Mathf.MoveTowards(b.reachW, 1, dt * 5); }
     IEnumerator Mine()
     {
-        phase = "0겨누기"; near = false; Eye(true); me.Face(5); him.Face(0); him.Go(Acting.Squat); sel = -1; held = down = false; draw = 0; var own = rule.all.Where(s => s.side == 0 && !s.off).ToList(); cursor = own.OrderByDescending(s => s.p.x).First().p; bool armed = false, away = false; float awayT = Random.Range(2.2f, 4), t = 0, lean = .35f, hand = 0, hold = 0, wob = 0, go = -1, sf = 0, sl = 0, d0 = 0; float began = 0; var path = new Queue<(float t, float dt, Vector2 v)>(); Over(.5f); void Tell() { if (down) talk.Hint("마우스", "겨누기", "왼쪽 단추", "누른 채 뒤로 당겼다가 앞으로 탁 밀기", "오른쪽 단추", "다른 알"); else talk.Hint("마우스", "알 고르기", "왼쪽 단추", "이 알로 치기"); } Tell();
+        phase = "0겨누기"; near = false; Eye(true); me.Face(5); him.Face(0); him.Go(Acting.Squat); sel = -1; held = down = false; draw = 0; var own = rule.all.Where(s => s.side == 0 && !s.off).ToList(); cursor = own.OrderByDescending(s => s.p.x).First().p; bool armed = false, away = false; float awayT = Random.Range(2.2f, 4), t = 0, lean = .35f, hand = 0, wob = 0; var fl = new Flick(); Over(.5f); void Tell() { if (down) talk.Hint("마우스", "겨누기", "왼쪽 단추", "누른 채 뒤로 당겼다가 앞으로 탁 밀기", "오른쪽 단추", "다른 알"); else talk.Hint("마우스", "알 고르기", "왼쪽 단추", "이 알로 치기"); } Tell();
         while (true)
         {
-            float dt = Time.deltaTime; t += dt; var mv = Pad.Aim(dt); var st = Pad.Stroke(); if (!Held) armed = true; hand = Mathf.MoveTowards(hand, 1, dt * 3.5f);
+            float dt = Time.deltaTime; t += dt; var mv = Pad.Aim(dt); if (!Held) armed = true; hand = Mathf.MoveTowards(hand, 1, dt * 3.5f);
             if (!down)
             {
                 cursor += new Vector2(mv.y, -mv.x) * .8f; cursor = new Vector2(Mathf.Clamp(cursor.x, -AlkkaRule.Hx, AlkkaRule.Hx), Mathf.Clamp(cursor.y, -AlkkaRule.Hz, AlkkaRule.Hz)); int n = own.OrderBy(s => (s.p - cursor).sqrMagnitude * (s.id == sel ? .7f : 1)).First().id; if (n != sel) { if (sel >= 0) Snd("fold", .2f, 1.5f); sel = n; }
@@ -79,29 +76,21 @@ public class Alkka : Duel
             else if (!held)
             {
                 // 천천히 움직이면 아주 조금씩 돌아감
-                yaw -= mv.x * Mathf.Lerp(42, 190, Mathf.SmoothStep(0, 1, Mathf.Abs(mv.x) / Mathf.Max(dt, .001f) / .55f)); lean = Mathf.Clamp01(lean + mv.y * 3.2f); if (Pad.Undo) { down = false; armed = false; hand = 0; cursor = rule.all[sel].p; Over(.35f); Tell(); } else if (armed && Click) { held = true; draw = hold = 0; go = -1; path.Clear(); Snd("press", .3f, 1.4f); }
+                yaw -= mv.x * Mathf.Lerp(42, 190, Mathf.SmoothStep(0, 1, Mathf.Abs(mv.x) / Mathf.Max(dt, .001f) / .55f)); lean = Mathf.Clamp01(lean + mv.y * 3.2f); if (Pad.Undo) { down = false; armed = false; hand = 0; cursor = rule.all[sel].p; Over(.35f); Tell(); } else if (armed && Click) { held = true; draw = 0; fl.Begin(); Snd("press", .3f, 1.4f); }
             }
             else
             {
-                hold += dt; float now = Time.unscaledTime; path.Enqueue((now, Time.unscaledDeltaTime, st)); while (path.Count > 0 && now - path.Peek().t > .030f) path.Dequeue(); var sum = Vector2.zero; foreach (var q in path) sum += q.v;
-                if (go < 0)
-                {
-                    if (sum.y > .0072f) { go = 0; sf = sl = 0; began = now; d0 = Mathf.Max(d0, draw); foreach (var q in path) if (q.v.y > 0) { began = Mathf.Min(began, q.t - q.dt); sf += q.v.y; sl += q.v.x; } }                       // 앞으로 확 밀기 시작함
-                    else { draw = Mathf.Clamp01(draw - st.y / Pull); d0 = st.y > 0 ? Mathf.Max(draw, Mathf.MoveTowards(d0, draw, dt * 2)) : draw; if (!Held) { held = false; armed = false; draw = 0; } }      // 그냥 놓으면 손 풀기
-                }
-                else { go += Time.unscaledDeltaTime; sf += Mathf.Max(0, st.y); sl += st.x; if (go >= .040f) { go = now - began; break; } }
+                int q = fl.Step(Held, dt); draw = fl.draw; if (q > 0) break; if (q < 0) { held = armed = false; }      // 그냥 놓으면 손 풀기
             }
-            var at = rule.all[sel].p; wob = held ? (Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.3f, 4.5f, hold)) * 3.4f + Mathf.InverseLerp(.8f, 1, draw) * 1.1f) * (Mathf.PerlinNoise(Time.time * 5.5f, 3) - .5f) * 2 : Mathf.MoveTowards(wob, 0, dt * 8); var dir = Dir(yaw + wob); me.See(W(On(at))); step[1] = down ? -.42f * Mathf.InverseLerp(-.02f, .28f, at.x - dir.x * .26f) : 0;      // 덕배 쪽에서 겨누면 덕배가 뒤로 비켜남
-            if (down) { Low(at, Dir(yaw + wob * .35f), lean); cam.Focus(On(at)); cam.Near(held ? draw * .45f : 0); float u = Mathf.SmoothStep(0, 1, hand), k = go >= 0 ? 1 - go / .05f : 1; var shake = held ? (Vector3)Random.insideUnitCircle * (.0005f * Mathf.InverseLerp(.7f, 1, draw) + .0005f * Mathf.InverseLerp(1.3f, 4, hold)) : Vector3.zero; hooked = Mathf.MoveTowards(hooked, held ? 1 : 0, dt * 9); var ps = Son.Pose.Mix(Son.Pose.Mix(Son.Idle, Son.Hook, Mathf.Max(hooked, .55f)), Son.Full, held ? draw : 0); Hand(at, dir, ps, .006f + .022f * (held ? draw : 0) * k, shake + new Vector3(.03f, -.10f, 0) * (1 - u)); }
+            var at = rule.all[sel].p; wob = held ? fl.Wobble() : Mathf.MoveTowards(wob, 0, dt * 8); var dir = Dir(yaw + wob); me.See(W(On(at))); step[1] = down ? -.42f * Mathf.InverseLerp(-.02f, .28f, at.x - dir.x * .26f) : 0;      // 덕배 쪽에서 겨누면 덕배가 뒤로 비켜남
+            if (down) { Low(at, Dir(yaw + wob * .35f), lean); cam.Focus(On(at)); cam.Near(held ? draw * .45f : 0); float u = Mathf.SmoothStep(0, 1, hand), k = fl.Release; var shake = held ? fl.Shake() : Vector3.zero; hooked = Mathf.MoveTowards(hooked, held ? 1 : 0, dt * 9); var ps = Son.Pose.Mix(Son.Pose.Mix(Son.Idle, Son.Hook, Mathf.Max(hooked, .55f)), Son.Full, held ? draw : 0); Hand(at, dir, ps, .006f + .022f * (held ? draw : 0) * k, shake + new Vector3(.03f, -.10f, 0) * (1 - u)); }
             else { hooked = 0; son.bend = 4; float u = Mathf.SmoothStep(0, 1, hand); point = Vector2.Lerp(point, at, 1 - Mathf.Exp(-16 * dt)); if (hand < .05f) point = at; son.Put(W(On(point, .020f + .004f * Mathf.Sin(Time.time * 3)) + new Vector3(-.16f, .02f, -.05f) * (1 - u)), Wd(From(point)), Son.Point, -26, 10, Son.Point); }
             ring.Set(at, .0165f + .0015f * Mathf.Sin(Time.time * 6), new Color(1, 1, 1, held ? 0 : .9f)); if (games == 0 && down && !held) Dots(at, Dir(yaw), .06f, Color.white); else foreach (var o in dot) o.Hide();
             // 덕배가 딴 데 볼 때 몰래 밀기
             awayT -= dt; if (awayT < 0) { away = !away; awayT = away ? Random.Range(1.8f, 2.6f) : Random.Range(3.5f, 6); if (away) { him.See(W(new Vector3(1.8f, .6f, 1.5f))); if (!Talking(1)) Say(1, "어, 하드 사러 온다.", "저 형 자전거 샀네.", "할머니 뭐 하시지?", "배고프다."); } }
             if (!away) him.See(down ? W(On(at)) : W(new Vector3(-.40f, .30f, 0))); if (!down && away) talk.Mark(W(new Vector3(.05f, .10f, 0)), "R", "몰래 하나 밀기"); if (Pad.Sneak && !down && t > .3f) { Bare(); talk.Hint(); yield return Nudge(!away); yield break; } yield return null;
         }
-        // 세기는 당긴 만큼 x 민 빠르기. 4도 넘게 비스듬히 밀면 그쪽으로 쏠림
-        cam.Near(0); Bare(); talk.Hint(); float fast = Mathf.InverseLerp(Mathf.Log(.30f), Mathf.Log(1.2f), Mathf.Log(Mathf.Max(.01f, sf / Mathf.Max(.02f, go)))), slant = Mathf.Atan2(sl, sf) * Mathf.Rad2Deg, off = Mathf.Clamp(Mathf.Sign(slant) * Mathf.Max(0, Mathf.Abs(slant) - 4) * .40f, -13, 13), pw = Mathf.Clamp(d0, .10f, 1) * Mathf.Lerp(.62f, 1, fast); held = down = false; draw = 0;
-        string a = pw < .3f ? "살살" : pw < .6f ? "적당히" : pw < .88f ? "세게" : "있는 힘껏", b = off > .8f ? "오른쪽으로 쏠림" : off < -.8f ? "왼쪽으로 쏠림" : Mathf.Abs(wob) > .9f ? "손이 떨림" : "똑바로 맞음"; StartCoroutine(After(.45f, () => { hud.Tag(a, b); StartCoroutine(After(1.2f, () => hud.Tag())); })); how = $"당김 {d0:0.00} 빠르기 {fast:0.00} 쏠림 {off:0.0}도 떨림 {wob:0.0}도"; yield return Flick(0, sel, Dir(yaw + wob - off), pw);
+        cam.Near(0); Bare(); talk.Hint(); float off = fl.off, pw = fl.Power(); held = down = false; draw = 0; string a = Flick.Strong(pw), b = fl.Bias(wob); StartCoroutine(After(.45f, () => { hud.Tag(a, b); StartCoroutine(After(1.2f, () => hud.Tag())); })); how = $"당김 {fl.d0:0.00} 빠르기 {fl.fast:0.00} 쏠림 {off:0.0}도 떨림 {wob:0.0}도"; yield return Shoot(0, sel, Dir(yaw + wob - off), pw);
     }
     static Vector2 From(Vector2 p) => (p - new Vector2(-.62f, -.10f)).normalized;      // 내 어깨에서 그 알 쪽
     float hooked; Vector2 point; string how = "";
@@ -113,11 +102,11 @@ public class Alkka : Duel
         phase = "1겨누기"; near = false; me.Go(Acting.Squat); him.Face(5); me.Face(0); Eye(true); cam.To(new Vector3(-.47f, .34f, 0), new Vector3(.12f, .05f, 0), 46, .5f, .10f); var ideas = rule.Ideas(1); float t = 0; for (int i = 0; i < ideas.Count; i++) { var s = ideas[i]; s.score = rule.Score(s, 1); ideas[i] = s; if (i % 24 == 23) { t += Time.deltaTime; yield return null; } }
         var best = ideas.OrderByDescending(s => s.score).ElementAt(AlkkaRule.Dull(miss, Random.value, ideas.Count)); float Bell() => (Random.value + Random.value + Random.value - 1.5f) / .87f; best = AlkkaRule.Miss(best, Bell() * miss, Bell() * .12f); int fake = rule.all.Where(s => s.side == 1 && !s.off).OrderBy(_ => Random.value).First().id; float think = Random.Range(.5f, .9f), draw = Random.Range(.45f, .7f);
         for (t = 0; t < think + draw; t += Time.deltaTime) { float dt = Time.deltaTime; int id = t < think * .45f ? fake : best.id; var at = rule.all[id].p; float p = Mathf.SmoothStep(0, best.power, (t - think) / draw); him.Go(Bend(Sit_(1, at)), 3); him.See(W(On(at))); me.See(W(On(at))); Finger(him, 1, at, best.dir, p, dt); ring.Set(at, .0165f, new Color(1, 1, 1, .5f)); cam.Focus(On(at)); him.shake = p > .9f ? .01f : 0; yield return null; }
-        him.shake = 0; Bare(); yield return Flick(1, best.id, best.dir, best.power);
+        him.shake = 0; Bare(); yield return Shoot(1, best.id, best.dir, best.power);
     }
 
     // ── 튕기기 ──
-    IEnumerator Flick(int w, int id, Vector2 dir, float pw)
+    IEnumerator Shoot(int w, int id, Vector2 dir, float pw)
     {
         phase = w + "치기"; var b = Body(w); var o = Body(1 - w); var at = rule.all[id].p; b.Face(6); if (w == 0) StartCoroutine(Snap(at, dir, pw)); var h0 = b.reach; for (float x = 0; x < (w == 0 ? .025f : .045f); x += Time.unscaledDeltaTime) { b.reach = Vector3.Lerp(h0, W(On(at - dir * .020f, .030f)), x / .045f); yield return null; }
         Snd("flick", .5f + .5f * pw, 1.25f); Snd("tok", .5f * pw, 1.2f); b.Kick(3, 24 * pw); Rumble(pw * .6f, .05f); rule.Shoot(id, dir, pw); float acc = 0, hush = 0; int seen = 0, fell = 0; bool first = true; pace = .75f; StartCoroutine(After(.05f, () => { StartCoroutine(Let(b, .15f)); b.Go(Acting.Squat, 5); Home(w); })); var drop = new List<(int id, Vector3 p, Vector3 v, int n)>(); hot = W(On(at)); if (w == 0) cam.To(On(at) - Flat(dir) * .27f + Vector3.up * .20f, On(at) + Flat(dir) * .15f, 46, .28f, .05f); else cam.To(new Vector3(-.46f, .32f, 0), new Vector3(.02f, 0, 0), 46, .3f, .10f); near = true;

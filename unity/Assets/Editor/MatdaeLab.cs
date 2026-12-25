@@ -41,11 +41,11 @@ public static class MatdaeLab
                 int G = 400, win = 0, tie = 0, blows = 0, mine = 0, got = 0, off = 0, none = 0, most = 0; for (int g = 0; g < G; g++)
                 {
                     var q = new System.Random(g * 17 + 3); var r = new HakRule((uint)(g * 7907 + 5)); r.Stack(Enumerable.Range(0, 16).OrderBy(_ => q.Next()).Take(12).ToList().OrderBy(p => HakRule.Foil(p) ? 0 : 1)); r.turn = g % 2;
-                    while (!r.Over && r.blows < 40) { int w = r.turn, y = w == 1 ? (q.NextDouble() < .75 ? 0 : 1) : way; float e = w == 1 ? .020f : Mathf.Lerp(.035f, .006f, me); var aim = w == 1 ? r.Best(y) + new Vector2(U(q, -1, 1), U(q, -1, 1)) * e : r.Best(y) + new Vector2(B(q), B(q)) * e; float h = w == 1 ? Rule.Full + U(q, -.22f, .30f) : Rule.Full + .12f + B(q) * Mathf.Lerp(.25f, .05f, me); var x = r.Play(y, aim, h); if (w == 0) { mine++; got += x.won; off += x.off; if (x.won == 0) none++; most = Mathf.Max(most, x.won); } }
+                    while (!r.Over && r.blows < 40) { int w = r.turn, y = w == 1 ? (q.NextDouble() < .75 ? 0 : 1) : way; float e = w == 1 ? .020f : Mathf.Lerp(.035f, .006f, me); var aim = w == 1 ? r.Best(y) + new Vector2(U(q, -1, 1), U(q, -1, 1)) * e : r.Best(y) + new Vector2(B(q), B(q)) * e; float h = w == 1 ? Rule.Full + U(q, -.22f, .30f) : Rule.Hold(Mathf.Clamp(1 - Mathf.Abs(B(q)) * Mathf.Lerp(.60f, .08f, me), .1f, 1)); var x = r.Play(y, aim, h); if (w == 0) { mine++; got += x.won; off += x.off; if (x.won == 0) none++; most = Mathf.Max(most, x.won); } }
                     blows += r.blows; if (r.Winner == 0) win++; if (r.got[0] == r.got[1]) tie++;
                 } b.AppendLine($"학종이 솜씨 {me:0.0} {(way == 0 ? "손뼉" : "책상")}: 이긴 판 {100 * win / G}% 똑같음 {100 * tie / G}%, 한 판에 {blows / (float)G:0.0}번, 한 번에 {got / (float)mine:0.00}장(최고 {most}), 못 넘긴 것 {100 * none / mine}%, 책상 밖 {off / (float)mine:0.00}장");
             }
-            bool Do(string n) => only == "all" || only == "new" || only == n; if (Do("alkka")) Alkka(b); if (Do("mini")) Mini(b); if (Do("jiu")) Jiu(b);
+            bool Do(string n) => only == "all" || only == "new" || only == n; if (Do("alkka")) Alkka(b); if (Do("mini")) Mini(b); if (Do("jiu")) Jiu(b); if (only == "jiumap") JiuMap(b);
             b.AppendLine("걸린 시간 " + (DateTime.Now - t0).TotalSeconds.ToString("0.0") + "초"); System.IO.Directory.CreateDirectory("Logs"); System.IO.File.WriteAllText("Logs/matdaelab.txt", b.ToString()); Debug.Log("[Build] 숫자 다 잼"); EditorApplication.Exit(0);
         }
         catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
@@ -77,17 +77,26 @@ public static class MatdaeLab
         foreach (bool hold in new[] { true, false }) for (int part = 0; part < 3; part++) { var s = new string[3]; for (int i = 0; i < 3; i++) { int w = 0, o = 0; for (int g = 0; g < 400; g++) { var a = Any(); if (part == 0) a.body = i; else if (part == 1) a.motor = i; else a.wheel = i; var r = Race((uint)(g * 31 + 9), a, Any(), q, .05f, hold ? .05f : 1, .085f, .14f, .1f, .12f); if (r.Winner == 0) w++; if (r.car[0].off) o++; } s[i] = $"{new[] { Mini4.Bodies, Mini4.Motors, Mini4.Wheels }[part][i]} {w / 4}%(날아감 {o / 4}%)"; } b.AppendLine((hold ? "  잘 눌러 줄 때 " : "  안 눌러 줄 때 ") + string.Join("  ", s)); }
         var x = Race(77, new Mini4(0, 1, 2), new Mini4(1, 0, 1), new System.Random(2), .05f, 0, .08f, .1f, .1f, .1f); var y = Race(77, new Mini4(0, 1, 2), new Mini4(1, 0, 1), new System.Random(2), .05f, 0, .08f, .1f, .1f, .1f); b.AppendLine("  같은 씨앗 같은 결과: " + (x.t == y.t && x.car[0].p == y.car[0].p && x.car[1].p == y.car[1].p) + ", 한 바퀴 " + string.Join(" ", Enumerable.Range(0, 3).Select(k => MiniTrack.Lap(k).ToString("0.00"))) + "m");
     }
+    // 얼마나 어긋나면 못 올라타는지
+    static void JiuMap(StringBuilder b)
+    {
+        var sc = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene(); var r = new JiuRule(sc, 5, false); try
+        {
+            for (int way = 0; way < 2; way++) { foreach (float a in new[] { 0f, 2, 4, 7, 11, 16 }) { b.Append($"{(way == 0 ? "튕기기" : "밀기")} {a}도: "); for (int i = -4; i <= 6; i++) { float e = i * .01f * (way == 1 ? 3 : 1); int win = 0, top = 0, lose = 0, G = 24; for (int g = 0; g < G; g++) { r.Lay(g % 6, (g % 6 + 1 + g / 6 % 5) % 6); var d3 = r.put[1].p - r.put[0].p; var d = new Vector2(d3.x, d3.z); var p = r.Play(0, Quaternion.Euler(0, 0, g % 2 == 0 ? a : -a) * d, d.magnitude + e, way, r.Next()); int n = p.Winner(0); if (n == 0) win++; if (p.top == 0) top++; if (n == 1) lose++; } b.Append($"{e * 100:0}cm {100 * win / G}({100 * top / G})/{100 * lose / G}  "); } b.AppendLine(); } }
+        }
+        finally { r.Dispose(); UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(sc); }
+    }
     static void Jiu(StringBuilder b)
     {
         var sc = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene(); var r = new JiuRule(sc, 5, false); var q = new System.Random(3); try
         {
-            foreach (float me in new[] { .3f, .6f, .9f })
+            foreach (float me in new[] { 8f, 4f, 1.5f }) foreach (float deok in new[] { 9f, 6f, 3f })
             {
-                int G = 24, win = 0, shots = 0, top = 0, off = 0, self = 0, stuck = 0, mine = 0, hop = 0, hopHit = 0; float sec = 0; var t0 = DateTime.Now; for (int g = 0; g < G; g++)
+                int G = 40, win = 0, shots = 0, top = 0, off = 0, self = 0, stuck = 0, hop = 0, hit = 0, his = 0, hisHit = 0; for (int g = 0; g < G; g++)
                 {
-                    int a = q.Next(6), c = (a + 1 + q.Next(5)) % 6; r.Lay(a, c); int w = g % 2, n = -1, k = 0; for (; k < 30 && n < 0; k++) { JiuRule.Shot s; if (w == 1) s = Enumerable.Range(0, 12).Select(i => r.Idea(1, i)).OrderByDescending(x => x.score).First(); else { mine++; var d3 = r.put[1].p - r.put[0].p; s = new JiuRule.Shot { way = 0, dir = new Vector2(d3.x, d3.z).normalized, dist = new Vector2(d3.x, d3.z).magnitude }; } float ea = w == 1 ? 3.2f : Mathf.Lerp(7, 1.5f, me), ed = w == 1 ? .015f : Mathf.Lerp(.040f, .008f, me); var p = r.Play(w, Quaternion.Euler(0, 0, B(q) * ea) * s.dir, s.dist + B(q) * ed, s.way, r.Next()); sec += p.Sec; n = p.Winner(w); if (w == 0) { hop++; if (n == 0) hopHit++; } if (n >= 0) { if (p.top >= 0) top++; else if (n == w) off++; else self++; } w = 1 - w; }
+                    int a = q.Next(6), c = (a + 1 + q.Next(5)) % 6; r.Lay(a, c); int w = g % 2, n = -1, k = 0; for (; k < 30 && n < 0; k++) { JiuRule.Shot s = default; if (w == 1) { s.score = -9; for (int i = 0; i < 12; i++) { var x = r.Idea(1, i); if (x.score > s.score) s = x; if (s.score >= 1) break; } } else { var d3 = r.put[1].p - r.put[0].p; s = new JiuRule.Shot { way = 0, dir = new Vector2(d3.x, d3.z).normalized, dist = new Vector2(d3.x, d3.z).magnitude + .008f }; } float e = w == 1 ? deok : me; var p = r.Play(w, Quaternion.Euler(0, 0, B(q) * e) * s.dir, s.dist + B(q) * e * .005f, s.way, r.Next()); n = p.Winner(w); if (w == 0) { hop++; if (n == 0) hit++; } else { his++; if (n == 1) hisHit++; } if (n >= 0) { if (p.top >= 0) top++; else if (n == w) off++; else self++; } w = 1 - w; }
                     shots += k; if (n == 0) win++; if (n < 0) stuck++;
-                } b.AppendLine($"지우개 솜씨 {me:0.0}: 이긴 판 {100 * win / G}%, 한 판에 {shots / (float)G:0.0}번, 내가 한 번에 끝낸 것 {100 * hopHit / Mathf.Max(1, hop)}%, 올라탐 {top} 밀어냄 {off} 제가 떨어짐 {self} 안 끝남 {stuck}, 구르는 시간 {sec / shots:0.00}초, 잰 시간 {(DateTime.Now - t0).TotalSeconds:0.0}초");
+                } float z = win / (float)G; b.AppendLine($"지우개 내가 {me:0.0}도, 덕배가 {deok:0.0}도 빗나감: 이긴 판 {100 * win / G}%, 세 개 먼저 따기로 치면 {100 * z * z * z * (1 + 3 * (1 - z) + 6 * (1 - z) * (1 - z)):0}%, 한 번 겨루는 데 {shots / (float)G:0.0}번, 한 번에 끝낸 것 나 {100 * hit / Mathf.Max(1, hop)}% 덕배 {100 * hisHit / Mathf.Max(1, his)}%, 올라탐 {top} 밀어냄 {off} 제가 떨어짐 {self} 안 끝남 {stuck}");
             }
             for (int way = 0; way < 2; way++) { var s = new string[6]; for (int k = 0; k < 6; k++) { int o = 0, f = 0, m = 0, c = 0; for (int g = 0; g < 30; g++) { r.Lay(k, (k + 1 + g % 5) % 6); var d3 = r.put[1].p - r.put[0].p; var d = new Vector2(d3.x, d3.z); var p = r.Play(0, d, d.magnitude + (way == 1 ? .20f : 0), way, r.Next()); if (p.top == 0) o++; if (p.lean >= 0) c++; if (p.off[1]) f++; if (p.off[0]) m++; } s[k] = $"{JiuRule.Names[k]} {100 * o / 30}/걸침{100 * c / 30}/{100 * f / 30}/{100 * m / 30}"; } b.AppendLine((way == 0 ? "  눌러 튕기기" : "  밀어 치기") + " 올라탐/밀어냄/제가 떨어짐 %: " + string.Join("  ", s)); }
             r.Lay(0, 3); var u = r.Try(0, new Vector2(1, .1f), .2f, 0, 9); var v = r.Try(0, new Vector2(1, .1f), .2f, 0, 9); b.AppendLine($"  같은 씨앗 같은 결과: {u.p[0].Count == v.p[0].Count && u.p[0].Last() == v.p[0].Last() && u.q[1].Last() == v.q[1].Last()}, 무릎으로 치기 {string.Join(" ", Enumerable.Range(0, 8).Select(i => { r.Lay(i % 6, (i + 2) % 6); var p = r.Play(0, Vector2.right, .1f, 2, (uint)(i + 5)); return p.off[1] ? "떨어짐" : (r.put[1].p.x * 100).ToString("0"); }))}");
