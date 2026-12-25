@@ -15,11 +15,6 @@ public static class MatdaeLab
         try
         {
             var b = new StringBuilder(); var t0 = DateTime.Now; string only = Shot.Arg("only", "all"); var six = new ParallelOptions { MaxDegreeOfParallelism = 6 }; object key = new object();
-            if (only == "all" || only == "kkeun")
-            {
-                b.AppendLine("끈끈이 손 떨어지는 거리: " + KkeunRule.Table()); var kn = new[] { "동전", "사탕", "쪽지", "반지", "주사위" };
-                for (int k = 0; k < 5; k++) foreach (float off in new[] { 0f, .012f, .024f }) { string s = ""; foreach (float sp in new[] { .2f, .5f, .9f, 1.4f }) { int ok = 0, hit = 0; float mx = 0, hold = 0; foreach (float x in new[] { -.07f, -.03f, .01f, .05f, .08f }) { var r = new KkeunRule(); r.items.Add(new KkeunRule.Item { kind = k, p = new Vector3(x, 0, off) }); var g = KkeunRule.Base; r.Hang(g + new Vector3(-.05f, .03f, 0)); r.Launch(KkeunRule.Speed(KkeunRule.Need(x - g.x), 0)); g.x += .03f; g.y = .10f; for (int i = 0; i < 960 * 4; i++) { if (i > 480) { g.x = Mathf.Max(-.40f, g.x - sp * KkeunRule.Dt); g.y = Mathf.Lerp(.10f, .27f, Mathf.InverseLerp(-.10f, -.36f, g.x)); } r.Step(g); if (r.held != null) { mx = Mathf.Max(mx, r.Load); hold = r.Hold; } if (r.held != null && r.held.p.x < -.175f) { ok++; break; } } if (r.held != null || r.drops > 0) hit++; } s += $" {sp:0.0}: 붙음 {hit} 가져옴 {ok} (힘 {mx:0.000}/{hold:0.000})"; } b.AppendLine($"  {kn[k]} 옆으로 {off * 1000:0}mm |{s}"); }
-            }
             // 공책 RPG: 솜씨별로 마왕까지 가는 비율, 어디서 죽나
             if (only == "all" || only == "rpg") foreach (float sk in new[] { .1f, .4f, .7f, 1f })
             {

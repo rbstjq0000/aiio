@@ -6,7 +6,7 @@ public class Cord
     readonly Mesh mesh = new Mesh { name = "줄" }; readonly Vector3[] v, n; readonly int count, side; public readonly GameObject go; Vector3 up = Vector3.up;
     public Cord(Transform p, Material m, int count, int side = 8)
     {
-        this.count = count; this.side = side; v = new Vector3[count * side]; n = new Vector3[count * side]; var t = new int[(count - 1) * side * 6]; int k = 0; for (int i = 0; i < count - 1; i++) for (int j = 0; j < side; j++) { int a = i * side + j, b = i * side + (j + 1) % side; t[k++] = a; t[k++] = a + side; t[k++] = b; t[k++] = b; t[k++] = a + side; t[k++] = b + side; }
+        this.count = count; this.side = side; v = new Vector3[count * side]; n = new Vector3[count * side]; var t = new int[(count - 1) * side * 6]; int k = 0; for (int i = 0; i < count - 1; i++) for (int j = 0; j < side; j++) { int a = i * side + j, b = i * side + (j + 1) % side; t[k++] = a; t[k++] = b; t[k++] = a + side; t[k++] = b; t[k++] = b + side; t[k++] = a + side; }
         mesh.vertices = v; mesh.uv = new Vector2[v.Length]; mesh.triangles = t; mesh.MarkDynamic(); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 8); go = new GameObject("줄"); go.transform.SetParent(p, false); go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<MeshRenderer>().sharedMaterial = m; go.SetActive(false);
     }
     public void Draw(Vector3[] p, System.Func<int, float> r)

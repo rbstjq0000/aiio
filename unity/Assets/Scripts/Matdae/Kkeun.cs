@@ -15,11 +15,11 @@ public class Kkeun : Noli
     public class Side_
     {
         public int w; public KkeunRule rule; public Do at; public Vector3 g, g0; public Vector2 move, sp, sum; public readonly Queue<(float t, Vector2 d)> trail = new Queue<(float, Vector2)>(); public bool grip, was, jerked; public float peak, swing, deep, kick, jam, lick, t, clean = 1, squash, fat, reel;
-        public Mesh m; public Vector3[] v, n, ov, on; public Transform o; public MeshRenderer r; public Cord cord; public float dir; public string feel = "";
+        public Mesh m; public Vector3[] v, n, ov, on; public Transform o; public MeshRenderer r; public Cord cord; public float dir; public int[] at3; public float[] w3; public Vector3[] o3, n3; public string feel = "";
         public Do seen; public float bt, react, err, pow, snap, slip, press; public bool brave, plan, wind;      // 두는 손
     }
-    [HideInInspector] public readonly Side_[] s = new Side_[2]; readonly List<KkeunRule.Item> items = new List<KkeunRule.Item>(); KkeunRule.Item it; Transform see; float landed, lean, leanTo, miss = .5f, spin; int took, brainFor, round; bool live, duoWas; float duoAt; AudioSource gum;
-    public int snags, catches, tugs; readonly List<(Transform t, Vector3 to)> prize = new List<(Transform, Vector3)>(); static readonly Vector3 Hand = new Vector3(KkeunRule.Base.x, KkeunRule.Base.y - .02f, -.05f), Grab = new Vector3(-.262f, .120f, 0);
+    [HideInInspector] public readonly Side_[] s = new Side_[2]; readonly List<KkeunRule.Item> items = new List<KkeunRule.Item>(); KkeunRule.Item it; Transform see; float landed, lean, leanTo, miss = .5f, spin; int took, brainFor, round; bool live, duoWas; Vector3 chase; float chaseT; float duoAt; AudioSource gum;
+    public int snags, catches, tugs; readonly List<(Transform t, Vector3 to)> prize = new List<(Transform, Vector3)>(); static readonly Vector3 Hand = new Vector3(KkeunRule.Base.x, KkeunRule.Base.y, -.05f), Grab = new Vector3(-.262f, .120f, 0);
 
     protected override string[] Hello => new[] { "끈끈이 손 새로 샀다. 먼저 낚아채기 하자." }; protected override string[] Again => new[] { "내 거 아직 끈적하다. 와.", "너 거 먼지 다 붙었지?" }; protected override Acting.Pose Rest => Hak.Idle_; protected override int Goal => 5; protected override float Big => .66f;
     protected override Vector3? Via(Vector3 from) => new Vector3(-stand, 0, -.62f); protected override Vector3[] HisWay(Vector3 from) => new[] { new Vector3(stand + .02f, 0, -.55f) };
@@ -28,32 +28,40 @@ public class Kkeun : Noli
     protected override void Set()
     {
         mb = new MaterialPropertyBlock(); c0 = chair0 ? chair0.localPosition : Vector3.zero; pool = new Transform[Kind.Length]; for (int k = 0; k < Kind.Length; k++) { pool[k] = Part(Kind[k], Vector3.zero); pool[k].localScale = Vector3.one * Zoom; pool[k].gameObject.SetActive(false); }
-        for (int w = 0; w < 2; w++) { var a = Shape("kk" + w); var e = new Side_ { w = w, ov = a.vertices, on = a.normals, m = Instantiate(a) }; e.v = new Vector3[e.ov.Length]; e.n = new Vector3[e.ov.Length]; e.m.MarkDynamic(); e.m.bounds = new Bounds(Vector3.zero, Vector3.one * 8); e.o = Put("끈끈이" + w, e.m, partMat, Vector3.zero); e.r = e.o.GetComponent<MeshRenderer>(); e.dir = a.bounds.max.z > -a.bounds.min.z ? 1 : -1; e.cord = new Cord(stage, gelMat[w], KkeunRule.Rope + 1); e.o.gameObject.SetActive(false); s[w] = e; }
+        for (int w = 0; w < 2; w++) { var a = Shape("kk" + w); var e = new Side_ { w = w, ov = a.vertices, on = a.normals, m = Instantiate(a) }; e.v = new Vector3[e.ov.Length]; e.n = new Vector3[e.ov.Length]; e.m.MarkDynamic(); e.m.bounds = new Bounds(Vector3.zero, Vector3.one * 8); e.o = Put("끈끈이" + w, e.m, partMat, Vector3.zero); e.r = e.o.GetComponent<MeshRenderer>(); e.dir = a.bounds.max.z > -a.bounds.min.z ? 1 : -1; e.cord = new Cord(stage, gelMat[w], KkeunRule.Rope + 1); e.o.gameObject.SetActive(false); Skin(e); s[w] = e; }
     }
     protected override void Side(float sec) => cam.To(new Vector3(-.05f, .62f, 1.6f), new Vector3(0, .24f, 0), 42, sec);      // 창가 벽 반대쪽에서
     protected override void Keep() { if (fp) return; Who(0); Who(1); }
-    void Look(float sec, float close = 0) => cam.To(Vector3.Lerp(new Vector3(-.475f, .375f, .035f + leanTo * .15f), new Vector3(-.455f, .385f, .10f + leanTo * .15f), close), new Vector3(.022f, .010f, leanTo * .03f), Mathf.Lerp(36, 28, close), sec, .1f);
+    void Look(float sec, float close = 0) => cam.To(Vector3.Lerp(new Vector3(-.520f, .420f, .070f + leanTo * .16f), new Vector3(-.500f, .400f, .100f + leanTo * .16f), close), new Vector3(Mathf.Lerp(-.048f, chase.x * .75f - .02f, close), close * chase.y * .8f, leanTo * .03f), Mathf.Lerp(38, 36, close), sec, .1f);
 
-    // ── 그리기 ── 네 점을 따라 손을 휘고 늘림
+    // ── 그리기 ── 살을 가까운 점 셋에 매달아서 휘고 늘어나고 가늘어지게 함
+    static readonly int[] From = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 10, 10, 12, 12, 14, 14, 16, 16 }, Next = { 2, 4, 5, 7, 8, 10, 12, 14, 9, 9, 11, 11, 13, 13, 15, 15, 17, 17 };
+    static void Skin(Side_ e)
+    {
+        const int H = KkeunRule.Hand; var R = KkeunRule.Rest; int c = e.ov.Length; e.at3 = new int[c * 3]; e.w3 = new float[c * 3]; e.o3 = new Vector3[c * 3]; e.n3 = new Vector3[c * 3]; var d2 = new float[H];
+        for (int j = 0; j < c; j++)
+        {
+            var o = e.ov[j]; var q = new Vector2(o.x * e.dir, o.z * e.dir); var r = e.on[j]; var rn = new Vector2(r.x * e.dir, r.z * e.dir); for (int i = 0; i < H; i++) d2[i] = (R[i] - q).sqrMagnitude; float sum = 0;
+            for (int k = 0; k < 3; k++) { int b = 0; for (int i = 1; i < H; i++) if (d2[i] < d2[b]) b = i; float w = 1 / Mathf.Pow(d2[b] + 4e-6f, 1.6f); d2[b] = 9; var f = (R[Next[b]] - R[From[b]]).normalized; var s = new Vector2(f.y, -f.x); var u = q - R[b]; int z = j * 3 + k; e.at3[z] = b; e.w3[z] = w; sum += w; e.o3[z] = new Vector3(Vector2.Dot(u, s), o.y - KkeunRule.Skin, Vector2.Dot(u, f)); e.n3[z] = new Vector3(Vector2.Dot(rn, s), r.y, Vector2.Dot(rn, f)); }
+            for (int k = 0; k < 3; k++) e.w3[j * 3 + k] /= sum;
+        }
+    }
+    readonly Vector3[] bp = new Vector3[KkeunRule.Hand], bt = new Vector3[KkeunRule.Hand], bn = new Vector3[KkeunRule.Hand], bs = new Vector3[KkeunRule.Hand]; readonly float[] thin = new float[KkeunRule.Rope + 1];
     void Paint(Side_ e)
     {
-        var rule = e.rule; float Sg = e.w == 0 ? 1 : -1; var p = new Vector3[4]; var t = new Vector3[4]; var n = new Vector3[4]; for (int i = 0; i < 4; i++) p[i] = S(e.w, rule.p[KkeunRule.Rope + i]); var back = new Vector3(-Sg, 0, 0);
-        for (int i = 0; i < 4; i++) { t[i] = (p[Mathf.Min(3, i + 1)] - p[Mathf.Max(0, i - 1)]).normalized; var u = Vector3.up + back * .35f; n[i] = (u - t[i] * Vector3.Dot(u, t[i])).normalized; }
-        e.fat = Mathf.Lerp(e.fat, e.squash, 1 - Mathf.Exp(-30 * Time.deltaTime)); e.squash = Mathf.MoveTowards(e.squash, rule.Stuck || rule.held != null ? .30f : 0, Time.deltaTime * 4); float hy = 1 - e.fat * .55f, wx = 1 + e.fat * .28f; const float inv = 1 / KkeunRule.Palm;
-        for (int j = 0; j < e.ov.Length; j++)
-        {
-            var o = e.ov[j]; float q0 = o.z * e.dir * inv; int i = Mathf.Clamp((int)Mathf.Floor(q0), 0, 2); float u = q0 - i, c = Mathf.Clamp01(u); var tt = Vector3.LerpUnclamped(t[i], t[i + 1], c); var nn = Vector3.LerpUnclamped(n[i], n[i + 1], c); var ss = Vector3.Cross(nn, tt); var q = p[i] + (p[i + 1] - p[i]) * u;
-            e.v[j] = q + ss * (o.x * e.dir * wx) + nn * (o.y * hy - .0032f); var r = e.on[j]; e.n[j] = ss * (r.x * e.dir) + nn * r.y + tt * (r.z * e.dir);
-        }
-        e.m.vertices = e.v; e.m.normals = e.n; e.o.gameObject.SetActive(true); for (int i = 0; i <= KkeunRule.Rope; i++) show[i] = S(e.w, rule.p[i]); float L = 0; for (int i = 1; i < KkeunRule.Rope; i++) L += (rule.p[i] - rule.p[i - 1]).magnitude;
-        float thin = .0027f * Mathf.Clamp(1 / Mathf.Sqrt(Mathf.Max(.3f, L / (KkeunRule.Seg * (KkeunRule.Rope - 1)))), .42f, 1.2f); e.cord.Draw(show, i => i >= KkeunRule.Rope - 1 ? thin + .0012f * (i - KkeunRule.Rope + 2) : i == 0 ? thin * 1.7f : thin);
+        var rule = e.rule; const int H = KkeunRule.Hand, L = KkeunRule.Rope; var side = S(e.w, rule.Sd); for (int i = 0; i < H; i++) bp[i] = S(e.w, rule.p[L + i]);
+        e.fat = Mathf.Lerp(e.fat, e.squash, 1 - Mathf.Exp(-30 * Time.deltaTime)); e.squash = Mathf.MoveTowards(e.squash, rule.Stuck ? .22f : 0, Time.deltaTime * 4); float hy = 1 - e.fat * .55f, wx = 1 + e.fat * .20f;
+        for (int i = 0; i < H; i++) { var d = bp[Next[i]] - bp[From[i]]; float l = d.magnitude, st = Mathf.Clamp(l / (KkeunRule.Rest[Next[i]] - KkeunRule.Rest[From[i]]).magnitude, .6f, 4), th = 1 / Mathf.Sqrt(st); d /= Mathf.Max(l, 1e-6f); var n = Vector3.Cross(d, side); n = n.sqrMagnitude > 1e-6f ? n.normalized : S(e.w, rule.Up); bt[i] = d * st; bn[i] = n * (hy * th); bs[i] = Vector3.Cross(n, d) * (wx * th); }
+        for (int j = 0; j < e.ov.Length; j++) { var q = Vector3.zero; var nn = Vector3.zero; for (int k = 0; k < 3; k++) { int z = j * 3 + k, b = e.at3[z]; float w = e.w3[z]; var o = e.o3[z]; q += (bp[b] + bs[b] * o.x + bn[b] * o.y + bt[b] * o.z) * w; var r = e.n3[z]; nn += (bs[b] * r.x + bn[b] * r.y + bt[b] * r.z) * w; } e.v[j] = q; e.n[j] = nn; }
+        e.m.vertices = e.v; e.m.normals = e.n; e.o.gameObject.SetActive(true); for (int i = 0; i <= L; i++) { show[i] = S(e.w, rule.p[i]); float a = i == 0 ? 1 : (rule.p[i] - rule.p[i - 1]).magnitude / KkeunRule.Seg; thin[i] = .0021f / Mathf.Sqrt(Mathf.Clamp(a, .7f, 7)); }
+        e.cord.Draw(show, i => (i > 0 && i < L ? (thin[i] + thin[i + 1]) * .5f : i == 0 ? .0024f : thin[i]) + (i > L - 4 ? .0006f * (i - L + 4) : 0));
         mb.SetColor("_BaseColor", Color.Lerp(Color.white, new Color(.62f, .58f, .52f), (1 - e.clean) * 1.3f)); e.r.SetPropertyBlock(mb);
         if (e.w == 0) { float rt = Mathf.Clamp01((rule.Ratio - .45f) / .6f) * (e.at == Do.Pull ? 1 : 0); son.Put(W(e.g + (Vector3)Random.insideUnitCircle * (.0016f * rt * rt)), stage.TransformDirection(Vector3.right), e.at == Do.Catch && !e.grip ? Son.Cup : Son.Pinch, -22, 24, Son.Pinch); }
         else { him.reachW = Mathf.MoveTowards(him.reachW, 1, Time.deltaTime * 6); him.reach = W(S(1, e.g)) + Vector3.up * .015f; }
     }
     void Thing(float dt)
     {
-        if (see && it != null && it.state != 3) { see.localPosition = it.p; bool air = it.state == 5 || it.state == 2 && it.p.y > .004f; if (air) { spin = Mathf.MoveTowards(spin, 620, dt * 4000); see.localRotation = Quaternion.AngleAxis(spin * dt, new Vector3(.4f, .5f, .8f).normalized) * see.localRotation; } else { spin = 0; see.localRotation = Quaternion.Slerp(see.localRotation, Quaternion.Euler(0, see.localEulerAngles.y, 0), 1 - Mathf.Exp(-22 * dt)); } }
+        if (see && it != null && it.state == 1) { see.localPosition = it.p; var e = s[0].rule.held == it ? s[0] : s[1]; var up = it.p.y < .003f || s[0].rule.held == it && s[1].rule.held == it ? Vector3.up : S(e.w, e.rule.Up); if (up.y < 0 && it.p.y < .02f) up = Vector3.up; see.localRotation = Quaternion.Slerp(see.localRotation, Quaternion.FromToRotation(see.localRotation * Vector3.up, up) * see.localRotation, 1 - Mathf.Exp(-18 * dt)); spin = 0; } else if (see && it != null && it.state != 3) { see.localPosition = it.p; bool air = it.state == 5 || it.state == 2 && it.p.y > .004f; if (air) { spin = Mathf.MoveTowards(spin, 620, dt * 4000); see.localRotation = Quaternion.AngleAxis(spin * dt, new Vector3(.4f, .5f, .8f).normalized) * see.localRotation; } else { spin = 0; see.localRotation = Quaternion.Slerp(see.localRotation, Quaternion.Euler(0, see.localEulerAngles.y, 0), 1 - Mathf.Exp(-22 * dt)); } }
         foreach (var q in prize) { q.t.localPosition = Vector3.Lerp(q.t.localPosition, q.to, 1 - Mathf.Exp(-12 * dt)); q.t.localRotation = Quaternion.Slerp(q.t.localRotation, Quaternion.identity, 1 - Mathf.Exp(-12 * dt)); }
     }
     void Gum(float dt) { if (!gum) { gum = gameObject.AddComponent<AudioSource>(); gum.clip = Sfx.Clip("stretch"); gum.loop = true; gum.spatialBlend = 0; gum.volume = 0; } var e = s[0]; float r = Mathf.Clamp01(e.rule.Ratio), v = r > .12f && e.at == Do.Pull ? .10f + .42f * r * r : 0; gum.volume = Mathf.MoveTowards(gum.volume, v, dt * 6); gum.pitch = Mathf.Lerp(.65f, 1.9f, r); if (gum.volume > 0 && !gum.isPlaying) gum.Play(); else if (gum.volume <= 0 && gum.isPlaying) gum.Stop(); }
@@ -77,15 +85,16 @@ public class Kkeun : Noli
                 if (e.lick <= 0 && e.clean < .8f && (mine ? Pad.Sneak : !live && e.clean < .55f)) { e.lick = .7f; Snd("dip", .4f, 1.5f); if (mine) Say(1, "으, 드러워!", "그거 침이잖아!"); else Say(1, "퉤. 이러면 새 거다."); }
                 if (e.lick > 0) { e.lick -= dt; e.clean = Mathf.MoveTowards(e.clean, 1, dt * 1.1f); g = Vector3.Lerp(g, new Vector3(-.27f, .19f, 0), 1 - Mathf.Exp(-9 * dt)); return; }
                 g.z = Mathf.Clamp(g.z + m.y, -.14f, .12f); g.y = Mathf.Lerp(g.y, Hand.y + .05f * Mathf.Clamp01((Hand.x - g.x) / .08f), 1 - Mathf.Exp(-18 * dt)); if (!e.grip) { e.deep = e.swing = 0; g.x = Mathf.Lerp(g.x, Hand.x, 1 - Mathf.Exp(-12 * dt)); return; }
-                g.x = Mathf.Clamp(g.x + m.x, -.300f, -.10f); e.deep = Mathf.Max(e.deep, Hand.x - g.x); if (e.deep < .018f) return;
+                g.x = Mathf.Clamp(g.x + m.x, -.310f, -.145f); e.deep = Mathf.Max(e.deep, Hand.x - g.x); if (e.deep < .018f) return;
                 // 휘두르는 동안 손은 마우스 그대로. 빠르기가 꺾이는 순간 놓임
-                if (e.swing <= 0) { if (e.sp.x < Lo) return; e.swing = 1e-4f; e.peak = 0; e.sum = Vector2.zero; } e.swing += dt; e.sum += m; e.peak = Mathf.Max(e.peak, e.sp.x); bool stop = e.sp.x < e.peak * .62f; if (!stop && e.swing < .11f && g.x < -.112f) return;
-                float pw = Mathf.InverseLerp(Lo, Hi, e.peak), side = Mathf.Clamp(e.sum.y / Mathf.Max(.001f, e.sum.x) * .7f, -.5f, .5f); e.rule.crisp = stop ? Mathf.Clamp01(1.15f - Mathf.Max(0, e.sp.x) / e.peak) : .15f; e.feel = $"휘두름 {e.peak:0.00} 멈춤 {e.rule.crisp:0.0}"; Snd("hwik", (mine ? .28f : .18f) + .42f * pw, .85f + .55f * pw); e.rule.Launch(KkeunRule.Speed(Reach(e, ref side, pw), side)); if (!mine) him.Kick(1, -.5f); To(e, Do.Fly); return;
-            case Do.Fly: g.x = Mathf.Clamp(g.x + m.x * .5f, -.24f, -.12f); g.z = Mathf.Clamp(g.z + m.y * .5f, -.14f, .12f); g.y = Mathf.Lerp(g.y, .10f, 1 - Mathf.Exp(-20 * dt)); if (e.rule.Stuck || e.rule.held != null) To(e, Do.Pull); else if (e.t > .55f) To(e, Do.Ready); return;
+                if (e.swing <= 0) { if (e.sp.x < Lo) return; e.swing = 1e-4f; e.peak = 0; e.sum = Vector2.zero; } e.swing += dt; e.sum += m; e.peak = Mathf.Max(e.peak, e.sp.x); bool stop = e.sp.x < e.peak * .62f; if (!stop && e.swing < .11f && g.x < -.150f) return;
+                float pw = Mathf.InverseLerp(Lo, Hi, e.peak), side = Mathf.Clamp(e.sum.y / Mathf.Max(.001f, e.sum.x) * .7f, -.5f, .5f); e.rule.crisp = stop ? Mathf.Clamp01(1.15f - Mathf.Max(0, e.sp.x) / e.peak) : .15f; e.feel = $"휘두름 {e.peak:0.00} 멈춤 {e.rule.crisp:0.0}"; Snd("hwik", (mine ? .28f : .18f) + .42f * pw, .85f + .55f * pw); var to = Reach(e, side, pw); e.rule.Launch(to.x, to.y); if (!mine) him.Kick(1, -.5f); To(e, Do.Fly); return;
+            case Do.Fly: g.x = Mathf.Lerp(g.x, -.215f, 1 - Mathf.Exp(-9 * dt)); g.z = Mathf.Clamp(g.z + m.y * .4f, -.14f, .10f); g.y = Mathf.Lerp(g.y, .125f, 1 - Mathf.Exp(-14 * dt)); if (e.rule.Stuck || e.rule.held != null) To(e, Do.Pull); else if (e.t > .55f) To(e, Do.Ready); return;
             case Do.Pull:
                 float rr = Mathf.Clamp01(e.rule.Ratio); if (e.wind) { e.wind = false; if (e.rule.Wind()) { Snd("jjuk", mine ? .22f : .12f, 1.5f); e.kick += .12f; } }
                 if (e.jerked && e.sp.x > -.3f) e.jerked = false; if (!e.jerked && e.t > .08f && e.sp.x < -.85f && e.rule.held != null && (!e.rule.duo || Time.time - duoAt > .30f)) { e.jerked = true; Yank(e); if (e.at != Do.Pull) return; }
-                float heavy = m.x < 0 ? 1 - .62f * rr : 1; e.kick *= Mathf.Exp(-13 * dt); g.x = Mathf.Clamp(g.x + m.x * heavy - e.kick * dt, -.38f, -.09f); g.z = Mathf.Clamp(g.z + m.y * (1 - .4f * rr), -.22f, .22f); if (mine) g.z = Mathf.Lerp(g.z, Mathf.Clamp(g.z, -.12f + lean * .1f, .12f + lean * .1f), 1 - Mathf.Exp(-6 * dt)); g.y = Mathf.Lerp(g.y, Mathf.Lerp(.10f, .25f, Mathf.InverseLerp(-.10f, -.36f, g.x)), 1 - Mathf.Exp(-14 * dt));
+                float heavy = m.x < 0 ? 1 - .62f * rr : 1; e.kick *= Mathf.Exp(-13 * dt); g.x = Mathf.Clamp(g.x + m.x * heavy - e.kick * dt, -.40f, -.17f); g.z = Mathf.Clamp(g.z + m.y * (1 - .4f * rr), -.22f, .22f); if (mine) g.z = Mathf.Lerp(g.z, Mathf.Clamp(g.z, -.12f + lean * .1f, .12f + lean * .1f), 1 - Mathf.Exp(-6 * dt)); g.y = Mathf.Lerp(g.y, e.rule.duo ? .065f : Mathf.Lerp(.115f, .235f, Mathf.InverseLerp(-.20f, -.38f, g.x)), 1 - Mathf.Exp(-14 * dt));
+                if (e.rule.duo && it.p.x * (mine ? 1 : -1) < -.120f) { s[1 - e.w].rule.Lose(); e.rule.duo = false; hud.Big(mine ? "끌어왔다!" : "끌려갔다!", .7f, mine ? Gold : Pale); }
                 if (e.rule.held != null && !e.rule.duo && it.p.x * (mine ? 1 : -1) < -.165f) { e.rule.Free(); took = e.w; return; } if (!e.rule.Stuck && e.rule.held == null && e.t > .10f) To(e, Do.Ready); return;
             case Do.Catch:
                 g.x = Mathf.Lerp(g.x, Grab.x, 1 - Mathf.Exp(-16 * dt)); g.y = Mathf.Lerp(g.y, Grab.y, 1 - Mathf.Exp(-16 * dt)); g.z = Mathf.Clamp(g.z + m.y * 1.3f, -.24f, .24f); if (it.state != 5) { To(e, Do.Ready); return; } var d = S(e.w, it.p) - g; d.y *= .7f;
@@ -94,9 +103,9 @@ public class Kkeun : Noli
     }
     // 휘두른 세기가 곧 떨어지는 자리. 손이 어디 있든 같게. 코앞까지 간 건 살짝 당겨 줌(둘 다 똑같이)
     const float Short = -.11f, Far = .15f; public float missBy;
-    float Reach(Side_ e, ref float side, float pw)
+    Vector2 Reach(Side_ e, float side, float pw)
     {
-        float x = Mathf.Lerp(Short, Far, pw), len = x - e.g.x, z = e.g.z + side * len; missBy = -1; if (it != null && it.state < 3) { var q = S(e.w, it.p); var d = new Vector2(q.x - x, q.z - z); missBy = d.magnitude; float help = .75f * Mathf.InverseLerp(.050f, .022f, d.magnitude); x += d.x * help; z += d.y * help; } len = Mathf.Max(.05f, x - e.g.x); side = Mathf.Clamp((z - e.g.z) / len, -.7f, .7f); e.feel += $" 빗나감 {missBy * 1000:0}mm"; return Mathf.Clamp((len - .055f) / .40f, 0, .72f);
+        float x = Mathf.Lerp(Short, Far, pw), len = x - e.g.x, z = e.g.z + side * len; missBy = -1; if (it != null && it.state < 3) { var q = S(e.w, it.p); var d = new Vector2(q.x - x, q.z - z); missBy = d.magnitude; float help = .75f * Mathf.InverseLerp(.050f, .022f, d.magnitude); x += d.x * help; z += d.y * help; } e.feel += $" 빗나감 {missBy * 1000:0}mm"; return new Vector2(x, z);
     }
     // 확 채기
     void Yank(Side_ e)
@@ -109,22 +118,22 @@ public class Kkeun : Noli
     float acc; void Run(float dt)
     {
         var a = new[] { s[0].g0, s[1].g0 }; var drops = new[] { s[0].rule.drops, s[1].rule.drops }; var pops = new[] { s[0].rule.pops, s[1].rule.pops }; var had = new[] { s[0].rule.held, s[1].rule.held }; foreach (var e in s) { e.rule.hit = 0; e.rule.clean = e.clean; }
-        acc += Mathf.Min(dt, .05f); int n = (int)(acc / KkeunRule.Dt); acc -= n * KkeunRule.Dt; for (int i = 0; i < n; i++) { bool duo = s[0].rule.held != null && s[1].rule.held != null; s[0].rule.duo = s[1].rule.duo = duo; if (duo) KkeunRule.Tug(s[0].rule, s[1].rule, it); foreach (var e in s) e.rule.Step(Vector3.Lerp(a[e.w], e.g, (i + 1f) / n)); KkeunRule.Loose(items); }
+        acc += Mathf.Min(dt, .05f); int n = (int)(acc / KkeunRule.Dt); acc -= n * KkeunRule.Dt; for (int i = 0; i < n; i++) { bool duo = s[0].rule.held != null && s[1].rule.held != null; s[0].rule.duo = s[1].rule.duo = duo; foreach (var e in s) e.rule.Step(Vector3.Lerp(a[e.w], e.g, (i + 1f) / n)); KkeunRule.Loose(items); }
         foreach (var e in s)
         {
             if (n > 0) e.g0 = e.g; int w = e.w; float v = w == 0 ? 1 : .65f; var r = e.rule; if (r.hit > .25f && e.at == Do.Fly)
             {
-                float h = Mathf.Clamp01(r.hit / 2.2f) * .6f + .4f * r.crisp; e.squash = 1; Snd("jjeok", (.45f + .5f * h) * v, Random.Range(.94f, 1.06f) * (1.18f - .25f * h) * (w == 0 ? 1 : 1.12f)); e.clean = Mathf.Max(.35f, e.clean * .90f); cam.Punch((.4f + 1.1f * h) * v); cam.Shake((.05f + .16f * h) * v); var q = S(w, r.p[KkeunRule.Rope + 1]); puffs.Dust(new Vector2(q.x, q.z), .03f + .03f * h, 3 + (int)(5 * h));
-                if (r.held == null && r.Jolt(r.p[KkeunRule.Rope + 1], h) > 0) Snd("clack", .16f + .2f * h, 1.7f); if (w == 0) { Rumble(.35f + .5f * h, .08f); StartCoroutine(Freeze(.03f + .04f * h)); }
+                float h = Mathf.Clamp01(r.hit / 2.2f) * .6f + .4f * r.crisp; e.squash = 1; Snd("jjeok", (.45f + .5f * h) * v, Random.Range(.94f, 1.06f) * (1.18f - .25f * h) * (w == 0 ? 1 : 1.12f)); e.clean = Mathf.Max(.35f, e.clean * .90f); cam.Punch((.4f + 1.1f * h) * v); cam.Shake((.05f + .16f * h) * v); var q = S(w, r.Center); puffs.Dust(new Vector2(q.x, q.z), .03f + .03f * h, 3 + (int)(5 * h));
+                if (r.held == null && r.Jolt(r.Center, h) > 0) Snd("clack", .16f + .2f * h, 1.7f); if (w == 0) { Rumble(.35f + .5f * h, .08f); StartCoroutine(Freeze(.03f + .04f * h)); }
             }
             if (r.pops > pops[w]) { Snd("jjuk", (.28f + .15f * r.peels) * v, Random.Range(.92f, 1.08f) + .16f * r.peels); if (w == 0) Rumble(.2f, .04f); if (e.at == Do.Pull) e.kick += .10f; } if (had[w] == null && r.held != null) Snd("tok", .45f * v, 1.6f); if (r.drops > drops[w]) { Snd("jjuk", .7f * v, .8f); e.kick += .9f; if (w == 0) { Rumble(.7f, .10f); cam.Shake(.10f); if (took < 0 && it.state != 5) hud.Big("떨어졌다!", .6f, Pale); } }
         }
-        bool two = s[0].rule.held != null && s[1].rule.held != null; if (two && !duoWas) { tugs++; duoAt = Time.time; hud.Big("둘 다 붙었다!", .8f, Cream); Look(.25f, 1); Say(1, "어, 놔라!", "내가 먼저 붙었다!", "안 놔!"); StartCoroutine(Freeze(.22f, .35f)); } if (!two && duoWas) Look(.35f); duoWas = two;
+        bool two = s[0].rule.held != null && s[1].rule.held != null; if (two && !duoWas) { tugs++; duoAt = Time.time; chase = it.p; hud.Big("둘 다 붙었다!", .8f, Cream); Look(.25f, 1); Say(1, "어, 놔라!", "내가 먼저 붙었다!", "안 놔!"); StartCoroutine(Freeze(.22f, .35f)); } if (!two && duoWas) Look(.35f); duoWas = two;
     }
     void Tick()
     {
         float dt = Time.deltaTime; if (it != null && landed < 0 && it.state == 0) landed = Time.time; foreach (var e in s) { Read(e, dt); if (took < 0) Act(e, dt); else e.g = Vector3.Lerp(e.g, Hand, 1 - Mathf.Exp(-7 * dt)); }
-        float to = -Mathf.Round(Pad.Move.x); if (to != leanTo) { leanTo = to; Look(.28f, duoWas ? 1 : 0); Snd("fold", .14f, .8f); } lean = Mathf.MoveTowards(lean, leanTo, dt * 5); cam.Near(Mathf.Clamp01(s[0].rule.Ratio) * .5f * (s[0].at == Do.Pull ? 1 : 0)); if (it != null && it.state == 2 && it.v.y > .25f && it.p.y < .006f) Snd("clack", .22f, 1.9f); Run(dt); Gum(dt); foreach (var e in s) Paint(e); Thing(dt);
+        float to = -Mathf.Round(Pad.Move.x); if (to != leanTo) { leanTo = to; Look(.28f, duoWas ? 1 : 0); Snd("fold", .14f, .8f); } lean = Mathf.MoveTowards(lean, leanTo, dt * 5); cam.Near(Mathf.Clamp01(s[0].rule.Ratio) * .5f * (s[0].at == Do.Pull ? 1 : 0)); if (duoWas && (chaseT -= dt) < 0) { chaseT = .12f; chase = it.p; Look(.18f, 1); } if (it != null && it.state == 2 && it.v.y > .25f && it.p.y < .006f) Snd("clack", .22f, 1.9f); Run(dt); Gum(dt); foreach (var e in s) Paint(e); Thing(dt);
     }
 
     protected override IEnumerator Match()
@@ -139,7 +148,7 @@ public class Kkeun : Noli
     {
         // 덕배가 가운데로 툭 던짐. 언제 던질지는 그때그때
         phase = "기다림"; round++; live = true; took = -1; items.Clear(); it = null; foreach (var e in s) { e.rule.items.Clear(); e.plan = false; if (e.at != Do.Ready) To(e, Do.Ready); } Tip(); hud.Tag(s[0].clean > .8f ? "끈적끈적" : s[0].clean > .55f ? "먼지 좀 묻음" : "먼지투성이"); float wait = Random.Range(.5f, 1.9f); for (float x = 0; x < wait || s[0].lick > 0; x += Time.deltaTime) { Tick(); yield return null; }
-        int kind = round > 2 && Random.value < .20f ? Wad : Random.Range(0, Wad); it = new KkeunRule.Item { kind = kind, p = new Vector3(.20f, .20f, -.10f), state = 2 }; var goal = new Vector3(Random.Range(-.035f, .035f), 0, Random.Range(-.085f, .085f)); const float T = .42f; it.v = (goal * .9f - it.p) / T + Vector3.up * .5f * KkeunRule.Grav * T; items.Add(it); foreach (var e in s) e.rule.items.Add(it); landed = -1; see = pool[kind]; see.gameObject.SetActive(true); see.localRotation = Random.rotation; Snd("hwik", .22f, 1.3f);
+        int kind = round > 2 && Random.value < .20f ? Wad : Random.Range(0, Wad); it = new KkeunRule.Item { kind = kind, p = new Vector3(.20f, .20f, -.10f), state = 2 }; var goal = new Vector3(Random.Range(-.035f, .035f), 0, Random.Range(-.075f, .055f)); const float T = .42f; it.v = (goal * .9f - it.p) / T + Vector3.up * .5f * KkeunRule.Grav * T; items.Add(it); foreach (var e in s) e.rule.items.Add(it); landed = -1; see = pool[kind]; see.gameObject.SetActive(true); see.localRotation = Random.rotation; Snd("hwik", .22f, 1.3f);
         phase = kind == Wad ? "휴지" : "낚기"; string was = ""; float t = 0; for (; took < 0 && it.state != 4 && t < (kind == Wad && it.state != 1 && it.state != 5 ? 3.0f : 14); t += Time.deltaTime) { Tick(); var q = duoWas ? "줄다리기" : it.state == 5 ? "받기" : kind == Wad ? "휴지" : "낚기"; if (q != was) { was = q; phase = q; } yield return null; }
         pace = 1; live = false; talk.Hint(); if (took >= 0)
         {
@@ -163,7 +172,7 @@ public class Kkeun : Noli
                 if (!e.plan) { e.plan = true; e.react = Mathf.Lerp(.75f, .20f, skill) * Random.Range(.8f, 1.3f); e.err = Bell() * Mathf.Lerp(.026f, .004f, skill); e.pow = Bell() * Mathf.Lerp(.16f, .02f, skill); if (it.kind == Wad && Random.value < Mathf.Lerp(.35f, .92f, skill)) e.react = 99; }
                 press = true; if (it.state == 2) { if (e.g.x > Hand.x - .05f) mv = new Vector2(0, -.25f * px) * k; return; } e.react -= dt; float dz = q.z + e.err - e.g.z; if (e.press == 0) { mv = Px(new Vector2(e.g.x > Hand.x - .035f ? -.01f : 0, dz), .22f, 34); if (e.react < 0 && Mathf.Abs(dz) < .006f && e.g.x < Hand.x - .02f) e.press = e.bt; return; }
                 float u = e.bt - e.press; if (u < .07f) mv = new Vector2(0, Mathf.Lerp(Lo, Hi, Mathf.Clamp01(Mathf.InverseLerp(Short, Far, q.x) + e.pow)) * px) * k; else if (u > .3f) e.press = 0; return;
-            case Do.Pull: if (e.bt < .10f) return; float r = e.rule.Ratio; if (e.rule.held == null) { mv = new Vector2(0, -.7f * px) * k; return; } if (e.rule.duo && Time.time - duoAt < .35f + e.react * .5f + Mathf.Lerp(.5f, .1f, skill)) { if (r < .9f) mv = new Vector2(0, -.35f * px) * k; return; } if ((e.brave || e.rule.duo) && r > e.snap) { mv = new Vector2(0, -1.7f * px) * k; return; } if (r > Mathf.Lerp(1.5f, .95f, skill)) return; mv = new Vector2(0, -Mathf.Lerp(.65f, .32f, skill) * px) * k; return;
+            case Do.Pull: if (e.bt < .12f) return; float r = e.rule.Ratio; if (e.rule.held == null) { mv = new Vector2(0, -.7f * px) * k; return; } if (e.rule.duo && Time.time - duoAt < .35f + e.react * .5f + Mathf.Lerp(.5f, .1f, skill)) { if (r < .9f) mv = new Vector2(0, -.35f * px) * k; return; } if ((e.brave || e.rule.duo) && r > e.snap) { mv = new Vector2(0, -1.7f * px) * k; return; } if (r > Mathf.Lerp(1.5f, .95f, skill)) return; mv = new Vector2(0, -Mathf.Lerp(.65f, .32f, skill) * px) * k; return;
             case Do.Catch: mv = Px(new Vector2(0, q.z + e.slip - e.g.z), .3f, 45); press = (q - e.g).magnitude < .056f; return;
         }
     }
