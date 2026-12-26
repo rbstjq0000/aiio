@@ -406,7 +406,7 @@ public static class BuildPlaces
     // 어느 장면에서나 꺼내 쓰는 조각 모음(문방구 물건, 병아리). 실행하면서 부름
     internal static void Pack()
     {
-        foreach (var n in new[] { "jeom", "byeong", "chua", "chub", "chuc", "nolA", "geune", "gyo_prop" }) { var mi = (ModelImporter)AssetImporter.GetAtPath($"Assets/Art/{n}/{n}.fbx"); if (!mi.isReadable) { mi.isReadable = true; mi.SaveAndReimport(); } }
+        foreach (var n in new[] { "jeom", "byeong", "chua", "chub", "chuc", "nolA", "geune", "gyo_prop", "dcar2" }) { var mi = (ModelImporter)AssetImporter.GetAtPath($"Assets/Art/{n}/{n}.fbx"); if (!mi.isReadable) { mi.isReadable = true; mi.SaveAndReimport(); } }
         Directory.CreateDirectory("Assets/Resources"); var s = AssetDatabase.LoadAssetAtPath<Stuff>("Assets/Resources/Stuff.asset"); if (!s) { s = ScriptableObject.CreateInstance<Stuff>(); AssetDatabase.CreateAsset(s, "Assets/Resources/Stuff.asset"); } foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/Resources/Stuff.asset")) if (o is Mesh) UnityEngine.Object.DestroyImmediate(o, true);
         // 블렌더에서 위(+y)가 유니티에서 -z로 들어와서, 반 바퀴 돌려 +z가 위가 되게 해 둠
         Mesh Half(Mesh m) { var q = UnityEngine.Object.Instantiate(m); q.name = m.name; q.vertices = m.vertices.Select(v => new Vector3(-v.x, v.y, -v.z)).ToArray(); q.normals = m.normals.Select(v => new Vector3(-v.x, v.y, -v.z)).ToArray(); q.tangents = m.tangents.Select(v => new Vector4(-v.x, v.y, -v.z, v.w)).ToArray(); q.RecalculateBounds(); AssetDatabase.AddObjectToAsset(q, s); return q; }

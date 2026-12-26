@@ -22,7 +22,7 @@ public class ArtImport : AssetPostprocessor
         m.animationType = folk ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
         m.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
         m.bakeAxisConversion = folk || Loose(assetPath);
-        m.isReadable = Loose(assetPath) || assetPath.Contains("/jeom/") || assetPath.Contains("/byeong/") || Chueok(assetPath);   // 딱지는 게임 안에서 종이를 휘어야 해서 꼭짓점을 읽음
+        m.isReadable = Loose(assetPath) || assetPath.Contains("/jeom/") || assetPath.Contains("/byeong/") || assetPath.Contains("/dcar2/") || Chueok(assetPath);   // 딱지는 게임 안에서 종이를 휘어야 해서 꼭짓점을 읽음
         m.meshCompression = ModelImporterMeshCompression.Off;
     }
 
