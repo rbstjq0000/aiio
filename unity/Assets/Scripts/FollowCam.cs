@@ -23,6 +23,9 @@ public class FollowCam : MonoBehaviour
     // 새 자리로 옮겨졌을 때 미끄러지지 않고 바로 붙음
     public void Jump() { yaw = Mathf.Clamp(yaw, yawLimit.x, yawLimit.y); at = target.position + aim; d = dist; mix = 0; Place(1000); }
 
+    // 만지는 자리로 끊어서 넘어감
+    public void Cut() => mix = shooting ? 1 : 0;
+
     static void Lock(bool on) { Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None; Cursor.visible = !on; }
 
     void LateUpdate()

@@ -11,6 +11,7 @@ public static class Purse
     // 뜯어 놓고 쓰는 것. 콩알탄은 남은 알, 비눗방울은 찍을 수 있는 번. 과자 속 스티커는 열두 가지
     public const int Kong = 50, Dips = 30; public static int kong, soap; public static readonly int[] stick = new int[12]; public static int Sticks { get { Load(); int n = 0; foreach (int q in stick) if (q > 0) n++; return n; } }
     public static void Kong_(int d) { Load(); if (kong <= 0) kong = Kong; kong = Mathf.Max(0, kong + d); if (kong == 0) have[11] = Mathf.Max(0, have[11] - 1); Save(); } public static void Soap_(int d) { Load(); if (soap <= 0) soap = Dips; soap = Mathf.Max(0, soap + d); if (soap == 0) have[12] = Mathf.Max(0, have[12] - 1); Save(); }
+    public static void Unstick(int k) { Load(); stick[k] = Mathf.Max(0, stick[k] - 1); Save(); }
     public static bool Stick(int k) { Load(); bool fresh = stick[k]++ == 0; Save(); return fresh; }
     static int won = -1; static readonly int[] have = new int[Kinds]; public static readonly int[] bottle = new int[2]; public static int chick = -1, tape = -1; public static bool wound = true, seen; public static bool ring; public static bool memo; public static event System.Action Changed;
     public static void Changed_() => Changed?.Invoke();

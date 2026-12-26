@@ -3,7 +3,7 @@ using UnityEngine;
 // 어느 장면에서나 꺼내 쓰는 조각 모음. Resources에 하나 있음. 만드는 건 BuildPlaces.Pack()
 public class Stuff : ScriptableObject
 {
-    public Mesh[] goods, bird, basic, chua, chub, chuc; public Material chuaMat, chubMat, chucMat, sandMat; public Material goodsMat, birdMat, filmMat, plainMat, puffMat, bubMat; public Texture2D packs, pan, jang, bags; public TextAsset panRects; static Stuff one;
+    public Mesh[] goods, bird, basic, chua, chub, chuc, chud; public Material chuaMat, chubMat, chucMat, chudMat, sandMat, quilt, star; public Material goodsMat, birdMat, filmMat, plainMat, puffMat, bubMat; public Texture2D packs, pan, jang, bags, jipb, yagwang; public TextAsset panRects; static Stuff one;
     public static Stuff One => one ? one : one = Resources.Load<Stuff>("Stuff");
     public Mesh Goods(string n) => System.Array.Find(goods, m => m.name == n); public Mesh Bird(string n) => System.Array.Find(bird, m => m.name == n);
     public Mesh Ball => basic[0]; public Mesh Rod => basic[1];      // 지름 1짜리 공, 지름 1 높이 2짜리 통
@@ -11,7 +11,7 @@ public class Stuff : ScriptableObject
     public Material Plain(Color32 c, float smooth = .6f) { if (!tint.TryGetValue(c, out var m) || !m) { tint[c] = m = new Material(plainMat); m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); } return m; }
 
     // 추억 물건(blender/chu.py). 이름만 대면 어느 묶음인지 찾아서 하나 만듦
-    public Mesh Chu(string n, out Material m) { foreach (var (l, q) in new[] { (chua, chuaMat), (chub, chubMat), (chuc, chucMat) }) { var g = System.Array.Find(l, x => x.name == n); if (g) { m = q; return g; } } m = null; Debug.LogError("추억 물건 없음: " + n); return null; }
+    public Mesh Chu(string n, out Material m) { foreach (var (l, q) in new[] { (chua, chuaMat), (chub, chubMat), (chuc, chucMat), (chud, chudMat) }) { var g = System.Array.Find(l, x => x.name == n); if (g) { m = q; return g; } } m = null; Debug.LogError("추억 물건 없음: " + n); return null; }
     public Transform Make(string n, Transform up = null, float k = 1) { var g = new GameObject(n); g.transform.SetParent(up, false); g.transform.localScale = Vector3.one * k; g.AddComponent<MeshFilter>().sharedMesh = Chu(n, out var m); g.AddComponent<MeshRenderer>().sharedMaterial = m; return g.transform; }
 
     // 구워 둔 큰 덩어리에서 want가 고른 세모만 떼어 따로 움직이는 조각으로 만듦. 구운 빛은 그대로 따라감

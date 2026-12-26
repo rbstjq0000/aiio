@@ -8,6 +8,11 @@ public static class ChJip
     public static void Lay(Toucher t)
     {
         Ch.Put<Geim>("게임기 하기", Ch.V(-1.54f, -.30f), Ch.V(-1.06f, -.44f), .62f, .26f);
+        Ch.Put<Seon>("선풍기", Ch.V(-1.10f, -1.95f), Ch.V(-.68f, -1.53f), .7f, .98f);
+        Ch.Put<Nok>("라디오 틀기", Ch.V(4.93f, -.50f, .706f), Ch.V(4.42f, -.50f), .5f, .30f);
+        Ch.Put<Byeol>("불 끄고 눕기", Ch.V(2.347f, -.14f, 1.15f), Ch.V(2.62f, -.17f), .5f, .16f);
+        Ch.Put<Jangrong>("장롱 스티커", Ch.V(4.065f, .42f, .98f), Ch.V(3.92f, .02f), .5f, .30f);
+        Ch.Put<Ibul>("이불 집 만들기", Ch.V(.62f, -1.42f, .92f), Ch.V(.98f, -.40f), .6f, .22f);
     }
 }
 
