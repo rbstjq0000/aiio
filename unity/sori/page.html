@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>막차 소리 듣기</title>
+<style>
+:root{--bg:#f3f4ef;--card:#fff;--ink:#22282a;--dim:#5e686b;--line:#d6dad3;--new:#1f6b4a;--newL:#dcefe4;--old:#7b6a58;--oldL:#efe8df;--on:#d9480f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main,.bar{max-width:1080px;margin:0 auto;padding:0 20px}
+h1{font-size:27px;margin:28px 0 4px}h2{font-size:21px;margin:44px 0 4px}h3{font-size:17px;margin:0}
+p{margin:4px 0 12px;max-width:66ch}.dim{color:var(--dim)}
+.top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;margin-top:14px}
+.bar{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.bar label{display:flex;gap:8px;align-items:center}input[type=range]{width:150px;accent-color:var(--new)}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid #aab2ab;border-radius:7px;padding:7px 12px}button{cursor:pointer}
+:focus-visible{outline:3px solid #3b7ddd;outline-offset:1px}
+#now{margin-left:auto;color:var(--dim);min-width:12ch;text-align:right}
+.p{position:relative;flex:none;overflow:hidden;white-space:nowrap;font-weight:700}
+.p::before{content:"";display:inline-block;border:6px solid transparent;border-left:9px solid currentColor;border-right:0;margin-right:8px;vertical-align:-1px}
+.p.on::before{border:0;width:10px;height:11px;background:currentColor;margin-right:7px}
+.p i{position:absolute;left:0;bottom:0;height:4px;width:0;background:currentColor}
+.new{background:var(--newL);border-color:#8fc3a8;color:var(--new)}.old{background:var(--oldL);border-color:#cbbca9;color:var(--old)}
+.p.on{background:var(--on);border-color:var(--on);color:#fff}.p[disabled]{opacity:.45;cursor:default}
+.dirs{display:grid;grid-template-columns:minmax(150px,1.1fr) repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dirs>div{padding:12px 14px;border-top:1px solid var(--line)}.dirs>div:nth-child(-n+4){border-top:0;background:#e9ece5}
+.dirs>div:not(:nth-child(4n+1)){border-left:1px solid var(--line)}.dirs b{display:block}.dirs small,.r small{color:var(--dim);font-size:14px;display:block}.dirs .p{width:100%;text-align:left}
+.g{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:14px 16px}
+.hd{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.hd>div:first-child{flex:1 1 300px}.hd p{margin:0}
+details{margin-top:10px}summary{cursor:pointer;color:var(--dim);padding:4px 0}
+.r{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.r>span{flex:1 1 auto;min-width:0}.r .p{padding:5px 11px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:0 28px}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:15px}td,th{text-align:left;padding:6px 10px;border-top:1px solid var(--line);vertical-align:top}td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}ul{padding-left:20px;max-width:70ch}a{color:#1f5fa8}
+@media(max-width:700px){.dirs{grid-template-columns:1fr}.dirs>div{border-left:0!important}.dirs>div:nth-child(-n+4){border-top:1px solid var(--line)}#now{margin-left:0;text-align:left}}
+</style></head><body>
+<main><h1>막차 소리 듣기</h1><p>누르면 나고 다시 누르면 멈춤. 처음엔 작게 해 뒀으니 크기부터 맞추기.</p></main>
+<div class="top"><div class="bar"><label>크기 <input id="vol" type="range" min="0" max="100" value="45"></label><button id="stop">모두 멈춤</button><label>장소 소리 같이 깔기 <select id="bed"><option value="">안 깜</option></select></label><span id="now" role="status"></span></div></div>
+<main>
+<h2>1. 음악 고르기</h2><p>같은 가락을 세 가지 악기로 만들었음. 하나 고르면 그걸로 여덟 장소랑 놀이 음악을 다 만듦.</p>
+<div class="dirs" id="dirs"></div><div class="g hd"><div><h3>지금 게임에 깔린 노래</h3><p class="dim">여덟 장소가 다 이 노래 하나. 대 보라고 앞부분만 넣음</p></div><button class="p old" data-k="ak/now" data-c="song">지금</button></div>
+<h2>2. 놀이 소리</h2><p>이어서 듣기는 한 판 하는 차례대로, 게임에서 나는 크기 그대로임. 새 소리는 누를 때마다 조금씩 다름.</p><div id="fx"></div>
+<h2>3. 장소 소리</h2><p>음악 밑에 작게 까는 소리. 끊긴 데 없이 돎. 위 칸에서 고르면 음악이랑 같이 들림.</p><div class="g two" id="jari"></div>
+<h2>4. 그때 소리</h2><p>찾아보고 만든 것. 남의 녹음은 하나도 안 씀.</p><div class="g two" id="geu"></div><h3>못 찾은 것</h3><ul id="miss"></ul>
+<h2>5. 지금 게임에 있는 소리 전부</h2><p>많이 쓰는 차례. 평은 숫자랑 계산식만 보고 적은 것이라 들어 보고 다르면 그쪽이 맞음.</p><details><summary>목록 펴기</summary><div class="wrap"><table><thead><tr><th>듣기</th><th>무슨 소리</th><th>쓰는 곳 수</th><th>어디서</th><th>어떤지</th></tr></thead><tbody id="list"></tbody></table></div></details><p style="height:60px"></p>
+</main>
+<script>
+const A=__A__;
+const D=__D__;
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let ac,master,bed=null,live=[],tick=0;const buf={},turn={};
+function init(){if(ac){ac.resume();return}ac=new AudioContext();master=ac.createGain();const c=ac.createDynamicsCompressor();c.threshold.value=-6;c.ratio.value=12;c.attack.value=.002;master.connect(c);c.connect(ac.destination);vol()}
+function vol(){if(master)master.gain.setTargetAtTime((+$('vol').value/100)**1.6*1.4,ac.currentTime,.02)}
+$('vol').oninput=vol;
+const get=(k,x=ac)=>buf[k]||(buf[k]=(async()=>{const s=atob(A[k]),b=new Uint8Array(s.length);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);return x.decodeAudioData(b.buffer)})());
+function node(b,at,g,p,loop,len){const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;s.playbackRate.value=p;s.loop=!!loop;if(loop&&b.duration<5){s.loopStart=1;s.loopEnd=3}v.gain.value=g;s.connect(v);v.connect(master);s.start(at);if(len){v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(g,at+.15);v.gain.setValueAtTime(g,at+len-.5);v.gain.linearRampToValueAtTime(0,at+len);s.stop(at+len)}s.v=v;return s}
+function halt(){tick++;for(const s of live){try{s.v.gain.setTargetAtTime(0,ac.currentTime,.02);s.stop(ac.currentTime+.12)}catch(e){}}live=[];document.querySelectorAll('.p.on').forEach(b=>{b.classList.remove('on');b.querySelector('i').style.width=0});$('now').textContent=''}
+async function run(btn,name,parts){init();const was=btn.classList.contains('on');halt();if(was)return;const me=tick;btn.classList.add('on');$('now').textContent=name;
+ const L=await Promise.all(parts.map(p=>get(p.k)));if(me!=tick)return;const t0=ac.currentTime+.06;let end=0;
+ parts.forEach((p,i)=>{live.push(node(L[i],t0+p.t,p.g,p.p,p.loop,p.len));end=Math.max(end,p.t+(p.len||L[i].duration/p.p))});
+ const bar=btn.querySelector('i');(function f(){if(me!=tick)return;const u=(ac.currentTime-t0)/end;if(u>=1)return halt();bar.style.width=Math.max(0,u)*100+'%';requestAnimationFrame(f)})()}
+function play(cls,label,name,parts){const b=el('button','p '+cls,label);b.append(el('i'));b.setAttribute('aria-label',name+' '+label);b.onclick=()=>run(b,name,typeof parts=='function'?parts():parts);return b}
+const one=(k,g=1,p=1)=>[{k,t:0,g,p}],pick=(g,n,c)=>{const k=g+n;turn[k]=((turn[k]??-1)+1)%c;return`new/${g}/${n}_${turn[k]}`};
+$('stop').onclick=()=>{halt();$('bed').value='';lay()};
+async function lay(){const k=$('bed').value;if(bed){const o=bed;bed=null;o.v.gain.setTargetAtTime(0,ac.currentTime,.25);o.stop(ac.currentTime+1.5)}if(!k)return;init();const b=await get('jari/'+k);if($('bed').value!=k||bed)return;bed=node(b,ac.currentTime+.05,0,1,1);bed.v.gain.setTargetAtTime(1,ac.currentTime+.05,.4)}
+$('bed').onchange=lay;
+// 음악
+[['',''],['가. 교실 악기','리코더, 멜로디언, 실로폰, 풍금, 캐스터네츠. 초등학교 음악 시간'],['나. 통기타랑 하모니카','아코디언, 느린 피아노, 휘파람. 「응답하라」 같은 옛날 생각 나는 쪽'],['다. 손 게임기','그때 게임기 삑삑 소리. 신나고 가벼움']].forEach(([a,b])=>{const d=el('div');if(a){d.append(el('b','',a),el('small','',b))}$('dirs').append(d)});
+D.song.forEach(([k,n,w])=>{const d=el('div');d.append(el('b','',n),el('small','',w));$('dirs').append(d);['ga','na','da'].forEach((v,i)=>{const c=el('div'),key='ak/'+v+'_'+k;c.append(A[key]?play('new','가나다'[i],n,()=>one(key,.55)):el('small','','나 쪽에만 있음'));$('dirs').append(c)})});
+{const b=document.querySelector('[data-k="ak/now"]');b.append(el('i'));b.onclick=()=>run(b,'지금 노래',one('ak/now',.55))}
+// 놀이
+D.fx.forEach(([g,n,w,rows,seq])=>{const c=el('div','g'),h=el('div','hd'),t=el('div');t.append(el('h3','',n),el('p','dim',w));const cnt=Object.fromEntries(rows.map(r=>[r[0],r[2]]));
+ h.append(t,play('old','전 이어서',n+' 전',()=>seq.filter(s=>s[1][0]!='*').map(s=>({k:'old/'+s[4],t:s[0],g:s[2],p:s[5]}))),play('new','새로 이어서',n+' 새로',()=>seq.map(s=>s[1][0]=='*'?{k:'new/all/'+s[1].slice(1)+'_0',t:s[0],g:s[2],p:1,loop:1,len:3.9}:{k:pick(g,s[1],cnt[s[1]]),t:s[0],g:s[2],p:s[3]})));
+ const de=el('details'),l=el('div','two');de.append(el('summary','','하나씩 듣기 '+rows.length+'개'),l);
+ rows.forEach(([k,x,m,p,ok,op])=>{const r=el('div','r'),s=el('span','',x),star=k[0]=='*',o=play('old','전',x,()=>one('old/'+ok,.7,op));if(!ok){o.disabled=true;o.title='지금은 코드에서 따로 만들어서 못 뽑음'}r.append(s,o,play('new','새로',x,star?()=>[{k:'new/all/'+k.slice(1)+'_0',t:0,g:.35,p:1,loop:1,len:3}]:()=>one(pick(g,k,m),.7,p)));l.append(r)});
+ c.append(h,de);$('fx').append(c)});
+// 장소
+const row=(k,n,w,u)=>{const r=el('div','r'),s=el('span','',n);if(w||u){const m=el('small','',w);if(u){const a=el('a','','자료');a.href=u;a.target='_blank';a.rel='noopener';m.append(' ',a)}s.append(m)}r.append(s,play('new','듣기',n,()=>one('jari/'+k,1.6)));return r};
+D.jari.forEach(r=>{$('jari').append(row(...r));const o=el('option','',r[1]);o.value=r[0];$('bed').append(o)});D.geu.forEach(r=>$('geu').append(row(...r)));D.miss.forEach(m=>$('miss').append(el('li','',m)));
+D.list.forEach(([k,n,q,c,w])=>{const r=el('tr'),a=el('td'),b=el('td','',n);a.append(play('old','전',n,()=>one('old/'+k,.7)));b.append(el('small','dim',' '+k));r.append(a,b,el('td','',c),el('td','',w),el('td','',q));$('list').append(r)});
+</script></body></html>

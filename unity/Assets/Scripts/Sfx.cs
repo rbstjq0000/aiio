@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 짧은 소리. 파일 없이 그때 만들어 씀
+// 짧은 소리. 놀이마다 뽑아 둔 소리(Audio/Resources/sori/놀이/이름_번호.wav)가 있으면 그걸 쓰고, 없으면 그때 만들어 씀.
+// 마음에 안 드는 소리는 파일만 지우면 예전 소리로 돌아감. 뽑는 법은 unity/sori/hyo.py
 public static class Sfx
 {
     const int Rate = 32000; static readonly Dictionary<string, AudioClip> made = new Dictionary<string, AudioClip>();
@@ -9,11 +10,33 @@ public static class Sfx
     public static void Play(AudioSource a, string name, float vol = 1, float pitch = 1)
     {
         if (!a) return;
-        if (!made.TryGetValue(name, out var c) || !c) made[name] = c = Make(name);
+        var c = Take(Who(a), name); if (!c && (!made.TryGetValue(name, out c) || !c)) made[name] = c = Make(name);
         a.pitch = pitch; a.PlayOneShot(c, vol);
     }
 
-    public static AudioClip Clip(string name) { if (!made.TryGetValue(name, out var c) || !c) made[name] = c = Make(name); return c; }      // 계속 틀어 둘 때
+    public static AudioClip Clip(string name) { var f = Take("all", name); if (f) return f; if (!made.TryGetValue(name, out var c) || !c) made[name] = c = Make(name); return c; }      // 계속 틀어 둘 때
+
+    // 뽑아 둔 소리. 놀이 하나 것을 처음 쓸 때 한꺼번에 불러 둠
+    class Kit { public readonly List<AudioClip> all = new List<AudioClip>(); public int last = -1; }
+    static readonly Dictionary<string, Dictionary<string, Kit>> kits = new Dictionary<string, Dictionary<string, Kit>>(); static readonly Dictionary<AudioSource, string> who = new Dictionary<AudioSource, string>();
+    static Dictionary<string, Kit> Kits(string game)
+    {
+        if (kits.TryGetValue(game, out var d)) return d;
+        kits[game] = d = new Dictionary<string, Kit>();
+        foreach (var c in Resources.LoadAll<AudioClip>("sori/" + game)) { int i = c.name.LastIndexOf('_'); if (i < 1) continue; var n = c.name.Substring(0, i); if (!d.TryGetValue(n, out var k)) d[n] = k = new Kit(); k.all.Add(c); }
+        return d;
+    }
+    // 어느 놀이가 부르는지. 소리 나는 데가 놀이 물건에 붙어 있어서 거기 달린 클래스 이름으로 앎. 고무 딱지만 따로
+    static string Who(AudioSource a)
+    {
+        if (!who.TryGetValue(a, out var g)) { g = ""; foreach (var m in a.GetComponents<MonoBehaviour>()) if (m && Kits(m.GetType().Name).Count > 0) { g = m.GetType().Name; break; } who[a] = g; }
+        return g == "Ddak" && a.TryGetComponent<Ddak>(out var d) && d.rubber ? "Gomu" : g;
+    }
+    static AudioClip Take(string game, string name)      // 바로 앞에 난 것은 빼고 고름
+    {
+        if (game == "" || !Kits(game).TryGetValue(name, out var k)) return null;
+        int n = k.all.Count, i = n < 2 ? 0 : k.last < 0 ? Random.Range(0, n) : (k.last + Random.Range(1, n)) % n; k.last = i; return k.all[i];
+    }
 
     // 오락기 삑삑 소리. f에서 g로 미끄러짐
     public static void Bip(AudioSource a, float f, float g, float sec, float vol)
