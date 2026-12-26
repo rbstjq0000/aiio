@@ -13,14 +13,14 @@ public partial class Meok : MonoBehaviour
     public bool Busy => kind >= 0;
     public static Meok On(Toucher t, Acting me, Acting him) { one = t.gameObject.AddComponent<Meok>(); one.t = t; one.b = t.body; one.me = me; one.him = him; one.Band(); return one; }
 
-    static bool Eats(int k) => k < 7 || k > 13; public static bool Sit_(int k) => k >= 0 && k < 5 || k > 13; public bool Sits => Sit_(kind);      // 다 먹으면 없어지는 것, 앉아서도 먹는 것
-    public void Begin(int k) { if (Busy) Stop(); kind = k; pose = false; used = false; now[0] = hand[0] = new Vector3(.17f, .62f, .06f); now[1] = hand[1] = new Vector3(-.17f, .62f, .06f); StartCoroutine(Go(k)); }
+    static bool Eats(int k) => k < 7 || k > 13 && k < 20; public static bool Sit_(int k) => k >= 0 && k < 5 || k > 13 && k < 20; public bool Sits => Sit_(kind);      // 다 먹으면 없어지는 것, 앉아서도 먹는 것
+    public void Begin(int k) { if (Busy) Stop(); kind = k; pose = false; used = false; me.Off(); now[0] = hand[0] = new Vector3(.17f, .62f, .06f); now[1] = hand[1] = new Vector3(-.17f, .62f, .06f); StartCoroutine(Go(k)); }
     public void Stop() { StopAllCoroutines(); if (Busy && used && Eats(kind)) Purse.Give(kind, -1); End(); }
-    void End() { foreach (var g in made) if (g) Destroy(g); made.Clear(); kind = -1; step = ""; want[0] = want[1] = 0; b.lean = 0; t.cam.near = 0; t.cam.snug = 3.1f; t.Unlook(); if (t.cam.still && b.sit > .5f) { if (Bench.on && Purse.All > 0) t.talk.Hint("E", "일어나기", "G", "꺼내 먹기"); else t.talk.Hint("E", "일어나기"); } else t.talk.Hint(); if (Bench.on) t.cam.near = 1; pose = false; me.Off(); b.hop = 0; if (loop) loop.Stop(); }
+    void End() { Uneye(); gaze = null; foreach (var g in made) if (g) Destroy(g); made.Clear(); kind = -1; step = ""; want[0] = want[1] = 0; b.lean = 0; t.cam.near = 0; t.cam.snug = 3.1f; t.Unlook(); if (t.cam.still && b.sit > .5f) { if (Bench.on && Purse.All > 0) t.talk.Hint("E", "일어나기", "G", "꺼내 먹기"); else t.talk.Hint("E", "일어나기"); } else t.talk.Hint(); if (Bench.on) t.cam.near = 1; pose = false; me.Off(); b.hop = 0; if (loop) loop.Stop(); }
     IEnumerator Go(int k)
     {
         t.walk.busy = true; b.speed = 0; facing = t.cam.still ? t.transform.eulerAngles.y : t.cam.yaw + 180 - 32; t.cam.near = 1; t.cam.snug = 2.35f; yield return For(.25f, u => Turn());
-        yield return k switch { 0 => Daerong(), 1 => Jjon(), 2 => Ppalno(), 3 => Ppi(), 4 => Choco(), 5 => Pung(), 6 => Ppung(), 7 => Kkeom(), 8 => Tang(), 9 => Banji(), 10 => Gae(), 11 => Kong(), 12 => Bub(), 13 => Robo(), _ => Gwaja(k - 14) };
+        yield return k switch { 0 => Daerong(), 1 => Jjon(), 2 => Ppalno(), 3 => Ppi(), 4 => Choco(), 5 => Pung(), 6 => Ppung(), 7 => Kkeom(), 8 => Tang(), 9 => Banji(), 10 => Gae(), 11 => Kong(), 12 => Bub(), 13 => Robo(), 20 => Nakha(), 21 => Yong(), _ => Gwaja(k - 14) };
         if (used && Eats(k)) Purse.Give(k, -1); if (!t.cam.still) { t.GetComponent<CharacterController>().enabled = true; t.walk.busy = false; } End();
     }
     void Turn() => t.transform.rotation = Quaternion.RotateTowards(t.transform.rotation, Quaternion.Euler(0, facing, 0), 540 * dt);
@@ -28,10 +28,10 @@ public partial class Meok : MonoBehaviour
 
     void LateUpdate()
     {
-        if (Busy && step != "개구리" && step != "반지") { bool down = step == "뜯기" || step == "까기" || step == "뚜껑" || step == "짜기" || step == "뭉치기" || step == "누르기"; t.Look(t.transform.TransformPoint(step == "내밀기" || step == "딱" ? new Vector3(0, 1.05f, .8f) : down ? new Vector3(0, .86f, .75f) : new Vector3(0, 1.02f, 1.5f))); }
+        if (Busy && gaze != null) t.Look(gaze.Value); else if (Busy && step != "개구리" && step != "반지") { bool down = step == "뜯기" || step == "까기" || step == "뚜껑" || step == "짜기" || step == "뭉치기" || step == "누르기"; t.Look(t.transform.TransformPoint(step == "내밀기" || step == "딱" ? new Vector3(0, 1.05f, .8f) : down ? new Vector3(0, .86f, .75f) : new Vector3(0, 1.02f, 1.5f))); }
         for (int i = 0; i < 2; i++) { w[i] = Mathf.MoveTowards(w[i], want[i], Time.deltaTime * 5); if (!Busy && w[i] <= 0) continue; now[i] = Vector3.Lerp(now[i], hand[i], 1 - Mathf.Exp(-24 * Time.deltaTime)); var g = b.grip[i]; g.w = Mathf.SmoothStep(0, 1, w[i]); g.ext = ext[i]; g.spread = wide[i]; g.at = t.transform.TransformPoint(now[i]); if (pose) { var sh = new Vector3(i == 0 ? .112f : -.112f, .872f, 0); var q = t.transform.TransformPoint(now[i] - (now[i] - sh).normalized * .04f) + Vector3.up * me.hop; if (i == 0) { me.reach = q; me.reachW = g.w; } else { me.reach2 = q; me.reachW2 = g.w; } } }
     }
-    bool pose;      // 온몸 자세(Acting)를 쓰는 동안. 손에 든 것은 그대로 들고 있게
+    Vector3? gaze; bool pose;      // 온몸 자세(Acting)를 쓰는 동안. 손에 든 것은 그대로 들고 있게
 
     // ── 도구 ──
     static float E(float u) => Mathf.SmoothStep(0, 1, u); IEnumerator For(float sec, System.Action<float> f) { for (float x = 0; x < sec; x += Time.deltaTime) { f(x / sec); yield return null; } f(1); }

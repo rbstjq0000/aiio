@@ -13,6 +13,7 @@ public static class ChJip
         Ch.Put<Byeol>("불 끄고 눕기", Ch.V(2.347f, -.14f, 1.15f), Ch.V(2.62f, -.17f), .5f, .16f);
         Ch.Put<Jangrong>("장롱 스티커", Ch.V(4.065f, .42f, .98f), Ch.V(3.92f, .02f), .5f, .30f);
         Ch.Put<Ibul>("이불 집 만들기", Ch.V(.62f, -1.42f, .92f), Ch.V(.98f, -.40f), .6f, .22f);
+        Ch.Put<Dungji>("빈 상자", Ch.V(2.0f, 3.05f), Ch.V(1.34f, 3.05f), .7f, .20f);
     }
 }
 

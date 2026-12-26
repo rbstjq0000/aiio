@@ -12,7 +12,7 @@ public partial class Meok
     // 주머니에서 고를 때 보여 줄 모양
     public static Mesh Look_(int k, out Material[] m)
     {
-        var s = Stuff.One; Material q; Mesh g; switch (k) { case 11: g = s.Chu("kongb", out q); break; case 12: g = s.Chu("bubj", out q); break; case 13: g = s.Chu("robot", out q); break; default: if (k > 13) { g = Bong.Still(k - 14); m = Bong.Mats; return g; } g = s.Goods(Pocket.Name_(k)); q = s.goodsMat; break; }
+        var s = Stuff.One; Material q; Mesh g; switch (k) { case 11: g = s.Chu("kongb", out q); break; case 12: g = s.Chu("bubj", out q); break; case 13: g = s.Chu("robot", out q); break; case 20: g = s.Chu("sold", out q); break; case 21: g = Yongsu.Still; q = Yongsu.Mat; break; default: if (k > 13) { g = Bong.Still(k - 14); m = Bong.Mats; return g; } g = s.Goods(Pocket.Name_(k)); q = s.goodsMat; break; }
         m = new[] { q }; return g;
     }
 
