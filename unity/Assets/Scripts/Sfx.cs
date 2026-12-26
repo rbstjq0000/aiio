@@ -27,6 +27,10 @@ public static class Sfx
         a.pitch = 1; a.PlayOneShot(c, vol);
     }
 
+    // 물건마다 제 소리를 그 자리에서 만들 때
+    public static AudioClip New(string n, float sec, System.Func<float, System.Random, float> f) { if (!made.TryGetValue(n, out var c) || !c) made[n] = c = Fill(n, sec, f); return c; }
+    public static void Play(AudioSource a, AudioClip c, float vol = 1, float pitch = 1) { if (!a) return; a.pitch = pitch; a.PlayOneShot(c, vol); }
+
     static AudioClip Fill(string n, float sec, System.Func<float, System.Random, float> f)
     {
         var d = new float[(int)(sec * Rate)]; var r = new System.Random(n.GetHashCode()); for (int i = 0; i < d.Length; i++) d[i] = Mathf.Clamp(f(i / (float)Rate, r), -1, 1);

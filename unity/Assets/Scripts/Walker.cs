@@ -10,6 +10,7 @@ public class Walker : MonoBehaviour
     public float walkSpeed = 1.35f, runSpeed = 2.9f;
     public AudioClip[] steps;
     public AudioSource feet;
+    [HideInInspector] public Vector2 drift; [HideInInspector] public float slip;      // 어지러울 때 옆으로 쏠리는 만큼, 바닥이 미끄러운 만큼
     [HideInInspector] public bool busy;   // 물건 만지는 중. 이때는 물건이 몸을 움직임
 
     CharacterController cc;
@@ -49,13 +50,13 @@ public class Walker : MonoBehaviour
         }
         var g = Gamepad.current;
         if (g != null) { var s = g.leftStick.ReadValue(); if (s.magnitude > .15f) m += s; run |= g.buttonSouth.isPressed; }
-        m = Vector2.ClampMagnitude(m, 1);
+        if (m.sqrMagnitude > .04f) m += drift; m = Vector2.ClampMagnitude(m, 1);
 
         var f = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward;
         var want = (f * m.y + Vector3.Cross(Vector3.up, f) * m.x) * (run ? runSpeed : walkSpeed);
         // 뛰다가 멈추거나 확 돌면 발이 조금 밀림
         float was_ = vel.magnitude; bool turn = was_ > 2f && Vector3.Dot(vel, want) < -.2f * was_ * want.magnitude, brake = was_ > 2.2f && want.sqrMagnitude < .01f; if ((turn || brake) && skid <= 0) { skid = .30f; if (feet) Sfx.Play(feet, "sabak", brake ? .30f : .42f, .8f); if (anim) Puff(); } skid = Mathf.MoveTowards(skid, 0, Time.deltaTime);
-        vel = Vector3.MoveTowards(vel, want, (skid > 0 ? 9.5f : want.sqrMagnitude > vel.sqrMagnitude ? 9 : 13) * Time.deltaTime);
+        vel = Vector3.MoveTowards(vel, want, (skid > 0 ? 9.5f : want.sqrMagnitude > vel.sqrMagnitude ? 9 : 13) * (1 - .86f * slip) * Time.deltaTime);
         if (vel.sqrMagnitude > .02f && !(skid > .12f && Vector3.Dot(vel, transform.forward) > .5f && want.sqrMagnitude < .01f))
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(vel), 560 * Time.deltaTime);
 

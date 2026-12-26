@@ -26,17 +26,19 @@ public static class BuildPlaces
             string path = $"Assets/Scenes/{n}.unity"; bool quick = Shot.Arg("quick", "0") == "1";      // quick이면 구운 빛은 두고 사람이랑 놀이만 다시
             AssetDatabase.Refresh(); Pack(); if (quick)
             {
-                var sc = EditorSceneManager.OpenScene(path); foreach (var o in sc.GetRootGameObjects()) if (o.name != "골목" && o.name != "튕긴 빛" && o.name != "비침") UnityEngine.Object.DestroyImmediate(o); fresh = false; make(); EditorSceneManager.SaveScene(sc);
+                var sc = EditorSceneManager.OpenScene(path); foreach (var o in sc.GetRootGameObjects()) if (o.name != "골목" && o.name != "튕긴 빛" && o.name != "비침") UnityEngine.Object.DestroyImmediate(o); fresh = false; make(); Loosen(); EditorSceneManager.SaveScene(sc);
             }
             else
             {
-                Pipeline(); var sc = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); fresh = true; make(); Directory.CreateDirectory("Assets/Scenes"); EditorSceneManager.SaveScene(sc, path); if (Shot.Arg("gi", "1") != "0") bounce(); EditorSceneManager.SaveScene(sc, path);
+                Pipeline(); var sc = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); fresh = true; make(); Directory.CreateDirectory("Assets/Scenes"); EditorSceneManager.SaveScene(sc, path); if (Shot.Arg("gi", "1") != "0") bounce(); Loosen(); EditorSceneManager.SaveScene(sc, path);
             }
             AssetDatabase.SaveAssets(); Debug.Log("[Build] " + n + " 다 짬"); if (Shot.Arg("out", "-") != "-") Shot.TakeAll(Shot.Arg("out", ""), Shot.Arg("only", "all"));
         }
         catch (Exception e) { Debug.LogException(e); code = 1; }
         EditorApplication.Exit(code);
     }
+    // 게임 안에서 조각을 떼어 낼 것은 한 덩어리로 묶이지 않게
+    static void Loosen() { foreach (var f in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include)) if (f.sharedMesh && ArtImport.Chueok(AssetDatabase.GetAssetPath(f.sharedMesh))) GameObjectUtility.SetStaticEditorFlags(f.gameObject, GameObjectUtility.GetStaticEditorFlags(f.gameObject) & ~StaticEditorFlags.BatchingStatic); }
     static bool fresh; static Action bounce;
 
     // ── 문방구 앞 ── 6월 맑은 오후, 학교 끝난 시간
@@ -404,12 +406,12 @@ public static class BuildPlaces
     // 어느 장면에서나 꺼내 쓰는 조각 모음(문방구 물건, 병아리). 실행하면서 부름
     internal static void Pack()
     {
-        foreach (var n in new[] { "jeom", "byeong" }) { var mi = (ModelImporter)AssetImporter.GetAtPath($"Assets/Art/{n}/{n}.fbx"); if (!mi.isReadable) { mi.isReadable = true; mi.SaveAndReimport(); } }
+        foreach (var n in new[] { "jeom", "byeong", "chua", "chub", "chuc", "nolA", "geune", "gyo_prop" }) { var mi = (ModelImporter)AssetImporter.GetAtPath($"Assets/Art/{n}/{n}.fbx"); if (!mi.isReadable) { mi.isReadable = true; mi.SaveAndReimport(); } }
         Directory.CreateDirectory("Assets/Resources"); var s = AssetDatabase.LoadAssetAtPath<Stuff>("Assets/Resources/Stuff.asset"); if (!s) { s = ScriptableObject.CreateInstance<Stuff>(); AssetDatabase.CreateAsset(s, "Assets/Resources/Stuff.asset"); } foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/Resources/Stuff.asset")) if (o is Mesh) UnityEngine.Object.DestroyImmediate(o, true);
         // 블렌더에서 위(+y)가 유니티에서 -z로 들어와서, 반 바퀴 돌려 +z가 위가 되게 해 둠
         Mesh Half(Mesh m) { var q = UnityEngine.Object.Instantiate(m); q.name = m.name; q.vertices = m.vertices.Select(v => new Vector3(-v.x, v.y, -v.z)).ToArray(); q.normals = m.normals.Select(v => new Vector3(-v.x, v.y, -v.z)).ToArray(); q.tangents = m.tangents.Select(v => new Vector4(-v.x, v.y, -v.z, v.w)).ToArray(); q.RecalculateBounds(); AssetDatabase.AddObjectToAsset(q, s); return q; }
         s.goods = Meshes("jeom").Select(Half).ToArray(); s.bird = Meshes("byeong").Select(Half).ToArray(); s.goodsMat = Mat("jeom"); s.birdMat = Mat("byeong"); Mesh Base(PrimitiveType t) { var g = GameObject.CreatePrimitive(t); var m = g.GetComponent<MeshFilter>().sharedMesh; UnityEngine.Object.DestroyImmediate(g); return m; } s.basic = new[] { Base(PrimitiveType.Sphere), Base(PrimitiveType.Cylinder), Base(PrimitiveType.Quad) };
-        s.plainMat = Simple("Assets/Settings/Plain.mat", Color.white, .5f); s.filmMat = Clear("Film", .93f, true); s.puffMat = Clear("Stink", 0, false); s.puffMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Fx/dot.png")); EditorUtility.SetDirty(s.puffMat); EditorUtility.SetDirty(s); AssetDatabase.SaveAssets();
+        s.chua = Meshes("chua"); s.chub = Meshes("chub"); s.chuc = Meshes("chuc"); s.chuaMat = Mat("chua"); s.chubMat = Mat("chub"); s.chucMat = Mat("chuc"); s.sandMat = Grit("sandpile", false); s.plainMat = Simple("Assets/Settings/Plain.mat", Color.white, .5f); s.filmMat = Clear("Film", .93f, true); s.puffMat = Clear("Stink", 0, false); s.puffMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Fx/dot.png")); EditorUtility.SetDirty(s.puffMat); EditorUtility.SetDirty(s); AssetDatabase.SaveAssets();
     }
     static Material Clear(string n, float sm, bool lit) { string p = $"Assets/Settings/{n}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/" + (lit ? "Lit" : "Unlit"))); AssetDatabase.CreateAsset(m, p); } m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_SrcBlend", (float)(lit ? BlendMode.One : BlendMode.SrcAlpha)); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetFloat("_Cull", 0); if (lit) { m.SetFloat("_Smoothness", sm); m.EnableKeyword("_ALPHAPREMULTIPLY_ON"); } m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = 3010; EditorUtility.SetDirty(m); return m; }
     static Material Shell() { var m = Simple("Assets/Settings/Shell.mat", Color.white, .74f); m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_SrcBlend", (float)BlendMode.One); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetFloat("_Cull", 0); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_ALPHAPREMULTIPLY_ON"); m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = 3000; EditorUtility.SetDirty(m); return m; }

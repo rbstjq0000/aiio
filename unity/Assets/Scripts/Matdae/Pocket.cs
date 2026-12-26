@@ -13,7 +13,7 @@ public class Pocket : MonoBehaviour
     {
         var t = FindAnyObjectByType<Toucher>(); if (!t || !Stuff.One || one) return; Acting me = t.GetComponentInChildren<Acting>(true), him = null; foreach (var d in FindObjectsByType<Duel>(FindObjectsSortMode.None)) if (d.him && d.him != me) { if (!me) me = d.me; if (!him) him = d.him; }
         one = new GameObject("주머니").AddComponent<Pocket>(); one.t = t; one.me = me; one.him = him; Wallet.Make(t.talk); one.meok = Meok.On(t, me, him);
-        string sc = SceneManager.GetActiveScene().name; visit.TryGetValue(sc, out int n); visit[sc] = n + 1; var l = new List<Thing>(t.things); if (n % 3 == 0) l.AddRange(Bottle.Scatter(sc)); if (t.lady) l.Add(Bottle.Shop(t.lady)); t.things = l.ToArray(); if (Purse.chick >= 0) Pet.Call(Purse.chick, t);
+        string sc = SceneManager.GetActiveScene().name; visit.TryGetValue(sc, out int n); visit[sc] = n + 1; var l = new List<Thing>(t.things); if (n % 3 == 0) l.AddRange(Bottle.Scatter(sc)); if (t.lady) l.Add(Bottle.Shop(t.lady)); l.AddRange(Chueok.Set(sc, t)); t.things = l.ToArray(); if (Purse.chick >= 0) Pet.Call(Purse.chick, t);
     }
     // 소리는 처음 낼 때 만들어서 잠깐 멈춤. 한 장에 하나씩 미리 만들어 둠
     IEnumerator Start() { yield return new WaitForSeconds(1); foreach (var n in new[] { "rustle", "rip", "jjuk", "jjeok", "bite", "coin", "tagak", "ppi", "soom", "pusi", "pusi2", "ppung", "boom", "pop", "whoosh", "tong", "ppyak", "clack", "crank", "creak", "slap", "ting", "glass", "zip", "sabak", "fold" }) { Sfx.Clip(n); yield return null; yield return null; } }

@@ -17,15 +17,15 @@ public class Toucher : MonoBehaviour
 
     void Update()
     {
-        quiet -= Time.deltaTime; if (stick) Eat(Time.deltaTime); if (walk.busy) return;
-        near = null; float best = 1e9f; foreach (var q in things) { float d = q.Far(transform.position); if (d < q.near && d < best) { best = d; near = q; } }
+        quiet -= Time.deltaTime; if (stick) Eat(Time.deltaTime); if (walk.busy) return; if (Loose.held) { Loose.held.Carry(this); return; }
+        near = null; float best = 1e9f; foreach (var q in things) { if (!q) continue; float d = q.Far(transform.position); if (d >= q.near) continue; var to = q.Mark - transform.position; to.y = 0; d += to.sqrMagnitude < .02f ? 0 : Vector3.Angle(to, transform.forward) * .0022f; if (d < best) { best = d; near = q; } }
         if (!near) return; still = body.speed > .3f ? .7f : still - Time.deltaTime; if (Meok.one && Meok.one.Busy && still <= 0) return;      // 서서 먹는 동안은 표시를 안 띄움
         talk.Mark(near.Mark, "E", near.word); if (Pad.Use) StartCoroutine(Run(near));
     }
 
     public IEnumerator Run(Thing q)
     {
-        if (Meok.one && Meok.one.Busy && !(q is Meok.Hand_)) Meok.one.Stop(); walk.busy = true; cam.still = true; yield return q.Use(this);
+        if (Meok.one && Meok.one.Busy && !(q is Meok.Hand_)) Meok.one.Stop(); if (Loose.held && !(q is Loose)) Loose.held.Fall(); walk.busy = true; cam.still = true; yield return q.Use(this);
         talk.Hint(); Unlook(); cam.shooting = false; cam.near = 0; body.speed = 0; body.lean = body.tiptoe = body.hop = body.sit = body.kick = 0; body.grip[1].w = 0; if (!Holding) body.grip[0].w = 0; cc.enabled = true; walk.busy = false; yield return null; cam.still = false;
     }
 
