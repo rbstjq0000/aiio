@@ -10,6 +10,8 @@ public static class Pad
 
     public static bool Use => K(Key.E) || Gamepad.current != null && G(Gamepad.current.buttonWest.wasPressedThisFrame);
     public static bool Back => K(Key.Escape) || Gamepad.current != null && G(Gamepad.current.buttonEast.wasPressedThisFrame);
+    public static bool Click { get { var m = Mouse.current; return m != null && m.leftButton.wasPressedThisFrame || K(Key.Space) || Gamepad.current != null && G(Gamepad.current.buttonSouth.wasPressedThisFrame); } }
+    public static bool Bag => K(Key.G) || Gamepad.current != null && G(Gamepad.current.dpad.down.wasPressedThisFrame);
     public static bool Fire { get { var k = Keyboard.current; var g = Gamepad.current; return k != null && k.spaceKey.isPressed || g != null && g.buttonSouth.isPressed; } }
 
     public static Vector2 Move
@@ -45,5 +47,5 @@ public static class Pad
     public static bool Again => K(Key.Q) || Gamepad.current != null && G(Gamepad.current.buttonNorth.wasPressedThisFrame);
 
     // 화면에 적을 이름. 마지막에 만진 쪽으로
-    public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "Tab" ? "START" : key == "A D" || key == "마우스" ? "스틱" : key == "왼쪽 단추" ? "A" : key == "오른쪽 단추" ? "LB" : key == "휠" ? "LB RB" : key == "R" || key == "Q" ? "Y" : key;
+    public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "Tab" ? "START" : key == "A D" || key == "마우스" ? "스틱" : key == "왼쪽 단추" ? "A" : key == "오른쪽 단추" ? "LB" : key == "휠" ? "LB RB" : key == "R" || key == "Q" ? "Y" : key == "G" ? "↓" : key;
 }

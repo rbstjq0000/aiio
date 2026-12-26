@@ -6,11 +6,11 @@ public class Toucher : MonoBehaviour
 {
     public Walker walk; public FolkAnim body, lady; public FollowCam cam; public Talk talk; public AudioSource ear; public Thing[] things;
     [HideInInspector] public Transform eye;       // 쳐다볼 자리
-    CharacterController cc; Transform oldLook; float oldRange, quiet; Thing near;
+    float still; CharacterController cc; Transform oldLook; float oldRange, quiet; Thing near;
 
     // 손에 든 하드
     Transform stick, ice; float left; string prize; System.Action done;
-    public bool Holding => stick; public float Left => left;
+    public bool Holding => stick || Meok.one && Meok.one.Busy; public float Left => left;
 
     void Awake() { cc = GetComponent<CharacterController>(); Eye(); }
     void Eye() { if (!eye) eye = new GameObject("눈길").transform; }
@@ -19,13 +19,13 @@ public class Toucher : MonoBehaviour
     {
         quiet -= Time.deltaTime; if (stick) Eat(Time.deltaTime); if (walk.busy) return;
         near = null; float best = 1e9f; foreach (var q in things) { float d = q.Far(transform.position); if (d < q.near && d < best) { best = d; near = q; } }
-        if (!near) return;
+        if (!near) return; still = body.speed > .3f ? .7f : still - Time.deltaTime; if (Meok.one && Meok.one.Busy && still <= 0) return;      // 서서 먹는 동안은 표시를 안 띄움
         talk.Mark(near.Mark, "E", near.word); if (Pad.Use) StartCoroutine(Run(near));
     }
 
-    IEnumerator Run(Thing q)
+    public IEnumerator Run(Thing q)
     {
-        walk.busy = true; cam.still = true; yield return q.Use(this);
+        if (Meok.one && Meok.one.Busy && !(q is Meok.Hand_)) Meok.one.Stop(); walk.busy = true; cam.still = true; yield return q.Use(this);
         talk.Hint(); Unlook(); cam.shooting = false; cam.near = 0; body.speed = 0; body.lean = body.tiptoe = body.hop = body.sit = body.kick = 0; body.grip[1].w = 0; if (!Holding) body.grip[0].w = 0; cc.enabled = true; walk.busy = false; yield return null; cam.still = false;
     }
 

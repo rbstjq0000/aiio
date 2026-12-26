@@ -11,7 +11,7 @@ public class FollowCam : MonoBehaviour
     public LayerMask walls = ~0;
 
     // 물건 만질 때 카메라가 가 있을 자리. 비우면 다시 따라다님. near는 앉았을 때처럼 조금 다가가기(0~1)
-    [HideInInspector] public Pose shot; [HideInInspector] public float shotFov = 40, near; [HideInInspector] public bool shooting, still, locked;
+    [HideInInspector] public Pose shot; [HideInInspector] public float shotFov = 40, near, snug = 3.1f; [HideInInspector] public bool shooting, still, locked;
     Vector3 at; float d, mix, close, fov; Camera cam;
 
     // 놀이 카메라한테 넘겨줬다가 그 자리에서부터 다시 따라감
@@ -43,7 +43,7 @@ public class FollowCam : MonoBehaviour
     void Place(float dt)
     {
         if (!target) return;
-        close = Mathf.MoveTowards(close, near, dt * 1.3f); float c = Mathf.SmoothStep(0, 1, close), far = Mathf.Lerp(dist, Mathf.Min(dist, 3.1f), c);
+        close = Mathf.MoveTowards(close, near, dt * 1.3f); float c = Mathf.SmoothStep(0, 1, close), far = Mathf.Lerp(dist, Mathf.Min(dist, snug), c);
         at = Vector3.Lerp(at, target.position + aim - Vector3.up * .22f * c, 1 - Mathf.Exp(-9 * dt));
         var back = Quaternion.Euler(pitch, yaw, 0) * Vector3.back;
         float want = far;

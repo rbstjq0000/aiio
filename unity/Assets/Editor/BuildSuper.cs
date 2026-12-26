@@ -120,7 +120,7 @@ public static class BuildSuper
         m.SetTexture("_BaseMap", T("_C")); m.SetTexture("_BumpMap", nm); m.SetTexture("_MetallicGlossMap", ms); m.SetTexture("_OcclusionMap", ms);
         m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", n == "backdrop" ? .5f : 1); m.SetFloat("_OcclusionStrength", n == "shop" ? .8f : .9f); m.SetFloat("_BumpScale", 1);
         CoreUtils.SetKeyword(m, "_NORMALMAP", nm); CoreUtils.SetKeyword(m, "_METALLICSPECGLOSSMAP", ms); CoreUtils.SetKeyword(m, "_OCCLUSIONMAP", ms);
-        bool two = n == "mtree" || n == "mcurb" || n == "gyo_curt" || n == "grass" || n == "scallion" || n == "pots" || n == "backdrop";
+        bool two = n == "mtree" || n == "danF" || n == "mcurb" || n == "gyo_curt" || n == "grass" || n == "scallion" || n == "pots" || n == "backdrop";
         m.SetFloat("_Cull", two ? 0 : 2); m.doubleSidedGI = two;
         if (n == "shop_glass" || n == "mun_glass")
         {
@@ -144,7 +144,7 @@ public static class BuildSuper
         foreach (var r in g.GetComponentsInChildren<Renderer>())
         {
             r.sharedMaterials = Enumerable.Repeat(mat, r.sharedMaterials.Length).ToArray();
-            r.shadowCastingMode = n == "shop_glass" || n == "mun_glass" || n == "gyo_fl" || n == "gyo_out" || n.StartsWith("munW") || n == "munRd" || n.StartsWith("cem") || n.StartsWith("walk") || n == "road" ? ShadowCastingMode.Off : n == "shop_awning" || n == "mun_sign" || n == "munB" || n == "gyo" ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
+            r.shadowCastingMode = n == "shop_glass" || n == "mun_glass" || n == "gyo_fl" || n == "gyo_out" || n.StartsWith("munW") || n == "munRd" || n.StartsWith("cem") || n.StartsWith("danG") || n == "jipG" || n.StartsWith("walk") || n == "road" ? ShadowCastingMode.Off : n == "shop_awning" || n == "mun_sign" || n == "munB" || n == "gyo" ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
             if (r is MeshRenderer mr) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | (n == "shop_glass" || n == "mun_glass" ? 0 : StaticEditorFlags.ReflectionProbeStatic)); mr.receiveGI = ReceiveGI.LightProbes; }
         }
         if (hit == 1)
@@ -247,7 +247,7 @@ public static class BuildSuper
         set.minDistanceBetweenProbes = gap; set.simplificationLevels = 2; Debug.Log("[Build] 장면 넣기 " + set.TryAddScene(guid)); EditorUtility.SetDirty(set);
         string lp = $"Assets/Settings/{n}Lighting.lighting"; var ls = AssetDatabase.LoadAssetAtPath<LightingSettings>(lp);
         if (!ls) { ls = new LightingSettings(); AssetDatabase.CreateAsset(ls, lp); }
-        ls.bakedGI = true; ls.realtimeGI = false; ls.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU; ls.mixedBakeMode = MixedLightingMode.IndirectOnly; ls.directSampleCount = 32; ls.indirectSampleCount = 256; ls.environmentSampleCount = 128; ls.maxBounces = n == "Gyo" ? 5 : 3; ls.albedoBoost = 1.2f; ls.indirectScale = n == "Gyo" ? 1.5f : 1.15f;
+        ls.bakedGI = true; ls.realtimeGI = false; ls.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU; ls.mixedBakeMode = MixedLightingMode.IndirectOnly; ls.directSampleCount = 32; ls.indirectSampleCount = 256; ls.environmentSampleCount = 128; bool room = n == "Gyo" || n == "Jip"; ls.maxBounces = room ? 5 : 3; ls.albedoBoost = 1.2f; ls.indirectScale = room ? 1.5f : 1.15f;
         Lightmapping.lightingSettings = ls; EditorUtility.SetDirty(ls); AssetDatabase.SaveAssets();
         var t = DateTime.Now; bool ok = Lightmapping.Bake(); Debug.Log("[Build] 튕긴 빛 " + ok + " " + (DateTime.Now - t).TotalSeconds.ToString("0") + "초");
     }
@@ -419,9 +419,9 @@ public static class BuildSuper
     internal static TMPro.TMP_FontAsset Letters()
     {
         const string p = "Assets/Ui/Nanum.asset"; var set = new SortedSet<char>(Enumerable.Range(32, 95).Select(i => (char)i)) { '…', '“', '”', '·' };
-        foreach (var f in Directory.GetFiles("Assets/Scripts", "*.cs").Concat(Directory.GetFiles("Assets/Scripts/Ddak", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Matdae", "*.cs"))) foreach (var c in File.ReadAllText(f)) if (c >= '가' && c <= '힣') set.Add(c);
+        foreach (var f in Directory.GetFiles("Assets/Scripts", "*.cs").Concat(Directory.GetFiles("Assets/Scripts/Ddak", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Matdae", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Orak", "*.cs")).Append("Assets/Editor/BuildPlaces.cs")) foreach (var c in File.ReadAllText(f)) if (c >= '가' && c <= '힣') set.Add(c);
         var all = new string(set.ToArray()); var old = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p); if (old && old.atlasTextures.Length == 1 && all.All(c => old.HasCharacter(c))) return old;
-        AssetDatabase.DeleteAsset(p); var a = TMPro.TMP_FontAsset.CreateFontAsset("C:/Windows/Fonts/NanumGothic.ttf", 0, 54, 6, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048);
+        AssetDatabase.DeleteAsset(p); var a = TMPro.TMP_FontAsset.CreateFontAsset("C:/Windows/Fonts/NanumGothic.ttf", 0, 52, 6, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048);
         bool ok = a.TryAddCharacters(all, out var miss); a.name = "Nanum"; AssetDatabase.CreateAsset(a, p); a.atlasTexture.name = "Nanum Atlas"; a.material.name = "Nanum Material"; AssetDatabase.AddObjectToAsset(a.atlasTexture, a); AssetDatabase.AddObjectToAsset(a.material, a);
         a.atlasPopulationMode = TMPro.AtlasPopulationMode.Static; a.material.SetFloat("_FaceDilate", .22f); a.material.SetFloat("_WeightNormal", 0); EditorUtility.SetDirty(a); AssetDatabase.SaveAssets(); Debug.Log("[Build] 글꼴 " + all.Length + "자 " + ok + (string.IsNullOrEmpty(miss) ? "" : " 없음 " + miss)); return AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p);
     }

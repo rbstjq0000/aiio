@@ -77,6 +77,7 @@ public class Acting : MonoBehaviour
     }
 
     public void Go(Pose p, float hz = 2.6f, float damp = .72f) { to = p; this.hz = hz; this.damp = damp; want = 1; }
+    public System.Action Keep() { var p = to; float g = want, h = hz, d = damp; return () => { reachW = reachW2 = lookW = 0; if (g > 0) Go(p, h, d); else Off(); }; }      // 하던 자세를 적어 뒀다가 돌려놓음
     public void Snap(Pose p) { to = p; want = w = 1; fresh = true; }
     public void Off() { want = 0; reachW = reachW2 = 0; lookW = 0; }
     public void Kick(int i, float v) => vel[i] += v;          // 한 군데를 툭 침. 0~2 골반 자리, 3~5 골반 각도, 6~ 등

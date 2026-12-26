@@ -1,0 +1,39 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 주머니. 용돈이랑 산 물건, 주운 빈 병이 들어 있음. 껐다 켜도 남음. 시험할 때(memo)는 저장 안 함
+public static class Purse
+{
+    public static readonly string[] Names = { "달대롱", "쫀쫀이", "빨노초파", "삑삑이", "두근초코", "후후풍선", "뿡뿡탄", "시원껌", "탱탱볼", "반지", "개구리" };
+    public static readonly int[] Price = { 100, 100, 100, 100, 200, 200, 300, 200 }; public const int Kinds = 11;
+    static int won = -1; static readonly int[] have = new int[Kinds]; public static readonly int[] bottle = new int[2]; public static int chick = -1; public static bool ring; public static bool memo; public static event System.Action Changed;
+    public static void Changed_() => Changed?.Invoke();
+    static void Load() { if (won >= 0) return; won = memo ? 3000 : PlayerPrefs.GetInt("용돈", 1000); if (memo) return; for (int i = 0; i < Kinds; i++) have[i] = PlayerPrefs.GetInt("물건" + i, 0); for (int i = 0; i < 2; i++) bottle[i] = PlayerPrefs.GetInt("병" + i, 0); chick = PlayerPrefs.GetInt("병아리", -1); ring = PlayerPrefs.GetInt("반지낌", 0) == 1; }
+    static void Save() { Changed?.Invoke(); if (memo) return; PlayerPrefs.SetInt("용돈", won); for (int i = 0; i < Kinds; i++) PlayerPrefs.SetInt("물건" + i, have[i]); for (int i = 0; i < 2; i++) PlayerPrefs.SetInt("병" + i, bottle[i]); PlayerPrefs.SetInt("병아리", chick); PlayerPrefs.SetInt("반지낌", ring ? 1 : 0); PlayerPrefs.Save(); }
+    public static int Won { get { Load(); return won; } } public static void Money(int d) { Load(); won = Mathf.Max(0, won + d); Save(); }
+    public static int Have(int k) { Load(); return have[k]; } public static void Give(int k, int d) { Load(); have[k] = Mathf.Max(0, have[k] + d); Save(); }
+    public static int All { get { Load(); int n = 0; foreach (int h in have) n += h; return n; } }
+    public static int Bottles { get { Load(); return bottle[0] + bottle[1]; } } public static int Worth => bottle[0] * 40 + bottle[1] * 50; public static void Bottle(int k) { Load(); bottle[k]++; Save(); } public static int Sell() { Load(); int w = Worth; bottle[0] = bottle[1] = 0; won += w; Save(); return w; }
+    public static void Chick(int c) { Load(); chick = c; Save(); } public static void Ring(bool on) { Load(); ring = on; Save(); } public static string Write(int n) => n.ToString("#,0") + "원";
+}
+
+// 오른쪽 위에 뜨는 돈. 바뀌거나 물건 살 때만 보임. 아래에는 주머니에 든 것
+public class Wallet : MonoBehaviour
+{
+    public static Wallet one; public bool open; float left, show, shown = -1; TextMeshProUGUI money, bag; RectTransform r, r2; CanvasGroup g, g2; float pop; static readonly Color Ink = new Color32(51, 34, 31, 255);
+    public static void Make(Talk talk)
+    {
+        var o = new GameObject("지갑", typeof(RectTransform)); var c = o.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 11; var s = o.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1; one = o.AddComponent<Wallet>(); one.r = one.Paper(talk, -104, 74, out one.money, 42, out one.g); one.r2 = one.Paper(talk, -188, 56, out one.bag, 28, out one.g2); Purse.Changed += one.Poke; one.shown = Purse.Won; one.left = 3;
+    }
+    void OnDestroy() => Purse.Changed -= Poke;
+    void Poke() { left = 3.2f; pop = 1; }
+    RectTransform Paper(Talk t, float y, float h, out TextMeshProUGUI w, float size, out CanvasGroup g) { var i = new GameObject("종이").AddComponent<Image>(); i.transform.SetParent(transform, false); i.sprite = t.bubble; i.type = Image.Type.Sliced; i.pixelsPerUnitMultiplier = 1.4f; i.raycastTarget = false; var q = i.rectTransform; q.anchorMin = q.anchorMax = q.pivot = new Vector2(1, 1); q.anchoredPosition = new Vector2(-36, y); q.sizeDelta = new Vector2(200, h); g = i.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0; w = new GameObject("글").AddComponent<TextMeshProUGUI>(); w.transform.SetParent(q, false); w.font = t.font; w.fontSize = size; w.color = Ink; w.raycastTarget = false; w.textWrappingMode = TextWrappingModes.NoWrap; w.alignment = TextAlignmentOptions.Center; w.rectTransform.sizeDelta = new Vector2(600, h); return q; }
+    void Update()
+    {
+        if (Pocket.one) Pocket.one.Poll(); float dt = Time.unscaledDeltaTime; left -= dt; pop = Mathf.MoveTowards(pop, 0, dt * 3); shown = Mathf.MoveTowards(shown, Purse.Won, Mathf.Max(200, Mathf.Abs(Purse.Won - shown) * 5) * dt); show = Mathf.MoveTowards(show, open || left > 0 ? 1 : 0, dt * 5); g.alpha = show; r.localScale = Vector3.one * (1 + .10f * Mathf.Sin(pop * Mathf.PI));
+        money.text = Purse.Write(Mathf.RoundToInt(shown / 10) * 10); r.sizeDelta = new Vector2(money.preferredWidth + 60, 74); int n = Purse.All, b = Purse.Bottles; bag.text = (n > 0 ? $"{Pad.Name("G")} 주머니 {n}" : "") + (n > 0 && b > 0 ? "   " : "") + (b > 0 ? $"빈 병 {b}" : ""); r2.sizeDelta = new Vector2(bag.preferredWidth + 48, 56); g2.alpha = Mathf.MoveTowards(g2.alpha, (n > 0 || b > 0) && (left > 0 || open || free) ? 1 : 0, dt * 4);
+    }
+    [System.NonSerialized] public bool free;      // 걸어 다니는 중
+}

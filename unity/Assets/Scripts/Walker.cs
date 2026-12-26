@@ -13,7 +13,19 @@ public class Walker : MonoBehaviour
     [HideInInspector] public bool busy;   // 물건 만지는 중. 이때는 물건이 몸을 움직임
 
     CharacterController cc;
-    Vector3 vel; float fall;
+    Vector3 vel; float fall, skid; ParticleSystem dust;
+
+    // 발밑에 먼지 조금. 집 안에서는 안 남
+    void Puff()
+    {
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name is "Jip" or "Gyo" || !Stuff.One) return;
+        if (!dust)
+        {
+            dust = new GameObject("발먼지").AddComponent<ParticleSystem>(); dust.Stop(); var m = dust.main; m.playOnAwake = false; m.loop = false; m.startLifetime = .55f; m.startSpeed = .5f; m.startSize = new ParticleSystem.MinMaxCurve(.05f, .13f); m.startColor = new Color(.86f, .80f, .70f, .34f); m.simulationSpace = ParticleSystemSimulationSpace.World; m.gravityModifier = -.02f; var e = dust.emission; e.enabled = false; var sh = dust.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = .07f; sh.rotation = new Vector3(-90, 0, 0);
+            var z = dust.sizeOverLifetime; z.enabled = true; z.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0, .5f, 1, 1.7f)); var c = dust.colorOverLifetime; c.enabled = true; var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0, 1) }); c.color = g; dust.GetComponent<ParticleSystemRenderer>().sharedMaterial = Stuff.One.puffMat;
+        }
+        dust.transform.position = transform.position + Vector3.up * .03f + vel.normalized * .06f; dust.Emit(9);
+    }
 
     void Awake()
     {
@@ -41,8 +53,10 @@ public class Walker : MonoBehaviour
 
         var f = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward;
         var want = (f * m.y + Vector3.Cross(Vector3.up, f) * m.x) * (run ? runSpeed : walkSpeed);
-        vel = Vector3.MoveTowards(vel, want, (want.sqrMagnitude > vel.sqrMagnitude ? 9 : 13) * Time.deltaTime);
-        if (vel.sqrMagnitude > .02f)
+        // 뛰다가 멈추거나 확 돌면 발이 조금 밀림
+        float was_ = vel.magnitude; bool turn = was_ > 2f && Vector3.Dot(vel, want) < -.2f * was_ * want.magnitude, brake = was_ > 2.2f && want.sqrMagnitude < .01f; if ((turn || brake) && skid <= 0) { skid = .30f; if (feet) Sfx.Play(feet, "sabak", brake ? .30f : .42f, .8f); if (anim) Puff(); } skid = Mathf.MoveTowards(skid, 0, Time.deltaTime);
+        vel = Vector3.MoveTowards(vel, want, (skid > 0 ? 9.5f : want.sqrMagnitude > vel.sqrMagnitude ? 9 : 13) * Time.deltaTime);
+        if (vel.sqrMagnitude > .02f && !(skid > .12f && Vector3.Dot(vel, transform.forward) > .5f && want.sqrMagnitude < .01f))
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(vel), 560 * Time.deltaTime);
 
         fall = cc.isGrounded ? -1 : fall - 14 * Time.deltaTime;
