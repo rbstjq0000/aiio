@@ -18,7 +18,7 @@ def blow(notes, sec, amp, top, atk=.03, rel=.05, glide=.018, vib=(0, 5.2, .25), 
         e = sm(x / atk) * (1 - .10 * np.clip(x / 1.2, 0, 1)) * np.where(x > d - (.02 if tied else 0), np.exp(-np.maximum(0, x - d + (.02 if tied else 0)) / (rel * (.45 if tied else 1))), 1); 
         lf[a:] = np.log2(hz(p)); s = -scoop / 1200 * np.exp(-np.maximum(x, 0) / .045); lf[a:b] += s; since[a:] = tc[a:] - t; vel[a:] = v; env[a:b] = np.maximum(env[a:b] * (dip if x is not None else 1), e * v)
     k = max(1, int(glide * SR / c)); w = np.hanning(k + 2)[1:-1]; w /= w.sum(); lf = np.convolve(np.pad(lf, k, 'edge'), w, 'same')[k:-k]; w2 = np.hanning(7)[1:-1]; env = np.convolve(env, w2 / w2.sum(), 'same')
-    dep, rate, wait = vib; vb = dep / 1200 * np.sin(TAU * rate * tc + r.uniform(0, 6)) * sm((since - wait) / .3); lf = lf + vb + cents / 1200 + .6 / 1200 * np.interp(tc, np.linspace(0, sec, max(3, int(sec * 6))), r.normal(0, 1.5, max(3, int(sec * 6)))); t = np.arange(n) / SR; f = 2 ** np.interp(t, tc, lf); ph = np.cumsum(f) / SR; E_ = np.interp(t, tc, env); y = np.zeros(n); fc = 2 ** lf; q = np.clip(env, 1e-4, 1)
+    dep, rate, wait = vib; vb = dep / 1200 * np.sin(TAU * rate * tc + r.uniform(0, 6)) * sm((since - wait) / .3); lf = lf + vb + cents / 1200 + .6 / 1200 * np.interp(tc, np.linspace(0, sec, max(3, int(sec * 6))), r.normal(0, 1.5, max(3, int(sec * 6)))); hf = 2 if top <= 5000 else 1; nf = n; n = (n + hf - 1) // hf; t = np.arange(n) * hf / SR; f = 2 ** np.interp(t, tc, lf); ph = np.cumsum(f) * hf / SR; y = np.zeros(n); fc = 2 ** lf; q = np.clip(env, 1e-4, 1)
     if trem: q = q * (1 + trem * np.sin(TAU * rate * tc))
     for h in range(1, 41):
         fh = fc * h
@@ -26,6 +26,8 @@ def blow(notes, sec, amp, top, atk=.03, rel=.05, glide=.018, vib=(0, 5.2, .25), 
         a = amp(h, fh) / np.sqrt(1 + (fh / top) ** 6); a = a * q ** (1 + soft * (h - 1) * .35)
         if a.max() < 6e-4: continue
         y += np.interp(t, tc, a).astype(np.float32) * np.sin((TAU * ((ph * h) % 1) + h * h * .7).astype(np.float32))
+    if hf > 1: X = np.fft.rfft(np.concatenate([y, np.zeros(-n % 1024 + 1024)])); L_ = n + (-n % 1024) + 1024; y = np.fft.irfft(np.pad(X, (0, L_ - len(X) + 1)), 2 * L_)[:nf] * 2
+    n = nf; E_ = np.interp(np.arange(n) / SR, tc, env)
     if noise: lv, ratio, wide = noise; f0 = float(np.exp(np.mean(np.log(hz(np.array([x[2] for x in notes])))))); w = bp(white(n, r), min(9000, f0 * ratio), wide); y += w * E_ * lv
     return y
 REED = lambda k, f: k ** -.75 * (1 + 1.3 * bump(f, 1050, .55) + .7 * bump(f, 2500, .45))

@@ -34,7 +34,7 @@ for d in src:
             if rt != hz_:      # 이어 트는 것은 빙 돌려서 바꾸고 나머지는 끝에 빈 데를 덧댔다가 자름
                 n = x.shape[1]; m = int(round(n * hz_ / rt)); turn = os.path.basename(d) == 'jari' or os.path.basename(r) == 'all'; z = 0 if turn else 4410 * (1 + n // 44100); x = to(np.pad(x, ((0, 0), (0, z))), n + z, int(round((n + z) * hz_ / rt)))[:, :m]
             if os.path.basename(r) == 'all': x = np.tile(x, 4)      # 1초짜리는 줄이면 앞머리가 일그러져서 네 번 이어 두고 가운데만 돌림
-            tmp = q + '.tmp.wav'; save(tmp, x, hz_); ch = aud.CHANNELS_STEREO if len(x) == 2 else aud.CHANNELS_MONO; br = (64000 if len(x) == 2 else 48000) if kind == 'opus' else 128000
+            tmp = q + '.tmp.wav'; save(tmp, x, hz_); ch = aud.CHANNELS_STEREO if len(x) == 2 else aud.CHANNELS_MONO; br = (int(os.environ.get('BR', 64000)) if len(x) == 2 else 48000) if kind == 'opus' else 128000
             aud.Sound(tmp).write(q if kind != 'opus' else q[:-5] + '.ogg', hz_, ch, aud.FORMAT_FLOAT32, aud.CONTAINER_OGG, aud.CODEC_OPUS if kind == 'opus' else aud.CODEC_VORBIS, br, 4096)
             if kind == 'opus': os.replace(q[:-5] + '.ogg', q)
             os.remove(tmp); cut(q, x.shape[1]); tot += os.path.getsize(q); cnt += 1
