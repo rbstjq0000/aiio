@@ -155,7 +155,7 @@ public class Kkeun : Noli
         me.Go(Hak.Idle_); him.Go(Hak.Idle_); foreach (var q in prize) Destroy(q.t.gameObject); prize.Clear(); round = 0; foreach (var e in s) { e.clean = 1; e.lick = 0; e.rule = new KkeunRule { sg = e.w == 0 ? 1 : -1 }; e.g = e.g0 = Hand; e.rule.Hang(e.g); To(e, Do.Ready); } rule = s[0].rule; it = null; took = -1; duoWas = live = false; Eye(true); leanTo = lean = 0; Look(.5f);
         Say(1, met ? "다섯 개 먼저. 휴지는 알지?" : "먼저 낚는 사람이 임자다."); met = true; for (float x = 0; x < 1.3f; x += Time.deltaTime) { Tick(); yield return null; }
         while (score[0] < Goal && score[1] < Goal) yield return Round();
-        int w = score[0] >= Goal ? 0 : 1; Off(); yield return Result(w, null, w == 0 ? new[] { "내 거에 머리카락 붙어서 그래.", "너 손에 침 발랐지?" } : new[] { "이게 비싼 거라 다르다니까.", "끈끈이는 손목이야, 손목." }); hard = Mathf.Clamp(hard + (w == 0 ? .15f : -.20f), 0, 1);
+        int w = score[0] >= Goal ? 0 : 1; Off(); yield return Result(w, null, w == 0 ? new[] { "내 거에 머리카락 붙어서 그래.", "너 손에 침 발랐지?" } : new[] { "이거 이백 원짜리라 안 끊어져.", "탁 던지고 바로 당겨야 돼." }); hard = Mathf.Clamp(hard + (w == 0 ? .15f : -.20f), 0, 1);
     }
     IEnumerator Round()
     {

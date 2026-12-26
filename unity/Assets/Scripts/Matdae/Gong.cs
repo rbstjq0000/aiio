@@ -10,7 +10,7 @@ public class Gong : Noli
     class Stone { public Vector3 p, v; public Quaternion q = Quaternion.identity; public int at; public Transform o; public Vector2 off; public float spin; }      // at: 0 바닥, 1 손, 2 공중, 3 손등
     readonly Stone[] st = new Stone[5]; [HideInInspector] public int dan, left; public const int Years = 10; const float Low = .046f; float G => 2.7f + .16f * Mathf.Min(score[who], 9);      // 나이 먹을수록 빨리 떨어짐
      Ring ring; Vector2 h; bool back; float flip, flipTo, lift; int who; [HideInInspector] public string now = ""; int need, got, spare; Stone up; bool foul; readonly int[] stage_ = { 1, 1 }; float miss = .45f; float airT;
-    protected override string[] Hello => new[] { "공기 할 줄 아나? 열 살 내기." }; protected override string[] Again => new[] { "이번엔 스무 살까지 갈 수 있는데 봐준다.", "손 풀었다. 와." };
+    protected override string[] Hello => new[] { "공기 할 줄 아나? 열 살 내기." }; protected override string[] Again => new[] { "나 스무 살까지 간 적 있어.", "손 풀었다. 와." };
     protected override int Goal => Years; protected override float Big => .92f; protected override Acting.Pose Rest => Acting.Squat;
     protected override void Set() { ring = new Ring(stage, ringMat, (x, z) => .002f, 1); for (int i = 0; i < 5; i++) st[i] = new Stone { o = Part("gg" + i, Vector3.zero), p = new Vector3(Mathf.Cos(i * 1.3f) * .05f, .0080f, Mathf.Sin(i * 1.3f) * .05f) }; foreach (var s in st) s.o.localScale *= 1.3f; Place(); }
     Vector3 near_;      // 덕배 차례엔 덕배 손이 닿는 데로 알을 당겨 놓음
@@ -43,7 +43,7 @@ public class Gong : Noli
     protected override IEnumerator Match()
     {
         stage_[0] = stage_[1] = 1; me.Go(Acting.Squat); him.Go(Acting.Squat); phase = "준비"; if (!met) { met = true; Say(1, "꺾기에서 받은 만큼 나이 먹는 거다."); yield return new WaitForSeconds(1.2f); } who = Random.Range(0, 2); hud.Big(who == 0 ? "나부터!" : "덕배부터!", .9f); yield return new WaitForSeconds(.9f);
-        while (score[0] < Years && score[1] < Years) { yield return Turn_(); who = 1 - who; } int w = score[0] >= Years ? 0 : 1; yield return Result(w, null, w == 0 ? new[] { "공깃돌이 너무 가벼워.", "너 누나 있지?" } : new[] { "내가 우리 반 일 등이거든.", "손이 작으면 불리해." }); miss = Mathf.Clamp(miss + (w == 0 ? -.10f : .10f), .10f, .85f);
+        while (score[0] < Years && score[1] < Years) { yield return Turn_(); who = 1 - who; } int w = score[0] >= Years ? 0 : 1; yield return Result(w, null, w == 0 ? new[] { "공깃돌이 너무 가벼워.", "너 누나 있지?" } : new[] { "나 은지한테 배웠거든.", "손이 작으면 불리해." }); miss = Mathf.Clamp(miss + (w == 0 ? -.10f : .10f), .10f, .85f);
     }
     void Years_() { for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, Years, s, i => new Color(1, 1, 1, i < score[w] ? 1 : .18f), 40); } }
 
@@ -59,7 +59,7 @@ public class Gong : Noli
         hud.Tag(); ring.Hide(); talk.Hint(); phase = who + "끝"; for (float x = 0; x < 1.1f; x += Time.deltaTime) { Fly(Time.deltaTime); Land(); yield return null; } foreach (var s in st) if (s.at != 0) { s.at = 0; s.p.y = .0080f; } Place(); if (who == 1) StartCoroutine(Let(him)); else son.Hide();
     }
     void Land() { foreach (var s in st) if (s.at == 2 && s.p.y < .0080f && s.v.y < 0) { s.p.y = .0080f; if (s.v.y < -.35f) { s.v = new Vector3(s.v.x * .5f, -s.v.y * .32f, s.v.z * .5f); Snd("tok", .4f, Random.Range(1.5f, 1.9f)); } else { s.v = Vector3.zero; s.at = 0; } } }
-    void Miss(string why) { foul = true; last = $"{(who == 0 ? "나" : "덕배")} {dan}단에서 {why}"; hud.Tag(); hud.Big(why, 1.1f, who == 0 ? Pale : Gold); Snd("aww", .35f, 1.1f); if (who == 0) Say(1, "내 차례!", "아깝다, 줘 봐.", "손이 급하네."); else { Say(1, "아, 이거 바닥이 미끄러워.", "방금 건 연습."); him.Face(4); } }
+    void Miss(string why) { foul = true; last = $"{(who == 0 ? "나" : "덕배")} {dan}단에서 {why}"; hud.Tag(); hud.Big(why, 1.1f, who == 0 ? Pale : Gold); Snd("aww", .35f, 1.1f); if (who == 0) Say(1, "내 차례!", "아깝다, 줘 봐.", "손이 급하네."); else { Say(1, "아, 하나가 굴러갔어.", "아 잠깐, 코 간지러웠어."); him.Face(4); } }
 
     IEnumerator Dan()
     {
@@ -102,7 +102,7 @@ public class Gong : Noli
         var fl = st.Where(s => s.at == 3).ToList(); foreach (var s in fl) { s.p = new Vector3(h.x + s.off.x, .06f, h.y + s.off.y); Up(s, .15f + .6f * toss, .008f + .02f * toss); s.v.y += Bell() * (.02f + .05f * toss); } Snd("whoosh", .25f, 1.5f); now = "채기"; seenT = 0; bool armed = false; back = false; flipTo = 1; lift = .05f; int c = 0; bool snap = false; float mid = 0;
         while (fl.Any(s => s.at == 2 && s.p.y > .03f)) { float dt = Time.deltaTime; Read(dt); Go(dt, 1.2f); if (!grip) armed = true; Hold(dt); Fly(dt); Land(); mid = fl.Average(s => s.p.y); if (grip && armed && !snap) { snap = true; Snd("whoosh", .3f, 2); foreach (var s in fl) if (s.at == 2 && Mathf.Abs(s.p.y - .092f) < .046f && (F(s.p) - h).magnitude < .055f) { s.at = 1; c++; } if (c == n) break; } yield return null; }
         lift = 0; if (c < n) { Miss(!snap ? "못 챘다!" : c == 0 ? "헛손질!" : (n - c) + "알 흘림!"); yield break; }
-        Snd("clap", .7f, 1.3f); cam.Punch(.5f); Rumble(.6f, .1f); score[who] += n; last = $"{(who == 0 ? "나" : "덕배")} 꺾기 {n}살, 이제 {score[who]}살"; hud.Big(n == 5 ? "다섯 살 한꺼번에!" : "+" + n + "살!", 1.0f, who == 0 ? Gold : Pale); if (who == 0 && n >= 4) Say(1, "뭐야, 잘하잖아.", "운이다, 운."); else if (who == 1) him.Face(2); for (float x = 0; x < .7f; x += Time.deltaTime) { Hold(Time.deltaTime); Place(); yield return null; } him.Face(0);
+        Snd("clap", .7f, 1.3f); cam.Punch(.5f); Rumble(.6f, .1f); score[who] += n; last = $"{(who == 0 ? "나" : "덕배")} 꺾기 {n}살, 이제 {score[who]}살"; hud.Big(n == 5 ? "다섯 살 한꺼번에!" : "+" + n + "살!", 1.0f, who == 0 ? Gold : Pale); if (who == 0 && n >= 4) Say(1, "뭐야, 잘하잖아.", "어, 그걸 받냐."); else if (who == 1) him.Face(2); for (float x = 0; x < .7f; x += Time.deltaTime) { Hold(Time.deltaTime); Place(); yield return null; } him.Face(0);
     }
     protected override void Wipe() { ring.Hide(); hud.Tag(); back = false; lift = 0; for (int i = 0; i < 5; i++) { st[i].at = 0; st[i].p = new Vector3(Mathf.Cos(i * 1.3f) * .05f, .0080f, Mathf.Sin(i * 1.3f) * .05f); } Place(); }
 

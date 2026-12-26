@@ -70,7 +70,7 @@ public class Ddakji : Game
                 tar.flipU = 1; phase = 3; wait = flips ? 1.2f : .7f; Snd("slap", .35f, 1.3f);
                 if (flips)
                 {
-                    Pop("넘어갔다", V(tar.p, .5f), turn == 0 ? Yellow : Sky); Bip(520, turn == 0 ? 1300 : 200, .25f); Shake(.4f); if (turn == 0) got++; if (turn == 0) Say(foe, "아 진짜.", "방금 바람 불었어.", "그거 내가 아끼는 건데."); else Say(foe, "내 거.", "봤지.", "손맛 좋고.");
+                    Pop("넘어갔다", V(tar.p, .5f), turn == 0 ? Yellow : Sky); Bip(520, turn == 0 ? 1300 : 200, .25f); Shake(.4f); if (turn == 0) got++; if (turn == 0) Say(foe, "아 진짜.", "아, 빗맞았다.", "그거 내가 아끼는 건데."); else Say(foe, "내 거.", "넘어갔다.", "손맛 좋고.");
                 }
                 else { tar.yaw += N(40); tar.dir = R(0, 360); tar.lift = R(.35f, 1); if (close) { Pop("아깝다", V(tar.p, .5f)); if (turn == 0) Say(foe, "휴.", "심장 떨어질 뻔."); } }
             }

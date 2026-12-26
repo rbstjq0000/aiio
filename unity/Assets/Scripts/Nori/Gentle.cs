@@ -166,7 +166,7 @@ public class Flag : Game
         mark.gameObject.SetActive(!down); mark.position = V(Turn(V2.up, -ang) * 1.5f, digging || turn == 1 && wait < 0 ? .45f : .62f + Mathf.Sin(t * 5) * .05f); mark.localScale = V3.one * (turn == 0 ? 1 : .8f); flag.position = new V3(0, .92f - took * .22f - fall * .3f, 0) + V(show * .004f); flag.rotation = Quaternion.Euler(show.y, 0, -show.x);
     }
     void Pick(int who) { dig = 0; float a = Yaw(-lean) + N(who == 1 ? 42 : 30), room = (limit - Risk); foeAng = a; foeGo = Mathf.Clamp(R(.07f, .20f) + (room < .25f ? -.08f : 0), .05f, .3f); }
-    void Tip() { down = true; digging = false; won[1 - turn]++; wait = 1.9f; Snd("whoosh", .6f, .6f); Snd("shut", .6f, .7f); Shake(.4f); Pop("쓰러졌다", new V3(0, 1.8f, 0), turn == 0 ? Sky : Yellow); if (turn == 0) Say(foe, "네가 건드렸다.", "이마 대."); else Say(foe, "방금 바람이었어.", "모래가 이상해."); }
+    void Tip() { down = true; digging = false; won[1 - turn]++; wait = 1.9f; Snd("whoosh", .6f, .6f); Snd("shut", .6f, .7f); Shake(.4f); Pop("쓰러졌다", new V3(0, 1.8f, 0), turn == 0 ? Sky : Yellow); if (turn == 0) Say(foe, "네가 건드렸다.", "이마 대."); else Say(foe, "아, 숨 쉬어서.", "모래가 이상해."); }
     public override In Bot(float dt) { var i = new In(); if (turn != 0 || down) return i; if (!digging && wait < 0) { Pick(0); dig = 0; } i.aim = V(Turn(V2.up, -foeAng)); i.hold = wait < 0 && (!digging || dig < foeGo); return i; }
 }
 
@@ -202,7 +202,7 @@ public class Land : Game
     void Claim()
     {
         int c = 0; for (int k = 0; k < own.Length; k++) { if (own[k] != 0) continue; var q = Cell(k); bool ins = false; for (int a = 0, b = path.Count - 1; a < path.Count; b = a++) if (path[a].y > q.y != path[b].y > q.y && q.x < (path[b].x - path[a].x) * (q.y - path[a].y) / (path[b].y - path[a].y) + path[a].x) ins = !ins; if (ins) { own[k] = turn + 1; c++; } }
-        Paint(); int per = Mathf.RoundToInt(c * 100f / own.Length); Pop(per > 0 ? $"{per}% 먹음" : "먹은 땅 없음", V(path[1], .4f), turn == 0 ? Yellow : Sky); Bip(400, 400 + c, .3f); Shake(.2f); if (turn == 1 && per > 8) Say(foe, "봤냐.", "여기도 내 땅."); Swap();
+        Paint(); int per = Mathf.RoundToInt(c * 100f / own.Length); Pop(per > 0 ? $"{per}% 먹음" : "먹은 땅 없음", V(path[1], .4f), turn == 0 ? Yellow : Sky); Bip(400, 400 + c, .3f); Shake(.2f); if (turn == 1 && per > 8) Say(foe, "됐다.", "여기도 내 땅."); Swap();
     }
     void Swap() { rounds++; int a = Count(1), b = Count(2); if (rounds >= Turns * 2 || a > 50 || b > 50) { End(a > b, $"{a}% 대 {b}%"); return; } Start(turn ^ 1); }
     public override In Bot(float dt) { var i = new In(); if (turn != 0 || go) return i; i = BotPull(i, dt, 1.4f, () => Turn(Shot(bend[3 - left] - p), N(5.5f)) * (1 + N(.05f)) / 6.6f); i.aim += V(p); return i; }

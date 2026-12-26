@@ -126,6 +126,7 @@ public class Acting : MonoBehaviour
 
     // 발은 디딘 데 붙어 있다가, 몸이 멀어지면 한 발씩 떼서 따라옴. 서서 미끄러지지 않게
     readonly Vector3[] foot = new Vector3[2], footA = new Vector3[2]; readonly float[] footT = { 1, 1 }, footS = { .2f, .2f }, footH = new float[2]; Vector3 bodyWas; public event System.Action Step;
+    [HideInInspector] public float quick = 4;      // 든 발이 따라가는 빠르기. 공 찰 때는 마우스를 그대로 따라가야 해서 올림
     public bool Down(int i) => footT[i] >= 1 && x[28 + i * 3] <= .06f && hop < .01f;
     Vector3 Spot(int i) { var p = transform.TransformPoint(new Vector3(ankle[i].x + x[27 + i * 3], 0, ankle[i].z + x[29 + i * 3])); p.y = transform.position.y; return p; }      // 자세대로면 발이 있을 자리
     void Feet(float dt)
@@ -135,7 +136,7 @@ public class Acting : MonoBehaviour
         for (int i = 0; i < 2; i++)
         {
             foot[i].y = at.y; var to = Spot(i); if (hop > .01f || Lag(i) > .7f) { foot[i] = to; footT[i] = 1; continue; }
-            if (Up(i)) { foot[i] = Vector3.MoveTowards(foot[i], to, dt * 4); footT[i] = 1; continue; }      // 자세가 들고 있는 발은 그냥 따라옴
+            if (Up(i)) { foot[i] = Vector3.MoveTowards(foot[i], to, dt * quick); footT[i] = 1; continue; }      // 자세가 들고 있는 발은 그냥 따라옴
             if (footT[i] < 1) { footT[i] = Mathf.Min(1, footT[i] + dt / footS[i]); foot[i] = Vector3.Lerp(footA[i], to, Mathf.SmoothStep(0, 1, footT[i])); if (footT[i] >= 1 && footH[i] > .026f) Step?.Invoke(); }
         }
         int k; if (footT[0] < 1 && footT[1] < 1) return;

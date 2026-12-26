@@ -45,7 +45,7 @@ public class Penalty : Game
         if (phase == 3) { if (save) ball.position += new V3(0, -1.2f, kick ? -4 : -4) * dt; else ball.position = new V3(ball.position.x, Mathf.Max(.15f, ball.position.y - 2.4f * dt), Mathf.Min(Gz + (land.y < Gh ? .8f : 9), ball.position.z + 5 * dt)); if (wait < 0) Next(); }
     }
     void Read(In i) { if (guess > -9) return; if (i.l) guess = 1; else if (i.r) guess = -1; else if (i.d || i.u) guess = 0; }   // 골대 쪽에서 봐서 왼쪽이 +x
-    void Done(bool g, string s) { phase = 3; wait = 1.25f; int k = kick ? 0 : 1; if (g) goal[k]++; bool nice = g == kick; Pop(s, ball.position + V3.up * .5f, nice ? Yellow : Sky); if (save) Snd("slap", .9f, .8f); Shake(nice ? .35f : .15f); if (g) { Puff(ball.position, White, 10, 2.4f, .1f); Bip(kick ? 520 : 400, kick ? 1040 : 160, .3f); } if (kick && g) Say(foe, "아 미끄러웠어.", "왼발이냐?"); else if (!kick && g) Say(foe, "골.", "봤냐, 봤냐.", "그쪽 아니지롱."); }
+    void Done(bool g, string s) { phase = 3; wait = 1.25f; int k = kick ? 0 : 1; if (g) goal[k]++; bool nice = g == kick; Pop(s, ball.position + V3.up * .5f, nice ? Yellow : Sky); if (save) Snd("slap", .9f, .8f); Shake(nice ? .35f : .15f); if (g) { Puff(ball.position, White, 10, 2.4f, .1f); Bip(kick ? 520 : 400, kick ? 1040 : 160, .3f); } if (kick && g) Say(foe, "아 미끄러웠어.", "왼발이냐?"); else if (!kick && g) Say(foe, "골.", "했다, 했다.", "그쪽 아니지롱."); }
     void Next() { shot++; int left0 = Mathf.Max(0, 5 - (shot + 1) / 2), left1 = Mathf.Max(0, 5 - shot / 2); bool end = shot < 10 ? goal[0] > goal[1] + left1 || goal[1] > goal[0] + left0 : shot % 2 == 0 && goal[0] != goal[1]; if (end) { End(goal[0] > goal[1], $"{goal[0]}대 {goal[1]}"); return; } kick = !kick; Turn_(); }
     V2 bAim; bool bset; float bre; public override In Bot(float dt)
     {

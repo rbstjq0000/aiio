@@ -51,7 +51,7 @@ public class Morae : Noli
     protected override IEnumerator Match()
     {
         turn = Random.Range(0, 2); while (score[0] < Goal && score[1] < Goal) { yield return Round(); turn = 1 - turn; }
-        yield return Result(score[0] >= Goal ? 0 : 1, null, score[0] >= Goal ? new[] { "바람 불었다, 바람.", "모래가 너무 말랐어." } : new[] { "욕심내면 안 된다니까.", "내가 놀이터 십 년이다." }); miss = Mathf.Clamp(miss + (score[0] >= Goal ? -.12f : .1f), .15f, .9f);
+        yield return Result(score[0] >= Goal ? 0 : 1, null, score[0] >= Goal ? new[] { "아, 욕심냈다.", "모래가 너무 말랐어." } : new[] { "욕심내면 안 된다니까.", "내가 놀이터 십 년이다." }); miss = Mathf.Clamp(miss + (score[0] >= Goal ? -.12f : .1f), .15f, .9f);
     }
     IEnumerator Round()
     {
@@ -99,7 +99,7 @@ public class Morae : Noli
     {
         phase = "쓰러짐"; talk.Hint(); hud.Tag(); him.reachW2 = 0; Eye(false); near = true; cam.To(new Vector3(-.10f, .30f, -.62f), new Vector3(0, .13f, 0), 36, .12f); pace = .35f; Body(w).Face(3); Snd("whoosh", .5f, .6f); var d = rule.tilt.sqrMagnitude > .01f ? rule.tilt.normalized : Vector2.right; float a = Mathf.Clamp(rule.tilt.magnitude, 4, 20), va = 20; float lie = 90 - Mathf.Atan2(rule.High(d * .20f), .20f) * Mathf.Rad2Deg;
         while (a < lie) { float dt = Time.deltaTime; va += 520 * Mathf.Sin(Mathf.Max(8, a) * Mathf.Deg2Rad) * dt; a = Mathf.Min(lie, a + va * dt); twig.localPosition = Vector3.Lerp(new Vector3(0, .018f, 0), On(d * .02f, .004f), a / lie); twig.localRotation = Quaternion.AngleAxis(a, new Vector3(d.y, 0, -d.x)); yield return null; }
-        for (int i = 0; i < 9; i++) { var p = d * (.04f + i * .033f); sand.Spray(On(p, .004f), .012f, new Vector3(d.x * .1f, .55f, d.y * .1f), .45f, 26); } Snd("tok", .8f, .7f); Snd("rustle", .5f, .8f); puffs.Dust(d * .2f, .5f, 10); cam.Shake(.35f); Rumble(.6f, .15f); pace = 1; hud.Big("쓰러졌다!", 1.1f, w == 1 ? Gold : Pale); near = false; Say(1, w == 0 ? "니가 했다! 내가 봤어!" : "아, 바람! 방금 바람!"); if (w == 1) him.Face(4); yield return new WaitForSeconds(1.2f);
+        for (int i = 0; i < 9; i++) { var p = d * (.04f + i * .033f); sand.Spray(On(p, .004f), .012f, new Vector3(d.x * .1f, .55f, d.y * .1f), .45f, 26); } Snd("tok", .8f, .7f); Snd("rustle", .5f, .8f); puffs.Dust(d * .2f, .5f, 10); cam.Shake(.35f); Rumble(.6f, .15f); pace = 1; hud.Big("쓰러졌다!", 1.1f, w == 1 ? Gold : Pale); near = false; Say(1, w == 0 ? "니가 했다! 내가 봤어!" : "아, 저절로 무너졌어!"); if (w == 1) him.Face(4); yield return new WaitForSeconds(1.2f);
     }
     protected override void Wipe() { sink = spill = 0; near = false; think = null; tool = MoraeRule.Hands; hud.Tag(); him.reachW2 = 0; if (sand != null) New(); }
 

@@ -37,7 +37,7 @@ public class Jungle : Game
     }
     void Tickle(Ape q)
     {
-        q.cool = q == a[0] ? 1 : 1.2f; Snd("rustle", .5f, 1.4f); bool hit = false; foreach (var o in a) if (Near(q, o) && o.stun <= 0 && !(o.u < .5f && o.fell)) { bool top = o.y == 5; if (q == a[0] && o.wind <= 0 && !top && Luck(.42f)) { hit = true; Pop("안 간지러움", o.k.head.position, White); o.cool = Mathf.Min(o.cool, .15f); continue; } Drop(o, 2); hit = true; Pop(o == a[0] ? "으하학" : "간질", o.k.head.position, o == a[0] ? Sky : Yellow); if (o == a[0]) Shake(.35f); else if (q == a[0]) Say(o.k, "아 하지 마.", "겨드랑이는 반칙이지.", "으하하 잠깐만."); if (top) Bip(300, 900, .15f); }
+        q.cool = q == a[0] ? 1 : 1.2f; Snd("rustle", .5f, 1.4f); bool hit = false; foreach (var o in a) if (Near(q, o) && o.stun <= 0 && !(o.u < .5f && o.fell)) { bool top = o.y == 5; if (q == a[0] && o.wind <= 0 && !top && Luck(.42f)) { hit = true; Pop("안 간지러움", o.k.head.position, White); o.cool = Mathf.Min(o.cool, .15f); continue; } Drop(o, 2); hit = true; Pop(o == a[0] ? "으하학" : "간질", o.k.head.position, o == a[0] ? Sky : Yellow); if (o == a[0]) Shake(.35f); else if (q == a[0]) Say(o.k, "아 하지 마.", "겨드랑이는 반칙이지.", "잠깐만, 잠깐만."); if (top) Bip(300, 900, .15f); }
         if (!hit && q == a[0]) Pop("허공", q.k.head.position, Sky);
     }
     public override void Tick(float dt, In i)

@@ -14,7 +14,7 @@ public class WalkTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Go()
     {
-        var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-walktest"); if (i < 0) return;
+        var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-walktest"); if (i < 0) return; Purse.memo = true;
         dir = a[i + 1]; Directory.CreateDirectory(dir); Application.runInBackground = true; InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
         // 진짜 마우스랑 키보드가 끼어들면 숫자가 흔들려서 떼어 내고 가짜를 붙임
         foreach (var d in InputSystem.devices.ToArray()) InputSystem.RemoveDevice(d);

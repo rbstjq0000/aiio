@@ -9,7 +9,7 @@ public class Yoyo : Noli
 {
     public Material stringMat; [HideInInspector] public YoyoRule rule; [HideInInspector] public string now = ""; [HideInInspector] public int trick, stage_n; Cord cord; readonly Transform[] yo = new Transform[2]; readonly Vector3[] line = new Vector3[9]; int who; Vector3 h; float want, val, jam, open, miss = .5f, tick; bool ok; readonly int[] used = new int[4]; string tagWas;
     static readonly string[] Name_ = { "내리고 올리기", "잠재우기", "강아지 산책", "세계일주" };
-    protected override string[] Hello => new[] { "요요 새로 샀다. 기술 따라 하기 하자.", "너 강아지 산책 할 줄 아나?" }; protected override string[] Again => new[] { "이번엔 안 봐준다.", "줄 새로 감았다. 와." }; protected override Acting.Pose Rest => Acting.Stand; protected override int Goal => 3; protected override float Big => 1.05f; protected override Vector3 Arm => new Vector3(.17f, -.33f, .02f); const float Fat = 1.45f;
+    protected override string[] Hello => new[] { "요요 새로 샀다. 기술 따라 하기 하자.", "너 강아지 산책 할 줄 아나?" }; protected override string[] Again => new[] { "나 줄 새로 갈았다.", "줄 새로 감았다. 와." }; protected override Acting.Pose Rest => Acting.Stand; protected override int Goal => 3; protected override float Big => 1.05f; protected override Vector3 Arm => new Vector3(.17f, -.33f, .02f); const float Fat = 1.45f;
     float Sg => who == 0 ? 1 : -1; Vector3 S(Vector3 p) => new Vector3(p.x * Sg, p.y, p.z * Sg); Vector3 Home => who == 0 ? new Vector3(-.40f, .72f, -.075f) : new Vector3(-.47f, .68f, -.10f);
 
     protected override void Set() { for (int w = 0; w < 2; w++) { yo[w] = Part("yo" + w, Vector3.zero); yo[w].localScale = Vector3.one * (YoyoRule.R / .0283f * Fat); yo[w].gameObject.SetActive(false); var b = new MaterialPropertyBlock(); b.SetColor("_BaseColor", new Color(.74f, .74f, .74f)); yo[w].GetComponent<Renderer>().SetPropertyBlock(b); } cord = new Cord(stage, stringMat, line.Length, 6); }
@@ -44,7 +44,7 @@ public class Yoyo : Noli
             for (int i = 0; i < 2; i++) { int w = i == 0 ? f : 1 - f; yield return Try(w); if (!ok) { score[w]--; Count(); } last = $"{(w == 0 ? "나" : "덕배")} {Name_[trick]} {Need_()} {(ok ? "됨" : "안 됨")}, 남은 것 {score[0]} 대 {score[1]}"; }
             f = 1 - f; if (score[0] <= 0 && score[1] <= 0) { score[0] = score[1] = 1; Count(); hud.Big("둘 다 하나씩 더!", 1.1f); yield return new WaitForSeconds(.9f); } else if (score[0] <= 0 || score[1] <= 0) break;
         }
-        int win = score[0] > 0 ? 0 : 1; Off(); hud.Tag(); yield return Result(win, null, win == 0 ? new[] { "내 거 줄이 꼬여서 그래.", "너 집에서 연습했지?" } : new[] { "요요는 손목이다, 손목.", "강아지가 말을 안 듣지?" }); miss = Mathf.Clamp(miss + (win == 0 ? -.10f : .10f), .10f, .85f);
+        int win = score[0] > 0 ? 0 : 1; Off(); hud.Tag(); yield return Result(win, null, win == 0 ? new[] { "내 거 줄이 꼬여서 그래.", "어, 그거 어떻게 했어?" } : new[] { "팔 말고 손을 탁 내려.", "강아지가 말을 안 듣지?" }); miss = Mathf.Clamp(miss + (win == 0 ? -.10f : .10f), .10f, .85f);
     }
     string Need_() => trick == 0 ? $"{want:0}번 이어서" : trick == 1 ? $"{want:0.0}초" : trick == 2 ? $"{want * 100:0}센티" : $"{want:0}바퀴";
     void See(int w, float sec) { if (w == 0 && trick == 3) cam.To(new Vector3(-.74f, .95f, .05f), new Vector3(-.10f, .74f, -.05f), 78, sec, .1f); else if (w == 0) cam.To(new Vector3(-.70f, .97f, .02f), new Vector3(-.37f, .43f, -.05f), 58, sec, .1f); else cam.To(new Vector3(-.62f, .90f, -.36f), new Vector3(.46f, trick == 3 ? .74f : .60f, -.02f), trick == 3 ? 62 : 58, sec); }
@@ -70,7 +70,7 @@ public class Yoyo : Noli
             }
             pace = 1; if (bad != null) break; if (trick == 0) { done++; if (done < want) { hud.Big(done + "!", .5f); continue; } } ok = true; break;
         }
-        talk.Hint(); now = ""; phase = w + "끝"; if (ok) { hud.Big("성공!", .9f, w == 0 ? Gold : Pale); Snd("yay", .45f, 1.1f); if (w == 0) Say(1, "어, 하네?", "제법인데."); else { him.Face(2); Say(1, "이 정도야 뭐.", "봤나?"); } } else { hud.Big(bad ?? "실패", .9f, w == 0 ? Pale : Gold); Snd("aww", .35f, 1.1f); if (w == 1) { him.Face(4); Say(1, "아, 줄이 짧아서.", "방금 건 연습이다."); } else if (Random.value < .6f) Say(1, "힘을 더 줘야지.", "채는 게 늦었다."); }
+        talk.Hint(); now = ""; phase = w + "끝"; if (ok) { hud.Big("성공!", .9f, w == 0 ? Gold : Pale); Snd("yay", .45f, 1.1f); if (w == 0) Say(1, "어, 하네?", "어, 되네."); else { him.Face(2); Say(1, "오, 됐다.", "봤나?"); } } else { hud.Big(bad ?? "실패", .9f, w == 0 ? Pale : Gold); Snd("aww", .35f, 1.1f); if (w == 1) { him.Face(4); Say(1, "아, 줄이 짧아서.", "아, 줄 꼬였어."); } else if (Random.value < .6f) Say(1, "힘을 더 줘야지.", "채는 게 늦었다."); }
         for (float x = 0; x < 1.0f; x += Time.deltaTime) { Run(Time.deltaTime); yield return null; } him.Face(0);
     }
     protected override void Wipe() { StopAllCoroutines(); pace = 1; now = ""; Off(); hud.Tag(); him.reachW = 0; }

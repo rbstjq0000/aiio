@@ -73,7 +73,10 @@ public abstract class Duel : Thing
 
     // ── 자주 쓰는 것 ──
     protected void Snd(string n, float v = 1, float p = 1) => Sfx.Play(ear, n, v, p);
-    protected void Say(int w, params string[] s) { var t = s[Random.Range(0, s.Length)]; for (int i = 0; i < 6 && s.Length > 1 && t == lastSaid[w]; i++) t = s[Random.Range(0, s.Length)]; lastSaid[w] = t; talk.Tell(Body(w).Head, t, w == 0, true); Voice.Say(w == 0 ? mouth0 : mouth1, t, w == 0 ? 1.10f : .94f); }
+    // 여러 말 가운데 한 지 제일 오래된 것. 안 한 게 있으면 그중에 아무거나
+    static readonly System.Collections.Generic.Dictionary<string, int> said = new System.Collections.Generic.Dictionary<string, int>(); static int saidN;
+    public static string Fresh(string[] s) { string best = s[0]; float low = float.MaxValue; foreach (var q in s) { float k = (said.TryGetValue(q, out var n) ? n : -99) + Random.value * .9f; if (k < low) { low = k; best = q; } } said[best] = ++saidN; return best; }
+    protected void Say(int w, params string[] s) { var t = Fresh(s); lastSaid[w] = t; talk.Tell(Body(w).Head, t, w == 0, true); Voice.Say(w == 0 ? mouth0 : mouth1, t, w == 0 ? 1.10f : .94f); }
     protected bool Talking(int w) => talk.Telling(w == 0);
     protected IEnumerator After(float s, System.Action f) { yield return new WaitForSeconds(s); f(); }
     protected IEnumerator Reach(Acting b, Vector3 at, float sec, float arc = .5f)

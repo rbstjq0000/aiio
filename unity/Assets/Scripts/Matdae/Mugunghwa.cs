@@ -33,7 +33,7 @@ public class Mugunghwa : Tte
             if (mine2) { hud.Big("1점!", 1.5f, Gold); Snd("win", .5f); My.a.Face(2); } else if (hitter != null && it != 0 && next != My) hud.Big($"{hitter.name}한테 뺏겼다", 1.5f, Pale); if (next == null) Tell(It, "아, 또 나야?", "다시, 다시!"); else if (next == My) { hud.Big("내가 술래", 1.5f, Pale); Snd("aww", .5f); if (it != 0) Tell(It, "잡았다! 네가 술래.", "아싸, 술래 탈출!"); } else { if (hitter == null) hud.Big($"{next.name} 술래", 1.5f, Gold); Tell(next, "아 뭐야, 나 안 잡혔어.", "치, 다시 해.", "내가 술래야?"); next.a.Face(4); }
             for (float t = 0; t < w; t += Time.deltaTime) { Frame(0, false); yield return null; } it = next == null ? it : next.id;
         }
-        cam.roll = 0; foreach (var k in kid) { k.f.still = false; k.f.arms = 0; if (k.m.down) Up(k); } bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .12f : -.12f), .05f, .95f); yield return End(win, $"{score[0]} 대 {score[1]}", win ? new[] { "너 안 움직이는 거 진짜 잘한다.", "내일은 안 봐준다." } : new[] { "너 다 움직이는 거 보였어.", "술래 체질이네." });
+        cam.roll = 0; foreach (var k in kid) { k.f.still = false; k.f.arms = 0; if (k.m.down) Up(k); } bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .12f : -.12f), .05f, .95f); yield return End(win, $"{score[0]} 대 {score[1]}", win ? new[] { "너 안 움직이는 거 진짜 잘한다.", "내일은 내가 술래 안 해." } : new[] { "너 다 움직이는 거 보였어.", "술래 체질이네." });
     }
     // 다 같이 모여서 끝내기
     protected IEnumerator End(bool win, string big, string[] says)

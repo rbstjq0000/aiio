@@ -27,7 +27,7 @@ public static class OjingField
 public class Ojing : Tte
 {
     public static float hard = .25f; const float Limit = 80;
-    protected override string[] Hello => new[] { "오징어 하자! 판 그린다, 비켜!", "오징어 할 사람! 세 명씩 편먹자." }; protected override string[] Again => new[] { "또 붙어? 이번엔 안 봐줘.", "금 다시 그어야겠다." }; protected override Acting.Pose Rest => Acting.Stand; protected override int Goal => 2; protected override float Big => .90f;
+    protected override string[] Hello => new[] { "오징어 하자! 판 그린다, 비켜!", "오징어 할 사람! 세 명씩 편먹자." }; protected override string[] Again => new[] { "또 해? 편 다시 먹자.", "금 다시 그어야겠다." }; protected override Acting.Pose Rest => Acting.Stand; protected override int Goal => 2; protected override float Big => .90f;
     protected override Vector3 Stand_(int w) => new Vector3(-.6f, 0, w == 0 ? .4f : -.4f); protected override float Turn(int w) => 90; public override Vector3 Mark => Here ? base.Mark : W(new Vector3(-.3f, .9f, 0)); public override float Far(Vector3 who) { var p = L(who); return Mathf.Max(0, new Vector2(p.x + .6f, p.z - .4f).magnitude - .9f); }
 
     class Role { public bool atk, up, dead, gateIn; public float cool, wind, power, wait, side = 1, big, rest, grab; public Vector2 dir, was; public Kid foe; public int foot; public bool pull, air; public float airT, airU, high; public Vector2 goal; }

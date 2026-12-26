@@ -39,15 +39,15 @@ public class IceBox : Thing
             // 처음엔 고무가 붙어서 안 열리다가 확 젖혀짐. 손은 닿는 데까지만 밀고 뗌
             Lid(Mathf.Pow(Ease(u), 1.5f)); if (u < .5f) g.at = Handle; g.w = 1 - Ease(Mathf.Clamp01((u - .45f) / .4f)); b.tiptoe = .35f + .65f * Mathf.Sin(u * Mathf.PI);
         });
-        t.Lady(false, "하나만 꺼내라, 하나만.", "맨 밑에 게 제일 시원하다, 얘.", "휘젓지 마라. 다 녹는다.", "삼백 원이다, 얘. 삼백 원."); float at = b.tiptoe;
+        t.Lady(false, "하나만 꺼내라.", "맨 밑에 게 제일 시원하다, 얘.", "휘젓지 마라. 다 녹는다.", "이백 원이다, 얘."); float at = b.tiptoe;
         yield return Over(.26f, u => { Rim(t, Ease(u)); b.lean = Mathf.Lerp(12, 27, Ease(u)); b.tiptoe = Mathf.Lerp(at, .75f, Ease(u)); });
         t.talk.Hint("A D", "고르기", "E", "꺼내기", "Esc", "닫기"); float time = 0; bool took = false, moved = false, nag = false;
         while (true)
         {
             yield return null; time += Time.deltaTime; Bars(Time.deltaTime); Rim(t, 1); t.talk.Mark(bars[sel].position + Vector3.up * .07f, "E", Names[sel]); t.eye.position = Vector3.Lerp(t.eye.position, bars[sel].position, 1 - Mathf.Exp(-7 * Time.deltaTime));
             float m = Pad.Move.x; if (Mathf.Abs(m) < .4f) moved = false; else if (!moved) { moved = true; int s = Mathf.Clamp(sel + (m > 0 ? 1 : -1), 0, 2); if (s != sel) { sel = s; Sfx.Play(t.ear, "rustle", .25f, 1.5f); } }
-            if (time > 6.5f && !nag) { nag = true; t.Lady(true, "문 열어 놓으면 전기세 나간다, 얘. 전기세.", "아직도 고르니. 해 떨어지겠다.", "냉기 다 나간다. 그게 다 돈이야, 돈."); }
-            if (Pad.Use) { took = true; break; }
+            if (time > 6.5f && !nag) { nag = true; t.Lady(true, "문 열어 놓지 마라. 전기세 나간다.", "아직도 고르니.", "냉기 다 나간다, 얘."); }
+            if (Pad.Use) { if (gift || Purse.Won >= Won_) { took = true; break; } Sfx.Play(t.ear, "tok", .4f, .8f); t.Me(Purse.Won == 0 ? "돈 없는데." : $"{Won_ - Purse.Won}원 모자라네."); time = 0; }
             if (Pad.Back || Pad.Move.y < -.6f) break;
         }
         t.talk.Hint(); mist.Stop();
@@ -66,11 +66,12 @@ public class IceBox : Thing
         // 봉지 뜯기
         t.Unlook(); var me = bars[sel]; int which = sel; Sfx.Play(t.ear, "rustle", .9f); var c = t.transform;
         yield return Over(.5f, u => { g.at = c.TransformPoint(new Vector3(.06f, .84f, .23f + .012f * Mathf.Sin(u * 40))); h.w = Ease(Mathf.Clamp01(u * 4)) * (1 - Ease(Mathf.Clamp01(u * 4 - 3))); h.ext = .05f; h.at = c.TransformPoint(new Vector3(-.02f - .05f * u, .86f + .05f * u, .24f)); });
-        me.gameObject.SetActive(false); me.SetParent(home, false); Put(); eaten++;
+        if (gift) gift = false; else { Purse.Money(-Won_); Sfx.Play(t.ear, "coin", .6f); } me.gameObject.SetActive(false); me.SetParent(home, false); Put(); eaten++;
         t.Take(stick, pops[which], Taste[which], () => { stick.SetParent(home, false); pops[which].SetParent(home, false); me.gameObject.SetActive(true); });
         if (eaten % 3 == 0) t.Lady(false, "그러다 배탈 난다, 얘.", "오늘 벌써 몇 개째니."); else if (Random.value < .5f) t.Lady(false, "막대기 버리지 마라. 하나 더 나올지 아니.", "흘리지 말고 먹어라, 얘.");
     }
 
+    const int Won_ = 200; public static bool gift;      // 오락기 일 등 하면 할머니가 하나 그냥 줌
     void Put() { for (int i = 0; i < 3; i++) { bars[i].localPosition = rest[i]; bars[i].localRotation = turn[i]; up[i] = 0; } }
 
     public override bool Still(Toucher t, int k)

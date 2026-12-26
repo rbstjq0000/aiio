@@ -92,7 +92,7 @@ public class Dalgo : Noli
     void Hear(int w, int r, float dt)
     {
         float v = w == 0 ? 1 : .35f; if (r == 1 && (tick -= dt) < 0) { tick = Random.Range(.09f, .12f); Snd("click", .18f * v, Random.Range(1.7f, 2.3f)); if (w == 0) c[0].Crumb(tip); }
-        if (r == 2) { Snd("clack", .5f * v, 1.8f); if (w == 0) { cam.Punch(.2f); Rumble(.3f, .06f); } } if (r == 3) { Snd("ttak", .9f * v, 1.5f); if (w == 0) { cam.Shake(.3f); Rumble(.8f, .2f); hud.Big("뿌러졌다!", 1.1f, Pale); Say(1, "으하하, 뿌러졌다!", "야, 소리 들었냐?"); } else { hud.Big("덕배 뿌러짐!", 1.1f, Gold); Say(1, "아아! 거의 다 했는데!", "아 뿌러졌다!"); him.Face(4); } }
+        if (r == 2) { Snd("clack", .5f * v, 1.8f); if (w == 0) { cam.Punch(.2f); Rumble(.3f, .06f); } } if (r == 3) { Snd("ttak", .9f * v, 1.5f); if (w == 0) { cam.Shake(.3f); Rumble(.8f, .2f); hud.Big("뿌러졌다!", 1.1f, Pale); Say(1, "뿌러졌다! 나 한 입만.", "야, 소리 들었냐?"); } else { hud.Big("덕배 뿌러짐!", 1.1f, Gold); Say(1, "아아! 거의 다 했는데!", "아 뿌러졌다!"); him.Face(4); } }
     }
     // 덕배가 가끔 내 쪽을 봄. 볼 때 침 바르면 걸림
     void Peek(float dt) { if ((lookT -= dt) < 0) { eyes = !eyes && !c[1].broke || c[1].broke; lookT = eyes ? Random.Range(.9f, 1.7f) : Random.Range(2.5f, 5f); if (eyes) Snd("creak", .15f, 1.6f); } look = Mathf.MoveTowards(look, eyes ? 1 : 0, dt * 5); him.See(Vector3.Lerp(pivot[1].position, me.Head.position, look), 1); }

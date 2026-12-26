@@ -12,7 +12,7 @@ public class Paeng : Duel
     public Material topMat; public Mesh[] parts; public Transform pan; public Sprite[] marks; readonly Dictionary<string, Mesh> mesh = new Dictionary<string, Mesh>();
     public PaengRule rule; public readonly int[] score = new int[2]; public readonly Paengi[] top = { new Paengi(0, 0, 0), new Paengi(1, 1, 1) }; readonly TopView[] view = new TopView[2]; readonly Transform[] gun = new Transform[2], cord = new Transform[2]; Ring ring; AudioSource hum0, hum1; public const int Goal = 3;
 
-    protected override string[] Hello => new[] { "야, 팽이 있냐? 판도 있다. 붙자." }; protected override string[] Again => new[] { "또 붙게? 부품 갈고 와라.", "이번엔 진짜 안 봐준다." };
+    protected override string[] Hello => new[] { "야, 팽이 있냐? 판도 있다. 붙자." }; protected override string[] Again => new[] { "또 붙게? 부품 갈고 와라.", "나 링 바꿔 끼웠다." };
     protected override void Start()
     {
         foreach (var m in parts) mesh[m.name] = m; ring = new Ring(stage, ringMat, (x, z) => { float r = Mathf.Sqrt(x * x + z * z); return PaengRule.High(Mathf.Min(r, PaengRule.R)); }); hum0 = Hum(); hum1 = Hum(); base.Start(); Lay();
@@ -146,7 +146,7 @@ public class Paeng : Duel
         {
             for (int w = 0; w < 2; w++) { var s = rule.s[w]; if (s.live || !s.gone && !s.dead) { s.angle += 4000 * Time.unscaledDeltaTime; view[w].Follow(s, 0); } } me.reachW = me.reachW2 = him.reachW = him.reachW2 = 0; sasin.Him = him.transform.position; sasin.Me = me.transform.position; him.See(sasin.ho.body.enabled && !sasin.yong.body.enabled ? cam.transform.position : sasin.yong.Head); me.See(sasin.yong.body.enabled ? sasin.ho.body.enabled ? sasin.ho.Head : cam.transform.position : sasin.ho.Head);
         });
-        cam.clear = false; hud.Dim(false); Eye(true); me.Go(Peer, 3, .8f); him.Go(Peer, 2.4f, .8f); me.Face(5); him.Face(5); if (yongs == 1) Say(1, "봤냐, 내 백호!", "청룡 좀 치네?"); else if (Random.value < .5f) Say(1, "내 백호가 이겼어!", "아 방금 건 비긴 거다!", "용이 뭐 그렇게 세냐!");
+        cam.clear = false; hud.Dim(false); Eye(true); me.Go(Peer, 3, .8f); him.Go(Peer, 2.4f, .8f); me.Face(5); him.Face(5); if (yongs == 1) Say(1, "내 백호가 이겼다!", "청룡 좀 치네?"); else if (Random.value < .5f) Say(1, "내 백호가 이겼어!", "같이 멈췄잖아!", "용이 뭐 그렇게 세냐!");
     }
     static readonly Acting.Pose Cry = new Acting.Pose().Hip(0, -.26f, .02f, 10).Back(6, 0, 0, 4, 0, 0).Head(-4).Hand(.16f, .60f, .60f, -.30f, .50f, .06f).Elbow(1.5f, 1.5f, .3f, .3f).Foot(.13f, 0, .10f, -.13f, 0, -.06f).Tip(6, 6, 20, -20);      // 팔 뻗고 소리침
 
@@ -184,7 +184,7 @@ public class Paeng : Duel
     {
         var at = new Vector3(b.at.x, PaengRule.High(b.at.magnitude) + .034f, b.at.y); var way = new Vector3(b.way.x, .3f, b.way.y); if (b.rim) { if (Time.time > hush) { hush = Time.time + .07f; Snd("clack", .25f + .5f * b.power, Random.Range(.8f, 1.1f)); if (b.power > .4f) { Snd("scrape", .3f); puffs.Spark(at, way, 3); } } return; }
         bumps++; biggest = Mathf.Max(biggest, b.power); Snd("clang", .30f + .70f * b.power, Random.Range(.88f, 1.12f) * (1.15f - .25f * b.power)); puffs.Spark(at, way, (int)(4 + 20 * b.power)); puffs.Spark(at, -way, (int)(3 + 12 * b.power)); cam.Shake(.10f + .45f * b.power); if (b.power > .45f) { cam.Punch(1.6f * b.power); Rumble(b.power, .1f); } hot = at;
-        if (b.power > .62f && slowT <= -.9f) { slowT = .26f + .20f * b.power; Snd("ttakbig", .5f); StartCoroutine(Flash(b.at, b.power)); foreach (var a in new[] { me, him }) { a.Kick(3, -30); a.Face(3); } if (Random.value < .5f) Say(Random.Range(0, 2), "우와!", "으악!", "박았다!", "불꽃 봤냐!"); }
+        if (b.power > .62f && slowT <= -.9f) { slowT = .26f + .20f * b.power; Snd("ttakbig", .5f); StartCoroutine(Flash(b.at, b.power)); foreach (var a in new[] { me, him }) { a.Kick(3, -30); a.Face(3); } if (Random.value < .5f) Say(Random.Range(0, 2), "우와!", "으악!", "박았다!", "불꽃 튄다!"); }
     }
     IEnumerator Flash(Vector2 at, float k) { for (float t = 0; t < .18f; t += Time.unscaledDeltaTime) { float u = t / .18f; ring.Set(at, Mathf.Lerp(.03f, .07f + .07f * k, 1 - (1 - u) * (1 - u)), new Color(1, .95f, .7f, .9f * (1 - u))); yield return null; } ring.Hide(); }
 
@@ -217,7 +217,7 @@ public class Paeng : Duel
     IEnumerator Jolt() { var p = pan.localPosition; for (float x = 0; x < .3f; x += Time.deltaTime) { pan.localPosition = p + new Vector3(Mathf.Sin(x * 60) * .010f, 0, 0) * (1 - x / .3f); yield return null; } pan.localPosition = p; }
     IEnumerator Busted()
     {
-        pace = 1; phase = "걸림"; near = false; Eye(false); hud.Big("반칙!", 1.1f, Gold); Snd("tok", 1, .7f); him.Face(6); him.Go(Acting.Point, 4, .55f); me.Face(3); me.Go(Acting.Shock, 3.4f, .5f); him.See(me.Head.position); me.See(him.Head.position); cam.To(new Vector3(0, .86f, -2.3f), new Vector3(0, .66f, 0), 37, .22f); StartCoroutine(After(.6f, () => Say(1, "야! 방금 판 찼지! 반칙이야!", "너 발로 찼잖아! 다 봤다!"))); yield return new WaitForSeconds(2.2f); me.Face(4); Say(0, "발이 미끄러졌어...", "안 찼는데...", "바람 분 거 아냐?"); yield return new WaitForSeconds(1.2f); Give(1, 1); yield return new WaitForSeconds(.6f); Back();
+        pace = 1; phase = "걸림"; near = false; Eye(false); hud.Big("반칙!", 1.1f, Gold); Snd("tok", 1, .7f); him.Face(6); him.Go(Acting.Point, 4, .55f); me.Face(3); me.Go(Acting.Shock, 3.4f, .5f); him.See(me.Head.position); me.See(him.Head.position); cam.To(new Vector3(0, .86f, -2.3f), new Vector3(0, .66f, 0), 37, .22f); StartCoroutine(After(.6f, () => Say(1, "야! 방금 판 찼지! 반칙이야!", "너 발로 찼잖아! 다 봤다!"))); yield return new WaitForSeconds(2.2f); me.Face(4); Say(0, "줄이 덜 감겼나...", "안 찼는데...", "판이 기울었나?"); yield return new WaitForSeconds(1.2f); Give(1, 1); yield return new WaitForSeconds(.6f); Back();
     }
 
     void Give(int w, int n) { score[w] = Mathf.Min(Goal, score[w] + n); Marks(); Snd("ting", .5f, w == 0 ? 1.1f : .85f); hud.Big($"{(w == 0 ? "나" : "덕배")} {n}점!", 1.0f, w == 0 ? Gold : Cream); }
@@ -238,7 +238,7 @@ public class Paeng : Duel
             hud.Big("멈췄다!", 1.0f, Gold); Snd("wob", .8f); var q0 = v.localRotation; var p = v.localPosition; float turn = s.turn; view[l].Still();
             for (float x = 0; x < .9f; x += Time.deltaTime) { float u = x / .9f, lean = Mathf.Lerp(s.lean, 62, Mathf.SmoothStep(0, 1, u * 1.5f)); turn += (900 - 700 * u) * Time.deltaTime; var to = Quaternion.AngleAxis(lean + 3 * Mathf.Sin(x * 60) * (1 - u), new Vector3(Mathf.Cos(turn * Mathf.Deg2Rad), 0, Mathf.Sin(turn * Mathf.Deg2Rad))); v.localRotation = Quaternion.Slerp(q0, to, Mathf.Clamp01(x * 9)); v.localPosition = p + Vector3.up * .012f * Mathf.Clamp01(u * 2); pace = Mathf.MoveTowards(pace, 1, Time.unscaledDeltaTime * 1.2f); Spin(w, Time.deltaTime); yield return null; }
         }
-        pace = 1; near = false; phase = "점수"; Eye(false); cam.To(new Vector3(0, .86f, -2.45f), new Vector3(0, .68f, 0), 37, .35f); var win = Body(w); var lose = Body(l); win.Go(Acting.Cheer, 3.2f, .5f); win.Face(2); lose.Go(Acting.Shock, 3, .5f); lose.Face(3); StartCoroutine(Hop(win, 2)); Look(v.position); Give(w, rule.Point); if (w == 0) Say(0, "아싸!", "봤냐? 봤지!", rang ? "날려 버렸다!" : "내가 더 오래 돌았다!"); else Say(1, "으하하, 어떠냐!", rang ? "저기까지 날아갔네!" : "내 건 아직도 돈다!", "이게 실력이다.");
+        pace = 1; near = false; phase = "점수"; Eye(false); cam.To(new Vector3(0, .86f, -2.45f), new Vector3(0, .68f, 0), 37, .35f); var win = Body(w); var lose = Body(l); win.Go(Acting.Cheer, 3.2f, .5f); win.Face(2); lose.Go(Acting.Shock, 3, .5f); lose.Face(3); StartCoroutine(Hop(win, 2)); Look(v.position); Give(w, rule.Point); if (w == 0) Say(0, "아싸!", "밀어냈다!", rang ? "날려 버렸다!" : "내가 더 오래 돌았다!"); else Say(1, "네 거 튕겨 나갔다!", rang ? "저기까지 날아갔네!" : "내 건 아직도 돈다!", "아직도 도네, 내 거.");
         for (float x = 0; x < 1.2f; x += Time.deltaTime) { Spin(w, Time.deltaTime); yield return null; } lose.Face(4); lose.Go(Acting.Sulk); if (l == 0) Say(0, "아, 진짜.", "아깝다.", "촉을 바꿔 볼까."); else Say(1, "어? 이럴 리가 없는데.", "바닥이 이상해.", "야, 아직 안 끝났어."); for (float x = 0; x < .9f; x += Time.deltaTime) { Spin(w, Time.deltaTime); yield return null; } Back(); yield return new WaitForSeconds(.7f);
     }
     // 이긴 팽이는 계속 돎
@@ -247,7 +247,7 @@ public class Paeng : Duel
     IEnumerator Finish(int w)
     {
         phase = "끝남"; Eye(false); var b = Body(w); var o = Body(1 - w); hud.Big(w == 0 ? "이겼다!" : "졌다", 2.0f, w == 0 ? Gold : Pale); Snd(w == 0 ? "win" : "lose", .8f); cam.To(new Vector3(0, .88f, -2.75f), new Vector3(0, .76f, 0), 36, .6f); b.See(o.Head.position); o.See(b.Head.position); b.Face(2); o.Face(4); b.Go(Acting.Cheer, 3.2f, .5f); o.Go(Acting.Sulk); StartCoroutine(Hop(b, 4)); for (int i = 0; i < 3; i++) { puffs.Bits(new Vector2(Random.Range(-.3f, .3f), 0), 14); yield return new WaitForSeconds(.5f); }
-        if (w == 0) { Say(1, "아, 촉이 닳아서 그래. 다시 해, 다시!", "너 그거 어디서 샀어? 나도 살래."); him.Face(4); me.Go(Acting.Hips); } else { Say(1, "하하, 부품 좀 바꿔 봐라.", "내가 우리 반 일 등이다."); him.Go(Acting.Hips); } yield return new WaitForSeconds(.9f);
+        if (w == 0) { Say(1, "아, 촉이 닳아서 그래. 다시 해, 다시!", "너 그거 어디서 샀어? 나도 살래."); him.Face(4); me.Go(Acting.Hips); } else { Say(1, "너 무거운 링 써 봐.", "세 판 다 내가 이겼다."); him.Go(Acting.Hips); } yield return new WaitForSeconds(.9f);
     }
     Sprite[] icons; protected override void Clean() { if (icons != null) { hud.icons = icons; icons = null; } if (sasin) sasin.Gone(); cam.clear = false; hud.Dim(false); ring.Hide(); hum0.Stop(); hum1.Stop(); foreach (var v in FindObjectsByType<TopView>(FindObjectsSortMode.None)) if (v != view[0] && v != view[1]) Destroy(v.gameObject); foreach (Transform t in stage) if (t.name.Length == 3 && char.IsDigit(t.name[2])) Destroy(t.gameObject); loaded[0] = loaded[1] = false; Lay(); }
 }

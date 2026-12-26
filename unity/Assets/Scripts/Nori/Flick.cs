@@ -124,7 +124,7 @@ public class Eraser : Game
             if (r.u >= 1)
             {
                 shot = false; Snd("wood", .7f, .8f); Puff(V(r.p, 1.05f), White, 5, 1, .05f);
-                if (Mathf.Abs(r.p.x) > W || Mathf.Abs(r.p.y) > D) { won[1 - turn]++; calm = 1.3f; Pop("떨어졌다", V(r.p, 1.2f), turn == 0 ? Sky : Yellow); if (turn == 0) Say(foe, "아싸 내 거.", "잘 쓸게."); else Say(foe, "아 책상 기울었어.", "무효. 바람 불었어."); }
+                if (Mathf.Abs(r.p.x) > W || Mathf.Abs(r.p.y) > D) { won[1 - turn]++; calm = 1.3f; Pop("떨어졌다", V(r.p, 1.2f), turn == 0 ? Sky : Yellow); if (turn == 0) Say(foe, "아싸 내 거.", "잘 쓸게."); else Say(foe, "아 책상 기울었어.", "아, 살살 쳤다."); }
                 else if (Over(r, rub[1 - turn])) { won[turn]++; calm = 1.3f; Pop("올라탔다", V(r.p, 1.3f), turn == 0 ? Yellow : Sky); Shake(.3f); Bip(600, 1400, .2f); if (turn == 0) Say(foe, "그거 새 거란 말이야.", "걸친 거지 탄 게 아니야."); else Say(foe, "이거 향기 난다.", "고마워."); }
                 else { turn ^= 1; wait = .7f; }
             }

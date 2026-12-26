@@ -63,7 +63,7 @@ public class Rpg : Noli
     IEnumerator End(int w)
     {
         now = ""; phase = "끝남"; talk.Hint(); hud.Tag(); score[w] = 1; score[1 - w] = 0; last = w == 0 ? $"마왕 잡음, 하트 {rule.hp}" : $"{Room_[rule.room]}에서 짐"; if (w == 0) { hud.Big("마왕 잡음!", 2, Gold); Snd("win", .8f); cam.Shake(.4f); Eyes(.3f, .6f); yield return new WaitForSeconds(1.6f); } else { hud.Big("게임 오버", 1.8f, Pale); Snd("lose", .7f); yield return new WaitForSeconds(1.3f); }
-        Eye(false); cam.To(new Vector3(.02f, .56f, -1.50f), new Vector3(0, .24f, 0), 39, .6f); (w == 0 ? me : him).Go(Hak.Eager); me.Face(w == 0 ? 2 : 4); him.Face(w == 0 ? 3 : 2); me.See(him.Head.position); him.See(me.Head.position); if (w == 0) Say(1, "말도 안 돼. 마왕 피 백으로 고친다.", "내일 2탄 그려 온다. 기다려."); else Say(1, "으하하! 내 마왕 세지?", rule.room == 0 ? "야, 첫 장에서 죽는 게 어딨어." : "거의 다 왔었는데."); yield return new WaitForSeconds(2);
+        Eye(false); cam.To(new Vector3(.02f, .56f, -1.50f), new Vector3(0, .24f, 0), 39, .6f); (w == 0 ? me : him).Go(Hak.Eager); me.Face(w == 0 ? 2 : 4); him.Face(w == 0 ? 3 : 2); me.See(him.Head.position); him.See(me.Head.position); if (w == 0) Say(1, "말도 안 돼. 마왕 피 백으로 고친다.", "내일 2탄 그려 온다. 기다려."); else Say(1, "내 마왕 피 만이야.", rule.room == 0 ? "야, 첫 장에서 죽는 게 어딨어." : "거의 다 왔었는데."); yield return new WaitForSeconds(2);
     }
 
     // 새 장. 종이를 넘기고 덕배가 괴물을 하나씩 그려 넣음

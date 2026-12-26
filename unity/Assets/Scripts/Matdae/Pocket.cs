@@ -50,9 +50,9 @@ public class Bottle : Thing
         }
         return o;
     }
-    public static Thing Shop(FolkAnim lady) { var b = new GameObject("병 바꾸는 데").AddComponent<Bottle>(); b.shop = true; b.lady = lady; b.word = "빈 병 바꾸기"; b.near = 1.5f; b.transform.position = lady.transform.position; return b; }
+    public static Thing Shop(FolkAnim lady) { var b = new GameObject("병 바꾸는 데").AddComponent<Bottle>(); b.shop = true; b.lady = lady; b.word = "빈 병 바꾸기"; b.near = .6f; b.transform.position = lady.transform.position; return b; }
     public override Vector3 Mark => shop ? transform.position + Vector3.up * 1.62f : transform.position + Vector3.up * .42f;
-    public override float Far(Vector3 who) { if (gone || shop && Purse.Bottles == 0) return 99; var d = who - transform.position; d.y = 0; return shop ? d.magnitude * .8f : d.magnitude; }
+    public override float Far(Vector3 who) { if (gone || shop && Purse.Bottles == 0) return 99; var d = who - transform.position; d.y = 0; return shop ? Mathf.Max(0, d.magnitude - .95f) : d.magnitude; }
     static string Count(int n) => new[] { "", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉" }[Mathf.Clamp(n, 0, 9)];
     public override IEnumerator Use(Toucher t)
     {

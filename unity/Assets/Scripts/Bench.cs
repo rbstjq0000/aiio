@@ -41,11 +41,11 @@ public class Bench : Thing
         bool sat = false;
         yield return Over(.42f, u => { t.transform.position = Vector3.Lerp(front, at, Ease(u)); b.sit = Ease(Mathf.Clamp01(u * 1.25f)); b.hop = Mathf.Sin(u * Mathf.PI) * .10f; b.lean = 16 * (1 - Ease(u)); Hands(t, .8f + .2f * u, at + lift, n, 0); if (u > .85f && !sat) { sat = true; Sfx.Play(t.ear, "creak", .55f, Random.Range(.9f, 1.1f)); } });
         b.hop = b.lean = 0; t.talk.Hint("E", "일어나기"); float time = 0, say = Random.Range(2.5f, 5);
-        if (Random.value < .6f) t.Lady(false, "거기 가시 있다. 살살 앉아라.", "신발 신고 올라가지 마라, 얘.", "앉는 건 공짜다, 공짜.", "해 넘어간다. 엄마 안 찾니.");
+        if (Random.value < .6f) t.Lady(false, "거기 가시 있다. 살살 앉아라.", "신발 신고 올라가지 마라, 얘.", "앉았다 가라.", "학원 안 가니, 얘.");
         while (true)
         {
             yield return null; float dt = Time.deltaTime; time += dt; b.kick = Mathf.MoveTowards(b.kick, .55f + .45f * Mathf.PerlinNoise(time * .22f, 3), dt * .9f); Hands(t, 1, at + lift, n, 0);
-            if ((say -= dt) < 0) { say = Random.Range(11, 20); if (!t.Holding) t.Me("다리 아팠는데.", "개미다.", "바람 분다.", "숙제 안 했는데.", "해 진다."); }
+            if ((say -= dt) < 0) { say = Random.Range(11, 20); if (!t.Holding) t.Me("다리 아팠는데.", "개미다.", "바람 분다.", "숙제 안 했는데.", "덥다."); }
             if (Pad.Use || Pad.Back || time > .5f && Pad.Move.sqrMagnitude > .3f) break;
         }
         t.talk.Hint(); t.cam.near = 0; float k0 = b.kick;

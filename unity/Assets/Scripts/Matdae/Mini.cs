@@ -169,7 +169,7 @@ public class Mini : Duel
         }
         pace = 1; near = false; flying = false; talk.Hint(); hud.Tag(); goal.Hide(); ring.Hide(); mine.Hide(); for (int w = 0; w < 2; w++) { hum[w].Stop(); StartCoroutine(Let(Body(w))); } int win = rule.Winner; last += $" / 이긴 쪽 {win}, {rule.t:0.0}초, 차이 {far0:0.00}m, 잘 누른 것 {good}, 놓친 것 {bad}"; phase = "점수"; son.Hide(); Eye(false); StartCoroutine(Slide(1, .56f, .05f));
         cam.To(new Vector3(.24f, .92f, -1.35f), new Vector3(.24f, .52f, .9f), 40, .6f); if (win < 0) { hud.Big("둘 다 날아갔다!", 1.3f, Cream); me.Face(4); him.Face(4); Say(1, "뭐야, 이건 무효! 다시!"); yield return new WaitForSeconds(1.6f); yield break; }
-        score[win]++; Marks(); Snd(win == 0 ? "win" : "lose", .5f); var a = Body(win); var z = Body(1 - win); a.Go(Acting.Cheer, 3.2f, .5f); a.Face(2); z.Go(Acting.Sulk); z.Face(4); StartCoroutine(Hop(a, 2)); if (win == 0) Say(0, "이겼다!", rule.car[1].off ? "니 차 어디까지 날아간 거야?" : "봤냐? 쌩!", "역시 내 차!"); else Say(1, "으하하, 이게 튜닝이다!", rule.car[0].off ? "차가 하늘을 나네, 날아." : "저 뒤에 오는 거 니 거냐?"); yield return new WaitForSeconds(1.3f);
+        score[win]++; Marks(); Snd(win == 0 ? "win" : "lose", .5f); var a = Body(win); var z = Body(1 - win); a.Go(Acting.Cheer, 3.2f, .5f); a.Face(2); z.Go(Acting.Sulk); z.Face(4); StartCoroutine(Hop(a, 2)); if (win == 0) Say(0, "이겼다!", rule.car[1].off ? "니 차 어디까지 날아간 거야?" : "쌩 지나갔다!", "역시 내 차!"); else Say(1, "모터 바꾸길 잘했다!", rule.car[0].off ? "차가 하늘을 나네, 날아." : "저 뒤에 오는 거 니 거냐?"); yield return new WaitForSeconds(1.3f);
         if (win == 0) Say(1, "모터가 덜 식었어.", set[1].weak ? "이상하네, 새 건전지인데..." : "아, 바퀴에 먼지 꼈다."); else Say(0, "다음엔 바퀴 바꿔야지.", "아, 다리에서 놓쳤어.", "한 판만 더."); yield return new WaitForSeconds(1.1f); view[0].t.localRotation = view[1].t.localRotation = Quaternion.Euler(0, 180, 0); for (int w = 0; w < 2; w++) StartCoroutine(Fly(view[w].t, view[w].t.localPosition, Bench(w), .3f, .1f)); yield return new WaitForSeconds(.3f);
     }
     // 바깥 벽을 손으로 꾹. 안 누를 때는 위에 대고 있음
@@ -187,7 +187,7 @@ public class Mini : Duel
     IEnumerator Finish(int w)
     {
         phase = "끝남"; Eye(false); var b = Body(w); var o = Body(1 - w); hud.Big(w == 0 ? "이겼다!" : "졌다", 2, w == 0 ? Gold : Pale); Snd(w == 0 ? "win" : "lose", .8f); cam.To(new Vector3(.24f, .90f, -1.20f), new Vector3(.24f, .58f, .9f), 40, .6f); b.See(o.Head.position); o.See(b.Head.position); b.Face(2); o.Face(4); b.Go(Acting.Cheer, 3.2f, .5f); o.Go(Acting.Sulk); StartCoroutine(Hop(b, 4)); for (int i = 0; i < 3; i++) { puffs.Bits(new Vector2(Random.Range(-.3f, .3f), .8f), 14); yield return new WaitForSeconds(.5f); }
-        if (w == 0) { Say(1, "아, 형 거 빌려 올걸.", "내일 새 모터 사 온다. 기다려."); him.Face(4); } else { Say(1, "역시 문방구 앞 일 등은 나지.", "모터부터 갈아라."); him.Go(Acting.Hips); } yield return new WaitForSeconds(1.2f);
+        if (w == 0) { Say(1, "아, 형 거 빌려 올걸.", "내일 새 모터 사 온다. 기다려."); him.Face(4); } else { Say(1, "아저씨, 저 이겼어요!", "모터부터 갈아라."); him.Go(Acting.Hips); } yield return new WaitForSeconds(1.2f);
     }
     protected override void Clean() { if (icons != null) { hud.icons = icons; icons = null; } build = flying = near = false; late0 = 0; set[1].weak = false; ring.Hide(); goal.Hide(); mine.Hide(); foreach (var a in hum) a.Stop(); foreach (Transform t in stage) if (t.name.StartsWith("car") || t.name.StartsWith("mo") || t.name.StartsWith("wh")) Destroy(t.gameObject); cell[1].GetComponentInChildren<MeshFilter>().sharedMesh = mesh["bat0"]; view[0].t.gameObject.SetActive(true); Park(); var h = Stand_(1); foot[1] = new Vector3(h.x, foot[1].y, h.z); him.transform.position = W(foot[1]); acc = 0; }
 }
