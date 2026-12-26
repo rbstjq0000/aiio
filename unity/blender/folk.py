@@ -59,7 +59,7 @@ def leg(s, a, b, c, d):
 def bones(hips, spine, chest, head, arms, legs):
     J = {'Root': ((0, 0, 0), (0, 0, .1), None), 'Hips': (hips, spine, 'Root'), 'Spine': (spine, chest, 'Hips'), 'Chest': (chest, head, 'Spine'), 'Head': (head, Vector(head) + Vector((0, 0, .2)), 'Chest')}
     for s in (-1, 1):
-        n = side(s); m = lambda p: Vector((p[0] * s, p[1], p[2])); a, b, c = [m(p) for p in arms]; J['ArmU' + n] = (a, b, 'Chest'); J['ArmL' + n] = (b, c, 'ArmU' + n)
+        n = side(s); m = lambda p: Vector((p[0] * s, p[1], p[2])); a, b, c = [m(p) for p in arms]; J['ArmU' + n] = (a, b, 'Chest'); J['ArmL' + n] = (b, c, 'ArmU' + n); J.update(handbones(s, n) if s in HAND else {})
         a, b, c = [m(p) for p in legs]; J['LegU' + n] = (a, b, 'Hips'); J['LegL' + n] = (b, c, 'LegU' + n); J['Foot' + n] = (c, c + Vector((0, -.08, -.03)), 'LegL' + n)
     return J
 
@@ -100,18 +100,18 @@ def shoe(x, c, s, sole, side, L=.182, w=.034):
     move(r.o, (x, 0, 0), (0, 0, side * .20))
 
 
-def arm(s, sh, el, wr, r0, r1, mat, sk, folds=.0045, cuff=None, seed=0, curl=.5, hs=.86, bunch=((.52, .10, .0055), (.86, .08, .0045)), k=(1, 1), hd=None, up=(0, -1, 0), short=0):
+def arm(s, sh, el, wr, r0, r1, mat, sk, folds=.0045, cuff=None, seed=0, curl=.5, hs=.98, bunch=((.52, .10, .0055), (.86, .08, .0045)), k=(1, 1), hd=None, up=(0, -1, 0), short=0):
     """short면 위팔에서 그만큼만 소매. hd는 손이 뻗는 쪽, up은 엄지가 가는 쪽. 안 주면 팔을 따라 뻗음"""
     n = side(s); sh = Vector(sh); el = Vector(el); wr = Vector(wr); d = (wr - el).normalized(); a = el - sh; bend = (a.normalized() + d).normalized()
-    def w(p): i = ss((p - sh).dot(a) / a.length_squared, -.25, .25); j = ss((p - el).dot(bend), -.03, .03); return {'Chest': 1 - i, 'ArmU' + n: i * (1 - j), 'ArmL' + n: i * j}
+    def w(p): i = ss((p - sh).dot(a) / a.length_squared, -.25, .25); j = ss((p - el).dot(bend), -.03, .03); q = .6 * ss((p - wr).dot(d), -.026, .006); return {'Chest': 1 - i, 'ArmU' + n: i * (1 - j), 'ArmL' + n: i * j * (1 - q), 'Hand' + n: i * j * q}
     if short:
-        sleeve([sh, sh.lerp(el, .5), el, el.lerp(wr, .5), wr + d * .004], lambda t: r0 * .80 + (.0212 * hs - r0 * .80) * ss(t, .22, 1.02) + .0040 * math.exp(-((t - .64) / .13) ** 2), sk, 0, 32, 44, thick=0); e = sh.lerp(el, short)
+        sleeve([sh.lerp(el, .34), sh.lerp(el, .60), el, el.lerp(wr, .5), wr + d * .004], lambda t: r0 * .80 + (.0162 * hs - r0 * .80) * ss(t, .22, 1.02) + .0040 * math.exp(-((t - .64) / .13) ** 2), sk, 0, 32, 44, thick=0); e = sh.lerp(el, short)
         sleeve([sh - Vector((s * .034, 0, -.010)), sh, sh.lerp(el, short * .5), e], lambda t: (r0 * .90 + r0 * .32 * ss(t, .25, 1)) * (.22 + .78 * ss(t, -.05, .34) ** .7), mat, folds, 44, 34, seed, bunch, k); mark(w)
         if cuff: ax = a.normalized(); sleeve([e - ax * .012, e - ax * .004, e + ax * .003], lambda t: r0 * 1.22 + .0022, cuff, 0, 40, 4, thick=.004); mark(w)
-        hh = Vector(hd).normalized() if hd else d; hand(s, wr + hh * .010, hh, sk, hs, curl, up); mark('ArmL' + n); return
+        hh = Vector(hd).normalized() if hd else d; hand(s, wr + hh * .010, hh, sk, hs, curl, up); mark(handw(s, n)); return
     sleeve([sh - Vector((s * .034, 0, -.010)), sh, el, wr], lambda t: (r0 + (r1 - r0) * t) * (.30 + .70 * ss(t, -.05, .20) ** .6), mat, folds, 40, 50, seed, bunch, k); mark(w)
     if cuff: sleeve([wr - d * .020, wr - d * .006, wr + d * .010], lambda t: r1 + .0065, cuff, 0, 32, 5, thick=.004)
-    h = Vector(hd).normalized() if hd else d; hand(s, wr + h * .010, h, sk, hs, curl, up); mark('ArmL' + n)
+    mark('ArmL' + n); h = Vector(hd).normalized() if hd else d; hand(s, wr + h * .010, h, sk, hs, curl, up); mark(handw(s, n))
 
 
 def boy():

@@ -76,7 +76,7 @@ public partial class Jit
         }
         Snd("jjeok", .3f, 1.6f); Say(pick == 0 ? "혀 파래졌지?" : hurt ? "아직도 머리 아파." : "다 먹었다."); t.talk.Hint(); yield return W(.4f); yield return Toss(c);
     }
-    Vector3 Tap_(int i) => transform.position + transform.right * (i == 0 ? .125f : -.125f); bool Held { get { var k = UnityEngine.InputSystem.Keyboard.current; var g = UnityEngine.InputSystem.Gamepad.current; return k != null && k.eKey.isPressed || g != null && g.buttonWest.isPressed || Pad.Hit; } }
+    Vector3 Tap_(int i) => transform.position + transform.right * (i == 0 ? .125f : -.125f); bool Held { get { var k = Pad.Kb; var g = Pad.Gm; return k != null && k.eKey.isPressed || g != null && g.buttonWest.isPressed || Pad.Hit; } }
 
     // ── 비디오 ── 표지를 훑다가 하나 뽑아서 뒤집어 보고, 계산대에서 빌림
     static readonly (int won, string say)[] Tapes = { (1000, "두 편이나 들었네."), (500, "열두 개를 언제 다 봐."), (500, "이거 유치원 때 봤는데."), (1000, "우리 학교는 4학년 화장실이 무서운데."), (1000, "덕배가 이거 재밌댔어."), (500, "뽀뽀하는 거잖아."), (500, "차 멋있다."), (500, "엄마가 보던 거다."), (1000, "이빨 봐.") };

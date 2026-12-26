@@ -75,7 +75,7 @@ public class Byeol : Ch
         void Hints(int k) { if (k == 0) t.talk.Hint("마우스", "가리키기", "왼쪽 단추", "별 잇기", "오른쪽 단추", "손전등", "E", "일어나기"); else t.talk.Hint("왼쪽 단추", "다음 별", "Space", "다 이었다", "Q", "지우기"); }
         while (true)
         {
-            yield return null; float d = Mathf.Min(dt, .05f); s += dt; var m = Pad.Stroke() * 4.6f + Pad.Move * dt * 1.5f; var cr = t.cam.shot.rotation; var rx = cr * Vector3.right; rx.y = 0; var uy = cr * Vector3.up; uy.y = 0; p += rx.normalized * m.x + uy.normalized * m.y; bool on = Pad.Dash && !Input_Shift;
+            yield return null; float d = Mathf.Min(dt, .05f); s += dt; var m = Pad.Move * dt * 1.5f; p += Drag(p, Vector3.up); var cr = t.cam.shot.rotation; var rx = cr * Vector3.right; rx.y = 0; var uy = cr * Vector3.up; uy.y = 0; p += rx.normalized * m.x + uy.normalized * m.y; bool on = Pad.Dash && !Input_Shift;
             if (Robot) { bot += dt; if (bi == plan.Length && now.s.Count == 0) since += dt; if (bi < plan.Length && s > 1.2f) { p = Vector3.MoveTowards(p, all[plan[bi]].at, dt * 2.4f); } else if (since > 5) { on = since < 8; p = Vector3.MoveTowards(p, V(3.1f + 1.4f * Mathf.PingPong(s * .4f, 1), -1.4f, Top), dt * 1.5f); } else if (since > .3f) p = Vector3.MoveTowards(p, all[plan[since < 2.6f ? 4 : 5]].at, dt * 2); } p.x = Mathf.Clamp(p.x, V(5.05f, 0).x, V(2.45f, 0).x); p.z = Mathf.Clamp(p.z, V(0, .72f).z, V(0, -2.15f).z); p.y = Top; rise = Mathf.MoveTowards(rise, s > 1.6f ? 1 : 0, d * .55f); Eye(p, 1 - Mathf.Exp(-4 * d));
             // 손가락. 가까운 별에 슬쩍 붙음
             int near_ = -1; float best = .17f; for (int i = 0; i < all.Count; i++) { float q = Vector3.Distance(all[i].at, p); if (q < best) { best = q; near_ = i; } } if (near_ != hot) { hot = near_; if (hot >= 0) Snd(Jjae.C, .06f, 2.2f); } var at = hot >= 0 ? Vector3.Lerp(p, all[hot].at, .7f) : p; ring.position = Vector3.Lerp(ring.position, at + Vector3.down * .012f, 1 - Mathf.Exp(-22 * d)); ring.localScale = Vector3.one * Mathf.Lerp(ring.localScale.x, hot >= 0 ? Mathf.Max(.30f, all[hot].size * 3.6f) : .15f, 1 - Mathf.Exp(-14 * d));
@@ -94,7 +94,7 @@ public class Byeol : Ch
         }
         if (now.line) Destroy(now.line.gameObject); me.lookW = 0;
     }
-    static bool Input_Shift { get { var k = UnityEngine.InputSystem.Keyboard.current; return k != null && k.leftShiftKey.isPressed; } }
+    static bool Input_Shift { get { var k = Pad.Kb; return k != null && k.leftShiftKey.isPressed; } }
 
     // 풀이 말라서 하나가 이마에 떨어짐. 그냥 붙이고 있음
     IEnumerator Fall()

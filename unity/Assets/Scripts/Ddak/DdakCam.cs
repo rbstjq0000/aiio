@@ -37,14 +37,18 @@ public class DdakCam : MonoBehaviour
 
     static float S(float u) { u = Mathf.Clamp01(u); return u * u * u * (u * (6 * u - 15) + 10); }
 
+    Vector2 turn; float idle;
     void LateUpdate()
     {
         float dt = Mathf.Min(Real.Dt, .05f); clock += dt; t = Mathf.Min(1, t + dt / sec); float u = S(t); fp = Vector3.Lerp(p0, p1, u); lp = Vector3.Lerp(l0, l1, u); shake = Mathf.Max(0, shake - dt * 2.6f);
         pushV += ((want - push) * 90 - pushV * 13) * dt; push += pushV * dt;
         float N(float a, float s) => Mathf.PerlinNoise(clock * s, a) - .5f;
         var p = Vector3.Lerp(fp, lp, push * .16f) + new Vector3(N(1, .35f), N(2, .3f) * .6f, N(3, .33f)) * .045f * drift; o = cut ? off : Vector3.SmoothDamp(o, off, ref ov, .38f, 99, dt); var q = stage.rotation * Quaternion.LookRotation(lp - p); float k = shake * shake, view = Mathf.Lerp(f0, f1, u) * (1 - push * .05f); p += o; Frame(ref p, q, view, dt, cut); if (cut) { focus = Vector3.Dot(stage.TransformPoint(at) - stage.TransformPoint(p), q * Vector3.forward); cut = false; }
+        // 마우스로 손을 쓰는 동안이 아니면 제자리에서 둘러봄. 손을 쓰는 중에는 휠이나 왼쪽 Alt를 누르고 있을 때만. 손을 다시 쓰거나 한참 가만두면 돌아옴
+        bool free = !Pad.Busy || Pad.Peek; var look = free ? Pad.Look(dt) : Pad.LookStick(dt); idle = look == Vector2.zero ? idle + dt : 0; if (look != Vector2.zero) turn += look; else if (!free || idle > 1.4f) turn = Vector2.Lerp(turn, Vector2.zero, 1 - Mathf.Exp(-(free ? 3 : 9) * dt)); if (Mathf.Abs(turn.x) > 180) turn.x -= 360 * Mathf.Sign(turn.x);
+        if (turn.sqrMagnitude > .01f) { var e = q.eulerAngles; float up = Mathf.DeltaAngle(0, e.x); turn.y = Mathf.Clamp(turn.y, -55 - up, 78 - up); q = Quaternion.Euler(up + turn.y, e.y + turn.x, 0); }
         if (roll != 0) q *= Quaternion.Euler(0, 0, roll); q *= Quaternion.Euler(N(4, 26) * 5.5f * k, N(5, 26) * 5.5f * k, N(6, 22) * 7 * k); transform.SetPositionAndRotation(stage.TransformPoint(p), q); cam.fieldOfView = view;
-        focus = Mathf.Lerp(focus, Vector3.Dot(stage.TransformPoint(at) - transform.position, transform.forward), 1 - Mathf.Exp(-9 * dt)); if (dof) { dof.focusDistance.Override(Mathf.Max(.2f, focus)); dof.aperture.Override(Mathf.Clamp(30 / (focus * focus), 4, 32)); } if (blur) blur.weight = clear ? 0 : Mathf.MoveTowards(blur.weight, 1, dt * 2);
+        focus = Mathf.Lerp(focus, Vector3.Dot(stage.TransformPoint(at) - transform.position, transform.forward), 1 - Mathf.Exp(-9 * dt)); if (dof) { dof.focusDistance.Override(Mathf.Max(.2f, focus)); dof.aperture.Override(Mathf.Clamp(30 / (focus * focus), 4, 32)); } if (blur) blur.weight = clear ? 0 : Mathf.MoveTowards(blur.weight, turn.sqrMagnitude > 140 ? 0 : 1, dt * (turn.sqrMagnitude > 140 ? 5 : 2));
     }
 
     void OnDisable() { if (blur) blur.weight = 0; }

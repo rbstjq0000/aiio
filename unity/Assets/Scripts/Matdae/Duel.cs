@@ -45,9 +45,19 @@ public abstract class Duel : Thing
     {
         hitWas = hitNow; hitNow = Pad.Hit; if (talk && hud) { talk.part = on ? hud.Wide : 0; talk.left = hud.Row(0); talk.right = hud.Row(1); }
         Shy(); if (!on) { if (!Here || phase == "걸어감") return; var h = me.Head.position; bool near = (h - him.Head.position).sqrMagnitude < 9; him.See(near ? h : W(new Vector3(.1f, 0, 0)), 1); Idle(); return; }
-        Time.timeScale = pace; if (!Free) for (int i = 0; i < 2; i++) { stepNow[i] = Mathf.SmoothDamp(stepNow[i], step[i], ref stepV[i], .16f); var p = foot[i] + Fore(i) * stepNow[i]; Body(i).transform.position = W(p); }
+        if (stuck > 0) stuck -= Real.Dt; Time.timeScale = stuck > 0 ? .02f : pace; if (!Free) for (int i = 0; i < 2; i++) { stepNow[i] = Mathf.SmoothDamp(stepNow[i], step[i], ref stepV[i], .16f); var p = foot[i] + Fore(i) * stepNow[i]; Body(i).transform.position = W(p); }
         cam.keep.Clear(); if (phase != "" && phase != "걸어감") Keep(); Tick(Time.deltaTime); if (song) song.volume = Mathf.MoveTowards(song.volume, songVol * .45f, Real.Dt * .3f);
     }
+    // 맞는 순간 멈칫
+    float stuck; protected void Thud(float sec) => stuck = Mathf.Max(stuck, sec);
+    // 마우스가 화면에서 간 만큼 판 위에서는 얼마인가. n은 손이 미끄러지는 면
+    Camera eye_; protected Camera Lens => eye_ ? eye_ : eye_ = cam.GetComponentInChildren<Camera>();
+    protected Vector3 Slide(Vector3 at, Vector3 n, Vector2 d, float gain = 1) => stage.InverseTransformVector(Ttara.On(Lens, W(at), stage.TransformDirection(n), d, gain));
+    protected Vector2 Slide2(Vector2 at, float y, Vector2 d, float gain = 1) { var v = Slide(new Vector3(at.x, y, at.y), Vector3.up, d, gain); return new Vector2(v.x, v.z); }      // 바닥에서
+    // 이어지는 소리
+    readonly System.Collections.Generic.Dictionary<string, AudioSource> hums = new System.Collections.Generic.Dictionary<string, AudioSource>();
+    protected void Hum(AudioClip c, float vol, float pitch = 1) { if (!hums.TryGetValue(c.name, out var a)) { hums[c.name] = a = gameObject.AddComponent<AudioSource>(); a.clip = c; a.loop = true; a.spatialBlend = 0; a.volume = 0; } if (vol > .003f && !a.isPlaying) a.Play(); a.volume = Mathf.MoveTowards(a.volume, vol, Real.Dt * 4); a.pitch = pitch; if (a.volume <= .002f && a.isPlaying) a.Stop(); }
+    protected void Hush() { foreach (var a in hums.Values) { a.volume = 0; a.Stop(); } }
     protected virtual void Idle() { }
     protected bool Here => (him.transform.position - W(foot[1])).sqrMagnitude < .01f;
 
@@ -65,7 +75,7 @@ public abstract class Duel : Thing
         phase = "걸어감"; Say(1, met ? Again : Hello); if (!Here) StartCoroutine(Come()); var from = L(t.transform.position); yield return t.Go(W(Stand_(0)), stage.eulerAngles.y + Turn(0), System.Array.ConvertAll(Way(from), W));
         while (coming) yield return null; foot[0] = L(t.transform.position); step[0] = step[1] = stepNow[0] = stepNow[1] = 0; songVol = song ? song.volume : 0; on = true; pace = 1; walkCam.enabled = false; cam.stage = stage; cam.enabled = true; hud.Show(true); while (!Here) yield return null; me.Face(0); me.Go(Acting.Stand); talk.low = false; talk.roof = 170; done = false;
         StartCoroutine(Loop()); while (!done) { if (Pad.Back) { StopAllCoroutines(); break; } yield return null; }
-        phase = ""; on = false; Time.timeScale = 1; if (song) song.volume = songVol; me.shake = him.shake = 0; me.Off(); me.Face(0); him.reachW = him.reachW2 = 0; me.hop = him.hop = 0; him.Face(0); him.Go(Rest); him.transform.position = W(foot[1]); talk.Hint(); talk.roof = 24; hud.Show(false); hud.Tag(); hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); hud.Bar(0, -1); hud.Bar(1, -1); Clean(); Eye(false);
+        phase = ""; on = false; Time.timeScale = 1; if (song) song.volume = songVol; me.shake = him.shake = 0; me.Off(); me.Face(0); him.reachW = him.reachW2 = 0; me.hop = him.hop = 0; him.Face(0); him.Go(Rest); him.transform.position = W(foot[1]); talk.Hint(); talk.roof = 24; hud.Show(false); hud.Tag(); hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); hud.Bar(0, -1); hud.Bar(1, -1); stuck = 0; Hush(); Clean(); Eye(false);
         cam.enabled = false; var c = cam.transform; walkCam.Back(c.position, c.rotation, cam.GetComponent<Camera>().fieldOfView); while (me.w > 0) yield return null;
     }
     bool coming; IEnumerator Come() { coming = true; yield return Over(him, W(foot[1]), stage.eulerAngles.y + Turn(1), Rest, System.Array.ConvertAll(HisWay(L(him.transform.position)), W)); coming = false; }
@@ -88,7 +98,7 @@ public abstract class Duel : Thing
     protected IEnumerator Hop(Acting b, int n) { for (int k = 0; k < n; k++) { for (float t = 0; t < .34f; t += Time.deltaTime) { float u = t / .34f; b.hop = .15f * 4 * u * (1 - u); yield return null; } b.hop = 0; b.Kick(1, -1.1f); Snd("press", .35f, 1.3f); yield return new WaitForSeconds(.09f); } }
     protected void Look(Vector3 world) { me.See(world); him.See(world); }
     protected void Rumble(float k, float sec) => StartCoroutine(Buzz(k, sec));
-    IEnumerator Buzz(float k, float sec) { var g = UnityEngine.InputSystem.Gamepad.current; if (g == null) yield break; g.SetMotorSpeeds(.5f * k, .9f * k); yield return new RealWait(sec); g.SetMotorSpeeds(0, 0); }
+    IEnumerator Buzz(float k, float sec) { var g = Pad.Gm; if (g == null) yield break; g.SetMotorSpeeds(.5f * k, .9f * k); yield return new RealWait(sec); g.SetMotorSpeeds(0, 0); }
 
     protected void Add(Vector3 p, float w = .92f) => cam.keep.Add(new Vector4(p.x, p.y, p.z, w));
     protected void Dot(Vector3 p, float q, float w = .92f) { var r = cam.transform.right; Add(p + r * q, w); Add(p - r * q, w); Add(p + Vector3.up * q * .4f, w); Add(p - Vector3.up * q * .4f, w); }

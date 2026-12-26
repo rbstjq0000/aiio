@@ -37,6 +37,10 @@ public abstract class Ch : Thing
     protected void Unshot() { t.cam.shooting = false; t.talk.low = false; }
     // 마우스 움직임을 지금 화면에서 본 대로 바닥 방향으로 바꿔 줌
     protected Vector3 Flat(Vector2 d) { var c = t.cam.shooting ? t.cam.shot.rotation : t.cam.transform.rotation; var r = c * Vector3.right; r.y = 0; var f = c * Vector3.forward; f.y = 0; return r.normalized * d.x + f.normalized * d.y; }
+    // 손이 at에 있을 때, 면 n을 따라 얼마나 가야 화면에서 마우스 간 만큼인지. 만지는 놀이는 다 이걸로 손을 움직임(Ttara 참고)
+    protected Vector3 Drag(Vector3 at, Vector3 n, float gain = 1) { var c = t.cam; bool s = c.shooting; return Ttara.On(s ? c.shot.position : c.transform.position, s ? c.shot.rotation : c.transform.rotation, s ? c.shotFov : 60, at, n, Pad.Stroke(), gain); }
+    protected float Pull(Vector3 at, Vector3 dir, float gain = 1) { var c = t.cam; bool s = c.shooting; return Ttara.Along(s ? c.shot.position : c.transform.position, s ? c.shot.rotation : c.transform.rotation, s ? c.shotFov : 60, at, dir, Pad.Stroke(), gain); }
+    protected static Vector2 Two_(Vector3 d, Vector3 ax, Vector3 ay) => new Vector2(Vector3.Dot(d, ax), Vector3.Dot(d, ay));
     protected IEnumerator Spin(float deg, float s = .35f) { float a = T.eulerAngles.y; yield return Over(s, u => T.rotation = Quaternion.Euler(0, a + deg * Ease(u), 0)); }
     protected IEnumerator Hand(Vector3 at, float s = .3f) { var a = me.Palm; yield return Over(s, u => { me.reach = Vector3.Lerp(a, at, Ease(u)); me.reachW = Ease(Mathf.Min(1, u * 2)); }); }
     protected IEnumerator Drop(float s = .25f) { float k = me.reachW, k2 = me.reachW2; yield return Over(s, u => { me.reachW = k * (1 - Ease(u)); me.reachW2 = k2 * (1 - Ease(u)); }); }
@@ -129,7 +133,7 @@ public static class Chueok
     public static List<Thing> Set(string scene, Toucher t)
     {
         list.Clear(); boy = t; if (!t.gameObject.GetComponent<Bump>()) t.gameObject.AddComponent<Bump>().t = t; KongalBell.On(t); if (Stuff.One.chua == null || Stuff.One.chua.Length == 0) return list;
-        try { switch (scene) { case "Nol": ChNol.Lay(t); break; case "Gyo": ChGyo.Lay(t); break; case "Jip": ChJip.Lay(t); break; case "Dan": ChDan.Lay(t); break; case "Super": ChSang.Lay(t); break; case "Mun": ChSang.Mun(t); break; case "Oh": ChOh.Lay(t); break; case "Pc": ChOh.Pc(t); break; } } catch (Exception e) { Debug.LogException(e); }
+        FollowCam.gari.Clear(); if (scene == "Pc") FollowCam.gari.Add(new Bounds(Ch.V(-.64f, -3.65f, 1), new Vector3(.16f, 2, 1.1f))); if (scene == "Mun") FollowCam.gari.Add(new Bounds(Ch.V(.05f, -1.02f, 1.55f), new Vector3(7.3f, 1.35f, .20f))); try { switch (scene) { case "Nol": ChNol.Lay(t); break; case "Gyo": ChGyo.Lay(t); break; case "Jip": ChJip.Lay(t); break; case "Dan": ChDan.Lay(t); break; case "Super": ChSang.Lay(t); break; case "Mun": ChSang.Mun(t); break; case "Oh": ChOh.Lay(t); break; case "Pc": ChOh.Pc(t); break; } } catch (Exception e) { Debug.LogException(e); }
         return new List<Thing>(list);
     }
     public static MeshFilter Find(string n) { foreach (var f in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None)) if (f.sharedMesh && (f.name == n || f.sharedMesh.name == n)) return f; Debug.LogWarning("장면에 없음: " + n); return null; }

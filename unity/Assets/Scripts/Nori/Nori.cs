@@ -117,7 +117,7 @@ public class Nori : MonoBehaviour
     // ── 손 ──
     In Read()
     {
-        var i = new In { move = Pad.Move }; var k = Keyboard.current; var m = Mouse.current; var g = Gamepad.current;
+        var i = new In { move = Pad.Move }; var k = Pad.Kb; var m = Pad.Ms; var g = Pad.Gm;
         i.hold = Pad.Fire || m != null && m.leftButton.isPressed; if (k != null) { i.l = k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame; i.r = k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame; i.u = k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame; i.d = k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame; }
         if (g != null) { i.l |= g.dpad.left.wasPressedThisFrame || g.leftStick.left.wasPressedThisFrame; i.r |= g.dpad.right.wasPressedThisFrame || g.leftStick.right.wasPressedThisFrame; i.u |= g.dpad.up.wasPressedThisFrame || g.leftStick.up.wasPressedThisFrame; i.d |= g.dpad.down.wasPressedThisFrame || g.leftStick.down.wasPressedThisFrame; }
         if (m != null) { var p = m.position.ReadValue(); i.ptr = new Vector2(p.x / Screen.width, p.y / Screen.height); var ray = cam.ScreenPointToRay(p); float y = game != null ? game.plane : 0; if (Mathf.Abs(ray.direction.y) > .001f) { float d = (y - ray.origin.y) / ray.direction.y; i.aim = ray.origin + ray.direction * Mathf.Clamp(d, 0, 200); } if (game != null && Mathf.Abs(ray.direction.z) > .001f) i.wall = ray.origin + ray.direction * Mathf.Clamp((game.wallZ - ray.origin.z) / ray.direction.z, 0, 200); }
@@ -128,13 +128,13 @@ public class Nori : MonoBehaviour
 
     void Update()
     {
-        if (fast) return; float dt = Mathf.Min(Time.deltaTime, .034f); var m = Mouse.current;
+        if (fast) return; float dt = Mathf.Min(Time.deltaTime, .034f); var m = Pad.Ms;
         if (menu)
         {
             var i = Read(); int col = Order(pick) % 7, row = Order(pick) / 7; if (i.l) col = (col + 6) % 7; if (i.r) col = (col + 1) % 7; if (i.u) row = (row + 4) % 5; if (i.d) row = (row + 1) % 5; if (i.l || i.r || i.u || i.d) { pick = At(col, row); Sfx.Play(ear, "click", .4f); }
             bool on = false; if (m != null) for (int q = 0; q < cards.Count; q++) if (RectTransformUtility.RectangleContainsScreenPoint(cards[q].r, m.position.ReadValue())) { on = true; if (m.delta.ReadValue().sqrMagnitude > .1f) pick = q; }
             for (int q = 0; q < cards.Count; q++) { bool p = q == pick; cards[q].i.color = p ? new Color32(255, 214, 120, 255) : Paper; float s = Mathf.Lerp(cards[q].r.localScale.x, p ? 1.07f : 1, 1 - Mathf.Exp(-16 * dt)); cards[q].r.localScale = new Vector3(s, s, 1); if (p) cards[q].r.SetAsLastSibling(); }
-            how.text = All[pick].how; var kb = Keyboard.current; if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame) || on && m.leftButton.wasPressedThisFrame || Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame) { Sfx.Play(ear, "click", .8f); Begin(pick); return; }
+            how.text = All[pick].how; var kb = Pad.Kb; if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame) || on && m.leftButton.wasPressedThisFrame || Pad.Gm != null && Pad.Gm.buttonSouth.wasPressedThisFrame) { Sfx.Play(ear, "click", .8f); Begin(pick); return; }
             if (Pad.Back) Application.Quit(); return;
         }
         if (Pad.Back && !bot) { pick = now; Menu(); return; }

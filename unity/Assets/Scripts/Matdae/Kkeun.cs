@@ -72,7 +72,7 @@ public class Kkeun : Noli
     // 덕배 솜씨 0~1. 처음엔 만만하게 시작해서 이기면 세지고 지면 확 약해짐. 한 판 안에서도 앞서면 봐주고 뒤지면 정신 차림
     public static float hard = .10f; float Now => Mathf.Clamp01(hard + .05f * (score[0] - score[1]));
     // 손이 화면에서 마우스 간 쪽으로 마우스 간 만큼 감. 카메라가 돌아가 있거나 비스듬해도 같게
-    Camera lens; Vector2 ax, ay; const float Gain = 1.6f;
+    Camera lens; Vector2 ax, ay; const float Gain = 1.05f;
     void Axes()
     {
         if (!lens) lens = cam.GetComponentInChildren<Camera>(); if (!lens) lens = Camera.main; var c = lens.transform; var v = W(s[0].g) - c.position; var up = stage.up; float k = 2 * Mathf.Clamp(Vector3.Dot(v, c.forward), .28f, .6f) * Mathf.Tan(lens.fieldOfView * Mathf.Deg2Rad * .5f) / 1080 * Gain, fall = Mathf.Min(Vector3.Dot(v, up), -.45f * v.magnitude);
@@ -98,12 +98,12 @@ public class Kkeun : Noli
                 if (!mine) { g.x = Mathf.Clamp(g.x + m.x, -.310f, -.145f); e.deep = Mathf.Max(e.deep, Hand.x - g.x); if (e.deep < .018f) return; }
                 // 휘두르는 동안 손은 마우스 그대로. 빠르기가 꺾이는 순간 놓임
                 if (e.swing <= 0) { if (e.sp.x < (mine ? Toss : Lo) || mine && e.sp.x < Mathf.Abs(e.sp.y) * .8f) return; e.swing = 1e-4f; e.peak = 0; e.sum = Vector2.zero; } e.swing += dt; e.sum += m; e.peak = Mathf.Max(e.peak, e.sp.x); bool stop = e.sp.x < e.peak * .62f; if (!stop && e.swing < (mine ? .07f : .11f) && (mine || g.x < -.150f)) return;
-                float pw = mine ? Mathf.InverseLerp(Toss * .8f, 2.4f, e.peak) : Mathf.InverseLerp(Lo, Hi, e.peak), side = mine ? Mathf.Clamp(e.sum.y / Mathf.Max(.001f, e.sum.x), -1, 1) : Mathf.Clamp(e.sum.y / Mathf.Max(.001f, e.sum.x) * .7f, -.5f, .5f); e.rule.crisp = stop ? Mathf.Clamp01(1.15f - Mathf.Max(0, e.sp.x) / e.peak) : .15f; if (mine) e.rule.crisp = Mathf.Max(e.rule.crisp, .35f + .5f * pw); e.feel = $"휘두름 {e.peak:0.00} 멈춤 {e.rule.crisp:0.0}"; Snd("hwik", (mine ? .28f : .18f) + .42f * pw, .85f + .55f * pw); var to = Reach(e, side, pw); e.rule.Launch(to.x, to.y); if (!mine) him.Kick(1, -.5f); To(e, Do.Fly); return;
+                float pw = mine ? Mathf.InverseLerp(Toss * .9f, 3.2f, e.peak) : Mathf.InverseLerp(Lo, Hi, e.peak), side = mine ? Mathf.Clamp(e.sum.y / Mathf.Max(.001f, e.sum.x), -1, 1) : Mathf.Clamp(e.sum.y / Mathf.Max(.001f, e.sum.x) * .7f, -.5f, .5f); e.rule.crisp = stop ? Mathf.Clamp01(1.15f - Mathf.Max(0, e.sp.x) / e.peak) : .15f; if (mine) e.rule.crisp = Mathf.Max(e.rule.crisp, .35f + .5f * pw); e.feel = $"휘두름 {e.peak:0.00} 멈춤 {e.rule.crisp:0.0}"; Snd("hwik", (mine ? .28f : .18f) + .42f * pw, .85f + .55f * pw); var to = Reach(e, side, pw); e.rule.Launch(to.x, to.y); if (!mine) him.Kick(1, -.5f); To(e, Do.Fly); return;
             case Do.Fly: if (mine) { g.x = Mathf.Clamp(g.x + m.x, Back, Front); if (g.x > -.200f) g.x = Mathf.Lerp(g.x, -.200f, 1 - Mathf.Exp(-9 * dt)); g.z = Mathf.Clamp(g.z + m.y, -.16f, .14f); } else { g.x = Mathf.Lerp(g.x, -.215f, 1 - Mathf.Exp(-9 * dt)); g.z = Mathf.Clamp(g.z + m.y * .4f, -.14f, .10f); } g.y = Mathf.Lerp(g.y, .085f, 1 - Mathf.Exp(-14 * dt)); if (e.rule.Stuck || e.rule.held != null) To(e, Do.Pull); else if (e.t > .55f) To(e, Do.Ready); return;
             case Do.Pull:
                 float rr = Mathf.Clamp01(e.rule.Ratio); if (e.wind) { e.wind = false; if (e.rule.Wind()) { Snd("jjuk", mine ? .22f : .12f, 1.5f); e.kick += .12f; } }
-                if (e.jerked && e.sp.x > (mine ? -.55f : -.3f)) e.jerked = false; if (!e.jerked && e.t > .08f && e.sp.x < (mine ? -.75f : -.85f) && e.rule.held != null && (!e.rule.duo || Time.time - duoAt > .30f)) { e.jerked = true; Yank(e); if (e.at != Do.Pull) return; }
-                float heavy = m.x < 0 ? 1 - (mine ? .30f : .62f) * rr : 1; e.kick *= Mathf.Exp(-13 * dt); g.x = Mathf.Clamp(g.x + m.x * heavy - e.kick * (mine ? .4f : 1) * dt, mine ? Back : -.330f, -.17f); g.z = Mathf.Clamp(g.z + m.y * (mine ? 1 : 1 - .4f * rr), -.18f, .18f); g.y = Mathf.Lerp(g.y, e.rule.duo ? .070f : Mathf.Lerp(.080f, .170f, Mathf.InverseLerp(-.20f, mine ? Back : -.330f, g.x)), 1 - Mathf.Exp(-14 * dt));
+                if (e.jerked && e.sp.x > (mine ? -.70f : -.3f)) e.jerked = false; if (!e.jerked && e.t > .08f && e.sp.x < (mine ? -1.0f : -.85f) && e.rule.held != null && (!e.rule.duo || Time.time - duoAt > .30f)) { e.jerked = true; Yank(e); if (e.at != Do.Pull) return; }
+                float heavy = m.x < 0 ? mine ? Jjon.Heavy(1.5f * rr * rr + (e.rule.duo ? .5f : 0)) : 1 - .62f * rr : 1; e.kick *= Mathf.Exp(-13 * dt); g.x = Mathf.Clamp(g.x + m.x * heavy - e.kick * (mine ? .4f : 1) * dt, mine ? Back : -.330f, -.17f); g.z = Mathf.Clamp(g.z + m.y * (mine ? 1 : 1 - .4f * rr), -.18f, .18f); g.y = Mathf.Lerp(g.y, e.rule.duo ? .070f : Mathf.Lerp(.080f, .170f, Mathf.InverseLerp(-.20f, mine ? Back : -.330f, g.x)), 1 - Mathf.Exp(-14 * dt));
                 if (e.rule.duo && it.p.x * (mine ? 1 : -1) < -.100f) { s[1 - e.w].rule.Lose(); e.rule.duo = false; hud.Big(mine ? "끌어왔다!" : "끌려갔다!", .7f, mine ? Gold : Pale); }
                 if (e.rule.held != null && !e.rule.duo && it.p.x * (mine ? 1 : -1) < -.140f) { e.rule.Free(); took = e.w; return; } if (!e.rule.Stuck && e.rule.held == null && e.t > .10f) To(e, Do.Ready); return;
             case Do.Catch:
@@ -112,7 +112,7 @@ public class Kkeun : Noli
         }
     }
     // 내 손. 판 위 어디든 마우스 그대로
-    const float Back = -.310f, Front = -.145f, Toss = .60f;
+    const float Back = -.310f, Front = -.145f, Toss = 1.02f;      // 화면으로 치면 1초에 2,600칸. 그냥 옮기는 건 안 던져짐
     void Roam(Side_ e, float dt) { ref var g = ref e.g; g.x = Mathf.Clamp(g.x + e.move.x, Back, Front); g.z = Mathf.Clamp(g.z + e.move.y, -.16f, .14f); g.y = Mathf.Lerp(g.y, Hand.y + .05f * Mathf.Clamp01((Hand.x - g.x) / .08f), 1 - Mathf.Exp(-18 * dt)); }
     // 내 건 휘두른 쪽만 맞으면 됨(세기는 붙는 힘). 덕배 건 휘두른 세기가 곧 떨어지는 자리. 손이 어디 있든 같게. 코앞까지 간 건 살짝 당겨 줌(둘 다 똑같이)
     const float Short = -.11f, Far = .15f; public float missBy;
@@ -128,8 +128,11 @@ public class Kkeun : Noli
     }
     IEnumerator Snap() { pace = .04f; yield return new RealWait(.06f); pace = .55f; while (it != null && it.state == 5 && took < 0) yield return null; if (pace > .5f) pace = 1; }
 
+    // 내 손은 줄이 당기는 만큼 끌려가 있다가, 떨어지면 툭 튕겨 돌아옴
+    readonly Jjon jj = new Jjon(150, 7.5f, .30f, .045f); Vector3 Pulled(float dt) { var e = s[0]; bool on = e.at == Do.Pull; float r = Mathf.Clamp(e.rule.Ratio, 0, 1.4f); jj.Step(on ? (e.rule.Center - e.g).normalized * (r * r * 9) : Vector3.zero, dt); return jj.off; }
     float acc; void Run(float dt)
     {
+        s[0].g += Pulled(dt);
         var a = new[] { s[0].g0, s[1].g0 }; var drops = new[] { s[0].rule.drops, s[1].rule.drops }; var pops = new[] { s[0].rule.pops, s[1].rule.pops }; var had = new[] { s[0].rule.held, s[1].rule.held }; foreach (var e in s) { e.rule.hit = 0; e.rule.clean = e.clean; }
         acc += Mathf.Min(dt, .05f); int n = (int)(acc / KkeunRule.Dt); acc -= n * KkeunRule.Dt; for (int i = 0; i < n; i++) { bool duo = s[0].rule.held != null && s[1].rule.held != null; s[0].rule.duo = s[1].rule.duo = duo; foreach (var e in s) e.rule.Step(Vector3.Lerp(a[e.w], e.g, (i + 1f) / n)); KkeunRule.Loose(items); }
         foreach (var e in s)
@@ -146,7 +149,7 @@ public class Kkeun : Noli
     void Tick()
     {
         float dt = Time.deltaTime; if (it != null && landed < 0 && it.state == 0) landed = Time.time; foreach (var e in s) { Read(e, dt); if (took < 0) Act(e, dt); else if (e.w == 0) Roam(e, dt); else e.g = Vector3.Lerp(e.g, Hand, 1 - Mathf.Exp(-7 * dt)); }
-        float to = -Mathf.Round(Pad.Move.x); if (to != leanTo) { leanTo = to; Look(.28f, duoWas ? 1 : 0); Snd("fold", .14f, .8f); } lean = Mathf.MoveTowards(lean, leanTo, dt * 5); cam.Near(Mathf.Clamp01(s[0].rule.Ratio) * .5f * (s[0].at == Do.Pull ? 1 : 0)); if (duoWas && it != null && (chaseT -= dt) < 0) { chaseT = .12f; chase = it.p; Look(.18f, 1); } if (it != null && it.state == 2 && it.v.y > .25f && it.p.y < .006f) Snd("clack", .22f, 1.9f); Run(dt); Gum(dt); foreach (var e in s) Paint(e); Thing(dt);
+        float to = -Mathf.Round(Pad.Move.x); if (to != leanTo) { leanTo = to; Look(.28f, duoWas ? 1 : 0); Snd("fold", .14f, .8f); } lean = Mathf.MoveTowards(lean, leanTo, dt * 5); cam.Near(Mathf.Clamp01(s[0].rule.Ratio) * .5f * (s[0].at == Do.Pull ? 1 : 0)); if (duoWas && it != null && (chaseT -= dt) < 0) { chaseT = .12f; chase = it.p; Look(.18f, 1); } if (it != null && it.state == 2 && it.v.y > .25f && it.p.y < .006f) Snd("clack", .22f, 1.9f); Run(dt); Gum(dt); foreach (var e in s) Paint(e); s[0].g -= jj.off; Thing(dt);
     }
 
     protected override IEnumerator Match()

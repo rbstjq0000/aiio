@@ -11,7 +11,7 @@ public class YoyoRule
     public void Throw(float pow, float side, bool up) { loop = up; at = At.Down; L = Near; vL = Mathf.Lerp(1.2f, 4.6f, pow); dir = up ? new Vector3(.96f, .28f, side * .2f).normalized : new Vector3(.05f, -1, side * .12f).normalized; p = hand + dir * L; v = dir * vL; slept = rolled = round = 0; floor = false; missT = -1; lazy = 0; spin = 0; ang0 = Angle; }
     float Angle => Mathf.Atan2(p.y - hand.y, p.x - hand.x) * Mathf.Rad2Deg;
     // 손을 탁 채기. 힘이 남아 있어야 감겨 올라옴
-    public bool Tug() { if (at != At.Sleep || spin < .45f) return false; at = At.Up; L = Mathf.Min(L, (p - hand).magnitude); vL = 1.5f + .30f * Mathf.Min(spin, 5); floor = false; return true; }
+    public bool Tug(float pow) { if (at != At.Sleep || spin < Mathf.Lerp(.70f, .16f, pow)) return false; at = At.Up; L = Mathf.Min(L, (p - hand).magnitude); vL = 1.35f + .25f * Mathf.Min(spin, 5) + .8f * pow; floor = false; return true; }
     public float Eta => at == At.Up ? (L - Near) / Mathf.Max(.3f, vL) : 9;
     public bool Catch(float early) { if (at == At.Up && L < Near + vL * early || at == At.Hand) { at = At.Hand; v = Vector3.zero; return true; } return false; }
 

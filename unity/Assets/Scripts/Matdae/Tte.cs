@@ -111,7 +111,7 @@ public abstract class Tte : Noli
         Veil(My, far_ < (veiled[0] ? .85f : .70f)); foreach (var k in kid) if (k.id > 0) { var d = new Vector3(k.m.p.x, .85f, k.m.p.y) - camP; float z = Vector3.Dot(d, dir), o = (d - dir * z).magnitude; Veil(k, z > -.3f && z < (veiled[k.id] ? .98f : .85f) && o < 1.1f && z < far_ - .25f); }
     }
     // Q나 오른쪽 단추를 누르고 있는 동안만 뒤를 봄. 발은 그대로 앞으로 뜀
-    float peek, wideNow = 1; protected float wide = 1; protected bool Behind_ => peek > 1.6f; void Peek(float dt) { var kb = UnityEngine.InputSystem.Keyboard.current; var ms = UnityEngine.InputSystem.Mouse.current; bool b = kb != null && kb.qKey.isPressed || ms != null && ms.rightButton.isPressed; peek = Mathf.MoveTowards(peek, b ? Mathf.PI : 0, dt * 16); }
+    float peek, wideNow = 1; protected float wide = 1; protected bool Behind_ => peek > 1.6f; void Peek(float dt) { var kb = Pad.Kb; var ms = Pad.Ms; bool b = kb != null && kb.qKey.isPressed || ms != null && ms.rightButton.isPressed; peek = Mathf.MoveTowards(peek, b ? Mathf.PI : 0, dt * 16); }
     Vector2 Spin_(Vector2 d) { float c = Mathf.Cos(peek), s = Mathf.Sin(peek); return new Vector2(d.x * c - d.y * s, d.x * s + d.y * c); }
     // 내 몸이 보는 쪽. 등 뒤 시점에서는 가는 쪽으로 몸을 돌림
     protected void Face_(float dt, bool lockOn = false) { if (!third) { My.m.yaw = -lookY; return; } var k = My.want; Aim(My.m, !lockOn && k.sqrMagnitude > .2f ? k : lockOn || Pad.Hit ? Ahead : Vector2.zero, dt, 13); }
@@ -125,7 +125,7 @@ public abstract class Tte : Noli
     protected Vector3 Sight => F3(Ahead) * Mathf.Cos(lookP) + Vector3.up * Mathf.Sin(lookP);
     protected void MyEye(float fov = 66)
     {
-        var kb = UnityEngine.InputSystem.Keyboard.current; if (kb != null && kb.vKey.wasPressedThisFrame) Swap(); if (shown != third) { fp = false; Eye(true); } if (third) { Chase_(fov); return; } var m = My.m; float side = Vector2.Dot(m.lean, Right_), fore = Vector2.Dot(m.lean, Ahead); cam.roll = Mathf.Lerp(cam.roll, -side * 95 - Vector2.Dot(m.v, Right_) * .8f, 1 - Mathf.Exp(-14 * Time.deltaTime)); cam.clear = true; var e = EyeAt; var s = F3(Ahead) * Mathf.Cos(lookP - fore * 1.3f) + Vector3.up * Mathf.Sin(lookP - fore * 1.3f); cam.To(e, e + s * 2, fov + My.f.dash * 5, 0, .15f);
+        var kb = Pad.Kb; if (kb != null && kb.vKey.wasPressedThisFrame) Swap(); if (shown != third) { fp = false; Eye(true); } if (third) { Chase_(fov); return; } var m = My.m; float side = Vector2.Dot(m.lean, Right_), fore = Vector2.Dot(m.lean, Ahead); cam.roll = Mathf.Lerp(cam.roll, -side * 95 - Vector2.Dot(m.v, Right_) * .8f, 1 - Mathf.Exp(-14 * Time.deltaTime)); cam.clear = true; var e = EyeAt; var s = F3(Ahead) * Mathf.Cos(lookP - fore * 1.3f) + Vector3.up * Mathf.Sin(lookP - fore * 1.3f); cam.To(e, e + s * 2, fov + My.f.dash * 5, 0, .15f);
     }
     // 뛸 때 두 손이 번갈아 나옴. 얼음이면 벌려서 버팀
     protected void Hands(float dt, bool frozen, float reach = 0)

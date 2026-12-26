@@ -91,7 +91,7 @@ public class Orak : Thing
     }
     Pan.In ReadPc()
     {
-        var m = UnityEngine.InputSystem.Mouse.current; var i = new Pan.In { move = Pad.Move, m = cur, bd = Pad.Again }; Vector2 d = m == null ? default : m.delta.ReadValue(); if (g.Mouse) { cur += new Vector2(d.x, -d.y) * (Pan.H / (Screen.height * .62f)); cur = new Vector2(Mathf.Clamp(cur.x, 0, Pan.W - 1), Mathf.Clamp(cur.y, 0, Pan.H - 1)); i.m = cur; i.a = Pad.Fire; i.ad = Pad.Tap; } else { i.a = Pad.Hit; i.ad = Pad.Click; i.d = d; if (!(g is PanTeuk)) i.bd |= Pad.Undo; } if (m != null) { i.cl = m.leftButton.wasPressedThisFrame; i.ho = m.leftButton.isPressed; i.rc = m.rightButton.wasPressedThisFrame; } return i;
+        var m = Pad.Ms; var i = new Pan.In { move = Pad.Move, m = cur, bd = Pad.Again }; Vector2 d = m == null ? default : m.delta.ReadValue(); if (g.Mouse) { cur += new Vector2(d.x, -d.y) * (Pan.H / (Screen.height * .62f)); cur = new Vector2(Mathf.Clamp(cur.x, 0, Pan.W - 1), Mathf.Clamp(cur.y, 0, Pan.H - 1)); i.m = cur; i.a = Pad.Fire; i.ad = Pad.Tap; } else { i.a = Pad.Hit; i.ad = Pad.Click; i.d = d; if (!(g is PanTeuk)) i.bd |= Pad.Undo; } if (m != null) { i.cl = m.leftButton.wasPressedThisFrame; i.ho = m.leftButton.isPressed; i.rc = m.rightButton.wasPressedThisFrame; } return i;
     }
     int again = 1; public static float Quit = 40; string[] Keys() { var k = g.Keys; var o = new string[k.Length + 2]; for (int i = 0; i < k.Length; i++) o[i] = i % 2 == 0 ? Pad.Name(k[i]) : k[i]; o[k.Length] = "Esc"; o[k.Length + 1] = "그만"; return o; }
     static Pan.In Read() => new Pan.In { move = Pad.Move, a = Pad.Hit, ad = Pad.Click, b = false, bd = Pad.Again || Pad.Undo };

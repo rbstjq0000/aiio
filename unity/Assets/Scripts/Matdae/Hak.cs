@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // 학종이 따먹기. 책상에 마주 앉아 여섯 장씩 걸어 반듯하게 쌓고, 손뼉 바람으로 넘김. 흰 면이 나오면 내 것
-// 놀 때는 내 눈으로 봄. 두 손을 종이 옆에 대고, 누른 채 마우스를 당기면 손이 벌어지고 앞으로 탁 밀면 손뼉을 침
+// 놀 때는 내 눈으로 봄. 두 손을 종이 옆에 대고, 누르면 손이 벌어지고, 앞으로 탁 밀면 손뼉, 아래로 탁 내리면 책상을 침
 // 규칙은 HakRule. 판(stage)은 책상 윗면 한가운데라 사람 발은 y가 책상 높이만큼 아래임
 public class Hak : Duel
 {
@@ -112,14 +112,14 @@ public class Hak : Duel
     // ── 내 차례 ── 두 손을 마우스로 옮김. 눌러서 당기면 벌어지고 앞으로 밀면 짝
     IEnumerator Mine()
     {
-        phase = "0겨누기"; Eye(true); near = false; aim = new Vector2(-.02f, -.055f); held = false; draw = hold = 0; bool armed = false; away = false; awayT = Random.Range(2.2f, 4); float t = 0, wob = 0; int shown = -1; var fl = new Flick(.066f); him.Go(Idle_); him.Face(0); me.Go(Idle_); cam.To(new Vector3(-.30f, .30f, 0), new Vector3(.015f, .0f, 0), 44, .45f, .06f); talk.Hint("마우스", "손 옮기기", "왼쪽 단추", "누른 채 당겼다가 앞으로 탁 밀기", "휠", "치는 법 바꾸기");
+        phase = "0겨누기"; Eye(true); near = false; aim = new Vector2(-.02f, -.055f); held = false; draw = hold = 0; bool armed = false; away = false; awayT = Random.Range(2.2f, 4); float t = 0, wob = 0; int shown = -1; var fl = new Flick(); him.Go(Idle_); him.Face(0); me.Go(Idle_); cam.To(new Vector3(-.30f, .30f, 0), new Vector3(.015f, .0f, 0), 44, .45f, .06f); talk.Hint("마우스", "손 옮기기", "왼쪽 단추", way == 0 ? "누른 채 앞으로 짝" : "누른 채 아래로 탕", "휠", "치는 법 바꾸기");
         while (true)
         {
             float dt = Time.deltaTime; t += dt; come = Mathf.MoveTowards(come, 1, dt * 3.5f); if (!Held) armed = true;
             if (!held)
             {
-                var mv = Pad.Aim(dt); aim = Vector2.ClampMagnitude(aim + new Vector2(mv.y, -mv.x) * .6f, .12f); if (Pad.Wheel != 0) { way = 1 - way; come = .2f; Snd("fold", .3f, 1.3f); } if (shown != way) { shown = way; hud.Tag(Way[way], WaySay[way]); }
-                if (armed && t > .25f && Click) { held = true; fl.Begin(); hud.Tag(); Snd("rustle", .25f, 1.5f); }
+                var mv = Pad.Aim(dt); aim = Vector2.ClampMagnitude(aim + Slide2(aim, .03f, mv), .12f); if (Pad.Wheel != 0) { way = 1 - way; talk.Hint("마우스", "손 옮기기", "왼쪽 단추", way == 0 ? "누른 채 앞으로 짝" : "누른 채 아래로 탕", "휠", "치는 법 바꾸기"); come = .2f; Snd("fold", .3f, 1.3f); } if (shown != way) { shown = way; hud.Tag(Way[way], WaySay[way]); }
+                if (armed && t > .25f && Click) { held = true; fl.dir = way == 0 ? Vector2.up : Vector2.down; fl.Begin(); hud.Tag(); Snd("rustle", .25f, 1.5f); }
             }
             else { int q = fl.Step(Held, dt); draw = fl.draw; if (q > 0) break; if (q < 0) { held = armed = false; draw = 0; shown = -1; } }
             wob = held ? fl.Wobble() : 0; var at = aim + new Vector2(0, wob * .0022f); Two(at, Mathf.Lerp(.24f, 1, draw) * fl.Release, held ? fl.Shake() * 2 : Vector3.zero);

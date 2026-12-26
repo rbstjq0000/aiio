@@ -63,7 +63,7 @@ using UnityEngine.InputSystem.LowLevel;
             {
                 if (inPhase < .05f) { slantBy = Bell() * Mathf.Lerp(.35f, .05f, skill); want_ = Mathf.Clamp(1.0f - Mathf.Abs(Bell()) * Mathf.Lerp(.5f, .08f, skill), .15f, 1); pushed = false; } var to = d.rule.Best + err - h.aim;
                 if (!d.wound) { pushed = false; delta = Vector2.ClampMagnitude(new Vector2(-to.y, to.x) / .0004f * .12f, 40); if (!turned && inPhase > .8f) { turned = true; if (Random.value < .6f) wheel = Random.value < .5f ? 1 : -1; } press = inPhase > 1.5f && (to.magnitude < .008f || down); }
-                else { press = true; if (d.draw >= want_ - .01f) pushed = true; delta = pushed ? new Vector2(slantBy, 1) * 2600 * Real.Dt : new Vector2(0, -3); }
+                else { press = true; if (d.draw >= .9f) pushed = true; if (pushed) delta = Flick.Hand(want_, slantBy, Vector2.down); }
                 if (cheat && !d.wound && inPhase > .6f) { InputSystem.QueueStateEvent(key, new KeyboardState(Key.R)); press = false; if (inPhase > 9) InputSystem.QueueStateEvent(key, new KeyboardState()); else { Mouse_(Vector2.zero, false); yield return null; continue; } }
             }
             else if (p == "1겨누기" && Has("stomp") && inPhase > .5f && inPhase < .6f) yield return Tap(Key.E);

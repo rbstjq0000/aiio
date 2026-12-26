@@ -151,7 +151,7 @@ public class Dungji : Ch
         int tool = 0, bot = 0; float s = 0, bs = 0, pinch = 0, tilt = 0, still = 0, drop = 0, close = 0, gone = 0; var cur = new Vector2(-.08f, .12f); hand = At(-.10f, .10f, .20f); palm = null; aboard = false; Hints(0); spoke = 4; var cam = t.cam.GetComponent<Camera>(); poo = R(9, 16); string asked = "";
         while (true)
         {
-            yield return null; float d = Mathf.Min(dt, .05f); s += d; Swing(d); var raw = Pad.Stroke() * 1.35f + Pad.Move * .30f * d; var g = transform.InverseTransformDirection(Flat(raw)); var m = new Vector2(g.x, g.z); float up = raw.y, vh = 2 * (cam.transform.position - hand).magnitude * Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad); bool hit = Pad.Hit, click = Pad.Click, again = Pad.Again, leave = s > .5f && (Pad.Use || Pad.Back);
+            yield return null; float d = Mathf.Min(dt, .05f); s += d; Swing(d); float vh = 2 * (cam.transform.position - hand).magnitude * Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad); var raw = Pad.Stroke() * (vh / 1080 / Ttara.Px) + Pad.Move * .30f * d; var g = transform.InverseTransformDirection(Flat(raw)); var m = new Vector2(g.x, g.z); float up = raw.y; bool hit = Pad.Hit, click = Pad.Click, again = Pad.Again, leave = s > .5f && (Pad.Use || Pad.Back);
             if (Robot) { bs += d; (m, up, hit, click, again, leave) = Bot(ref bot, ref bs, cur, tool, pinch, d); if (walk && s > 2.5f) again = true; }
             Vector2 See_(Vector3 w) { var q_ = cam.WorldToViewportPoint(w); return new Vector2(q_.x, q_.y); } Vector2 Cur() => See_(At(cur.x, .06f, cur.y)); if (s < .04f + d) sc = Cur(); float v = 0;
             // 화면에서 마우스 간 만큼 손이 감. 그 자리를 상자 바닥에 비춰서 짚고, 팔이 닿는 데까지만
@@ -222,7 +222,7 @@ public class Dungji : Ch
         t.talk.Hint("마우스", "몸 쪽으로 당기기"); lying = false; palm = null; q.wild = false; q.sit = false; me.Go(Bow, 2.8f); var h0 = me.reach; me.reach2 = me.reach + T.right * -.2f; yield return Over(.5f, u => { T.position = Vector3.Lerp(T.position, At(BX, T.position.y - transform.position.y, .62f), u * .3f); Two(u, h0); }); Snd("rustle", .35f, 1.2f); float v = 0, hop = 0, s = 0; stirred = true; pull = .001f;
         while (pull < .350f)
         {
-            yield return null; float d = Mathf.Min(dt, .05f); s += d; float g = Robot ? .34f * d : transform.InverseTransformDirection(Flat(Pad.Stroke() * 1.2f + Pad.Move * .35f * d)).z; v = Mathf.Lerp(v, Mathf.Clamp(g / Mathf.Max(.004f, d), -.1f, 1.3f), 1 - Mathf.Exp(-14 * d)); float p0 = pull; pull = Mathf.Clamp(pull + v * d, .001f, .36f); drag = Mathf.Clamp01(v * 1.6f) * .40f; float dp = pull - p0;
+            yield return null; float d = Mathf.Min(dt, .05f); s += d; float g = Robot ? .34f * d : Pull(me.reach, transform.forward) + transform.InverseTransformDirection(Flat(Pad.Move * .35f * d)).z; v = Mathf.Lerp(v, Mathf.Clamp(g / Mathf.Max(.004f, d), -.1f, 1.3f), 1 - Mathf.Exp(-14 * d)); float p0 = pull; pull = Mathf.Clamp(pull + v * d, .001f, .36f); drag = Mathf.Clamp01(v * 1.6f) * .40f; float dp = pull - p0;
             // 병아리는 신문지에 실려 오다가 폴짝 뛰어 뒤로 감
             hop -= d; if (!q.Busy || q.p.z > .10f) { q.p.z += dp; if (q.p.z > .105f && hop < 0) { hop = .5f; q.Flap(); q.Peep(1.2f); q.p.z = .10f; q.To(new Vector3(q.p.x + R(-.06f, .06f), Fl, -.10f), .5f); if (s > .4f && spoke < 6) { spoke = 12; Say("어어, 비켜.", "발 들어, 발."); } } } if (v > .9f && scare < -1) { scare = .8f; q.Flap(); } Two(1, h0); Bend(); me.See(At(0, .05f, .1f));
         }

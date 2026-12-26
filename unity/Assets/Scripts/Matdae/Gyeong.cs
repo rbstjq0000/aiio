@@ -28,8 +28,8 @@ public class Gyeong : Tte
     }
     readonly Role[] ro = new Role[7]; Vector2 cell; float left_, yank, pant_, sidePull, chain, slap, bt; int pulls, caught, turnNo; Kid holding; string why = ""; int saved, dodged, nabbed; public static readonly int[] Tally = new int[8]; static float R(float a, float b) => Random.Range(a, b); Role Me_ => ro[0];
     IEnumerable<Kid> Cops => kid.Where(k => ro[k.id].cop); IEnumerable<Kid> Thieves => kid.Where(k => !ro[k.id].cop); bool Caged(Kid k) => ro[k.id].jailed && !ro[k.id].done; bool Loose(Kid k) => !ro[k.id].cop && !ro[k.id].jailed; bool Ours(Kid k) => ro[k.id].cop == Me_.cop; bool Late => left_ < 15;
-    static bool MouseHit => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame || Gamepad.current != null && Gamepad.current.rightTrigger.wasPressedThisFrame;
-    static bool Down(Key k) => Keyboard.current != null && Keyboard.current[k].wasPressedThisFrame; static bool On(Key k) => Keyboard.current != null && Keyboard.current[k].isPressed;
+    static bool MouseHit => Pad.Ms != null && Pad.Ms.leftButton.wasPressedThisFrame || Pad.Gm != null && Pad.Gm.rightTrigger.wasPressedThisFrame;
+    static bool Down(Key k) => Pad.Kb != null && Pad.Kb[k].wasPressedThisFrame; static bool On(Key k) => Pad.Kb != null && Pad.Kb[k].isPressed;
 
     protected override IEnumerator Rounds()
     {

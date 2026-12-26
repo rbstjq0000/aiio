@@ -104,9 +104,10 @@ public class Beolle : Ch
     }
     IEnumerator Bugs(Vector3 c)
     {
+        Momjit.Poke(me);
         t.talk.Hint("마우스", "손가락 옮기기", "왼쪽 단추", "톡 건드리기", "E", "그만"); Vector2 cur = new Vector2(0, .08f); float s = 0, auto = .8f; int n = 0; me.reachW = 1; Transform tip = null; while (true)
         {
-            yield return null; s += dt; var d = Pad.Aim(dt) * .55f + Pad.Move * .16f * dt; var fl = Flat(d); cur += new Vector2(fl.x, fl.z); auto -= dt; bool hit = Pad.Click; if (Robot && auto < 0) { auto = .9f; var q = l.Find(x => x.curl <= 0); if (q != null) { cur = q.p; hit = true; } } cur = Vector2.ClampMagnitude(cur, .24f); var at = c + new Vector3(cur.x, hit ? .012f : .045f, cur.y); me.reach = at - T.forward * .035f + Vector3.up * .02f;
+            yield return null; s += dt; var fl = Drag(c + new Vector3(cur.x, .02f, cur.y), Vector3.up) + Flat(Pad.Move * .16f * dt); cur += new Vector2(fl.x, fl.z); auto -= dt; bool hit = Pad.Click; if (Robot && auto < 0) { auto = .9f; var q = l.Find(x => x.curl <= 0); if (q != null) { cur = q.p; hit = true; } } cur = Vector2.ClampMagnitude(cur, .24f); var at = c + new Vector3(cur.x, hit ? .012f : .045f, cur.y); me.reach = at;
             if (!tip) { tip = Lump(new Color32(40, 30, 24, 255), new Vector3(.012f, .0015f, .012f), false, 0, transform); } tip.position = c + new Vector3(cur.x, .001f, cur.y); if (hit) { Bug best = null; float bd = .026f; foreach (var q in l) { float e = (q.p - cur).magnitude; if (q.curl <= 0 && e < bd) { bd = e; best = q; } } Snd("tok", .12f, 2.4f); if (best != null) { best.curl = R(3.5f, 7); best.t.gameObject.SetActive(false); best.ball.gameObject.SetActive(true); n++; Snd("tok", .2f, 3f); var from = best.p; var dir = (best.p - cur).normalized * R(.02f, .06f); StartCoroutine(Over(.4f, u => { best.p = from + dir * Ease(u); best.ball.localRotation = Quaternion.Euler(u * 400, 0, 0); })); if (n == 1) Say("또르르 말린다."); else if (l.TrueForAll(q => q.curl > 0)) Say("전부 공 됐다!"); } } if (Out(s, 6)) break;
         }
         if (tip) Destroy(tip.gameObject);

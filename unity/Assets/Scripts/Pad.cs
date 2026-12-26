@@ -5,20 +5,36 @@ using UnityEngine.InputSystem;
 public static class Pad
 {
     static bool pad;
-    static bool K(params Key[] ks) { var k = Keyboard.current; if (k == null) return false; foreach (var q in ks) if (k[q].wasPressedThisFrame) { pad = false; return true; } return false; }
+    // 멈춤 창이 떠 있으면 아무것도 안 눌린 것처럼. look은 둘러보는 속도, hand는 손 속도(멈춤 창에서 맞춤)
+    public static bool mute; public static float look = 1, hand = 1; static Mouse M => Ms; static Keyboard B => Kb; static Gamepad P => Gm;
+    // 글쇠를 직접 봐야 할 때도 Keyboard.current 말고 이걸로. 멈춤 창이 떠 있으면 비어 있음
+    public static Mouse Ms => mute ? null : Mouse.current; public static Keyboard Kb => mute ? null : Keyboard.current; public static Gamepad Gm => mute ? null : Gamepad.current;
+    // 누가 지금 마우스로 손을 움직이는 중인지, 누가 Esc를 기다리는 중인지. 물어볼 때마다 적어 둠
+    static int used = -9, asked = -9; public static bool Busy => Time.frameCount - used < 2; public static bool Asked => Time.frameCount - asked < 2;
+    // 손을 쓰는 중에 잠깐 둘러보기. 그동안 손은 멈춤
+    public static bool Peek { get { var m = M; var k = B; return m != null && m.middleButton.isPressed || k != null && k.leftAltKey.isPressed; } }
+    // 마우스가 주는 값은 윈도우 포인터 속도를 안 거친 날것이라, 사람마다 바탕화면에서 쓰던 빠르기랑 다르게 느껴짐. 그래서 윈도우 설정을 읽어서 곱함. 손은 그 화살표의 8할
+    static float win = -1; static float Win { get { if (win < 0) { win = 1; if (Boot.Test) win = 1.25f; else try { int v = 10; if (SystemParametersInfo(0x70, 0, ref v, 0)) win = v <= 2 ? v / 32f : v <= 10 ? (v - 2) / 8f : 1 + (v - 10) / 4f; } catch { } } return win; } }
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SystemParametersInfo(uint a, uint b, ref int c, uint d);
+    static Vector2 Slide() { used = Time.frameCount; var m = M; return m == null || Peek ? Vector2.zero : m.delta.ReadValue() * (.00040f * .8f * Win * hand); }
+    // 둘러본 만큼(도). x는 오른쪽, y는 아래
+    public static Vector2 Look(float dt) { var m = M; var v = LookStick(dt); if (m != null && (Cursor.lockState == CursorLockMode.Locked || Boot.Test)) { var q = m.delta.ReadValue(); v += new Vector2(q.x, -q.y * .85f) * (.052f * Win * look); } return v; }
+    public static Vector2 LookStick(float dt) { var g = P; if (g == null) return Vector2.zero; var v = g.rightStick.ReadValue(); return new Vector2(v.x * 150, -v.y * 95) * (dt * look); }
+    public static float Zoom { get { var m = M; return m == null || Busy ? 0 : Mathf.Clamp(m.scroll.ReadValue().y, -1, 1); } }
+    static bool K(params Key[] ks) { var k = B; if (k == null) return false; foreach (var q in ks) if (k[q].wasPressedThisFrame) { pad = false; return true; } return false; }
     static bool G(bool b) { if (b) pad = true; return b; }
 
-    public static bool Use => K(Key.E) || Gamepad.current != null && G(Gamepad.current.buttonWest.wasPressedThisFrame);
-    public static bool Back => K(Key.Escape) || Gamepad.current != null && G(Gamepad.current.buttonEast.wasPressedThisFrame);
-    public static bool Click { get { var m = Mouse.current; return m != null && m.leftButton.wasPressedThisFrame || K(Key.Space) || Gamepad.current != null && G(Gamepad.current.buttonSouth.wasPressedThisFrame); } }
-    public static bool Bag => K(Key.G) || Gamepad.current != null && G(Gamepad.current.dpad.down.wasPressedThisFrame);
-    public static bool Fire { get { var k = Keyboard.current; var g = Gamepad.current; return k != null && k.spaceKey.isPressed || g != null && g.buttonSouth.isPressed; } }
+    public static bool Use => K(Key.E) || P != null && G(P.buttonWest.wasPressedThisFrame);
+    public static bool Back { get { asked = Time.frameCount; return K(Key.Escape) || P != null && G(P.buttonEast.wasPressedThisFrame); } }
+    public static bool Click { get { var m = M; return m != null && m.leftButton.wasPressedThisFrame || K(Key.Space) || P != null && G(P.buttonSouth.wasPressedThisFrame); } }
+    public static bool Bag => K(Key.G) || P != null && G(P.dpad.down.wasPressedThisFrame);
+    public static bool Fire { get { var k = B; var g = P; return k != null && k.spaceKey.isPressed || g != null && g.buttonSouth.isPressed; } }
 
     public static Vector2 Move
     {
         get
         {
-            var m = Vector2.zero; var k = Keyboard.current; var g = Gamepad.current;
+            var m = Vector2.zero; var k = B; var g = P;
             if (k != null) { if (k.dKey.isPressed || k.rightArrowKey.isPressed) m.x++; if (k.aKey.isPressed || k.leftArrowKey.isPressed) m.x--; if (k.wKey.isPressed || k.upArrowKey.isPressed) m.y++; if (k.sKey.isPressed || k.downArrowKey.isPressed) m.y--; if (m != Vector2.zero) pad = false; }
             if (g != null) { var s = g.leftStick.ReadValue() + g.dpad.ReadValue(); if (s.magnitude > .3f) { m += s; pad = true; } }
             return Vector2.ClampMagnitude(m, 1);
@@ -28,27 +44,27 @@ public static class Pad
     // 겨누고 치는 놀이. 마우스나 스틱으로 겨누고(미터), 왼쪽 단추나 A를 눌렀다 뗌
     public static Vector2 Aim(float dt)
     {
-        var v = Vector2.zero; var m = Mouse.current; var g = Gamepad.current;
-        if (m != null) { var d = m.delta.ReadValue(); if (d.sqrMagnitude > 1) pad = false; v += d * .00040f; }
+        var v = Vector2.zero; var g = P;
+        { var d = Slide(); if (d.sqrMagnitude > 1e-7f) pad = false; v += d; }
         if (g != null) { var s = g.leftStick.ReadValue(); if (s.magnitude > .15f) { pad = true; v += s * .30f * dt; } }
         return v;
     }
     // 손가락으로 튕기거나 큐처럼 미는 것. 마우스는 민 만큼, 패드는 스틱이 움직인 만큼
     static Vector2 stick;
-    public static Vector2 Stroke() { var v = Vector2.zero; var m = Mouse.current; var g = Gamepad.current; if (m != null) v += m.delta.ReadValue() * .00040f; if (g != null) { var s = g.leftStick.ReadValue(); v += (s - stick) * .075f; stick = s; } return v; }
-    public static bool Undo { get { var m = Mouse.current; return m != null && m.rightButton.wasPressedThisFrame || Gamepad.current != null && G(Gamepad.current.leftShoulder.wasPressedThisFrame); } }
-    public static bool Hit { get { var m = Mouse.current; return m != null && m.leftButton.isPressed || Fire; } }
-    public static bool Tap => K(Key.Space) || Gamepad.current != null && G(Gamepad.current.buttonSouth.wasPressedThisFrame);
-    public static bool Menu => K(Key.Tab) || Gamepad.current != null && G(Gamepad.current.startButton.wasPressedThisFrame);
-    public static int Wheel { get { var m = Mouse.current; var g = Gamepad.current; float w = m == null ? 0 : m.scroll.ReadValue().y; if (w != 0) return w > 0 ? -1 : 1; if (G(g != null && g.leftShoulder.wasPressedThisFrame)) return -1; if (G(g != null && g.rightShoulder.wasPressedThisFrame)) return 1; return K(Key.Q) ? -1 : 0; } }
+    public static Vector2 Stroke() { var v = Slide(); var g = P; if (g != null) { var s = g.leftStick.ReadValue(); v += (s - stick) * .075f; stick = s; } return v; }
+    public static bool Undo { get { var m = M; return m != null && m.rightButton.wasPressedThisFrame || P != null && G(P.leftShoulder.wasPressedThisFrame); } }
+    public static bool Hit { get { var m = M; return m != null && m.leftButton.isPressed || Fire; } }
+    public static bool Tap => K(Key.Space) || P != null && G(P.buttonSouth.wasPressedThisFrame);
+    public static bool Menu => K(Key.Tab) || P != null && G(P.startButton.wasPressedThisFrame);
+    public static int Wheel { get { var m = M; var g = P; float w = m == null ? 0 : m.scroll.ReadValue().y; if (w != 0) return w > 0 ? -1 : 1; if (G(g != null && g.leftShoulder.wasPressedThisFrame)) return -1; if (G(g != null && g.rightShoulder.wasPressedThisFrame)) return 1; return K(Key.Q) ? -1 : 0; } }
 
     // 딱지에 물 묻히기는 누르고 있는 것, 다시 접기는 한 번
-    public static bool Sneak { get { var k = Keyboard.current; var g = Gamepad.current; return k != null && k.rKey.isPressed || g != null && g.buttonNorth.isPressed; } }
-    public static bool Again => K(Key.Q) || Gamepad.current != null && G(Gamepad.current.buttonNorth.wasPressedThisFrame);
+    public static bool Sneak { get { var k = B; var g = P; return k != null && k.rKey.isPressed || g != null && g.buttonNorth.isPressed; } }
+    public static bool Again => K(Key.Q) || P != null && G(P.buttonNorth.wasPressedThisFrame);
 
     // 달리기 단추. 누르고 있는 것이랑 막 누른 것
-    public static bool Dash { get { var k = Keyboard.current; var m = Mouse.current; var g = Gamepad.current; return k != null && k.leftShiftKey.isPressed || m != null && m.rightButton.isPressed || g != null && g.buttonWest.isPressed; } }
-    public static bool DashNow => K(Key.LeftShift) || Undo || Gamepad.current != null && G(Gamepad.current.buttonWest.wasPressedThisFrame);
+    public static bool Dash { get { var k = B; var m = M; var g = P; return k != null && k.leftShiftKey.isPressed || m != null && m.rightButton.isPressed || g != null && g.buttonWest.isPressed; } }
+    public static bool DashNow => K(Key.LeftShift) || Undo || P != null && G(P.buttonWest.wasPressedThisFrame);
 
     // 화면에 적을 이름. 마지막에 만진 쪽으로
     public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "Tab" ? "START" : key == "Shift" ? "X" : key == "A D" || key == "W S" || key == "WASD" || key == "마우스" ? "스틱" : key == "왼쪽 단추" ? "A" : key == "오른쪽 단추" ? "LB" : key == "휠" ? "LB RB" : key == "R" || key == "Q" ? "Y" : key == "G" ? "↓" : key;

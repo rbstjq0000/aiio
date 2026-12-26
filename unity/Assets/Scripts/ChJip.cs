@@ -91,7 +91,7 @@ public class Geim : Ch
         t.talk.Hint(); Eye(-1.08f, -.26f, .70f, B + new Vector3(-.03f, .07f, 0), 24); me.Go(Bow, 3.4f); yield return Near_(B, .40f); float slide = 0, s = 0; int was = -1; me.reachW = 0;
         while (true)
         {
-            yield return null; s += dt; slide += (Pad.Stroke().x + Pad.Stroke().y) * 24 + (Pad.Move.x + Pad.Move.y) * dt * 6; if (Mathf.Abs(slide) > 1) { pick = Mathf.Clamp(pick + (slide > 0 ? 1 : -1), 0, N - 1); slide = 0; } if (Robot && want < 0 && s > .5f && s < 1.3f) pick = (int)(s * 5) % N;
+            yield return null; s += dt; slide += (Pad.Stroke().x + Pad.Stroke().y) * 15 + (Pad.Move.x + Pad.Move.y) * dt * 6; if (Mathf.Abs(slide) > 1) { pick = Mathf.Clamp(pick + (slide > 0 ? 1 : -1), 0, N - 1); slide = 0; } if (Robot && want < 0 && s > .5f && s < 1.3f) pick = (int)(s * 5) % N;
             if (pick != was) { was = pick; Snd("tok", .22f, 1.5f + pick * .08f); t.talk.Hint("E", Name[pick], "A D", "고르기", "Esc", "그만"); } for (int k = 0; k < N; k++) { float y = pack[k].localPosition.y - .046f; Home(k, Mathf.Lerp(y, k == pick ? .034f : 0, 1 - Mathf.Exp(-16 * dt))); }
             me.reach = Vector3.Lerp(me.reachW < .05f ? pack[pick].TransformPoint(-.05f, .05f, 0) : me.reach, pack[pick].TransformPoint(-.040f, .058f, .004f), 1 - Mathf.Exp(-14 * dt)); me.reachW = Mathf.MoveTowards(me.reachW, 1, dt * 5); if (Pad.Back) { yield return Over(.15f, u => { for (int k = 0; k < N; k++) Home(k, (pack[k].localPosition.y - .046f) * (1 - u)); }); pick = -1; yield return Drop(.15f); yield break; } if (Pad.Use || Pad.Click || Robot && s > (want < 0 ? 1.7f : .8f)) break;
         }
