@@ -40,6 +40,15 @@ public class FollowCam : MonoBehaviour
         Place(Time.deltaTime);
     }
 
+    // 벽에 막히면 그 앞까지. 사람은 벽으로 안 침. 카메라가 사람 몸속에 들어갈 때만 그 앞으로 조금 당김
+    static readonly RaycastHit[] hits = new RaycastHit[24];
+    float Clear(Vector3 back, float far)
+    {
+        int n = Physics.SphereCastNonAlloc(at, .16f, back, hits, far, walls, QueryTriggerInteraction.Ignore); float o = far, man = far;
+        for (int i = 0; i < n; i++) { var h = hits[i]; if (h.distance <= 0) continue; if (h.collider is CapsuleCollider && h.collider.GetComponentInParent<FolkAnim>()) man = Mathf.Min(man, h.distance); else o = Mathf.Min(o, h.distance); }
+        return o - man < .62f ? Mathf.Min(o, man) : o;
+    }
+
     void Place(float dt)
     {
         if (!target) return;
@@ -47,7 +56,7 @@ public class FollowCam : MonoBehaviour
         at = Vector3.Lerp(at, target.position + (tilt ? target.rotation * aim : aim) - Vector3.up * .22f * c, 1 - Mathf.Exp(-9 * dt));
         var back = Quaternion.Euler(pitch, yaw, 0) * Vector3.back;
         float want = far;
-        if (!ghost && Physics.SphereCast(at, .16f, back, out var h, far, walls, QueryTriggerInteraction.Ignore)) want = Mathf.Max(.9f, h.distance);
+        if (!ghost) want = Mathf.Max(.9f, Clear(back, far));
         d = want < d ? Mathf.Lerp(d, want, 1 - Mathf.Exp(-20 * dt)) : Mathf.Lerp(d, want, 1 - Mathf.Exp(-3 * dt));
         mix = Mathf.MoveTowards(mix, shooting ? 1 : 0, dt * 1.6f); float s = Mathf.SmoothStep(0, 1, mix);
         transform.SetPositionAndRotation(Vector3.Lerp(at + back * d, shot.position, s), Quaternion.Slerp(Quaternion.Euler(pitch, yaw, 0), shot.rotation, s) * Quaternion.Euler(0, 0, roll));
