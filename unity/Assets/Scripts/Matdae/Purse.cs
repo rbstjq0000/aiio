@@ -8,10 +8,12 @@ public static class Purse
 {
     public static readonly string[] Names = { "달대롱", "쫀쫀이", "빨노초파", "삑삑이", "두근초코", "후후풍선", "뿡뿡탄", "시원껌", "탱탱볼", "반지", "개구리" };
     public static readonly int[] Price = { 100, 100, 100, 100, 200, 200, 300, 200 }; public const int Kinds = 11;
-    static int won = -1; static readonly int[] have = new int[Kinds]; public static readonly int[] bottle = new int[2]; public static int chick = -1; public static bool ring; public static bool memo; public static event System.Action Changed;
+    static int won = -1; static readonly int[] have = new int[Kinds]; public static readonly int[] bottle = new int[2]; public static int chick = -1, tape = -1; public static bool wound = true, seen; public static bool ring; public static bool memo; public static event System.Action Changed;
     public static void Changed_() => Changed?.Invoke();
-    static void Load() { if (won >= 0) return; won = memo ? 3000 : PlayerPrefs.GetInt("용돈", 1000); if (memo) return; for (int i = 0; i < Kinds; i++) have[i] = PlayerPrefs.GetInt("물건" + i, 0); for (int i = 0; i < 2; i++) bottle[i] = PlayerPrefs.GetInt("병" + i, 0); chick = PlayerPrefs.GetInt("병아리", -1); ring = PlayerPrefs.GetInt("반지낌", 0) == 1; }
-    static void Save() { Changed?.Invoke(); if (memo) return; PlayerPrefs.SetInt("용돈", won); for (int i = 0; i < Kinds; i++) PlayerPrefs.SetInt("물건" + i, have[i]); for (int i = 0; i < 2; i++) PlayerPrefs.SetInt("병" + i, bottle[i]); PlayerPrefs.SetInt("병아리", chick); PlayerPrefs.SetInt("반지낌", ring ? 1 : 0); PlayerPrefs.Save(); }
+    static void Load() { if (won >= 0) return; won = memo ? 3000 : PlayerPrefs.GetInt("용돈", 1000); if (memo) return; for (int i = 0; i < Kinds; i++) have[i] = PlayerPrefs.GetInt("물건" + i, 0); for (int i = 0; i < 2; i++) bottle[i] = PlayerPrefs.GetInt("병" + i, 0); chick = PlayerPrefs.GetInt("병아리", -1); ring = PlayerPrefs.GetInt("반지낌", 0) == 1; tape = PlayerPrefs.GetInt("비디오", -1); wound = PlayerPrefs.GetInt("감음", 1) == 1; seen = PlayerPrefs.GetInt("봤음", 0) == 1; }
+    static void Save() { Changed?.Invoke(); if (memo) return; PlayerPrefs.SetInt("용돈", won); for (int i = 0; i < Kinds; i++) PlayerPrefs.SetInt("물건" + i, have[i]); for (int i = 0; i < 2; i++) PlayerPrefs.SetInt("병" + i, bottle[i]); PlayerPrefs.SetInt("병아리", chick); PlayerPrefs.SetInt("반지낌", ring ? 1 : 0); PlayerPrefs.SetInt("비디오", tape); PlayerPrefs.SetInt("감음", wound ? 1 : 0); PlayerPrefs.SetInt("봤음", seen ? 1 : 0); PlayerPrefs.Save(); }
+    // 빌린 비디오. -1이면 없음. 되감았는지도 적어 둠
+    public static void Tape(int k, bool w) { Load(); if (k != tape) seen = false; tape = k; wound = w; Save(); }
     public static int Won { get { Load(); return won; } } public static void Money(int d) { Load(); won = Mathf.Max(0, won + d); Save(); }
     public static int Have(int k) { Load(); return have[k]; } public static void Give(int k, int d) { Load(); have[k] = Mathf.Max(0, have[k] + d); Save(); }
     public static int All { get { Load(); int n = 0; foreach (int h in have) n += h; return n; } }

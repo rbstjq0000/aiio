@@ -3,7 +3,7 @@ using UnityEngine;
 
 // 집이랑 단지에 있는 물건 하나를 만지는 짓. 평소 시점에서 몸이 가서 함. 무슨 짓인지는 kind
 // 물건 자리가 transform이고, 앞(z)이 주인공이 서는 쪽
-public class Jit : Thing
+public partial class Jit : Thing
 {
     public string kind; public Vector3 stand; public Vector3[] via = new Vector3[0]; public float yaw, high = .22f, shot = .9f, fov = 40; public Material screen; public Vector3 eye, aim; public Light[] lamps; public string[] says = new string[0];
     Toucher t; Acting me; static float dt => Time.deltaTime; static int coins; int turn; bool on = true; Transform prop;
@@ -25,8 +25,8 @@ public class Jit : Thing
 
     public override IEnumerator Use(Toucher t)
     {
-        this.t = t; me = Pocket.one ? Pocket.one.me : t.GetComponent<Acting>(); var back = me.Keep(); yield return t.Go(stand, yaw, via); t.Look(transform.position); if (eye != Vector3.zero) { t.cam.shot = new Pose(eye, Quaternion.LookRotation(aim - eye)); t.cam.shotFov = fov; t.cam.shooting = true; }
-        yield return kind switch { "see" => See(), "tv" => Tv(), "phone" => Phone(), "booth" => Booth(), "pig" => Pig(), "itch" => Scratch(), "meal" => Meal(), "fridge" => Fridge(), "wash" => Wash(), "tall" => Height(), "call" => Call(), "diary" => Diary(), "roll" => Roll(), "toys" => Toys(), "lamp" => Lamp(), "sofa" => Sofa(), "hop" => Hop(), "bell" => Bell(), _ => Touch() };
+        this.t = t; me = Pocket.one ? Pocket.one.me : t.GetComponent<Acting>(); var back = me.Keep(); if (t.Holding && !Meok.robot && (kind == "cup" || kind == "kko" || kind == "slush" || kind == "tape")) { Say("이거부터 먹고."); yield break; } yield return t.Go(stand, yaw, via); t.Look(transform.position); if (eye != Vector3.zero) { t.cam.shot = new Pose(eye, Quaternion.LookRotation(aim - eye)); t.cam.shotFov = fov; t.cam.shooting = true; }
+        yield return kind switch { "see" => See(), "tv" => Tv(), "phone" => Phone(), "booth" => Booth(), "pig" => Pig(), "itch" => Scratch(), "meal" => Meal(), "fridge" => Fridge(), "wash" => Wash(), "tall" => Height(), "call" => Call(), "diary" => Diary(), "roll" => Roll(), "toys" => Toys(), "lamp" => Lamp(), "sofa" => Sofa(), "hop" => Hop(), "bell" => Bell(), "cup" => CupTok(), "kko" => Kko(), "slush" => Slush(), "tape" => Tape(), "ret" => Return_(), _ => Touch() };
         if (prop) Destroy(prop.gameObject); back(); turn++; t.cam.shooting = false; t.talk.low = false; if (t.body.sit > 0) t.body.sit = 0;
     }
 
@@ -44,7 +44,8 @@ public class Jit : Thing
     Texture2D pic; Renderer face; Light glow; int ch = -1; float next; const int TW = 80, TH = 60; readonly Color32[] px = new Color32[TW * TH];
     IEnumerator Tv()
     {
-        yield return Hand(transform.position, .28f); Snd("tagak", .6f); ch = ch >= 3 ? -1 : ch + 1; if (!face && ch >= 0) Screen_(); face.enabled = glow.enabled = ch >= 0; word = ch < 0 ? "TV 켜기" : ch < 3 ? "채널 돌리기" : "TV 끄기";
+        if (Purse.tape >= 0 && ch < 0 && film && !Purse.seen) { Purse.seen = true; yield return Film(); yield break; }
+        yield return Hand(transform.position, .28f); Snd("tagak", .6f); ch = ch >= 3 ? -1 : ch + 1; if (!face && ch >= 0) Screen_(); if (pic) face.material.SetTexture("_BaseMap", pic); face.enabled = glow.enabled = ch >= 0; word = ch < 0 ? "TV 켜기" : ch < 3 ? "채널 돌리기" : "TV 끄기";
         if (ch == 0) foreach (var (f, s) in new[] { (523f, .12f), (659f, .12f), (784f, .12f), (1047f, .24f) }) { Sfx.Bip(t.ear, f, f, s, .05f); yield return W(.12f); }
         yield return W(.15f); yield return Drop(); if (ch == 0) Say("어, 만화 한다."); else if (ch == 1) Say("뉴스네.", "에이, 뉴스."); else if (ch == 3) Say("안 나오네.");
     }
@@ -56,7 +57,7 @@ public class Jit : Thing
     void OnDestroy() { if (pic) Destroy(pic); }
     void Update()
     {
-        if (!face || !face.enabled || (next -= dt) > 0) return; next = 1 / 14f; float s = Time.time; Color sum = Color.black;
+        if (film && ch < 0 && !playing) word = Purse.tape >= 0 && !Purse.seen ? "비디오 보기" : "TV 켜기"; if (playing || !face || !face.enabled || (next -= dt) > 0) return; next = 1 / 14f; float s = Time.time; Color sum = Color.black;
         for (int y = 0; y < TH; y++) for (int x = 0; x < TW; x++)
         {
             float u = x / (float)TW, v = y / (float)TH; Color c;

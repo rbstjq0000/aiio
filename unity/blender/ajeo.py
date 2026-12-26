@@ -7,15 +7,22 @@ import folk
 
 V = 0      # 0 달고나 아저씨, 1 피시방 손님(회색 점퍼, 안경), 2 피시방 사장님(남색 조끼, 검은 모자). 1, 2는 의자에 앉음
 def ajeo():
-    C = 1.035; K = 1.24; q0 = K / 1.17; SK, SS = '#d99e6c', '#b06f4c'; sk = toon('skin', SK, SS); Y = folk.FY = -.150   # 머리는 앞으로 나와 있음
-    fa = toon('face', SK, SS, ball=(0, .07 + Y, C + .12), face=('ajeo', C, .1 * K), cut=.07); A0 = set(bpy.data.objects)
+    C = 1.035; K = 1.24; q0 = K / 1.17; SK, SS = ('#d99e6c', '#b06f4c') if V < 3 else ('#efbd92', '#cf9270'); sk = toon('skin', SK, SS); Y = folk.FY = -.150   # 머리는 앞으로 나와 있음
+    fa = toon('face', SK, SS, ball=(0, .07 + Y, C + .12), face=('ajeo4' if V == 3 else 'ajeo', C, .1 * K), cut=.07); A0 = set(bpy.data.objects)
     H2 = [(z, w * 1.05 + .006 * math.exp(-((z - .03) / .03) ** 2), a - .001, b) for z, w, a, b in HEAD]; headshape(C, H2, fa, nose=(.015, .016, .015, .070), k=2.35, scale=K); hc = Vector((0, .008, C + .122 * K))
     for s in (-1, 1):
         with rec() as r: ball((.014, .023, .031), (0, 0, 0), sk, sub=3); tube([(s * .0115, -.008, .014), (s * .0150, .005, .016), (s * .0150, .011, .002), (s * .0115, .001, -.013)], .0015, toon('earl', '#9c5a3c', '#7c4530'), 6, 6)
         move(r.o, (s * .126 * q0, .012, C + .092 * q0), (.10, 0, s * .40))
     rad = tuple(x * K for x in (.1070, .0985, .1190))
     def edge(a): b = abs(a); k = ss(b, .80, 1.05); q = ss(b, 1.46, 1.80); return (1.10 * (1 - k) + (1.40 + .24 * math.exp(-((b - 1.32) / .12) ** 2)) * k) * (1 - q) + (2.06 + .02 * math.sin(a * 21)) * q
-    bowl(hc, rad, edge, lambda a, th: .004, toon('hair', '#3b3431', '#272120'), thick=.006)
+    if V < 3: bowl(hc, rad, edge, lambda a, th: .004, toon('hair', '#3b3431', '#272120'), thick=.006)
+    else:      # 아주머니 파마. 짧게 말아 뭉친 것
+        hr = toon('hair', '#4a332a', '#2f1f1c'); G = random.Random(5); PM = [('b', hc + Vector((0, .010, .008)), (.120 * q0, .116 * q0, .130 * q0))]; e2 = lambda a: 1.02 + .86 * ss(abs(a), .60, .95) + .16 * ss(abs(a), 1.6, 2.4)
+        for i in range(210):
+            z = 1 - (i + .5) / 210 * 1.70; th = math.acos(max(-1, z)); az = (i * 2.39996) % TAU - math.pi
+            if th > e2(az): continue
+            d = Vector((math.sin(az) * math.sin(th), -math.cos(az) * math.sin(th), math.cos(th))); PM.append(('b', hc + Vector((d.x * .130 * q0, d.y * .125 * q0 + .008, d.z * .142 * q0)), G.uniform(.019, .026)))
+        flesh('perm', PM, hr, .0042, 1, .7)
     if V == 1:      # 안경, 덜 자른 머리
         gl = toon('glas', '#2a2a2e', '#1a1a1e')
         for s in (-1, 1): tube([(s * (.046 + .030 * math.cos(a)), -.100 * K - .012 + .012 * abs(math.cos(a)), C + .078 * K + .023 * math.sin(a)) for a in [i * TAU / 24 for i in range(25)]], .0026, gl, 8); tube([(s * .076, -.100 * K, C + .080 * K), (s * .128, -.03, C + .092 * K), (s * .134, .01, C + .094 * K)], .0024, gl, 6, smooth=2)
@@ -23,9 +30,9 @@ def ajeo():
     # 챙 달린 운동모자. 햇빛에 바랜 초록
     cp, cb = toon('cap', *(('#3f7a55', '#295241') if V == 0 else ('#2a2c34', '#191a20'))), toon('capb', '#e8dfc6', '#b8a890')
     def cap(u, v): a = (u - .5) * TAU; th = v * (1.30 + .16 * (1 - math.cos(a)) * .5); d = Vector((math.sin(a) * math.sin(th), -math.cos(a) * math.sin(th), math.cos(th))); o = .012 + .010 * math.sin(th) + .0016 * abs(math.sin(a * 3)); return hc + Vector((d.x * (rad[0] + o), d.y * (rad[1] + o), d.z * (rad[2] + o * 1.5) + .006))
-    if V != 1: loop(cap, 72, 30, cp, .005); ball((.010, .010, .006), hc + Vector((0, 0, rad[2] + .026)), cp, sub=3)
+    if V in (0, 2): loop(cap, 72, 30, cp, .005); ball((.010, .010, .006), hc + Vector((0, 0, rad[2] + .026)), cp, sub=3)
     def brim(u, v): a = (u - .5) * 2.15; th = 1.30 + .08 * (1 - math.cos(a)); d = Vector((math.sin(a) * math.sin(th), -math.cos(a) * math.sin(th), math.cos(th))); p = hc + Vector((d.x * (rad[0] + .020), d.y * (rad[1] + .020), d.z * (rad[2] + .024) + .006)); return p + Vector((math.sin(a) * .020 * v, -.082 * v * math.cos(a * .62), -.012 * v - .020 * v * (abs(a) / 1.07) ** 2))
-    if V != 1: sheet(brim, 40, 10, cp, .005)
+    if V in (0, 2): sheet(brim, 40, 10, cp, .005)
     for o in set(bpy.data.objects) - A0: o.data.transform(Matrix.Translation((0, Y, 0))) if o.type == 'MESH' else None
     mark('Head'); tube([(0, Y + .022, C + .05), (0, Y + .010, C - .02), (0, Y - .006, C - .10)], lambda t: .047 + .010 * max(0, t - .5) * 2, sk, 24); mark(neck(.965, 1.03))
     # 몸통. 배가 나오고 앞으로 숙임
@@ -35,11 +42,14 @@ def ajeo():
     def plaid(g, u, v, a, b):
         x, y = g.math('FRACT', u * 22), g.math('FRACT', v * 11); s1, s2 = g.step(x, .34, .30), g.step(y, .34, .30); t = g.step(g.math('ABSOLUTE', x - .67), .035, .02); k = g.step(g.math('ABSOLUTE', y - .67), .035, .02)
         c = g.mix(g.mix(a, '#7f9fc2', s1 * .55), '#6f8fb6', s2 * .55); c = g.mix(g.mix(c, '#b4523f', t * .7), '#b4523f', k * .7); return c, g.mix(c, '#8d7f9c', 1, 'MULTIPLY')
-    sh, ve, vb, btn = *((toon('plaid', '#e8e2d2', '#b3a7a8', plaid), toon('vest', '#8a7a58', '#5f523f'), toon('vbind', '#6d5f43', '#4a3e30')) if V == 0 else (toon('plaid', '#5c6270', '#3c4150'), toon('vest', '#6b7280', '#464c5c'), toon('vbind', '#c8cad0', '#8c909c')) if V == 1 else (toon('plaid', '#d8d4c8', '#a09aa4'), toon('vest', '#2c3a5e', '#1c263f'), toon('vbind', '#1c2640', '#121a2c'))), toon('btn', '#d8c79a', '#a08a62'); fo = lambda p, u: p + Vector((math.sin(u * TAU), -math.cos(u * TAU), 0)) * fold(p, .0045, 1, 6)
+    sh, ve, vb, btn = *((toon('plaid', '#e8e2d2', '#b3a7a8', plaid), toon('vest', '#8a7a58', '#5f523f'), toon('vbind', '#6d5f43', '#4a3e30')) if V == 0 else (toon('plaid', '#5c6270', '#3c4150'), toon('vest', '#6b7280', '#464c5c'), toon('vbind', '#c8cad0', '#8c909c')) if V == 1 else (toon('plaid', '#e8a8b0', '#b87888'), toon('vest', '#c8342c', '#8c2028'), toon('vbind', '#a02820', '#6c1a20')) if V == 3 else (toon('plaid', '#d8d4c8', '#a09aa4'), toon('vest', '#2c3a5e', '#1c263f'), toon('vbind', '#1c2640', '#121a2c'))), toon('btn', '#d8c79a', '#a08a62'); fo = lambda p, u: p + Vector((math.sin(u * TAU), -math.cos(u * TAU), 0)) * fold(p, .0045, 1, 6)
     loop(lambda u, v: fo(T(u, .34 + .658 * v), u), 84, 54, sh, .004)
     for s in (-1, 1): sheet(lambda u, v, s=s: Vector((s * (.006 + math.sin(u * 2.5) * (.058 + .034 * v)), L(1.0) + .012 - math.cos(u * 2.5) * (.056 + .034 * v), 1.004 - .034 * v)), 20, 6, sh, .004)
     from mathutils.bvhtree import BVHTree
-    for s in (-1, 1):      # 주머니 많은 조끼
+    if V == 3:      # 빨간 앞치마
+        AP = lambda u, v, ex=0: T(((u - .5) * (.42 - .17 * ss(v, .52, .74))) % 1, .36 + .52 * v, .014 + ex); sheet(lambda u, v: AP(u, v) + Vector((0, .005 * math.sin(u * 19) * (1 - v), 0)), 50, 40, ve, .005); pk = lambda u, v: AP(.22 + u * .56, .16 + v * .26, .008); sheet(pk, 24, 8, ve, .004); tube([pk(u / 20, 1) for u in range(21)], .0032, vb, 6); loop(lambda u, v: T(u, .600 + .028 * v, .020), 72, 3, vb, .004)
+        for s in (-1, 1): tube([AP(.5 + s * .47, 1), T((s * .085) % 1, .930, .012), (s * .070, L(1.0) - .020, 1.002), (s * .060, L(1.0) + .060, 1.010)], .0080, vb, 8, smooth=3)
+    for s in (-1, 1) if V != 3 else ():      # 주머니 많은 조끼
         vf = lambda u, v, s=s, ex=0: (lambda uu: T(uu if s > 0 else 1 - uu, .400 + .565 * v, .010 + ex))(.050 + .035 * ss(v, .6, 1) + u * (.450 - .035 * ss(v, .6, 1)))
         o = sheet(vf, 60, 50, ve); aa = Vector((s * .19, L(.88) + .005, .865)); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[q for q in bm.verts if ((q.co.y - aa.y) / .074) ** 2 + ((q.co.z - aa.z) / .088) ** 2 < 1 and q.co.x * s > .10], context='VERTS'); bm.to_mesh(o.data); bm.free(); md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = .009; md.offset = 1; apply(o); tube([vf(0, v / 30, ex=.008) for v in range(31)], .0070, vb, 8)
         for z0, z1 in ((.10, .34), (.56, .74)): sheet(lambda u, v, z0=z0, z1=z1: vf(.13 + .26 * u, z0 + (z1 - z0) * v, ex=.016 + .006 * math.sin(u * math.pi) * math.sin(v * math.pi)), 14, 10, ve, .004); sheet(lambda u, v, z1=z1: vf(.12 + .28 * u, z1 - .035 + .05 * v, ex=.026), 14, 4, ve, .004); ball((.0055, .004, .0055), vf(.26, z1 - .015, ex=.032), btn, sub=2)
@@ -59,7 +69,7 @@ def ajeo():
 
 
 if __name__ == '__main__':
-    A = args(); prev = A[0] == 'preview'; reset(); w = [a for a in A if a.startswith('ajeo')][0]; V = {'ajeo': 0, 'ajeo2': 1, 'ajeo3': 2}[w]; H, C, K, J = ajeo()
+    A = args(); prev = A[0] == 'preview'; reset(); w = [a for a in A if a.startswith('ajeo')][0]; V = {'ajeo': 0, 'ajeo2': 1, 'ajeo3': 2, 'ajeo4': 3}[w]; H, C, K, J = ajeo()
     if prev:
         outline([o for o in bpy.data.objects if o.type == 'MESH']); p = A[-1]
         for v, a in {'': ((-1.1, -2.6, 1.15), (0, -.1, .72), 30, (760, 800), (-.65, -.70, .75)), '_back': ((.9, 2.1, 1.3), (0, 0, .95), 26, (760, 800), (-.65, .70, .75)), '_front': ((-.12, -1.9, 1.22), (0, -.1, 1.02), 24, (760, 800), (-.65, -.70, .75))}.items(): shoot(p.replace('.png', v + '.png'), *a)

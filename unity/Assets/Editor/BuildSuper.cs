@@ -19,12 +19,10 @@ public static class BuildSuper
     // 이름, x, y, z, 돌린 각도, 부딪히기(0 없음, 1 상자)
     static readonly (string n, float x, float y, float z, float a, int hit)[] Put =
     {
-        ("shop", 0, 0, 0, 0, 0), ("shop_frames", 0, 0, 0, 0, 0), ("shop_sign", 0, 0, 0, 0, 0), ("shop_awning", 0, 0, 0, 0, 0), ("shop_glass", 0, 0, 0, 0, 0), ("posters", 0, 0, 0, 0, 0),
+        ("sgA", 0, 0, 0, 0, 0), ("sgF", 0, 0, 0, 0, 0), ("sgS", 0, 0, 0, 0, 0), ("sgI", 0, 0, 0, 0, 0), ("sgV", 0, 0, 0, 0, 0), ("sgT", 0, 0, 0, 0, 0), ("sgP", 0, 0, 0, 0, 0), ("sgW", 0, 0, 0, 0, 0), ("sgQ", 0, 0, 0, 0, 0),
         ("icebox", -2.85f, -.75f, 0, 0, 1), ("stand", -1.62f, -.42f, 0, 0, 1), ("bottles", 1.75f, -.42f, 0, 6, 1), ("arcade", 3.05f, -.55f, 0, 0, 1), ("stool", 2.52f, -1.36f, 0, 25, 1),
-        ("pyeong", -.95f, -2.6f, 0, 2, 1), ("pole", -4.25f, -5.2f, 0, 0, 0), ("tank", 2.2f, 3.2f, 3.0f, 0, 0), ("jars", -1.6f, 2.4f, 3.0f, 0, 0), ("scallion", -.1f, 1.2f, 3.0f, 8, 0),
-        ("shelf", 0, 4.35f, 0, 0, 0), ("pots", 4.15f, -.45f, 0, 0, 1), ("gabang", 2.12f, -2.02f, 0, 14, 1), ("daeya", 1.32f, -3.38f, 0, 0, 1), ("crate", AlkX, AlkY, 0, 0, 1),
-        ("cemA", 0, 0, 0, 0, 0), ("cemB", 0, 0, 0, 0, 0), ("cemC", 0, 0, 0, 0, 0), ("cemD", 0, 0, 0, 0, 0), ("cemE", 0, 0, 0, 0, 0), ("walkA", 0, 0, 0, 0, 0), ("walkB", 0, 0, 0, 0, 0), ("road", 0, 0, 0, 0, 0),
-        ("curb", 0, 0, 0, 0, 0), ("grass", 0, 0, 0, 0, 0), ("wires", 0, 0, 0, 0, 0), ("barber", 0, 0, 0, 0, 0), ("rice", 0, 0, 0, 0, 0), ("backdrop", 0, 0, 0, 0, 0), ("town", 0, 0, 0, 0, 0),
+        ("pyeong", -.95f, -2.6f, 0, 2, 1), ("shelf", 0, 4.58f, 0, 0, 0), ("gabang", 2.12f, -2.02f, 0, 14, 1), ("daeya", 1.32f, -3.38f, 0, 0, 1), ("crate", AlkX, AlkY, 0, 0, 1),
+        ("cemA", 0, 0, 0, 0, 0), ("cemB", 0, 0, 0, 0, 0), ("cemD", 0, 0, 0, 0, 0), ("cemE", 0, 0, 0, 0, 0), ("sgG0", 0, 0, 0, 0, 0), ("sgG1", 0, 0, 0, 0, 0), ("sgRd", 0, 0, 0, 0, 0), ("curb", 0, 0, 0, 0, 0),
     };
 
     public static void Run()
@@ -43,9 +41,9 @@ public static class BuildSuper
         {
             var scene = EditorSceneManager.OpenScene(ScenePath); AssetDatabase.Refresh();
             var world = GameObject.Find("막힌 데").transform.parent;
-            foreach (var n in new[] { "화면 색", "boy", "lady", "Main Camera", "사진 자리", "막힌 데", "기둥", "icebox", "arcade", "stool", "pyeong", "화면 글", "deok", "gabang", "daeya", "딱지판", "딱지 화면", "crate", "내 손", "알까기 자리", "흐림", "놀이 고르기", "서는 자리", "길목 새싹문구 앞" }) { var o = GameObject.Find(n); if (o) UnityEngine.Object.DestroyImmediate(o); }
+            foreach (var n in new[] { "화면 색", "boy", "lady", "Main Camera", "사진 자리", "막힌 데", "기둥", "icebox", "arcade", "stool", "pyeong", "화면 글", "deok", "gabang", "daeya", "딱지판", "딱지 화면", "crate", "내 손", "알까기 자리", "흐림", "놀이 고르기", "서는 자리", "길목 새싹문구 앞", "길목 은하아파트", "길목 은하 PC방", "길목 은하오락실", "ajeo4", "ajeo2", "상가 물건", "먼지", "가게 불", "해" }) { var o = GameObject.Find(n); if (o) UnityEngine.Object.DestroyImmediate(o); }
             foreach (var p in Put.Where(p => p.n == "icebox" || p.n == "arcade" || p.n == "stool" || p.n == "pyeong" || p.n == "gabang" || p.n == "daeya" || p.n == "crate")) Place(p.n, P(p.x, p.y, p.z), -p.a, p.hit, world);
-            Post(); Sky(); Walls(world); Raise(); People(); Things(); Shots(); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+            Post(); Light(); Walls(world); Raise(); People(); Dust(); Things(); Shots(); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
             if (Shot.Arg("nofolk", "0") == "1") foreach (var f in UnityEngine.Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None)) f.gameObject.SetActive(false);
             Shot.TakeAll(Shot.Arg("out", "Shots"), Shot.Arg("only", "all"));
         }
@@ -57,8 +55,8 @@ public static class BuildSuper
     {
         const string path = "Assets/Settings/DuskSky.mat"; var sky = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (!sky) { sky = new Material(Shader.Find("Makcha/DuskSky")); AssetDatabase.CreateAsset(sky, path); }
-        sky.SetVector("_SunDir", new Vector4(.66f, .20f, .72f, 0)); sky.SetColor("_Top", new Color(.33f, .60f, .82f)); sky.SetColor("_Mid", new Color(.97f, .86f, .70f)); sky.SetColor("_Low", new Color(1f, .77f, .52f)); sky.SetFloat("_Cloud", .7f); sky.SetFloat("_Exposure", 1.2f);
-        EditorUtility.SetDirty(sky); RenderSettings.skybox = sky; RenderSettings.fogColor = new Color(.93f, .79f, .64f); return sky;
+        sky.SetVector("_SunDir", new Vector4(.56f, .45f, .70f, 0)); sky.SetColor("_Top", new Color(.24f, .50f, .82f)); sky.SetColor("_Mid", new Color(.62f, .80f, .94f)); sky.SetColor("_Low", new Color(.94f, .90f, .80f)); sky.SetFloat("_Cloud", .7f); sky.SetFloat("_Exposure", 1.2f);
+        EditorUtility.SetDirty(sky); RenderSettings.skybox = sky; RenderSettings.fogColor = new Color(.80f, .85f, .88f); return sky;
     }
 
     [MenuItem("막차/슈퍼 앞 다시 짜기")]
@@ -75,8 +73,8 @@ public static class BuildSuper
         Post();
         People();
         Dust();
-        Things();
         Sound();
+        Things();
         Shots();
         Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -120,9 +118,9 @@ public static class BuildSuper
         m.SetTexture("_BaseMap", T("_C")); m.SetTexture("_BumpMap", nm); m.SetTexture("_MetallicGlossMap", ms); m.SetTexture("_OcclusionMap", ms);
         m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", n == "backdrop" ? .5f : 1); m.SetFloat("_OcclusionStrength", n == "shop" ? .8f : .9f); m.SetFloat("_BumpScale", 1);
         CoreUtils.SetKeyword(m, "_NORMALMAP", nm); CoreUtils.SetKeyword(m, "_METALLICSPECGLOSSMAP", ms); CoreUtils.SetKeyword(m, "_OCCLUSIONMAP", ms);
-        bool two = n == "mtree" || n == "danF" || n == "mcurb" || n == "gyo_curt" || n == "grass" || n == "scallion" || n == "pots" || n == "backdrop";
+        bool two = n == "mtree" || n == "danF" || n == "mcurb" || n == "gyo_curt" || n == "grass" || n == "scallion" || n == "pots" || n == "backdrop" || n == "sgW" || n == "sgP";
         m.SetFloat("_Cull", two ? 0 : 2); m.doubleSidedGI = two;
-        if (n == "shop_glass" || n == "mun_glass")
+        if (n == "shop_glass" || n == "mun_glass" || n == "sgQ")
         {
             m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_SrcBlend", (float)BlendMode.One); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetFloat("_Cull", 0);
@@ -144,8 +142,8 @@ public static class BuildSuper
         foreach (var r in g.GetComponentsInChildren<Renderer>())
         {
             r.sharedMaterials = Enumerable.Repeat(mat, r.sharedMaterials.Length).ToArray();
-            r.shadowCastingMode = n == "shop_glass" || n == "mun_glass" || n == "gyo_fl" || n == "gyo_out" || n.StartsWith("munW") || n == "munRd" || n.StartsWith("cem") || n.StartsWith("danG") || n == "jipG" || n == "ohG" || n == "pcG" || n.StartsWith("walk") || n == "road" ? ShadowCastingMode.Off : n == "shop_awning" || n == "mun_sign" || n == "munB" || n == "gyo" ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
-            if (r is MeshRenderer mr) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | (n == "shop_glass" || n == "mun_glass" ? 0 : StaticEditorFlags.ReflectionProbeStatic)); mr.receiveGI = ReceiveGI.LightProbes; }
+            r.shadowCastingMode = n == "shop_glass" || n == "mun_glass" || n == "sgQ" || n == "gyo_fl" || n == "gyo_out" || n.StartsWith("munW") || n == "munRd" || n.StartsWith("cem") || n.StartsWith("danG") || n == "jipG" || n == "ohG" || n == "pcG" || n.StartsWith("walk") || n.StartsWith("sgG") || n == "sgRd" || n == "road" ? ShadowCastingMode.Off : n == "shop_awning" || n == "sgW" || n == "sgA" || n == "mun_sign" || n == "munB" || n == "gyo" ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
+            if (r is MeshRenderer mr) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | (n == "shop_glass" || n == "mun_glass" || n == "sgQ" ? 0 : StaticEditorFlags.ReflectionProbeStatic)); mr.receiveGI = ReceiveGI.LightProbes; }
         }
         if (hit == 1)
         {
@@ -158,11 +156,12 @@ public static class BuildSuper
 
     static void Far(Transform w)
     {
-        var m = Simple("Assets/Settings/Far.mat", Hex("#6f6452"), .1f);
-        var g = GameObject.CreatePrimitive(PrimitiveType.Plane); g.name = "먼 땅"; g.transform.SetParent(w); g.transform.position = new Vector3(0, -.32f, 60); g.transform.localScale = Vector3.one * 20; g.GetComponent<Renderer>().sharedMaterial = m;
-        UnityEngine.Object.DestroyImmediate(g.GetComponent<Collider>());
-        var r = Simple("Assets/Settings/FarRoad.mat", Hex("#3b3834"), .15f);
-        foreach (int s in new[] { -1, 1 }) { var q = GameObject.CreatePrimitive(PrimitiveType.Cube); q.name = "먼 길"; q.transform.SetParent(w); q.transform.position = P(s * 43, -11.5f, -.20f); q.transform.localScale = new Vector3(60, .1f, 9); q.GetComponent<Renderer>().sharedMaterial = r; UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>()); }
+        void S(string n, Vector3 at, Vector3 size, string mat, string c, float sm) { var q = GameObject.CreatePrimitive(PrimitiveType.Cube); q.name = n; q.transform.SetParent(w); q.transform.position = at; q.transform.localScale = size; q.GetComponent<Renderer>().sharedMaterial = Simple("Assets/Settings/" + mat + ".mat", Hex(c), sm); UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>()); }
+        S("먼 땅", P(0, -80, -.24f), new Vector3(300, .1f, 131), "SgFar", "#8c8778", .1f); S("뒤 땅", P(0, 75, -.10f), new Vector3(300, .1f, 130), "SgFar", "#8c8778", .1f); foreach (int s in new[] { -1, 1 }) { S("옆 땅", P(s * 84, 1, -.06f), new Vector3(136, .1f, 24), "SgSide", "#a39a8c", .1f); S("먼 길", P(s * 67, -10.9f, -.19f), new Vector3(100, .1f, 7.8f), "FarRoad", "#5c5954", .15f); }
+        S("건너 보도", P(0, -15.9f, -.05f), new Vector3(200, .12f, 2.2f), "FarWalk", "#a39a8c", .1f); S("가운뎃줄", P(0, -10.9f, -.132f), new Vector3(200, .006f, .12f), "Line", "#d8a83a", .1f);
+        void C(float x, float y, float a, string n) => Place("danC", P(x, y), a, 0, w).name = n; C(-9, -25.5f, 180, "105동"); C(31, -25.5f, 180, "106동"); C(-50, -25.5f, 180, "104동"); C(-36, 14, 0, "107동"); C(37, 14, 0, "108동"); C(0, 27, 0, "102동");
+        foreach (var (x, y, a, k) in new[] { (-14.6f, -6.2f, 20f, .95f), (7.6f, -6.3f, 130f, .9f), (14.8f, -6.2f, 250f, 1f), (-18, -17.6f, 60f, 1.15f), (-8.5f, -17.8f, 200f, 1.1f), (1, -17.7f, 310f, 1.2f), (10.5f, -17.8f, 80f, 1.05f), (20, -17.6f, 170f, 1.15f), (-22, -1, 90f, 1.1f), (22, -1, 10f, 1.1f) }) Place("mtree", P(x, y), a, 0, w).transform.localScale = Vector3.one * k;
+        foreach (var (n, x, a) in new[] { ("dcar1", -9.5f, 90f), ("dcar2", -3.2f, 92f), ("dcar0", 9.6f, 89f) }) Place(n, P(x, -13.6f, -.14f), a, 0, w).name = "차";
     }
 
     internal static Material Simple(string path, Color c, float sm)
@@ -189,29 +188,30 @@ public static class BuildSuper
         var g = new GameObject("막힌 데"); g.transform.SetParent(w);
         void B(float x0, float x1, float y0, float y1, float z0, float z1) { var c = g.AddComponent<BoxCollider>(); c.center = P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); c.size = new Vector3(x1 - x0, z1 - z0, y1 - y0); }
         B(-40, 40, -7, 9, -1, 0); B(-40, 40, -30, -7, -1, -.14f);
-        B(-3.75f, 3.75f, 0, 4.8f, 0, 3.4f); B(-11.25f, -5.25f, 0, 4.8f, 0, 3.2f); B(5.25f, 10.75f, 0, 4.8f, 0, 3.4f);
-        B(-5.3f, -3.7f, 1.2f, 1.6f, 0, 4); B(3.7f, 5.3f, 2.6f, 3.0f, 0, 4);
-        B(-12.2f, -11.8f, -16, 2, 0, 5); B(11.6f, 12.0f, -16, 2, 0, 5); B(-14, 14, -14.6f, -14.2f, -1, 5);
-        B(-12, -11.2f, -.2f, .4f, 0, 4); B(10.7f, 12, -.2f, .4f, 0, 4);
+        B(-16, 16, -.12f, 10, 2.66f, 8); foreach (var x in new[] { -11.9f, -7.9f, -3.9f, 3.9f }) B(x - .10f, x + .10f, 0, 5.4f, 0, 2.7f); foreach (var x in new[] { -11.9f, -7.9f, -3.9f, 3.9f, 6.9f, 11.9f }) B(x - .18f, x + .18f, -.10f, .16f, 0, 2.7f);
+        // 슈퍼 안
+        B(-3.9f, -.05f, 0, .26f, 0, 2.7f); B(1.2f, 3.9f, 0, .26f, 0, 2.7f); B(-3.9f, 3.9f, 4.30f, 5, 0, 2.7f); B(-1.88f, -1.22f, 1.22f, 3.18f, 0, 1.3f); B(.22f, .88f, 1.22f, 3.18f, 0, 1.3f); B(-3.8f, -2.26f, .82f, 1.48f, 0, 1.1f); B(3.05f, 3.8f, .72f, 2.58f, 0, 2.0f);
+        // 비디오 가게 안
+        B(-11.9f, -9.30f, 0, .22f, 0, 2.7f); B(-9.3f, -8, 0, .2f, 2.12f, 2.7f); B(-8.24f, -8, .1f, 1.3f, 0, 2.1f); B(-11.9f, -11.46f, .3f, 4.9f, 0, 2.3f); B(-8.36f, -7.9f, 1.42f, 4.8f, 0, 2.3f); B(-11.9f, -7.9f, 4.86f, 5.3f, 0, 2.7f); B(-9.36f, -7.9f, 3.92f, 4.56f, 0, 1.05f); B(-11.24f, -9.46f, 2.18f, 2.80f, 0, 1.06f);
+        // 나머지 가게는 앞만. 계단실은 문턱까지
+        B(-16, -12, 0, 5, 0, 2.7f); B(-7.9f, -3.9f, 0, 5, 0, 2.7f); B(3.9f, 6.9f, 1.12f, 5, 0, 2.7f); B(6.8f, 16, 0, 5, 0, 2.7f);
+        B(-7.55f, -5.55f, -1.32f, -.1f, 0, .9f); B(-7.55f, -5.55f, -.6f, -.1f, .9f, 1.5f); B(-5.46f, -5.10f, -.88f, -.52f, 0, .54f); B(-5.02f, -4.42f, -.80f, -.30f, 0, 1.42f); B(-8.0f, -6.6f, -3.7f, -2.3f, 0, .74f); B(-11.56f, -11.14f, -.44f, -.08f, 0, 1.0f); B(-10.92f, -10.18f, -.62f, -.2f, 0, .9f); B(7.4f, 9.5f, -1.1f, -.3f, 0, .8f);
+        B(-12.2f, -11.8f, -16, 2, 0, 5); B(11.7f, 12.1f, -16, 2, 0, 5); B(-14, 14, -14.6f, -14.2f, -1, 5); foreach (var x in new[] { -9.5f, -3.2f, 9.6f }) B(x - 2.3f, x + 2.3f, -14.5f, -12.7f, -.2f, 1.3f);
         // 가는 기둥은 몸만 막고 카메라는 그냥 지나감. 안 그러면 기둥 하나에 화면이 확 당겨짐
-        var thin = new GameObject("기둥") { layer = Thin }; thin.transform.SetParent(w);
-        void C(float x, float y, float r, float h) { var c = thin.AddComponent<CapsuleCollider>(); c.center = P(x, y, h / 2); c.radius = r; c.height = h; }
-        C(-4.25f, -5.2f, .17f, 6); foreach (var x in new[] { -3.45f, 3.45f }) C(x, -1.88f, .05f, 2.2f);
-        foreach (var x in new[] { -10.5f, -6.0f, 6.25f, 9.75f }) C(x, -1.33f, .05f, 2.2f);
-        B(5.4f, 6.6f, -.8f, 0, 0, .6f);
+        var thin = new GameObject("기둥") { layer = Thin }; thin.transform.SetParent(w); var tc = thin.AddComponent<CapsuleCollider>(); tc.center = P(7.6f, -6.3f, 2); tc.radius = .16f; tc.height = 4;
     }
 
     // ── 빛 ──
-    static readonly Vector3 SunFrom = new Vector3(.66f, .44f, .62f);   // 유니티 좌표. 앞 왼쪽 낮은 데
+    static readonly Vector3 SunFrom = new Vector3(.56f, .66f, .56f);   // 유니티 좌표. 앞 왼쪽 낮은 데
 
     static Light Light()
     {
-        var s = new GameObject("해").AddComponent<Light>(); s.type = LightType.Directional; s.color = new Color(1f, .85f, .66f); s.intensity = 3.0f; s.shadows = LightShadows.Soft; s.shadowStrength = 1;
+        var s = new GameObject("해").AddComponent<Light>(); s.type = LightType.Directional; s.color = new Color(1f, .93f, .80f); s.intensity = 2.7f; s.shadows = LightShadows.Soft; s.shadowStrength = 1;
         s.lightmapBakeType = LightmapBakeType.Mixed; s.transform.rotation = Quaternion.LookRotation(-SunFrom); RenderSettings.sun = s;
-        RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.56f, .66f, .90f); RenderSettings.ambientEquatorColor = new Color(.74f, .66f, .64f); RenderSettings.ambientGroundColor = new Color(.34f, .28f, .24f);
-        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = .0062f; Sky();
+        RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.60f, .73f, .97f); RenderSettings.ambientEquatorColor = new Color(.80f, .78f, .74f); RenderSettings.ambientGroundColor = new Color(.48f, .43f, .35f);
+        RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = .0045f; Sky();
         var lamps = new GameObject("가게 불").transform;
-        Lamp(lamps, P(-1.5f, 2.2f, 2.35f), 6.5f, 5.0f, true); Lamp(lamps, P(1.6f, 2.2f, 2.35f), 6.5f, 5.0f, false);
+        void T(float x, float y, float p, float r) { Lamp(lamps, P(x, y, 2.35f), p, r, false); lamps.GetChild(lamps.childCount - 1).GetComponent<Light>().color = new Color(.94f, .98f, 1); } T(-1.9f, 2.0f, 2.0f, 5); T(1.9f, 2.0f, 2.0f, 5); T(-9.9f, 1.6f, 1.5f, 4.4f); T(-9.6f, 3.7f, 1.3f, 3.6f); T(5.4f, .9f, 1.0f, 3.0f);
         return s;
     }
 
@@ -227,7 +227,7 @@ public static class BuildSuper
         T Add<T>() where T : VolumeComponent { var c = pr.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, pr); return c; }
         var t = Add<Tonemapping>(); t.mode.Override(TonemappingMode.ACES);
         var b = Add<Bloom>(); b.threshold.Override(1.05f); b.intensity.Override(.42f); b.scatter.Override(.66f); b.tint.Override(new Color(1, .86f, .70f)); b.highQualityFiltering.Override(true);
-        var c = Add<ColorAdjustments>(); c.postExposure.Override(.50f); c.contrast.Override(14); c.saturation.Override(5);
+        var c = Add<ColorAdjustments>(); c.postExposure.Override(.32f); c.contrast.Override(14); c.saturation.Override(5);
         var l = Add<LiftGammaGain>(); l.lift.Override(new Vector4(1, 1, 1.02f, -.006f)); l.gamma.Override(new Vector4(1, 1, 1, 0)); l.gain.Override(new Vector4(1, 1, 1, 0));
         var wb = Add<WhiteBalance>(); wb.temperature.Override(-3); wb.tint.Override(-3);
         var v = Add<Vignette>(); v.intensity.Override(.20f); v.smoothness.Override(.55f); v.color.Override(new Color(.10f, .06f, .08f));
@@ -284,7 +284,7 @@ public static class BuildSuper
     }
 
     // 해 질 무렵 빛깔. 노을이 닿은 데는 노랗게, 그늘은 푸르스름하게
-    static readonly Color LitTint = new Color(1.02f, .95f, .87f), ShadeTint = new Color(1f, .95f, .96f);
+    internal static readonly Color LitTint = new Color(1.02f, .95f, .87f), ShadeTint = new Color(1f, .95f, .96f);
 
     internal static Transform Bone(Transform r, string n) => r.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
 
@@ -332,7 +332,7 @@ public static class BuildSuper
         var sp = cab.gameObject.AddComponent<AudioSource>(); sp.playOnAwake = false; sp.spatialBlend = .5f; sp.minDistance = 1.2f; sp.maxDistance = 9; sp.volume = .5f; cab.speaker = sp; cab.song = GameObject.Find("노래").GetComponent<AudioSource>();
 
         var talk = new GameObject("화면 글", typeof(RectTransform)).AddComponent<Talk>(); talk.bubble = Pic("bubble", 44); talk.key = Pic("key", 26); talk.tail = Pic("tail", 0); talk.font = Letters();
-        var t = boy.AddComponent<Toucher>(); t.walk = walk; t.body = boy.GetComponent<FolkAnim>(); t.lady = lady; t.cam = Camera.main.GetComponent<FollowCam>(); t.talk = talk; t.things = new Thing[] { bench, box, cab, Board(t, cab.song), Stones(t, cab.song), BuildPlaces.Way(P(9.9f, -4.2f), "Mun", "슈퍼 쪽 길", "새싹문구 앞", "문방구 가기", P(11.0f, -4.2f)) }; BuildPlaces.Pick(t, (P(StageX - .75f, StageY - .5f), 205, "딱지"), (P(AlkX - .72f, AlkY - .35f), 240, "알까기"), (P(9.0f, -4.2f), 90, "문방구 쪽 길")); t.ear = boy.AddComponent<AudioSource>(); t.ear.playOnAwake = false; t.ear.spatialBlend = 0;
+        var t = boy.AddComponent<Toucher>(); t.walk = walk; t.body = boy.GetComponent<FolkAnim>(); t.lady = lady; t.cam = Camera.main.GetComponent<FollowCam>(); t.talk = talk; t.things = new Thing[] { bench, box, cab, Board(t, cab.song), Stones(t, cab.song), BuildPlaces.Way(P(10.6f, -5.0f), "Mun", "슈퍼 쪽 길", "새싹문구 앞", "문방구 가기", P(11.4f, -5.0f)), BuildPlaces.Way(P(-10.6f, -5.0f), "Dan", "상가 쪽", "은하아파트", "단지로 가기", P(-11.4f, -5.0f)), BuildPlaces.Way(P(4.72f, .80f), "Pc", "PC방 문", "은하 PC방", "지하로 내려가기", null), BuildPlaces.Way(P(10.86f, -.12f), "Oh", "오락실 문", "은하오락실", "오락실 가기", null) }.Concat(BuildPlaces.Sang(null)).ToArray(); BuildPlaces.Pick(t, (P(StageX - .75f, StageY - .5f), 205, "딱지"), (P(AlkX - .72f, AlkY - .35f), 240, "알까기"), (P(9.8f, -5.0f), 270, "문방구 쪽 길"), (P(-9.8f, -5.0f), 90, "단지 쪽 길"), (P(4.72f, -.5f), 180, "PC방 앞"), (P(10.86f, -1.2f), 180, "오락실 앞")); t.ear = boy.AddComponent<AudioSource>(); t.ear.playOnAwake = false; t.ear.spatialBlend = 0;
     }
 
     // ── 딱지판 ── 이음매 없는 시멘트 한 칸 위
@@ -475,7 +475,7 @@ public static class BuildSuper
         var root = new GameObject("사진 자리").transform;
         void C(string n, Vector3 at, Vector3 look, float fov) { var c = new GameObject("Shot_" + n).AddComponent<Camera>(); c.transform.SetParent(root); c.transform.position = at; c.transform.LookAt(look); Eye(c, fov); c.gameObject.SetActive(false); }
         C("ref", P(5.3f, -9.0f, 8.0f), P(-.35f, -.95f, .85f), 37);
-        C("street", P(2.9f, -8.1f, 1.45f), P(-.35f, -.6f, 1.42f), 44);
+        C("street", P(2.9f, -8.1f, 1.45f), P(-.35f, -.6f, 1.42f), 44); C("sang", P(7.5f, -13.2f, 2.0f), P(-1.5f, 0, 3.0f), 74); C("sangl", P(-3.6f, -6.0f, 1.6f), P(-8.2f, -.3f, 1.5f), 66); C("sangr", P(4.2f, -6.0f, 1.6f), P(7.6f, 0, 1.7f), 66); C("sangv", P(-8.85f, .25f, 1.45f), P(-10.4f, 4.2f, 1.1f), 74); C("sangi", P(.6f, .35f, 1.45f), P(-1.4f, 4.2f, 1.0f), 74); C("sangt", P(5.4f, -1.8f, 1.4f), P(5.4f, 2.6f, .7f), 60); C("sango", P(-4, -2.5f, 1.5f), P(4, -20, 3.4f), 70); C("sangb", P(-6.4f, -2.9f, 1.45f), P(-6.2f, -.4f, .95f), 56);
         C("folk", P(.35f, -5.9f, 1.05f), P(.75f, -2.0f, .88f), 28);
         C("stand", P(-1.1f, -3.4f, 1.35f), P(-2.1f, -.3f, .82f), 38);
         C("door", P(1.5f, -3.6f, 1.35f), P(.2f, 1.5f, 1.25f), 46);

@@ -28,10 +28,10 @@ Material:
     - _Cloud: 0.7
     - _Exposure: 1.2
     m_Colors:
-    - _Low: {r: 1, g: 0.77, b: 0.52, a: 1}
-    - _Mid: {r: 0.97, g: 0.86, b: 0.7, a: 1}
+    - _Low: {r: 0.94, g: 0.9, b: 0.8, a: 1}
+    - _Mid: {r: 0.62, g: 0.8, b: 0.94, a: 1}
     - _SunCol: {r: 1, g: 0.72, b: 0.41999996, a: 1}
-    - _SunDir: {r: 0.66, g: 0.2, b: 0.72, a: 0}
-    - _Top: {r: 0.33, g: 0.6, b: 0.82, a: 1}
+    - _SunDir: {r: 0.56, g: 0.45, b: 0.7, a: 0}
+    - _Top: {r: 0.24, g: 0.5, b: 0.82, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

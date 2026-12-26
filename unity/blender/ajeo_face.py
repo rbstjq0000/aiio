@@ -24,4 +24,21 @@ def ajeo(m='F'):
     f.save('ajeo_' + m)
 
 
-if __name__ == '__main__': os.makedirs(os.path.join(OUT, 'ajeo'), exist_ok=True); [ajeo(m) for m in ('F', 'B', 'F1', 'F2')]
+def ajum(m='F'):
+    """분식집 아주머니. 얇은 눈썹, 볼연지, 진한 입술"""
+    f = Face(); LN, HR = '#9a5238', '#3a2620'
+    for s in (-1, 1):
+        f.ell((s * 62, 54), 19, 12, '#e8705a', a=130, blur=6); x = s * 37
+        if m == 'B': arch(f, x, 78, 11, -3.8)
+        elif m == 'F1': arch(f, x, 75, 13, 7.6, 4.6)
+        elif m == 'F2': f.ell((x, 80), 11, 12, '#fffaf0'); f.line([(x + math.cos(i / 20 * math.tau) * 11, 80 + math.sin(i / 20 * math.tau) * 12) for i in range(21)], 1.8, INK); f.ell((x, 80), 5, 6, INK)
+        else: dot(f, x, 77, 6.2, 7.4); f.line([(x - 12, 83), (x, 87.5), (x + 12, 83)], 2.6, INK); f.line([(x + s * 11, 84), (x + s * 17, 89)], 2.0, INK)
+        f.line([(s * 20, 101), (s * 38, 107), (s * 56, 100)], lambda t: 1.6 + 1.8 * math.sin(max(.05, min(.95, t)) * math.pi), HR); f.line([(s * 30, 50), (s * 36, 42), (s * 35, 34)], 1.4, LN)
+    f.line([(-8, 60), (0, 56), (8, 60)], 2.0, LN)
+    if m == 'F1': mouth(f, [(-26, 42), (0, 36), (26, 42), (19, 22), (0, 15), (-19, 22)], 8, 8)
+    elif m == 'F2': mouth(f, [(0, 40), (10, 36), (11, 24), (0, 17), (-11, 24), (-10, 36)], 0, 5)
+    else: f.line([(-20, 37), (-7, 31), (7, 31), (20, 37)], lambda t: 2.4 + 3.2 * math.sin(t * math.pi), '#c8382e')
+    f.save('ajeo4_' + m)
+
+
+if __name__ == '__main__': [os.makedirs(os.path.join(OUT, q), exist_ok=True) for q in ('ajeo', 'ajeo4')]; [(ajeo(m), ajum(m)) for m in ('F', 'B', 'F1', 'F2')]
