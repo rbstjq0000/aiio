@@ -65,7 +65,7 @@ public class Kkeun : Noli
         foreach (var q in prize) { q.t.localPosition = Vector3.Lerp(q.t.localPosition, q.to, 1 - Mathf.Exp(-12 * dt)); q.t.localRotation = Quaternion.Slerp(q.t.localRotation, Quaternion.identity, 1 - Mathf.Exp(-12 * dt)); }
     }
     void Gum(float dt) { if (!gum) { gum = gameObject.AddComponent<AudioSource>(); gum.clip = Sfx.Clip("stretch"); gum.loop = true; gum.spatialBlend = 0; gum.volume = 0; } var e = s[0]; float r = Mathf.Clamp01(e.rule.Ratio), v = r > .12f && e.at == Do.Pull ? .10f + .42f * r * r : 0; gum.volume = Mathf.MoveTowards(gum.volume, v, dt * 6); gum.pitch = Mathf.Lerp(.65f, 1.9f, r); if (gum.volume > 0 && !gum.isPlaying) gum.Play(); else if (gum.volume <= 0 && gum.isPlaying) gum.Stop(); }
-    IEnumerator Freeze(float sec, float slow = .04f) { pace = slow; yield return new WaitForSecondsRealtime(sec); pace = 1; }
+    IEnumerator Freeze(float sec, float slow = .04f) { pace = slow; yield return new RealWait(sec); pace = 1; }
 
     // ── 손 ──
     public const float Lo = .25f, Hi = 1.6f;
@@ -126,7 +126,7 @@ public class Kkeun : Noli
         var o = s[1 - e.w]; bool duo = e.rule.duo; float r = e.rule.Ratio; var to = new Vector3(Grab.x, Grab.y + .01f, e.g.z); int k = duo ? e.rule.Snatch(o.rule, to, Bell(), e.w == 0) : e.rule.Jerk(to, Bell(), e.w == 0); if (k == 3) return; e.feel = $"챔 {r:0.00}{(duo ? " 둘이" : "")} -> {k}"; if (e.w == 0) Rumble(.5f, .07f);
         if (k == 0) { Snd("jjuk", .35f, .7f); cam.Shake(.04f); return; } if (k == 2) return; snags++; it.by = e.w; Snd("jjuk", .8f, .9f); Snd("hwik", .7f, 1.2f); cam.Punch(1.2f); cam.Shake(.2f); StartCoroutine(Snap()); if (duo) hud.Big(e.w == 0 ? "뺏었다!" : "뺏겼다!", .7f, e.w == 0 ? Gold : Pale); To(e, Do.Catch);
     }
-    IEnumerator Snap() { pace = .04f; yield return new WaitForSecondsRealtime(.06f); pace = .55f; while (it != null && it.state == 5 && took < 0) yield return null; if (pace > .5f) pace = 1; }
+    IEnumerator Snap() { pace = .04f; yield return new RealWait(.06f); pace = .55f; while (it != null && it.state == 5 && took < 0) yield return null; if (pace > .5f) pace = 1; }
 
     float acc; void Run(float dt)
     {

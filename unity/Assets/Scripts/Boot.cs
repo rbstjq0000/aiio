@@ -8,8 +8,9 @@ static class Boot
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Go()
     {
-        if (Application.isEditor) return; QualitySettings.vSyncCount = 1; QualitySettings.maxQueuedFrames = 1; bool walk = false, test = false; foreach (var a in Environment.GetCommandLineArgs()) { walk |= a == "-walktest"; test |= a == "-ddaktest" || a == "-matdae" || a == "-noritest"; }
-        if (!walk && !test) return; QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; AudioListener.volume = walk ? Low : 0; var d = Screen.mainWindowDisplayInfo; Screen.MoveMainWindowTo(d, new Vector2Int(d.width - 200, d.height - 140));
+        if (Application.isEditor) return; QualitySettings.vSyncCount = 1; QualitySettings.maxQueuedFrames = 1; bool walk = false, test = false, bare = false; foreach (var a in Environment.GetCommandLineArgs()) { walk |= a == "-walktest"; bare |= a == "-clean"; test |= a == "-ddaktest" || a == "-matdae" || a == "-noritest"; }
+        if (!walk && !test) return; Clean = bare; QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; AudioListener.volume = walk ? Low : 0; var d = Screen.mainWindowDisplayInfo; Screen.MoveMainWindowTo(d, new Vector2Int(d.width - 200, d.height - 140));
     }
+    public static bool Clean;      // -clean: 영상 찍을 때. 단추 안내, 돈, 점수, 이름표를 안 그림. 말풍선이랑 가운데 큰 글씨는 남김
     public const float Low = .02f;      // 걷기 시험은 소리가 나는지도 재서 아주 작게만
 }

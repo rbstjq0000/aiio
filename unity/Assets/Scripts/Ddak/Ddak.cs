@@ -44,11 +44,11 @@ public partial class Ddak : Thing
     void Update()
     {
         hitWas = hitNow; hitNow = Pad.Hit;
-        if (talk && hud) { talk.part = on ? hud.Wide : 0; talk.left = hud.Row(0); talk.right = hud.Row(1); } if (!(on && phase.EndsWith("겨누기") && (seat[0].hold > 0 || seat[1].hold > 0))) for (int i = 0; i < 2; i++) air[i] = Mathf.MoveTowards(air[i], on && Talking(i) ? 1 : 0, Time.unscaledDeltaTime * 2.2f);
+        if (talk && hud) { talk.part = on ? hud.Wide : 0; talk.left = hud.Row(0); talk.right = hud.Row(1); } if (!(on && phase.EndsWith("겨누기") && (seat[0].hold > 0 || seat[1].hold > 0))) for (int i = 0; i < 2; i++) air[i] = Mathf.MoveTowards(air[i], on && Talking(i) ? 1 : 0, Real.Dt * 2.2f);
         if (!on) { if (!Here || rubber && phase != "") { foreach (var s in stack) if (s) s.gameObject.SetActive(false); if (idle) idle.gameObject.SetActive(false); return; } if (!idle.gameObject.activeSelf) { idle.gameObject.SetActive(true); idle.Hold(him.folk.palm); foreach (var s in stack) s.gameObject.SetActive(true); } if (pos[1].sqrMagnitude > 1e-7f || Mathf.Abs(step[1]) > 1e-4f) Place(1, .25f); var h = me.Head.position; bool near = (h - him.Head.position).sqrMagnitude < 9; him.See(near ? h : stage.TransformPoint(new Vector3(.1f, 0, 0)), 1); return; }
         Time.timeScale = pace; Place(0, .15f); Place(1, .19f); cam.off = new Vector3(spot.x, 0, spot.y);
         Keep();
-        if (song) song.volume = Mathf.MoveTowards(song.volume, songVol * .45f, Time.unscaledDeltaTime * .3f);
+        if (song) song.volume = Mathf.MoveTowards(song.volume, songVol * .45f, Real.Dt * .3f);
     }
 
     // 화면에 꼭 나와야 하는 것들. 카메라가 이걸 보고 알아서 비키고 물러남
@@ -60,7 +60,7 @@ public partial class Ddak : Thing
     // 큰 손으로 딱지 윗면을 잡음. 엄지는 밑으로
     void Pinch(Ttakji t, Vector3 p, Quaternion q) { t.transform.localPosition = p; t.transform.localRotation = q; float h = t.card.Half; son.bend = 14; son.Put(stage.TransformPoint(p + q * new Vector3(-h * .30f, t.card.Thick * .5f + .004f, -h * .25f)), Wd(q * new Vector3(1, 0, .22f)), Son.Pinch, -8, 12, Son.Pinch); }
     // 친 뒤 손은 오른쪽 아래로 뺌. 화면이 바닥으로 내려갈 때 눈앞을 지나가지 않게
-    IEnumerator Drop_(Vector3 p, Quaternion q) { var out_ = stage.InverseTransformDirection(cam.transform.right * .30f - cam.transform.up * .16f); for (float t = 0; t < .24f; t += Time.unscaledDeltaTime) { if (!fp) yield break; float u = Mathf.Clamp01(t / .05f), o = Mathf.SmoothStep(0, 1, (t - .05f) / .19f); son.Put(stage.TransformPoint(p + new Vector3(-.03f, .012f + .03f * u, -.02f) + out_ * o), Wd(q * new Vector3(1, 0, .22f)), Son.Pose.Mix(Son.Pinch, Son.Flat, u), -8, 12, Son.Pinch); if (son.Far < .24f) break; yield return null; } son.Hide(); }
+    IEnumerator Drop_(Vector3 p, Quaternion q) { var out_ = stage.InverseTransformDirection(cam.transform.right * .30f - cam.transform.up * .16f); for (float t = 0; t < .24f; t += Real.Dt) { if (!fp) yield break; float u = Mathf.Clamp01(t / .05f), o = Mathf.SmoothStep(0, 1, (t - .05f) / .19f); son.Put(stage.TransformPoint(p + new Vector3(-.03f, .012f + .03f * u, -.02f) + out_ * o), Wd(q * new Vector3(1, 0, .22f)), Son.Pose.Mix(Son.Pinch, Son.Flat, u), -8, 12, Son.Pinch); if (son.Far < .24f) break; yield return null; } son.Hide(); }
 
     void Keep()
     {
@@ -346,13 +346,13 @@ public partial class Ddak : Thing
         if (!let) { held[w] = -1; m.ToStage(); }
         // 딱
         if (w == 0) StartCoroutine(Drop_(new Vector3(aim.x, Floor(aim.x, aim.y) + .02f, aim.y), flat)); ring.Hide(); var h = rule.Play(id, aim, sec); last = h; b.reachW = 1; m.Play(h.b); t.Play(h.a); bool big = power > .8f; if (rubber) Snd("slap", .35f + .4f * power, .9f); Snd(big ? "ttakbig" : "ttak", (rubber ? .30f : .55f) + .45f * Mathf.Min(1, power), Random.Range(.96f, 1.05f) * (rule.all[id].King ? .82f : 1)); if (wet) { Snd("dip", .5f, 1.4f); puffs.Water(new Vector3(aim.x, .02f, aim.y), 16); }
-        puffs.Ring(aim, power); if (!rubber) puffs.Bits(aim, big ? 12 : 4); cam.Shake(.30f + .50f * power); cam.Punch(1.4f + 1.6f * power); o.Kick(1, -.5f * power); o.Kick(3, -70 * power); pace = .04f; StartCoroutine(Shock(aim, power)); yield return new WaitForSecondsRealtime(.04f + .075f * power); pace = 1; StartCoroutine(Let(b, .30f)); b.Go(Acting.Low, 3, .7f);
+        puffs.Ring(aim, power); if (!rubber) puffs.Bits(aim, big ? 12 : 4); cam.Shake(.30f + .50f * power); cam.Punch(1.4f + 1.6f * power); o.Kick(1, -.5f * power); o.Kick(3, -70 * power); pace = .04f; StartCoroutine(Shock(aim, power)); yield return new RealWait(.04f + .075f * power); pace = 1; StartCoroutine(Let(b, .30f)); b.Go(Acting.Low, 3, .7f);
         // 섰다가 넘어가나 마나
         bool close = h.peak > 42, tight = h.q < .98f || rule.Winner >= 0, shout = false, gone = false; float slowT = 0, end = Mathf.Max(h.a.Sec, h.b.Sec), slow = 1; if (close) { zoom = true; if (fp) cam.To(new Vector3(w == 0 ? -.25f : -.30f, rubber ? .20f : .25f, w == 0 ? -.10f : .10f), new Vector3(.02f, .05f, 0), 46, .22f, .10f); else if (rubber) cam.To(new Vector3(.22f * -side, .21f, -.50f), new Vector3(.01f * -side, .045f, .01f), 33, .22f, .5f); else cam.To(new Vector3(.36f * -side, .31f, -.74f), new Vector3(.02f * -side, .055f, .02f), 36, .26f, .5f); Snd("flap", .5f); }
         o.Go(Acting.Coil, 3); o.Face(3); b.Face(3); Look(w, t.transform.position);
         while (!t.Done || !m.Done)
         {
-            float up = t.Turned; bool edge = close && !t.Done && up > 50 && up < 122; if (edge) slowT += Time.unscaledDeltaTime; if (slowT > 1.5f) edge = false; slow = Mathf.MoveTowards(slow, edge ? (tight ? .16f : .55f) : 1, Time.unscaledDeltaTime * (edge ? 12 : 5)); pace = slow; Look(w, t.transform.position); cam.Focus(t.transform.localPosition);
+            float up = t.Turned; bool edge = close && !t.Done && up > 50 && up < 122; if (edge) slowT += Real.Dt; if (slowT > 1.5f) edge = false; slow = Mathf.MoveTowards(slow, edge ? (tight ? .16f : .55f) : 1, Real.Dt * (edge ? 12 : 5)); pace = slow; Look(w, t.transform.position); cam.Focus(t.transform.localPosition);
             if (edge && !shout) { shout = true; Say(1 - w, "어, 어, 어어어!", "어어? 어어어!"); }
             if (h.flip && !gone && t.Clock > h.flipAt + .02f) { gone = true; }
             if (t.Done && t.Clock - Time.deltaTime < h.a.Sec + .001f) { Snd("tok", .75f, 1.05f); puffs.Dust(new Vector2(t.transform.localPosition.x, t.transform.localPosition.z), .3f, 8); if (h.flip) break; }
@@ -363,7 +363,7 @@ public partial class Ddak : Thing
     // 친 자리에서 동그라미가 확 퍼지고 패드가 덜컥 울림
     IEnumerator Shock(Vector2 at, float k)
     {
-        var g = UnityEngine.InputSystem.Gamepad.current; g?.SetMotorSpeeds(.5f * k, .9f * k); for (float t = 0; t < .20f; t += Time.unscaledDeltaTime) { float u = t / .20f, e = 1 - (1 - u) * (1 - u); ring.Set(at, Mathf.Lerp(.05f, .16f + .16f * k, e), new Color(1, 1, 1, .95f * (1 - u))); yield return null; } ring.Hide(); g?.SetMotorSpeeds(0, 0);
+        var g = UnityEngine.InputSystem.Gamepad.current; g?.SetMotorSpeeds(.5f * k, .9f * k); for (float t = 0; t < .20f; t += Real.Dt) { float u = t / .20f, e = 1 - (1 - u) * (1 - u); ring.Set(at, Mathf.Lerp(.05f, .16f + .16f * k, e), new Color(1, 1, 1, .95f * (1 - u))); yield return null; } ring.Hide(); g?.SetMotorSpeeds(0, 0);
     }
     public Rule.Hit last;
 

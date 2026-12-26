@@ -96,7 +96,7 @@ public class Alkka : Duel
     float hooked; Vector2 point; string how = "";
     void Hand(Vector2 at, Vector2 dir, Son.Pose p, float back, Vector3 more = default) { son.bend = 22; son.Put(W(On(at - dir * (AlkkaRule.R * .5f + back), .010f) + more), Wd(dir), p, -44, 10); }
     // 엄지에서 풀려난 검지가 알 뒤를 때리고 조금 더 나감. 그다음 손을 뺌
-    IEnumerator Snap(Vector2 at, Vector2 dir, float pw) { var a = Son.Pose.Mix(Son.Hook, Son.Full, pw); for (float t = 0; t < .5f; t += Time.unscaledDeltaTime) { if (!fp) yield break; float u = Mathf.Clamp01(t / .035f), o = Mathf.SmoothStep(0, 1, (t - .16f) / .34f); Hand(at, dir, Son.Pose.Mix(a, Son.Shot, u * (1.12f - .12f * Mathf.Clamp01((t - .035f) / .08f))), Mathf.Lerp(.022f * pw, -.012f, u), new Vector3(0, -.02f, 0) * o - Flat(dir) * (.16f * o)); yield return null; } son.Hide(); }
+    IEnumerator Snap(Vector2 at, Vector2 dir, float pw) { var a = Son.Pose.Mix(Son.Hook, Son.Full, pw); for (float t = 0; t < .5f; t += Real.Dt) { if (!fp) yield break; float u = Mathf.Clamp01(t / .035f), o = Mathf.SmoothStep(0, 1, (t - .16f) / .34f); Hand(at, dir, Son.Pose.Mix(a, Son.Shot, u * (1.12f - .12f * Mathf.Clamp01((t - .035f) / .08f))), Mathf.Lerp(.022f * pw, -.012f, u), new Vector3(0, -.02f, 0) * o - Flat(dir) * (.16f * o)); yield return null; } son.Hide(); }
     IEnumerator His()
     {
         phase = "1겨누기"; near = false; me.Go(Acting.Squat); him.Face(5); me.Face(0); Eye(true); cam.To(new Vector3(-.47f, .34f, 0), new Vector3(.12f, .05f, 0), 46, .5f, .10f); var ideas = rule.Ideas(1); float t = 0; for (int i = 0; i < ideas.Count; i++) { var s = ideas[i]; s.score = rule.Score(s, 1); ideas[i] = s; if (i % 24 == 23) { t += Time.deltaTime; yield return null; } }
@@ -108,7 +108,7 @@ public class Alkka : Duel
     // ── 튕기기 ──
     IEnumerator Shoot(int w, int id, Vector2 dir, float pw)
     {
-        phase = w + "치기"; var b = Body(w); var o = Body(1 - w); var at = rule.all[id].p; b.Face(6); if (w == 0) StartCoroutine(Snap(at, dir, pw)); var h0 = b.reach; for (float x = 0; x < (w == 0 ? .025f : .045f); x += Time.unscaledDeltaTime) { b.reach = Vector3.Lerp(h0, W(On(at - dir * .020f, .030f)), x / .045f); yield return null; }
+        phase = w + "치기"; var b = Body(w); var o = Body(1 - w); var at = rule.all[id].p; b.Face(6); if (w == 0) StartCoroutine(Snap(at, dir, pw)); var h0 = b.reach; for (float x = 0; x < (w == 0 ? .025f : .045f); x += Real.Dt) { b.reach = Vector3.Lerp(h0, W(On(at - dir * .020f, .030f)), x / .045f); yield return null; }
         Snd("flick", .5f + .5f * pw, 1.25f); Snd("tok", .5f * pw, 1.2f); b.Kick(3, 24 * pw); Rumble(pw * .6f, .05f); rule.Shoot(id, dir, pw); float acc = 0, hush = 0; int seen = 0, fell = 0; bool first = true; pace = .75f; StartCoroutine(After(.05f, () => { StartCoroutine(Let(b, .15f)); b.Go(Acting.Squat, 5); Home(w); })); var drop = new List<(int id, Vector3 p, Vector3 v, int n)>(); hot = W(On(at)); if (w == 0) cam.To(On(at) - Flat(dir) * .27f + Vector3.up * .20f, On(at) + Flat(dir) * .15f, 46, .28f, .05f); else cam.To(new Vector3(-.46f, .32f, 0), new Vector3(.02f, 0, 0), 46, .3f, .10f); near = true;
         while (rule.Moving || drop.Any(d => d.n < 3) || hush < .25f)
         {
@@ -116,11 +116,11 @@ public class Alkka : Duel
             for (; seen < rule.hits.Count; seen++)
             {
                 var h = rule.hits[seen]; Snd("clack", .25f + .75f * h.k, 1.55f - .25f * h.k); if (h.k > .15f) { puffs.Spark(On(h.at, .008f), new Vector3(dir.x, .4f, dir.y), (int)(10 * h.k)); hot = W(On(h.at)); cam.Focus(On(h.at)); }
-                if (h.k > .40f && first) { first = false; cam.Shake(.20f + .28f * h.k); cam.Punch(1.5f * h.k); Rumble(h.k, .09f); StartCoroutine(Shock(h.at, h.k)); pace = .04f; yield return new WaitForSecondsRealtime(.04f + .05f * h.k); pace = .22f; }
+                if (h.k > .40f && first) { first = false; cam.Shake(.20f + .28f * h.k); cam.Punch(1.5f * h.k); Rumble(h.k, .09f); StartCoroutine(Shock(h.at, h.k)); pace = .04f; yield return new RealWait(.04f + .05f * h.k); pace = .22f; }
             }
             for (; fell < rule.fell.Count; fell++) { var s = rule.all[rule.fell[fell]]; drop.Add((s.id, On(s.p), new Vector3(s.v.x, .25f, s.v.y), 0)); hot = W(On(s.p)); cam.Focus(On(s.p)); pace = Mathf.Min(pace, .30f); Snd("gust", .25f, 1.6f); Count(); }
             for (int i = 0; i < drop.Count; i++) { var d = drop[i]; if (d.n >= 3) continue; d.v.y -= 9.8f * dt; d.p += d.v * dt; if (d.p.y < Ground + .0045f) { d.p.y = Ground + .0045f; d.v = new Vector3(d.v.x * .5f, -d.v.y * .38f, d.v.z * .5f); if (++d.n == 1) { Snd("clack", .45f, 1.15f); puffs.Dust(new Vector2(d.p.x, d.p.z), .06f, 2); } else Snd("tok", .2f, 1.6f); } drop[i] = d; stone[d.id].localPosition = d.p; stone[d.id].localRotation *= Quaternion.Euler(d.n < 3 ? 500 * dt : 0, 0, 260 * dt); if (d.n >= 3) stone[d.id].localRotation = Quaternion.identity; }
-            foreach (var s in rule.all) if (!s.off) stone[s.id].localPosition = On(s.p); pace = Mathf.MoveTowards(pace, 1, Time.unscaledDeltaTime * 1.1f); yield return null;
+            foreach (var s in rule.all) if (!s.off) stone[s.id].localPosition = On(s.p); pace = Mathf.MoveTowards(pace, 1, Real.Dt * 1.1f); yield return null;
         }
         pace = 1; near = false; step[0] = step[1] = 0; int own = rule.Fell(w), foe = rule.Fell(1 - w); last = $"{(w == 0 ? "나 " + how : "덕배")} 세기 {pw:0.00}, 떨군 알 {foe}, 제 알 {own}, 남은 알 {rule.Left(0)}:{rule.Left(1)}"; phase = foe > 0 || own > 0 ? "떨어짐" : "안 떨어짐"; Count(); rule.turn = 1 - w;
         if (foe > 0 && own > 0) hud.Big("논개!", 1.0f, Pale); else if (foe > 1) hud.Big(foe == 2 ? "일타이득!" : "일타" + (foe == 3 ? "삼" : foe == 4 ? "사" : "오") + "득!", 1.1f, Gold); else if (own > 0) hud.Big("꽥!", .9f, Pale); else if (foe == 1) hud.Big("딱!", .7f, w == 0 ? Gold : Cream);
@@ -130,7 +130,7 @@ public class Alkka : Duel
         yield return new WaitForSeconds(foe > 1 ? 1.4f : foe > 0 || own > 0 ? 1.0f : .55f); if (!rule.Over) { b.Go(Acting.Squat); me.Face(0); him.Face(0); }
     }
     static readonly Acting.Pose Up = new Acting.Pose().Hip(0, -.290f, -.05f, 4).Back(2, 0, 0, 0, 0, 0).Head(-10).Hand(.20f, .86f, .10f, -.20f, .86f, .10f).Elbow(2.1f, 2.1f, 0, 0).Foot(.045f, 0, .015f, -.045f, 0, .015f).Tip(0, 0, 16, -16);
-    IEnumerator Shock(Vector2 at, float k) { for (float t = 0; t < .22f; t += Time.unscaledDeltaTime) { float u = t / .22f, e = 1 - (1 - u) * (1 - u); ring.Set(at, Mathf.Lerp(.010f, .035f + .035f * k, e), new Color(1, 1, 1, .85f * (1 - u))); yield return null; } ring.Hide(); }
+    IEnumerator Shock(Vector2 at, float k) { for (float t = 0; t < .22f; t += Real.Dt) { float u = t / .22f, e = 1 - (1 - u) * (1 - u); ring.Set(at, Mathf.Lerp(.010f, .035f + .035f * k, e), new Color(1, 1, 1, .85f * (1 - u))); yield return null; } ring.Hide(); }
 
     // 몰래 손가락으로 하나 밀어 버리기. 들키면 내 알을 하나 뺏김
     IEnumerator Nudge(bool seen)

@@ -25,7 +25,7 @@ public class Buri : MonoBehaviour
         if (now != null) return; if (a.want > 0) { idle = 0; return; } idle += Time.deltaTime; if (idle < wait) return; idle = 0; wait = mine ? Random.Range(3f, 6.5f) : Random.Range(1.2f, 4.5f); int k; do k = Random.Range(0, 7); while (k == last); last = k; now = StartCoroutine(Do(k));
     }
     // 주인공이 혼자 뭘 만지는 중이면 옆 애들은 하던 대로 함. 놀이 중이면 멈춤
-    static Duel[] duels; static float seen; static bool Solo() { if (Time.unscaledTime > seen || duels == null) { seen = Time.unscaledTime + 5; duels = FindObjectsByType<Duel>(FindObjectsSortMode.None); } foreach (var d in duels) if (d && d.phase != "" && d.phase != null) return false; return true; }
+    static Duel[] duels; static float seen; static bool Solo() { if (Real.Now > seen || duels == null) { seen = Real.Now + 5; duels = FindObjectsByType<Duel>(FindObjectsSortMode.None); } foreach (var d in duels) if (d && d.phase != "" && d.phase != null) return false; return true; }
 
     IEnumerator Over(float s, System.Action<float> f) { for (float x = 0; x < s; x += Time.deltaTime) { f(x / s); yield return null; } f(1); }
     Vector3 At(float x, float y, float z) => transform.rotation * new Vector3(x, y, z); void Snd(string n, float v, float p = 1) { if (mine) Sfx.Play(t.ear, n, v, p); }

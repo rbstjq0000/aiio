@@ -140,7 +140,7 @@ public class Hak : Duel
             else h.Palm(W(at + new Vector3(-.040f - .03f * open, .016f + .17f * open, s * (.066f + .02f * low))), stage.TransformDirection(new Vector3(1, .25f * open - .06f, -s * .22f)), stage.TransformDirection(new Vector3(-.25f * open, 1, 0)), Son.Flat);
         }
     }
-    IEnumerator Clap() { var c = aim; int y = way; float d = Mathf.Lerp(.24f, 1, draw); for (float t = 0; t < .55f; t += Time.unscaledDeltaTime) { if (!fp || y != way || phase == "넘어감" && t > .4f) break; float u = Mathf.Clamp01(t / .045f), o = Mathf.SmoothStep(0, 1, (t - .13f) / .4f); if (u < 1) Two(c, d * (1 - u * u) - .09f * u * u, Vector3.zero); else { come = 1; Two(c, -.09f * (1 - o) + .7f * o, new Vector3(-.14f, -.01f, 0) * o); } yield return null; } son.Hide(); left.Hide(); come = 0; }
+    IEnumerator Clap() { var c = aim; int y = way; float d = Mathf.Lerp(.24f, 1, draw); for (float t = 0; t < .55f; t += Real.Dt) { if (!fp || y != way || phase == "넘어감" && t > .4f) break; float u = Mathf.Clamp01(t / .045f), o = Mathf.SmoothStep(0, 1, (t - .13f) / .4f); if (u < 1) Two(c, d * (1 - u * u) - .09f * u * u, Vector3.zero); else { come = 1; Two(c, -.09f * (1 - o) + .7f * o, new Vector3(-.14f, -.01f, 0) * o); } yield return null; } son.Hide(); left.Hide(); come = 0; }
 
     // 두 손 자리. 손뼉은 벌렸다가 모으고, 책상 치기는 들었다가 내려침
     void Hands(Acting b, int w, float p, float jit)
@@ -156,10 +156,10 @@ public class Hak : Duel
         phase = w + "치기"; var b = Body(w); var o = Body(1 - w); float s = w == 0 ? -1 : 1, power = Rule.Power(hold); var side = new Vector3(0, 0, w == 0 ? -1 : 1); var at = new Vector3(aim.x + s * .02f, 0, aim.y); Vector3 a = b.reach, c = b.reach2; b.Go(Down, 6, .8f); Snd("gust", .45f, 1.3f); if (w == 0) StartCoroutine(Clap());
         float swing = w == 0 ? .045f : .075f; Vector3 e1 = way == 0 ? at + side * .012f + Vector3.up * .055f : at + side * .070f + Vector3.up * .016f, e2 = way == 0 ? at - side * .012f + Vector3.up * .055f : at - side * .070f + Vector3.up * .016f; for (float x = 0; x < swing; x += Time.deltaTime) { float u = x / swing; u *= u; b.reach = Vector3.Lerp(a, W(e1), u); b.reach2 = Vector3.Lerp(c, W(e2), u); yield return null; } b.reach = W(e1); b.reach2 = W(e2);
         var r = rule.Play(way, aim, hold); last = $"{Way[way]} 세기 {r.power:0.00} 겨냥 {r.fit:0.00} 합 {r.q:0.00} 넘긴 장 {r.won} 책상 밖 {r.off}"; if (way == 0) { Snd("clap", .55f + .45f * power, Random.Range(.94f, 1.06f)); } else { Snd("desk", .6f + .4f * power, Random.Range(.94f, 1.05f)); Snd("slap", .4f * power); }
-        cam.Shake((way == 0 ? .25f : .45f) + .35f * power); cam.Punch(1.2f + 1.2f * power); Rumble(power, .08f); puffs.Dust(aim, .16f, 5); StartCoroutine(Shock(aim, power)); o.Kick(3, -30 * power); near = true; eye.Clear(); pace = .05f; yield return new WaitForSecondsRealtime(.04f + .05f * power); pace = r.won > 0 ? .30f : .8f; StartCoroutine(Let(b, .3f)); b.Go(Back_, 3, .8f);
+        cam.Shake((way == 0 ? .25f : .45f) + .35f * power); cam.Punch(1.2f + 1.2f * power); Rumble(power, .08f); puffs.Dust(aim, .16f, 5); StartCoroutine(Shock(aim, power)); o.Kick(3, -30 * power); near = true; eye.Clear(); pace = .05f; yield return new RealWait(.04f + .05f * power); pace = r.won > 0 ? .30f : .8f; StartCoroutine(Let(b, .3f)); b.Go(Back_, 3, .8f);
         if (r.won > 0) cam.To(new Vector3(-.34f, .30f, 0), new Vector3(.02f, .055f, 0), 50, .3f, .10f); yield return Fly(r); pace = 1; yield return Take(w, r);
     }
-    IEnumerator Shock(Vector2 at, float k) { for (float t = 0; t < .22f; t += Time.unscaledDeltaTime) { float u = t / .22f, e = 1 - (1 - u) * (1 - u); ring.Set(at, Mathf.Lerp(.02f, .07f + .07f * k, e), new Color(1, 1, 1, .9f * (1 - u))); yield return null; } ring.Hide(); }
+    IEnumerator Shock(Vector2 at, float k) { for (float t = 0; t < .22f; t += Real.Dt) { float u = t / .22f, e = 1 - (1 - u) * (1 - u); ring.Set(at, Mathf.Lerp(.02f, .07f + .07f * k, e), new Color(1, 1, 1, .9f * (1 - u))); yield return null; } ring.Hide(); }
 
     // 종이가 날아올라 뒤집히고 팔랑팔랑 내려옴
     IEnumerator Fly(HakRule.Blow r)

@@ -65,7 +65,7 @@ public class Yoyo : Noli
                 float dt = Time.deltaTime; Read(dt, 1); if (rule.at == YoyoRule.At.Sleep) { Flicked(); if (toss >= 0) { if (rule.Tug()) { tugged = true; Snd("zip", .30f, 1.5f); if (!good && trick != 0) bad = trick == 1 ? "너무 빨랐다!" : trick == 2 ? "산책이 짧다!" : "덜 돌았다!"; } else { bad = "힘이 다 됐다!"; } } }
                 if (grip && !gripWas && rule.at == YoyoRule.At.Up) { if (jam <= 0 && rule.Catch(.13f)) { Snd("clap", .5f, 1.2f); cam.Punch(.2f); if (w == 0) Rumble(.5f, .06f); Run(dt); break; } jam = .22f; }
                 Run(dt); val = trick == 1 ? rule.slept : trick == 2 ? rule.rolled : trick == 3 ? (rule.round + 30) / 360 : done; if (trick != 0 && !good && val >= want) { good = true; Snd("ting", .6f, 1.3f); hud.Tag(Name_[trick], "됐다! 채!"); } if (trick != 0 && !good) { var g = trick == 1 ? $"{val:0.0} / {want:0.0}초" : trick == 2 ? $"{val * 100:0} / {want * 100:0}센티" : $"{Mathf.Max(0, val):0.0} / {want:0}바퀴"; if (g != tagWas) hud.Tag(Name_[trick], tagWas = g); }
-                if (trick == 3 && !told && rule.round > 60) { told = true; slow = .34f; Snd("whoosh", .5f, .7f); } if (slow > 0) { slow -= Time.unscaledDeltaTime; pace = slow > 0 ? .45f : 1; }
+                if (trick == 3 && !told && rule.round > 60) { told = true; slow = .34f; Snd("whoosh", .5f, .7f); } if (slow > 0) { slow -= Real.Dt; pace = slow > 0 ? .45f : 1; }
                 if (rule.falls > 0) { bad = "놓쳤다!"; break; } if (rule.at == YoyoRule.At.Dead) { bad ??= "멈췄다!"; break; } if (bad == "힘이 다 됐다!") break; yield return null;
             }
             pace = 1; if (bad != null) break; if (trick == 0) { done++; if (done < want) { hud.Big(done + "!", .5f); continue; } } ok = true; break;

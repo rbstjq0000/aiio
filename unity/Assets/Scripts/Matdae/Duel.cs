@@ -46,7 +46,7 @@ public abstract class Duel : Thing
         hitWas = hitNow; hitNow = Pad.Hit; if (talk && hud) { talk.part = on ? hud.Wide : 0; talk.left = hud.Row(0); talk.right = hud.Row(1); }
         Shy(); if (!on) { if (!Here || phase == "걸어감") return; var h = me.Head.position; bool near = (h - him.Head.position).sqrMagnitude < 9; him.See(near ? h : W(new Vector3(.1f, 0, 0)), 1); Idle(); return; }
         Time.timeScale = pace; if (!Free) for (int i = 0; i < 2; i++) { stepNow[i] = Mathf.SmoothDamp(stepNow[i], step[i], ref stepV[i], .16f); var p = foot[i] + Fore(i) * stepNow[i]; Body(i).transform.position = W(p); }
-        cam.keep.Clear(); if (phase != "" && phase != "걸어감") Keep(); Tick(Time.deltaTime); if (song) song.volume = Mathf.MoveTowards(song.volume, songVol * .45f, Time.unscaledDeltaTime * .3f);
+        cam.keep.Clear(); if (phase != "" && phase != "걸어감") Keep(); Tick(Time.deltaTime); if (song) song.volume = Mathf.MoveTowards(song.volume, songVol * .45f, Real.Dt * .3f);
     }
     protected virtual void Idle() { }
     protected bool Here => (him.transform.position - W(foot[1])).sqrMagnitude < .01f;
@@ -88,7 +88,7 @@ public abstract class Duel : Thing
     protected IEnumerator Hop(Acting b, int n) { for (int k = 0; k < n; k++) { for (float t = 0; t < .34f; t += Time.deltaTime) { float u = t / .34f; b.hop = .15f * 4 * u * (1 - u); yield return null; } b.hop = 0; b.Kick(1, -1.1f); Snd("press", .35f, 1.3f); yield return new WaitForSeconds(.09f); } }
     protected void Look(Vector3 world) { me.See(world); him.See(world); }
     protected void Rumble(float k, float sec) => StartCoroutine(Buzz(k, sec));
-    IEnumerator Buzz(float k, float sec) { var g = UnityEngine.InputSystem.Gamepad.current; if (g == null) yield break; g.SetMotorSpeeds(.5f * k, .9f * k); yield return new WaitForSecondsRealtime(sec); g.SetMotorSpeeds(0, 0); }
+    IEnumerator Buzz(float k, float sec) { var g = UnityEngine.InputSystem.Gamepad.current; if (g == null) yield break; g.SetMotorSpeeds(.5f * k, .9f * k); yield return new RealWait(sec); g.SetMotorSpeeds(0, 0); }
 
     protected void Add(Vector3 p, float w = .92f) => cam.keep.Add(new Vector4(p.x, p.y, p.z, w));
     protected void Dot(Vector3 p, float q, float w = .92f) { var r = cam.transform.right; Add(p + r * q, w); Add(p - r * q, w); Add(p + Vector3.up * q * .4f, w); Add(p - Vector3.up * q * .4f, w); }

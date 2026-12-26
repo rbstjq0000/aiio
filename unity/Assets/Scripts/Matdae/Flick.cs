@@ -11,8 +11,8 @@ public class Flick
     // 아직이면 0, 다 밀었으면 1, 그냥 놓아서 그만두면 -1
     public int Step(bool held, float dt)
     {
-        var st = Pad.Stroke(); hold += dt; float now = Time.unscaledTime; path.Enqueue((now, Time.unscaledDeltaTime, st)); while (path.Count > 0 && now - path.Peek().t > .030f) path.Dequeue();
-        if (go >= 0) { go += Time.unscaledDeltaTime; sf += Mathf.Max(0, st.y); sl += st.x; if (go < .040f) return 0; go = now - began; fast = Mathf.InverseLerp(Mathf.Log(.30f), Mathf.Log(1.2f), Mathf.Log(Mathf.Max(.01f, sf / Mathf.Max(.02f, go)))); float slant = Mathf.Atan2(sl, sf) * Mathf.Rad2Deg; off = Mathf.Clamp(Mathf.Sign(slant) * Mathf.Max(0, Mathf.Abs(slant) - 4) * .40f, -13, 13); return 1; }
+        var st = Pad.Stroke(); hold += dt; float now = Real.Now; path.Enqueue((now, Real.Dt, st)); while (path.Count > 0 && now - path.Peek().t > .030f) path.Dequeue();
+        if (go >= 0) { go += Real.Dt; sf += Mathf.Max(0, st.y); sl += st.x; if (go < .040f) return 0; go = now - began; fast = Mathf.InverseLerp(Mathf.Log(.30f), Mathf.Log(1.2f), Mathf.Log(Mathf.Max(.01f, sf / Mathf.Max(.02f, go)))); float slant = Mathf.Atan2(sl, sf) * Mathf.Rad2Deg; off = Mathf.Clamp(Mathf.Sign(slant) * Mathf.Max(0, Mathf.Abs(slant) - 4) * .40f, -13, 13); return 1; }
         var sum = Vector2.zero; foreach (var q in path) sum += q.v;
         if (sum.y > .0072f) { go = 0; sf = sl = 0; began = now; d0 = Mathf.Max(d0, draw); foreach (var q in path) if (q.v.y > 0) { began = Mathf.Min(began, q.t - q.dt); sf += q.v.y; sl += q.v.x; } return 0; }      // 앞으로 확 밀기 시작함
         draw = Mathf.Clamp01(draw - st.y / pull); d0 = st.y > 0 ? Mathf.Max(draw, Mathf.MoveTowards(d0, draw, dt * 2)) : draw; if (held) return 0; draw = 0; return -1;

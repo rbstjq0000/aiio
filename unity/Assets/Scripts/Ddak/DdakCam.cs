@@ -39,7 +39,7 @@ public class DdakCam : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Mathf.Min(Time.unscaledDeltaTime, .05f); clock += dt; t = Mathf.Min(1, t + dt / sec); float u = S(t); fp = Vector3.Lerp(p0, p1, u); lp = Vector3.Lerp(l0, l1, u); shake = Mathf.Max(0, shake - dt * 2.6f);
+        float dt = Mathf.Min(Real.Dt, .05f); clock += dt; t = Mathf.Min(1, t + dt / sec); float u = S(t); fp = Vector3.Lerp(p0, p1, u); lp = Vector3.Lerp(l0, l1, u); shake = Mathf.Max(0, shake - dt * 2.6f);
         pushV += ((want - push) * 90 - pushV * 13) * dt; push += pushV * dt;
         float N(float a, float s) => Mathf.PerlinNoise(clock * s, a) - .5f;
         var p = Vector3.Lerp(fp, lp, push * .16f) + new Vector3(N(1, .35f), N(2, .3f) * .6f, N(3, .33f)) * .045f * drift; o = cut ? off : Vector3.SmoothDamp(o, off, ref ov, .38f, 99, dt); var q = stage.rotation * Quaternion.LookRotation(lp - p); float k = shake * shake, view = Mathf.Lerp(f0, f1, u) * (1 - push * .05f); p += o; Frame(ref p, q, view, dt, cut); if (cut) { focus = Vector3.Dot(stage.TransformPoint(at) - stage.TransformPoint(p), q * Vector3.forward); cut = false; }

@@ -41,7 +41,7 @@ public class Cha : Noli
         me.Go(new Acting.Pose().Hip(0, -.05f, 0, 6 - 10 * sw, -10 * sw).Back(6 - 7 * sw, 8 * sw, 0, 4 - 5 * sw, 8 * sw, 0).Hand(.26f + .04f * sw, .66f + .05f * fwd, .04f - .24f * sw, -.30f, .70f + .14f * Mathf.Max(0, sw), .06f + .24f * sw).Elbow(1.0f, 1.0f).Foot(Mathf.Clamp(bz - foot_.y - .10f, -.22f, .30f), .075f + .20f * back_ * back_ + .30f * fwd * fwd, f, 0, 0, .02f).Tip(48 * back_ - 34 * fwd, 0), 9, 1); me.See(W(kicked ? rule.p : new Vector3(1.0f, .45f, -.05f)));
     }
     void Boot(Vector2 o, Vector2 fv) { kicked = true; talk.Hush(); rule.Kick(o, fv, Held); float k = Mathf.InverseLerp(4, 16, rule.v.magnitude); Snd("ppeong", .55f + .45f * k, 1.12f - .22f * k); Rumble(.4f + .6f * k, .12f); cam.Shake(.08f + .22f * k); cam.Punch(.6f + k); puffs.Dust(Vector2.zero, .10f + .10f * k, 5 + (int)(8 * k)); StartCoroutine(Freeze(.03f + .05f * k)); last = $"참 {rule.v.magnitude:0.0}m/s"; }
-    IEnumerator Freeze(float s) { pace = .05f; yield return new WaitForSecondsRealtime(s); pace = 1; }
+    IEnumerator Freeze(float s) { pace = .05f; yield return new RealWait(s); pace = 1; }
 
     // ── 내 손 ── 두 손을 나란히. 골대 앞 판 위에서 마우스 그대로
     void Hands(float dt)
