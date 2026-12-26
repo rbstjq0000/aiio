@@ -18,3 +18,7 @@ node_modules/
 
 # 남이 찍은 참고 사진. 올리지 않음
 port/ref2000/
+
+# 받아서 쓰는 음악. 곡을 따로 퍼뜨리면 안 되는 조건이라 올리지 않음. 넣는 법은 unity/sori/읽기.md
+/unity/Assets/Audio/Resources/bgm/
+/unity/Assets/Audio/Resources/bgm.meta
