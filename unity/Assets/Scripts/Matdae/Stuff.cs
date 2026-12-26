@@ -3,7 +3,7 @@ using UnityEngine;
 // 어느 장면에서나 꺼내 쓰는 조각 모음. Resources에 하나 있음. 만드는 건 BuildPlaces.Pack()
 public class Stuff : ScriptableObject
 {
-    public Mesh[] goods, bird, basic, chua, chub, chuc; public Material chuaMat, chubMat, chucMat, sandMat; public Material goodsMat, birdMat, filmMat, plainMat, puffMat; static Stuff one;
+    public Mesh[] goods, bird, basic, chua, chub, chuc; public Material chuaMat, chubMat, chucMat, sandMat; public Material goodsMat, birdMat, filmMat, plainMat, puffMat; public Texture2D packs, pan; public TextAsset panRects; static Stuff one;
     public static Stuff One => one ? one : one = Resources.Load<Stuff>("Stuff");
     public Mesh Goods(string n) => System.Array.Find(goods, m => m.name == n); public Mesh Bird(string n) => System.Array.Find(bird, m => m.name == n);
     public Mesh Ball => basic[0]; public Mesh Rod => basic[1];      // 지름 1짜리 공, 지름 1 높이 2짜리 통

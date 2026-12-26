@@ -46,6 +46,10 @@ public static class Pad
     public static bool Sneak { get { var k = Keyboard.current; var g = Gamepad.current; return k != null && k.rKey.isPressed || g != null && g.buttonNorth.isPressed; } }
     public static bool Again => K(Key.Q) || Gamepad.current != null && G(Gamepad.current.buttonNorth.wasPressedThisFrame);
 
+    // 달리기 단추. 누르고 있는 것이랑 막 누른 것
+    public static bool Dash { get { var k = Keyboard.current; var m = Mouse.current; var g = Gamepad.current; return k != null && k.leftShiftKey.isPressed || m != null && m.rightButton.isPressed || g != null && g.buttonWest.isPressed; } }
+    public static bool DashNow => K(Key.LeftShift) || Undo || Gamepad.current != null && G(Gamepad.current.buttonWest.wasPressedThisFrame);
+
     // 화면에 적을 이름. 마지막에 만진 쪽으로
-    public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "Tab" ? "START" : key == "A D" || key == "마우스" ? "스틱" : key == "왼쪽 단추" ? "A" : key == "오른쪽 단추" ? "LB" : key == "휠" ? "LB RB" : key == "R" || key == "Q" ? "Y" : key == "G" ? "↓" : key;
+    public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "Tab" ? "START" : key == "Shift" ? "X" : key == "A D" || key == "W S" || key == "WASD" || key == "마우스" ? "스틱" : key == "왼쪽 단추" ? "A" : key == "오른쪽 단추" ? "LB" : key == "휠" ? "LB RB" : key == "R" || key == "Q" ? "Y" : key == "G" ? "↓" : key;
 }

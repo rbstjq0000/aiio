@@ -55,6 +55,8 @@
 - 작은 상호작용은 `Jit.cs`(초인종, 냉장고, TV 같은 것)랑 `JitSang.cs`(컵떡볶이, 떡꼬치, 슬러시, 비디오). 놓는 건 `BuildPlaces.Do(kind, word, 자리, 설 자리, ...)`. 문방구 물건 사기는 `Jeom.cs`, 까먹기는 `Meok.cs`, 병아리 `Byeong.cs`, 뽑기 `Ppop.cs`, 주머니 `Pocket.cs`(G), 빈 병도 여기
 - 놀이터 기구는 `ChNol.cs`, `ChNol2.cs`, 풀이랑 벌레는 `ChPul.cs`. 바탕은 `Ch.cs`: `Ride`(앉기), `Astride`(걸터앉기), `Shot`(옆에서 보기), `Goal`이랑 `Beat`(동네 애들 기록), `Tumble`(넘어지기). 모델은 `chu.py`의 `chua`, `chub`, `chuc`. 다른 장소 것은 `ChStub.cs`에 빈 자리만 있음
 - 몸이 닿는 물건은 시험에 `-clip`을 붙여 뚫는지 잼(`Tulko.cs`). `뚫음 물건: 부위 깊이(시간%)`이 적히고 뚫는 순간 사진이 남음. 움직이는 물건은 `LateUpdate`에서 돌려야 몸이랑 한 프레임씩 안 어긋남. 움직이는 그림은 `-cap 장`
+- 집 게임팩 게임기는 `ChJip.cs`의 `Geim`(팩 고르기, 불기, 꽂기, 깨진 화면, 앉아서 하기). 게임은 `Scripts/Orak/`의 `PanKong`(콩콩이), `PanSeo`(서커스), `PanTaeng`(탱크), `PanOri`(오리), `PanHap`(999 합본. 네 게임을 `mod`로 이름만 바꾼 것). 글자판은 `labels9.py`(pan.png), 팩 그림은 `labels12.py`(packs.png). 달리기 단추는 `Pad.Dash`. 시험은 `-which jit -in Jip -at 게임기 -pack 0~4 -sec 초`
+- 화면 속 게임은 유니티 없이 돌려 볼 수 있음. `Pan*.cs`만 유니티에 딸린 csc로 묶어 mono로 돌리면 몇 초에 여섯 판(`Pan.New(이름, 씨앗)`, `Play()`, `Auto()`, `Step()`, `Draw()`). 난이도는 이걸로 먼저 볼 것
 - 오락기랑 PC방 게임은 `Scripts/Orak/`. 판 바탕은 `Pan`, 인형 뽑기는 `Inhyung.cs`
 - 시험: `-which jit -in 장면 [-at 물건말] [-won 돈] [-tape 번호] [-every 초 -pics 장]`. 서 있는 사람 보기는 `-which stand -in 장면`
 - `BuildPlaces.Man_`은 부모에 안 붙음. 직접 `SetParent` 안 하면 다시 짤 때 사람이 둘이 됨
