@@ -39,11 +39,11 @@ public static class BuildSuper
         int code = 0;
         try
         {
-            var scene = EditorSceneManager.OpenScene(ScenePath); AssetDatabase.Refresh();
+            var scene = EditorSceneManager.OpenScene(ScenePath); AssetDatabase.Refresh(); BuildPlaces.Pack();
             var world = GameObject.Find("막힌 데").transform.parent;
             foreach (var n in new[] { "화면 색", "boy", "lady", "Main Camera", "사진 자리", "막힌 데", "기둥", "icebox", "arcade", "stool", "pyeong", "화면 글", "deok", "gabang", "daeya", "딱지판", "딱지 화면", "crate", "내 손", "알까기 자리", "흐림", "놀이 고르기", "서는 자리", "길목 새싹문구 앞", "길목 은하아파트", "길목 은하 PC방", "길목 은하오락실", "ajeo4", "ajeo2", "상가 물건", "먼지", "가게 불", "해" }) { var o = GameObject.Find(n); if (o) UnityEngine.Object.DestroyImmediate(o); }
             foreach (var p in Put.Where(p => p.n == "icebox" || p.n == "arcade" || p.n == "stool" || p.n == "pyeong" || p.n == "gabang" || p.n == "daeya" || p.n == "crate")) Place(p.n, P(p.x, p.y, p.z), -p.a, p.hit, world);
-            Post(); Light(); Walls(world); Raise(); People(); Dust(); Things(); Shots(); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+            Post(); Light(); Walls(world); Raise(); People(); Dust(); Things(); Shots(); BuildPlaces.Loosen(); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
             if (Shot.Arg("nofolk", "0") == "1") foreach (var f in UnityEngine.Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None)) f.gameObject.SetActive(false);
             Shot.TakeAll(Shot.Arg("out", "Shots"), Shot.Arg("only", "all"));
         }
@@ -74,7 +74,7 @@ public static class BuildSuper
         People();
         Dust();
         Sound();
-        Things();
+        Things(); BuildPlaces.Loosen();
         Shots();
         Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, ScenePath);

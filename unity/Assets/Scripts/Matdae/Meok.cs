@@ -5,7 +5,7 @@ using UnityEngine;
 // 산 물건을 뜯고 먹고 갖고 노는 동작. 평소 시점 그대로고, 주인공이 두 손에 들고 함. 꺼낼 때만 카메라 쪽으로 돌아서고 그 뒤로는 걸어 다니면서 해도 됨
 // 물건은 몸 기준 자리(오른쪽 x, 위 y, 앞 z)에 두고 손이 거기를 따라감. 그림 있는 물건은 긴 쪽이 z, 그림이 y
 [DefaultExecutionOrder(-10)]
-public class Meok : MonoBehaviour
+public partial class Meok : MonoBehaviour
 {
     public interface Hand_ { }      // 손에 든 채로 해도 되는 것
     public static Meok one; public static bool robot; public string step = "", last = ""; Toucher t; FolkAnim b; Acting me, him; AudioSource loop; int kind = -1; bool used; float facing; readonly List<GameObject> made = new List<GameObject>(); const float S = 1.5f; Stuff St => Stuff.One; float dt => Time.deltaTime;
@@ -13,23 +13,25 @@ public class Meok : MonoBehaviour
     public bool Busy => kind >= 0;
     public static Meok On(Toucher t, Acting me, Acting him) { one = t.gameObject.AddComponent<Meok>(); one.t = t; one.b = t.body; one.me = me; one.him = him; one.Band(); return one; }
 
-    public void Begin(int k) { if (Busy) Stop(); kind = k; used = false; now[0] = hand[0] = new Vector3(.17f, .62f, .06f); now[1] = hand[1] = new Vector3(-.17f, .62f, .06f); StartCoroutine(Go(k)); }
-    public void Stop() { StopAllCoroutines(); if (Busy && used && kind < 8 && kind != 7) Purse.Give(kind, -1); End(); }
-    void End() { foreach (var g in made) if (g) Destroy(g); made.Clear(); kind = -1; step = ""; want[0] = want[1] = 0; b.lean = 0; t.cam.near = 0; t.cam.snug = 3.1f; t.Unlook(); t.talk.Hint(); me.Off(); if (loop) loop.Stop(); }
+    static bool Eats(int k) => k < 7 || k > 13; public static bool Sit_(int k) => k >= 0 && k < 5 || k > 13; public bool Sits => Sit_(kind);      // 다 먹으면 없어지는 것, 앉아서도 먹는 것
+    public void Begin(int k) { if (Busy) Stop(); kind = k; pose = false; used = false; now[0] = hand[0] = new Vector3(.17f, .62f, .06f); now[1] = hand[1] = new Vector3(-.17f, .62f, .06f); StartCoroutine(Go(k)); }
+    public void Stop() { StopAllCoroutines(); if (Busy && used && Eats(kind)) Purse.Give(kind, -1); End(); }
+    void End() { foreach (var g in made) if (g) Destroy(g); made.Clear(); kind = -1; step = ""; want[0] = want[1] = 0; b.lean = 0; t.cam.near = 0; t.cam.snug = 3.1f; t.Unlook(); if (t.cam.still && b.sit > .5f) { if (Bench.on && Purse.All > 0) t.talk.Hint("E", "일어나기", "G", "꺼내 먹기"); else t.talk.Hint("E", "일어나기"); } else t.talk.Hint(); if (Bench.on) t.cam.near = 1; pose = false; me.Off(); b.hop = 0; if (loop) loop.Stop(); }
     IEnumerator Go(int k)
     {
-        t.walk.busy = true; b.speed = 0; facing = t.cam.yaw + 180 - 32; t.cam.near = 1; t.cam.snug = 2.35f; yield return For(.25f, u => Turn());
-        yield return k switch { 0 => Daerong(), 1 => Jjon(), 2 => Ppalno(), 3 => Ppi(), 4 => Choco(), 5 => Pung(), 6 => Ppung(), 7 => Kkeom(), 8 => Tang(), 9 => Banji(), _ => Gae() };
-        if (used && k < 7) Purse.Give(k, -1); t.GetComponent<CharacterController>().enabled = true; t.walk.busy = false; End();
+        t.walk.busy = true; b.speed = 0; facing = t.cam.still ? t.transform.eulerAngles.y : t.cam.yaw + 180 - 32; t.cam.near = 1; t.cam.snug = 2.35f; yield return For(.25f, u => Turn());
+        yield return k switch { 0 => Daerong(), 1 => Jjon(), 2 => Ppalno(), 3 => Ppi(), 4 => Choco(), 5 => Pung(), 6 => Ppung(), 7 => Kkeom(), 8 => Tang(), 9 => Banji(), 10 => Gae(), 11 => Kong(), 12 => Bub(), 13 => Robo(), _ => Gwaja(k - 14) };
+        if (used && Eats(k)) Purse.Give(k, -1); if (!t.cam.still) { t.GetComponent<CharacterController>().enabled = true; t.walk.busy = false; } End();
     }
     void Turn() => t.transform.rotation = Quaternion.RotateTowards(t.transform.rotation, Quaternion.Euler(0, facing, 0), 540 * dt);
-    void Free() { t.walk.busy = false; }
+    void Free() { if (!t.cam.still) t.walk.busy = false; }
 
     void LateUpdate()
     {
         if (Busy && step != "개구리" && step != "반지") { bool down = step == "뜯기" || step == "까기" || step == "뚜껑" || step == "짜기" || step == "뭉치기" || step == "누르기"; t.Look(t.transform.TransformPoint(step == "내밀기" || step == "딱" ? new Vector3(0, 1.05f, .8f) : down ? new Vector3(0, .86f, .75f) : new Vector3(0, 1.02f, 1.5f))); }
-        for (int i = 0; i < 2; i++) { w[i] = Mathf.MoveTowards(w[i], want[i], Time.deltaTime * 5); if (!Busy && w[i] <= 0) continue; now[i] = Vector3.Lerp(now[i], hand[i], 1 - Mathf.Exp(-24 * Time.deltaTime)); var g = b.grip[i]; g.w = Mathf.SmoothStep(0, 1, w[i]); g.ext = ext[i]; g.spread = wide[i]; g.at = t.transform.TransformPoint(now[i]); }
+        for (int i = 0; i < 2; i++) { w[i] = Mathf.MoveTowards(w[i], want[i], Time.deltaTime * 5); if (!Busy && w[i] <= 0) continue; now[i] = Vector3.Lerp(now[i], hand[i], 1 - Mathf.Exp(-24 * Time.deltaTime)); var g = b.grip[i]; g.w = Mathf.SmoothStep(0, 1, w[i]); g.ext = ext[i]; g.spread = wide[i]; g.at = t.transform.TransformPoint(now[i]); if (pose) { var sh = new Vector3(i == 0 ? .112f : -.112f, .872f, 0); var q = t.transform.TransformPoint(now[i] - (now[i] - sh).normalized * .04f) + Vector3.up * me.hop; if (i == 0) { me.reach = q; me.reachW = g.w; } else { me.reach2 = q; me.reachW2 = g.w; } } }
     }
+    bool pose;      // 온몸 자세(Acting)를 쓰는 동안. 손에 든 것은 그대로 들고 있게
 
     // ── 도구 ──
     static float E(float u) => Mathf.SmoothStep(0, 1, u); IEnumerator For(float sec, System.Action<float> f) { for (float x = 0; x < sec; x += Time.deltaTime) { f(x / sec); yield return null; } f(1); }
@@ -139,8 +141,8 @@ public class Meok : MonoBehaviour
         Free(); step = "던지기"; t.talk.Hint("왼쪽 단추", "던지기"); while (swell < .8f) { Puff(); Set(p, C + new Vector3(.03f, .02f, 0) + Random.insideUnitSphere * .003f * swell, Q(0, 40)); R(In(p, -.03f, .004f, 0)); L(In(p, .03f, .004f, 0)); if (swell > .12f && (robot ? swell > .3f : Pad.Click)) break; yield return null; }
         t.talk.Hint(); t.cam.near = 0; t.walk.busy = true; want[1] = 0; b.speed = 0; if (Near(6)) { var d = him.transform.position - t.transform.position; facing = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; } else facing = t.transform.eulerAngles.y; yield return For(.24f, u => { Puff(); Turn(); Set(p, Vector3.Lerp(C, new Vector3(.24f, 1.05f, -.10f), E(u)), Q(40 * u, 40)); R(In(p, -.02f, 0, 0)); b.lean = -10 * u; }); yield return For(.10f, u => { Puff(); Set(p, Vector3.Lerp(new Vector3(.24f, 1.05f, -.10f), new Vector3(.10f, 1.05f, .34f), u), Q(20, 40)); R(In(p, -.02f, 0, 0)); b.lean = Mathf.Lerp(-10, 16, u); }); Snd("whoosh", .6f, 1.2f); p.SetParent(null, true); float go = Near(6) ? Mathf.Clamp((him.transform.position - t.transform.position).magnitude - .7f, 1.4f, 4) : 2.6f; var v = t.transform.forward * go * 1.35f + Vector3.up * 1.9f; var q = p.position; t.walk.busy = false; want[0] = 0;
         while (swell < 1) { Puff(); b.lean = Mathf.MoveTowards(b.lean, 0, dt * 60); v += Vector3.down * 9.8f * dt; var s = v * dt; if (Physics.Raycast(q, s, out var h, s.magnitude + .03f, ~0, QueryTriggerInteraction.Ignore) && !h.collider.GetComponentInParent<Toucher>()) { v = Vector3.Reflect(v, h.normal) * .25f; v.x *= .5f; v.z *= .5f; s = v * dt; if (v.magnitude > .3f) Snd("fold", .5f, .8f); } q += s; p.position = q; p.Rotate(v.magnitude * 190 * dt, 0, v.magnitude * 60 * dt); yield return null; }
-        step = "펑"; b.lean = 0; Loop("pusi2", 0); if (loop) loop.Stop(); Drop(p); Snd("boom", .3f, 2.1f); Snd("ppung", 1); for (int i = 0; i < 26; i++) t.StartCoroutine(Gas(q, i)); float far = him ? (him.transform.position - q).magnitude : 9; last = $"터짐. 덕배랑 {far:0.0}m"; bool free = him && !him.GetComponent<Meok>(); yield return new WaitForSeconds(.35f);
-        for (float x = 0; x < 1.6f; x += dt) { R(Mouth + new Vector3(.01f, .035f, .035f)); if (x > .2f && step == "펑" && free && far < 3) { step = "덕배"; back_ = him.Keep(); him.Go(Acting.Shock, 4, .4f); him.Face(3); His("아 냄새! 누구야!", "아 냄새! 너지!"); } yield return null; } if (step == "덕배") { him.Face(5); yield return new WaitForSeconds(.8f); him.Face(0); back_(); } else Say("으 냄새."); want[0] = 0; yield return new WaitForSeconds(.4f);
+        step = "펑"; b.lean = 0; Loop("pusi2", 0); if (loop) loop.Stop(); Drop(p); Snd("boom", .3f, 2.1f); Snd("ppung", 1); for (int i = 0; i < 26; i++) t.StartCoroutine(Gas(q, i)); float far = him ? (him.transform.position - q).magnitude : 9; int who = Stinks(q); last = $"터짐. 덕배랑 {far:0.0}m, 코 막은 사람 {who}"; bool mine_ = (t.transform.position - q).magnitude < 3; yield return new WaitForSeconds(.35f);
+        me.Face(who > 0 ? 2 : 3); for (float x = 0; x < (mine_ ? 2.0f : .8f); x += dt) { if (mine_) R(Mouth + new Vector3(.01f, .035f, .035f)); if (x > .8f && x - dt <= .8f) { if (who > 0) Say("나 아닌데?", "크크크.", "튀어!"); else Say("으 냄새.", "내가 맡아도 심하네."); } yield return null; } me.Face(0); want[0] = 0; yield return new WaitForSeconds(.4f);
     }
     IEnumerator Gas(Vector3 at, int i) { var m = new Material(St.puffMat); var g = new GameObject("냄새").transform; g.gameObject.AddComponent<MeshFilter>().sharedMesh = St.basic[2]; g.gameObject.AddComponent<MeshRenderer>().sharedMaterial = m; g.position = at; var v = Random.onUnitSphere * Random.Range(.25f, .8f); v.y = Mathf.Abs(v.y) * .7f + .1f; float s = Random.Range(.12f, .24f), r0 = Random.value * 360; for (float x = 0; x < 2.6f; x += dt) { v *= 1 - dt * 1.9f; g.position += (v + Vector3.up * .06f) * dt; g.rotation = Quaternion.LookRotation(g.position - t.cam.transform.position) * Quaternion.Euler(0, 0, r0 + x * 20); g.localScale = Vector3.one * s * (1 + 2 * (1 - Mathf.Exp(-x * 2.4f))); m.SetColor("_BaseColor", new Color(.78f, .80f, .22f, .30f * Mathf.Clamp01(x * 12) * Mathf.Clamp01((2.6f - x) / 1.8f))); yield return null; } Destroy(g.gameObject); Destroy(m); }
 

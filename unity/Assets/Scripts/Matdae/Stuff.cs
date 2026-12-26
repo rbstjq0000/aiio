@@ -3,7 +3,7 @@ using UnityEngine;
 // 어느 장면에서나 꺼내 쓰는 조각 모음. Resources에 하나 있음. 만드는 건 BuildPlaces.Pack()
 public class Stuff : ScriptableObject
 {
-    public Mesh[] goods, bird, basic, chua, chub, chuc; public Material chuaMat, chubMat, chucMat, sandMat; public Material goodsMat, birdMat, filmMat, plainMat, puffMat; public Texture2D packs, pan; public TextAsset panRects; static Stuff one;
+    public Mesh[] goods, bird, basic, chua, chub, chuc; public Material chuaMat, chubMat, chucMat, sandMat; public Material goodsMat, birdMat, filmMat, plainMat, puffMat, bubMat; public Texture2D packs, pan, jang, bags; public TextAsset panRects; static Stuff one;
     public static Stuff One => one ? one : one = Resources.Load<Stuff>("Stuff");
     public Mesh Goods(string n) => System.Array.Find(goods, m => m.name == n); public Mesh Bird(string n) => System.Array.Find(bird, m => m.name == n);
     public Mesh Ball => basic[0]; public Mesh Rod => basic[1];      // 지름 1짜리 공, 지름 1 높이 2짜리 통
@@ -15,12 +15,14 @@ public class Stuff : ScriptableObject
     public Transform Make(string n, Transform up = null, float k = 1) { var g = new GameObject(n); g.transform.SetParent(up, false); g.transform.localScale = Vector3.one * k; g.AddComponent<MeshFilter>().sharedMesh = Chu(n, out var m); g.AddComponent<MeshRenderer>().sharedMaterial = m; return g.transform; }
 
     // 구워 둔 큰 덩어리에서 want가 고른 세모만 떼어 따로 움직이는 조각으로 만듦. 구운 빛은 그대로 따라감
-    public static Transform[] Carve(MeshFilter f, params System.Func<Vector3, bool>[] want)
+    public static Transform[] Carve(MeshFilter f, params System.Func<Vector3, bool>[] want) => Carve(f, want.Length, (i, c) => { for (int j = 0; j < want.Length; j++) if (want[j](c)) return j; return -1; });
+    // which(세모 번호, 한가운데)가 몇 번째 조각인지 정함. 안 떼면 -1
+    public static Transform[] Carve(MeshFilter f, int count, System.Func<int, Vector3, int> which)
     {
-        var src = f.sharedMesh; if (!src || !src.isReadable) { Debug.LogError("못 떼어 냄: " + f.name); return null; } var v = src.vertices; var n = src.normals; var tg = src.tangents; var uv = src.uv; var uv2 = src.uv2; var t = src.triangles; var rest = new System.Collections.Generic.List<int>(t.Length); var pick = new System.Collections.Generic.List<int>[want.Length]; for (int i = 0; i < want.Length; i++) pick[i] = new System.Collections.Generic.List<int>(); var m = f.transform.localToWorldMatrix; var w = new Vector3[v.Length]; for (int i = 0; i < v.Length; i++) w[i] = m.MultiplyPoint3x4(v[i]);
-        for (int i = 0; i < t.Length; i += 3) { var c = (w[t[i]] + w[t[i + 1]] + w[t[i + 2]]) / 3; int k = -1; for (int j = 0; j < want.Length; j++) if (want[j](c)) { k = j; break; } var l = k < 0 ? rest : pick[k]; l.Add(t[i]); l.Add(t[i + 1]); l.Add(t[i + 2]); }
-        var body = Instantiate(src); body.SetTriangles(rest, 0); f.sharedMesh = body; var o = new Transform[want.Length]; var r0 = f.GetComponent<MeshRenderer>();
-        for (int j = 0; j < want.Length; j++)
+        var src = f.sharedMesh; if (!src || !src.isReadable) { Debug.LogError("못 떼어 냄: " + f.name); return null; } var v = src.vertices; var n = src.normals; var tg = src.tangents; var uv = src.uv; var uv2 = src.uv2; var t = src.triangles; var rest = new System.Collections.Generic.List<int>(t.Length); var pick = new System.Collections.Generic.List<int>[count]; for (int i = 0; i < count; i++) pick[i] = new System.Collections.Generic.List<int>(); var m = f.transform.localToWorldMatrix; var w = new Vector3[v.Length]; for (int i = 0; i < v.Length; i++) w[i] = m.MultiplyPoint3x4(v[i]);
+        for (int i = 0; i < t.Length; i += 3) { var c = (w[t[i]] + w[t[i + 1]] + w[t[i + 2]]) / 3; int k = which(i, c); var l = k < 0 ? rest : pick[k]; l.Add(t[i]); l.Add(t[i + 1]); l.Add(t[i + 2]); }
+        var body = Instantiate(src); body.SetTriangles(rest, 0); f.sharedMesh = body; var o = new Transform[count]; var r0 = f.GetComponent<MeshRenderer>();
+        for (int j = 0; j < count; j++)
         {
             var map = new System.Collections.Generic.Dictionary<int, int>(); var id = new System.Collections.Generic.List<int>(); var tr = new int[pick[j].Count]; for (int i = 0; i < tr.Length; i++) { int q = pick[j][i]; if (!map.TryGetValue(q, out int z)) { map[q] = z = id.Count; id.Add(q); } tr[i] = z; }
             var g = new Mesh { indexFormat = id.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 }; g.vertices = id.ConvertAll(q => v[q]).ToArray(); g.normals = id.ConvertAll(q => n[q]).ToArray(); if (tg.Length > 0) g.tangents = id.ConvertAll(q => tg[q]).ToArray(); g.uv = id.ConvertAll(q => uv[q]).ToArray(); if (uv2.Length > 0) g.uv2 = id.ConvertAll(q => uv2[q]).ToArray(); g.triangles = tr; g.RecalculateBounds();

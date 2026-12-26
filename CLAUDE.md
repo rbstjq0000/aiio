@@ -56,6 +56,11 @@
 - 놀이터 기구는 `ChNol.cs`, `ChNol2.cs`, 풀이랑 벌레는 `ChPul.cs`. 바탕은 `Ch.cs`: `Ride`(앉기), `Astride`(걸터앉기), `Shot`(옆에서 보기), `Goal`이랑 `Beat`(동네 애들 기록), `Tumble`(넘어지기). 모델은 `chu.py`의 `chua`, `chub`, `chuc`. 다른 장소 것은 `ChStub.cs`에 빈 자리만 있음
 - 몸이 닿는 물건은 시험에 `-clip`을 붙여 뚫는지 잼(`Tulko.cs`). `뚫음 물건: 부위 깊이(시간%)`이 적히고 뚫는 순간 사진이 남음. 움직이는 물건은 `LateUpdate`에서 돌려야 몸이랑 한 프레임씩 안 어긋남. 움직이는 그림은 `-cap 장`
 - 집 게임팩 게임기는 `ChJip.cs`의 `Geim`(팩 고르기, 불기, 꽂기, 깨진 화면, 앉아서 하기). 게임은 `Scripts/Orak/`의 `PanKong`(콩콩이), `PanSeo`(서커스), `PanTaeng`(탱크), `PanOri`(오리), `PanHap`(999 합본. 네 게임을 `mod`로 이름만 바꾼 것). 글자판은 `labels9.py`(pan.png), 팩 그림은 `labels12.py`(packs.png). 달리기 단추는 `Pad.Dash`. 시험은 `-which jit -in Jip -at 게임기 -pack 0~4 -sec 초`
+- 문방구랑 상가에 새로 넣은 것은 `ChSang.cs`(사는 자리: 과자 진열대 `Jinyeol`, 종이 뽑기판 `Ppopgi`, 콩알탄이랑 비눗방울 상자 `Sangja`. 바탕 `Gage`가 동전 내기랑 주인 말). 사서 노는 건 `Meok`의 나머지 반쪽: `MeokMun.cs`(콩알탄, 비눗방울 `Bubbles`, 왕로봇, 뿡뿡탄 냄새 반응), `MeokGwa.cs`(과자 봉지 `Bong`, 스티커 열두 장, 과자마다 하는 짓). 물건 번호랑 값은 `Purse`(11 콩알탄, 12 비눗방울, 13 왕로봇, 14~19 과자). 그림은 `labels13.py`(jang.png)
+- 뽑기판은 백 장이 미리 섞여 있고 뜯은 자리가 저장됨(`뽑기씨앗`, `뽑기뜯음`). 과자에서 나온 스티커는 `Purse.stick`에 모임. 집에 붙일 데 만들 때 이걸 쓸 것
+- 주머니 물건 시험: `-which bag -item 번호 -in 장면 [-sit 평상에 앉아서] [-cap 장 -only 단계 -dist 거리 -yaw 각도]`. 뽑기 등수 정하기는 `-which jit -in Mun -at "종이 뽑기" -prize 0~4`. 길목 뒤쪽만은 `-which tour -from 99 -start Mun -road 13`
+- 코드로 만든 앞뒤 두 겹 모양은 뒷면 꼭짓점을 따로 둘 것. 같이 쓰면 법선이 0이 돼서 화면이 하얗게 번짐. 직접 쓴 셰이더는 `Core.hlsl`을 `Lighting.hlsl`보다 먼저 부를 것(안 그러면 분홍색)
+- 온몸 자세(`me.Go`)를 풀 때는 `me.Off()` 하고 .4초쯤 손을 붙잡고 있어야 든 물건이 허공에 안 뜸
 - 교실 물건은 `ChGyo.cs`(풍금, 칠판 낙서, 지우개 털기, 우유, 의자 까딱하기, 마루 미끄럼), 단지는 `ChDan.cs`(방방 `Bangbang`, 소독차 `Sodok`). 소독차는 들어온 지 13~22초 뒤에 알아서 오고 3~4분마다 또 옴. 시험 때만 E로 부를 수 있음(`-which jit -in Dan -at 소독차`). 다른 데 불려 간 애는 `ChDan.taken`에 적어서 둘이 같이 안 부르게 함
 - 튀거나 흔들리는 계산은 `Bangbang.Step_`처럼 잘게 나눠서 돌릴 것. 안 나누면 화면이 느릴 때 덜 튀거나 더 튐. `-cap`은 초당 15장이라 이걸로 잡힘
 - 화면 속 게임은 유니티 없이 돌려 볼 수 있음. `Pan*.cs`만 유니티에 딸린 csc로 묶어 mono로 돌리면 몇 초에 여섯 판(`Pan.New(이름, 씨앗)`, `Play()`, `Auto()`, `Step()`, `Draw()`). 난이도는 이걸로 먼저 볼 것
