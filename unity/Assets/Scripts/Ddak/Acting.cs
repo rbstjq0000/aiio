@@ -79,7 +79,7 @@ public class Acting : MonoBehaviour
 
     // 관절 몸(Mulli)이 씀. 뼈, 처음 각도, 처음 자리
     public void Parts(out Transform[] t, out Quaternion[] rest, out Vector3[] at) { t = System.Array.ConvertAll(all, b => b.t); rest = System.Array.ConvertAll(all, b => b.rest); at = System.Array.ConvertAll(all, b => b.at); }
-    public Vector3 HandRest(int i) => al[i].at + aFore[i] * aF;
+    public Vector3 Ankle(int i) => ankle[i]; public Vector3 HandRest(int i) => al[i].at + aFore[i] * aF;
     public void Go(Pose p, float hz = 2.6f, float damp = .72f) { to = p; this.hz = hz; this.damp = damp; want = 1; }
     public System.Action Keep() { var p = to; float g = want, h = hz, d = damp; return () => { reachW = reachW2 = lookW = 0; if (g > 0) Go(p, h, d); else Off(); }; }      // 하던 자세를 적어 뒀다가 돌려놓음
     public void Snap(Pose p) { to = p; want = w = 1; fresh = true; }

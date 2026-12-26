@@ -421,9 +421,10 @@ public static class BuildSuper
         const string p = "Assets/Ui/Nanum.asset"; var set = new SortedSet<char>(Enumerable.Range(32, 95).Select(i => (char)i)) { '…', '“', '”', '·' };
         foreach (var f in Directory.GetFiles("Assets/Scripts", "*.cs").Concat(Directory.GetFiles("Assets/Scripts/Ddak", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Matdae", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Orak", "*.cs")).Append("Assets/Editor/BuildPlaces.cs")) foreach (var c in File.ReadAllText(f)) if (c >= '가' && c <= '힣') set.Add(c);
         var all = new string(set.ToArray()); var old = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p); if (old && old.atlasTextures.Length == 1 && all.All(c => old.HasCharacter(c))) return old;
-        AssetDatabase.DeleteAsset(p); var a = TMPro.TMP_FontAsset.CreateFontAsset("C:/Windows/Fonts/NanumGothic.ttf", 0, 52, 6, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048);
-        bool ok = a.TryAddCharacters(all, out var miss); a.name = "Nanum"; AssetDatabase.CreateAsset(a, p); a.atlasTexture.name = "Nanum Atlas"; a.material.name = "Nanum Material"; AssetDatabase.AddObjectToAsset(a.atlasTexture, a); AssetDatabase.AddObjectToAsset(a.material, a);
-        a.atlasPopulationMode = TMPro.AtlasPopulationMode.Static; a.material.SetFloat("_FaceDilate", .22f); a.material.SetFloat("_WeightNormal", 0); EditorUtility.SetDirty(a); AssetDatabase.SaveAssets(); Debug.Log("[Build] 글꼴 " + all.Length + "자 " + ok + (string.IsNullOrEmpty(miss) ? "" : " 없음 " + miss)); return AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p);
+        AssetDatabase.DeleteAsset(p); TMPro.TMP_FontAsset a = null; bool ok = false; string miss = null; int size = 52;
+        for (; size > 34; size -= 2) { a = TMPro.TMP_FontAsset.CreateFontAsset("C:/Windows/Fonts/NanumGothic.ttf", 0, size, 6, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048); a.isMultiAtlasTexturesEnabled = false; ok = a.TryAddCharacters(all, out miss); if (ok) break; }      // 한 장에 다 들어갈 때까지 글자를 줄임
+        a.name = "Nanum"; AssetDatabase.CreateAsset(a, p); a.atlasTexture.name = "Nanum Atlas"; a.material.name = "Nanum Material"; AssetDatabase.AddObjectToAsset(a.atlasTexture, a); AssetDatabase.AddObjectToAsset(a.material, a);
+        a.atlasPopulationMode = TMPro.AtlasPopulationMode.Static; a.material.SetFloat("_FaceDilate", .22f); a.material.SetFloat("_WeightNormal", 0); EditorUtility.SetDirty(a); AssetDatabase.SaveAssets(); Debug.Log("[Build] 글꼴 " + all.Length + "자 크기 " + size + " " + a.atlasTextures.Length + "장 " + ok + (string.IsNullOrEmpty(miss) ? "" : " 없음 " + miss)); return AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p);
     }
 
     // 통 열 때 나오는 찬 김. 위로 안 뜨고 가장자리로 흘러내림

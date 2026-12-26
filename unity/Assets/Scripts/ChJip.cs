@@ -9,6 +9,7 @@ public static class ChJip
     {
         Ch.Put<Geim>("게임기 하기", Ch.V(-1.54f, -.30f), Ch.V(-1.06f, -.44f), .62f, .26f);
         Ch.Put<Seon>("선풍기", Ch.V(-1.10f, -1.95f), Ch.V(-.68f, -1.53f), .7f, .98f);
+        { var so = Ch.Put<Seorap>("서랍 열기", Ch.V(4.735f, -.49f, .46f), Ch.V(4.20f, -.36f), .45f, .16f); so.transform.rotation = Quaternion.Euler(0, 90, 0); so.face = 270; }
         Ch.Put<Nok>("라디오 틀기", Ch.V(4.93f, -.50f, .706f), Ch.V(4.42f, -.50f), .5f, .30f);
         Ch.Put<Byeol>("불 끄고 눕기", Ch.V(2.347f, -.14f, 1.15f), Ch.V(2.62f, -.17f), .5f, .16f);
         Ch.Put<Jangrong>("장롱 스티커", Ch.V(4.065f, .42f, .98f), Ch.V(3.92f, .02f), .5f, .30f);

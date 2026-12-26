@@ -5,7 +5,7 @@ using UnityEngine;
 // 상가랑 문방구 앞에 있는 추억. 슈퍼 과자 진열대, 문방구 문 앞 콩알탄 상자, 종이 뽑기판. 사서 노는 건 Meok(MeokMun, MeokGwa)
 public static class ChSang
 {
-    public static void Lay(Toucher t) { Ch.Put<Jinyeol>("과자 고르기", Ch.V(-1.62f, -.42f), Ch.V(-1.62f, -1.03f), .66f, 1.52f); }
+    public static void Lay(Toucher t) { Ch.Put<Dolju>("주먹 기계", Ch.V(9.92f, -.50f), Ch.V(9.92f, -1.62f), .72f, 1.5f); Ch.Put<Jinyeol>("과자 고르기", Ch.V(-1.62f, -.42f), Ch.V(-1.62f, -1.03f), .66f, 1.52f); }
     public static void Mun(Toucher t)
     {
         Ch.Put<Ppopgi>("종이 뽑기", Ch.V(-3.80f, -.030f, .93f), Ch.V(-3.80f, -.40f), .62f, .52f);

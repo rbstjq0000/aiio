@@ -20,7 +20,7 @@ public partial class Meok : MonoBehaviour
     IEnumerator Go(int k)
     {
         t.walk.busy = true; b.speed = 0; facing = t.cam.still ? t.transform.eulerAngles.y : t.cam.yaw + 180 - 32; t.cam.near = 1; t.cam.snug = 2.35f; yield return For(.25f, u => Turn());
-        yield return k switch { 0 => Daerong(), 1 => Jjon(), 2 => Ppalno(), 3 => Ppi(), 4 => Choco(), 5 => Pung(), 6 => Ppung(), 7 => Kkeom(), 8 => Tang(), 9 => Banji(), 10 => Gae(), 11 => Kong(), 12 => Bub(), 13 => Robo(), 20 => Nakha(), 21 => Yong(), _ => Gwaja(k - 14) };
+        yield return k switch { 0 => Daerong(), 1 => Jjon(), 2 => Ppalno(), 3 => Ppi(), 4 => Choco(), 5 => Pung(), 6 => Ppung(), 7 => Kkeom(), 8 => Tang(), 9 => Banji(), 10 => Gae(), 11 => Kong(), 12 => Bub(), 13 => Robo(), 20 => Nakha(), 21 => Yong(), 22 => Al(), _ => Gwaja(k - 14) };
         if (used && Eats(k)) Purse.Give(k, -1); if (!t.cam.still) { t.GetComponent<CharacterController>().enabled = true; t.walk.busy = false; } End();
     }
     void Turn() => t.transform.rotation = Quaternion.RotateTowards(t.transform.rotation, Quaternion.Euler(0, facing, 0), 540 * dt);

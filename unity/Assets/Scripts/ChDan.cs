@@ -8,7 +8,7 @@ public static class ChDan
     public static void Lay(Toucher t)
     {
         Ch.Put<Bangbang>("방방 타기", Ch.V(-9.08f, -14.45f), Ch.V(-9.5f, -14.72f), .80f, .75f).face = 0;
-        Ch.Put<Sodok>("소독차", Ch.V(17.4f, -8.4f), Ch.V(17.0f, -9.0f), .8f, .6f);
+        Ch.Put<Kikbo>("현우 킥보드 타기", Ch.V(-2.75f, -14.35f), Ch.V(-2.5f, -13.75f), .75f, .80f); Ch.Put<Sodok>("소독차", Ch.V(17.4f, -8.4f), Ch.V(17.0f, -9.0f), .8f, .6f);
         foreach (float x in new[] { -9f, 9f }) { Ch.Put<Gyedan>("용수철 내려보내기", Ch.V(x + .50f, 2.30f, .18f), Ch.V(x + .50f, 2.05f, .18f), .85f, .9f).X = x; }
     }
     public static Acting Kid(string n) { foreach (var f in Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None)) if (f.name == n) return f.GetComponent<Acting>(); return null; }

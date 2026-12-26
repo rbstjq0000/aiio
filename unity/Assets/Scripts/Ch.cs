@@ -128,7 +128,7 @@ public static class Chueok
     public static readonly List<Thing> list = new List<Thing>(); public static Toucher boy;
     public static List<Thing> Set(string scene, Toucher t)
     {
-        list.Clear(); boy = t; if (!t.gameObject.GetComponent<Bump>()) t.gameObject.AddComponent<Bump>().t = t; if (Stuff.One.chua == null || Stuff.One.chua.Length == 0) return list;
+        list.Clear(); boy = t; if (!t.gameObject.GetComponent<Bump>()) t.gameObject.AddComponent<Bump>().t = t; KongalBell.On(t); if (Stuff.One.chua == null || Stuff.One.chua.Length == 0) return list;
         try { switch (scene) { case "Nol": ChNol.Lay(t); break; case "Gyo": ChGyo.Lay(t); break; case "Jip": ChJip.Lay(t); break; case "Dan": ChDan.Lay(t); break; case "Super": ChSang.Lay(t); break; case "Mun": ChSang.Mun(t); break; case "Oh": ChOh.Lay(t); break; case "Pc": ChOh.Pc(t); break; } } catch (Exception e) { Debug.LogException(e); }
         return new List<Thing>(list);
     }
