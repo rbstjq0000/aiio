@@ -12,6 +12,10 @@ public static class Purse
     public static void Changed_() => Changed?.Invoke();
     static void Load() { if (won >= 0) return; won = memo ? 3000 : PlayerPrefs.GetInt("용돈", 1000); if (memo) return; for (int i = 0; i < Kinds; i++) have[i] = PlayerPrefs.GetInt("물건" + i, 0); for (int i = 0; i < 2; i++) bottle[i] = PlayerPrefs.GetInt("병" + i, 0); chick = PlayerPrefs.GetInt("병아리", -1); ring = PlayerPrefs.GetInt("반지낌", 0) == 1; tape = PlayerPrefs.GetInt("비디오", -1); wound = PlayerPrefs.GetInt("감음", 1) == 1; seen = PlayerPrefs.GetInt("봤음", 0) == 1; }
     static void Save() { Changed?.Invoke(); if (memo) return; PlayerPrefs.SetInt("용돈", won); for (int i = 0; i < Kinds; i++) PlayerPrefs.SetInt("물건" + i, have[i]); for (int i = 0; i < 2; i++) PlayerPrefs.SetInt("병" + i, bottle[i]); PlayerPrefs.SetInt("병아리", chick); PlayerPrefs.SetInt("반지낌", ring ? 1 : 0); PlayerPrefs.SetInt("비디오", tape); PlayerPrefs.SetInt("감음", wound ? 1 : 0); PlayerPrefs.SetInt("봤음", seen ? 1 : 0); PlayerPrefs.Save(); }
+    // 엄마가 신발장 위에 두고 가는 천 원. 하루에 한 번, 돈이 떨어지면 오 분 뒤에 또. 이야기가 붙으면 날짜는 거기 걸로 바꿀 것
+    static float took = -999; static string Today => System.DateTime.Now.ToString("yyyyMMdd");
+    public static bool Due { get { if (memo) return took < 0; return PlayerPrefs.GetString("용돈날", "") != Today || Won < 300 && Time.realtimeSinceStartup - took > 300 && took > 0 || Won < 300 && took < 0; } }
+    public static void Took() { took = Time.realtimeSinceStartup; if (!memo) PlayerPrefs.SetString("용돈날", Today); Money(1000); }
     // 빌린 비디오. -1이면 없음. 되감았는지도 적어 둠
     public static void Tape(int k, bool w) { Load(); if (k != tape) seen = false; tape = k; wound = w; Save(); }
     public static int Won { get { Load(); return won; } } public static void Money(int d) { Load(); won = Mathf.Max(0, won + d); Save(); }

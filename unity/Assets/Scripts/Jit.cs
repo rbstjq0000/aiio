@@ -8,7 +8,7 @@ public partial class Jit : Thing
     public string kind; public Vector3 stand; public Vector3[] via = new Vector3[0]; public float yaw, high = .22f, shot = .9f, fov = 40; public Material screen; public Vector3 eye, aim; public Light[] lamps; public string[] says = new string[0];
     Toucher t; Acting me; static float dt => Time.deltaTime; static int coins; int turn; bool on = true; Transform prop;
     public override Vector3 Mark => transform.position + Vector3.up * high;
-    public override float Far(Vector3 who) { var d = who - stand; d.y = 0; return d.magnitude; }
+    public override float Far(Vector3 who) { if (kind == "mom" && !Purse.Due) return 99; var d = who - stand; d.y = 0; return d.magnitude; }
     static readonly Acting.Pose Kneel = new Acting.Pose().Hip(0, -.315f, -.05f, 6).Back(8, 0, 0, 6, 0, 0).Head(2).Hand(.10f, .40f, .16f, -.10f, .40f, .16f).Elbow(1.2f, 1.2f, .3f, .3f).Foot(.02f, .035f, -.25f, -.02f, .035f, -.25f).Tip(78, 78),
         Tall = new Acting.Pose().Hip(0, 0, 0, -2).Back(-3, 0, 0, -3, 0, 0).Head(-3).Hand(.05f, 1.10f, .03f, -.17f, .61f, .02f).Elbow(1.6f, .4f, .2f, .3f),
         Itch = new Acting.Pose().Hip(0, -.03f, 0, 12).Back(12, 6, 4, 10, 6, 4).Head(-4, 10).Hand(.12f, .98f, -.13f, -.16f, .60f, .06f).Elbow(1.8f, .6f, -.6f, .4f),
@@ -26,7 +26,7 @@ public partial class Jit : Thing
     public override IEnumerator Use(Toucher t)
     {
         this.t = t; me = Pocket.one ? Pocket.one.me : t.GetComponent<Acting>(); var back = me.Keep(); if (t.Holding && !Meok.robot && (kind == "cup" || kind == "kko" || kind == "slush" || kind == "tape")) { Say("이거부터 먹고."); yield break; } yield return t.Go(stand, yaw, via); t.Look(transform.position); if (eye != Vector3.zero) { t.cam.shot = new Pose(eye, Quaternion.LookRotation(aim - eye)); t.cam.shotFov = fov; t.cam.shooting = true; }
-        yield return kind switch { "see" => See(), "tv" => Tv(), "phone" => Phone(), "booth" => Booth(), "pig" => Pig(), "itch" => Scratch(), "meal" => Meal(), "fridge" => Fridge(), "wash" => Wash(), "tall" => Height(), "call" => Call(), "diary" => Diary(), "roll" => Roll(), "toys" => Toys(), "lamp" => Lamp(), "sofa" => Sofa(), "hop" => Hop(), "bell" => Bell(), "cup" => CupTok(), "kko" => Kko(), "slush" => Slush(), "tape" => Tape(), "ret" => Return_(), _ => Touch() };
+        yield return kind switch { "see" => See(), "tv" => Tv(), "phone" => Phone(), "booth" => Booth(), "pig" => Pig(), "itch" => Scratch(), "meal" => Meal(), "fridge" => Fridge(), "wash" => Wash(), "tall" => Height(), "call" => Call(), "diary" => Diary(), "roll" => Roll(), "toys" => Toys(), "lamp" => Lamp(), "sofa" => Sofa(), "hop" => Hop(), "bell" => Bell(), "mom" => Mom(), "cup" => CupTok(), "kko" => Kko(), "slush" => Slush(), "tape" => Tape(), "ret" => Return_(), _ => Touch() };
         if (prop) Destroy(prop.gameObject); back(); turn++; t.cam.shooting = false; t.talk.low = false; if (t.body.sit > 0) t.body.sit = 0;
     }
 
@@ -57,6 +57,7 @@ public partial class Jit : Thing
     void OnDestroy() { if (pic) Destroy(pic); }
     void Update()
     {
+        if (kind == "mom") { Note(); return; }
         if (film && ch < 0 && !playing) word = Purse.tape >= 0 && !Purse.seen ? "비디오 보기" : "TV 켜기"; if (playing || !face || !face.enabled || (next -= dt) > 0) return; next = 1 / 14f; float s = Time.time; Color sum = Color.black;
         for (int y = 0; y < TH; y++) for (int x = 0; x < TW; x++)
         {
@@ -86,7 +87,7 @@ public partial class Jit : Thing
     {
         if (Purse.Won < 50) { Say("오십 원도 없네."); yield return W(.8f); yield break; }
         yield return Hand(transform.position + transform.right * .10f + Vector3.up * .08f, .3f); Snd("coin", .6f, 1.1f); Purse.Money(-50); yield return W(.3f); yield return Hand(transform.position, .2f); foreach (int k in new[] { 5, 5, 2, 7, 0, 4, 1 }) { Sfx.Bip(t.ear, 697 + k * 60, 697 + k * 60, .09f, .05f); yield return W(.15f); }
-        for (int i = 0; i < 2; i++) { Sfx.Bip(t.ear, 440, 440, .7f, .025f); yield return W(1.1f); } Say("엄마, 나 놀이터에서 더 놀아도 돼?"); yield return W(1.8f); t.talk.Tell(transform, new[] { "여섯 시까지 들어와.", "숙제는 했어?", "저녁 먹을 때 됐다. 들어와.", "올 때 두부 한 모 사 와." }[Random.Range(0, 4)], false, true); yield return W(1.7f); Snd("clack", .5f, .8f); yield return Drop();
+        for (int i = 0; i < 2; i++) { Sfx.Bip(t.ear, 440, 440, .7f, .025f); yield return W(1.1f); } Say("엄마, 나 놀이터에서 더 놀아도 돼?"); yield return W(1.8f); t.talk.Tell(transform, new[] { "여섯 시까지 들어와.", "숙제는 했어?", "저녁 먹을 때 됐다. 들어와.", "올 때 두부 한 모 사 와." }[Random.Range(0, 4)], false, true); yield return W(1.7f); Snd("clack", .5f, .8f); if (Random.value < .3f) { yield return Hand(transform.position + transform.right * .06f - Vector3.up * .22f, .3f); Snd("coin", .7f, 1.1f); Purse.Money(50); Say("오십 원 도로 나왔다."); yield return W(.6f); } yield return Drop();
     }
 
     // 돼지 저금통
@@ -181,9 +182,10 @@ public partial class Jit : Thing
         if (!found) { found = true; Snd("coin", .6f); Purse.Money(100); Say("어, 백 원!"); } else Say("로봇 팔 어디 갔지.", "별거 없네.", "이거 누나 건데."); yield return Drop(); me.Off(); yield return W(.3f);
     }
 
+    static bool dug;      // 소파 틈 동전은 켤 때마다 한 번
     IEnumerator Sofa()
     {
-        var b = t.body; var from = t.transform.position; var at = transform.position; at.y = from.y; b.seat = .54f; t.cam.near = .6f; yield return Over(.42f, u => { t.transform.position = Vector3.Lerp(from, at, Ease(u)); b.sit = Ease(Mathf.Clamp01(u * 1.2f)); b.hop = .10f * Mathf.Sin(u * Mathf.PI); }); b.hop = 0; Snd("pusi", .35f, .8f); t.talk.Hint("E", "일어나기"); t.Unlook(); yield return Until(.5f, () => b.kick = Mathf.MoveTowards(b.kick, .7f, dt)); t.cam.near = 0; yield return Over(.36f, u => { b.kick *= 1 - u; t.transform.position = Vector3.Lerp(at, from, Ease(u)); b.sit = 1 - Ease(u); });
+        var b = t.body; var from = t.transform.position; var at = transform.position; at.y = from.y; b.seat = .54f; t.cam.near = .6f; yield return Over(.42f, u => { t.transform.position = Vector3.Lerp(from, at, Ease(u)); b.sit = Ease(Mathf.Clamp01(u * 1.2f)); b.hop = .10f * Mathf.Sin(u * Mathf.PI); }); b.hop = 0; Snd("pusi", .35f, .8f); t.talk.Hint("E", "일어나기"); t.Unlook(); if (!dug && Random.value < .5f) { dug = true; yield return W(.7f); Snd("coin", .6f, .9f); Purse.Money(100); Say("어, 소파에 백 원 있다."); } yield return Until(.5f, () => b.kick = Mathf.MoveTowards(b.kick, .7f, dt)); t.cam.near = 0; yield return Over(.36f, u => { b.kick *= 1 - u; t.transform.position = Vector3.Lerp(at, from, Ease(u)); b.sit = 1 - Ease(u); });
     }
 
     // ── 사방치기 ── 분필로 그린 칸을 한 발, 두 발로. 칸 자리는 via에 없고 transform 앞쪽으로 늘어섬
