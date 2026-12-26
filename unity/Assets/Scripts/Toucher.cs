@@ -25,7 +25,7 @@ public class Toucher : MonoBehaviour
 
     public IEnumerator Run(Thing q)
     {
-        if (Meok.one && Meok.one.Busy && !(q is Meok.Hand_)) Meok.one.Stop(); if (Loose.held && !(q is Loose)) Loose.held.Fall(); walk.busy = true; cam.still = true; yield return q.Use(this);
+        if (Meok.one && Meok.one.Busy && !(q is Meok.Hand_ && Meok.one.Sits)) Meok.one.Stop(); if (Loose.held && !(q is Loose)) Loose.held.Fall(); walk.busy = true; cam.still = true; yield return q.Use(this);
         talk.Hint(); Unlook(); cam.shooting = false; cam.near = 0; body.speed = 0; body.lean = body.tiptoe = body.hop = body.sit = body.kick = 0; body.grip[1].w = 0; if (!Holding) body.grip[0].w = 0; cc.enabled = true; walk.busy = false; yield return null; cam.still = false;
     }
 

@@ -38,12 +38,12 @@ public partial class Jit : Thing
         var n = transform.forward; var p = transform.position + n * shot; t.cam.shot = new Pose(p, Quaternion.LookRotation(-n)); t.cam.shotFov = fov; t.cam.shooting = true; t.talk.low = true; yield return W(.5f); if (says.Length > 0) Say(says); t.talk.Hint("E", "그만 보기"); yield return Until(.6f); t.cam.shooting = false;
     }
 
-    IEnumerator Lamp() { yield return Hand(transform.position, .22f); Snd("tagak", .7f); on = !on; foreach (var l in lamps) if (l) l.enabled = on; yield return W(.12f); yield return Drop(.2f); word = on ? "불 끄기" : "불 켜기"; }
+    IEnumerator Lamp() { Momjit.Poke(me); yield return Hand(transform.position, .22f); Snd("tagak", .7f); on = !on; foreach (var l in lamps) if (l) l.enabled = on; yield return W(.12f); yield return Drop(.2f); word = on ? "불 끄기" : "불 켜기"; }
 
     // ── 텔레비전 ── 켜고, 돌리고, 끔. 화면은 작은 그림을 그때그때 그림
     Texture2D pic; Renderer face; Light glow; int ch = -1; float next; const int TW = 80, TH = 60; readonly Color32[] px = new Color32[TW * TH];
     IEnumerator Tv()
-    {
+    { Momjit.Poke(me);
         if (Purse.tape >= 0 && ch < 0 && film && !Purse.seen) { Purse.seen = true; yield return Film(); yield break; }
         yield return Hand(transform.position, .28f); Snd("tagak", .6f); ch = ch >= 3 ? -1 : ch + 1; if (!face && ch >= 0) Screen_(); if (pic) face.material.SetTexture("_BaseMap", pic); face.enabled = glow.enabled = ch >= 0; word = ch < 0 ? "TV 켜기" : ch < 3 ? "채널 돌리기" : "TV 끄기";
         if (ch == 0) foreach (var (f, s) in new[] { (523f, .12f), (659f, .12f), (784f, .12f), (1047f, .24f) }) { Sfx.Bip(t.ear, f, f, s, .05f); yield return W(.12f); }
@@ -84,7 +84,7 @@ public partial class Jit : Thing
 
     // 공중전화. 집에 걸어 봄
     IEnumerator Booth()
-    {
+    { Momjit.Poke(me);
         if (Purse.Won < 50) { Say("오십 원도 없네."); yield return W(.8f); yield break; }
         yield return Hand(transform.position + transform.right * .10f + Vector3.up * .08f, .3f); Snd("coin", .6f, 1.1f); Purse.Money(-50); yield return W(.3f); yield return Hand(transform.position, .2f); foreach (int k in new[] { 5, 5, 2, 7, 0, 4, 1 }) { Sfx.Bip(t.ear, 697 + k * 60, 697 + k * 60, .09f, .05f); yield return W(.15f); }
         for (int i = 0; i < 2; i++) { Sfx.Bip(t.ear, 440, 440, .7f, .025f); yield return W(1.1f); } Say("엄마, 나 놀이터에서 더 놀아도 돼?"); yield return W(1.8f); t.talk.Tell(transform, new[] { "여섯 시까지 들어와.", "숙제는 했어?", "저녁 먹을 때 됐다. 들어와.", "올 때 두부 한 모 사 와." }[Random.Range(0, 4)], false, true); yield return W(1.7f); Snd("clack", .5f, .8f); if (Random.value < .3f) { yield return Hand(transform.position + transform.right * .06f - Vector3.up * .22f, .3f); Snd("coin", .7f, 1.1f); Purse.Money(50); Say("오십 원 도로 나왔다."); yield return W(.6f); } yield return Drop();
@@ -147,7 +147,7 @@ public partial class Jit : Thing
 
     // 베란다에서 부르기
     IEnumerator Call()
-    {
+    { Momjit.Poke(me);
         // 난간이 높아서 발판에 올라감
         var fr = t.transform.position; var on = new Vector3(transform.position.x, fr.y + .27f, stand.z + .04f); yield return Over(.34f, u => { t.transform.position = Vector3.Lerp(fr, on, Ease(u)); t.body.hop = .10f * Mathf.Sin(u * Mathf.PI); }); t.body.hop = 0; Snd("teok", .4f); me.Go(Rail); yield return W(.8f); me.Go(Shout, 4, .7f); yield return W(.35f); var far = new GameObject("아래").transform; far.position = stand + new Vector3(-.75f, .55f, .9f); Say("덕배야, 노올자!", "덕배야!"); yield return W(1.6f); me.Go(Rail); yield return W(.7f);
         t.talk.Tell(far, new[] { "잠깐만! 나 밥 먹어!", "내려와! 놀이터 가자!", "숙제하고!", "딱지 가지고 나와!" }[turn % 4], false, true); yield return W(1.2f); t.talk.Hint("E", "들어가기"); yield return Until(.8f); Destroy(far.gameObject); me.Off(); yield return Over(.32f, u => { t.transform.position = Vector3.Lerp(on, fr, Ease(u)); t.body.hop = .06f * Mathf.Sin(u * Mathf.PI); }); t.body.hop = 0; Snd("step", .5f);
@@ -203,7 +203,7 @@ public partial class Jit : Thing
 
     // 초인종 누르고 도망
     IEnumerator Bell()
-    {
-        yield return Hand(transform.position, .3f); Sfx.Bip(t.ear, 1320, 1320, .3f, .10f); yield return W(.28f); Sfx.Bip(t.ear, 1050, 1050, .5f, .10f); yield return Drop(.15f); yield return W(.5f); t.talk.Tell(transform, turn == 0 ? "누구세요?" : turn == 1 ? "누구냐니까." : "너 또 왔지!", false, true); yield return W(.5f); if (turn == 0) Say("어, 도망가자."); yield return W(.3f);
+    { Momjit.Poke(me);
+        yield return Hand(transform.position, .42f); Sfx.Bip(t.ear, 1320, 1320, .3f, .10f); yield return W(.30f); Sfx.Bip(t.ear, 1050, 1050, .5f, .10f); yield return Drop(.15f); yield return W(.5f); t.talk.Tell(transform, turn == 0 ? "누구세요?" : turn == 1 ? "누구냐니까." : "너 또 왔지!", false, true); yield return W(.5f); if (turn == 0) Say("어, 도망가자."); yield return W(.3f);
     }
 }

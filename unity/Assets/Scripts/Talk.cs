@@ -89,8 +89,8 @@ public class Talk : MonoBehaviour
 
     void LateUpdate()
     {
-        parted = Mathf.MoveTowards(parted, part, Time.unscaledDeltaTime * 2600);
-        mark.want = marked ? 1 : 0; marked = false; mark.Tick(Time.deltaTime); hint.Tick(Time.deltaTime);
+        parted = Mathf.MoveTowards(parted, part, Real.Dt * 2600);
+        mark.want = marked ? 1 : 0; marked = false; mark.Tick(Time.deltaTime); hint.Tick(Time.deltaTime); if (Boot.Clean) mark.g.alpha = hint.g.alpha = 0;
         foreach (var q in says)
         {
             q.left -= Time.deltaTime; q.show = Mathf.MoveTowards(q.show, q.left > 0 ? 1 : 0, Time.deltaTime * 6); q.g.alpha = q.show; if (!q.who) continue;

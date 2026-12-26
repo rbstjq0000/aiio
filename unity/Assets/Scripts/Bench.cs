@@ -2,8 +2,9 @@ using System.Collections;
 using UnityEngine;
 
 // 평상. 가까운 모서리에 걸터앉아 다리를 흔듦
-public class Bench : Thing
+public class Bench : Thing, Meok.Hand_
 {
+    public static bool on;      // 앉아 있는 동안. 주머니에서 과자를 꺼내 먹을 수 있음
     public Vector2 half = new Vector2(1.3f, .9f); public float top = .445f; Toucher boy; const float Out = .27f, In = .055f;
 
     // 제일 가까운 모서리에서 앉을 자리(at)랑 밖을 보는 쪽(n)
@@ -28,7 +29,7 @@ public class Bench : Thing
     void Hands(Toucher t, float w, Vector3 at, Vector3 n, float lift)
     {
         var side = Vector3.Cross(Vector3.up, n);
-        for (int i = t.Holding ? 1 : 0; i < 2; i++) { var g = t.body.grip[i]; g.w = w; g.ext = .035f; g.spread = 1.4f; g.at = at + side * (i == 0 ? .185f : -.185f) + n * .015f + Vector3.up * (top + .035f + lift); }
+        for (int i = Meok.one && Meok.one.Busy ? 2 : t.Holding ? 1 : 0; i < 2; i++) { var g = t.body.grip[i]; g.w = w; g.ext = .035f; g.spread = 1.4f; g.at = at + side * (i == 0 ? .185f : -.185f) + n * .015f + Vector3.up * (top + .035f + lift); }
     }
 
     public override IEnumerator Use(Toucher t)
@@ -40,15 +41,15 @@ public class Bench : Thing
         yield return Over(.20f, u => { b.lean = 16 * Ease(u); Hands(t, Ease(u) * .8f, at + lift, n, 0); });
         bool sat = false;
         yield return Over(.42f, u => { t.transform.position = Vector3.Lerp(front, at, Ease(u)); b.sit = Ease(Mathf.Clamp01(u * 1.25f)); b.hop = Mathf.Sin(u * Mathf.PI) * .10f; b.lean = 16 * (1 - Ease(u)); Hands(t, .8f + .2f * u, at + lift, n, 0); if (u > .85f && !sat) { sat = true; Sfx.Play(t.ear, "creak", .55f, Random.Range(.9f, 1.1f)); } });
-        b.hop = b.lean = 0; t.talk.Hint("E", "일어나기"); float time = 0, say = Random.Range(2.5f, 5);
+        b.hop = b.lean = 0; if (Purse.All > 0) t.talk.Hint("E", "일어나기", "G", "꺼내 먹기"); else t.talk.Hint("E", "일어나기"); float time = 0, say = Random.Range(2.5f, 5);
         if (Random.value < .6f) t.Lady(false, "거기 가시 있다. 살살 앉아라.", "신발 신고 올라가지 마라, 얘.", "앉았다 가라.", "학원 안 가니, 얘.");
-        while (true)
+        on = true; while (true)
         {
             yield return null; float dt = Time.deltaTime; time += dt; b.kick = Mathf.MoveTowards(b.kick, .55f + .45f * Mathf.PerlinNoise(time * .22f, 3), dt * .9f); Hands(t, 1, at + lift, n, 0);
-            if ((say -= dt) < 0) { say = Random.Range(11, 20); if (!t.Holding) t.Me("다리 아팠는데.", "개미다.", "바람 분다.", "숙제 안 했는데.", "덥다."); }
-            if (Pad.Use || Pad.Back || time > .5f && Pad.Move.sqrMagnitude > .3f) break;
+            if ((say -= dt) < 0) { say = Random.Range(11, 20); if (!t.Holding && !(Meok.one && Meok.one.Busy)) t.Me("다리 아팠는데.", "개미다.", "바람 분다.", "숙제 안 했는데.", "덥다."); }
+            if (Pocket.Open) { time = .2f; continue; } if (Pad.Use || Pad.Back || time > .5f && Pad.Move.sqrMagnitude > .3f) break;
         }
-        t.talk.Hint(); t.cam.near = 0; float k0 = b.kick;
+        on = false; t.talk.Hint(); t.cam.near = 0; float k0 = b.kick;
         yield return Over(.36f, u => { b.kick = k0 * (1 - u); t.transform.position = Vector3.Lerp(at, front, Ease(u)); b.sit = 1 - Ease(Mathf.Clamp01(u * 1.3f)); b.hop = Mathf.Sin(u * Mathf.PI) * .05f; b.lean = 14 * Mathf.Sin(u * Mathf.PI); Hands(t, 1 - Ease(u), at + lift, n, 0); });
         Sfx.Play(t.ear, "step", .5f); Sfx.Play(t.ear, "creak", .25f, 1.25f);
     }

@@ -5,7 +5,7 @@ using UnityEngine;
 public class Orak : Thing
 {
     public string kind = "별똥대", body = "cab"; public Renderer screen; public Transform stick, wheel, mouse; public Transform[] btn = new Transform[0]; public Texture2D sheet; public TextAsset rects; public AudioSource speaker; public int price = 100; public FolkAnim player, mate; public Vector3 stand; public Vector3[] by = new Vector3[0];
-    Pan g; PanBa ba; readonly System.Collections.Generic.Dictionary<string, Pan> disk = new System.Collections.Generic.Dictionary<string, Pan>(); Vector2 cur = new Vector2(128, 96), nudge; static float paid; Texture2D tex; Vector3[] btn0; Quaternion wheel0; Vector3 mouse0; float late, lean, push, press, press2, over; bool mine; static readonly int Map = Shader.PropertyToID("_BaseMap"), Tiling = Shader.PropertyToID("_BaseMap_ST"); static readonly System.Collections.Generic.Dictionary<string, float> hard = new System.Collections.Generic.Dictionary<string, float>(); Toucher boy;
+    Pan g; PanBa ba; readonly System.Collections.Generic.Dictionary<string, Pan> disk = new System.Collections.Generic.Dictionary<string, Pan>(); Vector2 cur = new Vector2(128, 96), nudge; static float paid; public static void Free(float sec) => paid += sec; Texture2D tex; Vector3[] btn0; Quaternion wheel0; Vector3 mouse0; float late, lean, push, press, press2, over; bool mine; static readonly int Map = Shader.PropertyToID("_BaseMap"), Tiling = Shader.PropertyToID("_BaseMap_ST"); static readonly System.Collections.Generic.Dictionary<string, float> hard = new System.Collections.Generic.Dictionary<string, float>(); Toucher boy;
     public Pan Game => g; string now; string Best => (Debug.isDebugBuild ? "orak_test_" : "orak_") + (now ?? kind); bool Pc => body == "pcd"; bool Race => body == "race";
     float SeatY => Race ? .80f : Pc ? .60f : .60f; float SeatZ => Race ? .37f : Pc ? .475f : .45f;
 
@@ -91,7 +91,7 @@ public class Orak : Thing
     }
     Pan.In ReadPc()
     {
-        var m = UnityEngine.InputSystem.Mouse.current; var i = new Pan.In { move = Pad.Move, m = cur, bd = Pad.Again }; Vector2 d = m == null ? default : m.delta.ReadValue(); if (g.Mouse) { cur += new Vector2(d.x, -d.y) * (Pan.H / (Screen.height * .62f)); cur = new Vector2(Mathf.Clamp(cur.x, 0, Pan.W - 1), Mathf.Clamp(cur.y, 0, Pan.H - 1)); i.m = cur; i.a = Pad.Fire; i.ad = Pad.Tap; } else { i.a = Pad.Hit; i.ad = Pad.Click; i.d = d; if (!(g is PanTeuk)) i.bd |= Pad.Undo; } if (m != null) { i.cl = m.leftButton.wasPressedThisFrame; i.ho = m.leftButton.isPressed; i.rc = m.rightButton.wasPressedThisFrame; } return i;
+        var m = Pad.Ms; var i = new Pan.In { move = Pad.Move, m = cur, bd = Pad.Again }; Vector2 d = m == null ? default : m.delta.ReadValue(); if (g.Mouse) { cur += new Vector2(d.x, -d.y) * (Pan.H / (Screen.height * .62f)); cur = new Vector2(Mathf.Clamp(cur.x, 0, Pan.W - 1), Mathf.Clamp(cur.y, 0, Pan.H - 1)); i.m = cur; i.a = Pad.Fire; i.ad = Pad.Tap; } else { i.a = Pad.Hit; i.ad = Pad.Click; i.d = d; if (!(g is PanTeuk)) i.bd |= Pad.Undo; } if (m != null) { i.cl = m.leftButton.wasPressedThisFrame; i.ho = m.leftButton.isPressed; i.rc = m.rightButton.wasPressedThisFrame; } return i;
     }
     int again = 1; public static float Quit = 40; string[] Keys() { var k = g.Keys; var o = new string[k.Length + 2]; for (int i = 0; i < k.Length; i++) o[i] = i % 2 == 0 ? Pad.Name(k[i]) : k[i]; o[k.Length] = "Esc"; o[k.Length + 1] = "그만"; return o; }
     static Pan.In Read() => new Pan.In { move = Pad.Move, a = Pad.Hit, ad = Pad.Click, b = false, bd = Pad.Again || Pad.Undo };

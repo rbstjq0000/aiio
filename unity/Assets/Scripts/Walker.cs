@@ -39,7 +39,7 @@ public class Walker : MonoBehaviour
     {
         if (busy) { vel = Vector3.zero; fall = 0; return; }
         var m = Vector2.zero; bool run = false;
-        var k = Keyboard.current;
+        var k = Pad.Kb;
         if (k != null)
         {
             if (k.wKey.isPressed || k.upArrowKey.isPressed) m.y += 1;
@@ -48,7 +48,7 @@ public class Walker : MonoBehaviour
             if (k.aKey.isPressed || k.leftArrowKey.isPressed) m.x -= 1;
             run = k.shiftKey.isPressed;
         }
-        var g = Gamepad.current;
+        var g = Pad.Gm;
         if (g != null) { var s = g.leftStick.ReadValue(); if (s.magnitude > .15f) m += s; run |= g.buttonSouth.isPressed; }
         if (m.sqrMagnitude > .04f) m += drift; m = Vector2.ClampMagnitude(m, 1);
 

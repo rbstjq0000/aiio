@@ -24,6 +24,6 @@ public class Trip : MonoBehaviour
 
     IEnumerator Go(string scene)
     {
-        Time.timeScale = 1; float v = AudioListener.volume; for (float t = 0; t < .35f; t += Time.unscaledDeltaTime) { Set(t / .35f); AudioListener.volume = v * (1 - t / .35f); yield return null; } Set(1); yield return SceneManager.LoadSceneAsync(scene); for (int i = 0; i < 6; i++) yield return null; yield return new WaitForSecondsRealtime(.35f); Busy = false; for (float t = 0; t < .5f; t += Time.unscaledDeltaTime) { Set(1 - t / .5f); AudioListener.volume = v * t / .5f; yield return null; } Set(0); AudioListener.volume = v;
+        Time.timeScale = 1; float v = AudioListener.volume; for (float t = 0; t < .35f; t += Real.Dt) { Set(t / .35f); AudioListener.volume = v * (1 - t / .35f); yield return null; } Set(1); yield return SceneManager.LoadSceneAsync(scene); for (int i = 0; i < 6; i++) yield return null; yield return new RealWait(.35f); Busy = false; for (float t = 0; t < .5f; t += Real.Dt) { Set(1 - t / .5f); AudioListener.volume = v * t / .5f; yield return null; } Set(0); AudioListener.volume = v;
     }
 }

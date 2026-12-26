@@ -95,12 +95,39 @@ def sleeve(P, r, mat, folds=.006, n=40, m=34, seed=0, bunch=(), k=(1, 1), thick=
 def hand(side, wrist, d, mat, s=1.0, curl=.5, up=(0, -1, 0)):
     """손. 손가락 넷이랑 엄지. d는 팔이 뻗은 쪽"""
     w = Vector(wrist); z = Vector(d).normalized(); f = Vector(up); f = (f - z * f.dot(z)).normalized(); o = f.cross(z) * side   # f 앞, o 손등 쪽
-    P = [('c', w - z * .02 * s, w + z * .012 * s, .0195 * s, .021 * s), ('b', w + z * .034 * s, (.021 * s, .021 * s, .026 * s))]
+    P = [('c', w - z * .026 * s, w + z * .012 * s, .0172 * s, .0205 * s), ('b', w + z * .034 * s, (.021 * s, .021 * s, .026 * s))]
     for i in range(4):
-        b = w + z * (.054 - abs(i - 1.3) * .003) * s + f * (.0195 - i * .013) * s; L = (.026, .029, .028, .023)[i] * s; r = .0092 * s; c = curl * (1 + i * .12)
+        b = w + z * (.054 - abs(i - 1.3) * .003) * s + f * (.0195 - i * .013) * s; L = (.034, .038, .036, .029)[i] * s; r = .0092 * s; c = curl * (1 + i * .12)
         m = b + (z * math.cos(c * .7) - o * math.sin(c * .7)) * L * .55; e = m + (z * math.cos(c * 1.7) - o * math.sin(c * 1.7)) * L * .55; P += [('c', b, m, r, r * .95), ('c', m, e, r * .95, r * .85)]
-    b = w + z * .022 * s + f * .018 * s; m = b + (f * .75 + z * .65 - o * .25) * .02 * s; e = m + (f * .35 + z * .9 - o * .35) * .018 * s; P += [('c', b, m, .0098 * s, .009 * s), ('c', m, e, .009 * s, .0076 * s)]
-    return flesh('hand', P, mat, .0034 * s, 7, .55)
+    b = w + z * .022 * s + f * .018 * s; m = b + (f * .75 + z * .65 - o * .25) * .022 * s; e = m + (f * .35 + z * .9 - o * .35) * .021 * s; P += [('c', b, m, .0098 * s, .009 * s), ('c', m, e, .009 * s, .0076 * s)]
+    HAND[side] = dict(w=w, z=z, s=s, P=P); return flesh('hand', P, mat, .0028 * s, 6, .5)
+
+
+HAND = {}      # 손을 만들 때마다 손목 자리랑 마디 자리를 적어 둠. 뼈랑 무게가 이걸 씀
+
+
+def segs(side):
+    """손 마디. 이름: [(시작, 끝, 굵기)]. 검지는 따로, 나머지 셋은 같이 굽음"""
+    h = HAND[side]; P, w, z, s = h['P'], h['w'], h['z'], h['s']; c = lambda i: (P[i][1], P[i][2], P[i][3])
+    return {'Hand': [(w - z * .004 * s, w + z * .038 * s, .021 * s)], 'IdxA': [c(2)], 'IdxB': [c(3)], 'FinA': [c(4), c(6), c(8)], 'FinB': [c(5), c(7), c(9)], 'Thumb': [c(10), c(11)]}
+
+
+def handw(side, n, t=.0024):
+    """손 무게. 제일 가까운 마디를 따라가고 이음매는 부드럽게. 손목 뒤는 팔뚝"""
+    S = segs(side); h = HAND[side]; w, z, s = h['w'], h['z'], h['s']; t *= s
+
+    def far(p, a, b, r): d = b - a; k = max(0, min(1, (p - a).dot(d) / d.length_squared)); return (p - a - d * k).length - r
+
+    def f(p):
+        W = {k: math.exp(-max(-.012, min(far(p, *q) for q in v)) / t) for k, v in S.items()}; q = sum(W.values()); k = ss((p - w).dot(z), -.016 * s, .010 * s); top = sorted(W.items(), key=lambda x: -x[1])[:3]; q = sum(v for _, v in top)
+        R = {a + n: v / q * k for a, v in top if v / q > .01}; R['ArmL' + n] = 1 - k; return R
+    return f
+
+
+def handbones(side, n):
+    """손 뼈. 부모까지"""
+    S = segs(side); h = HAND[side]; w, z, s = h['w'], h['z'], h['s']; mid = lambda k, i: sum((q[i] for q in S[k]), Vector()) / len(S[k])
+    return {'Hand' + n: (w, w + z * .05 * s, 'ArmL' + n), 'IdxA' + n: (*S['IdxA'][0][:2], 'Hand' + n), 'IdxB' + n: (*S['IdxB'][0][:2], 'IdxA' + n), 'FinA' + n: (mid('FinA', 0), mid('FinA', 1), 'Hand' + n), 'FinB' + n: (mid('FinB', 0), mid('FinB', 1), 'FinA' + n), 'Thumb' + n: (S['Thumb'][0][0], S['Thumb'][1][1], 'Hand' + n)}
 
 
 def rig(name, J, mesh):

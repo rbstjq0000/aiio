@@ -19,7 +19,7 @@ public abstract class Noli : Duel
         behind = on; if (!on) { son.ghost = left.ghost = null; me.reachW = me.reachW2 = 0; me.quick = 4; foreach (var r in me.GetComponentsInChildren<SkinnedMeshRenderer>()) r.enabled = !fp; return; }
         foreach (var r in me.GetComponentsInChildren<SkinnedMeshRenderer>()) r.enabled = true; cam.GetComponent<Camera>().nearClipPlane = .06f; son.Hide(); left.Hide(); son.ghost = p => { me.reach = p; me.reachW = Mathf.MoveTowards(me.reachW, 1, Time.deltaTime * 12); }; left.ghost = p => { me.reach2 = p; me.reachW2 = Mathf.MoveTowards(me.reachW2, 1, Time.deltaTime * 12); };
     }
-    protected static bool Turned_ { get { var k = UnityEngine.InputSystem.Keyboard.current; if (k == null || !k.vKey.wasPressedThisFrame) return false; rear = !rear; return true; } }
+    protected static bool Turned_ { get { var k = Pad.Kb; if (k == null || !k.vKey.wasPressedThisFrame) return false; rear = !rear; return true; } }
 
     protected virtual int Goal => 2;
     protected void Count() { if (marks != null && marks.Length > 1) for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, Goal, s, i => new Color(1, 1, 1, i < score[w] ? 1 : .22f), 64); } }

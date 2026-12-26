@@ -83,7 +83,7 @@ public class Rpg : Noli
         phase = "0튕기기"; now = "튕기기"; Eyes(.35f); talk.Hint("왼쪽 단추", "누른 채 당겼다가 탁 밀기", "R", "몰래 하트 그리기"); d = Vector2.zero; bool armed = false; var path = new Queue<(float t, Vector2 v)>(); float go = -1, wait = 0; Vector2 push = default, dir; float pow, idle = 0; him.Face(0);
         while (true)
         {
-            float dt = Time.deltaTime, un = Time.unscaledDeltaTime, t = Time.unscaledTime; var st = Pad.Stroke(); wait += dt; idle += dt; path.Enqueue((t, st)); while (t - path.Peek().t > .030f) path.Dequeue(); if (!Held) armed = true; bool on = armed && Held && sneak <= 0; Peek(dt); Sneak_(dt);
+            float dt = Time.deltaTime, un = Real.Dt, t = Real.Now; var st = Pad.Stroke(); wait += dt; idle += dt; path.Enqueue((t, st)); while (t - path.Peek().t > .030f) path.Dequeue(); if (!Held) armed = true; bool on = armed && Held && sneak <= 0; Peek(dt); Sneak_(dt);
             if (go >= 0) { go += un; push += st; if (go >= .040f) { float fast = Mathf.InverseLerp(Mathf.Log(.25f), Mathf.Log(1.1f), Mathf.Log(Mathf.Max(.01f, push.magnitude / (go + .03f)))); pow = d.magnitude / .05f * Mathf.Lerp(.55f, 1, fast); float off = Mathf.Clamp(Vector2.SignedAngle(-d, push) * .6f, -24, 24) + Bell() * Mathf.Clamp01((idle - 2.5f) / 3) * 5; dir = Quaternion.Euler(0, 0, off) * (Vector3)(-d.normalized); how = Mathf.Abs(off) > 6 ? off > 0 ? "왼쪽으로 샘" : "오른쪽으로 샘" : ""; break; } }
             else if (on) { var s = Vector2.zero; foreach (var q in path) s += q.v; if (d.magnitude > .007f && s.magnitude > .0068f && Vector2.Dot(s, d) < 0) { go = 0; push = s; } else d = Vector2.ClampMagnitude(d + st * .75f, .05f); } else { d = Vector2.MoveTowards(d, Vector2.zero, dt * .3f); idle = 0; }
             Grip(d + Random.insideUnitCircle * (.0006f * d.magnitude / .05f), sneak <= 0); yield return null;
@@ -111,7 +111,7 @@ public class Rpg : Noli
     void Lay(RpgRule.Line l, int k) { var p = l.p[k]; var q = (p - l.p[Mathf.Max(0, k - 4)]).normalized; float u = k / (float)l.p.Count; hero.p = p; pencil.localPosition = At(p); pencil.localRotation = Quaternion.FromToRotation(Vector3.up, (Vector3.up * Mathf.Lerp(1, .25f, u) + new Vector3(-q.y, 0, q.x) * Mathf.Lerp(.5f, 1.3f, u)).normalized); if (u < .5f) son.Put(W(At(l.p[0], .058f)) + stage.TransformDirection(new Vector3(l.p[Mathf.Min(l.p.Count - 1, 8)].y - l.p[0].y, 0, -(l.p[Mathf.Min(l.p.Count - 1, 8)].x - l.p[0].x))) * 2.2f, stage.TransformDirection(new Vector3(1, 0, .3f)), Son.Point, -6, 30, Son.Point); else son.Hide(); }
     IEnumerator Hurt(RpgRule.Hit h)
     {
-        var x = all.First(o => o.m == h.m); x.punch = 1; Snd(h.core ? "ttak" : "clack", .8f, h.core ? 1.1f : 1.4f); cam.Shake(h.core ? .30f : .14f); cam.Punch(h.core ? .6f : .25f); Rumble(h.core ? .7f : .4f, .1f); hud.Big(h.core ? $"정통! {h.dmg}" : $"{h.dmg}", .55f, h.core ? Gold : Cream); pace = h.dead ? .12f : .3f; yield return new WaitForSecondsRealtime(h.dead ? .16f : .07f); pace = 1;
+        var x = all.First(o => o.m == h.m); x.punch = 1; Snd(h.core ? "ttak" : "clack", .8f, h.core ? 1.1f : 1.4f); cam.Shake(h.core ? .30f : .14f); cam.Punch(h.core ? .6f : .25f); Rumble(h.core ? .7f : .4f, .1f); hud.Big(h.core ? $"정통! {h.dmg}" : $"{h.dmg}", .55f, h.core ? Gold : Cream); pace = h.dead ? .12f : .3f; yield return new RealWait(h.dead ? .16f : .07f); pace = 1;
         if (!h.dead) { if (h.m.kind == RpgRule.King && h.m.hp <= h.m.max / 2 && !mad) { mad = true; Say(1, "마왕이 화났다! 이제 두 번씩 공격한다!"); } yield break; }
         // 잡은 건 볼펜으로 찍찍 그어 버림. 낙서는 종이에 남음
         mad &= h.m.kind != RpgRule.King; x.fade = .38f; float r = h.m.R * .95f; for (int k = 0; k < 2; k++) { Vector2 a = h.m.p + new Vector2(k == 0 ? -r : r, r), c = h.m.p + new Vector2(k == 0 ? r : -r, -r); for (int i = 0; i < 6; i++) { Ink(Vector2.Lerp(a, c, i / 6f), Vector2.Lerp(a, c, (i + 1) / 6f) + Random.insideUnitCircle * .0008f, .0013f, Red, .9f, false); } } foreach (var q in x.pip) q.want = 0; x.m = null; Snd("scrape", .3f, 2);
@@ -147,6 +147,6 @@ public class Rpg : Noli
     // 시험용 손
     Vector2 bd; float bp, bt = 99; public override void Brain(float skill, float t, ref Vector2 mv, ref bool press, ref float wheel)
     {
-        if (now == "고르기") { press = t > 1 && Mathf.Repeat(t, .4f) < .1f; bt = 99; return; } if (now != "튕기기") { bt = 99; return; } if (t < bt) { var (q, p) = rule.Best(skill); bd = Quaternion.Euler(0, 0, Bell() * Mathf.Lerp(24, 2, skill)) * (Vector3)q; bp = Mathf.Clamp(p + Bell() * Mathf.Lerp(.35f, .04f, skill), .15f, 1); } bt = t; press = t > .45f; float f = Time.unscaledDeltaTime / .0004f; if (t > .55f && t < 1.05f) mv = -bd * (.05f * bp / .75f / .5f * f); else if (t > 1.15f) mv = bd * (1.0f * f);
+        if (now == "고르기") { press = t > 1 && Mathf.Repeat(t, .4f) < .1f; bt = 99; return; } if (now != "튕기기") { bt = 99; return; } if (t < bt) { var (q, p) = rule.Best(skill); bd = Quaternion.Euler(0, 0, Bell() * Mathf.Lerp(24, 2, skill)) * (Vector3)q; bp = Mathf.Clamp(p + Bell() * Mathf.Lerp(.35f, .04f, skill), .15f, 1); } bt = t; press = t > .45f; float f = Real.Dt / .0004f; if (t > .55f && t < 1.05f) mv = -bd * (.05f * bp / .75f / .5f * f); else if (t > 1.15f) mv = bd * (1.0f * f);
     }
 }

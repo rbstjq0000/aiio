@@ -11,8 +11,8 @@ public abstract class Pan
     public Action<float, float, float, float> bip = (a, b, c, d) => { }; public Action<string> feel = s => { };       // feel은 하는 애 몸이랑 말이 따라가는 것
     protected readonly System.Random rnd; float tune; int note; protected Pan(int seed) { rnd = new System.Random(seed); }
 
-    public static Pan New(string kind, int seed) => kind switch { "별똥대" => new PanByeol(seed), "주먹" => new PanJu(seed), "방울" => new PanBang(seed), "질주" => new PanCha(seed), "컴퓨터" => new PanBa(seed), "대포" => new PanDae(seed), "전선" => new PanJeon(seed), "퀴즈" => new PanQui(seed), "옛골" => new PanGol(seed), "특공" => new PanTeuk(seed), _ => new PanPung(seed) };
-    public abstract int Title { get; } public abstract string[] Keys { get; } protected abstract void Reset(); protected abstract void Run(float dt, In i); protected abstract void Paint(); protected abstract In Auto(); protected virtual int[] Tune => null; protected virtual float Beat => .15f;
+    public static Pan New(string kind, int seed) => kind switch { "별똥대" => new PanByeol(seed), "주먹" => new PanJu(seed), "방울" => new PanBang(seed), "질주" => new PanCha(seed), "컴퓨터" => new PanBa(seed), "대포" => new PanDae(seed), "전선" => new PanJeon(seed), "퀴즈" => new PanQui(seed), "옛골" => new PanGol(seed), "특공" => new PanTeuk(seed), "콩콩" => new PanKong(seed), "서커스" => new PanSeo(seed), "탱크" => new PanTaeng(seed), "오리" => new PanOri(seed), "합본" => new PanHap(seed), _ => new PanPung(seed) };
+    public abstract int Title { get; } public abstract string[] Keys { get; } protected abstract void Reset(); protected abstract void Run(float dt, In i); protected abstract void Paint(); protected abstract In Auto(); protected virtual int[] Tune => null; protected virtual float Beat => .15f; protected virtual int[] Low => null; protected virtual string Coin => "coin"; public int mod;      // Low 낮은 가락, mod 합본 팩에서 이름만 바꾼 판
 
     public In Robot() => Auto(); public virtual float Hard { get => 0; set { } } public virtual string Keep { get => ""; set { } } public virtual bool Mouse => false;      // Keep 다음에 와도 남아 있을 것, Mouse 화살표를 쓰는 게임
     public void Demo() { mode = Mode.Demo; Clean(); Reset(); }
@@ -21,14 +21,14 @@ public abstract class Pan
     public void Step(float dt, In i)
     {
         dt = Mathf.Min(dt, .04f); t += dt; shake = Mathf.Max(0, shake - dt); if (mode == Mode.Over) return; if (mode == Mode.Demo) i = Auto(); Run(dt, i);
-        if (mode == Mode.Play && Tune != null && (tune -= dt) < 0) { tune += Beat; int n = Tune[note++ % Tune.Length]; if (n > 0) { float hz = 440 * Mathf.Pow(2, (n - 69) / 12f); bip(hz, hz, .10f, .055f); if (note % 4 == 1) bip(hz / 4, hz / 4, .09f, .09f); } }
+        if (mode == Mode.Play && Tune != null && (tune -= dt) < 0) { tune += Beat; int n = Tune[note++ % Tune.Length]; if (n > 0) { float hz = 440 * Mathf.Pow(2, (n - 69) / 12f); bip(hz, hz, .10f, .055f); if (note % 4 == 1 && Low == null) bip(hz / 4, hz / 4, .09f, .09f); } if (Low != null && (n = Low[(note - 1) % Low.Length]) > 0) { float hz = 440 * Mathf.Pow(2, (n - 69) / 12f); bip(hz, hz, .11f, .075f); } }
     }
     protected void End(bool win) { if (mode == Mode.Demo) { Reset(); return; } mode = Mode.Over; won = win; if (score > best) { best = score; record = true; } if (win) bip(520, 1040, .4f, .3f); else bip(400, 90, .6f, .3f); feel(win ? "이김" : "끝"); }
     public void Draw()
     {
         Paint(); bool blink = Mathf.Repeat(t, .9f) < .55f;
-        if (mode == Mode.Demo) { Dim(.45f); Mid("t" + Title, 34); if (best > 0) Pair("best", best, 100, Y_); if (blink) Mid("coin", 128); }
-        else if (mode == Mode.Over) { Dim(.30f); Mid(won ? "win" : Title == 1 || Title >= 4 && Title != 7 && Title != 8 ? "lose" : "over", 40); Pair("score", score, 84, Wh); Pair("best", best, 104, Y_); if (record && score > 0 && blink) Mid("rec", 128); }
+        if (mode == Mode.Demo) { Dim(.45f); Mid("t" + Title, 34); if (best > 0) Pair("best", best, 100, Y_); if (blink) Mid(Coin, 128); }
+        else if (mode == Mode.Over) { Dim(.30f); Mid(won ? "win" : Title == 1 || Title >= 4 && Title < 10 && Title != 7 && Title != 8 ? "lose" : "over", 40); Pair("score", score, 84, Wh); Pair("best", best, 104, Y_); if (record && score > 0 && blink) Mid("rec", 128); }
     }
 
     // ── 그리기 ──

@@ -153,9 +153,9 @@ public abstract class Seat
 }
 
 public class Human : Seat
-{
+{ public static System.Func<Vector2, Vector2, Vector2> slide;
     // 겨누기랑 딱지 바꾸기만. 치는 건 Ddak이 마우스 미는 걸 보고 hold랑 fire에 채움. 내 눈으로 보니까 마우스 위가 덕배 쪽(x)
-    public override void Tick(Rule r, int me, float dt) { var m = Pad.Aim(dt); aim = r.at + Vector2.ClampMagnitude(aim + new Vector2(m.y, -m.x) - r.at, Rule.Reach); int w = Pad.Wheel; if (w != 0 && r.hand[me].Count > 1) { int i = r.hand[me].IndexOf(card); card = r.hand[me][(i + w + r.hand[me].Count) % r.hand[me].Count]; } }
+    public override void Tick(Rule r, int me, float dt) { var m = Pad.Aim(dt); aim = r.at + Vector2.ClampMagnitude(aim + (slide != null ? slide(aim, m) : new Vector2(m.y, -m.x)) - r.at, Rule.Reach); int w = Pad.Wheel; if (w != 0 && r.hand[me].Count > 1) { int i = r.hand[me].IndexOf(card); card = r.hand[me][(i + w + r.hand[me].Count) % r.hand[me].Count]; } }
 }
 
 // 컴퓨터 상대. sure가 클수록 잘 겨누고 잘 맞춰 놓음. show면 일부러 아슬아슬하게 안 넘어가는 한 방을 골라 침(처음에 어떻게 치는지 보여 줄 때)

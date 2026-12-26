@@ -28,8 +28,8 @@ public class Gyeong : Tte
     }
     readonly Role[] ro = new Role[7]; Vector2 cell; float left_, yank, pant_, sidePull, chain, slap, bt; int pulls, caught, turnNo; Kid holding; string why = ""; int saved, dodged, nabbed; public static readonly int[] Tally = new int[8]; static float R(float a, float b) => Random.Range(a, b); Role Me_ => ro[0];
     IEnumerable<Kid> Cops => kid.Where(k => ro[k.id].cop); IEnumerable<Kid> Thieves => kid.Where(k => !ro[k.id].cop); bool Caged(Kid k) => ro[k.id].jailed && !ro[k.id].done; bool Loose(Kid k) => !ro[k.id].cop && !ro[k.id].jailed; bool Ours(Kid k) => ro[k.id].cop == Me_.cop; bool Late => left_ < 15;
-    static bool MouseHit => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame || Gamepad.current != null && Gamepad.current.rightTrigger.wasPressedThisFrame;
-    static bool Down(Key k) => Keyboard.current != null && Keyboard.current[k].wasPressedThisFrame; static bool On(Key k) => Keyboard.current != null && Keyboard.current[k].isPressed;
+    static bool MouseHit => Pad.Ms != null && Pad.Ms.leftButton.wasPressedThisFrame || Pad.Gm != null && Pad.Gm.rightTrigger.wasPressedThisFrame;
+    static bool Down(Key k) => Pad.Kb != null && Pad.Kb[k].wasPressedThisFrame; static bool On(Key k) => Pad.Kb != null && Pad.Kb[k].isPressed;
 
     protected override IEnumerator Rounds()
     {
@@ -132,7 +132,7 @@ public class Gyeong : Tte
             Tally[3]++; ro[slipd.id].wind = Mathf.Min(1, ro[slipd.id].wind + .28f); if (slipd == My) { dodged++; hud.Big("아슬아슬!", .7f, Gold); Snd("ting", .4f, 1.4f); cam.Punch(.7f); Rumble(.5f, .1f); StartCoroutine(Slow_(.32f, .20f)); } else { slipd.a.Face(2); if (c == My) { hud.Big("놓쳤다!", .7f, Pale); cam.Shake(.2f); } }
         }
     }
-    static Vector2 Side_(Vector2 d) => new Vector2(d.y, -d.x); IEnumerator Later(float s, System.Action a) { yield return new WaitForSeconds(s); a(); } IEnumerator Slow_(float k, float sec) { pace = k; yield return new WaitForSecondsRealtime(sec); for (float t = 0; t < .18f; t += Time.unscaledDeltaTime) { pace = Mathf.Lerp(k, 1, t / .18f); yield return null; } pace = 1; }
+    static Vector2 Side_(Vector2 d) => new Vector2(d.y, -d.x); IEnumerator Later(float s, System.Action a) { yield return new WaitForSeconds(s); a(); } IEnumerator Slow_(float k, float sec) { pace = k; yield return new RealWait(sec); for (float t = 0; t < .18f; t += Real.Dt) { pace = Mathf.Lerp(k, 1, t / .18f); yield return null; } pace = 1; }
 
     // ── 붙잡기 ── 덮쳐서 옷을 잡음. 바로 뿌리치면 놓침. 한 번 뿌리칠 때마다 더 어려워짐
     void Drop() { foreach (var r in ro) { r.by = null; r.hold = 0; r.leap = -1; } holding = null; }

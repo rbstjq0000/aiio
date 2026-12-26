@@ -31,15 +31,15 @@ public class Menu : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.unscaledDeltaTime; bool free = !boy.walk.busy && !Trip.Busy; tipG.alpha = Mathf.MoveTowards(tipG.alpha, free && !open ? 1 : 0, dt * 5); show = Mathf.MoveTowards(show, open ? 1 : 0, dt * 6); all.alpha = show;
+        float dt = Real.Dt; bool free = !boy.walk.busy && !Trip.Busy; tipG.alpha = Mathf.MoveTowards(tipG.alpha, free && !open && !Boot.Clean ? 1 : 0, dt * 5); show = Mathf.MoveTowards(show, open ? 1 : 0, dt * 6); all.alpha = show;
         if (!open) { if (free && Pad.Menu) { open = true; armed = false; boy.walk.busy = cam.still = cam.locked = true; cur = spot[at]; talk.Hint("마우스", "고르기", "왼쪽 단추", "가기", "Tab", "닫기"); Sfx.Play(ear, "rustle", .5f, 1.2f); } }
         else
         {
-            var lim = new Vector2((Wide - 1) * 392 / 2f * (Rows > 2 ? Small : 1) + 60, Rows > 2 ? (Rows - 1) * 176 * Small + 24 : 200); cur += Pad.Aim(dt) * 3300 + Pad.Move * dt * 1500; cur = new Vector2(Mathf.Clamp(cur.x, -lim.x, lim.x), Mathf.Clamp(cur.y, -lim.y - 14, lim.y)); int w = Pad.Wheel, n = at; if (w != 0) { n = (at + w + items.Length) % items.Length; cur = spot[n]; } else for (int i = 0; i < spot.Length; i++) if ((spot[i] - cur).magnitude < (spot[n] - cur).magnitude - (Rows > 2 ? 12 : 24)) n = i; if (n != at) { at = n; Sfx.Play(ear, "fold", .3f, 1.3f); } if (!Pad.Hit) armed = true;
+            var lim = new Vector2((Wide - 1) * 392 / 2f * (Rows > 2 ? Small : 1) + 60, Rows > 2 ? (Rows - 1) * 176 * Small + 24 : 200); cur += Pad.Aim(dt) * 2600 + Pad.Move * dt * 1500; cur = new Vector2(Mathf.Clamp(cur.x, -lim.x, lim.x), Mathf.Clamp(cur.y, -lim.y - 14, lim.y)); int w = Pad.Wheel, n = at; if (w != 0) { n = (at + w + items.Length) % items.Length; cur = spot[n]; } else for (int i = 0; i < spot.Length; i++) if ((spot[i] - cur).magnitude < (spot[n] - cur).magnitude - (Rows > 2 ? 12 : 24)) n = i; if (n != at) { at = n; Sfx.Play(ear, "fold", .3f, 1.3f); } if (!Pad.Hit) armed = true;
             if (armed && Pad.Hit || Pad.Use) { open = false; talk.Hint(); Sfx.Play(ear, "ting", .5f); var q = items[at]; Trip.To(q.scene, q.spot, q.name, talk.font); }
             else if (Pad.Menu || Pad.Back) { open = false; talk.Hint(); StartCoroutine(Free()); }
         }
-        for (int i = 0; i < card.Length; i++) { float to = Small * (i == at ? 1.10f : .96f); card[i].localScale = Vector3.one * Mathf.Lerp(card[i].localScale.x, to, 1 - Mathf.Exp(-14 * dt)); card[i].localRotation = Quaternion.Euler(0, 0, i == at ? Mathf.Sin(Time.unscaledTime * 3) * .8f : i * 37 % 5 - 2); }
+        for (int i = 0; i < card.Length; i++) { float to = Small * (i == at ? 1.10f : .96f); card[i].localScale = Vector3.one * Mathf.Lerp(card[i].localScale.x, to, 1 - Mathf.Exp(-14 * dt)); card[i].localRotation = Quaternion.Euler(0, 0, i == at ? Mathf.Sin(Real.Now * 3) * .8f : i * 37 % 5 - 2); }
     }
     System.Collections.IEnumerator Free() { yield return null; boy.walk.busy = false; cam.still = cam.locked = false; }
 }

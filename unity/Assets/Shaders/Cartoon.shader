@@ -29,6 +29,14 @@ Shader "Makcha/Cartoon"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink;
         CBUFFER_END
+        // 온 장면에 같이 쓰는 것. ChJip이 넣음. _Wind 머리 한가운데랑 세기, _WindDir 바람 쪽이랑 시간. _Dark 곱하는 색이랑 정도, _Torch 손전등 자리랑 세기, _TorchDir 비추는 쪽이랑 좁은 정도
+        float4 _Wind, _WindDir, _Dark, _Torch, _TorchDir;
+        // 머리카락 끝이 바람 부는 쪽으로 밀리면서 물결침. 얼굴 앞쪽은 안 움직임
+        float3 Blow(float3 w)
+        {
+            if (_Wind.w <= 0) return w; float3 d = w - _Wind.xyz; float r = length(d); float k = smoothstep(.30, .16, r) * smoothstep(-.05, .06, d.y + dot(d, _WindDir.xyz) * .4); if (k <= 0) return w; float t = _WindDir.w;
+            float a = sin(t * 23 + d.x * 46 + d.z * 38) * .5 + sin(t * 37 - d.y * 52) * .3 + sin(t * 9 + d.x * 17) * .4; float up = saturate(-dot(d, _WindDir.xyz) * 9); return w + (_WindDir.xyz * (.012 + .016 * a) + float3(0, .010 + .014 * a + up * (.020 + .012 * a), 0)) * k * _Wind.w;
+        }
         struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float2 face : TEXCOORD1; float2 ol : TEXCOORD2; UNITY_VERTEX_INPUT_INSTANCE_ID };
         ENDHLSL
 
@@ -50,7 +58,7 @@ Shader "Makcha/Cartoon"
             V vert(A i)
             {
                 V o = (V)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.w = TransformObjectToWorld(i.p.xyz); o.p = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(i.n);
+                o.w = Blow(TransformObjectToWorld(i.p.xyz)); o.p = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(i.n);
                 o.uv = float4(i.uv, i.face); o.k = float2(i.ol.y, ComputeFogFactor(o.p.z)); return o;
             }
 
@@ -66,6 +74,7 @@ Shader "Makcha/Cartoon"
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w), i.w, half4(1, 1, 1, 1), true, false);
                 half x = saturate(dot(n, l.direction)) * smoothstep(.25, .75, l.shadowAttenuation), e = max(.012, fwidth(x) * .7);
                 half3 c = Film(lerp(shade * _ShadeTint.rgb, lit * _LitTint.rgb, smoothstep(i.k.x - e, i.k.x + e, x)));
+                if (_Dark.w > 0) { half3 lamp = 0; if (_Torch.w > 0) { float3 q = _Torch.xyz - i.w; float far = length(q); q /= max(far, 1e-3); half s = smoothstep(.02, .10, dot(n, q)) * smoothstep(_TorchDir.w, _TorchDir.w + .12, dot(-q, _TorchDir.xyz)) * _Torch.w / (.35 + far * far * 5); lamp = Film(lit * half3(1, .93, .76)) * min(s, 1.25); } c = lerp(c, c * _Dark.rgb + lamp, _Dark.w); }
                 return half4(MixFog(c, i.k.y), 1);
             }
             ENDHLSL
@@ -86,11 +95,11 @@ Shader "Makcha/Cartoon"
             V vert(A i)
             {
                 V o = (V)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                float3 w = TransformObjectToWorld(i.p.xyz); float px = 2 * (unity_OrthoParams.w > .5 ? 1 : abs(TransformWorldToView(w).z)) / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
+                float3 w = Blow(TransformObjectToWorld(i.p.xyz)); float px = 2 * (unity_OrthoParams.w > .5 ? 1 : abs(TransformWorldToView(w).z)) / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
                 w += TransformObjectToWorldNormal(i.n) * i.ol.x * max(_LineWidth, _LinePixels * px); o.p = TransformWorldToHClip(w); o.fog = ComputeFogFactor(o.p.z); return o;
             }
 
-            half4 frag(V i) : SV_Target { return half4(MixFog(_LineColor.rgb, i.fog), 1); }
+            half4 frag(V i) : SV_Target { return half4(MixFog(_LineColor.rgb * lerp(1, _Dark.rgb, _Dark.w), i.fog), 1); }
             ENDHLSL
         }
 

@@ -32,6 +32,11 @@ def new(w, h, c): return Image.new('RGBA', (w, h), c)
 def save(im, n): im.convert('RGBA').save(os.path.join(IMG, n))
 
 
+def burst(d, x, y, r, c, n=11, seed=3):
+    """만화 "펑" 모양. 뾰족한 데 길이랑 벌어진 각이 다 달라서 햇살 무늬로 안 보임"""
+    q = random.Random(seed); a = q.random(); p = []
+    for i in range(n): a += 2 * math.pi / n * q.uniform(.72, 1.28); w = 2 * math.pi / n; R = r * q.uniform(.74, 1.04); s = r * q.uniform(.50, .62); p += [(x + math.cos(a) * R, y + math.sin(a) * R * .92), (x + math.cos(a + w * .48) * s, y + math.sin(a + w * .48) * s * .92)]
+    d.polygon(p, fill=c)
 def star(d, x, y, r, c, n=5, k=.45, a0=-math.pi / 2):
     d.polygon([(x + math.cos(a0 + i * math.pi / n) * (r if i % 2 == 0 else r * k), y + math.sin(a0 + i * math.pi / n) * (r if i % 2 == 0 else r * k)) for i in range(n * 2)], fill=c)
 

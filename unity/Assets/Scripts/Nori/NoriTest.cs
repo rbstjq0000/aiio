@@ -1,4 +1,4 @@
-#if DEVELOPMENT_BUILD
+#if DEVELOPMENT_BUILD || MAKCHA_TEST
 using System.Collections;
 using System.IO;
 using System.Linq;
