@@ -144,7 +144,7 @@ public static class BuildSuper
         foreach (var r in g.GetComponentsInChildren<Renderer>())
         {
             r.sharedMaterials = Enumerable.Repeat(mat, r.sharedMaterials.Length).ToArray();
-            r.shadowCastingMode = n == "shop_glass" || n == "mun_glass" || n == "gyo_fl" || n == "gyo_out" || n.StartsWith("munW") || n == "munRd" || n.StartsWith("cem") || n.StartsWith("danG") || n == "jipG" || n.StartsWith("walk") || n == "road" ? ShadowCastingMode.Off : n == "shop_awning" || n == "mun_sign" || n == "munB" || n == "gyo" ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
+            r.shadowCastingMode = n == "shop_glass" || n == "mun_glass" || n == "gyo_fl" || n == "gyo_out" || n.StartsWith("munW") || n == "munRd" || n.StartsWith("cem") || n.StartsWith("danG") || n == "jipG" || n == "ohG" || n == "pcG" || n.StartsWith("walk") || n == "road" ? ShadowCastingMode.Off : n == "shop_awning" || n == "mun_sign" || n == "munB" || n == "gyo" ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
             if (r is MeshRenderer mr) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | (n == "shop_glass" || n == "mun_glass" ? 0 : StaticEditorFlags.ReflectionProbeStatic)); mr.receiveGI = ReceiveGI.LightProbes; }
         }
         if (hit == 1)
@@ -247,7 +247,7 @@ public static class BuildSuper
         set.minDistanceBetweenProbes = gap; set.simplificationLevels = 2; Debug.Log("[Build] 장면 넣기 " + set.TryAddScene(guid)); EditorUtility.SetDirty(set);
         string lp = $"Assets/Settings/{n}Lighting.lighting"; var ls = AssetDatabase.LoadAssetAtPath<LightingSettings>(lp);
         if (!ls) { ls = new LightingSettings(); AssetDatabase.CreateAsset(ls, lp); }
-        ls.bakedGI = true; ls.realtimeGI = false; ls.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU; ls.mixedBakeMode = MixedLightingMode.IndirectOnly; ls.directSampleCount = 32; ls.indirectSampleCount = 256; ls.environmentSampleCount = 128; bool room = n == "Gyo" || n == "Jip"; ls.maxBounces = room ? 5 : 3; ls.albedoBoost = 1.2f; ls.indirectScale = room ? 1.5f : 1.15f;
+        ls.bakedGI = true; ls.realtimeGI = false; ls.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU; ls.mixedBakeMode = MixedLightingMode.IndirectOnly; ls.directSampleCount = 32; ls.indirectSampleCount = 256; ls.environmentSampleCount = 128; bool room = n == "Gyo" || n == "Jip" || n == "Oh" || n == "Pc"; ls.maxBounces = room ? 5 : 3; ls.albedoBoost = 1.2f; ls.indirectScale = room ? 1.5f : 1.15f;
         Lightmapping.lightingSettings = ls; EditorUtility.SetDirty(ls); AssetDatabase.SaveAssets();
         var t = DateTime.Now; bool ok = Lightmapping.Bake(); Debug.Log("[Build] 튕긴 빛 " + ok + " " + (DateTime.Now - t).TotalSeconds.ToString("0") + "초");
     }
@@ -277,7 +277,7 @@ public static class BuildSuper
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (!m || m.shader != sh) { AssetDatabase.DeleteAsset(path); m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
         Texture2D T(string s) => AssetDatabase.LoadAssetAtPath<Texture2D>(d + n + s);
-        var face = T("_F.png"); var shut = T("_B.png");
+        var face = T("_F.png"); var shut = T("_B.png"); if (!face && n.StartsWith("ajeo")) { face = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/ajeo/ajeo_F.png"); shut = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/ajeo/ajeo_B.png"); }
         m.SetTexture("_BaseMap", T("_C.jpg")); m.SetTexture("_ShadeMap", T("_S.jpg")); m.SetTexture("_FaceMap", face); m.SetTexture("_BlinkMap", shut ? shut : face);
         m.SetFloat("_LineWidth", .0029f); m.SetFloat("_LinePixels", 1.6f); m.SetColor("_LitTint", LitTint); m.SetColor("_ShadeTint", ShadeTint);
         EditorUtility.SetDirty(m); return m;

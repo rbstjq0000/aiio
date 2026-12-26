@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: soon_Pcin
+  m_Shader: {fileID: 4800000, guid: a933f08ac5c36b44ca3249f9455b98d5, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 4a4151b50dfff1e41a57297566c4de12, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BlinkMap:
+        m_Texture: {fileID: 2800000, guid: 86904696d62dba745a540258d7466a90, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FaceMap:
+        m_Texture: {fileID: 2800000, guid: 3de68543344179d4c9f1361cbe3ea18f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ShadeMap:
+        m_Texture: {fileID: 2800000, guid: 7e63d31c81dad1d4e9b400207a91e92c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Blink: 0
+    - _Gain: 1.5
+    - _LinePixels: 1.6
+    - _LineWidth: 0.0029
+    - _Vivid: 1.25
+    m_Colors:
+    - _FaceShade: {r: 0.78, g: 0.6, b: 0.65, a: 1}
+    - _LineColor: {r: 0.19999996, g: 0.13299996, b: 0.12199997, a: 1}
+    - _LitTint: {r: 0.86, g: 0.9, b: 1, a: 1}
+    - _ShadeTint: {r: 0.52, g: 0.58, b: 0.8, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

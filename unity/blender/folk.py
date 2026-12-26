@@ -5,6 +5,7 @@ from doll import *
 LINE = '#33221f'; BG = '#e9dcc3'
 
 
+FY = 0      # 머리를 앞으로 옮긴 사람은 그만큼. 안 맞추면 뒤통수에도 얼굴이 찍힘
 def toon(name, c, sh=None, pat=None, ball=None, face=None, cut=.42):
     """밝은 색, 그늘 색 두 가지로만. ball이면 그 점에서 부푼 공처럼 그늘을 계산해서 얼굴이 안 지저분함"""
     g = Graph(name); d = g.n('BsdfDiffuse'); g.put('#ffffff', d.inputs[0])
@@ -15,7 +16,7 @@ def toon(name, c, sh=None, pat=None, ball=None, face=None, cut=.42):
         u, v2, _ = g.xyz(g.uv('lab')); base, shade = pat(g, u, v2, base, shade)
     for t, c0 in (('_e1', base), ('_e2', shade)): e = g.n('Emission', name=t); g.put(c0, e.inputs[0]); g.m[t] = e.name
     if face:
-        x, y, z = g.xyz(); im = g.n('TexImage', image=bpy.data.images.load(os.path.join(OUT, face[0], face[0] + '_F.png')), extension='CLIP', interpolation='Cubic'); g.put(g.vec((x + face[2]) / (2 * face[2]), (z - face[1]) / (2 * face[2]) + .05, 0), im.inputs[0]); a = S(g, im.outputs[1]) * g.step(y, .02, .0); base = g.mix(base, S(g, im.outputs[0]), a); shade = g.mix(shade, g.mix(S(g, im.outputs[0]), '#c79aa6', 1, 'MULTIPLY'), a)
+        x, y, z = g.xyz(); im = g.n('TexImage', image=bpy.data.images.load(os.path.join(OUT, face[0], face[0] + '_F.png')), extension='CLIP', interpolation='Cubic'); g.put(g.vec((x + face[2]) / (2 * face[2]), (z - face[1]) / (2 * face[2]) + .05, 0), im.inputs[0]); a = S(g, im.outputs[1]) * g.step(y, .02 + FY, .0 + FY); base = g.mix(base, S(g, im.outputs[0]), a); shade = g.mix(shade, g.mix(S(g, im.outputs[0]), '#c79aa6', 1, 'MULTIPLY'), a)
     col = g.mix(shade, base, k)
     e = g.n('Emission'); g.put(col, e.inputs[0]); o = g.n('OutputMaterial'); g.t.links.new(e.outputs[0], o.inputs[0]); g.m['_o'] = o.name; return g.m
 
@@ -251,7 +252,7 @@ def dress(C, K):
     for o in [o for o in bpy.data.objects if o.type == 'MESH']:
         me = o.data; hd = o.name == 'head'; a = .1 * K; k = o.get('ol', 1.0); me.shade_smooth(); fu = me.uv_layers.new(name='face', do_init=False); ol = me.uv_layers.new(name='ol', do_init=False); at = me.attributes.new('ball', 'FLOAT', 'POINT')
         for p in me.polygons:
-            on = hd and max(me.vertices[i].co.y for i in p.vertices) < .02
+            on = hd and max(me.vertices[i].co.y for i in p.vertices) < .02 + FY
             for li, i in zip(p.loop_indices, p.vertices): c = me.vertices[i].co; fu.data[li].uv = ((c.x + a) / (2 * a), (c.z - C) / (2 * a) + .05) if on else (0, 0); ol.data[li].uv = (k * (.75 + .5 * mnoise.noise(c * 14)), .07 if hd else .42)
         if hd: at.data.foreach_set('value', [1.0] * len(me.vertices))
 
