@@ -59,4 +59,25 @@ def sam(m='F'):
     f.save('ajeo5_' + m)
 
 
-if __name__ == '__main__': [os.makedirs(os.path.join(OUT, q), exist_ok=True) for q in ('ajeo', 'ajeo4', 'ajeo5')]; [(ajeo(m), ajum(m), sam(m)) for m in ('F', 'B', 'F1', 'F2')]
+def appa(m='F'):
+    """엎드린 아빠. 졸린 눈, 하루 지난 수염. B 눈 감고 시원함, F1 껄껄, F2 윽"""
+    f = Face(); LN, HR = '#94553a', '#2f2622'; R = random.Random(9)
+    for s in (-1, 1):
+        f.ell((s * 64, 54), 18, 11, '#dd6f50', a=105, blur=6); x = s * 38
+        if m == 'B': arch(f, x, 76, 12, -4.2, 4.0)
+        elif m == 'F1': arch(f, x, 75, 13, 7.6, 4.6)
+        elif m == 'F2': f.line([(x - s * 12, 86), (x + s * 9, 78), (x - s * 12, 70)], 4.2, INK)
+        else: dot(f, x, 75, 6.0, 5.4); f.line([(x - 13, 79.5), (x, 81.5), (x + 13, 79.5)], 3.6, INK); f.line([(x - 9, 66), (x, 64), (x + 9, 66)], 1.4, LN)
+        d = -5 if m == 'F2' else 0; f.line([(s * 18, 99 + d), (s * 37, 105), (s * 59, 99 - d * .5)], lambda t: 3.2 + 5.0 * math.sin(max(.05, min(.95, t)) * math.pi) ** .6, HR); f.line([(s * 30, 52), (s * 36, 43), (s * 35, 33)], 1.5, LN)
+    for i in range(260):
+        a = R.uniform(-.70, 1.70) * math.pi; r = R.uniform(.70, 1.14); x, z = math.cos(a) * 50 * r, 32 + math.sin(a) * 26 * r
+        if z < 49 and abs(x) < 58: f.ell((x, z), .70, .90, '#54423c', a=130)
+    f.line([(-10, 65), (-12, 58), (0, 53), (12, 58), (10, 65)], 2.1, LN)
+    if m == 'F1': mouth(f, [(-28, 42), (0, 35), (28, 42), (20, 20), (0, 12), (-20, 20)], 8, 8)
+    elif m == 'F2': mouth(f, [(-22, 38), (0, 40), (22, 38), (24, 22), (0, 19), (-24, 22)], 22, 0)
+    elif m == 'B': mouth(f, [(0, 37), (11, 34), (13, 25), (0, 19), (-13, 25), (-11, 34)], 0, 6)
+    else: f.line([(-20, 33), (-7, 31), (7, 31), (20, 34)], lambda t: 1.8 + 1.8 * math.sin(t * math.pi), LIP)
+    f.save('ajeo6_' + m)
+
+
+if __name__ == '__main__': [os.makedirs(os.path.join(OUT, q), exist_ok=True) for q in ('ajeo', 'ajeo4', 'ajeo5', 'ajeo6')]; [(ajeo(m), ajum(m), sam(m), appa(m)) for m in ('F', 'B', 'F1', 'F2')]

@@ -12,7 +12,7 @@ public partial class Meok
     // 주머니에서 고를 때 보여 줄 모양
     public static Mesh Look_(int k, out Material[] m)
     {
-        var s = Stuff.One; Material q; Mesh g; switch (k) { case 11: g = s.Chu("kongb", out q); break; case 12: g = s.Chu("bubj", out q); break; case 13: g = s.Chu("robot", out q); break; case 20: g = s.Chu("sold", out q); break; case 21: g = Yongsu.Still; q = Yongsu.Mat; break; case 22: g = s.Chu("egg", out q); break; default: if (k > 13) { g = Bong.Still(k - 14); m = Bong.Mats; return g; } g = s.Goods(Pocket.Name_(k)); q = s.goodsMat; break; }
+        var s = Stuff.One; Material q; Mesh g; switch (k) { case 11: g = s.Chu("kongb", out q); break; case 12: g = s.Chu("bubj", out q); break; case 13: g = s.Chu("robot", out q); break; case 20: g = s.Chu("sold", out q); break; case 21: g = Yongsu.Still; q = Yongsu.Mat; break; case 22: g = s.Chu("egg", out q); break; default: if (k > 22) { m = new[] { Jorip.Ink_ }; return Jorip.Lid(k - 23); } if (k > 13) { g = Bong.Still(k - 14); m = Bong.Mats; return g; } g = s.Goods(Pocket.Name_(k)); q = s.goodsMat; break; }
         m = new[] { q }; return g;
     }
 
@@ -157,6 +157,11 @@ public partial class Meok
     // ── 왕로봇 ── 바닥에 세우면 뒤뚱뒤뚱 걸어감. 단추를 누르면 주먹을 쏨
     static AudioClip Beep => Clip("로봇 삐리", .42f, (x, r) => { int k = (int)(x / .07f); float f = new[] { 880, 1175, 988, 1319, 880, 1568 }[k % 6], q = Mathf.Repeat(x, .07f); return Mathf.Sign(Mathf.Sin(6.2832f * f * x)) * .16f * Mathf.Clamp01((.066f - q) * 200); });
     static AudioClip Cog => Clip("로봇 태엽", .5f, (x, r) => { float q = Mathf.Repeat(x, .05f); return Nz(r) * Mathf.Exp(-q * 160) * .4f + Mathf.Sin(6.2832f * 92 * x) * .06f; });
+    // 조립 로봇 상자. 밖에서는 흔들어 보고 그림만 봄. 만드는 건 집 책상(ChJorip)
+    IEnumerator Sangja_(int k)
+    {
+        step = "로보 상자"; var x = Prop(Jorip.Lid(k), Jorip.Ink_); var at = C + new Vector3(0, .02f, .02f); var see = Quaternion.Euler(-14, 180, 0); yield return Out(x, at, see, new Vector3(-.05f, -.02f, 0)); x.localScale = Vector3.one; void Hold(Vector3 p, Quaternion q) { Set(x, p, q); R(p + q * new Vector3(-.052f, -.012f, 0)); L(p + q * new Vector3(.052f, -.012f, 0)); } yield return For(1.0f, u => { Hold(at, see); Turn(); }); bool have = false; yield return For(1.1f, u => { float w = Mathf.Sin(u * 34) * Mathf.Sin(u * Mathf.PI); Hold(at + new Vector3(.030f * w, .10f * E(Mathf.Clamp01(u * 5)) * E(Mathf.Clamp01(5 - u * 5)), 0), see * Quaternion.Euler(0, 0, 9 * w)); if (Mathf.Abs(w) > .8f && !have) { have = true; Snd("tagak", .35f, Rn(1.2f, 1.6f)); } else if (Mathf.Abs(w) < .3f) have = false; }); if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Jip") Say("책상에서 만들어야지."); else Say("집에 가서 만들어야지.", "빨리 집에 가고 싶다.", "여기서 뜯으면 부품 잃어버려."); yield return For(1.0f, u => Hold(at, see)); yield return For(.3f, u => { Hold(Vector3.Lerp(at, Hip, E(u)), see); x.localScale = Vector3.one * Mathf.Clamp01(3 - u * 3); });
+    }
     IEnumerator Robo()
     {
         step = "로봇"; if (!t.cam.still) facing = t.cam.yaw + 72; var k = Old("robot"); k.localScale = Vector3.one; yield return Out(k, C - new Vector3(0, .13f, -.02f), Quaternion.Euler(0, 12, 0), new Vector3(.030f, .10f, 0)); k.localScale = Vector3.one; Snd(Beep, .6f); yield return For(.8f, u => { Set(k, C - new Vector3(0, .13f, -.02f), Quaternion.Euler(0, 12 + 40 * Mathf.Sin(u * 6), 0)); R(k.localPosition + new Vector3(.045f, .10f, 0)); L(k.localPosition + new Vector3(-.045f, .10f, 0)); Turn(); }); want[1] = 0; var f = t.transform.forward; k.SetParent(null, true); var p0 = k.position; me.reach = p0 + Vector3.up * .20f; me.reachW = 1; want[0] = 0; me.Go(Acting.Squat); var at = t.transform.position + f * .42f; var r0 = k.rotation; yield return For(.6f, u => { k.SetPositionAndRotation(Vector3.Lerp(p0, at, E(u)), Quaternion.Slerp(r0, Quaternion.LookRotation(f), u)); me.reach = k.position + Vector3.up * .20f; me.See(k.position); }); Snd("tok", .4f, 1.3f); me.Off(); yield return new WaitForSeconds(.3f);

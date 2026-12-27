@@ -9,6 +9,7 @@ public class Momjit : MonoBehaviour
     public const float Auto = -1, Open = 0, Easy = .32f, Hold = .62f, Fist = 1;
     [System.NonSerialized] public readonly float[] Want = { Auto, Auto };      // 손가락 쥔 정도. 0번이 자기 오른손
     [System.NonSerialized] public readonly bool[] Point = new bool[2];         // 검지만 폄
+    [System.NonSerialized] public readonly float[] Up = new float[2];            // 손목을 젖혀서 손끝이 위, 손바닥이 앞을 보게. 밀 때나 손뼉 맞출 때 1
     [System.NonSerialized] public float crisp;                                  // 1이면 손을 안 다듬고 준 자리에 바로 댐
 
     class Arm
@@ -80,11 +81,11 @@ public class Momjit : MonoBehaviour
             float k = reach > 0 ? .60f * reach : act && act.w > 0 ? .28f * act.w : 0; var pole = Vector3.Slerp(had, nw, k); if (Vector3.Dot(had, nw) < -.9f) pole = had; var pl = inv * pole; a.pole = a.pole.sqrMagnitude < .1f || k == 0 ? pl : Vector3.Slerp(a.pole, pl, 1 - Mathf.Exp(-16 * dt)); pole = Vector3.ProjectOnPlane(body * a.pole, dir).normalized;
             // ── 손목 ── 힘 뺀 손은 처지고, 움직이면 한 박자 늦게 끌려옴
             var fd = (W - E).normalized; var fl = inv * fd; float loose = (1 - Mathf.Max(reach, full ? 1 : 0)) * (1 - Ss(h, .25f, .6f)); var to = Vector3.ProjectOnPlane(Vector3.down, fl) * (.36f * loose) - Vector3.ProjectOnPlane(go, fl) * (reach > .9f && a.off.magnitude < .03f ? .03f : .095f); to = Vector3.ClampMagnitude(to, .60f);
-            Spring(ref a.bend, ref a.bv, to, 3.4f, .48f, dt); a.bend = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(a.bend, fl), .75f) * (1 - crisp); var bq = Quaternion.FromToRotation(fd, body * (fl + a.bend).normalized);
+            Spring(ref a.bend, ref a.bv, to, 3.4f, .48f, dt); a.bend = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(a.bend, fl), .75f) * (1 - crisp); Vector3 Bent(Vector3 f) { var o = (f + a.bend).normalized; return body * (Up[i] > 0 ? Vector3.Slerp(o, new Vector3(0, .97f, .22f), Up[i] * reach) : o); } var bq = Quaternion.FromToRotation(fd, Bent(fl));
             // 손바닥. 한 손으로 낮은 데를 만질 땐 엎음
             float flat = reach > 0 && !both && !full ? reach * (1 - Ss(h, -.25f, .05f)) * (1 - Mathf.Abs(fl.y) * .7f) : 0; var pn = dl * a.palm; var dn = Vector3.ProjectOnPlane(Vector3.down, fd); float turn = dn.sqrMagnitude > .02f ? Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), dn, fd), -65, 65) * flat : 0; 
             float face = (1 - reach) * (full ? 0 : 1) * Ss(h, .35f, .75f); if (face > 0) { var fw = Vector3.ProjectOnPlane(body * Vector3.forward, fd); if (fw.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), fw, fd), -95, 95), face); }      // 번쩍 든 손은 손바닥이 앞을 봄
-            a.tw = Mathf.Lerp(a.tw, turn, 1 - Mathf.Exp(-9 * dt));
+            if (Up[i] > 0 && dn.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), dn, fd), -110, 110), Up[i] * reach); a.tw = Mathf.Lerp(a.tw, turn, 1 - Mathf.Exp(-9 * dt));
             // 누를 땐 검지 끝, 집을 땐 두 손가락 사이를 자리에 맞춤
             a.toTip = Mathf.MoveTowards(a.toTip, Point[i] && reach > .05f ? 1 : 0, dt * 6); a.toNip = Mathf.MoveTowards(a.toNip, pinch[i] && reach > .05f ? 1 : 0, dt * 6); var grip = Vector3.Lerp(Vector3.Lerp(a.grip, a.nip, Ss(a.toNip, 0, 1)), a.tip, Ss(a.toTip, 0, 1));
             // ── 맞춤 ── 손목이 꺾인 만큼 팔을 다시 접어서 손 가운데가 자리에 닿게
@@ -93,7 +94,7 @@ public class Momjit : MonoBehaviour
                 var g = bq * Quaternion.FromToRotation(fd, (wr - el).normalized) * dl * grip; var t = C - g - S; float m = Mathf.Clamp(t.magnitude, Mathf.Abs(U - F) + .02f, len * .997f); var td = t.normalized; var pp = Vector3.ProjectOnPlane(pole, td).normalized; float c = Mathf.Clamp((U * U + m * m - F * F) / (2 * U * m), -1, 1); el = S + td * (U * c) + pp * (U * Mathf.Sqrt(1 - c * c)); wr = S + td * m;
             }
             var fn = (wr - el).normalized; a.u.position = S; a.u.rotation = Quaternion.FromToRotation(ua, el - S) * du; var fr = Quaternion.AngleAxis(a.tw * .6f, fn) * Quaternion.FromToRotation(fd, fn); a.l.rotation = fr * ql;
-            bq = Quaternion.FromToRotation(fn, body * ((inv * fn) + a.bend).normalized); var hq = Quaternion.AngleAxis(a.tw * .4f, fn) * bq * fr * dl; a.h.rotation = hq * a.rh;
+            bq = Quaternion.FromToRotation(fn, Bent(inv * fn)); var hq = Quaternion.AngleAxis(a.tw * .4f, fn) * bq * fr * dl; a.h.rotation = hq * a.rh;
             // ── 손가락 ──
             if (Point[i] || pinch[i]) { if (reach > .3f) poked[i] = 1; else if (reach < .05f && (poked[i] > 0 || (poked[i] -= dt) < -1.5f)) Point[i] = pinch[i] = false; }
             bool near = reach > .85f && a.off.magnitude < .028f; float busy = act && act.w > .5f ? 1 : 0; float want = Want[i]; if (want < 0) want = full ? .80f : reach > .05f ? near ? both ? .58f : .46f : .04f : folk.speed > 1.6f ? .74f : h > .35f ? .06f : go.magnitude > 1.6f ? .60f : Easy + .07f * Mathf.Sin(now * .7f + i * 2.1f);

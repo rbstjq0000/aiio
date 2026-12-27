@@ -28,8 +28,8 @@ public class Hud : MonoBehaviour
     public float Wide => big.alpha > .05f ? big.preferredWidth / 2 + 36 : 0;
     public void Dim(bool on) { foreach (var q in row) foreach (var c in q) if (c.i) c.i.enabled = !on; }      // 장면 볼 때 점수 그림 감춤
     // 얼굴이 화면 위쪽에 크게 나올 땐 켜서 큰 글씨를 아래로
-    [HideInInspector] public bool low;
-    public void Big(string s, float sec, Color? c = null) { bigR.anchoredPosition = new Vector2(0, low ? -250 : 318); big.text = s; foreach (var u in under) u.text = s; big.color = c ?? Cream; bigT = 0; bigSec = sec; }
+    [HideInInspector] public bool low; [HideInInspector] public float bigX;      // 가운데 얼굴이 있는 놀이는 큰 글씨를 옆으로
+    public void Big(string s, float sec, Color? c = null) { bigR.anchoredPosition = new Vector2(bigX, low ? -250 : 318); big.text = s; string flat = s.IndexOf('<') < 0 ? s : System.Text.RegularExpressions.Regex.Replace(s, "<[^>]*>", ""); foreach (var u in under) u.text = flat; big.color = c ?? Cream; bigT = 0; bigSec = sec; }
 
     // 딱지 이름이랑 성질. 비우면 사라짐
     // 손을 가리는 놀이는 이름표를 왼쪽 위로
@@ -62,6 +62,14 @@ public class Hud : MonoBehaviour
     }
     readonly float[] gap = { 92, 92 };
 
+    // 아래쪽에 낱말 카드 늘어놓기. look은 0 보통, 1 고른 것, 2 지워진 것. 비우면 사라짐
+    readonly List<(RectTransform r, Image i, TextMeshProUGUI t, CanvasGroup g)> card = new List<(RectTransform, Image, TextMeshProUGUI, CanvasGroup)>();
+    public void Cards(string[] s, int sel = -1, System.Func<int, int> look = null)
+    {
+        int n = s == null ? 0 : s.Length; while (card.Count < n) { var i = new GameObject("카드").AddComponent<Image>(); i.transform.SetParent(root, false); i.sprite = paper; i.type = Image.Type.Sliced; i.pixelsPerUnitMultiplier = 1.1f; i.raycastTarget = false; var q = i.rectTransform; q.anchorMin = q.anchorMax = q.pivot = new Vector2(.5f, 0); q.sizeDelta = new Vector2(232, 104); card.Add((q, i, Word(q, 52, Ink), i.gameObject.AddComponent<CanvasGroup>())); }
+        for (int k = 0; k < card.Count; k++) { var c = card[k]; bool on = k < n; c.r.gameObject.SetActive(on); if (!on) continue; int l = look == null ? 0 : look(k); bool me = k == sel; if (c.t.text != s[k]) c.t.text = s[k]; c.t.fontStyle = l == 2 ? FontStyles.Strikethrough : 0; c.g.alpha = l == 2 ? .42f : 1; c.i.color = l == 1 ? new Color32(255, 214, 92, 255) : me ? new Color32(255, 240, 178, 255) : Color.white; float z = me ? 1.16f : .94f; c.r.localScale = Vector3.Lerp(c.r.localScale, Vector3.one * z, 1 - Mathf.Exp(-20 * Time.unscaledDeltaTime)); c.r.anchoredPosition = new Vector2((k - (n - 1) / 2f) * 252, 168 + (me ? 16 : 0)); }
+    }
+
     // 팽이가 얼마나 남았는지 보여 주는 줄. 0보다 작으면 숨김
     readonly Image[] bar = new Image[2], fill = new Image[2]; readonly float[] barV = { -1, -1 }, barA = new float[2];
     public void Bar(int s, float v) { barV[s] = v; }
@@ -70,7 +78,7 @@ public class Hud : MonoBehaviour
         for (int s = 0; s < 2; s++)
         {
             if (!bar[s]) { if (barV[s] < 0) continue; bar[s] = new GameObject("줄").AddComponent<Image>(); bar[s].transform.SetParent(root, false); bar[s].raycastTarget = false; bar[s].color = new Color32(51, 34, 31, 200); var r = bar[s].rectTransform; r.anchorMin = r.anchorMax = new Vector2(s, 1); r.pivot = new Vector2(s, 1); r.anchoredPosition = new Vector2(s == 0 ? 52 : -52, -152); r.sizeDelta = new Vector2(300, 26); fill[s] = new GameObject("찬 것").AddComponent<Image>(); fill[s].transform.SetParent(r, false); fill[s].raycastTarget = false; var f = fill[s].rectTransform; f.anchorMin = f.anchorMax = f.pivot = new Vector2(s, .5f); f.anchoredPosition = new Vector2(s == 0 ? 4 : -4, 0); }
-            barA[s] = Mathf.MoveTowards(barA[s], barV[s] < 0 ? 0 : 1, dt * 4); var c = bar[s].color; c.a = .78f * barA[s]; bar[s].color = c; float v = Mathf.Clamp01(barV[s]); fill[s].rectTransform.sizeDelta = new Vector2(292 * v, 18); var q = Color.Lerp(new Color32(226, 74, 44, 255), new Color32(255, 206, 74, 255), Mathf.Clamp01(v * 2.2f)); q.a = barA[s]; fill[s].color = q;
+            barA[s] = Mathf.MoveTowards(barA[s], barV[s] < 0 ? 0 : 1, dt * 4); if (s == 0 && tagUp) tag.anchoredPosition = new Vector2(28, -128 - 62 * barA[0]); var c = bar[s].color; c.a = .78f * barA[s]; bar[s].color = c; float v = Mathf.Clamp01(barV[s]); fill[s].rectTransform.sizeDelta = new Vector2(292 * v, 18); var q = Color.Lerp(new Color32(226, 74, 44, 255), new Color32(255, 206, 74, 255), Mathf.Clamp01(v * 2.2f)); q.a = barA[s]; fill[s].color = q;
         }
     }
 

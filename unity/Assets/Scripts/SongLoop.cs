@@ -16,7 +16,7 @@ public class SongLoop : MonoBehaviour
     // 장소 곡. 둘이면 번갈아. 여기 없는 데(교실, 오락실, PC방)는 예전 노래
     static readonly Dictionary<string, string[]> Songs = new Dictionary<string, string[]> { { "super", new[] { "sakura" } }, { "mun", new[] { "mouse" } }, { "nol", new[] { "hammock" } }, { "dan", new[] { "haebaragi", "gita" } }, { "jip", new[] { "room", "gita" } } };
     // 앉아서 살살 하는 놀이는 개구리 피아노, 나머지 붙는 놀이는 장난감 행진곡
-    static readonly HashSet<string> Light = new HashSet<string> { "Gong", "Dalgo", "Bi", "Yoyo", "Hak", "Jiu", "Morae", "Rpg" };
+    static readonly HashSet<string> Light = new HashSet<string> { "Gong", "Dalgo", "Bi", "Yoyo", "Hak", "Jiu", "Morae", "Gongchaek" };
     static readonly Dictionary<string, int> turn = new Dictionary<string, int>(); static SongLoop one;
     readonly List<AudioClip> list = new List<AudioClip>(); AudioSource song, game, box; float songK, gameK, idle; string here = ""; Duel[] duels; Ddak[] ddaks; bool held;
 

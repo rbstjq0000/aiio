@@ -113,7 +113,7 @@ public class Yongsu
     public Yongsu(Transform up, float g = 1)
     {
         R = .044f * g; H = .00200f * g; Wd = .0052f * g; Th = .00098f * g;
-        go = new GameObject("무지개 용수철"); go.transform.SetParent(up, false); m = new Mesh { name = "용수철" }; m.MarkDynamic(); int c = N * Q + 1; v = new Vector3[c * 4]; n = new Vector3[c * 4]; var uv = new Vector2[c * 4]; var tr = new int[(c - 1) * 24]; int k = 0; for (int i = 0; i < c; i++) { for (int j = 0; j < 4; j++) uv[i * 4 + j] = new Vector2(i / (float)(c - 1), .5f); if (i == c - 1) break; for (int j = 0; j < 4; j++) { int a = i * 4 + j, b = i * 4 + (j + 1) % 4, d = a + 4, e = b + 4; tr[k++] = a; tr[k++] = b; tr[k++] = d; tr[k++] = b; tr[k++] = e; tr[k++] = d; } }
+        go = new GameObject("무지개 용수철"); go.transform.SetParent(up, false); m = new Mesh { name = "용수철" }; m.MarkDynamic(); int c = N * Q + 1; v = new Vector3[c * 4]; n = new Vector3[c * 4]; var uv = new Vector2[c * 4]; var tr = new int[(c - 1) * 24]; int k = 0; for (int i = 0; i < c; i++) { for (int j = 0; j < 4; j++) uv[i * 4 + j] = new Vector2(i / (float)(c - 1), .5f); if (i == c - 1) break; for (int j = 0; j < 4; j++) { int a = i * 4 + j, b = i * 4 + (j + 1) % 4, d = a + 4, e = b + 4; tr[k++] = a; tr[k++] = d; tr[k++] = b; tr[k++] = b; tr[k++] = d; tr[k++] = e; } }
         m.vertices = v; m.uv = uv; m.triangles = tr; go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = Mat; for (int i = 0; i < knot.Length; i++) knot[i] = Random.insideUnitSphere;
     }
     // a에 na개, e에 ne개 쌓이고 나머지는 사이에 휨. side는 휘는 면에서 옆 방향. back이면 고리 순서를 거꾸로(넘어간 다음에도 색이 안 바뀌게)

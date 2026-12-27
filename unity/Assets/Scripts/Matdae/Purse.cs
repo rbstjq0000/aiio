@@ -6,8 +6,8 @@ using UnityEngine.UI;
 // 주머니. 용돈이랑 산 물건, 주운 빈 병이 들어 있음. 껐다 켜도 남음. 시험할 때(memo)는 저장 안 함
 public static class Purse
 {
-    public static readonly string[] Names = { "달대롱", "쫀쫀이", "빨노초파", "삑삑이", "두근초코", "후후풍선", "뿡뿡탄", "시원껌", "탱탱볼", "반지", "개구리", "콩알탄", "비눗방울", "왕로봇", "달구름콘", "파삭감자", "콩콩볼", "땅콩딱지", "옥수수별", "쌀알톡톡", "낙하산 병정", "무지개 용수철", "콩알이" };
-    public static readonly int[] Price = { 100, 100, 100, 100, 200, 200, 300, 200, 0, 0, 0, 200, 300, 0, 500, 500, 500, 500, 500, 500, 200, 500, 0 }; public const int Kinds = 23;
+    public static readonly string[] Names = { "달대롱", "쫀쫀이", "빨노초파", "삑삑이", "두근초코", "후후풍선", "뿡뿡탄", "시원껌", "탱탱볼", "반지", "개구리", "콩알탄", "비눗방울", "왕로봇", "달구름콘", "파삭감자", "콩콩볼", "땅콩딱지", "옥수수별", "쌀알톡톡", "낙하산 병정", "무지개 용수철", "콩알이", "독수리 로보", "대포 로보", "드릴 로보", "번개 로보" };
+    public static readonly int[] Price = { 100, 100, 100, 100, 200, 200, 300, 200, 0, 0, 0, 200, 300, 0, 500, 500, 500, 500, 500, 500, 200, 500, 0, 500, 500, 500, 500 }; public const int Kinds = 27;
     // 뜯어 놓고 쓰는 것. 콩알탄은 남은 알, 비눗방울은 찍을 수 있는 번. 과자 속 스티커는 열두 가지
     public const int Kong = 50, Dips = 30; public static int kong, soap; public static readonly int[] stick = new int[12]; public static int Sticks { get { Load(); int n = 0; foreach (int q in stick) if (q > 0) n++; return n; } }
     public static void Kong_(int d) { Load(); if (kong <= 0) kong = Kong; kong = Mathf.Max(0, kong + d); if (kong == 0) have[11] = Mathf.Max(0, have[11] - 1); Save(); } public static void Soap_(int d) { Load(); if (soap <= 0) soap = Dips; soap = Mathf.Max(0, soap + d); if (soap == 0) have[12] = Mathf.Max(0, have[12] - 1); Save(); }
@@ -18,7 +18,7 @@ public static class Purse
     static void Load() { if (won >= 0) return; won = memo ? 3000 : PlayerPrefs.GetInt("용돈", 1000); if (memo) return; for (int i = 0; i < Kinds; i++) have[i] = PlayerPrefs.GetInt("물건" + i, 0); for (int i = 0; i < 2; i++) bottle[i] = PlayerPrefs.GetInt("병" + i, 0); chick = PlayerPrefs.GetInt("병아리", -1); ring = PlayerPrefs.GetInt("반지낌", 0) == 1; tape = PlayerPrefs.GetInt("비디오", -1); wound = PlayerPrefs.GetInt("감음", 1) == 1; seen = PlayerPrefs.GetInt("봤음", 0) == 1; kong = PlayerPrefs.GetInt("콩알", 0); soap = PlayerPrefs.GetInt("비눗물", 0); for (int i = 0; i < 12; i++) stick[i] = PlayerPrefs.GetInt("스티커" + i, 0); }
     static void Save() { Changed?.Invoke(); if (memo) return; PlayerPrefs.SetInt("용돈", won); for (int i = 0; i < Kinds; i++) PlayerPrefs.SetInt("물건" + i, have[i]); for (int i = 0; i < 2; i++) PlayerPrefs.SetInt("병" + i, bottle[i]); PlayerPrefs.SetInt("병아리", chick); PlayerPrefs.SetInt("반지낌", ring ? 1 : 0); PlayerPrefs.SetInt("비디오", tape); PlayerPrefs.SetInt("감음", wound ? 1 : 0); PlayerPrefs.SetInt("봤음", seen ? 1 : 0); PlayerPrefs.SetInt("콩알", kong); PlayerPrefs.SetInt("비눗물", soap); for (int i = 0; i < 12; i++) PlayerPrefs.SetInt("스티커" + i, stick[i]); PlayerPrefs.Save(); }
     // 엄마가 신발장 위에 두고 가는 천 원. 하루에 한 번, 돈이 떨어지면 오 분 뒤에 또. 이야기가 붙으면 날짜는 거기 걸로 바꿀 것
-    static float took = -999; static string Today => System.DateTime.Now.ToString("yyyyMMdd");
+    static float took = -999; static string Today => System.DateTime.Now.ToString("yyyyMMdd") + "." + Nal.Now;
     public static bool Due { get { if (memo) return took < 0; return PlayerPrefs.GetString("용돈날", "") != Today || Won < 300 && Time.realtimeSinceStartup - took > 300 && took > 0 || Won < 300 && took < 0; } }
     public static void Took() { took = Time.realtimeSinceStartup; if (!memo) PlayerPrefs.SetString("용돈날", Today); Money(1000); }
     // 빌린 비디오. -1이면 없음. 되감았는지도 적어 둠
