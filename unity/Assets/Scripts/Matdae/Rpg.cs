@@ -123,7 +123,7 @@ public class Rpg : Noli
         {
             if (m.dead) continue; if (rule.Calls(m)) { var c = rule.Call(m); if (c != null) { Say(1, "마왕이 졸개를 불렀다!", "나와라, 지우개똥!"); yield return Born(c); continue; } }
             for (int n = rule.Moves(m); n > 0 && !rule.Dead; n--) { var x = all.First(o => o.m == m); var p0 = m.p; var l = rule.His(m); for (float t = 0; t < .24f; t += Time.deltaTime) { Pen_(p0); x.punch = Mathf.Max(x.punch, .3f * t / .24f); yield return null; } Snd("scrape", .25f, 1.8f); for (float a = 0; a < l.p.Count - 1;) { int k0 = (int)a; a = Mathf.Min(l.p.Count - 1, a + Time.deltaTime * 210); for (int i = k0; i < (int)a; i++) Ink(l.p[i], l.p[i + 1], .0008f, Red, .85f, false); Pen_(l.p[(int)a]); yield return null; }
-                if (l.hits.Count > 0) { hero.punch = 1; if (l.shield) { Snd("tin", .6f, 1.2f); hud.Big("막았다!", .8f, Gold); Say(1, "아, 방패 괜히 줬네."); } else { Snd("hit", .7f); Snd("ttak", .5f, .8f); cam.Shake(.35f); Rumble(.7f, .15f); hud.Big("으악!", .7f, Pale); him.Face(2); } Hearts(); yield return new WaitForSeconds(.4f); } for (float t = 0; t < .16f; t += Time.deltaTime) { x.p = Vector2.Lerp(p0, m.p, t / .16f); yield return null; } x.p = m.p; }
+                if (l.hits.Count > 0) { hero.punch = 1; if (l.shield) { Snd("tin", .6f, 1.2f); hud.Big("막았다!", .8f, Gold); Say(1, "아, 방패 괜히 줬네."); } else { Snd("ppeok", .7f); Snd("ttak", .5f, .8f); cam.Shake(.35f); Rumble(.7f, .15f); hud.Big("으악!", .7f, Pale); him.Face(2); } Hearts(); yield return new WaitForSeconds(.4f); } for (float t = 0; t < .16f; t += Time.deltaTime) { x.p = Vector2.Lerp(p0, m.p, t / .16f); yield return null; } x.p = m.p; }
             if (rule.Dead) break;
         }
         StartCoroutine(Let(him)); Bed(); him.Face(0); yield return new WaitForSeconds(.1f);

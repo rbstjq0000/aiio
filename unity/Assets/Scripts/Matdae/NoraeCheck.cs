@@ -4,7 +4,7 @@ using UnityEngine;
 // 시험용. -norae를 붙이면 지금 도는 긴 소리(노래, 장소 소리)가 바뀔 때마다 적음. 크기는 소리마다 따로 잰 것. 소리가 꺼져 있으면 0만 나와서 아주 작게 켬
 public class NoraeCheck : MonoBehaviour
 {
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Begin() { if (Boot.Test && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-norae") >= 0) { AudioListener.volume = Boot.Low; DontDestroyOnLoad(new GameObject("노래 보기").AddComponent<NoraeCheck>().gameObject); } }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Begin() { if (Boot.Test && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-norae") >= 0) { AudioListener.volume = Boot.Low; var said = new System.Collections.Generic.HashSet<string>(); Sfx.heard = (g, n, c) => { if (said.Add(g + n)) Debug.Log($"[소리] {g} {n} → {c}"); }; DontDestroyOnLoad(new GameObject("노래 보기").AddComponent<NoraeCheck>().gameObject); } }
     readonly float[] ear = new float[1024]; string was = "-"; float t, hold; readonly System.Collections.Generic.Dictionary<string, (double s, int n)> big = new System.Collections.Generic.Dictionary<string, (double, int)>();
     void Say_(string s) => Debug.Log($"[노래] {Time.realtimeSinceStartup:0.0}초 {UnityEngine.SceneManagement.SceneManager.GetActiveScene().name} {s}");
     void Update()

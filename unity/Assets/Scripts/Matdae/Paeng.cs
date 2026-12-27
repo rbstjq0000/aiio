@@ -17,7 +17,7 @@ public class Paeng : Duel
     {
         foreach (var m in parts) mesh[m.name] = m; ring = new Ring(stage, ringMat, (x, z) => { float r = Mathf.Sqrt(x * x + z * z); return PaengRule.High(Mathf.Min(r, PaengRule.R)); }); hum0 = Hum(); hum1 = Hum(); base.Start(); Lay();
     }
-    AudioSource Hum() { var a = gameObject.AddComponent<AudioSource>(); a.loop = true; a.playOnAwake = false; a.spatialBlend = 0; a.volume = 0; const int R = 32000; var d = new float[R]; float lo = 0; var q = new System.Random(4); for (int i = 0; i < R; i++) { float t = i / (float)R; lo += ((float)q.NextDouble() * 2 - 1 - lo) * .12f; d[i] = (Mathf.Sin(t * 2 * Mathf.PI * 110) * .35f + Mathf.Sin(t * 2 * Mathf.PI * 220) * .22f + Mathf.Sin(t * 2 * Mathf.PI * 331) * .10f + lo * .8f * Mathf.Min(1, Mathf.Min(i, R - i) / 800f)) * (.8f + .2f * Mathf.Sin(t * 2 * Mathf.PI * 22)); } a.clip = AudioClip.Create("웅", R, 1, R, false); a.clip.SetData(d, 0); return a; }
+    AudioSource Hum() { var a = gameObject.AddComponent<AudioSource>(); a.loop = true; a.playOnAwake = false; a.spatialBlend = 0; a.volume = 0; a.clip = Sfx.Clip("spin"); return a; }      // 뽑아 둔 소리는 음이 162라 Buzz에서 .68을 곱해 110으로 낮춤
 
     public GameObject Part(string n, Transform p) { var o = new GameObject(n); o.transform.SetParent(p, false); o.AddComponent<MeshFilter>().sharedMesh = mesh[n]; o.AddComponent<MeshRenderer>().sharedMaterial = topMat; return o; }
 
@@ -222,7 +222,7 @@ public class Paeng : Duel
         for (x = 0; x < .42f; x += Real.Dt) { pace = Mathf.MoveTowards(pace, x < .10f ? .02f : .22f, Real.Dt * 14); Run(Time.deltaTime); yield return null; } if (r != 0) Say(r > 0 ? 1 : 0, r > 0 ? new[] { "어, 어, 야!", "아 그걸 읽냐." } : new[] { "으악, 밀린다!", "아, 잘못 냈다." }); him.Go(Peer, 2.4f, .8f); him.Face(0); me.Face(0); clashT = 1.7f; phase = "싸움"; tell = -1;
     }
     float kickT;
-    void Buzz(AudioSource a, int i) { var s = rule.s[i]; float k = s.live ? Mathf.Clamp01(s.w) : 0; a.volume = Mathf.MoveTowards(a.volume, .16f * k, Real.Dt * 2); a.pitch = Mathf.Max(.1f, (.55f + 1.25f * k) * (1 + .05f * i) * Mathf.Lerp(.6f, 1, pace)); }
+    void Buzz(AudioSource a, int i) { var s = rule.s[i]; float k = s.live ? Mathf.Clamp01(s.w) : 0; a.volume = Mathf.MoveTowards(a.volume, .23f * k, Real.Dt * 2); a.pitch = Mathf.Max(.1f, .68f * (.55f + 1.25f * k) * (1 + .05f * i) * Mathf.Lerp(.6f, 1, pace)); }
     IEnumerator Quiet() { while (hum0.volume > .001f || hum1.volume > .001f) { hum0.volume = Mathf.MoveTowards(hum0.volume, 0, Time.deltaTime); hum1.volume = Mathf.MoveTowards(hum1.volume, 0, Time.deltaTime); yield return null; } hum0.Stop(); hum1.Stop(); }
 
     IEnumerator Kick()

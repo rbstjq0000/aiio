@@ -11,10 +11,11 @@ public static class Sfx
     {
         if (!a) return;
         var c = Take(Who(a), name); if (!c && (!made.TryGetValue(name, out c) || !c)) made[name] = c = Make(name);
-        a.pitch = pitch; a.PlayOneShot(c, vol);
+        heard?.Invoke(Who(a), name, c.name); a.pitch = pitch; a.PlayOneShot(c, vol);
     }
+    public static System.Action<string, string, string> heard;      // 시험 때만. 놀이, 부른 이름, 진짜로 난 소리
 
-    public static AudioClip Clip(string name) { var f = Take("all", name); if (f) return f; if (!made.TryGetValue(name, out var c) || !c) made[name] = c = Make(name); return c; }      // 계속 틀어 둘 때
+    public static AudioClip Clip(string name) { var f = Take("all", name); heard?.Invoke("all", name, f ? f.name : "계산"); if (f) return f; if (!made.TryGetValue(name, out var c) || !c) made[name] = c = Make(name); return c; }      // 계속 틀어 둘 때
 
     // 뽑아 둔 소리. 놀이 하나 것을 처음 쓸 때 한꺼번에 불러 둠
     class Kit { public readonly List<AudioClip> all = new List<AudioClip>(); public int last = -1; }

@@ -81,7 +81,7 @@ public class Seon : Ch
 
     IEnumerator Press(int g)
     {
-        press = g; me.Go(Down, 3.4f); near = .74f; yield return Over(.2f, u => { Move(turn, .74f, u); Eye(0); }); var at = transform.TransformPoint(keyAt[g] + Vector3.up * .012f + Vector3.forward * .004f); yield return Hand(at + Vector3.up * .03f, .26f); yield return Over(.07f, u => me.reach = Vector3.Lerp(at + Vector3.up * .03f, at - Vector3.up * .008f, u)); Snd("tagak", .8f, .92f + g * .06f); Snd("tok", .25f, 1.6f); bool was = gear > 0; gear = g; if (g == 0 && was) Snd("tak", .2f, .7f); yield return W(.08f); press = -1; yield return Drop(.18f); me.Go(Front, 3); Hints();
+        press = g; me.Go(Down, 3.4f); near = .74f; yield return Over(.2f, u => { Move(turn, .74f, u); Eye(0); }); var at = transform.TransformPoint(keyAt[g] + Vector3.up * .012f + Vector3.forward * .004f); yield return Hand(at + Vector3.up * .03f, .26f); yield return Over(.07f, u => me.reach = Vector3.Lerp(at + Vector3.up * .03f, at - Vector3.up * .008f, u)); Snd("tagak", .8f, .92f + g * .06f); Snd("tok", .25f, 1.6f); bool was = gear > 0; gear = g; if (g == 0 && was) Snd("click", .4f, .7f); yield return W(.08f); press = -1; yield return Drop(.18f); me.Go(Front, 3); Hints();
     }
     // 목 뒤 꼭지. 누르면 돌고 뽑으면 멈춤
     IEnumerator Knob() { me.Go(Front, 3); var at = head.TransformPoint(0, .075f, -.10f); yield return Hand(at + Vector3.up * .05f, .28f); yield return Over(.08f, u => me.reach = Vector3.Lerp(at + Vector3.up * .05f, at + Vector3.up * .02f, u)); Snd("tagak", .5f, turning ? 1.4f : 1.2f); turning = !turning; yield return Drop(.2f); if (turning && !told) { told = true; Goal("선풍기", "초", 5, 8, 12); } Hints(); }
