@@ -40,6 +40,7 @@
 - 다 해 보고 한 말: "노잼그자체임", "버그많은 시뮬레이터일뿐 재미는 없는". 새 놀이, 장소, 물건 더하기는 멈춤
 - 놀이 49개 분석은 `docs/놀이분석/보기.html`(한 장)이랑 놀이마다 `docs/놀이분석/<클래스>.md`. 놀이를 고치기 전에 그 보고서부터 볼 것. 코드랑 셈으로 본 것이라 재미는 확인 안 된 것
 - **만드는 차례는 `docs/만드는법.md`**. 몸동작을 코드로 계산하는 건 그만. 사람이 만든 애니메이션을 바탕으로 깔고 몸에 물리 안 씀(사용자: "애매한 물리엔진으로 기괴한 움직임"). 상상 연출을 놀이마다 넣는 것도 안 함("피로감")
+- 새 주인공 움직임(2026-12-28): `Scripts/Ttwi/`. `Ttwigi.cs`(조작, 자세 섞기), `Dongjak.cs`(동작 읽기), `TtwiPan.cs`(뛰기만 하는 판. 놀이터 장면에서 주인공이랑 배경만 남김). 동작은 Quaternius Universal Animation Library(CC0)를 `blender/dongjak.py`가 우리 뼈에 옮겨 `Resources/dongjak.txt`에 적음. 급정거 자세만 직접 잡음. 뽑기는 `./shot.sh ttwi -`, 시험은 `python -X utf8 unity/quiet.py 80 unity/Builds/뛰기/Ttwi.exe -ttwi <폴더> [-only run,dash,walk,turn,jump,runjump,circle,idle,view,keys,front]`. 사용자가 좋다고 하기 전엔 다른 장면에 안 붙임
 - 하나씩 간단한 판으로 만들어 사용자가 직접 해 보고, 또 하고 싶지 않으면 버림. 시험에서 "오류 0"이나 이기는 비율은 재미가 아님
 - 운동회 공책 수(`UnDay`)랑 공책 RPG 진행(`GongGi`)이 같은 저장 이름 `공책`을 써서 진행이 날아감. 게임 고치기 시작하면 이것부터
 

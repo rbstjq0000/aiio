@@ -23,4 +23,17 @@ public static class BuildGame
         catch (Exception e) { Debug.LogException(e); code = 1; }
         EditorApplication.Exit(code);
     }
+
+    // 뛰기만 해 보는 판. ./shot.sh ttwi -
+    public static void Ttwi()
+    {
+        int code = 1; try
+        {
+            string was = PlayerSettings.productName, to = Path.GetFullPath("Builds/뛰기/Ttwi.exe"); PlayerSettings.productName = "뛰기"; PlayerSettings.SplashScreen.show = false;
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Nol.unity" }, locationPathName = to, target = BuildTarget.StandaloneWindows64, extraScriptingDefines = new[] { "TTWI" }, options = BuildOptions.CompressWithLz4 }); PlayerSettings.productName = was; AssetDatabase.SaveAssets();
+            Debug.Log("[Game] " + r.summary.result + ", 틀린 것 " + r.summary.totalErrors + ", " + r.summary.totalTime.TotalSeconds.ToString("0") + "초 -> " + to); if (r.summary.result == BuildResult.Succeeded) code = 0;
+        }
+        catch (Exception e) { Debug.LogException(e); }
+        EditorApplication.Exit(code);
+    }
 }

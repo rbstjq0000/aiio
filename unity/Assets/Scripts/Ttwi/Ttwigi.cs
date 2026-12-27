@@ -1,0 +1,165 @@
+using UnityEngine;
+
+// 주인공이 뛰어다니는 것만. 누르면 그 순간 몸이 가고, 자세는 사람이 만든 동작을 섞어서 따라감
+// WASD 뛰기, Shift 전력 질주, Ctrl 걷기, Space 점프
+[DefaultExecutionOrder(20)]
+public class Ttwigi : MonoBehaviour
+{
+    public Transform cam; public AudioClip step;
+    // 만지면서 맞출 숫자. 빠르기는 미터/초
+    const float Walk = 1.25f, Run = 3.2f, Dash = 4.9f, Go = 24, Brake = 17, Back = 30, Air = 10;
+    const float High = .58f, Up = 15, Top = 8.5f, Down = 21, Late = .10f, Early = .13f;      // 점프 높이, 오를 때랑 꼭대기랑 내릴 때 당기는 힘, 떨어지고도 뛸 수 있는 시간, 닿기 전에 미리 눌러도 되는 시간
+    const float StepW = 1.02f, StepR = .72f, StepD = .80f;      // 보폭. 애라서 어른보다 짧고 잦게
+
+    // 시험에서 손 대신 넣는 것
+    public System.Func<(Vector2 m, bool dash, bool walk, bool jump)> bot; bool jumpWas;
+
+    CharacterController cc; public Vector3 vel; float vy, offGround, asked = 9, took, v0, landAt = 9, landHit, groundT; public bool ground = true; bool rising;
+    float phase, speed, stop, turn, stopAt, yawRate, airK, idleT, fall0; bool braking, turning; int foot;
+    struct Spr { public float x, v; public float To(float want, float hz, float damp, float dt) { float w = hz * 6.2832f; int n = Mathf.Max(1, Mathf.CeilToInt(dt / .006f)); float h = dt / n; for (int i = 0; i < n; i++) { v += ((want - x) * w * w - 2 * damp * w * v) * h; x += v * h; } return x; } }
+    float still, digAt = 2.6f, dig, glance; int digFoot; Spr lean, bank, squash, headY, armY, tuftX; float climb, lastY, lastYaw, lastSpeed;
+
+    // 뼈
+    class B { public Transform t; public Quaternion rest; public Vector3 pos; } readonly B[] b = new B[Jase.N], legU = new B[2], legL = new B[2]; B tuft; readonly B[,] fin = new B[2, 5]; readonly Vector3[] curl = new Vector3[2];
+    Vector3 hipRest; readonly Vector3[] ankleRest = new Vector3[2], legRest = new Vector3[2], thighDir = new Vector3[2], shinDir = new Vector3[2]; float thigh, shin, L; Transform model; Vector3 scale0; Renderer skin; MaterialPropertyBlock block; float blinkAt = 2;
+    readonly Jase p = new Jase(), t0 = new Jase(), t1 = new Jase(), brake = new Jase(), brakeF = new Jase(); Dongjak idle, walk, jog, dash, up, land; AudioSource ear; ParticleSystem dust;
+
+    void Awake()
+    {
+        cc = GetComponent<CharacterController>(); var inv = Quaternion.Inverse(transform.rotation); B G(string n) { foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name == n) return new B { t = t, rest = inv * t.rotation, pos = transform.InverseTransformPoint(t.position) }; return null; }
+        string[] ns = { "Hips", "Spine", "Chest", "Head", "ArmUL", "ArmLL", "HandL", "ArmUR", "ArmLR", "HandR", "FootL", "FootR" }; for (int i = 0; i < Jase.N; i++) b[i] = G(ns[i]); tuft = G("Tuft"); hipRest = b[0].pos;
+        for (int i = 0; i < 2; i++)
+        {
+            var s = i == 0 ? "L" : "R"; legU[i] = G("LegU" + s); legL[i] = G("LegL" + s); ankleRest[i] = b[Jase.Foot + i].pos; legRest[i] = legU[i].pos - hipRest; thighDir[i] = (legL[i].pos - legU[i].pos); shinDir[i] = ankleRest[i] - legL[i].pos; thigh = thighDir[i].magnitude; shin = shinDir[i].magnitude;
+            var f = new[] { "IdxA", "IdxB", "FinA", "FinB", "Thumb" }; for (int k = 0; k < 5; k++) fin[i, k] = G(f[k] + s); var z = (fin[i, 2].pos - b[6 + 3 * i].pos).normalized; var side = Vector3.ProjectOnPlane(fin[i, 0].pos - fin[i, 2].pos, z).normalized; var palm = Vector3.Cross(side, z); if (Vector3.Dot(fin[i, 3].pos - fin[i, 2].pos, palm) < 0) palm = -palm; curl[i] = Vector3.Cross(z, palm);
+        }
+        L = thigh + shin; model = transform.GetChild(0); scale0 = model.localScale; skin = GetComponentInChildren<SkinnedMeshRenderer>(); block = new MaterialPropertyBlock();
+        idle = Dongjak.Get("Idle_Loop"); walk = Dongjak.Get("Walk_Loop"); jog = Dongjak.Get("Jog_Fwd_Loop"); dash = Dongjak.Get("Sprint_Loop"); up = Dongjak.Get("Jump_Start"); land = Dongjak.Get("Jump_Land");
+        ear = gameObject.AddComponent<AudioSource>(); ear.spatialBlend = 0; lastY = transform.position.y; lastYaw = transform.eulerAngles.y; Skid(brake); brakeF.Flip(brake);
+    }
+
+    // 급정거. 앞발 뒤꿈치로 버티고 엉덩이는 뒤로 빠지고 팔은 앞으로 쏠림. 자료에 없어서 직접 잡은 자세
+    static void Skid(Jase a)
+    {
+        Quaternion E(float x, float y = 0, float z = 0) => Quaternion.Euler(x, y, z);
+        a.hip = new Vector3(0, -.26f, -.20f); a.q[0] = E(-8, -22); a.q[1] = E(-6, -14); a.q[2] = E(2, -4); a.q[3] = E(8, 0);
+        a.q[4] = E(-38, 0, 40); a.q[5] = E(-38, 0, 40) * E(-52); a.q[6] = a.q[5] * E(12); a.q[7] = E(14, 0, -48); a.q[8] = E(14, 0, -48) * E(-58); a.q[9] = a.q[8] * E(14);
+        a.ankle[0] = new Vector3(.03f, .03f, .58f); a.q[10] = E(-20, 6); a.ankle[1] = new Vector3(-.10f, .10f, -.30f); a.q[11] = E(34, -14); a.pole[0] = new Vector3(.12f, 0, 1).normalized; a.pole[1] = new Vector3(-.25f, 0, 1).normalized;
+    }
+
+    void Update()
+    {
+        float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0) return; Vector2 m; bool run, slow, held, press;
+        if (bot != null) { var q = bot(); m = q.m; run = q.dash; slow = q.walk; held = q.jump; press = held && !jumpWas; jumpWas = held; }
+        else
+        {
+            m = Pad.Move; var k = Pad.Kb; var g = Pad.Gm; run = k != null && k.shiftKey.isPressed || g != null && g.rightTrigger.isPressed; slow = k != null && k.ctrlKey.isPressed;
+            press = k != null && k.spaceKey.wasPressedThisFrame || g != null && g.buttonSouth.wasPressedThisFrame; held = k != null && k.spaceKey.isPressed || g != null && g.buttonSouth.isPressed;
+        }
+        var f = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward; var dir = f * m.y + Vector3.Cross(Vector3.up, f) * m.x; bool go = m.sqrMagnitude > .04f; var want = dir * (run ? Dash : slow ? Walk : Run);
+        float s = vel.magnitude, face = go ? Vector3.Dot(vel, dir.normalized) : 0;
+
+        // 땅에서는 바로 붙고, 하늘에서는 조금만 틀 수 있음
+        if (ground)
+        {
+            bool was = turning; turning = go && s > 1.6f && face < -.35f * s || turning && go && face < 0; if (turning && !was) { Plant(.9f); }
+            if (!go && s > 2.2f && !braking) { braking = true; Plant(.55f); } if (go || s < .05f) braking = false;
+            vel = Vector3.MoveTowards(vel, want, (turning ? Back : go ? Go : Brake) * dt);
+        }
+        else vel = Vector3.MoveTowards(vel, go ? want : vel, Air * dt);
+
+        // 점프. 떨어진 직후에도 되고, 닿기 조금 전에 눌러도 됨. 오래 누르면 높이 뜸
+        asked = press ? 0 : asked + dt; offGround = ground ? 0 : offGround + dt;
+        if (asked < Early && (ground || offGround < Late && !rising)) { v0 = vy = Mathf.Sqrt(2 * Up * High); asked = 9; ground = false; rising = true; offGround = Late; took = 0; squash.v += 1.6f; foot = Mathf.Repeat(phase, 1) < .5f ? 0 : 1; Puff(6); Sound(.30f, 1.25f); turning = braking = false; }
+        took += dt; if (!ground) { float g = vy > 1.1f ? held || !rising ? Up : Up * 2.4f : vy > -1.1f && held ? Top : Down; vy -= g * dt; if (vy < 0) rising = false; } else vy = -3;
+        var at = transform.position; cc.Move((vel + Vector3.up * vy) * dt); bool hit = cc.isGrounded && vy <= 0; if ((cc.collisionFlags & CollisionFlags.Above) != 0 && vy > 0) vy = 0;
+        if (hit && !ground) { landHit = Mathf.Clamp01(-vy / 6f); landAt = 0; if (landHit > .35f) { Puff((int)(4 + 10 * landHit)); Sound(.25f + .4f * landHit, .85f); squash.v -= 2.2f * landHit; } }
+        if (!hit && ground && vy <= 0) vy = 0;      // 턱에서 걸어 내려감
+        ground = hit; landAt += dt; var moved = Vector3.ProjectOnPlane(transform.position - at, Vector3.up) / dt; if (moved.magnitude < vel.magnitude * .7f) vel = Vector3.Lerp(vel, moved, 1 - Mathf.Exp(-20 * dt));      // 벽에 막히면 발도 멈춤
+
+        // 몸은 가려는 쪽으로 돎. 많이 돌수록 빨리
+        if (go && !(turning && face < -1.4f)) { float a = Mathf.DeltaAngle(transform.eulerAngles.y, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg); float r = (ground ? 260 + Mathf.Abs(a) * 9 : 240) * dt; transform.Rotate(0, Mathf.Clamp(a, -r, r), 0); }
+        if (transform.position.y < -5) { cc.enabled = false; transform.position = Vector3.up; cc.enabled = true; vel = Vector3.zero; }
+    }
+
+    void Plant(float loud) { foot = Mathf.Repeat(phase + .08f, 1) < .5f ? 0 : 1; stopAt = 0; Puff((int)(14 * loud)); Sfx.Play(ear, "sabak", .35f * loud, .85f); }
+    void Sound(float v, float pitch) { if (step) { ear.pitch = pitch * Random.Range(.94f, 1.06f); ear.PlayOneShot(step, v); } }
+
+    static float Ease(float x) { x = Mathf.Clamp01(x); return x * x * (3 - 2 * x); }
+
+    void LateUpdate()
+    {
+        float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0) return; speed = vel.magnitude; float fwd = Vector3.Dot(vel, transform.forward), v = ground ? speed : Mathf.Max(speed, .1f);
+        // 걷기, 뛰기, 질주를 빠르기대로 섞음. 셋 다 0에서 같은 발이 나가 있어서 그대로 섞임
+        float kw = Ease(v / .7f), kr = Ease((v - 1.35f) / 1.3f), kd = Ease((v - 3.4f) / 1.3f); float before = phase;
+        float len = Mathf.Lerp(Mathf.Lerp(walk.pace * walk.time * StepW, jog.pace * jog.time * StepR, kr), dash.pace * dash.time * StepD, kd) * L;
+        if (speed < .15f) phase = Mathf.Repeat(phase, 1) < .5f ? 0 : .5f; else if (ground) phase += speed / len * dt; 
+        if (ground && speed > .5f && Mathf.Floor((phase - .10f) * 2) != Mathf.Floor((before - .10f) * 2)) { Sound(Mathf.Lerp(.12f, .34f, speed / Dash), Mathf.Lerp(.95f, 1.1f, speed / Dash)); if (speed > 4) Puff(3); }
+
+        idleT += dt; idle.Loop(idleT / idle.time, p); walk.Loop(phase, t0); Wide(t0, StepW, 1); jog.Loop(phase, t1); Wide(t1, StepR, .85f); t0.To(t1, kr); dash.Loop(phase, t1); Wide(t1, StepD, .9f); t0.To(t1, kd); p.To(t0, kw);
+        // 애들은 뛸 때 팔꿈치를 더 접음
+        for (int i = 0; i < 2; i++) { var q = p.q[4 + 3 * i]; var e = Quaternion.Inverse(q) * Quaternion.identity; var bend = q * Quaternion.Euler(-16 * kr, 0, 0) * Quaternion.Inverse(q); p.q[5 + 3 * i] = bend * p.q[5 + 3 * i]; p.q[6 + 3 * i] = bend * p.q[6 + 3 * i]; }
+
+        // 가만히 못 있음. 두리번거리다가 가끔 발끝으로 땅을 팜
+        still = speed < .1f && ground && landAt > .6f ? still + dt : 0; if (still <= 0) { digAt = 2.6f; } if (still > digAt + 1.9f) { digAt = still + Random.Range(3.5f, 7f); digFoot = 1 - digFoot; }
+        dig = Mathf.MoveTowards(dig, still > digAt && still < digAt + 1.6f ? 1 : 0, dt / (still > 0 ? .28f : .08f)); glance = Mathf.MoveTowards(glance, still > .8f ? 1 : 0, dt / (still > 0 ? .5f : .1f));
+        if (dig > 0) { float k = Ease(dig), w = Mathf.Sin((still - digAt) * 11); var o = Jase.Foot + digFoot; int o_ = digFoot; float sd = o_ == 0 ? 1 : -1; p.ankle[o_] = Vector3.Lerp(p.ankle[o_], new Vector3(.02f * sd, .15f + .03f * Mathf.Max(0, w), .10f + .13f * w), k); p.q[o] = Quaternion.Slerp(p.q[o], Quaternion.Euler(44 - 8 * w, 12 * sd, 0), k); p.hip.x -= .05f * sd * k; p.q[2] = Quaternion.Euler(7 * k, 0, 0) * p.q[2]; }
+
+        // 급정거랑 뒤돌기
+        bool st = ground && (braking && speed > .35f || turning); stopAt += dt; stop = Mathf.MoveTowards(stop, st ? 1 : 0, dt / (st ? .07f : .20f)); if (stop > 0) p.To(foot == 0 ? brake : brakeF, Ease(stop) * (turning ? 1 : .92f));
+
+        // 공중. 솟을 때 무릎을 끌어올리고 떨어질 때 다리를 뻗어 땅을 찾음
+        airK = Mathf.MoveTowards(airK, ground || !rising && offGround < .07f && took > 1 ? 0 : 1, dt / (ground ? .09f : .06f));
+        if (airK > 0) { float n = vy > 0 ? Mathf.Lerp(12, 4.5f, vy / Mathf.Max(v0, .1f)) : Mathf.Lerp(12, 40, -vy / 4.2f); up.At(n, t0); if (foot == 1) { t1.Flip(t0); t0.Set(t1); }
+            // 달리다 뛰면 다리를 앞뒤로 쫙 벌림. 디딘 발이 뒤에 남음. 내려올 땐 앞발부터 닿아서 그대로 이어 달림
+            float leap = Mathf.Clamp01((speed - 1.2f) / 1.6f) * .85f; if (leap > 0) { float u = foot == 0 ? .5f : 0; dash.Loop(u, t1); Wide(t1, .92f, 0); t1.hip.y = -.04f; int lead = 1 - foot; t1.q[4 + 3 * lead] = Quaternion.Euler(8, 0, lead == 0 ? 52 : -52) * t1.q[4 + 3 * lead]; t1.ankle[lead].y += .16f * (1 - Ease(-vy / 4)); t1.ankle[1 - lead].y += .10f; t0.To(t1, leap); if (!ground) phase = u; }
+            p.To(t0, Ease(airK)); }
+        // 내려앉기. 뛰면서 닿으면 살짝만
+        if (ground && landAt < .55f) { float n = 1 + landAt * 46; land.At(n, t0); if (foot == 1) { t1.Flip(t0); t0.Set(t1); } p.To(t0, landHit * Mathf.Lerp(.85f, .22f, speed / 2.2f) * (1 - Ease((landAt - .20f) / .35f)) * Ease(landAt / .05f + .3f)); }
+
+        Body(dt, fwd, kr);
+        if (Time.time > blinkAt + .1f) blinkAt = Time.time + Random.Range(1.8f, 4.5f); block.SetFloat("_Blink", Time.time > blinkAt ? 1 : 0); skin.SetPropertyBlock(block);
+    }
+
+    // 보폭이랑 몸이 오르내리는 폭
+    static void Wide(Jase a, float z, float y) { a.ankle[0].z *= z; a.ankle[1].z *= z; a.hip.y *= y; a.hip.z *= z; }
+
+    void Body(float dt, float fwd, float kr)
+    {
+        // 속도가 붙으면 앞으로, 멈추면 뒤로. 돌 때는 안쪽으로 기울고, 끝에서 한 번 출렁
+        float yaw = transform.eulerAngles.y, acc = Mathf.Clamp((fwd - lastSpeed) / dt, -26, 26); lastSpeed = fwd; yawRate = Mathf.Lerp(yawRate, Mathf.DeltaAngle(lastYaw, yaw) / dt, 1 - Mathf.Exp(-16 * dt)); lastYaw = yaw;
+        float le = lean.To(ground ? acc * .55f : 0, 2.3f, .55f, dt), ba = bank.To(ground ? Mathf.Clamp(-yawRate * .035f * Mathf.Clamp01(speed / 2.5f), -17, 17) : 0, 2.4f, .55f, dt), sq = squash.To(0, 4.2f, .38f, dt);
+        float y = transform.position.y; if (ground && Mathf.Abs(y - lastY) < .3f) climb += lastY - y; climb *= Mathf.Exp(-14 * dt); lastY = y;
+        model.localScale = Vector3.Scale(scale0, new Vector3(1 - sq * .5f, 1 + sq, 1 - sq * .5f));
+
+        var body = transform.rotation; var tilt = Quaternion.Euler(le, 0, ba); var hip = hipRest + p.hip * L; hip = tilt * hip + Vector3.up * climb; for (int i = 0; i < Jase.Foot; i++) p.q[i] = tilt * p.q[i];
+        // 고개는 앞을 봄. 돌 때는 몸보다 먼저 감
+        float hy = headY.To(Mathf.Clamp(yawRate * .10f, -38, 38), 3.2f, .7f, dt); p.q[3] = Quaternion.Slerp(p.q[3], Quaternion.Euler(4 + dig * 24 + (Mathf.PerlinNoise(Time.time * .4f, 3) - .5f) * 16 * glance, hy + Look_() * glance * (1 - dig), ba * .3f), .72f);
+
+        b[0].t.SetPositionAndRotation(transform.TransformPoint(hip), body * p.q[0] * b[0].rest); for (int i = 1; i < Jase.Foot; i++) b[i].t.rotation = body * p.q[i] * b[i].rest;
+        for (int i = 0; i < 2; i++)
+        {
+            // 다리. 발목 자리를 정하고 무릎을 거기 맞춤. 발바닥은 땅을 안 뚫음
+            var root = hip + p.q[0] * legRest[i]; var foot = p.q[Jase.Foot + i]; var an = ankleRest[i] + p.ankle[i] * L; float low = Mathf.Min((foot * new Vector3(0, -ankleRest[i].y, .125f)).y, (foot * new Vector3(0, -ankleRest[i].y, -.035f)).y) + an.y; if (ground && low < 0) an.y -= low;
+            var d = an - root; float far = Mathf.Clamp(d.magnitude, Mathf.Abs(thigh - shin) + .03f, L * .998f); var e = d.normalized; var pole = Vector3.ProjectOnPlane(p.pole[i], e).normalized; float c = Mathf.Clamp((thigh * thigh + far * far - shin * shin) / (2 * thigh * far), -1, 1); var knee = root + e * (thigh * c) + pole * (thigh * Mathf.Sqrt(1 - c * c)); an = root + e * far;
+            Quaternion Aim(Vector3 to, Vector3 from) => Quaternion.LookRotation(to, pole) * Quaternion.Inverse(Quaternion.LookRotation(from, Vector3.forward));
+            legU[i].t.rotation = body * Aim(knee - root, thighDir[i]) * legU[i].rest; legL[i].t.rotation = body * Aim(an - knee, shinDir[i]) * legL[i].rest; b[Jase.Foot + i].t.rotation = body * foot * b[Jase.Foot + i].rest;
+            // 손가락. 뛸 땐 주먹을 가볍게 쥐고 공중에선 폄
+            float k = Mathf.Lerp(Mathf.Lerp(28, 62, kr), 8, Mathf.Max(airK, stop)); var h = body * p.q[6 + 3 * i]; for (int n = 0; n < 5; n++) { float a = n == 4 ? k * .3f : (n & 1) == 1 ? k * 1.9f : k; fin[i, n].t.rotation = h * Quaternion.AngleAxis(a, curl[i]) * fin[i, n].rest; }
+        }
+        if (tuft != null) tuft.t.rotation = body * p.q[3] * Quaternion.Euler(tuftX.To(Mathf.Clamp(-vy * (ground ? 0 : 7) - acc * 1.2f - speed * 5, -50, 40), 3.6f, .18f, dt), 0, ba) * tuft.rest;
+    }
+
+    // 두리번. 한 곳을 잠깐 보다가 휙 옮김
+    float Look_() { float u = Time.time / 1.7f, n = Mathf.Floor(u); float At(float k) => (Mathf.Repeat(Mathf.Sin(k * 12.99f) * 437.5f, 1) - .5f) * 96; return Mathf.Lerp(At(n - 1), At(n), Ease((u - n) / .16f)); }
+
+    void Puff(int n)
+    {
+        if (!Stuff.One) return; if (!dust)
+        {
+            dust = new GameObject("발먼지").AddComponent<ParticleSystem>(); dust.Stop(); var m = dust.main; m.playOnAwake = false; m.loop = false; m.startLifetime = .5f; m.startSpeed = .6f; m.startSize = new ParticleSystem.MinMaxCurve(.05f, .14f); m.startColor = new Color(.86f, .80f, .70f, .36f); m.simulationSpace = ParticleSystemSimulationSpace.World; m.gravityModifier = -.02f; var e = dust.emission; e.enabled = false; var sh = dust.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = .08f; sh.rotation = new Vector3(-90, 0, 0);
+            var z = dust.sizeOverLifetime; z.enabled = true; z.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0, .5f, 1, 1.7f)); var c = dust.colorOverLifetime; c.enabled = true; var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0, 1) }); c.color = g; dust.GetComponent<ParticleSystemRenderer>().sharedMaterial = Stuff.One.puffMat;
+        }
+        dust.transform.position = transform.position + Vector3.up * .03f + vel.normalized * .10f; dust.Emit(n);
+    }
+}
