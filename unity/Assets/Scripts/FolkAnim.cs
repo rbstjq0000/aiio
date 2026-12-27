@@ -41,6 +41,7 @@ public class FolkAnim : MonoBehaviour
     public void Over(Texture2D f) { Bind(); if (!face_) { face_ = (Texture2D)skin.sharedMaterial.GetTexture(FaceMap); shut_ = (Texture2D)skin.sharedMaterial.GetTexture(BlinkMap); } over = f; if (f) Paint(f, f); else Paint(face_, shut_); }
     static readonly int Flush_ = Shader.PropertyToID("_Flush"); static readonly int FaceShade_ = Shader.PropertyToID("_FaceShade"); public void Flush(float k, bool near = false) { Bind(); block.SetFloat(Flush_, k); block.SetColor(FaceShade_, near ? new Color(.94f, .88f, .86f) : skin.sharedMaterial.GetColor(FaceShade_)); skin.SetPropertyBlock(block); }      // 얼굴 빨개짐 0~1. near는 얼굴을 코앞에서 볼 때. 그늘에서도 눈 흰자가 하얗게
     static readonly int Powder_ = Shader.PropertyToID("_Powder"); public void Powder(float k) { Bind(); block.SetFloat(Powder_, k); skin.SetPropertyBlock(block); }      // 밀가루 묻은 만큼 0~1
+    static readonly int PaintMap_ = Shader.PropertyToID("_PaintMap"), Paint_ = Shader.PropertyToID("_Paint"); public void Paint(Texture2D t) { Bind(); if (!t && !painted) return; painted = t; if (t) block.SetTexture(PaintMap_, t); block.SetFloat(Paint_, t ? 1 : 0); skin.SetPropertyBlock(block); } bool painted;      // 볼에 그린 그림(Bolgrim). 얼굴 그림이랑 같은 자리
     Texture2D face_, shut_, over; void Paint(Texture2D f, Texture2D b) { block.SetTexture(FaceMap, f); block.SetTexture(BlinkMap, b); skin.SetPropertyBlock(block); }
     public Transform HeadBone { get { Bind(); return head.t; } } public Quaternion HeadTurn => head.t.rotation * Quaternion.Inverse(head.rest);
 

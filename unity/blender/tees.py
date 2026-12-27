@@ -60,4 +60,14 @@ def shade():
     im.save(p, quality=95); print(base, want)
 
 
-if __name__ == '__main__': shade() if 'shade' in sys.argv else (deok(), boy())
+def night():
+    """거리응원 붉은 티(geo_ot.py)의 그늘이 밤에 자주색으로 보이는 걸 잡음. geo_ot를 다시 구웠으면 python tees.py night"""
+    import glob; from PIL import ImageChops as X
+    for p in glob.glob(os.path.join(os.path.dirname(IMG), '..', 'Assets', 'Art', '*_geo', '*_geo_S.jpg')):
+        im = Image.open(p).convert('RGB'); a, b, c = im.split(); m = X.multiply(X.multiply(a.point(lambda v: 255 * (v > 80)), b.point(lambda v: 255 * (v < 78))), c.point(lambda v: 255 * (v < 100))); h = m.histogram()[255]
+        lo = sum(i * n for i, n in enumerate(c.histogram(m))) / max(1, h)
+        if lo < 36: print(os.path.basename(p), '벌써 잡음', round(lo)); continue
+        Image.merge('RGB', (Image.composite(a.point(lambda v: min(255, int(v * 1.22))), a, m), b, Image.composite(c.point(lambda v: int(v * .50)), c, m))).save(p, quality=95); print(os.path.basename(p), round(lo), h)
+
+
+if __name__ == '__main__': night() if 'night' in sys.argv else shade() if 'shade' in sys.argv else (deok(), boy())

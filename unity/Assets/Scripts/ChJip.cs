@@ -7,7 +7,7 @@ public static class ChJip
 {
     public static void Lay(Toucher t)
     {
-        Ch.Put<Geim>("게임기 하기", Ch.V(-1.54f, -.30f), Ch.V(-1.06f, -.44f), .62f, .26f);
+        Jeonhwa.Lay("Jip", t); Ch.Put<Geim>("게임기 하기", Ch.V(-1.54f, -.30f), Ch.V(-1.06f, -.44f), .62f, .26f);
         Ch.Put<Seon>("선풍기", Ch.V(-1.10f, -1.95f), Ch.V(-.68f, -1.53f), .7f, .98f);
         { var so = Ch.Put<Seorap>("서랍 열기", Ch.V(4.735f, -.49f, .46f), Ch.V(4.20f, -.36f), .45f, .16f); so.transform.rotation = Quaternion.Euler(0, 90, 0); so.face = 270; }
         { var jo = Ch.Put<Jorip>("로보 만들기", Ch.V(4.86f, -1.06f, .7105f), Ch.V(4.45f, -1.27f), .45f, .20f); jo.transform.rotation = Quaternion.Euler(0, 90, 0); }

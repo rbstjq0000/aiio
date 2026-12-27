@@ -25,8 +25,8 @@ public partial class Jit : Thing
 
     public override IEnumerator Use(Toucher t)
     {
-        this.t = t; me = Pocket.one ? Pocket.one.me : t.GetComponent<Acting>(); var back = me.Keep(); if (t.Holding && !Meok.robot && (kind == "cup" || kind == "kko" || kind == "slush" || kind == "som" || kind == "bun" || kind == "tape")) { Say("이거부터 먹고."); yield break; } yield return t.Go(stand, yaw, via); t.Look(transform.position); if (eye != Vector3.zero) { t.cam.shot = new Pose(eye, Quaternion.LookRotation(aim - eye)); t.cam.shotFov = fov; t.cam.shooting = true; }
-        yield return kind switch { "see" => See(), "tv" => Tv(), "phone" => Phone(), "booth" => Booth(), "pig" => Pig(), "itch" => Scratch(), "meal" => Meal(), "fridge" => Fridge(), "wash" => Wash(), "tall" => Height(), "call" => Call(), "diary" => Diary(), "roll" => Roll(), "toys" => Toys(), "lamp" => Lamp(), "sofa" => Sofa(), "hop" => Hop(), "bell" => Bell(), "mom" => Mom(), "cup" => CupTok(), "kko" => Kko(), "slush" => Slush(), "som" => Som(), "bun" => Bun(), "tape" => Tape(), "ret" => Return_(), _ => Touch() };
+        this.t = t; me = Pocket.one ? Pocket.one.me : t.GetComponent<Acting>(); var back = me.Keep(); if (t.Holding && !Meok.robot && (kind == "cup" || kind == "kko" || kind == "slush" || kind == "som" || kind == "bun" || kind == "oji" || kind == "water" || kind == "gimbap" || kind == "tape")) { Say("이거부터 먹고."); yield break; } yield return t.Go(stand, yaw, via); t.Look(transform.position); if (eye != Vector3.zero) { t.cam.shot = new Pose(eye, Quaternion.LookRotation(aim - eye)); t.cam.shotFov = fov; t.cam.shooting = true; }
+        yield return kind switch { "see" => See(), "tv" => Tv(), "pig" => Pig(), "itch" => Scratch(), "meal" => Meal(), "fridge" => Fridge(), "wash" => Wash(), "tall" => Height(), "call" => Call(), "diary" => Diary(), "roll" => Roll(), "toys" => Toys(), "lamp" => Lamp(), "sofa" => Sofa(), "hop" => Hop(), "bell" => Bell(), "mom" => Mom(), "cup" => CupTok(), "kko" => Kko(), "slush" => Slush(), "som" => Som(), "bun" => Bun(), "sale" => Sale(), "oji" => Oji(), "water" => Water(), "gimbap" => Gimbap(), "tape" => Tape(), "ret" => Return_(), _ => Touch() };
         if (prop) Destroy(prop.gameObject); back(); turn++; t.cam.shooting = false; t.talk.low = false; if (t.body.sit > 0) t.body.sit = 0;
     }
 
@@ -69,25 +69,6 @@ public partial class Jit : Thing
             c *= .90f + .10f * Mathf.Sin(y * 2.1f); px[y * TW + x] = c; sum += c;
         }
         pic.SetPixels32(px); pic.Apply(false); sum /= TW * TH; glow.color = Color.Lerp(Color.white, sum / Mathf.Max(.05f, sum.maxColorComponent), .8f); glow.intensity = (.35f + sum.maxColorComponent * .8f) * (.94f + .06f * Mathf.PerlinNoise(s * 9, 0));
-    }
-
-    // ── 전화 ── 덕배네에 걸기
-    IEnumerator Phone()
-    {
-        yield return Hand(transform.position, .3f); Snd("click", .6f, .8f); var h = Rod(new Color32(230, 226, 212, 255), new Vector3(.035f, .085f, .045f)); prop = h; var a = me.Palm; void Ear() { h.SetPositionAndRotation(me.Palm + t.transform.up * .02f, t.transform.rotation * Quaternion.Euler(24, 0, -8)); }
-        yield return Over(.4f, u => { me.reach = Vector3.Lerp(a, me.Head.position + t.transform.rotation * new Vector3(.135f, .04f, .05f), Ease(u)); me.reachW = 1; Ear(); }); void Hold() { me.reach = me.Head.position + t.transform.rotation * new Vector3(.135f, .04f, .05f); me.reachW = 1; Ear(); }
-        foreach (int k in new[] { 5, 5, 2, 3, 8, 1, 7 }) { Sfx.Bip(t.ear, 697 + k * 60, 697 + k * 60, .09f, .05f); yield return Over(.15f, _ => Hold()); }
-        for (int i = 0; i < 2; i++) { Sfx.Bip(t.ear, 440, 440, .7f, .025f); yield return Over(1.15f, _ => Hold()); } Snd("click", .4f, 1.2f); Say("여보세요. 저 덕배 친군데요, 덕배 있어요?"); yield return Over(2.0f, _ => Hold());
-        t.talk.Tell(transform, new[] { "덕배 놀이터 갔는데.", "덕배 자. 이따 걸어.", "덕배 학원 갔다. 다섯 시에 와.", "지금 밥 먹는다. 너는 먹었니?" }[Random.Range(0, 4)], false, true); yield return Over(2.0f, _ => Hold()); Say("네. 안녕히 계세요."); yield return Over(1.1f, _ => Hold());
-        a = me.reach; yield return Over(.35f, u => { me.reach = Vector3.Lerp(a, transform.position, Ease(u)); Ear(); }); Snd("clack", .5f, .8f); Destroy(h.gameObject); yield return Drop();
-    }
-
-    // 공중전화. 집에 걸어 봄
-    IEnumerator Booth()
-    { Momjit.Poke(me);
-        if (Purse.Won < 50) { Say("오십 원도 없네."); yield return W(.8f); yield break; }
-        yield return Hand(transform.position + transform.right * .10f + Vector3.up * .08f, .3f); Snd("coin", .6f, 1.1f); Purse.Money(-50); yield return W(.3f); yield return Hand(transform.position, .2f); foreach (int k in new[] { 5, 5, 2, 7, 0, 4, 1 }) { Sfx.Bip(t.ear, 697 + k * 60, 697 + k * 60, .09f, .05f); yield return W(.15f); }
-        for (int i = 0; i < 2; i++) { Sfx.Bip(t.ear, 440, 440, .7f, .025f); yield return W(1.1f); } Say("엄마, 나 놀이터에서 더 놀아도 돼?"); yield return W(1.8f); t.talk.Tell(transform, new[] { "여섯 시까지 들어와.", "숙제는 했어?", "저녁 먹을 때 됐다. 들어와.", "올 때 두부 한 모 사 와." }[Random.Range(0, 4)], false, true); yield return W(1.7f); Snd("clack", .5f, .8f); if (Random.value < .3f) { yield return Hand(transform.position + transform.right * .06f - Vector3.up * .22f, .3f); Snd("coin", .7f, 1.1f); Purse.Money(50); Say("오십 원 도로 나왔다."); yield return W(.6f); } yield return Drop();
     }
 
     // 돼지 저금통

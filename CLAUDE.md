@@ -49,7 +49,7 @@
 - 돈 드는 건 다 돈을 냄(`Purse`). 새로 붙이는 것도 값이랑 "모자랄 때"를 같이 넣기
 
 ### 장소랑 물건 (2026-12-26)
-- 장면 아홉: 아래 `Un`(운동장)이랑 `Super`(은하상가. 슈퍼, 분식, 비디오, PC방 계단, 오락실 문), `Mun`(문방구), `Gyo`(교실), `Nol`(놀이터), `Dan`(은하아파트 단지), `Jip`(우리 집), `Oh`(은하오락실), `Pc`(은하 PC방). `./shot.sh dan|jip|oh|pc <폴더>`. 상가만 `Editor/BuildSuper.cs`가 짜고 나머지는 `BuildPlaces.cs`
+- 장면 열: 아래 `Un`(운동장), `Geori`(거리응원 큰길)랑 `Super`(은하상가. 슈퍼, 분식, 비디오, PC방 계단, 오락실 문), `Mun`(문방구), `Gyo`(교실), `Nol`(놀이터), `Dan`(은하아파트 단지), `Jip`(우리 집), `Oh`(은하오락실), `Pc`(은하 PC방). `./shot.sh dan|jip|oh|pc <폴더>`. 상가만 `Editor/BuildSuper.cs`가 짜고 나머지는 `BuildPlaces.cs`
 - 길목: 상가-문방구, 상가-단지, 상가-PC방, 상가-오락실, 문방구-놀이터, 문방구-교실, 놀이터-단지, 단지-집. 다 걸어 보기는 `-which tour -from 99`
 - 모델: `danji.py`(단지), `jip.py`(집), `oh.py`(오락실, PC방), `sang.py`(상가), 간판이랑 비디오 표지는 `labels10.py`. 윈도우는 폴더 이름 대소문자를 안 가리니 `danc`랑 `danC`처럼 짓지 말 것
 - 작은 상호작용은 `Jit.cs`(초인종, 냉장고, TV 같은 것)랑 `JitSang.cs`(컵떡볶이, 떡꼬치, 슬러시, 비디오). 놓는 건 `BuildPlaces.Do(kind, word, 자리, 설 자리, ...)`. 문방구 물건 사기는 `Jeom.cs`, 까먹기는 `Meok.cs`, 병아리 `Byeong.cs`, 뽑기 `Ppop.cs`, 주머니 `Pocket.cs`(G), 빈 병도 여기
@@ -173,6 +173,14 @@
 - **운동장 `Un`(새싹초 봄 운동회, 2026-12-27)**: 장면은 `Editor/BuildUn.cs`(`./shot.sh un <폴더>`), 모델은 `unity/blender/un.py`(unG 땅, unA 학교, unB 스탠드, unT 천막, unP 종목 물건, unS 노점, unQ 장난감), 그림은 `labels20.py`, 체육복은 `un_ot.py`. 문방구 앞 교문이랑 교실에서 들어감
 - 운동회 종목 바탕은 `Matdae/Undong.cs`(`Ddwi` 위). 물건 놓기 `Prop(이름, 자리)`, 트랙 `Track(온 길, 바깥으로, out 방향)`, 선생님 말 `Sam`, 총소리 출발 `Ready`, 손목 도장 `Stamp(등수)`, 끝 `Finale`이나 `Team`. 달리기는 `Goal => 1`이고 등수를 `place_`에 적음
 - 종목 열: `Juldari Keungong Igak Gwaja Bak Jangae Sonnim Gima Eungwon Ieo`. 시험은 `-which 클래스이름(소문자) -go "Un:줄다리기|큰 공|이인삼각|과자|박|장애물|손님|기마전|응원|이어달리기"`. 하루를 통째로 돌리기는 `-which undong [-from2 몇 번째부터] [-upto 몇 번째 앞까지] -skill .6 -every 2`(순서표는 `UnDay.cs`, 점수판 `Jeomsu.cs`). 창 없이 빨리는 `-batchmode -nographics -fast`를 붙임. 마지막 이어달리기는 점수 두 배
+- **거리응원 큰길 `Geori`(2026-12-27)**: 장면은 `Editor/BuildGeo.cs`(`./shot.sh geo <폴더>`), 모델은 `geo.py`(geoG 땅, geoL 건물, geoQ 손에 드는 것), 그림은 `labels21.py`, `labels22.py`, 붉은 티는 `geo_ot.py`. 붉은 티를 다시 구웠으면 `python -X utf8 unity/blender/tees.py night`(안 하면 밤에 자주색으로 보임). 단지 옆 지하철역에서 들어감
+- 사용자가 부탁한 것: 거리응원 맵, 얼굴에 그림, 그해 새 공, 코 다친 수비수 마스크, 반지 세리머니, 가슴으로 받아 넣는 골. **대회 이름, 공 이름과 무늬, 선수 이름, 진짜 광장 이름, 그때 응원가는 안 씀.** 생김새랑 분위기만 살리고 이름은 새로 지음. 꼭지점댄스는 뺌
+- 놀이 넷: 거리응원 `Hamseong.cs`, 기차놀이 `Gicha.cs`, 얼굴에 그림 `Bolgrim.cs`(셋 다 Geori), 명장면 따라 하기 `Myeong.cs`(놀이터). 전광판 경기는 `Jeongwang.cs`랑 `Shaders/Led.shader`. 시험은 `-which hamseong|gicha|bolgrim -go "Geori:거리응원|기차놀이|얼굴 그림"`, `-which myeong -go "Nol:명장면"`
+- **전화(2026-12-27)**: 단지랑 큰길 공중전화, 집 전화가 다 `ChJeon.cs`의 `Jeonhwa`. 모델은 `jeon.py`(jeonx). 구운 옛 전화기는 `Stuff.Carve`로 떼어 내고 새것을 얹음(선반도 20cm 낮춤. 원래 높이는 애 손이 안 닿았음). 반환구는 마우스로 뒤짐(10원, 50원, 100원, 껌, 없음. 3~5분 지나야 다시 참), 통화는 70원이고 거스름은 안 나옴. 남은 돈은 수화기를 위에 올려 두면 다음에 씀
+- 친구네(덕배, 보라, 동수)에 걸면 누가 받을지 모름. 어른이 받으면 두근거릴 때마다 고를 말이 꼬이고(`Mal`의 `tw`) 꼬인 순간에 누르면 그대로 나감. 실수한 말은 친구가 나와서 놀림(`tease`). 단지에서는 불러낸 애가 뛰어나와 따라다님(`Dongmu`. 장면에는 꺼진 채로 들어 있음). 놀이 고르면 `Trip.To`
+- 전화 시험: `-which jit -in Dan|Geori -at "공중전화"`, `-in Jip -at "전화 걸기"`에 `-call 덕배네`, `-who 엄마|아빠|할머니|누나|본인|없음`, `-poke 0|1|10|50|100`(1은 껌), `-left 남은 돈`, `-wait 초`(친구 나오는 것 기다리기). 불러낸 다음은 `-at "공중전화|덕배랑"`
+- 할 말을 고르는 줄은 `hud.Lines(말들, 고른 것, 떨림)`. 손끝이 진짜 어디 있나는 `Momjit.Tip(0)`, `Pinch(0)`. 팔이 다 펴지면 몇 cm씩 모자라니 멀리 누를 땐 몸을 숙이는 자세를 같이 줄 것
+- 차림은 `Chajang.cs`(코 마스크, 두건, 태극기 망토, 빨간 장갑, 볼 그림. `Set(누구, 무엇, 켜기)`)이고 옷 모양은 `Editor/BuildDress.cs`가 몸에서 떠냄. 한번 입으면 장면을 옮겨도 그대로. 물건 번호 29~33은 `MeokGeo.cs`(쓰고 벗기, 새 공 차기), 노점이랑 북, 경적, 쓰레기 줍기는 `ChGeo.cs`랑 `JitGeo.cs`. 문방구 축구 좌판 `Chukgu`에서 새 공은 골 열 번 넣어야 팜(`Purse.Goals`). 다른 물건에는 이런 조건을 안 붙임
 - 응원석 백몇십 명은 `Gwanjung.cs`랑 `Cartoon.shader`의 `_Crowd`가 움직임. 놀이에서는 `gwan.Up(편, 세기, 초)`, `Wave`, `clap`, `beat`만 만짐. 편은 0 청군, 1 백군
 - 노점은 `JitUn.cs`(솜사탕, 번데기, 슬러시), `ChUn.cs`(헬륨 풍선, 장난감 돗자리), `MeokUn.cs`(손나팔 27, 닭털 풍선 28). 값은 못 찾아서 어림잡은 것
 - 선생님(`Ajeossi`)은 못 걸음. 자리만 `SamAt`으로 옮김. 출석부는 왼팔에 붙어 있어서 팔을 내리면 같이 내려감

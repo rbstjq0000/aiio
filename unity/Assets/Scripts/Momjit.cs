@@ -22,9 +22,12 @@ public class Momjit : MonoBehaviour
     // 빠르게 딱 맞아야 하는 손. 1이면 안 다듬음. 끝나면 0으로 돌릴 것
     public static void Crisp(Component who, float v) { var m = who ? who.GetComponentInChildren<Momjit>() : null; if (m) m.crisp = v; }
     // 엄지랑 검지로 집음. 준 자리가 두 손가락 사이에 옴. 손을 거두면 풀림
-    public static void Nip(Component who, int i = 0, bool on = true) { var m = who ? who.GetComponentInChildren<Momjit>() : null; if (m) { m.pinch[i] = on; m.poked[i] = 0; } }
+    public static void Nip(Component who, int i = 0, bool on = true) { var m = who ? who.GetComponentInChildren<Momjit>() : null; if (m) { m.pinch[i] = on; m.poked[i] = 0; if (on) m.Point[i] = false; } }
     readonly bool[] pinch = new bool[2]; readonly float[] poked = new float[2]; readonly Arm[] arms = new Arm[2]; FolkAnim folk; Acting act; float seed;
     public Vector3 Hand(int i) => arms[i].h.position + arms[i].h.rotation * Quaternion.Inverse(arms[i].rh) * arms[i].grip;
+
+    // 진짜 손끝이 지금 어디 있나. 순서 55 다음에 볼 것
+    Vector3 On_(int i, Vector3 g) => arms[i].h.position + arms[i].h.rotation * Quaternion.Inverse(arms[i].rh) * g; public Vector3 Tip(int i) => On_(i, arms[i].tip); public Vector3 Pinch(int i) => On_(i, arms[i].nip);
 
     // 처음 자세에서 불러야 함. 손 뼈가 없는 사람이면 안 붙음
     public static void On(FolkAnim f)

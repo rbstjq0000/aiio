@@ -122,7 +122,12 @@ public static partial class BuildPlaces
     {
         string path = "Assets/Resources/Un/gwan.bytes"; Directory.CreateDirectory("Assets/Resources/Un"); gw.mats = new Material[10]; gw.tti = new Material[2]; for (int i = 0; i < 2; i++) { string p = $"Assets/Settings/TtiCrowd{i}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(TtiMat(i == 0)); AssetDatabase.CreateAsset(m, p); } m.CopyPropertiesFromMaterial(TtiMat(i == 0)); m.SetFloat("_Crowd", 1); m.EnableKeyword("_CROWD"); EditorUtility.SetDirty(m); gw.tti[i] = m; }
         for (int i = 0; i < 10; i++) { string p = $"Assets/Art/{Ban[i]}_un/{Ban[i]}_crowd.mat"; var from = F[i].GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(from); AssetDatabase.CreateAsset(m, p); } m.CopyPropertiesFromMaterial(from); m.SetFloat("_Crowd", 1); m.EnableKeyword("_CROWD"); m.SetFloat("_LinePixels", 1.1f); EditorUtility.SetDirty(m); gw.mats[i] = m; }
-        if (File.Exists(path) && Ban.All(n => File.GetLastWriteTimeUtc($"Assets/Art/{n}/{n}.fbx") < File.GetLastWriteTimeUtc(path)) && File.GetLastWriteTimeUtc("Assets/Editor/BuildUn.cs") < File.GetLastWriteTimeUtc(path).AddDays(30)) { gw.data = AssetDatabase.LoadAssetAtPath<TextAsset>(path); return; }
+        gw.data = Crowd(path, false, 5200, 2600, 1300);
+    }
+    // stand면 서 있는 사람(거리응원), 아니면 앉은 사람. want는 가까운 것부터 먼 것까지 세모 수
+    static TextAsset Crowd(string path, bool stand, params int[] wants)
+    {
+        if (File.Exists(path) && Ban.All(n => File.GetLastWriteTimeUtc($"Assets/Art/{n}/{n}.fbx") < File.GetLastWriteTimeUtc(path))) return AssetDatabase.LoadAssetAtPath<TextAsset>(path); Directory.CreateDirectory(Path.GetDirectoryName(path));
         using (var o = new BinaryWriter(File.Create(path)))
         {
             void H(params float[] a) { foreach (var x in a) o.Write(Mathf.FloatToHalf(x)); } o.Write(10);
@@ -131,20 +136,20 @@ public static partial class BuildPlaces
                 var f = Folk(Ban[i], 0, 0, 0); f.name = Ban[i]; f.seed = 0; if (i == 1) f.wrist = new Vector3(.208f, .624f, .022f); var hb = Bone(f.transform, "Head"); var tm = TtiMesh(f, hb); var tp = tm.vertices; var tn = tm.normals; f.Bind(); var r = f.GetComponentInChildren<SkinnedMeshRenderer>(); var pos = new Vector3[3][]; var tti = new Vector3[3][]; Vector3[] nm = null, tnm = null; float s = i == 6 ? .84f : i == 5 ? 1.06f : 1;
                 for (int k = 0; k < 3; k++)
                 {
-                    f.sit = k == 1 ? 0 : 1; f.seat = .385f / s; f.speed = 0; f.kick = 0; void G(int h, float x, float y, float z, float sp) { f.grip[h].w = 1; f.grip[h].spread = sp; f.grip[h].at = f.transform.TransformPoint(new Vector3(h == 0 ? x : -x, y, z)); } if (k == 0) { G(0, .10f, .50f, .27f, 1.0f); G(1, .10f, .50f, .27f, 1.0f); } else if (k == 1) { G(0, .20f, 1.24f, .05f, 1.6f); G(1, .20f, 1.24f, .05f, 1.6f); } else { G(0, .012f, .70f, .25f, 1.5f); G(1, .012f, .70f, .25f, 1.5f); }
+                    f.sit = stand || k == 1 ? 0 : 1; f.seat = .385f / s; f.speed = 0; f.kick = 0; void G(int h, float x, float y, float z, float sp) { f.grip[h].w = 1; f.grip[h].spread = sp; f.grip[h].at = f.transform.TransformPoint(new Vector3(h == 0 ? x : -x, y, z)); } if (stand && k != 1) { if (k == 0) { G(0, .155f, .50f, .13f, 1.0f); G(1, .150f, .52f, .15f, 1.0f); } else { G(0, .012f, .86f, .27f, 1.5f); G(1, .012f, .86f, .27f, 1.5f); } } else if (k == 0) { G(0, .10f, .50f, .27f, 1.0f); G(1, .10f, .50f, .27f, 1.0f); } else if (k == 1) { G(0, .20f, 1.24f, .05f, 1.6f); G(1, .20f, 1.24f, .05f, 1.6f); } else { G(0, .012f, .70f, .25f, 1.5f); G(1, .012f, .70f, .25f, 1.5f); }
                     f.Pose(0, 0); var b = new Mesh(); r.BakeMesh(b, true); pos[k] = b.vertices.Select(q => f.transform.InverseTransformPoint(r.transform.TransformPoint(q))).ToArray(); if (k == 0) nm = b.normals.Select(q => f.transform.InverseTransformDirection(r.transform.TransformDirection(q))).ToArray(); tti[k] = tp.Select(q => f.transform.InverseTransformPoint(hb.TransformPoint(q))).ToArray(); if (k == 0) tnm = tn.Select(q => f.transform.InverseTransformDirection(hb.TransformDirection(q))).ToArray();
                 }
                 var src = r.sharedMesh; var uv = src.uv; var fc = src.uv2; var ol = src.uv3; var lm = UnityEngine.Object.Instantiate(src); lm.vertices = pos[0]; lm.normals = nm; MeshLodUtility.GenerateMeshLods(lm, 9); int lc = lm.lodCount; var sizes = Enumerable.Range(0, lc).Select(l => (int)lm.GetLod(0, l).indexCount / 3).ToArray(); Debug.Log($"[Build] 응원석 {Ban[i]} 단계 {string.Join(" ", sizes)}"); o.Write(s); o.Write(i);
-                foreach (int want in new[] { 5200, 2600, 1300 })
+                var fw = new Vector3(0, 0, stand ? .40f : 0); foreach (int want in wants)
                 {
                     int l = Enumerable.Range(0, lc).OrderBy(q => Mathf.Abs(Mathf.Log(sizes[q] / (float)want))).First(); var ix = lm.GetIndices(0, l, true); var map = new Dictionary<int, int>(); var use = new List<int>(); var ti = new int[ix.Length]; for (int q = 0; q < ix.Length; q++) { if (!map.TryGetValue(ix[q], out int z)) { map[ix[q]] = z = use.Count; use.Add(ix[q]); } ti[q] = z; }
-                    o.Write(use.Count); foreach (int q in use) { var a = pos[0][q]; var u = pos[1][q] - a; var c = pos[2][q] - a; var n = nm[q]; H(a.x, a.y, a.z, u.x, u.y, u.z, c.x, c.y, c.z, n.x, n.y, n.z, uv[q].x, uv[q].y, fc[q].x, fc[q].y, ol[q].x, ol[q].y); } o.Write(ti.Length); foreach (int q in ti) o.Write((ushort)q);
+                    o.Write(use.Count); foreach (int q in use) { var a = pos[0][q]; var u = pos[1][q] - a - fw; var c = pos[2][q] - a; var n = nm[q]; H(a.x, a.y, a.z, u.x, u.y, u.z, c.x, c.y, c.z, n.x, n.y, n.z, uv[q].x, uv[q].y, fc[q].x, fc[q].y, ol[q].x, ol[q].y); } o.Write(ti.Length); foreach (int q in ti) o.Write((ushort)q);
                 }
-                o.Write(tp.Length); for (int q = 0; q < tp.Length; q++) { var a = tti[0][q]; var u = tti[1][q] - a; var c = tti[2][q] - a; var n = tnm[q]; H(a.x, a.y, a.z, u.x, u.y, u.z, c.x, c.y, c.z, n.x, n.y, n.z, .5f, .5f, 0, 0, .7f, .3f); } var tt = tm.triangles; o.Write(tt.Length); foreach (int q in tt) o.Write((ushort)q);
+                o.Write(tp.Length); for (int q = 0; q < tp.Length; q++) { var a = tti[0][q]; var u = tti[1][q] - a - fw; var c = tti[2][q] - a; var n = tnm[q]; H(a.x, a.y, a.z, u.x, u.y, u.z, c.x, c.y, c.z, n.x, n.y, n.z, .5f, .5f, 0, 0, .7f, .3f); } var tt = tm.triangles; o.Write(tt.Length); foreach (int q in tt) o.Write((ushort)q);
                 UnityEngine.Object.DestroyImmediate(f.gameObject);
             }
         }
-        AssetDatabase.ImportAsset(path); gw.data = AssetDatabase.LoadAssetAtPath<TextAsset>(path); Debug.Log("[Build] 응원석 파일 " + new FileInfo(path).Length / 1024 + "KB");
+        AssetDatabase.ImportAsset(path); Debug.Log("[Build] 응원석 파일 " + new FileInfo(path).Length / 1024 + "KB"); return AssetDatabase.LoadAssetAtPath<TextAsset>(path);
     }
 
     // ── 점수판, 순서표, 도화지 ──

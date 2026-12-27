@@ -8,6 +8,8 @@ Shader "Makcha/Cartoon"
         _ShadeMap ("그늘 색", 2D) = "gray" {}
         _FaceMap ("얼굴", 2D) = "black" {}
         _BlinkMap ("눈 감은 얼굴", 2D) = "black" {}
+        _PaintMap ("볼에 그린 그림", 2D) = "black" {}
+        _Paint ("볼에 그림 있음", Range(0,1)) = 0
         [HDR] _LitTint ("밝은 데 빛깔", Color) = (1,1,1,1)
         [HDR] _ShadeTint ("그늘 빛깔", Color) = (1,1,1,1)
         _FaceShade ("얼굴 그림 그늘", Color) = (.78,.60,.65,1)
@@ -28,9 +30,9 @@ Shader "Makcha/Cartoon"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShadeMap); TEXTURE2D(_FaceMap); SAMPLER(sampler_FaceMap); TEXTURE2D(_BlinkMap);
+        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShadeMap); TEXTURE2D(_FaceMap); SAMPLER(sampler_FaceMap); TEXTURE2D(_BlinkMap); TEXTURE2D(_PaintMap);
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Crowd;
+            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd;
         CBUFFER_END
         // 온 장면에 같이 쓰는 것. ChJip이 넣음. _Wind 머리 한가운데랑 세기, _WindDir 바람 쪽이랑 시간. _Dark 곱하는 색이랑 정도, _Torch 손전등 자리랑 세기, _TorchDir 비추는 쪽이랑 좁은 정도
         float4 _Wind, _WindDir, _Dark, _Torch, _TorchDir;
@@ -100,6 +102,7 @@ Shader "Makcha/Cartoon"
                 half3 lit = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy).rgb, shade = SAMPLE_TEXTURE2D(_ShadeMap, sampler_BaseMap, i.uv.xy).rgb;
                 half4 f = lerp(SAMPLE_TEXTURE2D(_FaceMap, sampler_FaceMap, i.uv.zw), SAMPLE_TEXTURE2D(_BlinkMap, sampler_FaceMap, i.uv.zw), step(.5, _Blink));
                 lit = lerp(lit, f.rgb, f.a); shade = lerp(shade, f.rgb * _FaceShade.rgb, f.a);
+                if (_Paint > .5) { half4 q = SAMPLE_TEXTURE2D(_PaintMap, sampler_FaceMap, i.uv.zw); q.a *= step(.001, i.uv.z); lit = lerp(lit, q.rgb, q.a); shade = lerp(shade, q.rgb * _FaceShade.rgb, q.a); }
                 { half r = _Flush * step(.001, i.uv.z) * smoothstep(1.02, .45, i.uv.w); lit *= lerp(half3(1, 1, 1), half3(1.02, .66, .60), r); shade *= lerp(half3(1, 1, 1), half3(1.02, .66, .62), r); }
                 if (_Powder > 0) { half2 q = i.uv.zw; half b = frac(sin(dot(floor(q * 46), half2(12.99, 78.23))) * 43758.5), r = step(.001, i.uv.z) * smoothstep(1.02 - .62 * _Powder, .86 - .72 * _Powder, distance(q, half2(.5, .30)) * 1.25 + (b - .5) * .16) * saturate(_Powder * 1.6); lit = lerp(lit, half3(.99, .98, .96), r * .93); shade = lerp(shade, half3(.86, .83, .88), r * .93); }
                 float3 n = normalize(i.n); if (!front && i.k.x > .2) n = -n;

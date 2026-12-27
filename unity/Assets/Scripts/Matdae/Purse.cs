@@ -6,11 +6,13 @@ using UnityEngine.UI;
 // 주머니. 용돈이랑 산 물건, 주운 빈 병이 들어 있음. 껐다 켜도 남음. 시험할 때(memo)는 저장 안 함
 public static class Purse
 {
-    public static readonly string[] Names = { "달대롱", "쫀쫀이", "빨노초파", "삑삑이", "두근초코", "후후풍선", "뿡뿡탄", "시원껌", "탱탱볼", "반지", "개구리", "콩알탄", "비눗방울", "왕로봇", "달구름콘", "파삭감자", "콩콩볼", "땅콩딱지", "옥수수별", "쌀알톡톡", "낙하산 병정", "무지개 용수철", "콩알이", "독수리 로보", "대포 로보", "드릴 로보", "번개 로보", "손나팔", "닭털 풍선" };
-    public static readonly int[] Price = { 100, 100, 100, 100, 200, 200, 300, 200, 0, 0, 0, 200, 300, 0, 500, 500, 500, 500, 500, 500, 200, 500, 0, 500, 500, 500, 500, 300, 200 }; public const int Kinds = 29;
+    public static readonly string[] Names = { "달대롱", "쫀쫀이", "빨노초파", "삑삑이", "두근초코", "후후풍선", "뿡뿡탄", "시원껌", "탱탱볼", "반지", "개구리", "콩알탄", "비눗방울", "왕로봇", "달구름콘", "파삭감자", "콩콩볼", "땅콩딱지", "옥수수별", "쌀알톡톡", "낙하산 병정", "무지개 용수철", "콩알이", "독수리 로보", "대포 로보", "드릴 로보", "번개 로보", "손나팔", "닭털 풍선", "두건", "태극기 망토", "빨간 장갑", "코 마스크", "새 축구공" };
+    public static readonly int[] Price = { 100, 100, 100, 100, 200, 200, 300, 200, 0, 0, 0, 200, 300, 0, 500, 500, 500, 500, 500, 500, 200, 500, 0, 500, 500, 500, 500, 300, 200, 2000, 1000, 500, 500, 5000 }; public const int Kinds = 34;
     // 뜯어 놓고 쓰는 것. 콩알탄은 남은 알, 비눗방울은 찍을 수 있는 번. 과자 속 스티커는 열두 가지
     public const int Kong = 50, Dips = 30; public static int kong, soap; public static readonly int[] stick = new int[12]; public static int Sticks { get { Load(); int n = 0; foreach (int q in stick) if (q > 0) n++; return n; } }
     public static void Kong_(int d) { Load(); if (kong <= 0) kong = Kong; kong = Mathf.Max(0, kong + d); if (kong == 0) have[11] = Mathf.Max(0, have[11] - 1); Save(); } public static void Soap_(int d) { Load(); if (soap <= 0) soap = Dips; soap = Mathf.Max(0, soap + d); if (soap == 0) have[12] = Mathf.Max(0, have[12] - 1); Save(); }
+    // 여태 넣은 골. 새 공은 열 골 넣은 애한테만 팜
+    static int goals = -1; public static int Goals { get { if (goals < 0) goals = memo ? 0 : PlayerPrefs.GetInt("골", 0); return goals; } } public static void Goal_() { goals = Goals + 1; if (!memo) { PlayerPrefs.SetInt("골", goals); PlayerPrefs.Save(); } }
     public static void Unstick(int k) { Load(); stick[k] = Mathf.Max(0, stick[k] - 1); Save(); }
     public static bool Stick(int k) { Load(); bool fresh = stick[k]++ == 0; Save(); return fresh; }
     static int won = -1; static readonly int[] have = new int[Kinds]; public static readonly int[] bottle = new int[2]; public static int chick = -1, tape = -1; public static bool wound = true, seen; public static bool ring; public static bool memo; public static event System.Action Changed;
