@@ -8,10 +8,11 @@ public static class ChDan
     public static void Lay(Toucher t)
     {
         Ch.Put<Bangbang>("방방 타기", Ch.V(-9.08f, -14.45f), Ch.V(-9.5f, -14.72f), .80f, .75f).face = 0;
-        Ch.Put<Kikbo>("현우 킥보드 타기", Ch.V(-2.75f, -14.35f), Ch.V(-2.5f, -13.75f), .75f, .80f); Ch.Put<Sodok>("소독차", Ch.V(17.4f, -8.4f), Ch.V(17.0f, -9.0f), .8f, .6f);
+        Ch.Put<Inra>("인라인 타기", Ch.V(6.4f, -10.3f), Ch.V(6.0f, -10.4f), .8f, .9f); Ch.Put<Kikbo>("현우 킥보드 타기", Ch.V(-2.75f, -14.35f), Ch.V(-2.5f, -13.75f), .75f, .80f); Ch.Put<Sodok>("소독차", Ch.V(17.4f, -8.4f), Ch.V(17.0f, -9.0f), .8f, .6f);
         foreach (float x in new[] { -9f, 9f }) { Ch.Put<Gyedan>("용수철 내려보내기", Ch.V(x + .50f, 2.30f, .18f), Ch.V(x + .50f, 2.05f, .18f), .85f, .9f).X = x; }
     }
     public static Acting Kid(string n) { foreach (var f in Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None)) if (f.name == n) return f.GetComponent<Acting>(); return null; }
+    public static bool racing;      // 바퀴 달린 것으로 달리는 중. 소독차가 안 들어옴
     public static readonly HashSet<Acting> taken = new HashSet<Acting>();      // 다른 데 불려 간 애
 }
 
@@ -161,7 +162,7 @@ public class Sodok : Ch
     float carry;
     void Update()
     {
-        if (!run) { Haze(); if (next > 0 && (next -= dt) <= 0) Begin(6); return; }
+        if (!run) { Haze(); if (ChDan.racing) return; if (next > 0 && (next -= dt) <= 0) Begin(6); return; }
         float want = s < at0 - 7 || s > at1 + 9 ? 5.2f : 2.25f; var fw = car.forward; var bp = t.transform.position; var loc = car.InverseTransformPoint(bp); bool stop = Mathf.Abs(loc.x) < 1.15f && loc.z > 1.2f && loc.z < 4.4f; foreach (var k in kids) { var q = car.InverseTransformPoint(k.a.transform.position); if (Mathf.Abs(q.x) < 1.05f && q.z > 1.5f && q.z < 4.0f) stop = true; } if (stop) want = 0;
         v = Mathf.MoveTowards(v, want, dt * (stop ? 7 : 2.2f)); s += v * dt; honk -= dt; shout -= dt; if (stop && honk < 0) { honk = 2.6f; Sfx.Play(mo, Sfx.New("빵", .42f, (x, r) => (Sq(392, x) + Sq(494, x)) * .16f * Mathf.Clamp01(x * 60) * Mathf.Clamp01((.42f - x) * 20)), .8f); if (Random.value < .6f) t.talk.Tell(cab, new[] { "야, 비켜라!", "거 다친다! 나와!" }[Random.Range(0, 2)], false, true); }
         var p = At(s); var a = At(s + 1.5f); var c = At(s - 1.5f); var d = a - c; car.SetPositionAndRotation(p + Vector3.up * (.004f * Mathf.Sin(Time.time * 41)), Quaternion.LookRotation(d) * Quaternion.Euler(Mathf.Sin(Time.time * 7) * .15f, 0, Mathf.Sin(Time.time * 5.3f) * .2f)); foreach (var w in wh) if (w) w.localRotation = Quaternion.Euler(w.localEulerAngles.x, 0, 0) * Quaternion.Euler(v * dt / .31f * Mathf.Rad2Deg, 0, 0); mo.pitch = .85f + v * .09f;

@@ -41,4 +41,22 @@ def ajum(m='F'):
     f.save('ajeo4_' + m)
 
 
-if __name__ == '__main__': [os.makedirs(os.path.join(OUT, q), exist_ok=True) for q in ('ajeo', 'ajeo4')]; [(ajeo(m), ajum(m)) for m in ('F', 'B', 'F1', 'F2')]
+def sam(m='F'):
+    """담임 선생님. 안경 너머로 가만히 보는 눈, 숱 많은 눈썹, 옅은 팔자 주름. F2는 노려봄"""
+    f = Face(); LN, HR = '#94553a', '#2c2522'
+    for s in (-1, 1):
+        f.ell((s * 64, 54), 17, 10, '#dd7c5a', a=70, blur=6); x = s * 38
+        if m == 'B': arch(f, x, 78, 11, -3.4)
+        elif m == 'F1': arch(f, x, 76, 12, 6.4, 4.0)
+        elif m == 'F2': dot(f, x + s * -2, 77, 5.4, 5.4); f.line([(x - 13, 84 + s * 3), (x, 84.5), (x + 13, 84 - s * 3)], 3.2, INK)
+        else: dot(f, x, 78, 5.4, 6.4); f.line([(x - 12, 85), (x, 87), (x + 12, 85)], 2.6, INK)
+        d = 5 if m == 'F2' else 0; f.line([(s * 18, 101 - d * 1.6), (s * 36, 105), (s * 58, 100 + d * .4)], lambda t: 3.0 + 4.2 * math.sin(max(.05, min(.95, t)) * math.pi) ** .6, HR); f.line([(s * 27, 53), (s * 34, 43), (s * 33, 33)], 1.5, LN)
+    f.line([(-9, 60), (0, 55), (9, 60)], 2.0, LN)
+    if m == 'F2': [f.line([(s * 5, 104), (s * 4, 96)], 1.6, LN) for s in (-1, 1)]
+    if m == 'F1': mouth(f, [(-22, 38), (0, 33), (22, 38), (15, 24), (0, 19), (-15, 24)], 6, 6)
+    elif m == 'F2': f.line([(-20, 27), (-8, 32), (8, 32), (20, 27)], lambda t: 2.0 + 1.8 * math.sin(t * math.pi), LIP)
+    else: f.line([(-19, 32), (-7, 31), (7, 31), (19, 32)], lambda t: 1.8 + 1.4 * math.sin(t * math.pi), LIP)
+    f.save('ajeo5_' + m)
+
+
+if __name__ == '__main__': [os.makedirs(os.path.join(OUT, q), exist_ok=True) for q in ('ajeo', 'ajeo4', 'ajeo5')]; [(ajeo(m), ajum(m), sam(m)) for m in ('F', 'B', 'F1', 'F2')]

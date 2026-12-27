@@ -90,8 +90,13 @@ public abstract class Tte : Noli
     protected void Tell(Kid k, params string[] s) { var t = s[Random.Range(0, s.Length)]; talk.Tell(k.a.Head, t, k.id == 0, true); Voice.Say(k.mouth, t, k.high, .32f * Mathf.Max(.35f, Near(k))); }
     protected void Shout(Kid k, params string[] s) => Voice.Say(k.mouth, s[Random.Range(0, s.Length)], k.high, .30f * Mathf.Max(.3f, Near(k)));
 
+    // 쇠 골대(blender/nol.py). 카메라가 골대 뒤로 가면 가로대가 화면을 자르니 그 앞에서 멈춤
+    static readonly Vector3[] Goal_ = { new Vector3(-11.6f, 0, 3.1f), new Vector3(-11.6f, 2, 3.1f), new Vector3(-11.6f, 2, 6.1f), new Vector3(-11.6f, 0, 6.1f) };
+    bool Bar(Vector3 p) { p = W(p); for (int i = 0; i < 3; i++) { var a = Goal_[i]; var d = Goal_[i + 1] - a; if ((p - a - d * Mathf.Clamp01(Vector3.Dot(p - a, d) / d.sqrMagnitude)).magnitude < .30f) return true; } return false; }
+
     // ── 등 뒤 시점 ── 바짝 붙어서 따라감. 내 발, 바닥 금, 뒤쫓는 애가 다 보임. V로 내 눈이랑 바꿈
     public static bool third = true; bool shown; Vector2 side_; float fovNow = 66; float far_ = 2, lift_; Vector3 camP, camD; readonly int[] used = { -9, -9 }; protected float close = 1; protected readonly List<Vector3> posts = new List<Vector3>();      // close는 얼마나 바짝. 1이 보통
+    protected virtual float Shoulder_ => .26f;      // 카메라가 어깨 옆으로 비킨 만큼
     protected virtual Vector3 Behind => new Vector3(2.05f, 1.02f, -.20f);      // 떨어진 만큼, 보는 높이, 내려다보는 각도
     protected Vector3 AimFrom => third ? camP : EyeAt; protected Vector3 AimDir => third ? camD : Sight; protected Vector2 Front => third ? My.m.Fore : Ahead;
     protected new void Eye(bool on)
@@ -106,7 +111,7 @@ public abstract class Tte : Noli
     {
         float dt = Time.deltaTime; var m = My.m; var b = Behind; for (int i = 0; i < 2; i++) if (used[i] >= 0 && Time.frameCount - used[i] > 1) { float w = Mathf.MoveTowards(i == 0 ? My.a.reachW : My.a.reachW2, 0, dt * 7); if (i == 0) My.a.reachW = w; else My.a.reachW2 = w; if (w <= 0) used[i] = -9; }
         fovNow = Mathf.Lerp(fovNow, fov, 1 - Mathf.Exp(-9 * dt)); fov = fovNow; float pit = Mathf.Clamp(b.z + lookP * .75f, -1.05f, .35f), want = b.x * close * wide * (1 + My.f.dash * .10f); Peek(dt); wideNow = Mathf.Lerp(wideNow, wide, 1 - Mathf.Exp(-3 * dt)); want *= wideNow / wide; var ah = Spin_(Ahead); var ri = Spin_(Right_); var dir = F3(ah) * Mathf.Cos(pit) + Vector3.up * Mathf.Sin(pit); lift_ = Mathf.Lerp(lift_, My.f.crouch * .6f + (m.down ? .35f : 0), 1 - Mathf.Exp(-8 * dt)); side_ = Vector2.Lerp(side_, m.p, 1 - Mathf.Exp(-22 * dt)); if ((side_ - m.p).magnitude > 1.2f) side_ = m.p;
-        var piv = new Vector3(side_.x, b.y - lift_ + My.a.hop * .35f, side_.y) + F3(ri) * .26f * Mathf.Min(1, close); float free = want; for (float d = .3f; d < want; d += .08f) { var p = piv - dir * d; bool hit = p.y < .12f; for (int i = 0; i < walls.Count && !hit; i++) { var w = walls[i]; if (tall[i] > 1.3f && w.z < 5 && w.w < 5) continue; hit = (w.z > 5 || w.w > 5 ? 1.0f : tall[i]) > p.y - .05f && Mathf.Abs(p.x - w.x) < w.z + .10f && Mathf.Abs(p.z - w.y) < w.w + .10f; } foreach (var o in posts) hit |= new Vector2(p.x - o.x, p.z - o.y).magnitude < o.z; if (hit) { free = d - .08f; break; } }
+        var piv = new Vector3(side_.x, b.y - lift_ + My.a.hop * .35f, side_.y) + F3(ri) * Shoulder_ * Mathf.Min(1, close); float free = want; for (float d = .3f; d < want; d += .08f) { var p = piv - dir * d; bool hit = p.y < .12f; for (int i = 0; i < walls.Count && !hit; i++) { var w = walls[i]; if (tall[i] > 1.3f && w.z < 5 && w.w < 5) continue; hit = (w.z > 5 || w.w > 5 ? 1.0f : tall[i]) > p.y - .05f && Mathf.Abs(p.x - w.x) < w.z + .10f && Mathf.Abs(p.z - w.y) < w.w + .10f; } foreach (var o in posts) hit |= new Vector2(p.x - o.x, p.z - o.y).magnitude < o.z; hit |= Bar(p); if (hit) { free = d - .08f; break; } }
         far_ = Mathf.Lerp(far_, Mathf.Max(.45f, free), 1 - Mathf.Exp(-(free < far_ ? 20 : 4) * dt)); camP = piv - dir * far_; camD = dir; cam.roll = Mathf.Lerp(cam.roll, -Vector2.Dot(m.v, Right_) * .45f, 1 - Mathf.Exp(-8 * dt)); cam.clear = true; cam.To(camP, camP + dir * 3, fov - 6 + My.f.dash * 6, 0, .12f);
         Veil(My, far_ < (veiled[0] ? .85f : .70f)); foreach (var k in kid) if (k.id > 0) { var d = new Vector3(k.m.p.x, .85f, k.m.p.y) - camP; float z = Vector3.Dot(d, dir), o = (d - dir * z).magnitude; Veil(k, z > -.3f && z < (veiled[k.id] ? .98f : .85f) && o < 1.1f && z < far_ - .25f); }
     }
@@ -139,7 +144,7 @@ public abstract class Tte : Noli
             var fing = Vector3.Lerp((f + up * (.5f + .7f * Mathf.Max(0, w)) - r * s * .15f).normalized, (f * .8f + r * s * .75f + up * .1f).normalized, bob); var back = Vector3.Lerp((r * s + up * .2f).normalized, up, bob); fing = Vector3.Slerp(fing, (f + up * .35f).normalized, q); back = Vector3.Slerp(back, up, q); h.Palm(W(at), stage.TransformDirection(fing), stage.TransformDirection(back), Son.Pose.Mix(Son.Fist, Son.Flat, Mathf.Max(bob, q)));
         }
     }
-    [System.NonSerialized] public bool kW, kA, kS, kD, kSpace, kR, kQ;      // 시험 손이 누를 자판
+    [System.NonSerialized] public bool kW, kA, kS, kD, kSpace, kR, kQ, kE;      // 시험 손이 누를 자판
     protected void Press(Vector2 to) { float x = Vector2.Dot(to, Right_), y = Vector2.Dot(to, Ahead); kW = y > .25f; kS = y < -.25f; kD = x > .25f; kA = x < -.25f; }
     protected bool Swipe(float fast = 1.1f) => stroke.magnitude / Mathf.Max(Time.deltaTime, .004f) > fast;      // 마우스를 휙
     protected Vector2 Keys(float fast) { var k = Pad.Move; return Vector2.ClampMagnitude(Ahead * k.y + Right_ * k.x * .85f, 1) * fast; }

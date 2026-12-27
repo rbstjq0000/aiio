@@ -36,7 +36,12 @@ public class FolkAnim : MonoBehaviour
     public event System.Action Step;
 
     // 표정 바꾸기. shutEyes를 안 주면 눈을 안 깜빡임(웃는 눈, 질끈 감은 눈)
-    public void Mood(Texture2D face, Texture2D shutEyes) { Bind(); block.SetTexture(FaceMap, face); block.SetTexture(BlinkMap, shutEyes ? shutEyes : face); skin.SetPropertyBlock(block); }
+    public void Mood(Texture2D face, Texture2D shutEyes) { Bind(); face_ = face; shut_ = shutEyes ? shutEyes : face; if (!over) Paint(face_, shut_); }
+    // 먹는 동안처럼 잠깐 딴 얼굴로. null이면 원래 얼굴로
+    public void Over(Texture2D f) { Bind(); if (!face_) { face_ = (Texture2D)skin.sharedMaterial.GetTexture(FaceMap); shut_ = (Texture2D)skin.sharedMaterial.GetTexture(BlinkMap); } over = f; if (f) Paint(f, f); else Paint(face_, shut_); }
+    static readonly int Flush_ = Shader.PropertyToID("_Flush"); static readonly int FaceShade_ = Shader.PropertyToID("_FaceShade"); public void Flush(float k, bool near = false) { Bind(); block.SetFloat(Flush_, k); block.SetColor(FaceShade_, near ? new Color(.94f, .88f, .86f) : skin.sharedMaterial.GetColor(FaceShade_)); skin.SetPropertyBlock(block); }      // 얼굴 빨개짐 0~1. near는 얼굴을 코앞에서 볼 때. 그늘에서도 눈 흰자가 하얗게
+    Texture2D face_, shut_, over; void Paint(Texture2D f, Texture2D b) { block.SetTexture(FaceMap, f); block.SetTexture(BlinkMap, b); skin.SetPropertyBlock(block); }
+    public Transform HeadBone { get { Bind(); return head.t; } } public Quaternion HeadTurn => head.t.rotation * Quaternion.Inverse(head.rest);
 
     void Awake() { Bind(); }
 

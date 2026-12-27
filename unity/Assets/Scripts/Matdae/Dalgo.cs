@@ -41,7 +41,8 @@ public class Dalgo : Noli
         phase = "떼기"; bool armed = false; float t = 0, sp = 0, hisSp = 0; dip = 0; lookT = 3; tick = 0; int won = -2; float rest = 0; int hisAt = 0; bool hisRest = false; float hisLim = .6f;
         while (won < -1)
         {
-            float dt = Time.deltaTime; t += dt; if (!Held) armed = true; bool push = armed && Held && lick <= 0; var m = Turned(Pad.Aim(dt)) * .16f; tip += Vector2.ClampMagnitude(m, .14f * dt); tip = Vector2.ClampMagnitude(tip, Candy.R * 1.1f); sp = Mathf.Lerp(sp, m.magnitude / Mathf.Max(.001f, dt), 1 - Mathf.Exp(-12 * dt));
+            float dt = Time.deltaTime; t += dt; if (!Held) armed = true; bool push = armed && Held && lick <= 0; var m = Turned(Pad.Aim(dt)) * (2 * .205f * Mathf.Tan(Lens.fieldOfView * .5f * Mathf.Deg2Rad) / 1080 / .0004f) * (push ? .38f : .95f); tip += Vector2.ClampMagnitude(m, (push ? .14f : .9f) * dt);      // 꽂고 있을 때는 이쑤시개가 물려서 덜 감
+            tip = Vector2.ClampMagnitude(tip, Candy.R * 1.1f); sp = Mathf.Lerp(sp, m.magnitude / Mathf.Max(.001f, dt), 1 - Mathf.Exp(-12 * dt));
             if (!c[0].broke) { int r = tip.magnitude < Candy.R ? c[0].Poke(tip, push, sp, dt) : c[0].Poke(tip, false, 0, dt); Hear(0, r, dt); }
             if (!c[1].broke && !c[1].Clean)
             {

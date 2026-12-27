@@ -45,7 +45,7 @@ public class Paeng : Duel
     protected override void Keep()
     {
         if (fp || phase == "청룡") return; if (phase == "부품") { Dot(W(Spot(0)), .05f, .62f); for (int i = 0; i < 3; i++) Dot(W(Fan(i)), .05f, .62f); return; }
-        if (phase == "싸움" && near) { foreach (var v in view) if (v) Dot(v.transform.position, .05f, .80f); return; }
+        if ((phase == "싸움" || phase == "수") && near) { foreach (var v in view) if (v) Dot(v.transform.position, .05f, .80f); return; }
         for (int i = 0; i < 4; i++) Add(W(new Vector3((i % 2 * 2 - 1) * .19f, 0, (i / 2 * 2 - 1) * .19f)), phase == "겨누기" ? .60f : .88f); if (phase != "싸움") { Who(0, phase == "쏘기"); Who(1, phase == "쏘기"); }
     }
 
@@ -60,7 +60,7 @@ public class Paeng : Duel
                 yield return Round(); if (score[0] >= Goal || score[1] >= Goal) break;
                 phase = "사이"; talk.Hint("왼쪽 단추", "바로 쏘기", "Q", "부품 갈기"); bool armed = false; float t = 0; while (true) { t += Time.deltaTime; if (!Held) armed = true; if (armed && Click || Pad.Use) break; if (Pad.Again) { yield return Build(); break; } yield return null; } talk.Hint();
             }
-            yield return Finish(score[0] >= Goal ? 0 : 1); phase = "끝"; talk.Hint("E", "한 판 더", "Esc", "그만하기"); while (!Pad.Use) yield return null; talk.Hint(); me.Face(0); him.Face(0);
+            foxy = Mathf.Clamp(foxy + (score[0] >= Goal ? .14f : -.10f), .05f, .55f); yield return Finish(score[0] >= Goal ? 0 : 1); phase = "끝"; talk.Hint("E", "한 판 더", "Esc", "그만하기"); while (!Pad.Use) yield return null; talk.Hint(); me.Face(0); him.Face(0);
         }
     }
     void Marks() { for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, Goal, w, i => new Color(1, 1, 1, i < score[w] ? 1 : .26f), 86); } }
@@ -192,11 +192,13 @@ public class Paeng : Duel
     bool away; float awayT; public int kicks; [HideInInspector] public bool caught;
     IEnumerator Battle()
     {
-        phase = "싸움"; near = true; slowT = -1; bumpAt = Mathf.Min(bumpAt, rule.bumps.Count); hum0.Play(); hum1.Play(); cam.To(new Vector3(-.37f, .37f, 0), new Vector3(.025f, .01f, 0), 44, .8f, .15f); step[0] = step[1] = .05f; away = false; awayT = Random.Range(3.5f, 6); float talkT = 2.4f, t = 0; caught = false; bool closeCall = false;
+        phase = "싸움"; near = true; slowT = -1; bumpAt = Mathf.Min(bumpAt, rule.bumps.Count); hum0.Play(); hum1.Play(); cam.To(new Vector3(-.37f, .37f, 0), new Vector3(.025f, .01f, 0), 44, .8f, .15f); step[0] = step[1] = .05f; away = false; awayT = Random.Range(3.5f, 6); float talkT = 2.4f, t = 0; caught = false; bool closeCall = false; clashes = 0; clashT = 1.1f; int seen = rule.bumps.Count;
         while (!rule.Over)
         {
             float dt = Time.deltaTime, ut = Real.Dt; t += dt; slowT -= ut; bool dying = rule.s.Any(s => s.live && s.w < .13f); float want = slowT > 0 ? .16f : dying ? .55f : 1; pace = Mathf.MoveTowards(pace, want, ut * (want < pace ? 14 : 4)); Run(dt);
             var c = (rule.s[0].p + rule.s[1].p) / 2; cam.Focus(new Vector3(c.x, .04f, c.y)); hud.Bar(0, rule.s[0].w / top[0].Spin); hud.Bar(1, rule.s[1].w / top[1].Spin); Buzz(hum0, 0); Buzz(hum1, 1); me.See(view[0].transform.position); if (!away) him.See(view[1].transform.position);
+            // 세게 맞부딪히면 시간이 느려지고, 둘이 한꺼번에 수를 냄
+            clashT -= dt; if (rule.bumps.Count > seen) { bool big = false; for (; seen < rule.bumps.Count; seen++) big |= !rule.bumps[seen].rim && rule.bumps[seen].power > .16f; if (big && clashT <= 0 && clashes < 4 && !rule.Over && rule.s.All(q => q.live && q.w > .16f)) { yield return Clash(); seen = rule.bumps.Count; } }
             if (!closeCall && dying) { closeCall = true; me.Face(3); him.Face(3); Say(rule.s[0].w < rule.s[1].w ? 0 : 1, "버텨라, 버텨!", "안 돼, 조금만 더!", "돌아라, 돌아!"); }
             talkT -= dt; if (talkT < 0) { talkT = Random.Range(2.6f, 4.2f); int who = Random.Range(0, 2); if (!Talking(0) && !Talking(1)) Say(who, "가라!", "박아, 박아!", "밀어 버려!", "그렇지!", "돌아, 계속 돌아!"); me.Kick(1, -.4f); }
             // 몰래 차기
@@ -204,6 +206,20 @@ public class Paeng : Duel
             talk.Hint("R", away ? "판 툭 차기 (지금 안 본다)" : "판 툭 차기"); if (Pad.Sneak && t > .8f && kickT <= 0) { yield return Kick(); if (caught) break; } kickT -= dt; yield return null;
         }
         hud.Bar(0, -1); hud.Bar(1, -1); talk.Hint(); if (caught) yield return Busted(); else yield return Settle(); StartCoroutine(Quiet());
+    }
+    // ── 수 싸움 ── 위로 휙은 들이받기, 아래로 휙은 버티기, 옆으로 휙은 흘리기. 들이받기는 버티는 걸 밀어내고, 버티기는 흘리는 걸 막고, 흘리기는 들이받는 걸 헛돌게 함
+    // 덕배는 얼굴에 티가 남. 지고 나면 가끔 딴 얼굴을 함
+    public static readonly string[] Su = { "들이받기", "버티기", "흘리기" }; [HideInInspector] public int clashes, tell = -1, mine_ = -1, his_ = -1, bluff; public int wins; float clashT; readonly Hwik[] way = { new Hwik(), new Hwik(), new Hwik(), new Hwik() }; static readonly Vector2[] Dir = { Vector2.up, Vector2.down, Vector2.left, Vector2.right }; public static float foxy = .10f;
+    IEnumerator Clash()
+    {
+        clashes++; phase = "수"; mine_ = -1; his_ = Random.Range(0, 3); tell = Random.value < foxy ? (his_ + Random.Range(1, 3)) % 3 : his_; foreach (var h in way) h.Clear(); hud.Big("지금!", .5f, Gold); Snd("simjang", .5f, 1.5f); Snd("stretch", .3f, .6f); him.Face(tell == 0 ? 6 : tell == 1 ? 5 : 3); him.Go(tell == 0 ? Peer : tell == 1 ? Acting.Hips : Wow, 7, .5f); Say(1, tell == 0 ? new[] { "박는다!", "부딪혀!" } : tell == 1 ? new[] { "안 비켜!", "으읏!" } : new[] { "어어, 온다!", "피해, 피해!" });
+        talk.Hint("위로 휙", "들이받기", "아래로 휙", "버티기", "옆으로 휙", "흘리기"); cam.Punch(1.2f); float x = 0; const float Wait = 1.5f; while (x < Wait && mine_ < 0) { float ut = Real.Dt; x += ut; pace = Mathf.MoveTowards(pace, .035f, ut * 12); Run(Time.deltaTime); var c0 = (rule.s[0].p + rule.s[1].p) / 2; cam.Focus(new Vector3(c0.x, .04f, c0.y)); var d = Pad.Stroke(); for (int i = 0; i < 4; i++) if (way[i].Step(d, Dir[i], ut) && x > .10f) mine_ = Mathf.Min(i, 2); hud.Bar(0, rule.s[0].w / top[0].Spin); hud.Bar(1, rule.s[1].w / top[1].Spin); yield return null; }
+        talk.Hint(); int r = mine_ < 0 ? -1 : mine_ == his_ ? 0 : (mine_ + 1) % 3 == his_ ? 1 : -1; var a = rule.s[0]; var b = rule.s[1]; var n = (b.p - a.p).sqrMagnitude > 1e-6f ? (b.p - a.p).normalized : Vector2.right; var side = new Vector2(-n.y, n.x) * (Random.value < .5f ? 1 : -1); var at = new Vector3((a.p.x + b.p.x) / 2, .05f, (a.p.y + b.p.y) / 2);
+        // 낸 수가 팽이 움직임으로 보임
+        void Go(PaengRule.S q, int k, Vector2 to, float good) { if (k == 0) q.v = to * (.55f + .35f * good); else if (k == 1) q.v *= .15f; else q.v = side * (q == a ? 1 : -1) * .45f - to * .15f; } Go(a, mine_ < 0 ? 1 : mine_, n, r > 0 ? 1 : 0); Go(b, his_, -n, r < 0 ? 1 : 0); void Hurt(PaengRule.S q, float w, Vector2 to) { q.w = Mathf.Max(.10f, q.w - w); q.v = to; }
+        float quick = mine_ < 0 ? 0 : 1 - x / Wait; if (r > 0) { wins++; Hurt(b, .11f + .05f * quick, n * (.75f + .25f * quick)); a.w = Mathf.Min(a.w + .02f, 1); } else if (r < 0) Hurt(a, mine_ < 0 ? .08f : .12f, -n * .75f); else { a.w -= .035f; b.w -= .035f; }
+        last = $"수 싸움 나 {(mine_ < 0 ? "못 냄" : Su[mine_])}, 덕배 {Su[his_]}{(tell != his_ ? "(속임)" : "")} -> {(r > 0 ? "이김" : r < 0 ? "밀림" : "비김")} {x:0.00}초"; hud.Big(mine_ < 0 ? "늦었다!" : Su[mine_] + (r > 0 ? "!" : r == 0 ? "..." : ""), .7f, r > 0 ? Gold : Pale); Snd(r == 0 ? "clang" : "ttakbig", 1, r > 0 ? 1.15f : .85f); puffs.Spark(at, Vector3.up, r == 0 ? 14 : 34); StartCoroutine(Flash(new Vector2(at.x, at.z), r == 0 ? .4f : 1)); cam.Shake(r == 0 ? .3f : .7f); Rumble(r == 0 ? .4f : 1, .18f); me.Kick(1, r < 0 ? .5f : -.5f); him.Kick(1, r > 0 ? .5f : -.5f); him.Face(r > 0 ? 4 : r < 0 ? 2 : 5); me.Face(r > 0 ? 6 : r < 0 ? 3 : 5);
+        for (x = 0; x < .42f; x += Real.Dt) { pace = Mathf.MoveTowards(pace, x < .10f ? .02f : .22f, Real.Dt * 14); Run(Time.deltaTime); yield return null; } if (r != 0) Say(r > 0 ? 1 : 0, r > 0 ? new[] { "어, 어, 야!", "아 그걸 읽냐." } : new[] { "으악, 밀린다!", "아, 잘못 냈다." }); him.Go(Peer, 2.4f, .8f); him.Face(0); me.Face(0); clashT = 1.7f; phase = "싸움"; tell = -1;
     }
     float kickT;
     void Buzz(AudioSource a, int i) { var s = rule.s[i]; float k = s.live ? Mathf.Clamp01(s.w) : 0; a.volume = Mathf.MoveTowards(a.volume, .16f * k, Real.Dt * 2); a.pitch = Mathf.Max(.1f, (.55f + 1.25f * k) * (1 + .05f * i) * Mathf.Lerp(.6f, 1, pace)); }

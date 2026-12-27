@@ -9,7 +9,7 @@ public class Menu : MonoBehaviour
     public Item[] items; public Talk talk; public Toucher boy; public FollowCam cam; public Transform[] spots; public AudioSource ear; public Sprite paper, key;
     static readonly Color Ink = new Color32(51, 34, 31, 255), Soft = new Color32(134, 92, 70, 255); RectTransform root, tip; CanvasGroup all, tipG; RectTransform[] card; Vector2[] spot; int at; Vector2 cur; float show; public bool open; bool armed;
 
-    int Wide => items.Length <= 8 ? 4 : items.Length <= 15 ? 5 : 6; int Rows => (items.Length + Wide - 1) / Wide; float Small => Mathf.Min(.87f, 1760f / (392 * Wide), 850f / (352 * Rows));      // 많아지면 한 줄에 더 넣고 작게
+    int Wide => items.Length <= 8 ? 4 : items.Length <= 15 ? 5 : items.Length <= 18 ? 6 : 7; int Rows => (items.Length + Wide - 1) / Wide; float Small => Mathf.Min(.87f, 1760f / (392 * Wide), 850f / (352 * Rows));      // 많아지면 한 줄에 더 넣고 작게
     void Awake()
     {
         var c = gameObject.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 20; var s = gameObject.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1; root = (RectTransform)transform;

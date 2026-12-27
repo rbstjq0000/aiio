@@ -28,15 +28,15 @@ public class Muk : Noli
 
     void Fingers(float dt) { var at = new Vector3(-.215f + finger.x,   .704f - .020f * Mathf.Max(down[0], down[1], down[2]), finger.y); son.Put(W(at), stage.TransformDirection(new Vector3(1, 0, .18f)), Son.Point, -8, 38, Son.Point); }
     int Over_() { int k = Mathf.Clamp(Mathf.RoundToInt(-finger.y / .115f) + 1, 0, 2); return Mathf.Abs(finger.y + (k - 1) * .115f) < .044f && Mathf.Abs(finger.x) < .05f ? k : -1; }
-    void Move_(float dt) { finger += Vector2.ClampMagnitude(Turned(Pad.Aim(dt)), 1.4f * dt); finger = new Vector2(Mathf.Clamp(finger.x, -.05f, .06f), Mathf.Clamp(finger.y, -.17f, .17f)); Fingers(dt); }
+    void Move_(float dt) { finger += Slide2(finger, .70f, Pad.Stroke()); finger = new Vector2(Mathf.Clamp(finger.x, -.05f, .06f), Mathf.Clamp(finger.y, -.17f, .17f)); Fingers(dt); }
     bool wasHeld; bool Press(int w, out int k) { k = -1; if (w == 0) { bool p = Held && !wasHeld; wasHeld = Held; if (!p) return false; k = Over_(); if (k < 0) return false; } else { Vector2 m = default; bool q = false; float wh = 0; hisT += Time.deltaTime; Brain(skill1, hisT, ref m, ref q, ref wh); if (!q) return false; k = want < 0 ? 1 : want; } down[k] = 1; Snd("click", .7f, .9f); return true; }
 
     int Next() { int r = Random.Range(0, 3); if (prev < 0 || Random.value > .74f) return r; return habit switch { 0 => prev, 1 => (prev + 2) % 3, _ => (prev + 1) % 3 }; }      // 0 묵 1 찌 2 빠. 묵은 찌를, 찌는 빠를, 빠는 묵을 이김
     static int Beat(int a, int c) => a == c ? 0 : (a + 1) % 3 == c ? 1 : -1;
     protected override IEnumerator Match()
     {
-        Wipe(); habit = Random.Range(0, 3); prev = -1; seen.Clear(); medal[0] = medal[1] = 0; coins = 5; who = 0; Dark(); if (!met) { met = true; Say(1, "저 기계도 버릇이 있다. 잘 봐라."); yield return new WaitForSeconds(1.3f); }
-        for (int c = 0; c < 10; c++) { who = c % 2; coins = 5 - c / 2; yield return Coin_(); } last = $"메달 나 {medal[0]}, 덕배 {medal[1]}, 버릇: {Habit[habit]}"; int w = medal[0] > medal[1] ? 0 : medal[1] > medal[0] ? 1 : -1; score[0] = w == 0 ? 1 : 0; score[1] = w == 1 ? 1 : 0; hud.Tag();
+        Wipe(); habit = Random.Range(0, 3); prev = -1; angry = 0; seen.Clear(); medal[0] = medal[1] = 0; coins = 5; who = 0; Dark(); if (!met) { met = true; Say(1, "저 기계도 버릇이 있다. 잘 봐라."); yield return new WaitForSeconds(1.3f); }
+        for (int c = 0; c < 10; c++) { who = c % 2; coins = 5 - c / 2; hisBang = Random.value < skill1 ? 1 : 0; yield return Coin_(); } last = $"메달 나 {medal[0]}, 덕배 {medal[1]}, 버릇: {Habit[habit]}"; int w = medal[0] > medal[1] ? 0 : medal[1] > medal[0] ? 1 : -1; score[0] = w == 0 ? 1 : 0; score[1] = w == 1 ? 1 : 0; hud.Tag();
         yield return Result(w, $"{medal[0]} 대 {medal[1]}", w == 0 ? new[] { "메달로 쫀드기 사 줄 거지?", "그 기계 내가 길들여 놓은 거다." } : w == 1 ? new[] { "메달 부자 됐다!", "감이다, 감." } : new[] { "똑같네. 한 판 더 해." }); skill1 = Mathf.Clamp(skill1 + (w == 0 ? .12f : w == 1 ? -.10f : 0), .1f, .95f);
     }
     void Tally() => hud.Tag($"메달 {medal[0]} : {medal[1]}", $"{(who == 0 ? "나" : "덕배")}, 남은 동전 {coins}");
@@ -52,12 +52,29 @@ public class Muk : Noli
         if (kind < 0) { phase = who + "졌음"; Snd("lose", .35f, 1.3f); last = $"{(who == 0 ? "나" : "덕배")} 짐"; if (who == 1) { him.Face(4); Say(1, "아, 백 원!", "이거 고장이다."); } yield return Wait_(.8f); }
         else
         {
-            phase = who + "숫자"; now = "숫자"; hisT = 0; Snd("yay", .4f, 1.5f); Dark(); On(3, 1); if (who == 0) talk.Hint("왼쪽 단추", "멈추기"); float at = Random.Range(0, 12), t = 0; spinAt = (int)at; int stop = -1; float left = 0; wasHeld = true; const float Fast = 11.5f;
-            while (true) { float dt = Time.deltaTime; t += dt; float sp = stop < 0 ? Fast : Mathf.Lerp(2.2f, Fast * .8f, Mathf.Clamp01(left / Slide)); at += sp * dt; int k = (int)at; if (k != spinAt) { spinAt = k; Snd("click", .30f, 1.6f + (k % 12 == 11 ? .5f : 0)); if (stop >= 0) left--; } for (int i = 0; i < 12; i++) On(6 + i, i == k % 12 ? 1 : i == (k + 11) % 12 ? .3f : 0); if (who == 0) Move_(dt); if (stop < 0 && t > .5f && (Press(who, out _) || t > 6)) { stop = k; left = Slide; } if (stop >= 0 && left <= 0) break; yield return null; }
-            int won = Ring_[spinAt % 12]; medal[who] += won; last = $"{(who == 0 ? "나" : "덕배")} 이김, 메달 {won}"; hud.Big(won == 20 ? "스무 개!" : won + "개!", 1.1f, who == 0 ? Gold : Pale); if (won >= 7) { Snd("win", .7f); cam.Shake(.25f); Rumble(.8f, .3f); } else Snd("ting", .7f); phase = who + "메달"; now = "메달"; for (int i = 0; i < won; i++) { On(6 + spinAt % 12, i % 2); StartCoroutine(Medal(i)); for (float x = 0; x < (won > 7 ? .055f : .10f); x += Time.deltaTime) { if (who == 0) Move_(Time.deltaTime); yield return null; } } On(6 + spinAt % 12, 1); Tally(); if (won >= 7) Say(1, who == 0 ? "우와, 터졌다!" : "나왔다, 나왔다!"); if (who == 1) him.Face(2); yield return Wait_(.8f);
+            phase = who + "숫자"; now = "숫자"; hisT = 0; Snd("yay", .4f, 1.5f); Dark(); On(3, 1); if (who == 0) talk.Hint("왼쪽 단추", "멈추기"); bang = 0; float bangT = 0; bool fired = false; float at = Random.Range(0, 12), t = 0; spinAt = (int)at; int stop = -1; float left = 0; wasHeld = true; const float Fast = 11.5f;
+            while (true) { float dt = Time.deltaTime; t += dt; float sp = stop < 0 ? Fast : Mathf.Lerp(2.2f, Fast * .8f, Mathf.Clamp01(left / Slide)); at += sp * dt; int k = (int)at; if (k != spinAt) { spinAt = k; Snd("click", .30f, 1.6f + (k % 12 == 11 ? .5f : 0)); if (stop >= 0) left--; } for (int i = 0; i < 12; i++) On(6 + i, i == k % 12 ? 1 : i == (k + 11) % 12 ? .3f : 0); if (who == 0) Move_(dt); if (stop < 0 && t > .5f && (Press(who, out _) || t > 6)) { stop = k; left = Slide; if (who == 0) talk.Hint("R", "옆구리 치기"); }
+                // 불이 멎기 전에 기계 옆구리를 치면 한 칸 더 감. 세 번째부터는 아저씨가 봄
+                bangT -= dt; if (stop >= 0 && left > 0 && bangT <= 0 && (who == 0 ? Pad.Sneak : hisBang > 0 && left <= 1.5f)) { bangT = .35f; if (who == 1) hisBang--; bang++; angry += who == 0 ? 1 : 0; Snd("kung", .7f, 1.3f); cam.Shake(.35f); Rumble(.6f, .08f); left++; StartCoroutine(Bang_()); if (who == 0 && angry > 2 && Random.value < .5f) { fired = true; break; } } if (stop >= 0 && left <= 0) break; yield return null; }
+            if (fired) { angry = 0; Snd("whoosh", .3f); for (int i = 0; i < 12; i++) On(6 + i, 0); talk.Tell(Boss_(), "야, 기계 치지 마라!", false, true); hud.Big("꺼졌다", 1, Pale); him.Face(3); last = "나 기계 치다 걸림"; yield return Wait_(1.4f); him.Face(0); talk.Hint(); yield break; }
+            int won = Ring_[spinAt % 12]; if (who == 0 ? won < 20 : won < 20 && won > 1 && medal[1] < medal[0]) { bool go = false; yield return Double(won, r => { go = r > 0; won = r; }); if (!go) { last = (who == 0 ? "나" : "덕배") + " 두 배 걸었다 다 잃음"; if (who == 1) { him.Face(0); yield return Let(him); him.Go(Acting.Watch); } talk.Hint(); yield break; } } medal[who] += won; last = $"{(who == 0 ? "나" : "덕배")} 이김, 메달 {won}"; hud.Big(won == 20 ? "스무 개!" : won + "개!", 1.1f, who == 0 ? Gold : Pale); if (won >= 7) { Snd("win", .7f); cam.Shake(.25f); Rumble(.8f, .3f); } else Snd("ting", .7f); phase = who + "메달"; now = "메달"; for (int i = 0; i < won; i++) { On(6 + spinAt % 12, i % 2); StartCoroutine(Medal(i)); for (float x = 0; x < (won > 7 ? .055f : .10f); x += Time.deltaTime) { if (who == 0) Move_(Time.deltaTime); yield return null; } } On(6 + spinAt % 12, 1); Tally(); if (won >= 7) Say(1, who == 0 ? "우와, 터졌다!" : "나왔다, 나왔다!"); if (who == 1) him.Face(2); yield return Wait_(.8f);
         }
         if (who == 1) { him.Face(0); yield return Let(him); him.Go(Acting.Watch); } talk.Hint();
     }
+    // 두 배. 딴 메달을 받을지, 기계랑 한 번 더 붙어서 두 배로 만들지. 지면 하나도 못 받음. 두 번까지
+    IEnumerator Double(int won, System.Action<int> done)
+    {
+        for (int round = 0; round < 2; round++)
+        {
+            phase = who + "걸기"; now = "걸기"; hisT = 0; wasHeld = true; Dark(); for (int i = 0; i < 12; i++) if (i % 2 == round % 2) On(6 + i, .5f); hud.Tag($"메달 {won}개", $"이기면 {won * 2}개, 지면 없음"); if (who == 0) talk.Hint("왼쪽 단추", "묵 찌 빠 내고 두 배", "E", "그냥 받기"); int mine = -1; float t = 0; bool take = false; Snd("ting", .3f, 1.6f);
+            while (mine < 0 && !take) { float dt = Time.deltaTime; t += dt; for (int i = 0; i < 3; i++) On(i, (int)(t * 7) % 3 == i ? .7f : .1f); if (who == 0) { Move_(dt); take = Pad.Use || t > 9; if (Press(0, out int k) && t > .3f) mine = k; } else { if (t > .8f) { if (Random.value < .5f || round > 0) take = true; else mine = Random.Range(0, 3); } } yield return null; }
+            if (take) { done(won); talk.Hint(); yield break; } int its = Next(); prev = its; seen.Add(its); Dark(); On(its, 1); Snd("ttak", .5f, 1.2f); hud.Tag($"{Say_[mine]} : {Say_[its]}", $"{won}개 걸었음"); int kind = Beat(mine, its); On(3 + (kind == 1 ? 0 : kind == 0 ? 1 : 2), 1); yield return Wait_(.7f); if (kind == 0) { round--; continue; }
+            if (kind < 0) { Snd("lose", .4f, 1.2f); hud.Big("다 날렸다", 1, Pale); him.Face(who == 0 ? 2 : 4); Say(1, who == 0 ? new[] { "그냥 받지 그랬냐.", "크크, 욕심쟁이." } : new[] { "아 왜 또 걸었지.", "안 돼, 내 메달!" }); done(0); yield return Wait_(1); him.Face(0); yield break; } won *= 2; Snd("yay", .5f, 1.4f); hud.Big(won + "개!", .8f, Gold); yield return Wait_(.5f);
+        }
+        done(won);
+    }
+    Transform boss; Transform Boss_() { if (!boss) { var g = GameObject.Find("문방구 아저씨"); if (g) boss = g.transform; else { boss = new GameObject("아저씨 목소리").transform; boss.position = W(new Vector3(.4f, 1.3f, .9f)); } } return boss; }
+    int bang, angry, hisBang; IEnumerator Bang_() { if (who == 0) { var f = finger; for (float x = 0; x < .16f; x += Time.deltaTime) { finger = f + new Vector2(.02f, -.10f) * Mathf.Sin(x / .16f * Mathf.PI); yield return null; } finger = f; } else { him.Kick(1, -.5f); yield break; } }
     static readonly Acting.Pose Lean_ = new Acting.Pose().Hip(0, -.05f, .02f, 14, 20).Back(8, 6, 0, 6, 6, 0).Head(-4).Hand(.10f, .62f, .34f, -.13f, .56f, .05f).Elbow(.9f, 1.1f, .2f, .3f).Foot(.03f, 0, .05f, -.03f, 0, -.05f).Tip(0, 0, 12, -10);
     IEnumerator Wait_(float s) { for (float x = 0; x < s; x += Time.deltaTime) { if (who == 0) Move_(Time.deltaTime); yield return null; } }
     IEnumerator Medal(int i)
@@ -75,6 +92,7 @@ public class Muk : Noli
             if (want < 0) { var guess = new int[3]; for (int h = 0; h < 3; h++) for (int i = 1; i < seen.Count; i++) if (seen[i] == (h == 0 ? seen[i - 1] : h == 1 ? (seen[i - 1] + 2) % 3 : (seen[i - 1] + 1) % 3)) guess[h]++; int best = 0; for (int h = 1; h < 3; h++) if (guess[h] > guess[best]) best = h; int its = prev < 0 || Random.value > skill ? Random.Range(0, 3) : best == 0 ? prev : best == 1 ? (prev + 2) % 3 : (prev + 1) % 3; want = (its + 2) % 3; slip = Bell() * Mathf.Lerp(.16f, .022f, skill); }
             var to = new Vector2(0, -(want - 1) * .115f) - finger; if (mine) mv = Px(to); press = t > .7f && (!mine || to.magnitude < .012f) && Mathf.Repeat(t, .3f) < .1f;
         }
+        else if (now == "걸기") { if (want < 0) { want = Random.Range(0, 3); if (seen.Count > 3 && Random.value < skill) want = ((habit == 0 ? prev : habit == 1 ? (prev + 2) % 3 : (prev + 1) % 3) + 2) % 3; } var to = new Vector2(0, -(want - 1) * .115f) - finger; if (mine) mv = Px(to); press = t > .8f && to.magnitude < .012f && Mathf.Repeat(t, .3f) < .1f; }
         else if (now == "숫자") { float to = 11.45f - Slide - (spinAt % 12) + slip * 11.5f; press = t > .8f && to < .5f && to > -.6f; }
     }
 }

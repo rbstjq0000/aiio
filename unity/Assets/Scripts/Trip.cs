@@ -14,6 +14,9 @@ public class Trip : MonoBehaviour
         if (Busy) return; Busy = true; if (!one) { one = new GameObject("오가는 길").AddComponent<Trip>(); DontDestroyOnLoad(one.gameObject); one.Make(); } at = spot; one.word.font = font; one.word.text = name; one.StartCoroutine(one.Go(scene));
     }
 
+    // 장면은 그대로 두고 잠깐 깜깜하게. 벌서러 나갈 때처럼 자리가 훌쩍 바뀔 때
+    public static IEnumerator Dark(bool on, float s = .25f) { if (Busy) yield break; if (!one) { one = new GameObject("오가는 길").AddComponent<Trip>(); DontDestroyOnLoad(one.gameObject); one.Make(); } one.word.text = ""; for (float t = 0; t < s; t += Real.Dt) { one.Set(on ? t / s : 1 - t / s); yield return null; } one.Set(on ? 1 : 0); }
+
     void Make()
     {
         var c = gameObject.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 50; var s = gameObject.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1;

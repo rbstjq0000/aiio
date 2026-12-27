@@ -26,19 +26,19 @@ public class Bi : Noli
     public Vector3 Hand => new Vector3(.02f + h.x, 1.095f + h.x * .34f - .05f * sag, .02f + (h.y - .135f) * (.48f + h.x) / .48f);
     void Hold(float dt)
     {
-        var a = Pad.Stroke() / .0004f; const float k = .00064f; var was = h; h += new Vector2(a.y, -a.x) * k; h.x = Mathf.Clamp(h.x, -.18f, .30f); h.y = Mathf.Clamp(h.y, -.16f, .26f); var raw = new Vector2(a.y, -a.x) * k / Mathf.Max(dt, .004f); hv = Vector2.Lerp(hv, raw, 1 - Mathf.Exp(-dt / .018f)); if (hv.x > .3f) peak = Mathf.Max(peak, hv.x); else peak = Mathf.MoveTowards(peak, 0, dt * 4);
+        var st = Pad.Stroke(); bool go = hw.Step(st, Vector2.up, dt); var a = st / .0004f; float k = 2 * Mathf.Max(.3f, Vector3.Dot(W(Hand) - cam.transform.position, cam.transform.forward)) * Mathf.Tan(Lens.fieldOfView * .5f * Mathf.Deg2Rad) / 1080 * .85f; if (puff > 0) go = false; var was = h; h += new Vector2(a.y, -a.x) * k; h.x = Mathf.Clamp(h.x, -.18f, .30f); h.y = Mathf.Clamp(h.y, -.16f, .26f); var raw = new Vector2(a.y, -a.x) * k / Mathf.Max(dt, .004f); hv = Vector2.Lerp(hv, raw, 1 - Mathf.Exp(-dt / .018f)); if (hv.x > .3f) peak = Mathf.Max(peak, hv.x); else peak = Mathf.MoveTowards(peak, 0, dt * 4);
         int w = Pad.Wheel; if (w != 0) { int n = Mathf.Clamp(trim - w, 0, BiRule.Trims - 1); if (n != trim) { trim = n; Snd("fold", .4f, 1.1f + .08f * n); Tag(); } }
         if (Pad.Sneak && breath <= 0 && puff <= 0) { puff = .9f; Snd("blow", .55f, 1.15f); if (Random.value < .5f) Later("그거 한다고 더 가냐?", "나도 해야지. 하아."); } if (puff > 0) { puff -= dt; if (puff <= 0) breath = 1; }
         float up = Mathf.Sin(Mathf.Clamp01(puff / .9f) * Mathf.PI); var at = Vector3.Lerp(Hand, behind ? L(me.folk.Mouth) + new Vector3(.12f, .01f, -.02f) : new Vector3(-.17f, 1.10f, -.03f), up); var f = Vector3.Slerp(new Vector3(1, .10f, Mathf.Clamp(hv.y * .15f, -.3f, .3f)).normalized, new Vector3(-.55f, .5f, .1f).normalized, up * .8f); var u = Vector3.ProjectOnPlane(new Vector3(0, 1, -h.y * .5f), f).normalized; Pose(mine, at, f, u, trim); Pinch(at, f, u);
-        if (puff <= 0 && peak > .40f && (h.x > .17f && hv.x > .30f || h.x > -.02f && hv.x < peak * .62f)) Let();
+        if (go) Let();
     }
     // 등 뒤에서 볼 때 던지는 몸. 뒤로 뺄 때 젖히고 앞으로 밀 때 한 발 나감
     void Throwing() { float s = Mathf.Clamp(h.x / .30f, -1, 1); foot[0] = new Vector3(-.25f + .12f * Mathf.Max(0, s), foot[0].y, .10f); me.Go(new Acting.Pose().Hip(0, -.03f, .03f * s, 2 + 8 * s, -12 * s).Back(-3 + 8 * s, -8 * s, 0, -2 + 6 * s, -8 * s, 0).Head(-4).Hand(.17f, .61f, .04f, -.24f, .66f, .10f - .12f * s).Foot(.03f, 0, -.13f, -.03f, 0, .15f).Tip(10 * Mathf.Max(0, s), 0), 7, .9f); me.See(W(new Vector3(6, .9f, h.y))); }
     void Pinch(Vector3 at, Vector3 f, Vector3 u) { son.Put(W(at + f * .010f - u * .050f + Vector3.Cross(u, f) * .002f), stage.TransformDirection((f * .85f + new Vector3(0, .42f, .32f)).normalized), Son.Pinch, 52, 0, Son.Pinch); }
-    float Speed => 10.8f * (1 - Mathf.Exp(-peak / .95f));
+    readonly Hwik hw = new Hwik(); float Speed => Mathf.Lerp(3.6f, 10.4f, hw.power);
     void Let()
     {
-        float yaw = Mathf.Clamp(Mathf.Atan2(hv.y, Mathf.Max(hv.x, .2f)) * .75f, -.6f, .6f), s = Speed; rule.kind = BiRule.Kinds[kind]; rule.trim = trim; rule.asym = asym * (breath > 0 ? .4f : 1); rule.Throw(Hand, s, yaw, .10f, yaw * .7f); thrown = true; Snd("sarak", .5f + s * .05f, .85f + s * .03f); Rumble(.3f, .07f); cam.Punch(.3f + s * .06f); last = $"던짐 {rule.kind.name} 뒷날개 {trim} {s:0.0}m/s 옆 {yaw * 57:0}도 바람 {wind.x:0.0}";
+        float yaw = Mathf.Clamp(Mathf.Atan(-hw.side) * .75f, -.6f, .6f), s = Speed; rule.kind = BiRule.Kinds[kind]; rule.trim = trim; rule.asym = asym * (breath > 0 ? .4f : 1); rule.Throw(Hand, s, yaw, .10f, yaw * .7f); thrown = true; Snd("sarak", .5f + s * .05f, .85f + s * .03f); Rumble(.3f, .07f); cam.Punch(.3f + s * .06f); last = $"던짐 {rule.kind.name} 뒷날개 {trim} {s:0.0}m/s 옆 {yaw * 57:0}도 바람 {wind.x:0.0}";
     }
     void Later(params string[] s) => StartCoroutine(After(.7f, () => { if (on) Say(1, s); }));
     void Tag() => hud.Tag($"{WindName}  {TrimName[trim]}" + (best[0] + best[1] > 0 ? $"  나 {BiRule.Steps(best[0])}  덕배 {BiRule.Steps(best[1])}" : ""));
@@ -54,7 +54,7 @@ public class Bi : Noli
     }
     IEnumerator Mine()
     {
-        phase = "던지기"; mine = Make(kind); thrown = false; h = new Vector2(-.02f, 0); hv = Vector2.zero; peak = puff = breath = 0; bt = 0; plan = -1; asym = Bell() * .75f; me.reachW = 0; cam.To(Eye0, new Vector3(2.5f, .95f, 0), Fov0, 0, .2f); cam.Cut(); Tag(); talk.Hint("앞으로 휙", "던지기", "휠", "뒷날개 꺾기", "R", "입김 불기"); float tag = 0;
+        phase = "던지기"; mine = Make(kind); thrown = false; h = new Vector2(-.02f, 0); hw.Clear(); hv = Vector2.zero; peak = puff = breath = 0; bt = 0; plan = -1; asym = Bell() * .75f; me.reachW = 0; cam.To(Eye0, new Vector3(2.5f, .95f, 0), Fov0, 0, .2f); cam.Cut(); Tag(); talk.Hint("앞으로 휙", "던지기", "휠", "뒷날개 꺾기", "R", "입김 불기"); float tag = 0;
         while (!thrown) { float dt = Time.deltaTime; if ((tag += dt) > .5f) { tag = 0; Tag(); } sag = Mathf.MoveTowards(sag, 0, dt); him.See(mine.t.position); if (Turned_) { Behind(rear); cam.To(Eye0, new Vector3(2.5f, .95f, 0), Fov0, 0, .2f); cam.Cut(); } Hold(dt); if (behind) Throwing(); yield return null; }
         talk.Hint(); phase = "날아감"; now = mine; yield return Fly(0, 0);
     }
@@ -89,8 +89,8 @@ public class Bi : Noli
         float dt = Time.deltaTime; bt += dt; if (phase == "고르기") { if (plan < 0) { plan = 1; bt = 0; if (Random.value < .6f) wheel = Random.value < .5f ? 120 : -120; } press = bt > .9f && Mathf.Repeat(bt, .4f) < .1f; }
         else if (phase == "던지기" && !thrown)
         {
-            if (plan < 0) { plan = 1; bt = 0; var b = BiRule.Best(BiRule.Kinds[kind], wind, skill > .4f ? -1 : trim); wantT = b.trim; float s = Mathf.Clamp(Mathf.Min(b.speed, 10) * (1 + Bell() * Mathf.Lerp(.45f, .05f, skill)), 3.8f, 10.4f); planV = -.95f * Mathf.Log(1 - s / 10.8f); planZ = Bell() * Mathf.Lerp(.28f, .03f, skill); }
-            if (bt < .4f || trim != wantT) { if (trim != wantT && Time.frameCount % 6 == 0) wheel = trim < wantT ? 120 : -120; mv = new Vector2(0, -(h.x + .16f) / .00064f * .15f); } else mv = new Vector2(-planZ, 1) * (planV / .00064f * dt);
+            if (plan < 0) { plan = 1; bt = 0; var b = BiRule.Best(BiRule.Kinds[kind], wind, skill > .4f ? -1 : trim); wantT = b.trim; float s = Mathf.Clamp(Mathf.Min(b.speed, 10) * (1 + Bell() * Mathf.Lerp(.45f, .05f, skill)), 3.8f, 10.4f); planV = Hwik.Speed(Mathf.InverseLerp(3.6f, 10.4f, s)) / .0004f; planZ = Bell() * Mathf.Lerp(.28f, .03f, skill); }
+            if (bt < .4f || trim != wantT) { if (trim != wantT && Time.frameCount % 6 == 0) wheel = trim < wantT ? 120 : -120; mv = new Vector2(0, -(h.x + .16f) / .00064f * .15f); } else mv = new Vector2(-planZ, 1) * (planV * dt);
         }
     }
 }

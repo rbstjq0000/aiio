@@ -62,29 +62,35 @@ public class Toucher : MonoBehaviour
     // ── 하드 ──
     public void Take(Transform stick, Transform ice, string taste, System.Action done)
     {
-        this.stick = stick; this.ice = ice; this.done = done; left = 1; prize = Random.value < .25f ? "한 개 더" : "꽝"; bites = 0; next = 2.2f; raise = 0;
+        this.stick = stick; this.ice = ice; this.done = done; left = 1; prize = Random.value < .25f ? "한 개 더" : "꽝"; bites = act = 0; next = 1.2f; raise = 0; fix = Vector3.zero;
         foreach (var q in new[] { stick, ice }) { q.gameObject.SetActive(true); q.SetParent(body.palm, true); q.localPosition = Vector3.zero; q.localRotation = Quaternion.identity; }
-        full = ice.localScale;
+        ip?.Back(); ip = new Ip(ice, new Color(.97f, .985f, 1), .8f, .75f);
         this.taste = taste;
     }
 
-    string taste; Vector3 full; int bites; float next, raise, hold; const int Bites = 6;
+    string taste; int bites, act; float next, raise, hold, tugT; Vector3 fix; Ip ip; const int Bites = 6;
+    // 문 자리. 위에서부터 왼쪽, 오른쪽 귀퉁이 차례로
+    Vector3 Spot(int i) => new Vector3(i % 2 == 0 ? -.013f : .013f, .092f - .031f * (i / 2) - (i % 2 == 0 ? 0 : .006f), 0);
 
-    // 가슴 앞에 들고 다니다가 몇 초마다 한 입
+    // 가슴 앞에 들고 다니다가 한 입. 입에 대고, 이로 물고 당기면 뚝 부러지고, 씹다가 이가 시림
     void Eat(float dt)
     {
-        var g = body.grip[0]; hold = Mathf.MoveTowards(hold, 1, dt * 3); next -= dt; bool bite = next < .75f && next > .1f; float was = raise; raise = Mathf.MoveTowards(raise, bite ? 1 : 0, dt * 3.4f);
-        if (raise >= 1 && was < 1 && left > 0)
+        var g = body.grip[0]; var n = Nyam.Of(body); hold = Mathf.MoveTowards(hold, 1, dt * 3); next -= dt; var at = ice.TransformPoint(Spot(Mathf.Min(bites, Bites - 1)));
+        if (act == 0) { raise = Mathf.MoveTowards(raise, 0, dt * 2.6f); fix = Vector3.Lerp(fix, Vector3.zero, 1 - Mathf.Exp(-6 * dt)); if (next < 0 && left > 0 && !n.Full && hold >= 1) { act = 1; tugT = 0; } }
+        else if (act == 1) { tugT += dt; raise = Mathf.MoveTowards(raise, 1, dt * 2.9f); if (raise > .4f) fix += (n.Lips + n.Way * .004f - at) * (1 - Mathf.Exp(-13 * dt)); n.Come(at, .85f); if (raise >= 1 && ((at - n.Lips).magnitude < .013f || tugT > 1.1f)) { act = 2; tugT = 0; Sfx.Play(ear, "tok", .2f, 1.8f); } }
+        else
         {
-            bites++; left = 1 - bites / (float)Bites; ice.localScale = new Vector3(full.x, full.y * Mathf.Max(left, .001f), full.z); if (left <= .01f) ice.gameObject.SetActive(false); Sfx.Play(ear, "bite", .7f, Random.Range(.9f, 1.15f)); if (bites == 1) Me(taste);
+            tugT += dt / .26f; n.tug = Mathf.Min(1, tugT * 1.2f) * .8f; fix += (Vector3.down * .030f + n.Way * .040f) * dt; if (tugT >= 1)
+            {
+                n.Snap(.8f); ip.Bite(at, Vector3.down, ice.right, .0165f); n.Bite(bites % 3 == 0 ? Nyam.Eoreum : Nyam.Eoreum2, .7f); bites++; left = 1 - bites / (float)Bites; if (bites == 1) Me(taste); if (left <= .01f) ice.gameObject.SetActive(false); act = 0; next = Random.Range(1.7f, 2.9f);
+            }
         }
-        if (next < 0)
+        if (next < 0 && left <= .01f)
         {
-            if (left > .01f) next = Random.Range(2.2f, 3.6f);
-            else if (prize != null) { Me(prize == "꽝" ? "꽝이다." : "어, 한 개 더!"); if (prize != "꽝") StartCoroutine(Won()); prize = null; next = 2.4f; }
-            else { stick.gameObject.SetActive(false); stick = null; hold = 0; g.w = 0; done?.Invoke(); return; }
+            if (prize != null) { Me(prize == "꽝" ? "꽝이다." : "어, 한 개 더!"); if (prize != "꽝") StartCoroutine(Won()); prize = null; next = 2.4f; }
+            else { ip.Back(); stick.gameObject.SetActive(false); stick = null; hold = 0; g.w = 0; done?.Invoke(); return; }
         }
-        PoseHand(raise, hold);
+        PoseHand(raise, hold); g.at += fix * raise;
     }
 
     IEnumerator Won() { yield return new WaitForSeconds(1.6f); Lady(true, "또 나왔니. 너 때문에 망하겠다, 망하겠어.", "아이고, 삼백 원 날아갔네. 삼백 원."); }

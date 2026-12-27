@@ -6,7 +6,7 @@ using UnityEngine;
 // 사람은 이름_C 밝은 색, 이름_S 그늘 색, 이름_F 얼굴, 이름_B 눈 감은 얼굴. 나머지는 이름_C 색, 이름_N 결, 이름_M은 빨강=쇠 초록=그늘 파랑=매끈함. 유니티는 매끈함을 투명 자리에서 읽어서 옮겨 줌
 public class ArtImport : AssetPostprocessor
 {
-    bool Ours => assetPath.StartsWith("Assets/Art/");
+    bool Ours => assetPath.StartsWith("Assets/Art/") || assetPath.StartsWith("Assets/Resources/Nyam/") || assetPath.StartsWith("Assets/Resources/Uteum/");
     public override uint GetVersion() => 7;
 
     void OnPreprocessModel()
@@ -36,7 +36,7 @@ public class ArtImport : AssetPostprocessor
         t.alphaSource = TextureImporterAlphaSource.None;
         if (n.EndsWith("_N")) t.textureType = TextureImporterType.NormalMap;
         else if (n.EndsWith("_M")) { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromGrayScale; }
-        bool face = n.EndsWith("_B") || n.Length > 3 && (n.EndsWith("_F") || n[n.Length - 3] == '_' && n[n.Length - 2] == 'F'); if (face) { t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = true; }
+        bool face = n.EndsWith("_B") || n.StartsWith("pul_") || n.StartsWith("cham_") || n.Length > 3 && (n.EndsWith("_F") || n[n.Length - 3] == '_' && n[n.Length - 2] == 'F'); if (face) { t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = true; }
         var p = t.GetPlatformTextureSettings("Standalone");
         p.overridden = true; p.maxTextureSize = 4096;
         p.format = n.EndsWith("_N") ? TextureImporterFormat.BC5 : n.EndsWith("_C") || n.EndsWith("_S") ? TextureImporterFormat.DXT1 : face ? TextureImporterFormat.BC7 : TextureImporterFormat.DXT5;
@@ -55,6 +55,6 @@ public class ArtImport : AssetPostprocessor
     }
 
     public static bool IsFolk(string path) => path.Contains("/boy/") || path.Contains("/lady/") || path.Contains("/deok/") || path.Contains("/hyun/") || path.Contains("/eun/") || path.Contains("/bora/") || path.Contains("/dong/") || path.Contains("/soon/") || path.Contains("/ajeo") || path.Contains("/baekho/") || path.Contains("/son/");
-    internal static bool Chueok(string p) { foreach (var n in new[] { "chua", "chub", "chuc", "chud", "chue", "chuf", "chug", "jipC", "nolA", "geune", "gyo_prop", "stand" }) if (p.Contains($"/{n}/")) return true; return false; }      // 게임 안에서 떼어 내거나 비트는 것
+    internal static bool Chueok(string p) { foreach (var n in new[] { "chua", "chub", "chuc", "chud", "chue", "chuf", "chug", "nolx", "gyox", "gyo", "jipC", "nolA", "geune", "gyo_prop", "stand" }) if (p.Contains($"/{n}/")) return true; return false; }      // 게임 안에서 떼어 내거나 비트는 것
     static bool Loose(string path) => path.Contains("/ddakji/") || path.Contains("/paeng/") || path.Contains("/yong/") || path.Contains("/gomu/") || path.Contains("/jiu/") || path.Contains("/baduk/") || path.Contains("/mini/") || path.Contains("/nolja/") || path.Contains("/dalja/") || path.Contains("/muk/") || path.Contains("/yoki/") || path.Contains("/cha/") || path.Contains("/bi/");
 }

@@ -86,6 +86,8 @@ public class Talk : MonoBehaviour
 
     // 가운데 큰 글씨가 떠 있는 동안 말풍선이 비켜 줄 너비(반쪽)
     [System.NonSerialized] public float part; float parted;
+    // 화면에 안 나오는 사람 말풍선을 화면 한 자리에 붙임(가운데가 0). 칸 안에 얼굴만 따로 나올 때
+    [System.NonSerialized] public Transform pinned; [System.NonSerialized] public Vector2 pinAt; public Vector2 Half => root.rect.size / 2;
 
     void LateUpdate()
     {
@@ -94,7 +96,7 @@ public class Talk : MonoBehaviour
         foreach (var q in says)
         {
             q.left -= Time.deltaTime; q.show = Mathf.MoveTowards(q.show, q.left > 0 ? 1 : 0, Time.deltaTime * 6); q.g.alpha = q.show; if (!q.who) continue;
-            bool on = On(q.who.position + Vector3.up * (q.alone ? .50f : .47f), out var p); if (q.alone && low) p = new Vector2(0, -root.rect.height / 2 + 100); else if (!on) q.g.alpha = 0; float s = Mathf.LerpUnclamped(.7f, 1, Pop(q.show)); q.r.localScale = new Vector3(s, s, 1);
+            bool on = On(q.who.position + Vector3.up * (q.alone ? .50f : .47f), out var p); if (pinned && q.who == pinned) { on = true; p = pinAt; } if (q.alone && low) p = new Vector2(0, -root.rect.height / 2 + 100); else if (!on) q.g.alpha = 0; float s = Mathf.LerpUnclamped(.7f, 1, Pop(q.show)); q.r.localScale = new Vector3(s, s, 1);
             // 화면 밖으로 안 나가게 밀어 넣음. 꼬리는 말한 사람 쪽에 남김
             var half = root.rect.size / 2; float w = q.r.sizeDelta.x / 2; float aside = p.x; if (parted > 1 && !q.alone && p.y > 120) aside = p.x < 0 ? Mathf.Min(p.x, -parted - w) : Mathf.Max(p.x, parted + w); float x = Mathf.Clamp(aside, -half.x + w + 24, half.x - w - 24), y = Mathf.Clamp(p.y + 34, -half.y + 60, half.y - q.r.sizeDelta.y - ((x < 0 ? x - w < left - half.x : x + w > half.x - right) ? roof : 24));
             q.r.anchoredPosition = new Vector2(x, y); q.tail.anchoredPosition = new Vector2(Mathf.Clamp(p.x - x, -w + 50, w - 50), 7);

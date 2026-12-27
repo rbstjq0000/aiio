@@ -17,6 +17,7 @@ Shader "Makcha/Cartoon"
         _Gain ("화면 색 되돌리기", Float) = 1.5
         _Vivid ("진하기", Range(0,2)) = 1.25
         _Blink ("눈 감기", Range(0,1)) = 0
+        _Flush ("얼굴 빨개짐", Range(0,1)) = 0
     }
     SubShader
     {
@@ -27,7 +28,7 @@ Shader "Makcha/Cartoon"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShadeMap); TEXTURE2D(_FaceMap); SAMPLER(sampler_FaceMap); TEXTURE2D(_BlinkMap);
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink;
+            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush;
         CBUFFER_END
         // 온 장면에 같이 쓰는 것. ChJip이 넣음. _Wind 머리 한가운데랑 세기, _WindDir 바람 쪽이랑 시간. _Dark 곱하는 색이랑 정도, _Torch 손전등 자리랑 세기, _TorchDir 비추는 쪽이랑 좁은 정도
         float4 _Wind, _WindDir, _Dark, _Torch, _TorchDir;
@@ -36,6 +37,12 @@ Shader "Makcha/Cartoon"
         {
             if (_Wind.w <= 0) return w; float3 d = w - _Wind.xyz; float r = length(d); float k = smoothstep(.30, .16, r) * smoothstep(-.05, .06, d.y + dot(d, _WindDir.xyz) * .4); if (k <= 0) return w; float t = _WindDir.w;
             float a = sin(t * 23 + d.x * 46 + d.z * 38) * .5 + sin(t * 37 - d.y * 52) * .3 + sin(t * 9 + d.x * 17) * .4; float up = saturate(-dot(d, _WindDir.xyz) * 9); return w + (_WindDir.xyz * (.012 + .016 * a) + float3(0, .010 + .014 * a + up * (.020 + .012 * a), 0)) * k * _Wind.w;
+        }
+        // 얼굴 잡아 늘리기(Uteum). _EolAt 잡은 자리랑 반지름, _EolBy 끌려간 만큼. 얼굴 앞면만 늘어나고 손이랑 머리카락은 그대로
+        float4 _EolAt[14], _EolBy[14]; float _EolN;
+        float3 Stretch(float3 w, float2 face)
+        {
+            if (_EolN < .5 || face.x <= 0) return w; float3 o = 0; for (int i = 0; i < (int)_EolN; i++) { float k = 1 - saturate(distance(w, _EolAt[i].xyz) / _EolAt[i].w); o += _EolBy[i].xyz * (k * k * (3 - 2 * k)); } return w + o;
         }
         struct A { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float2 face : TEXCOORD1; float2 ol : TEXCOORD2; UNITY_VERTEX_INPUT_INSTANCE_ID };
         ENDHLSL
@@ -58,7 +65,7 @@ Shader "Makcha/Cartoon"
             V vert(A i)
             {
                 V o = (V)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.w = Blow(TransformObjectToWorld(i.p.xyz)); o.p = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(i.n);
+                o.w = Stretch(Blow(TransformObjectToWorld(i.p.xyz)), i.face); o.p = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(i.n);
                 o.uv = float4(i.uv, i.face); o.k = float2(i.ol.y, ComputeFogFactor(o.p.z)); return o;
             }
 
@@ -70,6 +77,7 @@ Shader "Makcha/Cartoon"
                 half3 lit = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy).rgb, shade = SAMPLE_TEXTURE2D(_ShadeMap, sampler_BaseMap, i.uv.xy).rgb;
                 half4 f = lerp(SAMPLE_TEXTURE2D(_FaceMap, sampler_FaceMap, i.uv.zw), SAMPLE_TEXTURE2D(_BlinkMap, sampler_FaceMap, i.uv.zw), step(.5, _Blink));
                 lit = lerp(lit, f.rgb, f.a); shade = lerp(shade, f.rgb * _FaceShade.rgb, f.a);
+                { half r = _Flush * step(.001, i.uv.z) * smoothstep(1.02, .45, i.uv.w); lit *= lerp(half3(1, 1, 1), half3(1.02, .66, .60), r); shade *= lerp(half3(1, 1, 1), half3(1.02, .66, .62), r); }
                 float3 n = normalize(i.n); if (!front && i.k.x > .2) n = -n;
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w), i.w, half4(1, 1, 1, 1), true, false);
                 half x = saturate(dot(n, l.direction)) * smoothstep(.25, .75, l.shadowAttenuation), e = max(.012, fwidth(x) * .7);
@@ -95,7 +103,7 @@ Shader "Makcha/Cartoon"
             V vert(A i)
             {
                 V o = (V)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                float3 w = Blow(TransformObjectToWorld(i.p.xyz)); float px = 2 * (unity_OrthoParams.w > .5 ? 1 : abs(TransformWorldToView(w).z)) / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
+                float3 w = Stretch(Blow(TransformObjectToWorld(i.p.xyz)), i.face); float px = 2 * (unity_OrthoParams.w > .5 ? 1 : abs(TransformWorldToView(w).z)) / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
                 w += TransformObjectToWorldNormal(i.n) * i.ol.x * max(_LineWidth, _LinePixels * px); o.p = TransformWorldToHClip(w); o.fog = ComputeFogFactor(o.p.z); return o;
             }
 

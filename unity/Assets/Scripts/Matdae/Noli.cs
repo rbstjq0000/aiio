@@ -5,7 +5,7 @@ using UnityEngine;
 // 새 놀이들이 같이 쓰는 바탕. 조각 꺼내기, 점수, 다시 하기, 이기고 진 몸짓. 덕배가 두는 손(Brain)을 시험할 때도 같이 씀
 public abstract class Noli : Duel
 {
-    public Mesh[] parts; public Material partMat; public Sprite[] marks; Sprite[] icons; [HideInInspector] public int[] score = new int[2]; [HideInInspector] public string last = ""; [HideInInspector] public int bouts; readonly Dictionary<string, Mesh> mesh = new Dictionary<string, Mesh>();
+    public Mesh[] parts; public Material partMat; public Sprite[] marks; Sprite[] icons; [HideInInspector] public int[] score = new int[2]; [HideInInspector] public string last = ""; [HideInInspector] public int bouts; [HideInInspector] public bool botR; [System.NonSerialized] public UnityEngine.InputSystem.Key[] botK; readonly Dictionary<string, Mesh> mesh = new Dictionary<string, Mesh>();
     protected override void Start() { if (parts != null) foreach (var m in parts) mesh[m.name] = m; base.Start(); Set(); }
     protected virtual void Set() { }
     protected Mesh Shape(string n) => mesh[n];

@@ -64,6 +64,17 @@ def bones(hips, spine, chest, head, arms, legs):
     return J
 
 
+def chops(C, K, J):
+    """볼이랑 턱 뼈. 볼은 씹을 때 불룩, 턱은 아래로. 자리는 얼굴 그림(faces.py)의 밀리미터"""
+    M = .001 * K; T = {'CheekL': (-55, 39), 'CheekR': (55, 39), 'Jaw': (0, 24)}
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('head')]:
+        def w(p):
+            x, z = p.x / M, (p.z - C) / M; front = ss(-p.y / M, 10, 48); W = {'CheekL': math.exp(-((x + 55) / 25) ** 2 - ((z - 39) / 24) ** 2) * ss(-p.y / M, -10, 30), 'CheekR': math.exp(-((x - 55) / 25) ** 2 - ((z - 39) / 24) ** 2) * ss(-p.y / M, -10, 30)}
+            j = ss(z, 42, 16) if False else (1 - ss(z, 14, 40)) * front * math.exp(-(x / 52) ** 4); W['Jaw'] = j * (1 - .6 * (W['CheekL'] + W['CheekR'])); q = sum(W.values()); k = min(1, 1 / max(1e-6, q)) if q > 1 else 1; W = {a: b * k for a, b in W.items()}; W['Head'] = max(0, 1 - sum(W.values())); return W
+        o.vertex_groups.clear(); tag(o, w)
+    for n, (x, z) in T.items(): h = Vector((x * M, -.105 if n == 'Jaw' else -.085, C + z * M)); J[n] = (h, h + Vector((0, 0, .02)), 'Head')
+
+
 def shoot(path, cam, look, fov, res, sun=(-.55, -.75, .75)):
     s = bpy.context.scene; s.render.engine = 'BLENDER_EEVEE'; s.eevee.taa_render_samples = 32; s.view_settings.view_transform = 'Standard'; s.render.resolution_x, s.render.resolution_y = res
     if not bpy.data.objects.get('sun'):
@@ -267,7 +278,7 @@ def finish(o, C):
 
 
 if __name__ == '__main__':
-    A = args(); prev = A[0] == 'preview'; w = A[1] if prev else A[0]; reset(); H, C, K, J = globals()[w](); print('[kit] parts', len(bpy.data.objects))
+    A = args(); prev = A[0] == 'preview'; w = A[1] if prev else A[0]; reset(); H, C, K, J = globals()[w](); chops(C, K, J); print('[kit] parts', len(bpy.data.objects))
     if prev:
         outline([o for o in bpy.data.objects if o.type == 'MESH']); p = A[-1]; Z = H - (.150, .165)[w == 'lady']
         V = {'': ((-1.15, -3.3, H * .75), (0, 0, H * .49), 26, (640, 900), (-.65, -.70, .75)), '_front': ((-.30, -1.45, Z + .03), (0, -.01, Z - .035), 25, (1200, 1200), (-.65, -.70, .75)), '_side': ((-1.42, -.40, Z + .03), (0, .0, Z - .035), 25, (900, 900), (-.75, -.45, .75)), '_back': ((1.5, 3.1, H * .75), (0, 0, H * .49), 26, (640, 900), (.75, .60, .75)), '_hands': ((-.35, -1.2, 1.0), (0, -.05, .82 if w == 'lady' else .74), 25, (900, 900), (-.65, -.70, .75))}

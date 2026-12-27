@@ -66,7 +66,7 @@ public class Morae : Noli
         while (!rule.down)
         {
             float dt = Time.deltaTime; t += dt; if (!Held) armed = true; bool dig = armed && Held; if (!dig && sink <= 0 && Pad.Wheel != 0) { tool = tool.hands ? MoraeRule.Finger : MoraeRule.Hands; Snd("tok", .25f, 1.3f); hud.Tag(tool.hands ? "두 손" : "손가락 하나", tool.hands ? "왕창" : "살살"); StartCoroutine(After(.9f, () => hud.Tag())); } if (dig && sink <= 0) { from = was = hand; top = rule.High(hand); low = MoraeRule.LowAt(top, 0, tool); Snd("press", .35f, 1.5f); sand.Spray(On(hand, .004f), .05f, Vector3.up * .15f, .2f, 18); } if (!dig && sink > .9f) { spill = .35f; dug = true; }
-            var m = Turned(Pad.Aim(dt)); hand += Vector2.ClampMagnitude(m, (dig ? .62f : 1.2f) * dt); hand = new Vector2(Mathf.Clamp(hand.x, -.275f, .015f), Mathf.Clamp(hand.y, -.13f, .13f)); if (dig) hand.x = Mathf.Min(hand.x, was.x + .002f);
+            var m = Slide2(hand, Mathf.Max(.01f, rule.High(hand)), Pad.Stroke()) * (dig ? Jjon.Heavy(.45f + .35f * Mathf.Max(0, mine)) : 1); hand += Vector2.ClampMagnitude(m, (dig ? .62f : 4) * dt); hand = new Vector2(Mathf.Clamp(hand.x, -.275f, .015f), Mathf.Clamp(hand.y, -.13f, .13f)); if (dig) hand.x = Mathf.Min(hand.x, was.x + .002f);
             sink = Mathf.MoveTowards(sink, dig ? 1 : 0, dt * (dig ? 8 : 5)); Hands(dt); mine = rule.Pile(0) - had; if (rule.Risk > .7f) cam.Shake(.010f);
             if (!dig && sink <= 0 && dug) { if (mine >= need) break; if (!told) { told = true; hud.Tag("더 가져가야 됨", tool.hands ? "내 앞까지 끌어오기" : "조금만 더"); Snd("tok", .3f, .8f); } } if (mine >= need && told) { told = false; hud.Tag(); } yield return null;
         }
