@@ -257,6 +257,7 @@ public static class BuildPlaces
         foreach (var y in new[] { .32f, 1.22f }) { var h = Place("claw", P(2.98f, y), 90, 0, m); h.name = "인형 뽑기"; foreach (var r in h.GetComponentsInChildren<Renderer>()) if (r.name != "claw") GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0); var c = h.AddComponent<Inhyung>(); c.word = "인형 뽑기"; c.near = .55f; things.Add(c); B(2.58f, 3.4f, y - .40f, y + .40f, 0, 1.88f); } B(2.4f, 3.4f, -3.5f, -2.0f, 0, .97f); B(3.02f, 3.4f, -1.82f, -1.28f, 0, 1.42f); L(-3.3f, -2.9f, -3.65f, -3.25f, .44f);
         things.Add(Do("see", "벽보 보기", P(-3.38f, -2.9f, 1.62f), P(-2.72f, -2.98f), .5f, .02f, "실 묶는 거 어떻게 알았지.", "발로 찬 거 덕배인데.")); things.Add(Do("change", "동전 바꾸기", P(2.98f, -1.55f, .82f), P(2.52f, -1.55f), .5f, .3f, "천 원짜리가 없네.")); things.Add(Way(P(0, -3.55f), "Super", "오락실 앞", "은하상가", "밖에 나가기", null));
         t.things = things.ToArray(); Pick(t, (P(0, -2.9f), 180, "오락실 문"), (P(-2.0f, -1.9f), 90, "격투 앞"));
+        Hush();
         var root = new GameObject("사진 자리").transform; void E(string n, Vector3 at, Vector3 look, float fov) => Eyes(root, n, at, look, fov); E("oh", P(1.6f, -3.3f, 1.55f), P(-1.4f, 1.0f, .85f), 66); E("ohw", P(-1.45f, 1.9f, 1.4f), P(-2.6f, -2.4f, .85f), 62); E("ohn", P(-.6f, -.2f, 1.65f) + new Vector3(1.0f, 0, 0), P(-.2f, 3.4f, .85f), 70); E("ohe", P(-.6f, 1.75f, 1.6f), P(2.9f, .6f, .95f), 66); E("ohf", P(-.8f, 1.5f, 1.55f), P(1.6f, -3.6f, .9f), 66);
     }
 
@@ -319,6 +320,7 @@ public static class BuildPlaces
         var price = Do("see", "값 보기", P(2.04f, -2.95f, .66f), P(1.36f, -2.95f), .5f, .02f, "오백 원이면 삼십 분."); price.shot = .85f; things.Add(price); var po = Do("see", "포스터 보기", P(-3.77f, -1.2f, 1.55f), P(-2.62f, -2.0f), .4f, .02f, "대회 나가면 나 되겠다."); po.shot = 1.2f; things.Add(po);
         var wb = Do("see", "칠판 보기", P(1.6f, -4.18f, 1.62f), P(1.35f, -3.45f), .42f, .02f, "13번 열두 시부터 있네.", "17번은 한 시부터네."); wb.shot = 1.1f; things.Add(wb); var ex = Way(P(0, -7.75f, 1.98f), "Super", "PC방 앞", "은하상가", "밖에 나가기", null); ex.near = .9f; things.Add(ex);
         t.things = things.ToArray(); Pick(t, (P(0, -7.0f, 1.90f), 180, "PC방 문"));
+        Hush();
         var root = new GameObject("사진 자리").transform; void E(string n, Vector3 at, Vector3 look, float fov) => Eyes(root, n, at, look, fov); E("pc", P(1.5f, -3.5f, 1.55f), P(-1.8f, 1.4f, .85f), 66); E("pcw", P(-1.2f, 1.9f, 1.45f), P(-3.0f, -1.0f, .9f), 58); E("pcn", P(2.3f, -2.0f, 1.45f), P(.5f, 1.0f, .95f), 60); E("pcc_", P(.0f, -2.2f, 1.45f), P(3.0f, -3.1f, .95f), 62); E("pcs", P(.1f, -2.7f, 1.35f), P(0, -7.2f, 1.9f), 62); E("pcm", P(1.55f, -2.05f, 1.35f), P(.80f, -.9f, .98f), 46);
     }
     static Material Glow_(string n) { string p = $"Assets/Settings/{n}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(m, p); } m.SetColor("_BaseColor", new Color(1.25f, 1.25f, 1.25f)); EditorUtility.SetDirty(m); return m; }
@@ -389,6 +391,8 @@ public static class BuildPlaces
     static void White(Transform p, Vector3 at, float power, float range, bool shadow) { Lamp(p, at, power, range, shadow); p.GetChild(p.childCount - 1).GetComponent<Light>().color = new Color(.92f, .97f, 1); }
     static void Eyes(Transform root, string n, Vector3 at, Vector3 look, float fov) { var c = new GameObject("Shot_" + n).AddComponent<Camera>(); c.transform.SetParent(root); c.transform.position = at; c.transform.LookAt(look); Eye(c, fov); c.gameObject.SetActive(false); }
     static void Airs(string s) { Sound(); if (s == "") return; }
+    // 노래 없이 그 장소 소리만 깔리는 데(오락실, PC방)
+    static void Hush() { var a = new GameObject("노래").AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 0; a.volume = .55f; a.gameObject.AddComponent<SongLoop>(); }
 
     static void Day(Vector3 from, Color sun, float power, Color sky, Color mid, Color ground, Color haze, float fog)
     {

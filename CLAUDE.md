@@ -161,6 +161,7 @@
 - 얼굴 늘리기(웃음 참기)는 `Cartoon.shader`의 `Stretch()`. 전역 `_EolAt`, `_EolBy`, `_EolN`. 얼굴 그림은 `faces.py uteum`. 얼굴 붉히기는 `FolkAnim.Flush`. 화면에 안 나오는 사람 말풍선은 `Talk.pinned`랑 `pinAt`
 - 놀이끼리 부딪치는 재미(2026-12-27에 고친 것): 팽이 수 싸움 `Paeng.Clash`, 묵찌빠 두 배 `Muk.Double`, 오징어 밀고 비키기 `Ojing.Shove`랑 `Dodge`, 공기 놀래키기 `Gong.Scare`. 상대 차례에 구경만 하는 놀이는 이렇게 할 일을 하나 줄 것
 - 교실을 다시 짤 때 `MakeGyo` 맨 앞의 `inLit`, `inShade`를 빼면 선생님이 새까맣게 나옴
+- 노래는 `SongLoop.cs`(장면마다 받은 곡, 놀이 붙으면 놀이 곡). 곡 파일은 `Audio/Resources/bgm/`에 있고 **저장소에 안 올림**. 장면을 새로 만들면 `Airs("")`나 `Hush()`(노래 없이 장소 소리만)를 꼭 부를 것. 확인은 시험에 `-norae`(지금 도는 곡이랑 크기가 `[노래]` 줄로 남음)
 - 블렌더 `kit.sheet`는 두 방향을 곱한 쪽(du×dv)이 앞면. 뒤집히면 유니티에서 아예 안 보임. 움푹한 구멍은 `lathe` 말고 `sheet`로. 빌드는 `[Game] Succeeded` 줄을 본 뒤에 시험할 것(안 그러면 옛 파일이 돎)
 - 새 놀이는 `./shot.sh lab -`에서 솜씨별 이기는 비율이 확 벌어지는지 볼 것.
 - 지우개는 같은 걸 넣어도 물리가 가끔 조금 다르게 구름. 온라인으로 붙일 땐 다시 굴리지 말고 `Play_` 기록을 보낼 것. 나머지 놀이는 씨앗이 같으면 결과도 같음

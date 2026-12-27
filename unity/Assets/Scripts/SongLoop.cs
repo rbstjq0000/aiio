@@ -51,7 +51,9 @@ public class SongLoop : MonoBehaviour
 
     void Update()
     {
-        if (jari && jari.volume < 1) jari.volume = Mathf.MoveTowards(jari.volume, 1, Time.deltaTime * .5f); if (bug && bug.volume < 1) bug.volume = Mathf.MoveTowards(bug.volume, 1, Time.deltaTime * .3f);
+        // 곡이 나오는 동안은 장소 소리를 줄임. 안 줄이면 노래만큼 커서 묻힘(재 보니 상가에서 노래 .036, 장소 소리 .034)
+        float bed = Plays(song) || Plays(game) || Plays(box) ? .45f : 1;
+        if (jari) jari.volume = Mathf.MoveTowards(jari.volume, bed, Time.deltaTime * .5f); if (bug) bug.volume = Mathf.MoveTowards(bug.volume, bed, Time.deltaTime * .3f);
         bool busy = here != "" && Mix();
         var s = song ? song : a; if (busy || s.isPlaying) return;
         wait -= Time.deltaTime;
@@ -59,6 +61,8 @@ public class SongLoop : MonoBehaviour
         if (song) { if (list.Count == 0) return; turn.TryGetValue(here, out int i); song.clip = list[i % list.Count]; turn[here] = i + 1; songK = 1; song.volume = a.volume; }
         s.Play(); wait = Random.Range(gapMin, gapMax);
     }
+
+    static bool Plays(AudioSource s) => s && s.isPlaying;
 
     // 노래, 놀이 곡, 오르골을 서로 비켜 줌. 놀이 곡이나 오르골이 나오는 동안은 true
     bool Mix()
