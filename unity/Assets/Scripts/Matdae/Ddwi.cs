@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 public abstract class Ddwi : Tte
 {
     protected class Legs { public float wind = 1, glance, stuck; public Vector2 dir, goal; }
-    protected readonly Legs[] leg = new Legs[7]; protected static float R(float a, float b) => Random.Range(a, b);
+    protected readonly Legs[] leg = new Legs[12]; protected static float R(float a, float b) => Random.Range(a, b);
     protected static bool MouseHit => Pad.Ms != null && Pad.Ms.leftButton.wasPressedThisFrame || Pad.Gm != null && Pad.Gm.rightTrigger.wasPressedThisFrame;
     protected static bool MouseOn => Pad.Ms != null && Pad.Ms.leftButton.isPressed || Pad.Gm != null && Pad.Gm.rightTrigger.isPressed;
     protected static bool Down(Key k) => Pad.Kb != null && Pad.Kb[k].wasPressedThisFrame; protected static bool On(Key k) => Pad.Kb != null && Pad.Kb[k].isPressed;
@@ -52,9 +52,9 @@ public abstract class Ddwi : Tte
     protected Vector3 Chest(Kid k) => k.a.transform.position + Vector3.up * .78f;
 
     // 끝나고 다 같이 줄 서서 좋아하거나 시무룩
-    protected IEnumerator Finale(bool win, string big, System.Func<Kid, bool> glad, string[] says)
+    protected virtual IEnumerator Finale(bool win, string big, System.Func<Kid, bool> glad, string[] says)
     {
-        phase = "끝남"; cam.roll = 0; Eye(false); son.Hide(); left.Hide(); var c = Yard; int n0 = 0, n1 = 0; float Lane(bool f) { int q = f ? n0++ : n1++; return (q % 2 == 0 ? -1 : 1) * ((q + 1) / 2) * .46f + (f ? 0 : .23f); } for (int i = 0; i < 7; i++) { Settle(kid[i]); kid[i].f.speed = 0; if (kid[i].m.down) Up(kid[i]); kid[i].m.Stand(c + new Vector2(glad(kid[i]) ? .15f : -.45f, Lane(glad(kid[i]))), 0); Pose(kid[i], .1f); }
+        phase = "끝남"; cam.roll = 0; Eye(false); son.Hide(); left.Hide(); var c = Yard; int n0 = 0, n1 = 0; float Lane(bool f) { int q = f ? n0++ : n1++; return (q % 2 == 0 ? -1 : 1) * ((q + 1) / 2) * .46f + (f ? 0 : .23f); } for (int i = 0; i < kid.Count; i++) { Settle(kid[i]); kid[i].f.speed = 0; if (kid[i].m.down) Up(kid[i]); kid[i].m.Stand(c + new Vector2(glad(kid[i]) ? .15f : -.45f, Lane(glad(kid[i]))), 0); Pose(kid[i], .1f); }
         cam.To(new Vector3(c.x + 3.3f, 1.2f, .3f + c.y), new Vector3(c.x, .74f, c.y), 42, 0, .4f); hud.Big(big, 2.2f, win ? Gold : Pale); Snd(win ? "win" : "lose", .8f); foreach (var k in kid) { bool up = glad(k); k.a.Go(up ? Acting.Cheer : Acting.Sulk, 3, .5f); k.a.Face(up ? 2 : 4); if (up) StartCoroutine(Hop(k.a, 3)); } yield return new WaitForSeconds(1.4f); Say(1, says); yield return new WaitForSeconds(1.7f);
     }
     protected virtual Vector2 Yard => Vector2.zero;

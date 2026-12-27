@@ -11,9 +11,9 @@ public abstract class Tte : Noli
     public class Kid { public Acting a; public FolkAnim f; public string name; public Mom m = new Mom(); public Mom.Nerve nerve = new Mom.Nerve(); public float skill, high, scale, y, clock, hopAt = 1; public Vector2 want, help; public int id, step; public Vector3 home; public Quaternion turn; public AudioSource mouth; public bool set; public float fell, skid, slowPass = 1; public Vector2 vWas, acc; public Pass pass = new Pass(); public bool Busy => pass.t >= 0; }
     public class Pass { public float t = -1, sec, high; public Vector2 from, to; public bool low, clean; public int hops, wall; }      // 넘기랑 빠져나가기. clean은 달리던 채로 딱 맞춰 넘은 것
     protected readonly List<Kid> kid = new List<Kid>(); protected Kid My => kid[0]; protected Kid Deok => kid[1];
-    protected static readonly float[] High = { 1.10f, .94f, 1.04f, 1.26f, 1.20f, .84f, 1.42f };      // 나, 덕배, 현우, 은지, 보라, 동수, 덕순
+    protected static readonly float[] High = { 1.10f, .94f, 1.04f, 1.26f, 1.20f, .84f, 1.42f, 1.0f, 1.30f, .90f };      // 나, 덕배, 현우, 은지, 보라, 동수, 덕순, 민재, 유나, 철민
 
-    protected static readonly float[] Skills = { .5f, .55f, .30f, .68f, .55f, .62f, .15f };
+    protected static readonly float[] Skills = { .5f, .55f, .30f, .68f, .55f, .62f, .15f, .5f, .6f, .4f };
     protected override void Set()
     {
         for (int i = 0; i < 2 + pals.Length; i++) { var a = i == 0 ? me : i == 1 ? him : pals[i - 2]; var k = new Kid { a = a, f = a.folk, id = i, name = i == 0 ? "나" : i == 1 ? "덕배" : names[i - 2], high = High[i], scale = a.transform.localScale.x, home = a.transform.position, turn = a.transform.rotation, y = L(a.transform.position).y, skill = Skills[i] }; if (i > 1) { k.mouth = gameObject.AddComponent<AudioSource>(); k.mouth.playOnAwake = false; } else k.mouth = i == 0 ? mouth0 : mouth1; kid.Add(k); }
@@ -92,7 +92,7 @@ public abstract class Tte : Noli
 
     // 쇠 골대(blender/nol.py). 카메라가 골대 뒤로 가면 가로대가 화면을 자르니 그 앞에서 멈춤
     static readonly Vector3[] Goal_ = { new Vector3(-11.6f, 0, 3.1f), new Vector3(-11.6f, 2, 3.1f), new Vector3(-11.6f, 2, 6.1f), new Vector3(-11.6f, 0, 6.1f) };
-    bool Bar(Vector3 p) { p = W(p); for (int i = 0; i < 3; i++) { var a = Goal_[i]; var d = Goal_[i + 1] - a; if ((p - a - d * Mathf.Clamp01(Vector3.Dot(p - a, d) / d.sqrMagnitude)).magnitude < .30f) return true; } return false; }
+    bool Bar(Vector3 p) { if (gameObject.scene.name != "Nol") return false; p = W(p); for (int i = 0; i < 3; i++) { var a = Goal_[i]; var d = Goal_[i + 1] - a; if ((p - a - d * Mathf.Clamp01(Vector3.Dot(p - a, d) / d.sqrMagnitude)).magnitude < .30f) return true; } return false; }
 
     // ── 등 뒤 시점 ── 바짝 붙어서 따라감. 내 발, 바닥 금, 뒤쫓는 애가 다 보임. V로 내 눈이랑 바꿈
     public static bool third = true; bool shown; Vector2 side_; float fovNow = 66; float far_ = 2, lift_; Vector3 camP, camD; readonly int[] used = { -9, -9 }; protected float close = 1; protected readonly List<Vector3> posts = new List<Vector3>();      // close는 얼마나 바짝. 1이 보통
@@ -106,7 +106,7 @@ public abstract class Tte : Noli
     }
     void Swap() { third = !third; fp = false; Eye(true); }
     void Ghost(int i, Vector3 p) { used[i] = Time.frameCount; p -= Vector3.up * .14f; if (i == 0) { My.a.reach = p; My.a.reachW = Mathf.MoveTowards(My.a.reachW, 1, Time.deltaTime * 14); } else { My.a.reach2 = p; My.a.reachW2 = Mathf.MoveTowards(My.a.reachW2, 1, Time.deltaTime * 14); } }
-    readonly Dictionary<int, Renderer[]> skins = new Dictionary<int, Renderer[]>(); readonly bool[] veiled = new bool[8]; void Veil(Kid k, bool h) { if (veiled[k.id] == h) return; veiled[k.id] = h; if (!skins.TryGetValue(k.id, out var s)) skins[k.id] = s = k.a.GetComponentsInChildren<Renderer>(true); foreach (var r in s) if (r) r.forceRenderingOff = h; }
+    readonly Dictionary<int, Renderer[]> skins = new Dictionary<int, Renderer[]>(); readonly bool[] veiled = new bool[12]; void Veil(Kid k, bool h) { if (veiled[k.id] == h) return; veiled[k.id] = h; if (!skins.TryGetValue(k.id, out var s)) skins[k.id] = s = k.a.GetComponentsInChildren<Renderer>(true); foreach (var r in s) if (r) r.forceRenderingOff = h; }
     void Chase_(float fov)
     {
         float dt = Time.deltaTime; var m = My.m; var b = Behind; for (int i = 0; i < 2; i++) if (used[i] >= 0 && Time.frameCount - used[i] > 1) { float w = Mathf.MoveTowards(i == 0 ? My.a.reachW : My.a.reachW2, 0, dt * 7); if (i == 0) My.a.reachW = w; else My.a.reachW2 = w; if (w <= 0) used[i] = -9; }

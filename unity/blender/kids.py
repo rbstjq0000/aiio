@@ -10,7 +10,11 @@ KID = {
     'eun': dict(w=.90, skin=('#f8d2b2', '#dc9f86'), tee=('#f6c945', '#cf9340'), slv=('#f6c945', '#cf9340'), rib=('#fbf3df', '#cfbdb4'), pants=('#d6607a', '#a5445f'), hem=.400, shoe=('#e58aa0', '#b8637f'), hair=('#5a3826', '#3b241c')),
     'bora': dict(w=.92, skin=('#f3c9a4', '#d3967a'), tee=('#8f7ac8', '#66569c'), slv=('#f4eee4', '#c9bcc0'), rib=('#6d59a8', '#4c3f7e'), pants=('#39507f', '#28395f'), hem=.330, shoe=('#f4eee4', '#c9bcc0'), hair=('#2a2023', '#1a1418')),
     'dong': dict(w=1.02, skin=('#dca878', '#b97d5b'), tee=('#e9762f', '#b14d2c'), slv=('#e9762f', '#b14d2c'), rib=('#2b2b33', '#1c1c26'), pants=('#2f3038', '#1f1f2a'), hem=.310, shoe=('#d8d2c6', '#a89f9c'), hair=('#241d1c', '#151214')),
-    'soon': dict(w=.98, skin=('#f0c094', '#d1916d'), tee=('#79bfe0', '#4f8fb8'), slv=('#79bfe0', '#4f8fb8'), rib=('#fbf3df', '#cfbdb4'), pants=('#e8574f', '#b03c45'), hem=.420, shoe=('#f6c945', '#cf9340'), hair=('#3a2a25', '#261a18'))}
+    'soon': dict(w=.98, skin=('#f0c094', '#d1916d'), tee=('#79bfe0', '#4f8fb8'), slv=('#79bfe0', '#4f8fb8'), rib=('#fbf3df', '#cfbdb4'), pants=('#e8574f', '#b03c45'), hem=.420, shoe=('#f6c945', '#cf9340'), hair=('#3a2a25', '#261a18')),
+    # 옆 반 애들. 줄다리기나 기마전처럼 사람이 많이 드는 놀이에 나옴
+    'min': dict(w=.90, skin=('#efc39a', '#cc9170'), tee=('#8fc7d8', '#5c93ab'), slv=('#8fc7d8', '#5c93ab'), rib=('#f4eee4', '#c9bcc0'), pants=('#5a6b4a', '#3f4c38'), hem=.340, shoe=('#d8553f', '#a03a35'), hair=('#2e2320', '#1d1615')),
+    'yun': dict(w=.90, skin=('#fadac0', '#e0a890'), tee=('#f3a9b8', '#c47a90'), slv=('#fbf3df', '#cfbdb4'), rib=('#d6607a', '#a5445f'), pants=('#6c88c4', '#4b6196'), hem=.410, shoe=('#f4eee4', '#c9bcc0'), hair=('#3b2620', '#271815')),
+    'chul': dict(w=1.10, skin=('#e3b284', '#bf8561'), tee=('#6fae62', '#487a4c'), slv=('#6fae62', '#487a4c'), rib=('#f6e27a', '#cfa84c'), pants=('#4a4038', '#322b2a'), hem=.330, shoe=('#3b4a6b', '#28334f'), hair=('#2b2220', '#1b1514'))}
 
 
 def specs(C, K):
@@ -46,6 +50,13 @@ def hairdo(n, C, K, q):
         for r, (m, th, L) in enumerate(((1, .02, .056), (6, .33, .056), (10, .66, .050), (11, .97, .040))):
             for i in range(m):
                 a = (i + .5 * (r % 2)) / m * TAU; e = th - (.10 if r == 3 else 0); d = Vector((math.sin(a) * math.sin(e), -math.cos(a) * math.sin(e), math.cos(e))); o = hc + Vector((d.x * rad[0], d.y * rad[1], d.z * rad[2])); u = (d + Vector((0, -.35, .75))).normalized(); tube([o - d * .012, o + u * L * .5, o + (u + Vector((0, -.25, 0))).normalized() * L * (1.05 + .2 * math.sin(i * 7 + r))], lambda t: .0205 * (1 - t) ** .8 + .0008, hp, 10, 4)
+    elif n == 'min':    # 반듯하게 자른 바가지머리
+        bowl(hc, tuple(r * k for r, k in zip(rad, (1.02, 1.02, 1.0))), mk(lambda a: 1.38 + .018 * tri(a * 5.1), lambda b: 1.60 - .12 * abs(b - 1.24), lambda a: 1.72 + .015 * tri(a * 4), a0=.90, a1=1.06), lambda a, th: .012 + .015 * math.exp(-((th - 1.15) / .45) ** 2), mat)
+    elif n == 'yun':    # 뒤로 하나로 묶고 앞머리는 양쪽으로 가름
+        bowl(hc, rad, mk(lambda a: 1.02 + .34 * ss(abs(a), .02, .55) + .02 * tri(a * 3), lambda b: 1.62 - .4 * abs(b - 1.24), lambda a: 1.86 + .02 * math.cos(a * 5)), lambda a, th: .006 + .008 * math.exp(-((th - 1.0) / .5) ** 2), mat); mark('Head'); b = Vector((0, .124, C + .175 * K))
+        tube([b, b + Vector((0, .036, .012)), b + Vector((.004, .062, -.030)), b + Vector((0, .066, -.092)), b + Vector((-.004, .052, -.150)), b + Vector((0, .040, -.186))], lambda t: .018 + .021 * math.sin(min(1, t * 1.1) * math.pi) ** .8 - .015 * ss(t, .72, 1), hp, 20, 9); lathe([(.016, -.010), (.026, -.004), (.026, .006), (.016, .011)], b + Vector((0, .010, .003)), toon('tie', '#e8574f', '#b03c45'), 20, (math.pi / 2, 0, 0)); mark('Tuft'); T = b
+    elif n == 'chul':   # 옆이랑 뒤를 짧게 친 머리. 위만 조금 남김
+        bowl(hc, tuple(r * k for r, k in zip(rad, (1.05, 1.0, .98))), mk(lambda a: 1.10 + .05 * math.cos(a * 2.4) + .02 * tri(a * 6), lambda b: 1.42 + .26 * math.exp(-((b - 1.30) / .14) ** 2), lambda a: 1.70 + .02 * tri(a * 5)), lambda a, th: .004 + .012 * (1 - ss(th, .55, 1.0)), mat)
     else:               # 덕순이. 정수리에 하나로 묶은 분수 머리
         bowl(hc, rad, mk(lambda a: 1.34 + .06 * tri(a * 3.4 + .2), lambda b: 1.90 - .5 * abs(b - 1.24), lambda a: 2.12 + .05 * tri(a * 2.6)), puff, mat); mark('Head'); t0 = hc + Vector((0, -.010, rad[2] + .012))
         for i in range(7): a = i / 7 * TAU; o = Vector((math.sin(a), -math.cos(a), 0)); tube([t0, t0 + o * .010 + Vector((0, 0, .030)), t0 + o * .034 + Vector((0, 0, .052)), t0 + o * .056 + Vector((0, 0, .040))], lambda t: .0115 * (1 - t) ** .7 + .001, hp, 10, 5)
@@ -59,6 +70,9 @@ def shirt(n):
     if n == 'eun': return lambda g, u, v, a, b: (lambda k: (g.mix(a, '#fbf3df', k), g.mix(b, '#d9c3a8', k)))(g.step(g.cell(1.0, v=g.vec(u * 22, v * 13, 0), rand=.0), .20, .17))
     if n == 'bora': return lambda g, u, v, a, b: (lambda k: (g.mix(a, '#f4eee4', k), g.mix(b, '#c9bcc0', k)))(g.step(g.math('ABSOLUTE', v - .60), .075, .070))
     if n == 'dong': return lambda g, u, v, a, b: (lambda k: (g.mix(a, '#2b2b33', k), g.mix(b, '#1c1c26', k)))(g.step(g.math('ABSOLUTE', g.math('PINGPONG', u, .5) - .25), .045, .040))
+    if n == 'min': return lambda g, u, v, a, b: (lambda k: (g.mix(a, '#f4eee4', k), g.mix(b, '#c9bcc0', k)))(g.step(v - .66, .0, .004))
+    if n == 'yun': return lambda g, u, v, a, b: (lambda k: (g.mix(a, '#d6607a', k), g.mix(b, '#a5445f', k)))(g.step(g.math('ABSOLUTE', v - .40), .016, .013))
+    if n == 'chul': return lambda g, u, v, a, b: (lambda k: (g.mix(a, '#f6e27a', k), g.mix(b, '#cfa84c', k)))(g.step(g.math('ABSOLUTE', v - .58), .050, .046))
     return lambda g, u, v, a, b: (lambda k: (g.mix(a, '#fbf3df', k), g.mix(b, '#c7c3cf', k)))(g.step(g.math('ABSOLUTE', g.math('FRACT', v * 9) - .5), .11, .09))
 
 

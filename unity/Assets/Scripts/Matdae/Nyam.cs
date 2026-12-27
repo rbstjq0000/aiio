@@ -19,7 +19,7 @@ public class Nyam : MonoBehaviour
     public static readonly Sik Kkae = new Sik { n = 4, beat = .24f, jaw = .6f, hard = 1.5f, vol = .75f, crumb = 4, land = "와작", chew = "오독", after = 8 };                                     // 사탕 깨물기
 
     static readonly Texture2D[] face = new Texture2D[14]; static Texture2D Face(int i) => face[i] ? face[i] : face[i] = Resources.Load<Texture2D>("Nyam/nyam_F" + i);
-    struct Coil { public float x, v; public float To(float want, float hz, float damp, float dt) { float w = hz * 6.2832f; for (int i = 0; i < 4; i++) { v += ((want - x) * w * w - v * 2 * damp * w) * dt / 4; x += v * dt / 4; } return x; } }
+    struct Coil { public float x, v; public float To(float want, float hz, float damp, float dt) { float w = hz * 6.2832f; int n = Mathf.Clamp(Mathf.CeilToInt(dt * w / .30f), 1, 40); float h = Mathf.Min(dt, .15f) / n; for (int i = 0; i < n; i++) { v += ((want - x) * w * w - v * 2 * damp * w) * h; x += v * h; } if (!(Mathf.Abs(x) < 1e4f)) { x = 0; v = 0; } return x; } }
 
     FolkAnim b; Acting me; Transform head, jaw; readonly Transform[] cheek = new Transform[2]; Vector3 jaw0; readonly Vector3[] cheek0 = new Vector3[2]; bool faced; AudioSource ear;
     Coil pit, yaw, rol, fwd, jawY, jawX; readonly Coil[] puff = new Coil[2]; int came = -9, side = 1, beats, shown = -1; Vector3 food; Sik sik; float gape, near, load, turn, swallow = -1, mood, sip, shiver, wide = 1, left; int moodFace = -1;
@@ -48,7 +48,7 @@ public class Nyam : MonoBehaviour
     void Crumb(Sik k, int n, float v) { var p = Lips + Vector3.down * .012f; Ch.Spray(p, Way * .35f + Vector3.up * .25f * v, .38f * v, n, .0065f, .5f, k.tone, true); }
     void Snd(string n, float vol, float pitch) { ear.pitch = pitch; ear.PlayOneShot(Sound(n), vol); }
 
-    Vector3 headAt;
+    Vector3 headAt; bool odd;
     void LateUpdate()
     {
         float dt = Time.deltaTime; if (!head || dt <= 0) return; bool coming = came >= Time.frameCount - 1; float d = coming ? (food - Lips).magnitude : 9, n0 = coming ? Mathf.InverseLerp(.24f, .035f, d) : 0; near = Mathf.Lerp(near, n0, 1 - Mathf.Exp(-14 * dt)); float open = coming ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.18f, .62f, n0)) * wide : 0; gape = Mathf.MoveTowards(gape, open, dt * (open > gape ? 8 : 20));
@@ -82,6 +82,7 @@ public class Nyam : MonoBehaviour
         pit.To(pw, hz, damp, dt); yaw.To(yw, 3.6f, .6f, dt); rol.To(rw, 2.6f, .5f, dt); fwd.To(fw, 4, .6f, dt); jawY.To(jy, 11, .62f, dt); jawX.To(jx, 6, .6f, dt); for (int i = 0; i < 2; i++) puff[i].To(pf[i], 6.5f, .42f, dt);
         // 고개. 목은 살짝 늘어남
         var q = b.HeadTurn; var add = Quaternion.Euler(Mathf.Clamp(pit.x, -26, 26), Mathf.Clamp(yaw.x, -24, 24), Mathf.Clamp(rol.x, -14, 14)); head.localPosition = headAt; head.position += q * new Vector3(0, -.10f * Mathf.Abs(fwd.x), Mathf.Clamp(fwd.x, -.03f, .045f)); head.rotation = q * add * Quaternion.Inverse(q) * head.rotation; q = b.HeadTurn;
+        if (!(head.position.sqrMagnitude < 1e9f)) { if (!odd) { odd = true; string c = ""; for (var x = head; x; x = x.parent) c += $"{x.name} {x.localPosition} {x.localRotation} {x.localScale}; "; Debug.LogError($"몸이 튐: speed {b.speed} dt {dt} pit {pit.x} fwd {fwd.x} | {c}"); } return; }
         if (jaw) { jaw.position = head.TransformPoint(jaw0) + q * new Vector3(.0062f * jawX.x, -.019f * Mathf.Clamp(jawY.x, -.3f, 1.2f), .0015f * jawX.x * jawX.x - .003f * jawY.x); }
         for (int i = 0; i < 2; i++) if (cheek[i]) { float s = i == 0 ? 1 : -1, p = Mathf.Clamp(puff[i].x, -1.1f, 1.7f); cheek[i].position = head.TransformPoint(cheek0[i]) + q * new Vector3(s * .0125f, -.0010f, .0105f) * p; cheek[i].localScale = Vector3.one * (1 + .16f * Mathf.Max(0, p)); }
         if (faced && f != shown) { shown = f; b.Over(f < 0 ? null : Face(f)); }

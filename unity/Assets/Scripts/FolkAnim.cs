@@ -10,7 +10,7 @@ public class FolkAnim : MonoBehaviour
     public bool hold;              // 앞에 두 손을 포갬. 모델이 이미 그 자세라 팔을 안 흔듦
     public Transform look;         // 쳐다볼 것
     public float lookRange = 5f;
-    [HideInInspector] public float phase;
+    [HideInInspector] public float phase, beat = -1;      // beat가 0보다 크면 걸음을 이걸로 맞춤(발맞춰 걷기)
 
     // 물건 만질 때 쓰는 것. Toucher랑 물건들이 넣어 줌
     [HideInInspector] public float sit, seat = .52f, kick;     // 앉은 정도, 앉았을 때 골반 높이, 다리 흔드는 정도
@@ -40,6 +40,7 @@ public class FolkAnim : MonoBehaviour
     // 먹는 동안처럼 잠깐 딴 얼굴로. null이면 원래 얼굴로
     public void Over(Texture2D f) { Bind(); if (!face_) { face_ = (Texture2D)skin.sharedMaterial.GetTexture(FaceMap); shut_ = (Texture2D)skin.sharedMaterial.GetTexture(BlinkMap); } over = f; if (f) Paint(f, f); else Paint(face_, shut_); }
     static readonly int Flush_ = Shader.PropertyToID("_Flush"); static readonly int FaceShade_ = Shader.PropertyToID("_FaceShade"); public void Flush(float k, bool near = false) { Bind(); block.SetFloat(Flush_, k); block.SetColor(FaceShade_, near ? new Color(.94f, .88f, .86f) : skin.sharedMaterial.GetColor(FaceShade_)); skin.SetPropertyBlock(block); }      // 얼굴 빨개짐 0~1. near는 얼굴을 코앞에서 볼 때. 그늘에서도 눈 흰자가 하얗게
+    static readonly int Powder_ = Shader.PropertyToID("_Powder"); public void Powder(float k) { Bind(); block.SetFloat(Powder_, k); skin.SetPropertyBlock(block); }      // 밀가루 묻은 만큼 0~1
     Texture2D face_, shut_, over; void Paint(Texture2D f, Texture2D b) { block.SetTexture(FaceMap, f); block.SetTexture(BlinkMap, b); skin.SetPropertyBlock(block); }
     public Transform HeadBone { get { Bind(); return head.t; } } public Quaternion HeadTurn => head.t.rotation * Quaternion.Inverse(head.rest);
 
@@ -196,7 +197,7 @@ public class FolkAnim : MonoBehaviour
         time += seed * 17.3f;
         // 걸음. phase가 2파이 돌면 왼발 오른발 한 번씩. 빨라지면 투스텝으로 넘어감
         if (!still) run = dt > 0 ? Mathf.MoveTowards(run, dash, dt * 6) : dash; float skip = still ? skipWas : Mathf.SmoothStep(0, 1, (speed - 1.7f) / .9f) * (1 - run), before = phase / (2 * Mathf.PI); skipWas = skip;
-        phase += speed / (Mathf.Lerp(Mathf.Lerp(WalkTravel / WalkPlant, 2 * Hop, skip), RunTravel / RunPlant, run) * leg * transform.lossyScale.x) * 2 * Mathf.PI * dt;
+        if (beat >= 0) phase = beat; else phase += speed / (Mathf.Lerp(Mathf.Lerp(WalkTravel / WalkPlant, 2 * Hop, skip), RunTravel / RunPlant, run) * leg * transform.lossyScale.x) * 2 * Mathf.PI * dt;
         float turn = phase / (2 * Mathf.PI);
         if (speed > .2f && (Tick(before, turn, 0) || skip > .5f && Tick(before, turn, HopLand * .5f))) Step?.Invoke();
         if (!still) walk = dt > 0 ? Mathf.Lerp(walk, Mathf.Clamp01(speed / 1.2f), 1 - Mathf.Exp(-9 * dt)) : Mathf.Clamp01(speed / 1.2f);

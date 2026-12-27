@@ -54,7 +54,7 @@ public class ArtImport : AssetPostprocessor
         }
     }
 
-    public static bool IsFolk(string path) => path.Contains("/boy/") || path.Contains("/lady/") || path.Contains("/deok/") || path.Contains("/hyun/") || path.Contains("/eun/") || path.Contains("/bora/") || path.Contains("/dong/") || path.Contains("/soon/") || path.Contains("/ajeo") || path.Contains("/baekho/") || path.Contains("/son/");
-    internal static bool Chueok(string p) { foreach (var n in new[] { "chua", "chub", "chuc", "chud", "chue", "chuf", "chug", "nolx", "nolz", "gyox", "jorip", "gyo", "jipC", "nolA", "geune", "gyo_prop", "stand" }) if (p.Contains($"/{n}/")) return true; return false; }      // 게임 안에서 떼어 내거나 비트는 것
+    public static bool IsFolk(string path) => path.Contains("/boy/") || path.Contains("/lady/") || path.Contains("/deok/") || path.Contains("/hyun/") || path.Contains("/eun/") || path.Contains("/bora/") || path.Contains("/dong/") || path.Contains("/soon/") || path.Contains("/min/") || path.Contains("/yun/") || path.Contains("/chul/") || path.Contains("/ajeo") || path.Contains("/baekho/") || path.Contains("/son/");
+    internal static bool Chueok(string p) { foreach (var n in new[] { "chua", "chub", "chuc", "chud", "chue", "chuf", "chug", "nolx", "nolz", "gyox", "jorip", "gyo", "jipC", "nolA", "geune", "gyo_prop", "stand", "unP", "unQ" }) if (p.Contains($"/{n}/")) return true; return false; }      // 게임 안에서 떼어 내거나 비트는 것
     static bool Loose(string path) => path.Contains("/ddakji/") || path.Contains("/paeng/") || path.Contains("/yong/") || path.Contains("/gomu/") || path.Contains("/jiu/") || path.Contains("/baduk/") || path.Contains("/mini/") || path.Contains("/nolja/") || path.Contains("/dalja/") || path.Contains("/muk/") || path.Contains("/yoki/") || path.Contains("/cha/") || path.Contains("/bi/");
 }

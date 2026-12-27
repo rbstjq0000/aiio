@@ -8,7 +8,8 @@ public class Buri : MonoBehaviour
 {
     Acting a; Toucher t; bool mine; float idle, wait; Coroutine now; int last = -1; Vector3 was;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void First() { SceneManager.sceneLoaded += (s, m) => All(); All(); }
-    static void All() { var t = FindAnyObjectByType<Toucher>(); if (!t) return; foreach (var a in FindObjectsByType<Acting>(FindObjectsSortMode.None)) if (!a.GetComponent<Buri>() && !a.folk.hold) { var b = a.gameObject.AddComponent<Buri>(); b.a = a; b.t = t; b.mine = a.folk == t.body; b.wait = b.mine ? 3.5f : Random.Range(.8f, 4); } }
+    public static bool quiet;      // 따로 자세를 잡아 주는 장면에서는 켜 둠
+    static void All() { quiet = false; var t = FindAnyObjectByType<Toucher>(); if (!t) return; foreach (var a in FindObjectsByType<Acting>(FindObjectsSortMode.None)) if (!a.GetComponent<Buri>() && !a.folk.hold) { var b = a.gameObject.AddComponent<Buri>(); b.a = a; b.t = t; b.mine = a.folk == t.body; b.wait = b.mine ? 3.5f : Random.Range(.8f, 4); } }
 
     static readonly Acting.Pose Behind = new Acting.Pose().Hip(.012f, -.012f, 0, -2, 0, 2).Back(-3, 0, -1, -3, 0, -2).Head(2, 0, 3).Hand(.045f, .60f, -.135f, -.045f, .585f, -.135f).Elbow(.9f, .9f, -.5f, -.5f).Foot(.02f, 0, 0, -.02f, 0, .03f).Tip(0, 0, 8, -12),
         Behind2 = new Acting.Pose().Hip(-.014f, -.012f, 0, -2, 0, -2).Back(-3, 0, 1, -3, 0, 2).Head(2, 0, -3).Hand(.045f, .60f, -.135f, -.045f, .585f, -.135f).Elbow(.9f, .9f, -.5f, -.5f).Foot(.02f, 0, 0, -.02f, 0, .03f).Tip(0, 0, 8, -12),
@@ -21,6 +22,7 @@ public class Buri : MonoBehaviour
     void Update()
     {
         bool moving = a.folk.speed > .05f || (transform.position - was).sqrMagnitude > 1e-6f; was = transform.position; bool off = moving || t.walk.busy && (mine || !Solo()) || mine && t.Holding || Trip.Busy || Time.timeScale < .9f;
+        if (quiet) { idle = 0; if (now != null) { StopCoroutine(now); now = null; a.hop = 0; a.folk.hop = 0; a.reachW = a.reachW2 = 0; } return; }
         if (off) { idle = 0; if (now != null) { StopCoroutine(now); now = null; if (!t.walk.busy || !mine) a.Off(); a.hop = 0; a.folk.hop = 0; } return; }
         if (now != null) return; if (a.want > 0) { idle = 0; return; } idle += Time.deltaTime; if (idle < wait) return; idle = 0; wait = mine ? Random.Range(3f, 6.5f) : Random.Range(1.2f, 4.5f); int k; do k = Random.Range(0, 7); while (k == last); last = k; now = StartCoroutine(Do(k));
     }

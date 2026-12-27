@@ -3,7 +3,7 @@ from faces import *
 import random
 
 
-def ajeo(m='F'):
+def ajeo(m='F', to='ajeo'):
     f = Face(); LN, HR = '#8a4a32', '#2f2723'; R = random.Random(5)
     for s in (-1, 1):
         f.ell((s * 66, 56), 17, 10, '#d4694c', a=110, blur=5); x = s * 38
@@ -21,10 +21,10 @@ def ajeo(m='F'):
     if m == 'F1': mouth(f, [(-28, 42), (0, 35), (28, 42), (20, 22), (0, 14), (-20, 22)], 8, 8)
     elif m == 'F2': mouth(f, [(0, 40), (10, 36), (11, 24), (0, 17), (-11, 24), (-10, 36)], 0, 5)
     else: f.line([(-24, 37), (-10, 31), (8, 31), (24, 38)], lambda t: 1.8 + 1.8 * math.sin(t * math.pi), LIP)
-    f.save('ajeo_' + m)
+    f.save(to + '_' + m)
 
 
-def ajum(m='F'):
+def ajum(m='F', to='ajeo4', lip='#c8382e'):
     """분식집 아주머니. 얇은 눈썹, 볼연지, 진한 입술"""
     f = Face(); LN, HR = '#9a5238', '#3a2620'
     for s in (-1, 1):
@@ -37,8 +37,8 @@ def ajum(m='F'):
     f.line([(-8, 60), (0, 56), (8, 60)], 2.0, LN)
     if m == 'F1': mouth(f, [(-26, 42), (0, 36), (26, 42), (19, 22), (0, 15), (-19, 22)], 8, 8)
     elif m == 'F2': mouth(f, [(0, 40), (10, 36), (11, 24), (0, 17), (-11, 24), (-10, 36)], 0, 5)
-    else: f.line([(-20, 37), (-7, 31), (7, 31), (20, 37)], lambda t: 2.4 + 3.2 * math.sin(t * math.pi), '#c8382e')
-    f.save('ajeo4_' + m)
+    else: f.line([(-20, 37), (-7, 31), (7, 31), (20, 37)], lambda t: 2.4 + 3.2 * math.sin(t * math.pi), lip)
+    f.save(to + '_' + m)
 
 
 def sam(m='F'):
@@ -59,7 +59,7 @@ def sam(m='F'):
     f.save('ajeo5_' + m)
 
 
-def appa(m='F'):
+def appa(m='F', to='ajeo6'):
     """엎드린 아빠. 졸린 눈, 하루 지난 수염. B 눈 감고 시원함, F1 껄껄, F2 윽"""
     f = Face(); LN, HR = '#94553a', '#2f2622'; R = random.Random(9)
     for s in (-1, 1):
@@ -77,7 +77,7 @@ def appa(m='F'):
     elif m == 'F2': mouth(f, [(-22, 38), (0, 40), (22, 38), (24, 22), (0, 19), (-24, 22)], 22, 0)
     elif m == 'B': mouth(f, [(0, 37), (11, 34), (13, 25), (0, 19), (-13, 25), (-11, 34)], 0, 6)
     else: f.line([(-20, 33), (-7, 31), (7, 31), (20, 34)], lambda t: 1.8 + 1.8 * math.sin(t * math.pi), LIP)
-    f.save('ajeo6_' + m)
+    f.save(to + '_' + m)
 
 
-if __name__ == '__main__': [os.makedirs(os.path.join(OUT, q), exist_ok=True) for q in ('ajeo', 'ajeo4', 'ajeo5', 'ajeo6')]; [(ajeo(m), ajum(m), sam(m), appa(m)) for m in ('F', 'B', 'F1', 'F2')]
+if __name__ == '__main__': [os.makedirs(os.path.join(OUT, q), exist_ok=True) for q in ('ajeo', 'ajeo4', 'ajeo5', 'ajeo6', 'ajeo7', 'ajeo8', 'ajeo9', 'ajeo10')]; [(ajeo(m), ajeo(m, 'ajeo9'), ajum(m, 'ajeo10', '#b8574a'), ajum(m), sam(m), appa(m), appa(m, 'ajeo7'), ajum(m, 'ajeo8', '#c25a5e')) for m in ('F', 'B', 'F1', 'F2')]

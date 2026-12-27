@@ -49,7 +49,7 @@
 - 돈 드는 건 다 돈을 냄(`Purse`). 새로 붙이는 것도 값이랑 "모자랄 때"를 같이 넣기
 
 ### 장소랑 물건 (2026-12-26)
-- 장면 여덟: `Super`(은하상가. 슈퍼, 분식, 비디오, PC방 계단, 오락실 문), `Mun`(문방구), `Gyo`(교실), `Nol`(놀이터), `Dan`(은하아파트 단지), `Jip`(우리 집), `Oh`(은하오락실), `Pc`(은하 PC방). `./shot.sh dan|jip|oh|pc <폴더>`. 상가만 `Editor/BuildSuper.cs`가 짜고 나머지는 `BuildPlaces.cs`
+- 장면 아홉: 아래 `Un`(운동장)이랑 `Super`(은하상가. 슈퍼, 분식, 비디오, PC방 계단, 오락실 문), `Mun`(문방구), `Gyo`(교실), `Nol`(놀이터), `Dan`(은하아파트 단지), `Jip`(우리 집), `Oh`(은하오락실), `Pc`(은하 PC방). `./shot.sh dan|jip|oh|pc <폴더>`. 상가만 `Editor/BuildSuper.cs`가 짜고 나머지는 `BuildPlaces.cs`
 - 길목: 상가-문방구, 상가-단지, 상가-PC방, 상가-오락실, 문방구-놀이터, 문방구-교실, 놀이터-단지, 단지-집. 다 걸어 보기는 `-which tour -from 99`
 - 모델: `danji.py`(단지), `jip.py`(집), `oh.py`(오락실, PC방), `sang.py`(상가), 간판이랑 비디오 표지는 `labels10.py`. 윈도우는 폴더 이름 대소문자를 안 가리니 `danc`랑 `danC`처럼 짓지 말 것
 - 작은 상호작용은 `Jit.cs`(초인종, 냉장고, TV 같은 것)랑 `JitSang.cs`(컵떡볶이, 떡꼬치, 슬러시, 비디오). 놓는 건 `BuildPlaces.Do(kind, word, 자리, 설 자리, ...)`. 문방구 물건 사기는 `Jeom.cs`, 까먹기는 `Meok.cs`, 병아리 `Byeong.cs`, 뽑기 `Ppop.cs`, 주머니 `Pocket.cs`(G), 빈 병도 여기
@@ -170,6 +170,15 @@
 - 집에서는 양말만 신음. `BuildPlaces.Socks`가 `boy_C.jpg`의 발목 아래를 양말 빛깔로 덧칠한 `boy_yang_*.jpg`를 만들어 씀. 사람을 다시 구우면 집도 다시 짤 것
 - 시험을 다른 장면에서 바로 시작하려면 `-go 장면:자리 이름`(`-go Nol:닭싸움`). 규칙 파일(`*Rule.cs`)만 따로 csc랑 mono로 돌리면 비율이 몇 초면 나옴
 - 놀이를 시작할 때 부르는 `Wipe`에는 `StopAllCoroutines`를 넣지 말 것. 방금 시작한 놀이까지 멈춤
+- **운동장 `Un`(새싹초 봄 운동회, 2026-12-27)**: 장면은 `Editor/BuildUn.cs`(`./shot.sh un <폴더>`), 모델은 `unity/blender/un.py`(unG 땅, unA 학교, unB 스탠드, unT 천막, unP 종목 물건, unS 노점, unQ 장난감), 그림은 `labels20.py`, 체육복은 `un_ot.py`. 문방구 앞 교문이랑 교실에서 들어감
+- 운동회 종목 바탕은 `Matdae/Undong.cs`(`Ddwi` 위). 물건 놓기 `Prop(이름, 자리)`, 트랙 `Track(온 길, 바깥으로, out 방향)`, 선생님 말 `Sam`, 총소리 출발 `Ready`, 손목 도장 `Stamp(등수)`, 끝 `Finale`이나 `Team`. 달리기는 `Goal => 1`이고 등수를 `place_`에 적음
+- 종목 열: `Juldari Keungong Igak Gwaja Bak Jangae Sonnim Gima Eungwon Ieo`. 시험은 `-which 클래스이름(소문자) -go "Un:줄다리기|큰 공|이인삼각|과자|박|장애물|손님|기마전|응원|이어달리기"`. 하루를 통째로 돌리기는 `-which undong [-from2 몇 번째부터] [-upto 몇 번째 앞까지] -skill .6 -every 2`(순서표는 `UnDay.cs`, 점수판 `Jeomsu.cs`). 창 없이 빨리는 `-batchmode -nographics -fast`를 붙임. 마지막 이어달리기는 점수 두 배
+- 응원석 백몇십 명은 `Gwanjung.cs`랑 `Cartoon.shader`의 `_Crowd`가 움직임. 놀이에서는 `gwan.Up(편, 세기, 초)`, `Wave`, `clap`, `beat`만 만짐. 편은 0 청군, 1 백군
+- 노점은 `JitUn.cs`(솜사탕, 번데기, 슬러시), `ChUn.cs`(헬륨 풍선, 장난감 돗자리), `MeokUn.cs`(손나팔 27, 닭털 풍선 28). 값은 못 찾아서 어림잡은 것
+- 선생님(`Ajeossi`)은 못 걸음. 자리만 `SamAt`으로 옮김. 출석부는 왼팔에 붙어 있어서 팔을 내리면 같이 내려감
+- 서 있는 애들은 가만두면 버릇(`Buri.cs`. 머리 긁기, 기지개)이 나와서 잡아 둔 자세를 풀어 버림. 앉히거나 세워 두는 장면은 `Buri.quiet = true`로 켜고 끝에 꼭 끌 것. 팔 위에 뭘 얹을 땐 `Late`(순서 58)에서 자리를 잡을 것. 그 전엔 팔이 아직 안 뻗음
+- **사람 뼈 이름은 왼쪽 오른쪽이 거꾸로임.** `reach`(오른손)가 `HandL`, `ArmLL`이고 `reach2`(왼손)가 `HandR`, `ArmLR`. 발도 같음(`FootL`이 오른발). 손에 뭘 붙일 땐 이걸로
+- 놀이가 한쪽만 멀리 앞설 때 멈추는 일이 있음(이어달리기 바통이 안 넘어갔음). 솜씨 1에 `-hard .05`, 솜씨 0에 `-hard .95`로 끝까지 가는지 꼭 돌려 볼 것
 - 새 놀이는 `./shot.sh lab -`에서 솜씨별 이기는 비율이 확 벌어지는지 볼 것. 떼 놀이는 창 없이(`-batchmode -nographics -fast -skill .9`, `.4`) 일곱 판씩 돌려서 비율이랑 한 판 길이를 같이 볼 것. 늘 지거나 한 판이 5초면 규칙부터 말고 시험 손이 멈춰 있나부터(`Brain`의 `t`는 단계가 바뀌면 0으로 돌아감. 쉬는 시간은 `Time.time`으로 잴 것)
 - 얼굴이 화면 가운데 오는 놀이는 큰 글씨를 `hud.bigX`로 옆에 뺄 것(쌀보리). 닭싸움에서 밀려도 바로 안 죽고 다리 힘이 남았으면 버팀(`Dak.Save`)
 - 옆에서 보는 카메라에서 W A S D로 움직이면 화면이랑 글쇠 방향이 어긋남(등 밟기가 그랬음). 앞뒤로 움직이는 건 뒤에서 볼 것
