@@ -9,7 +9,7 @@ public class Ttwigi : MonoBehaviour
     // 만지면서 맞출 숫자. 빠르기는 미터/초
     const float Walk = 1.25f, Run = 3.2f, Dash = 4.9f, Go = 24, Brake = 17, Back = 30, Air = 10;
     const float High = .58f, Up = 15, Top = 8.5f, Down = 21, Late = .10f, Early = .13f;      // 점프 높이, 오를 때랑 꼭대기랑 내릴 때 당기는 힘, 떨어지고도 뛸 수 있는 시간, 닿기 전에 미리 눌러도 되는 시간
-    const float StepW = 1.02f, StepR = .72f, StepD = .80f;      // 보폭. 애라서 어른보다 짧고 잦게
+    const float StepW = 1.02f, StepR = .60f, StepD = .73f;      // 보폭. 애라서 어른보다 짧고 잦게
 
     // 시험에서 손 대신 넣는 것
     public System.Func<(Vector2 m, bool dash, bool walk, bool jump)> bot; bool jumpWas;
@@ -20,7 +20,7 @@ public class Ttwigi : MonoBehaviour
     float still, digAt = 2.6f, dig, glance; int digFoot; Spr lean, bank, squash, headY, armY, tuftX; float climb, lastY, lastYaw, lastSpeed;
 
     // 뼈
-    class B { public Transform t; public Quaternion rest; public Vector3 pos; } readonly B[] b = new B[Jase.N], legU = new B[2], legL = new B[2]; B tuft; readonly B[,] fin = new B[2, 5]; readonly Vector3[] curl = new Vector3[2];
+    class B { public Transform t; public Quaternion rest; public Vector3 pos; } readonly B[] b = new B[Jase.N], legU = new B[2], legL = new B[2]; B tuft; readonly B[,] fin = new B[2, 5]; readonly Vector3[] curl = new Vector3[2], thumbD = new Vector3[2], thumbIn = new Vector3[2], thumbOut = new Vector3[2], armD = new Vector3[2], foreD = new Vector3[2];
     Vector3 hipRest; readonly Vector3[] ankleRest = new Vector3[2], legRest = new Vector3[2], thighDir = new Vector3[2], shinDir = new Vector3[2]; float thigh, shin, L; Transform model; Vector3 scale0; Renderer skin; MaterialPropertyBlock block; float blinkAt = 2;
     readonly Jase p = new Jase(), t0 = new Jase(), t1 = new Jase(), brake = new Jase(), brakeF = new Jase(); Dongjak idle, walk, jog, dash, up, land; AudioSource ear; ParticleSystem dust;
 
@@ -32,19 +32,21 @@ public class Ttwigi : MonoBehaviour
         {
             var s = i == 0 ? "L" : "R"; legU[i] = G("LegU" + s); legL[i] = G("LegL" + s); ankleRest[i] = b[Jase.Foot + i].pos; legRest[i] = legU[i].pos - hipRest; thighDir[i] = (legL[i].pos - legU[i].pos); shinDir[i] = ankleRest[i] - legL[i].pos; thigh = thighDir[i].magnitude; shin = shinDir[i].magnitude;
             var f = new[] { "IdxA", "IdxB", "FinA", "FinB", "Thumb" }; for (int k = 0; k < 5; k++) fin[i, k] = G(f[k] + s); var z = (fin[i, 2].pos - b[6 + 3 * i].pos).normalized; var side = Vector3.ProjectOnPlane(fin[i, 0].pos - fin[i, 2].pos, z).normalized; var palm = Vector3.Cross(side, z); if (Vector3.Dot(fin[i, 3].pos - fin[i, 2].pos, palm) < 0) palm = -palm; curl[i] = Vector3.Cross(z, palm);
+            // 엄지. 다른 손가락이랑 같은 축이 뻗은 쪽. 쥐면 검지 위로 덮고, 풀면 손 옆에 붙임
+            thumbD[i] = fin[i, 4].rest * (Quaternion.Inverse(fin[i, 2].rest) * (fin[i, 3].pos - fin[i, 2].pos)).normalized; thumbIn[i] = (z * .45f + palm * .65f - side * .45f).normalized; thumbOut[i] = (z * .85f + palm * .35f + side * .22f).normalized; armD[i] = (b[5 + 3 * i].pos - b[4 + 3 * i].pos).normalized; foreD[i] = (b[6 + 3 * i].pos - b[5 + 3 * i].pos).normalized;
         }
         L = thigh + shin; model = transform.GetChild(0); scale0 = model.localScale; skin = GetComponentInChildren<SkinnedMeshRenderer>(); block = new MaterialPropertyBlock();
         idle = Dongjak.Get("Idle_Loop"); walk = Dongjak.Get("Walk_Loop"); jog = Dongjak.Get("Jog_Fwd_Loop"); dash = Dongjak.Get("Sprint_Loop"); up = Dongjak.Get("Jump_Start"); land = Dongjak.Get("Jump_Land");
         ear = gameObject.AddComponent<AudioSource>(); ear.spatialBlend = 0; lastY = transform.position.y; lastYaw = transform.eulerAngles.y; Skid(brake); brakeF.Flip(brake);
     }
 
-    // 급정거. 앞발 뒤꿈치로 버티고 엉덩이는 뒤로 빠지고 팔은 앞으로 쏠림. 자료에 없어서 직접 잡은 자세
+    // 급정거. 앞발 뒤꿈치로 버티고 엉덩이는 조금 빠지고 윗몸이랑 팔은 앞으로 쏠림. 자료에 없어서 직접 잡은 자세
     static void Skid(Jase a)
     {
         Quaternion E(float x, float y = 0, float z = 0) => Quaternion.Euler(x, y, z);
-        a.hip = new Vector3(0, -.26f, -.20f); a.q[0] = E(-8, -22); a.q[1] = E(-6, -14); a.q[2] = E(2, -4); a.q[3] = E(8, 0);
+        a.hip = new Vector3(0, -.20f, -.13f); a.q[0] = E(-2, -20); a.q[1] = E(2, -12); a.q[2] = E(8, -4); a.q[3] = E(8, 0);
         a.q[4] = E(-38, 0, 40); a.q[5] = E(-38, 0, 40) * E(-52); a.q[6] = a.q[5] * E(12); a.q[7] = E(14, 0, -48); a.q[8] = E(14, 0, -48) * E(-58); a.q[9] = a.q[8] * E(14);
-        a.ankle[0] = new Vector3(.03f, .03f, .58f); a.q[10] = E(-20, 6); a.ankle[1] = new Vector3(-.10f, .10f, -.30f); a.q[11] = E(34, -14); a.pole[0] = new Vector3(.12f, 0, 1).normalized; a.pole[1] = new Vector3(-.25f, 0, 1).normalized;
+        a.ankle[0] = new Vector3(.05f, .03f, .46f); a.q[10] = E(-20, 6); a.ankle[1] = new Vector3(-.09f, .08f, -.26f); a.q[11] = E(28, -12); a.pole[0] = new Vector3(.12f, 0, 1).normalized; a.pole[1] = new Vector3(-.25f, 0, 1).normalized;
     }
 
     void Update()
@@ -85,6 +87,16 @@ public class Ttwigi : MonoBehaviour
     void Plant(float loud) { foot = Mathf.Repeat(phase + .08f, 1) < .5f ? 0 : 1; stopAt = 0; Puff((int)(14 * loud)); Sfx.Play(ear, "sabak", .35f * loud, .85f); }
     void Sound(float v, float pitch) { if (step) { ear.pitch = pitch * Random.Range(.94f, 1.06f); ear.PlayOneShot(step, v); } }
 
+    // 앞으로 굽은 것을 k만큼 폄. 가져온 동작이 어른 것이라 윗등이 너무 굽어 있음
+    static Quaternion Up_(Quaternion q, float k) { var u = q * Vector3.up; return Quaternion.Euler(-Mathf.Atan2(u.z, u.y) * Mathf.Rad2Deg * k, 0, 0) * q; }
+    static void Straight(Jase a, float hips, float chest) { a.q[0] = Up_(a.q[0], hips); a.q[1] = Up_(a.q[1], hips); a.q[2] = Up_(a.q[2], chest); }
+    // 팔을 정한 쪽으로 돌림. 손은 팔뚝을 따라감
+    void Arm(Jase a, int i, Vector3 up, Vector3 fore, float ku, float kf)
+    {
+        int o = 4 + 3 * i; var r = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(a.q[o] * armD[i], up), ku); for (int k = 0; k < 3; k++) a.q[o + k] = r * a.q[o + k];
+        r = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(a.q[o + 1] * foreD[i], fore), kf); a.q[o + 1] = r * a.q[o + 1]; a.q[o + 2] = r * a.q[o + 2];
+    }
+
     static float Ease(float x) { x = Mathf.Clamp01(x); return x * x * (3 - 2 * x); }
 
     void LateUpdate()
@@ -96,7 +108,9 @@ public class Ttwigi : MonoBehaviour
         if (speed < .15f) phase = Mathf.Repeat(phase, 1) < .5f ? 0 : .5f; else if (ground) phase += speed / len * dt; 
         if (ground && speed > .5f && Mathf.Floor((phase - .10f) * 2) != Mathf.Floor((before - .10f) * 2)) { Sound(Mathf.Lerp(.12f, .34f, speed / Dash), Mathf.Lerp(.95f, 1.1f, speed / Dash)); if (speed > 4) Puff(3); }
 
-        idleT += dt; idle.Loop(idleT / idle.time, p); walk.Loop(phase, t0); Wide(t0, StepW, 1); jog.Loop(phase, t1); Wide(t1, StepR, .85f); t0.To(t1, kr); dash.Loop(phase, t1); Wide(t1, StepD, .9f); t0.To(t1, kd); p.To(t0, kw);
+        idleT += dt; idle.Loop(idleT / idle.time, p); Stand(p);
+        walk.Loop(phase, t0); Wide(t0, StepW, 1); Straight(t0, 0, .6f); for (int i = 0; i < 2; i++) { var u = t0.q[4 + 3 * i] * armD[i]; Arm(t0, i, u, (u + new Vector3(0, -.12f, .22f)).normalized, 0, .7f); }
+        jog.Loop(phase, t1); Wide(t1, StepR, .85f); Straight(t1, .35f, .66f); t0.To(t1, kr); dash.Loop(phase, t1); Wide(t1, StepD, .9f); Straight(t1, .30f, .50f); t0.To(t1, kd); p.To(t0, kw);
         // 애들은 뛸 때 팔꿈치를 더 접음
         for (int i = 0; i < 2; i++) { var q = p.q[4 + 3 * i]; var e = Quaternion.Inverse(q) * Quaternion.identity; var bend = q * Quaternion.Euler(-16 * kr, 0, 0) * Quaternion.Inverse(q); p.q[5 + 3 * i] = bend * p.q[5 + 3 * i]; p.q[6 + 3 * i] = bend * p.q[6 + 3 * i]; }
 
@@ -106,19 +120,40 @@ public class Ttwigi : MonoBehaviour
         if (dig > 0) { float k = Ease(dig), w = Mathf.Sin((still - digAt) * 11); var o = Jase.Foot + digFoot; int o_ = digFoot; float sd = o_ == 0 ? 1 : -1; p.ankle[o_] = Vector3.Lerp(p.ankle[o_], new Vector3(.02f * sd, .15f + .03f * Mathf.Max(0, w), .10f + .13f * w), k); p.q[o] = Quaternion.Slerp(p.q[o], Quaternion.Euler(44 - 8 * w, 12 * sd, 0), k); p.hip.x -= .05f * sd * k; p.q[2] = Quaternion.Euler(7 * k, 0, 0) * p.q[2]; }
 
         // 급정거랑 뒤돌기
-        bool st = ground && (braking && speed > .35f || turning); stopAt += dt; stop = Mathf.MoveTowards(stop, st ? 1 : 0, dt / (st ? .07f : .20f)); if (stop > 0) p.To(foot == 0 ? brake : brakeF, Ease(stop) * (turning ? 1 : .92f));
+        bool st = ground && (braking && speed > .35f || turning); stopAt += dt; stop = Mathf.MoveTowards(stop, st ? 1 : 0, dt / (st ? .11f : .26f)); if (stop > 0) p.To(foot == 0 ? brake : brakeF, Ease(stop) * (turning ? 1 : .92f)); if (!st && stop > 0) p.ankle[1 - foot].y += .11f * Mathf.Sin(Ease(stop) * Mathf.PI);      // 다 서면 뒷발을 들어서 모음
 
         // 공중. 솟을 때 무릎을 끌어올리고 떨어질 때 다리를 뻗어 땅을 찾음
         airK = Mathf.MoveTowards(airK, ground || !rising && offGround < .07f && took > 1 ? 0 : 1, dt / (ground ? .09f : .06f));
         if (airK > 0) { float n = vy > 0 ? Mathf.Lerp(12, 4.5f, vy / Mathf.Max(v0, .1f)) : Mathf.Lerp(12, 40, -vy / 4.2f); up.At(n, t0); if (foot == 1) { t1.Flip(t0); t0.Set(t1); }
-            // 달리다 뛰면 다리를 앞뒤로 쫙 벌림. 디딘 발이 뒤에 남음. 내려올 땐 앞발부터 닿아서 그대로 이어 달림
-            float leap = Mathf.Clamp01((speed - 1.2f) / 1.6f) * .85f; if (leap > 0) { float u = foot == 0 ? .5f : 0; dash.Loop(u, t1); Wide(t1, .92f, 0); t1.hip.y = -.04f; int lead = 1 - foot; t1.q[4 + 3 * lead] = Quaternion.Euler(8, 0, lead == 0 ? 52 : -52) * t1.q[4 + 3 * lead]; t1.ankle[lead].y += .16f * (1 - Ease(-vy / 4)); t1.ankle[1 - lead].y += .10f; t0.To(t1, leap); if (!ground) phase = u; }
+            // 달리다 뛰면 다리를 앞뒤로 쫙 벌림. 디딘 발이 뒤에 남음
+            Straight(t0, 0, .6f); float leap = Mathf.Clamp01((speed - 1.2f) / 1.6f) * .9f, go = Mathf.Clamp01(.5f - .5f * vy / Mathf.Max(v0, .1f)), wide = Mathf.Sin(go * Mathf.PI);
+            // 제자리 점프. 만세 하듯 두 팔을 던지고 발뒤꿈치를 뒤로 접었다가, 내려올 때 다리를 뻗음
+            for (int i = 0; i < 2; i++)
+            {
+                float sd = i == 0 ? 1 : -1, tuck = Mathf.Sin(Mathf.Clamp01(go * 1.15f) * Mathf.PI), arm = Ease(go / .28f); t0.ankle[i] = new Vector3(.075f * sd, .04f + .36f * tuck, -.05f - .22f * tuck + .10f * Ease((go - .6f) / .4f)); t0.q[10 + i] = Quaternion.Euler(Mathf.Lerp(38, 12, Ease((go - .5f) / .5f)) + 16 * tuck, 10 * sd, 0); t0.pole[i] = new Vector3(.22f * sd, 0, 1).normalized;
+                var hi = new Vector3(.72f * sd, .42f, .38f).normalized; var lo = new Vector3(.80f * sd, -.42f, .22f).normalized; float d = Ease((go - .45f) / .5f); Arm(t0, i, Vector3.Slerp(hi, lo, d), Vector3.Slerp(new Vector3(.40f * sd, .88f, .25f).normalized, new Vector3(.72f * sd, .12f, .55f).normalized, d), arm, arm);
+            }
+            t0.hip = new Vector3(0, -.02f, 0); t0.q[0] = Quaternion.Euler(Mathf.Lerp(-7, 9, go), 0, 0); t0.q[1] = Quaternion.Euler(Mathf.Lerp(-9, 11, go), 0, 0); t0.q[2] = Quaternion.Euler(Mathf.Lerp(-8, 14, go), 0, 0); t0.q[3] = Quaternion.Euler(Mathf.Lerp(-12, 16, go), 0, 0);
+            if (leap > 0)
+            {
+                // 차고 나감 → 꼭대기에서 제일 크게 벌림 → 앞발을 내려 땅을 찾음. 한 자세로 굳어 있지 않게 내내 움직임
+                float u = foot == 0 ? .5f : 0; int lead = 1 - foot; dash.Loop(u - .16f * (1 - go), t1); Wide(t1, .62f + .66f * wide, 0); Straight(t1, .3f, .5f); t1.hip.y = -.04f; t1.ankle[lead].y += .30f * Mathf.Sin(Mathf.Clamp01(go * 1.35f) * Mathf.PI); t1.ankle[foot].y += .16f * wide; var tip = Quaternion.Euler(Mathf.Lerp(-10, 9, go), 0, 0); for (int i = 0; i < 4; i++) t1.q[i] = tip * t1.q[i];
+                float ls = lead == 0 ? 1 : -1; Arm(t1, lead, new Vector3(.80f * ls, .30f, -.35f).normalized, new Vector3(.75f * ls, .45f, .15f).normalized, .75f * wide, .6f * wide); Arm(t1, foot, new Vector3(-.45f * ls, .28f, .80f).normalized, new Vector3(-.15f * ls, .55f, .80f).normalized, .65f * wide, .5f * wide);
+                t0.To(t1, leap); if (!ground) phase = u;
+            }
             p.To(t0, Ease(airK)); }
         // 내려앉기. 뛰면서 닿으면 살짝만
-        if (ground && landAt < .55f) { float n = 1 + landAt * 46; land.At(n, t0); if (foot == 1) { t1.Flip(t0); t0.Set(t1); } p.To(t0, landHit * Mathf.Lerp(.85f, .22f, speed / 2.2f) * (1 - Ease((landAt - .20f) / .35f)) * Ease(landAt / .05f + .3f)); }
+        if (ground && landAt < .55f) { float n = 1 + landAt * 46; land.At(n, t0); if (foot == 1) { t1.Flip(t0); t0.Set(t1); } Straight(t0, .3f, .55f); p.To(t0, landHit * Mathf.Lerp(.72f, .18f, speed / 2.2f) * (1 - Ease((landAt - .09f) / .30f)) * Ease(landAt / .05f + .3f)); }
 
         Body(dt, fwd, kr);
         if (Time.time > blinkAt + .1f) blinkAt = Time.time + Random.Range(1.8f, 4.5f); block.SetFloat("_Blink", Time.time > blinkAt ? 1 : 0); skin.SetPropertyBlock(block);
+    }
+
+    // 가만히 서기. 발은 조금만 벌리고 팔은 툭 늘어뜨리고, 가끔 짝다리를 바꿈
+    void Stand(Jase a)
+    {
+        float w = (float)System.Math.Tanh(3.2f * Mathf.Sin(idleT * .75f + .9f)); a.hip = new Vector3(.055f * w, a.hip.y * .3f - .012f, -.01f); a.ankle[0] = new Vector3(.055f, 0, .05f); a.ankle[1] = new Vector3(-.055f, 0, -.04f); a.q[10] = Quaternion.Euler(0, 12, 0); a.q[11] = Quaternion.Euler(0, -14, 0); a.pole[0] = new Vector3(.2f, 0, 1).normalized; a.pole[1] = new Vector3(-.2f, 0, 1).normalized;
+        a.q[0] = Quaternion.Euler(0, 3 * w, 5 * w); a.q[1] = Quaternion.Euler(-2, 1 * w, -1 * w); a.q[2] = Quaternion.Euler(3 + 1.2f * Mathf.Sin(idleT * 2.4f), -2 * w, -4 * w); for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1 : -1; Arm(a, i, new Vector3(.17f * sd, -1, -.04f + .02f * Mathf.Sin(idleT * 1.1f + i)).normalized, new Vector3(.07f * sd, -1, .17f).normalized, 1, 1); }
     }
 
     // 보폭이랑 몸이 오르내리는 폭
@@ -128,13 +163,17 @@ public class Ttwigi : MonoBehaviour
     {
         // 속도가 붙으면 앞으로, 멈추면 뒤로. 돌 때는 안쪽으로 기울고, 끝에서 한 번 출렁
         float yaw = transform.eulerAngles.y, acc = Mathf.Clamp((fwd - lastSpeed) / dt, -26, 26); lastSpeed = fwd; yawRate = Mathf.Lerp(yawRate, Mathf.DeltaAngle(lastYaw, yaw) / dt, 1 - Mathf.Exp(-16 * dt)); lastYaw = yaw;
-        float le = lean.To(ground ? acc * .55f : 0, 2.3f, .55f, dt), ba = bank.To(ground ? Mathf.Clamp(-yawRate * .035f * Mathf.Clamp01(speed / 2.5f), -17, 17) : 0, 2.4f, .55f, dt), sq = squash.To(0, 4.2f, .38f, dt);
+        float le = lean.To(ground ? acc * (acc < 0 ? .30f : .50f) : 0, 2.3f, .55f, dt), ba = bank.To(ground ? Mathf.Clamp(-yawRate * .035f * Mathf.Clamp01(speed / 2.5f), -17, 17) : 0, 2.4f, .55f, dt), sq = squash.To(0, 4.2f, .38f, dt);
         float y = transform.position.y; if (ground && Mathf.Abs(y - lastY) < .3f) climb += lastY - y; climb *= Mathf.Exp(-14 * dt); lastY = y;
         model.localScale = Vector3.Scale(scale0, new Vector3(1 - sq * .5f, 1 + sq, 1 - sq * .5f));
 
         var body = transform.rotation; var tilt = Quaternion.Euler(le, 0, ba); var hip = hipRest + p.hip * L; hip = tilt * hip + Vector3.up * climb; for (int i = 0; i < Jase.Foot; i++) p.q[i] = tilt * p.q[i];
+        float run_ = ground ? kr * (1 - stop) : 0;
         // 고개는 앞을 봄. 돌 때는 몸보다 먼저 감
-        float hy = headY.To(Mathf.Clamp(yawRate * .10f, -38, 38), 3.2f, .7f, dt); p.q[3] = Quaternion.Slerp(p.q[3], Quaternion.Euler(4 + dig * 24 + (Mathf.PerlinNoise(Time.time * .4f, 3) - .5f) * 16 * glance, hy + Look_() * glance * (1 - dig), ba * .3f), .72f);
+        float hy = headY.To(Mathf.Clamp(yawRate * .10f, -38, 38), 3.2f, .7f, dt); p.q[3] = Quaternion.Slerp(p.q[3], Quaternion.Euler(4 + 3.5f * Mathf.Sin(phase * 12.566f + 1.2f) * run_ + dig * 24 + (Mathf.PerlinNoise(Time.time * .4f, 3) - .5f) * 16 * glance, hy + Look_() * glance * (1 - dig), ba * .3f + 3.5f * Mathf.Sin(phase * 6.283f) * run_), .72f);
+
+        // 달릴 때 두 발이 다 뜨는 높이를 반으로 줄임. 안 그러면 달에서 뛰는 것처럼 붕 뜸
+        float up_ = 9; for (int i = 0; i < 2; i++) up_ = Mathf.Min(up_, ankleRest[i].y + p.ankle[i].y * L + Mathf.Min((p.q[10 + i] * new Vector3(0, -ankleRest[i].y, .125f)).y, (p.q[10 + i] * new Vector3(0, -ankleRest[i].y, -.035f)).y)); up_ = ground ? Mathf.Max(0, up_) * .55f : 0; hip.y -= up_; p.ankle[0].y -= up_ / L; p.ankle[1].y -= up_ / L;
 
         b[0].t.SetPositionAndRotation(transform.TransformPoint(hip), body * p.q[0] * b[0].rest); for (int i = 1; i < Jase.Foot; i++) b[i].t.rotation = body * p.q[i] * b[i].rest;
         for (int i = 0; i < 2; i++)
@@ -145,7 +184,7 @@ public class Ttwigi : MonoBehaviour
             Quaternion Aim(Vector3 to, Vector3 from) => Quaternion.LookRotation(to, pole) * Quaternion.Inverse(Quaternion.LookRotation(from, Vector3.forward));
             legU[i].t.rotation = body * Aim(knee - root, thighDir[i]) * legU[i].rest; legL[i].t.rotation = body * Aim(an - knee, shinDir[i]) * legL[i].rest; b[Jase.Foot + i].t.rotation = body * foot * b[Jase.Foot + i].rest;
             // 손가락. 뛸 땐 주먹을 가볍게 쥐고 공중에선 폄
-            float k = Mathf.Lerp(Mathf.Lerp(28, 62, kr), 8, Mathf.Max(airK, stop)); var h = body * p.q[6 + 3 * i]; for (int n = 0; n < 5; n++) { float a = n == 4 ? k * .3f : (n & 1) == 1 ? k * 1.9f : k; fin[i, n].t.rotation = h * Quaternion.AngleAxis(a, curl[i]) * fin[i, n].rest; }
+            float k = Mathf.Lerp(Mathf.Lerp(15, 60, kr), 10, Mathf.Max(airK, stop)); var h = body * p.q[6 + 3 * i]; for (int n = 0; n < 5; n++) { if (n == 4) { fin[i, 4].t.rotation = h * Quaternion.FromToRotation(thumbD[i], Vector3.Slerp(thumbOut[i], thumbIn[i], (k - 15) / 45)) * fin[i, 4].rest; continue; } float a = (n & 1) == 1 ? k * 1.5f : k; fin[i, n].t.rotation = h * Quaternion.AngleAxis(a, curl[i]) * fin[i, n].rest; }
         }
         if (tuft != null) tuft.t.rotation = body * p.q[3] * Quaternion.Euler(tuftX.To(Mathf.Clamp(-vy * (ground ? 0 : 7) - acc * 1.2f - speed * 5, -50, 40), 3.6f, .18f, dt), 0, ba) * tuft.rest;
     }
