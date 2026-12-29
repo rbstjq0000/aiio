@@ -4,15 +4,16 @@ using UnityEngine;
 
 // 얼음땡 하는 곳들. 상자로만 세운 것이라 자리랑 크기만 여기서 고치면 됨
 // 공터는 뻥 뚫림, 놀이터는 가운데 모래에서 발이 느려짐, 주차장은 넓고 차 사이로 빙빙 돎, 교실은 좁고 책상 줄뿐
-public class EolMap
+public partial class EolMap
 {
-    public enum K { Box, Low, Car, Van, Slide, Jungle, Tree, Tires, Seesaw, Desk, Table, Sand, Round }
+    public enum K { Box, Low, Car, Van, Slide, Jungle, Tree, Tires, Seesaw, Desk, Table, Sand, Round, Wall, Shelf, Cart, Booth, Tank }
     public string name, pre; public float hx, hz, ease = 1; public Vector2 meet; public float around = 1.5f; public (K k, float x, float z, float w, float d, float h)[] obs; public Color floor, wall;      // hx, hz는 판 반쪽. ease는 술래 빠르기에 곱함. meet는 가위바위보 하는 자리
     public static readonly EolMap[] All =
     {
         new EolMap { name = "공터", hx = 7, hz = 7, meet = new Vector2(.6f, -2.1f), floor = new Color(.56f, .55f, .53f), wall = new Color(.42f, .43f, .45f), obs = new[] { (K.Box, -2.6f, 2.2f, 2.4f, 1.3f, 1.1f), (K.Box, 3.1f, -2.4f, 1.3f, 2.4f, 1.1f), (K.Low, 2.4f, 2.6f, 3.0f, .34f, .36f), (K.Low, -3.2f, -1.8f, .34f, 3.0f, .36f), (K.Low, -.6f, -4.3f, 2.6f, .34f, .36f), (K.Box, .2f, .1f, .9f, .9f, 1.0f) } },
         // 놀이터만 진짜 모양을 입힌 것(Resources/Eol/Nori.prefab, 짜는 건 Editor/BuildEol.cs). 여기 obs는 막히는 자리만
         new EolMap { name = "놀이터", pre = "Eol/Nori", hx = 9, hz = 7.5f, meet = new Vector2(-3, -4.3f), floor = new Color(.60f, .54f, .46f), wall = new Color(.40f, .47f, .40f), obs = new[] { (K.Sand, .6f, 1.2f, 8.7f, 6.3f, 0), (K.Slide, -1.6f, 1.6f, 1.2f, 4.1f, 1.7f), (K.Jungle, 3f, 1.2f, 2.46f, 2.46f, 1.8f), (K.Round, 6f, -3.2f, 2.28f, 2.28f, .95f), (K.Box, -7f, -3.5f, .22f, 4.3f, 1.3f), (K.Seesaw, -6.1f, 2f, .34f, 3.0f, .42f), (K.Seesaw, -4.9f, 2f, .34f, 3.0f, .42f), (K.Box, 3.56f, 5.3f, .22f, 1.9f, 1.9f), (K.Box, 7.24f, 5.3f, .22f, 1.9f, 1.9f), (K.Tires, .6f, -4.6f, 3.6f, .30f, .38f), (K.Low, -2.2f, 6.5f, 1.7f, .5f, .43f), (K.Low, 8.3f, 1.2f, .44f, 1.7f, .43f), (K.Tree, -7.6f, 6.1f, .44f, .44f, 2.6f), (K.Tree, 8.1f, -6.6f, .44f, .44f, 2.6f), (K.Box, 8.3f, 7f, .56f, .56f, .85f) } },
+        Sang(),      // 넓은 상가. EolSang.cs
         new EolMap { name = "주차장", hx = 9, hz = 7.5f, meet = new Vector2(-.6f, -4.5f), floor = new Color(.40f, .41f, .43f), wall = new Color(.55f, .54f, .50f), obs = new[] { (K.Car, -6.3f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -3.6f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -.9f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 4.5f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 7.2f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -7.0f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -4.3f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 2.9f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 5.6f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Van, 4.4f, 0, 3.8f, 1.6f, 1.7f), (K.Low, -2.8f, .2f, 3.2f, .34f, .36f) } },
         new EolMap { name = "교실", hx = 5.4f, hz = 4.6f, ease = .97f, meet = new Vector2(-.2f, 3.0f), around = 1.2f, floor = new Color(.58f, .46f, .33f), wall = new Color(.62f, .66f, .58f), obs = new[] { (K.Desk, -3f, -3.1f, 1.2f, .75f, .66f), (K.Desk, 0f, -3.1f, 1.2f, .75f, .66f), (K.Desk, 3f, -3.1f, 1.2f, .75f, .66f), (K.Desk, -3f, -1.2f, 1.2f, .75f, .66f), (K.Desk, 0f, -1.2f, 1.2f, .75f, .66f), (K.Desk, 3f, -1.2f, 1.2f, .75f, .66f), (K.Desk, -3f, 0.7f, 1.2f, .75f, .66f), (K.Desk, 0f, 0.7f, 1.2f, .75f, .66f), (K.Desk, 3f, 0.7f, 1.2f, .75f, .66f), (K.Table, 3.4f, 3.1f, 1.1f, .6f, .9f) } },
     };
@@ -23,9 +24,9 @@ public class EolMap
     public void Raise(Material box, Material see)
     {
         this.box = box; this.see = see; things.Clear(); root = new GameObject(name); EolLight.Set(pre != null); if (pre != null) { Real_(); return; } var line = Color.Lerp(floor, Color.black, .13f);
-        Cube(new Vector3(0, -.54f, 0), new Vector3(70, 1, 70), Color.Lerp(floor, new Color(.30f, .33f, .36f), .62f)); Cube(new Vector3(0, -.5f, 0), new Vector3(hx * 2 + .4f, 1, hz * 2 + .4f), floor, true); for (float x = -Mathf.Floor(hx / 2) * 2; x <= hx; x += 2) Cube(new Vector3(x, .002f, 0), new Vector3(.03f, .004f, hz * 2), line); for (float z = -Mathf.Floor(hz / 2) * 2; z <= hz; z += 2) Cube(new Vector3(0, .002f, z), new Vector3(hx * 2, .004f, .03f), line);
+        Cube(new Vector3(0, -.54f, 0), new Vector3(120, 1, 120), Color.Lerp(floor, new Color(.30f, .33f, .36f), .62f)); Cube(new Vector3(0, -.5f, 0), new Vector3(hx * 2 + .4f, 1, hz * 2 + .4f), floor, true); for (float x = -Mathf.Floor(hx / 2) * 2; x <= hx; x += 2) Cube(new Vector3(x, .002f, 0), new Vector3(.03f, .004f, hz * 2), line); for (float z = -Mathf.Floor(hz / 2) * 2; z <= hz; z += 2) Cube(new Vector3(0, .002f, z), new Vector3(hx * 2, .004f, .03f), line);
         foreach (var (x, z, w, d) in new[] { (0f, hz + .1f, hx * 2 + .4f, .2f), (0f, -hz - .1f, hx * 2 + .4f, .2f), (hx + .1f, 0f, .2f, hz * 2 + .4f), (-hx - .1f, 0f, .2f, hz * 2 + .4f) }) { Cube(new Vector3(x, .3f, z), new Vector3(w, .6f, d), wall, true); var g = new GameObject("막힘") { layer = 2 }; g.transform.SetParent(root.transform); g.transform.position = new Vector3(x, 2, z); g.AddComponent<BoxCollider>().size = new Vector3(w, 4, d); }
-        int n = 0; foreach (var o in obs) One(o.k, new Vector3(o.x, 0, o.z), o.w, o.d, o.h, n++);
+        words.Clear(); if (plats.Length > 0) Yard(); int n = 0; foreach (var o in obs) One(o.k, new Vector3(o.x, Lift(new Vector2(o.x, o.z)), o.z), o.w, o.d, o.h, n++);
         if (name == "주차장") foreach (float s in new[] { 1f, -1f }) for (int i = 0; i < 7; i++) Cube(new Vector3((s > 0 ? -7.65f : -8.35f) + i * 2.7f, .004f, 4.6f * s), new Vector3(.08f, .004f, 4.2f), new Color(.80f, .80f, .76f));
         if (name == "교실") { var g = Cube(new Vector3(-.2f, 1.35f, hz + .16f), new Vector3(4.4f, 1.2f, .08f), new Color(.16f, .30f, .24f)); var q = g.GetComponent<Renderer>(); things.Add(new Thing { b = q.bounds, r = new[] { q }, was = new[] { q.sharedMaterial } }); Cube(new Vector3(-.2f, .72f, hz + .06f), new Vector3(4.4f, .05f, .12f), new Color(.70f, .60f, .42f)); }
     }
@@ -68,6 +69,11 @@ public class EolMap
         switch (k)
         {
             case K.Box: B(0, h / 2, 0, w, h, d, new Color(.66f, .68f, .71f)); break;
+            case K.Wall: B(0, h / 2, 0, w, h, d, new Color(.80f, .75f, .67f)); B(0, .45f, 0, w + .01f, .9f, d + .01f, new Color(.52f, .60f, .56f)); break;
+            case K.Shelf: B(0, h / 2, 0, w * .9f, h, d * .9f, new Color(.48f, .36f, .26f)); for (int i = 0; i < 4; i++) { B(0, .06f + i * h / 4, 0, w, .05f, d, wood); int m = Mathf.Max(2, (int)(Mathf.Max(w, d) / .22f)); for (int j = 0; j < m; j++) { float s = ((j + .5f) / m - .5f) * .92f; bool side = d > w; B(side ? 0 : s * w, .06f + i * h / 4 + .15f, side ? s * d : 0, side ? w * .98f : w / m * .8f, .24f, side ? d / m * .8f : d * .98f, Color.Lerp(new[] { red, blue, yel, new Color(.35f, .58f, .40f) }[(i * 3 + j * 5 + n) % 4], Color.white, .25f)); } } break;
+            case K.Cart: B(0, h / 2, 0, w, h, d, new Color(.72f, .74f, .76f)); B(0, h + .03f, 0, w + .1f, .06f, d + .1f, wood); foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -1f, 1f }) R(x * w * .49f, 1.05f, z * d * .55f, .025f, 2.1f, dark, Vector3.zero); for (int i = 0; i < 6; i++) B(((i + .5f) / 6 - .5f) * (w + .3f), 2.12f, 0, (w + .3f) / 6, .05f, d + .5f, i % 2 == 0 ? new Color(.84f, .34f, .26f) : new Color(.93f, .91f, .86f)); break;
+            case K.Booth: { var q = new Color(.30f, .50f, .66f); B(0, h - .08f, 0, w, .16f, d, q); B(0, .05f, 0, w, .10f, d, q); foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -1f, 1f }) B(x * (w / 2 - .03f), h / 2, z * (d / 2 - .03f), .06f, h, .06f, q); B(0, 1.15f, d * .34f, .32f, .5f, .16f, new Color(.80f, .82f, .80f)); B(0, .6f, d * .47f, w * .9f, 1.0f, .02f, q); break; }
+            case K.Tank: R(0, h / 2, 0, w / 2, h, new Color(.90f, .76f, .22f), Vector3.zero); R(0, h + .04f, 0, w * .2f, .10f, dark, Vector3.zero); break;
             case K.Low: B(0, h / 2, 0, w, h, d, wood); break;
             case K.Car: { var q = Paint[n % Paint.Length]; float s = n % 2 == 0 ? 1 : -1; B(0, .50f, 0, w, .54f, d, q); B(0, 1.05f, -.15f * s, w * .86f, .58f, d * .52f, Color.Lerp(q, dark, .72f)); B(0, 1.33f, -.15f * s, w * .82f, .05f, d * .46f, q); foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -1f, 1f }) R(x * (w / 2 - .10f), .29f, z * d * .31f, .29f, .22f, dark, new Vector3(0, 0, 90)); break; }
             case K.Van: { var q = new Color(.86f, .86f, .84f); B(0, .95f, 0, w, 1.35f, d, q); B(w * .06f, 1.22f, 0, w * .82f, .44f, d + .02f, dark); foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -1f, 1f }) R(x * w * .32f, .29f, z * (d / 2 - .10f), .29f, .22f, dark, new Vector3(90, 0, 0)); break; }
@@ -90,6 +96,7 @@ public class EolMap
             if (t.see == null) t.see = System.Array.ConvertAll(t.was, m => { var s = new Material(see); var q = m.GetColor("_BaseColor"); if (pre != null) q *= new Color(.62f, .62f, .58f, 1); s.SetColor("_BaseColor", q); if (m.HasProperty("_BaseMap")) s.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); return s; });
             for (int i = 0; i < t.r.Length; i++) { t.r[i].sharedMaterial = t.fade > 0 ? t.see[i] : t.was[i]; if (t.fade > 0) { var c = t.see[i].GetColor("_BaseColor"); c.a = Mathf.Lerp(1, t.low, t.fade); t.see[i].SetColor("_BaseColor", c); } }
         }
+        foreach (var (w, on) in words) { var c = w.color; c.a = Mathf.Lerp(1, .15f, on.fade); w.color = c; }
     }
     public void Drop() { if (root) { root.SetActive(false); Object.Destroy(root); } things.Clear(); }
     public float Mud(Vector2 p) { foreach (var o in obs) if (o.k == K.Sand && (pre == null || Mathf.Pow(Mathf.Abs(p.x - o.x) / o.w * 2, 3.2f) + Mathf.Pow(Mathf.Abs(p.y - o.z) / o.d * 2, 3.2f) < 1) && Mathf.Abs(p.x - o.x) < o.w / 2 && Mathf.Abs(p.y - o.z) < o.d / 2) return .72f; return 1; }

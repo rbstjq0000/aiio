@@ -43,11 +43,11 @@ public class Eoleum : MonoBehaviour
         }
     }
     // 조각은 떨어져서 한 번 튀고 작아지며 녹음
-    public static void Fly(float dt)
+    public static void Fly(float dt, System.Func<Vector2, float> floor = null)
     {
         for (int i = bits.Count - 1; i >= 0; i--)
         {
-            var b = bits[i]; if (!b.t) { bits.RemoveAt(i); continue; } b.age += dt; b.v.y -= 13 * dt; var p = b.t.position + b.v * dt; float low = b.size * .3f; if (p.y < low) { p.y = low; b.v = new Vector3(b.v.x * .5f, -b.v.y * .32f, b.v.z * .5f); b.spin *= .4f; } b.t.position = p; b.t.Rotate(b.spin * dt, Space.World); float left = 1 - b.age / b.life; b.t.localScale = Vector3.one * b.size * Mathf.Clamp01(left * 3); if (left <= 0) { b.t.gameObject.SetActive(false); bits.RemoveAt(i); spare.Push(b); }
+            var b = bits[i]; if (!b.t) { bits.RemoveAt(i); continue; } b.age += dt; b.v.y -= 13 * dt; var p = b.t.position + b.v * dt; float low = b.size * .3f; if (floor != null) { float f = floor(new Vector2(p.x, p.z)); if (b.t.position.y > f) low += f; } if (p.y < low) { p.y = low; b.v = new Vector3(b.v.x * .5f, -b.v.y * .32f, b.v.z * .5f); b.spin *= .4f; } b.t.position = p; b.t.Rotate(b.spin * dt, Space.World); float left = 1 - b.age / b.life; b.t.localScale = Vector3.one * b.size * Mathf.Clamp01(left * 3); if (left <= 0) { b.t.gameObject.SetActive(false); bits.RemoveAt(i); spare.Push(b); }
         }
     }
 
