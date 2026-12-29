@@ -15,10 +15,11 @@ public class Ttwigi : MonoBehaviour
     public System.Func<(Vector2 m, bool dash, bool walk, bool jump)> bot; bool jumpWas;
 
     // 놀이에서 얹는 것. 다 0이면 뛰기 판이랑 똑같음
+    public bool low; const float LowV = 1.35f; float lowK, lowP; Dongjak crawl;      // low는 쪼그려 앉기. 움직이면 숙이고 살금살금
     public bool ice, tired, hold; public float wind, lunge, tap, pant, cover; public Vector3 tapAt, push; public float mud = 1;      // 얼음(그 자세 그대로), 숨차서 질주 안 됨, 덮치기 전에 팔 젖힘, 덮침, 한 손 뻗기, 헐떡임, 손 갈 자리. hold는 못 움직이게, cover는 눈 가리기, push는 몸 날리기
     public void Face(Texture f, Texture shut) { block.SetTexture("_FaceMap", f); block.SetTexture("_BlinkMap", shut ? shut : f); }
     public void Around(float far) { ear.spatialBlend = 1; ear.rolloffMode = AudioRolloffMode.Linear; ear.minDistance = 1.2f; ear.maxDistance = far; }      // 멀면 작게, 온 쪽에서 들리게
-    public void Put(Vector3 at, float yaw) { cc.enabled = false; transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); cc.enabled = true; vel = Vector3.zero; vy = 0; lastY = at.y; lastYaw = yaw; ice = tired = false; push = Vector3.zero; wind = lunge = tap = pant = cover = 0; stop = airK = 0; braking = turning = false; }
+    public void Put(Vector3 at, float yaw) { cc.enabled = false; transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); cc.enabled = true; vel = Vector3.zero; vy = 0; lastY = at.y; lastYaw = yaw; ice = tired = false; push = Vector3.zero; low = false; wind = lunge = tap = pant = cover = 0; stop = airK = 0; braking = turning = false; }
 
     CharacterController cc; public Vector3 vel; float vy, offGround, asked = 9, took, v0, landAt = 9, landHit, groundT; public bool ground = true; bool rising;
     float phase, speed, stop, turn, stopAt, yawRate, airK, idleT, fall0; bool braking, turning; int foot;
@@ -42,7 +43,7 @@ public class Ttwigi : MonoBehaviour
             thumbD[i] = fin[i, 4].rest * (Quaternion.Inverse(fin[i, 2].rest) * (fin[i, 3].pos - fin[i, 2].pos)).normalized; thumbIn[i] = (z * .45f + palm * .65f - side * .45f).normalized; thumbOut[i] = (z * .85f + palm * .35f + side * .22f).normalized; armD[i] = (b[5 + 3 * i].pos - b[4 + 3 * i].pos).normalized; foreD[i] = (b[6 + 3 * i].pos - b[5 + 3 * i].pos).normalized;
         }
         L = thigh + shin; model = transform.GetChild(0); scale0 = model.localScale; skin = GetComponentInChildren<SkinnedMeshRenderer>(); block = new MaterialPropertyBlock();
-        idle = Dongjak.Get("Idle_Loop"); walk = Dongjak.Get("Walk_Loop"); jog = Dongjak.Get("Jog_Fwd_Loop"); dash = Dongjak.Get("Sprint_Loop"); up = Dongjak.Get("Jump_Start"); land = Dongjak.Get("Jump_Land");
+        idle = Dongjak.Get("Idle_Loop"); walk = Dongjak.Get("Walk_Loop"); jog = Dongjak.Get("Jog_Fwd_Loop"); dash = Dongjak.Get("Sprint_Loop"); up = Dongjak.Get("Jump_Start"); land = Dongjak.Get("Jump_Land"); crawl = Dongjak.Get("Crouch_Fwd_Loop");
         ear = gameObject.AddComponent<AudioSource>(); ear.spatialBlend = 0; lastY = transform.position.y; lastYaw = transform.eulerAngles.y; Skid(brake); brakeF.Flip(brake);
     }
 
@@ -65,7 +66,7 @@ public class Ttwigi : MonoBehaviour
             press = k != null && k.spaceKey.wasPressedThisFrame || g != null && g.buttonSouth.wasPressedThisFrame; held = k != null && k.spaceKey.isPressed || g != null && g.buttonSouth.isPressed;
         }
         if (ice) { m = Vector2.zero; press = held = false; vel = Vector3.zero; } if (hold) { m = Vector2.zero; press = held = false; } if (tired) run = false;
-        var f = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward; var dir = f * m.y + Vector3.Cross(Vector3.up, f) * m.x; bool go = m.sqrMagnitude > .04f; var want = dir * (run ? Dash : slow ? Walk : Run) * mud; if (push.sqrMagnitude > .1f) { go = true; want = push; dir = push.normalized; }
+        var f = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward; var dir = f * m.y + Vector3.Cross(Vector3.up, f) * m.x; bool go = m.sqrMagnitude > .04f; var want = dir * (run ? Dash : slow ? Walk : Run) * mud; if (low) want = dir.normalized * (go ? LowV : 0); if (push.sqrMagnitude > .1f) { go = true; want = push; dir = push.normalized; }
         float s = vel.magnitude, face = go ? Vector3.Dot(vel, dir.normalized) : 0;
 
         // 땅에서는 바로 붙고, 하늘에서는 조금만 틀 수 있음
@@ -152,6 +153,7 @@ public class Ttwigi : MonoBehaviour
         // 내려앉기. 뛰면서 닿으면 살짝만
         if (ground && landAt < .55f) { float n = 1 + landAt * 46; land.At(n, t0); if (foot == 1) { t1.Flip(t0); t0.Set(t1); } Straight(t0, .3f, .55f); p.To(t0, landHit * Mathf.Lerp(.72f, .18f, speed / 2.2f) * (1 - Ease((landAt - .09f) / .30f)) * Ease(landAt / .05f + .3f)); }
 
+        lowK = Mathf.MoveTowards(lowK, low && ground ? 1 : 0, dt / .20f); if (lowK > 0) { lowP += speed / (crawl.pace * crawl.time * L) * dt; Jjogeu(t0); crawl.Loop(lowP, t1); Straight(t1, .1f, .35f); t1.hip.y -= .10f; t0.To(t1, Ease(speed / .6f)); p.To(t0, Ease(lowK)); }
         Deot(); Body(dt, fwd, kr);
         if (Time.time > blinkAt + .1f) blinkAt = Time.time + Random.Range(1.8f, 4.5f); block.SetFloat("_Blink", Time.time > blinkAt ? 1 : 0); skin.SetPropertyBlock(block);
     }
@@ -161,6 +163,13 @@ public class Ttwigi : MonoBehaviour
     {
         float w = (float)System.Math.Tanh(3.2f * Mathf.Sin(idleT * .75f + .9f)); a.hip = new Vector3(.055f * w, a.hip.y * .3f - .012f, -.01f); a.ankle[0] = new Vector3(.055f, 0, .05f); a.ankle[1] = new Vector3(-.055f, 0, -.04f); a.q[10] = Quaternion.Euler(0, 12, 0); a.q[11] = Quaternion.Euler(0, -14, 0); a.pole[0] = new Vector3(.2f, 0, 1).normalized; a.pole[1] = new Vector3(-.2f, 0, 1).normalized;
         a.q[0] = Quaternion.Euler(0, 3 * w, 5 * w); a.q[1] = Quaternion.Euler(-2, 1 * w, -1 * w); a.q[2] = Quaternion.Euler(3 + 1.2f * Mathf.Sin(idleT * 2.4f), -2 * w, -4 * w); for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1 : -1; Arm(a, i, new Vector3(.17f * sd, -1, -.04f + .02f * Mathf.Sin(idleT * 1.1f + i)).normalized, new Vector3(.07f * sd, -1, .17f).normalized, 1, 1); }
+    }
+
+    // 쪼그려 앉기. 무릎을 끌어안고 고개만 내밀어 봄
+    void Jjogeu(Jase a)
+    {
+        float w = Mathf.Sin(idleT * 2.1f); a.hip = new Vector3(0, -.66f + .006f * w, -.16f); a.q[0] = Quaternion.Euler(10, 0, 0); a.q[1] = Quaternion.Euler(24, 0, 0); a.q[2] = Quaternion.Euler(30 + w, 0, 0); a.q[3] = Quaternion.Euler(4, 0, 0);
+        for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1 : -1; a.ankle[i] = new Vector3(.04f * sd, .05f, .03f + .05f * sd); a.q[10 + i] = Quaternion.Euler(14, 12 * sd, 0); a.pole[i] = new Vector3(.20f * sd, .25f, 1).normalized; Arm(a, i, new Vector3(.34f * sd, -.62f, .72f).normalized, new Vector3(-.62f * sd, -.12f, .66f).normalized, 1, 1); }
     }
 
     // 놀이 몸짓을 위에 얹음
