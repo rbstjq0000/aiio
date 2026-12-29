@@ -4,7 +4,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from toys import *
 import ground
-R = random.Random(9)
+R = random.Random(9); NOTREE = False
 GX, GY = 13.0, 10.0
 
 
@@ -165,7 +165,7 @@ def nolD():
         for q, z, sag in ((-.7, 7.6, .55), (0, 7.6, .7), (.7, 7.6, .5), (.3, 6.95, .8)): tube([Vector(F(a + (b - a) * t / 12, 1.5 + q * .15, z - sag * 4 * (t / 12) * (1 - t / 12))) for t in range(13)], .014, dk, 4)
     for i in range(34):
         x = r.uniform(-40, 42); h = r.uniform(.22, .36); lathe([(0, 0), (h * .42, 0), (h * .55, h), (h * .62, h), (h * .62, h * 1.1), (h * .48, h * 1.1), (0, h)], F(x, r.uniform(.5, .8), 0), pot, 14); s = h * r.uniform(1.0, 1.6); ball((s, s, s * 1.1), F(x, .65, h + s * .6), lf[i % 2], (0, 0, r.random() * 6), 3, lambda c, i=i: c * (1 + .35 * mnoise.noise(c * 2.4 + Vector((i, 0, 0)))))
-    for x in (-24, -10.4, 3.4, 17.5, 31): 
+    for x in (() if NOTREE else (-24, -10.4, 3.4, 17.5, 31)): 
         tube([Vector(F(x, 2.2, 0)), Vector(F(x + .06, 2.2, 1.5)), Vector(F(x - .02, 2.2, 3.0))], .13, wood('dtr', '#6b5a44', '#463826', 'z', .8, 1.3) if not bpy.data.materials.get('dtr') else bpy.data.materials['dtr'], 10)
         for k in range(6): q = r.uniform(.85, 1.35); ball((q, q, q * .9), F(x + r.uniform(-.8, .8), 2.2 + r.uniform(-.7, .7), 3.6 + r.uniform(-.3, 1.2)), lf[k % 2], (0, 0, r.random() * 6), 3, lambda c, k=k, x=x: c * (1 + .28 * mnoise.noise(c * 1.7 + Vector((k + x, 0, 0))) + .12 * mnoise.noise(c * 5 + Vector((0, k, 0)))))
 

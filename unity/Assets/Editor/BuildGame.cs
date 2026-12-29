@@ -34,7 +34,7 @@ public static class BuildGame
         foreach (var (n, sh) in new[] { ("box", "Universal Render Pipeline/Lit"), ("line", "Universal Render Pipeline/Unlit") }) if (!AssetDatabase.LoadAssetAtPath<Material>($"Assets/Resources/Eol/{n}.mat")) AssetDatabase.CreateAsset(new Material(Shader.Find(sh)), $"Assets/Resources/Eol/{n}.mat");
         // 나를 가리는 상자를 비쳐 보이게 하는 것
         if (!AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Eol/see.mat")) { var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_SrcBlend", 5); m.SetFloat("_DstBlend", 10); m.SetFloat("_SrcBlendAlpha", 1); m.SetFloat("_DstBlendAlpha", 10); m.SetFloat("_ZWrite", 0); m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = 3000; AssetDatabase.CreateAsset(m, "Assets/Resources/Eol/see.mat"); }
-        BuildEol.Nori(); One("얼음땡", "Eoreum", "EOL");
+        BuildEol.Nori(); BuildEol.Sang(); One("얼음땡", "Eoreum", "EOL");
     }
 
     static void One(string name, string exe, string mark)

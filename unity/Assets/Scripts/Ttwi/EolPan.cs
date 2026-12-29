@@ -47,11 +47,17 @@ public class EolPan : MonoBehaviour
         }
         var cs = All.Select(k => k.t.GetComponent<CharacterController>()).ToArray(); foreach (var a in cs) foreach (var b in cs) if (a != b) Physics.IgnoreCollision(a, b);
         cam.fieldOfView = 50; fc = cam.GetComponent<FollowCam>(); fc.enabled = true; fc.target = me.t.transform; fc.aim = new Vector3(0, .75f, 0); fc.yaw = 0; fc.pitch = 29; fc.dist = 5.7f; fc.pitchLimit = new Vector2(-38, 80); fc.walls = ~(1 << 2);
-        lv = fair ? .5f : PlayerPrefs.GetFloat("얼음땡세기", .3f); fixed_ = fair; place = PlayerPrefs.GetInt("얼음땡자리", 0) % EolMap.All.Length; if (!Boot.Test && !System.Environment.CommandLine.Contains("-dolla") && PlayerPrefs.GetInt("얼음땡새맵", 0) < 1) { PlayerPrefs.SetInt("얼음땡새맵", 1); place = 1; }      // 새로 입힌 데부터 한 번 보여 줌
+        lv = fair ? .5f : PlayerPrefs.GetFloat("얼음땡세기", .3f); fixed_ = fair; place = PlayerPrefs.GetInt("얼음땡자리", 0) % EolMap.All.Length; if (!Boot.Test && !System.Environment.CommandLine.Contains("-dolla") && PlayerPrefs.GetInt("얼음땡새맵", 0) < 2) { PlayerPrefs.SetInt("얼음땡새맵", 2); place = 2; }      // 새로 입힌 데부터 한 번 보여 줌
         var ar = System.Environment.GetCommandLineArgs(); int o = System.Array.IndexOf(ar, "-eol"); float A(string n, float d) { int i = System.Array.IndexOf(ar, n); return i > 0 ? float.Parse(ar[i + 1], System.Globalization.CultureInfo.InvariantCulture) : d; }
-        if (o > 0) { best = 0; lv = A("-lv", .3f); fixed_ = System.Array.IndexOf(ar, "-fix") > 0; place = (int)A("-map", 0); stay = A("-map", -1) >= 0; skill = A("-skill", .6f); auto = true; me.t.bot = Bot; me.t.cam = null; StartCoroutine(Film(ar[o + 1], A("-sec", 40), (int)A("-every", 6))); } { int q = System.Array.IndexOf(ar, "-dolla"); if (q > 0) StartCoroutine(Dolla(ar[q + 1])); } Lay(place); StartCoroutine(First());
+        if (o > 0) { best = 0; lv = A("-lv", .3f); fixed_ = System.Array.IndexOf(ar, "-fix") > 0; place = (int)A("-map", 0); stay = A("-map", -1) >= 0; skill = A("-skill", .6f); auto = true; me.t.bot = Bot; me.t.cam = null; StartCoroutine(Film(ar[o + 1], A("-sec", 40), (int)A("-every", 6))); } { int q = System.Array.IndexOf(ar, "-dolla"); if (q > 0) StartCoroutine(Dolla(ar[q + 1])); q = System.Array.IndexOf(ar, "-fps"); if (q > 0) { place = (int)A("-map", 0); stay = auto = true; me.t.bot = Bot; me.t.cam = null; StartCoroutine(Fps(ar[q + 1])); } } Lay(place); StartCoroutine(First());
     }
     // 시점 재기. 보통으로 켠 채 마우스를 가짜로 밀어 보고 카메라가 돈 만큼 적음
+    // 한 장 그리는 데 몇 ms 드나. -fps 파일 -map 번호
+    IEnumerator Fps(string to)
+    {
+        yield return new WaitForSecondsRealtime(9); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; var t = new List<float>(); float s = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup < s + 22) { yield return null; t.Add(Time.unscaledDeltaTime * 1000); }
+        t.RemoveRange(0, 5); t.Sort(); File.WriteAllText(to, $"맵 {place} {Screen.width}x{Screen.height} 장 {t.Count} 보통 {t[t.Count / 2]:0.0}ms 느린 1% {t[t.Count * 99 / 100]:0.0}ms 제일 느린 {t[t.Count - 1]:0.0}ms 그림 {UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / 1048576}MB\n"); Application.Quit();
+    }
     IEnumerator Dolla(string to)
     {
         var m = InputSystem.AddDevice<Mouse>("가짜"); m.MakeCurrent(); string s = ""; for (int i = 0; i < 4; i++)
@@ -129,7 +135,7 @@ public class EolPan : MonoBehaviour
         // 얼어 있는 동안은 뒤로 빠져서 누가 오는지 보임
         if (st == St.Play || st == St.Over) { if (me.ice && !wide) { wide = true; farther = fc.dist; } if (wide && (!me.ice || me.since < 1)) { float to = me.ice ? Mathf.Max(farther, 8.2f) : farther; fc.dist = Mathf.MoveTowards(fc.dist, to, dt * (me.ice ? 7 : 14)); if (!me.ice && Mathf.Abs(fc.dist - to) < .01f) wide = false; } } else wide = false;
         if (Boot.Test && M.plats.Length > 0) foreach (var k in All) { if (k.t.transform.position.y > 1.9f) high_ += dt; if (k.P.x > -10 && k.P.x < 4 && k.P.y > 3 && k.P.y < 10) inA += dt; } foreach (var k in All) { k.t.mud = M.Mud(k.P); if (!k.ice) M.Live(k.t.transform.position, k.t.vel, dt); } M.Move(dt); if (Boot.Test && st == St.Play && it != me) { quiet += dt; if (act >= 0 || stun > 0) quiet = 0; if (quiet > 8) { quiet = 0; log += $"[술래 멈춤 {Name[it.id]} {it.P} 빠르기 {it.t.vel.magnitude:0.0} 노림 {(prey == null ? "없음" : Name[prey.id] + prey.P)} 길 {(prey == null ? it.P : Path(it.P, prey.P, false))} 칸 {map[Of(it.P).Item1, Of(it.P).Item2]}{(prey == null ? 0 : map[Of(prey.P).Item1, Of(prey.P).Item2])} 높이 {it.t.transform.position.y:0.00}] "; } } Apart(); Rings(); Eoleum.Fly(dt, M.plats.Length > 0 ? M.Lift : null);
-        if (it == me && st == St.Play) { meIt += dt; if (meIt > 20) { meIt -= 20; Lv(-.05f); } } M.Veil(cam.transform.position, me.t.transform.position, dt);
+        if (it == me && st == St.Play) { meIt += dt; if (meIt > 20) { meIt -= 20; Lv(-.05f); } } { fc.near = M.Under(me.t.transform.position) >= 0 ? 1 : 0; fc.snug = 3.3f; M.Veil(cam.transform.position, me.t.transform.position, dt); }
     }
     int Key_() { var k = Pad.Kb; var g = Pad.Gm; if (k != null) { if (k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame) return 0; if (k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame) return 1; if (k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame) return 2; } if (g != null) { if (g.buttonWest.wasPressedThisFrame) return 0; if (g.buttonNorth.wasPressedThisFrame) return 1; if (g.buttonEast.wasPressedThisFrame) return 2; } return -1; }
     // 서로 몸으로 길을 막지 않음. 겹치면 친구가 비키고, 술래는 나랑 언 애를 비켜 감. 나는 언 애한테만 막힘

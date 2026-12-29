@@ -19,7 +19,7 @@ public partial class EolMap
     };
 
     // ── 세우기 ──
-    public class Thing { public Bounds b; public Renderer[] r; public Material[] was, see; public float fade, low = .22f; public bool thin; }
+    public class Thing { public Bounds b; public Renderer[] r; public Material[] was, see; public float fade, low = .22f, now = .22f; public bool thin; public int roof = -1; }
     public readonly List<Thing> things = new List<Thing>(); public GameObject root; Material box, see; static readonly Color[] Paint = { new Color(.74f, .76f, .78f), new Color(.86f, .85f, .80f), new Color(.30f, .38f, .52f), new Color(.56f, .24f, .22f), new Color(.24f, .26f, .28f), new Color(.38f, .48f, .42f) };
     public void Raise(Material box, Material see)
     {
@@ -36,10 +36,15 @@ public partial class EolMap
     {
         var g = Object.Instantiate(Resources.Load<GameObject>(pre), root.transform); g.name = "모양"; dol = null; seats.Clear(); spin = 0; for (int i = 0; i < 4; i++) { sway[i] = 0; swing[i] = 0; }
         foreach (var t in g.GetComponentsInChildren<Transform>()) { if (t.name == "dol") dol = t; if (t.name == "그네" && seats.Count < 4) seats.Add((t, t.position)); }
+        words.Clear(); if (plats.Length > 0) Steps(); Thing Of(List<Renderer> q) { var b = q[0].bounds; foreach (var r in q) b.Encapsulate(r.bounds); var t = new Thing { b = b, r = q.ToArray(), was = q.ConvertAll(r => r.sharedMaterial).ToArray(), low = .16f }; things.Add(t); return t; }
+        // 벽은 토막마다(붙은 종이도 같이), 물건은 하나마다, 지붕은 건물마다 따로 비쳐 보임
+        if (g.transform.Find("벽") is Transform wl) { var sets = new Dictionary<string, List<Renderer>>(); foreach (var r in wl.GetComponentsInChildren<Renderer>()) { string n = r.name; n = n.StartsWith("p_f_") ? n.Substring(2) : n.StartsWith("p_") ? "w" + n.Substring(1) : n; if (!sets.TryGetValue(n, out var q)) sets[n] = q = new List<Renderer>(); q.Add(r); } foreach (var (n, q) in sets) { var t = Of(q); var b = t.b; b.SetMinMax(b.min, new Vector3(b.max.x, Mathf.Min(b.max.y, 2.7f), b.max.z)); t.b = b; } }
+        if (g.transform.Find("물건") is Transform mg) foreach (Transform c in mg) { var q = new List<Renderer>(c.GetComponentsInChildren<Renderer>()); if (q.Count > 0) { var t = Of(q); if (t.b.size.y < .5f) things.Remove(t); } }
+        for (int i = 0; i < 2; i++) if (g.transform.Find("지붕" + i) is Transform rf) { var t = Of(new List<Renderer>(rf.GetComponentsInChildren<Renderer>())); t.roof = i; t.low = .10f; t.b = i == 0 ? new Bounds(new Vector3(-3, 5.95f, 6.3f), new Vector3(14.3f, 6.6f, 7.7f)) : new Bounds(new Vector3(-11.25f, 3.1f, -8), new Vector3(5.8f, 1f, 5.6f)); }
         foreach (Transform t in g.transform.Find("기구")) if (t.name is "미끄럼틀" or "나무")
         {
             var rs = t.GetComponentsInChildren<Renderer>(); var b = rs[0].bounds; foreach (var q in rs) b.Encapsulate(q.bounds); if (t.name == "나무") b = new Bounds(new Vector3(b.center.x, (b.max.y + 2.2f) / 2, b.center.z), new Vector3(b.size.x * .8f, b.max.y - 2.2f, b.size.z * .8f));
-            things.Add(new Thing { b = b, r = rs, was = System.Array.ConvertAll(rs, x => x.sharedMaterial), low = t.name == "나무" ? .10f : .26f });
+            things.Add(new Thing { b = b, r = rs, was = System.Array.ConvertAll(rs, x => x.sharedMaterial), low = t.name == "나무" ? .04f : .26f });
         }
         foreach (var (x, z, w, d) in new[] { (0f, hz + .1f, hx * 2 + .4f, .2f), (0f, -hz - .1f, hx * 2 + .4f, .2f), (hx + .1f, 0f, .2f, hz * 2 + .4f), (-hx - .1f, 0f, .2f, hz * 2 + .4f) }) Wall(new Vector3(x, 2, z), new Vector3(w, 4, d));
         foreach (var o in obs) if (o.h > 0) { if (o.k == K.Round) { var c = new GameObject("막힘") { layer = 2 }; c.transform.SetParent(root.transform); c.transform.position = new Vector3(o.x, .5f, o.z); var q = c.AddComponent<CapsuleCollider>(); q.radius = o.w / 2; q.height = 5; } else Wall(new Vector3(o.x, o.h / 2, o.z), new Vector3(o.w, o.h, o.d)); }
@@ -90,11 +95,12 @@ public partial class EolMap
     // 나를 가리는 것은 비쳐 보이게
     public void Veil(Vector3 eye, Vector3 me, float dt)
     {
+        int at = Under(me);
         foreach (var t in things)
         {
-            bool hide = false; if (!t.thin) foreach (float y in new[] { .25f, .8f, 1.25f }) { var to = me + Vector3.up * y - eye; if (t.b.IntersectRay(new Ray(eye, to.normalized), out float d) && d < to.magnitude - .15f) hide = true; } float was = t.fade; t.fade = Mathf.MoveTowards(t.fade, hide ? 1 : 0, dt * 7); if (t.fade == was) continue;
+            bool hide = false; if (!t.thin) foreach (float y in new[] { .25f, .8f, 1.25f }) { var to = me + Vector3.up * y - eye; if (t.b.IntersectRay(new Ray(eye, to.normalized), out float d) && d < to.magnitude - .15f) hide = true; } if (!hide && !t.thin && t.roof < 0 && pre != null) { var n = t.b; n.Expand(1.1f); hide = n.Contains(eye); } t.now = t.low; if (t.roof >= 0 && t.roof == at) { hide = eye.y > (at == 0 ? 2.50f : 2.45f); t.now = 0; } float was = t.fade; t.fade = Mathf.MoveTowards(t.fade, hide ? 1 : 0, dt * 7); if (t.roof >= 0) foreach (var r in t.r) r.enabled = t.fade < 1 || t.now > 0; if (t.fade == was) continue;
             if (t.see == null) t.see = System.Array.ConvertAll(t.was, m => { var s = new Material(see); var q = m.GetColor("_BaseColor"); if (pre != null) q *= new Color(.62f, .62f, .58f, 1); s.SetColor("_BaseColor", q); if (m.HasProperty("_BaseMap")) s.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); return s; });
-            for (int i = 0; i < t.r.Length; i++) { t.r[i].sharedMaterial = t.fade > 0 ? t.see[i] : t.was[i]; if (t.fade > 0) { var c = t.see[i].GetColor("_BaseColor"); c.a = Mathf.Lerp(1, t.low, t.fade); t.see[i].SetColor("_BaseColor", c); } }
+            for (int i = 0; i < t.r.Length; i++) { t.r[i].sharedMaterial = t.fade > 0 ? t.see[i] : t.was[i]; if (t.fade > 0) { var c = t.see[i].GetColor("_BaseColor"); c.a = Mathf.Lerp(1, t.now, t.fade); t.see[i].SetColor("_BaseColor", c); } }
         }
         foreach (var (w, on) in words) { var c = w.color; c.a = Mathf.Lerp(1, .15f, on.fade); w.color = c; }
     }

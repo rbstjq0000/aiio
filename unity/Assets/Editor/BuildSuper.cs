@@ -118,15 +118,15 @@ public static class BuildSuper
         m.SetTexture("_BaseMap", T("_C")); m.SetTexture("_BumpMap", nm); m.SetTexture("_MetallicGlossMap", ms); m.SetTexture("_OcclusionMap", ms);
         m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", n == "backdrop" ? .5f : 1); m.SetFloat("_OcclusionStrength", n == "shop" ? .8f : .9f); m.SetFloat("_BumpScale", 1);
         CoreUtils.SetKeyword(m, "_NORMALMAP", nm); CoreUtils.SetKeyword(m, "_METALLICSPECGLOSSMAP", ms); CoreUtils.SetKeyword(m, "_OCCLUSIONMAP", ms);
-        bool two = n == "mtree" || n == "neH" || n == "neQ" || n == "danF" || n == "mcurb" || n == "gyo_curt" || n == "grass" || n == "scallion" || n == "pots" || n == "backdrop" || n == "sgW" || n == "sgP";
+        bool two = n == "mtree" || n == "neH" || n == "neQ" || n == "danF" || n == "mcurb" || n == "gyo_curt" || n == "grass" || n == "scallion" || n == "pots" || n == "backdrop" || n == "sgW" || n == "sgP" || n == "saW" || n == "saY" || n == "saF" || n == "saV" || n == "saP";
         m.SetFloat("_Cull", two ? 0 : 2); m.doubleSidedGI = two;
-        if (n == "shop_glass" || n == "mun_glass" || n == "sgQ")
+        if (n == "shop_glass" || n == "mun_glass" || n == "sgQ" || n == "saQ")
         {
             m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_SrcBlend", (float)BlendMode.One); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetFloat("_Cull", 0);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_ALPHAPREMULTIPLY_ON"); m.SetOverrideTag("RenderType", "Transparent");
             m.renderQueue = (int)RenderQueue.Transparent; m.SetColor("_BaseColor", new Color(.75f, .82f, .80f, .16f)); m.SetShaderPassEnabled("ShadowCaster", false); m.SetFloat("_Smoothness", .95f);
-            m.SetTexture("_MetallicGlossMap", null); m.DisableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Metallic", 0);
+            m.SetTexture("_MetallicGlossMap", null); m.DisableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Metallic", 0); if (n == "saQ") { m.SetFloat("_EnvironmentReflections", 0); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF"); m.SetTexture("_BaseMap", null); m.SetColor("_BaseColor", new Color(.05f, .08f, .08f, .10f)); }
         }
         EditorUtility.SetDirty(m);
         return m;
@@ -142,8 +142,8 @@ public static class BuildSuper
         foreach (var r in g.GetComponentsInChildren<Renderer>())
         {
             r.sharedMaterials = Enumerable.Repeat(mat, r.sharedMaterials.Length).ToArray();
-            r.shadowCastingMode = n == "shop_glass" || n == "mun_glass" || n == "sgQ" || n == "gyo_fl" || n == "gyo_out" || n.StartsWith("munW") || n == "munRd" || n.StartsWith("cem") || n.StartsWith("danG") || n == "jipG" || n == "ohG" || n == "pcG" || n.StartsWith("walk") || n.StartsWith("sgG") || n == "sgRd" || n == "road" ? ShadowCastingMode.Off : n == "shop_awning" || n == "sgW" || n == "sgA" || n == "mun_sign" || n == "munB" || n == "gyo" ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
-            if (r is MeshRenderer mr) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | (n == "shop_glass" || n == "mun_glass" || n == "sgQ" ? 0 : StaticEditorFlags.ReflectionProbeStatic)); mr.receiveGI = ReceiveGI.LightProbes; }
+            r.shadowCastingMode = n == "shop_glass" || n == "mun_glass" || n == "sgQ" || n == "saQ" || n == "gyo_fl" || n == "gyo_out" || n.StartsWith("munW") || n == "munRd" || n.StartsWith("cem") || n.StartsWith("danG") || n == "jipG" || n == "ohG" || n == "pcG" || n.StartsWith("walk") || n.StartsWith("sgG") || n == "sgRd" || n == "road" ? ShadowCastingMode.Off : n == "shop_awning" || n == "sgW" || n == "sgA" || n == "mun_sign" || n == "munB" || n == "gyo" ? ShadowCastingMode.TwoSided : ShadowCastingMode.On;
+            if (r is MeshRenderer mr) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.BatchingStatic | (n == "shop_glass" || n == "mun_glass" || n == "sgQ" || n == "saQ" ? 0 : StaticEditorFlags.ReflectionProbeStatic)); mr.receiveGI = ReceiveGI.LightProbes; }
         }
         if (hit == 1)
         {
