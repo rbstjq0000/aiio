@@ -14,8 +14,8 @@ public class Eoreum : Ddwi
     class Role { public bool it, ice; public float stun, safe, since, creep, seen, react = -1, grab = -1, cool, tick, moved = 9, call, banT, wIce, wGrab, wAcc; public Kid prey, ban, save, guard; public Vector2 way; public int side = 1; }
     readonly Role[] ro = new Role[7]; Role Me_ => ro[0]; Kid it; float left_; bool dry; string why = ""; Kid lastIce; int saves, close_, tags, swaps;
     Role Of(Kid k) => ro[k.id]; bool Free_(Kid k) => k != it && !Of(k).ice; string Nm(Kid k) => k == My ? "나" : k.name;
-    static AudioClip Kling => Sfx.New("eoreum", .32f, (t, r) => { float x = 0; for (int i = 0; i < 4; i++) x += Mathf.Sin(6.2832f * (2100 + 640 * i + 37 * i * i) * t) * Mathf.Exp(-t * (13 + 5 * i)) / (1 + i * .6f); return x * .28f + ((float)r.NextDouble() - .5f) * .7f * Mathf.Exp(-t * 90); });
-    static AudioClip Ttaeng => Sfx.New("ttaeng", .22f, (t, r) => (Mathf.Sin(6.2832f * (820 * t + 900 * t * t)) * .45f + Mathf.Sin(6.2832f * 1640 * t) * .18f) * Mathf.Exp(-t * 17) + ((float)r.NextDouble() - .5f) * .5f * Mathf.Exp(-t * 120));
+    internal static AudioClip Kling => Sfx.New("eoreum", .32f, (t, r) => { float x = 0; for (int i = 0; i < 4; i++) x += Mathf.Sin(6.2832f * (2100 + 640 * i + 37 * i * i) * t) * Mathf.Exp(-t * (13 + 5 * i)) / (1 + i * .6f); return x * .28f + ((float)r.NextDouble() - .5f) * .7f * Mathf.Exp(-t * 90); });
+    internal static AudioClip Ttaeng => Sfx.New("ttaeng", .22f, (t, r) => (Mathf.Sin(6.2832f * (820 * t + 900 * t * t)) * .45f + Mathf.Sin(6.2832f * 1640 * t) * .18f) * Mathf.Exp(-t * 17) + ((float)r.NextDouble() - .5f) * .5f * Mathf.Exp(-t * 120));
 
     // 노는 자리. 모래에 금을 긋고 그 안에서만 함. 나가면 술래
     Vector2 lo, hi; bool Out(Vector2 p, float g = 0) => p.x < lo.x - g || p.x > hi.x + g || p.y < lo.y - g || p.y > hi.y + g;
