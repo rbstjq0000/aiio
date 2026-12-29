@@ -28,6 +28,7 @@ public static class BuildGame
     public static void Ttwi() => One("뛰기", "Ttwi", "TTWI");
 
     // 얼음땡 회색 판. ./shot.sh eol -
+    public static void Oj() => Eol_("오징어", "Ojing", "EOL", "OJ");      // 오징어. ./shot.sh oj -
     public static void Sum() => Eol_("숨바꼭질", "Sumbakkok", "EOL", "SUM");      // 숨바꼭질. ./shot.sh sum -
     public static void Eol() => Eol_("얼음땡", "Eoreum", "EOL");
     static void Eol_(string name, string exe, params string[] marks)

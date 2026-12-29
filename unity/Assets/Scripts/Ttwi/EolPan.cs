@@ -49,7 +49,7 @@ public partial class EolPan : MonoBehaviour
         cam.fieldOfView = 50; fc = cam.GetComponent<FollowCam>(); fc.enabled = true; fc.target = me.t.transform; fc.aim = new Vector3(0, .75f, 0); fc.yaw = 0; fc.pitch = 29; fc.dist = 5.7f; fc.pitchLimit = new Vector2(-38, 80); fc.walls = ~(1 << 2);
         lv = fair ? .5f : PlayerPrefs.GetFloat(Sum ? "숨바꼭질세기" : "얼음땡세기", .3f); fixed_ = fair; place = PlayerPrefs.GetInt("얼음땡자리", 0) % EolMap.All.Length; if (!Boot.Test && !System.Environment.CommandLine.Contains("-dolla") && PlayerPrefs.GetInt("얼음땡새맵", 0) < 2) { PlayerPrefs.SetInt("얼음땡새맵", 2); place = 2; }      // 새로 입힌 데부터 한 번 보여 줌
         var ar = System.Environment.GetCommandLineArgs(); int o = System.Array.IndexOf(ar, "-eol"); float A(string n, float d) { int i = System.Array.IndexOf(ar, n); return i > 0 ? float.Parse(ar[i + 1], System.Globalization.CultureInfo.InvariantCulture) : d; }
-        if (o > 0) { best = 0; lv = A("-lv", .3f); fixed_ = System.Array.IndexOf(ar, "-fix") > 0; place = (int)A("-map", 0); stay = A("-map", -1) >= 0; skill = A("-skill", .6f); auto = true; me.t.bot = Bot; me.t.cam = null; StartCoroutine(Film(ar[o + 1], A("-sec", 40), (int)A("-every", 6))); } { int q = System.Array.IndexOf(ar, "-dolla"); if (q > 0) StartCoroutine(Dolla(ar[q + 1])); q = System.Array.IndexOf(ar, "-fps"); if (q > 0) { place = (int)A("-map", 0); stay = auto = true; me.t.bot = Bot; me.t.cam = null; StartCoroutine(Fps(ar[q + 1])); } } if (Sum) { place = 2; stay = true; } Lay(place); StartCoroutine(First());
+        if (o > 0) { best = 0; lv = A("-lv", .3f); fixed_ = System.Array.IndexOf(ar, "-fix") > 0; place = (int)A("-map", 0); stay = A("-map", -1) >= 0; skill = A("-skill", .6f); auto = true; me.t.bot = Bot; me.t.cam = null; StartCoroutine(Film(ar[o + 1], A("-sec", 40), (int)A("-every", 6))); } { int q = System.Array.IndexOf(ar, "-dolla"); if (q > 0) StartCoroutine(Dolla(ar[q + 1])); q = System.Array.IndexOf(ar, "-fps"); if (q > 0) { place = (int)A("-map", 0); stay = auto = true; me.t.bot = Bot; me.t.cam = null; StartCoroutine(Fps(ar[q + 1])); } } if (Sum) { place = 2; stay = true; } if (Oj) { place = EolMap.All.Length - 1; stay = true; } Lay(place); StartCoroutine(First());
     }
     // 시점 재기. 보통으로 켠 채 마우스를 가짜로 밀어 보고 카메라가 돈 만큼 적음
     // 한 장 그리는 데 몇 ms 드나. -fps 파일 -map 번호
@@ -79,7 +79,7 @@ public partial class EolPan : MonoBehaviour
     string Slot => "얼음땡최고" + (M.name switch { "공터" => "", "놀이터" => "1", "주차장" => "2", "교실" => "3", _ => M.name });      // 차례가 바뀌어도 기록은 그대로
     void Lay(int to)
     {
-        foreach (var m in EolMap.All) m.Drop(); place = (to + EolMap.All.Length) % EolMap.All.Length; M.Raise(box, see); best = Boot.Test ? 0 : PlayerPrefs.GetInt(Sum ? "숨바꼭질최고" : Slot, 0); if (!Boot.Test && !Sum) PlayerPrefs.SetInt("얼음땡자리", place);
+        foreach (var m in EolMap.All) m.Drop(); place = (to + EolMap.All.Length) % EolMap.All.Length; M.Raise(box, see); best = Boot.Test ? 0 : PlayerPrefs.GetInt(Sum ? "숨바꼭질최고" : Slot, 0); if (!Boot.Test && !Sum && !Oj) PlayerPrefs.SetInt("얼음땡자리", place);
         for (int i = 0; i < G; i++) for (int j = 0; j < G; j++) { var c = At(i, j); map[i, j] = (byte)(Mathf.Abs(c.x) > M.hx - .25f || Mathf.Abs(c.y) > M.hz - .25f ? 2 : 0); foreach (var q in M.obs) if (q.k == EolMap.K.Round ? (c - new Vector2(q.x, q.z)).magnitude < q.w / 2 + .27f : q.h > 0 && Mathf.Abs(c.x - q.x) < q.w / 2 + .27f && Mathf.Abs(c.y - q.z) < q.d / 2 + .27f) map[i, j] = (byte)Mathf.Max(map[i, j], q.h < .5f ? 1 : 2); lift[i, j] = M.plats.Length > 0 ? M.Lift(c) : 0; rid[i, j] = Ramp_(i, j); rub[i, j] = false; }
         if (M.plats.Length > 0) for (int i = 1; i < G - 1; i++) for (int j = 1; j < G - 1; j++) for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) if (Mathf.Abs(lift[i + a, j + b] - lift[i, j]) > .42f) rub[i, j] = true;
     }
@@ -104,28 +104,28 @@ public partial class EolPan : MonoBehaviour
     // ── 한 판. 가위바위보 → 열 세기 → 얼음땡. 술래 빼고 다 얼면 끝 ──
     static readonly string[] Hand = { "가위!", "바위!", "보!" }, Num = { "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열!" }, Name = { "나", "덕배", "현우", "은지", "보라", "동수" };
     IEnumerable<Kid> All => kids.Append(me); IEnumerable<Kid> Free => All.Where(k => k != it && !k.ice);
-    void Again() { if (Sum) { SumAgain(); return; } tries++; score = 0; heat = 0; if (tries > 1 && !stay) Lay(place + 1); log += $"\n#{tries} {M.name} 세기 {lv:0.00} "; Rps(); }
+    void Again() { if (Oj) { OjAgain(); return; } if (Sum) { SumAgain(); return; } tries++; score = 0; heat = 0; if (tries > 1 && !stay) Lay(place + 1); log += $"\n#{tries} {M.name} 세기 {lv:0.00} "; Rps(); }
     void Rps()
     {
-        st = St.Rps; itSum += meIt; meIt = 0; left = 4; clock = 0; chain = 0; breath = 1; stun = 0; act = -1; prey = ban = it = null; myHand = -1; shown = 0; pops.Clear(); Time.timeScale = 1; rival = kids[Random.Range(0, kids.Count)]; var rest = kids.Where(k => k != rival).OrderBy(_ => Random.value).ToArray();
+        st = St.Rps; itSum += meIt; meIt = 0; left = 4; clock = 0; chain = 0; breath = 1; stun = 0; act = -1; prey = ban = it = null; myHand = -1; shown = 0; pops.Clear(); Time.timeScale = 1; rival = kids[Oj ? 0 : Random.Range(0, kids.Count)]; var rest = kids.Where(k => k != rival).OrderBy(_ => Random.value).ToArray();
         void Put(Kid k, Vector2 p, float yaw) { k.t.Put(new Vector3(p.x, .02f, p.y), yaw); k.ice = false; k.safe = 0; k.word = null; k.say = 0; k.turnT = 0; k.go = p; k.tapT = -1; k.t.hold = true; k.t.cover = 0; k.eol.Clear(); Mood(k, 0); }
-        var o = M.meet; float ar = M.around; Put(me, o + new Vector2(0, -.65f), 0); Put(rival, o + new Vector2(0, .55f), 180); for (int i = 0; i < 4; i++) { float a = (i < 2 ? 150 + i * 35 : -5 + (i - 2) * 35) * Mathf.Deg2Rad; var p = o + new Vector2(Mathf.Cos(a) * ar, Mathf.Sin(a) * ar * .87f); Put(rest[i], p, Mathf.Atan2(o.x - p.x, o.y - p.y) * Mathf.Rad2Deg); } Say(rival, "안 내면 술래, 가위바위보!", 4); fc.yaw = 32; fc.pitch = 16; if (!wide && fc.dist > 3.5f) farther = fc.dist; wide = false; fc.dist = 3.4f; fc.Jump();
+        var o = M.meet; float ar = M.around; Put(me, o + new Vector2(0, -.65f), 0); Put(rival, o + new Vector2(0, .55f), 180); for (int i = 0; i < 4; i++) { float a = (i < 2 ? 150 + i * 35 : -5 + (i - 2) * 35) * Mathf.Deg2Rad; var p = o + new Vector2(Mathf.Cos(a) * ar, Mathf.Sin(a) * ar * .87f); Put(rest[i], p, Mathf.Atan2(o.x - p.x, o.y - p.y) * Mathf.Rad2Deg); } Say(rival, Oj ? "이긴 편이 공격! 가위바위보!" : "안 내면 술래, 가위바위보!", 4); fc.yaw = 32; fc.pitch = 16; if (!wide && fc.dist > 3.5f) farther = fc.dist; wide = false; fc.dist = 3.4f; fc.Jump();
     }
     void Throw(int h)
     {
-        myHand = h; int his = Random.Range(0, 3); shown = 1.05f; foreach (var k in new[] { me, rival }) { k.tapT = 0; k.t.tapAt = (k == me ? rival : me).t.transform.position + Vector3.up * .85f; } Sfx.Play(ear, "hwak", .3f); Say(rival, Hand[his], 1); if (h < 0) { it = me; Say(rival, "안 냈으니까 술래!", 1.2f); return; } Say(me, Hand[h], 1); if (h == his) Pop((me.Head + rival.Head) / 2, "비김", Color.white, 1.2f); else it = (h - his + 3) % 3 == 1 ? rival : me;
+        myHand = h; int his = Random.Range(0, 3); shown = 1.05f; foreach (var k in new[] { me, rival }) { k.tapT = 0; k.t.tapAt = (k == me ? rival : me).t.transform.position + Vector3.up * .85f; } Sfx.Play(ear, "hwak", .3f); Say(rival, Hand[his], 1); if (h < 0) { it = me; Say(rival, Oj ? "안 냈으니까 졌지!" : "안 냈으니까 술래!", 1.2f); return; } Say(me, Hand[h], 1); if (h == his) Pop((me.Head + rival.Head) / 2, "비김", Color.white, 1.2f); else it = (h - his + 3) % 3 == 1 ? rival : me;
     }
-    void Count_() { if (Sum) { SumCount(); return; } st = St.Count; left = M.count; counted = -1; var spots = new List<Vector2>(); foreach (var k in All) { k.t.hold = k == it; k.turnT = 0; if (k == it || k == me) continue; var top = k.P; float far_ = -1; for (int i = 0; i < 24; i++) { var p = new Vector2(Random.Range(-1f, 1f) * (M.hx - .7f), Random.Range(-1f, 1f) * (M.hz - .7f)); var (x, y) = Of(p); if (map[x, y] > 0) continue; float s = Mathf.Min((p - it.P).magnitude, M.hz * .67f); foreach (var q in spots) s = Mathf.Min(s, (q - p).magnitude * 1.3f); if (s > far_) { far_ = s; top = p; } } spots.Add(top); k.home = top; } Mood(it, 1); Big(it == me ? "내가 술래!" : Name[it.id] + " 술래!", it == me ? Red : Gold); fc.dist = farther; fc.pitch = 29; } float farther = 5.7f, tilt = 29; bool wide;
+    void Count_() { if (Oj) { OjCount(); return; } if (Sum) { SumCount(); return; } st = St.Count; left = M.count; counted = -1; var spots = new List<Vector2>(); foreach (var k in All) { k.t.hold = k == it; k.turnT = 0; if (k == it || k == me) continue; var top = k.P; float far_ = -1; for (int i = 0; i < 24; i++) { var p = new Vector2(Random.Range(-1f, 1f) * (M.hx - .7f), Random.Range(-1f, 1f) * (M.hz - .7f)); var (x, y) = Of(p); if (map[x, y] > 0) continue; float s = Mathf.Min((p - it.P).magnitude, M.hz * .67f); foreach (var q in spots) s = Mathf.Min(s, (q - p).magnitude * 1.3f); if (s > far_) { far_ = s; top = p; } } spots.Add(top); k.home = top; } Mood(it, 1); Big(it == me ? "내가 술래!" : Name[it.id] + " 술래!", it == me ? Red : Gold); fc.dist = farther; fc.pitch = 29; } float farther = 5.7f, tilt = 29; bool wide;
 
     void Update()
     {
         float dt = Time.deltaTime; clock += dt; if (me == null) return;
         foreach (var k in All) { k.safe -= dt; k.say -= dt; k.since += dt; if (k.tapT >= 0) { k.tapT += dt; k.t.tap = k.tapT < .08f ? k.tapT / .08f : 1 - Mathf.Clamp01((k.tapT - .20f) / .16f); if (k.tapT > .38f) { k.tapT = -1; k.t.tap = 0; } } k.t.cover = Mathf.MoveTowards(k.t.cover, st == St.Count && k == it ? 1 : 0, dt * 6); if (k != it || k == me && act < 0) { k.t.wind = Mathf.MoveTowards(k.t.wind, 0, dt * 10); k.t.lunge = Mathf.MoveTowards(k.t.lunge, 0, dt * 6); } if (k != me && k != it) k.t.pant = Mathf.MoveTowards(k.t.pant, 0, dt * 3); }
-        if (Sum && st is not (St.None or St.Rps)) { SumTick(dt); return; }
+        if (Oj && st is not (St.None or St.Rps)) { OjTick(dt); return; } if (Sum && st is not (St.None or St.Rps)) { SumTick(dt); return; }
         if (st == St.Rps)
         {
             if (shown > 0) { shown -= dt; if (shown <= 0) { if (it != null) Count_(); else { left = 4; myHand = -1; Say(rival, "다시, 가위바위보!", 4); } } }
-            else { left -= dt; if (!Sum && !auto && Pad.Kb != null && Pad.Kb.tabKey.wasPressedThisFrame && myHand < 0 && score == 0 && heat == 0) { Lay(place + 1); Rps(); return; } int h = auto ? (clock > .3f ? Random.Range(0, 3) : -1) : Key_(); if (h >= 0) Throw(h); else if (left <= 0) Throw(-1); }
+            else { left -= dt; if (!Sum && !Oj && !auto && Pad.Kb != null && Pad.Kb.tabKey.wasPressedThisFrame && myHand < 0 && score == 0 && heat == 0) { Lay(place + 1); Rps(); return; } int h = auto ? (clock > .3f ? Random.Range(0, 3) : -1) : Key_(); if (h >= 0) Throw(h); else if (left <= 0) Throw(-1); }
         }
         else if (st == St.Count) { left -= dt; int n = Mathf.Clamp((int)((M.count - left) / (M.count / 10.3f)), 0, 9); if (n != counted) { counted = n; Say(it, Num[n], .5f); } if (left <= 0) { st = St.Play; t = 0; Mood(it, 5); it.t.hold = false; Say(it, "간다!", .9f); } }
         else if (st == St.Play)
@@ -210,7 +210,7 @@ public partial class EolPan : MonoBehaviour
 
     // ── 술래 머리 ──
     float Pace => (Mathf.Lerp(Slow, Fast, heat / Ramp) + Mathf.Max(0, heat - Ramp) * .006f) * it.run * M.ease; (Vector2, bool, bool, bool) Run_(Vector2 v, float speed, bool jump = false) => (v.normalized * (speed / 4.9f), true, false, jump); float hop;
-    (Vector2, bool, bool, bool) Mind(Kid k) => Sum ? SumMind(k) : st == St.Play || st == St.Count && k != it ? k == it ? Chase() : Flee(k) : (Vector2.zero, false, false, false);
+    (Vector2, bool, bool, bool) Mind(Kid k) => Oj ? (Vector2.zero, false, false, false) : Sum ? SumMind(k) : st == St.Play || st == St.Count && k != it ? k == it ? Chase() : Flee(k) : (Vector2.zero, false, false, false);
     (Vector2, bool, bool, bool) Chase()
     {
         float dt = Time.deltaTime; var none = (Vector2.zero, false, false, false); hop -= dt; var a = it.t;
@@ -272,7 +272,7 @@ public partial class EolPan : MonoBehaviour
     void OnGUI()
     {
         if (Event.current.type != EventType.Repaint || me == null) return; float w = Screen.width, h = Screen.height; Rect Up(Kid k, float up) { var v = cam.WorldToScreenPoint(k.Head); return v.z > 0 ? new Rect(v.x - 250, h - v.y - 40 - up * h / 720, 500, 40) : new Rect(-999, -999, 1, 1); }
-        if (Sum && st is not (St.None or St.Rps)) { SumGui(w, h); return; }
+        if (Oj && st is not (St.None or St.Rps)) { OjGui(w, h); return; } if (Sum && st is not (St.None or St.Rps)) { SumGui(w, h); return; }
         placed.Clear(); Rect Free_(Rect a, string word, float size) { float u = h / 720, wide = word.Length * size * u * .95f; var b = new Rect(a.center.x - wide / 2, a.y, wide, size * 1.35f * u); for (int i = 0; i < 6; i++) { int j = placed.FindIndex(q => q.Overlaps(b)); if (j < 0) break; b.y = placed[j].y - b.height - 1; } b.y = Mathf.Max(b.y, h * .165f); placed.Add(b); a.y = b.y; a.height = b.height; return a; }
         foreach (var k in All.OrderBy(k => k != me)) if (k.say > 0 && k.word != null) Text(Free_(Up(k, k == it && k != me ? 34 : k.ice ? 14 : 0), k.word, 26), k.word, k == me || k == it ? 26 : 23, k == it ? Red : k.ice ? Cold : Color.white);
         if (st == St.Play && it != me && act >= 0 && act < WindT + .08f) Text(Up(it, 30), "!", prey == me ? 58 : 34, Red); if (st == St.Play) foreach (var k in kids) if (k.ice && it != me && k.say <= 0 && k.since > 1.5f && Mathf.Repeat(k.since + k.id * 5, 3.2f) < 1.1f) Text(Up(k, 14), Pick2(k), 19, Cold);
@@ -285,7 +285,7 @@ public partial class EolPan : MonoBehaviour
         }
         if (st is St.Play or St.Count or St.Won) { float to = Mathf.Max(0, Len - heat); int n = Mathf.CeilToInt(to); bool soon = to < 10; Text(new Rect(w * .03f, h * .03f, w * .3f, h * .07f), $"{n / 60}:{n % 60:00}", soon ? 34 + 8 * Mathf.Repeat(to, 1) : 26, soon ? Red : Color.white, TextAnchor.MiddleLeft); }
         float b = (Real.Now - bigAt) / 1.3f; if (b < 1) Text(new Rect(0, h * .24f, w, h * .16f), big, 54 * (1 + .4f * Mathf.Exp(-b * 16)), new Color(bigC.r, bigC.g, bigC.b, Mathf.Clamp01((1 - b) * 4)));
-        if (st == St.Rps) { Text(new Rect(0, h * .05f, w, h * .09f), Sum ? "숨바꼭질" : M.name, 40, Color.white); if (best > 0) Text(new Rect(0, h * .13f, w, h * .05f), "최고 " + best, 20, Gold); if (!Sum && heat == 0 && score == 0) Text(new Rect(0, h * .91f, w, h * .05f), "Tab  다른 데서 하기", 18, new Color(1, 1, 1, .85f)); }
+        if (st == St.Rps) { Text(new Rect(0, h * .05f, w, h * .09f), Oj ? "오징어" : Sum ? "숨바꼭질" : M.name, 40, Color.white); if (best > 0) Text(new Rect(0, h * .13f, w, h * .05f), "최고 " + best, 20, Gold); if (!Sum && !Oj && heat == 0 && score == 0) Text(new Rect(0, h * .91f, w, h * .05f), "Tab  다른 데서 하기", 18, new Color(1, 1, 1, .85f)); }
         if (st == St.Rps && shown <= 0) Text(new Rect(0, h * .84f, w, h * .06f), "1  가위        2  바위        3  보", 30, Color.white);
         if (st == St.Play || st == St.Count) { bool mine = it == me; int now = mine ? 2 : me.ice ? 3 : 1; if (now != tipOf) { tipOf = now; tipAt = Real.Now; tips[now]++; } float a = tips[now] > 2 ? 0 : Mathf.Clamp01(7 - (Real.Now - tipAt)); if (a > 0) { string s1 = now == 1 ? "얼어 있는 친구한테 닿으면 땡" : now == 2 ? "하나 잡으면 술래가 넘어감. 다 얼리면 +" + All10 : "친구가 땡 해 줄 때까지 꼼짝 마", s2 = now == 1 ? "왼쪽 단추  얼음!      Shift  빨리 뛰기      Space  낮은 담 넘기" : now == 2 ? "왼쪽 단추  덮쳐서 잡기      Shift  빨리 뛰기" : ""; Text(new Rect(0, h * .82f, w, h * .05f), s1, 23, new Color(1, 1, 1, a)); Text(new Rect(0, h * .87f, w, h * .05f), s2, 19, new Color(1, 1, 1, a)); } }
         if (st == St.Over && hold > .6f) { GUI.color = new Color(0, 0, 0, .45f); GUI.DrawTexture(new Rect(0, h * .56f, w, h * .42f), Texture2D.whiteTexture); GUI.color = Color.white; Text(new Rect(0, h * .57f, w, h * .07f), call, 26, Gold); Text(new Rect(0, h * .64f, w, h * .15f), score + "점", 72, newBest ? Gold : Color.white); Text(new Rect(0, h * .80f, w, h * .05f), newBest ? "최고 기록!" : "최고 " + best, 22, newBest ? Gold : new Color(1, 1, 1, .85f)); Text(new Rect(0, h * .88f, w, h * .05f), stay || EolMap.All.Length < 2 ? "아무 데나 누르면 한 판 더" : $"아무 데나 누르면 {EolMap.All[(place + 1) % EolMap.All.Length].name}에서 한 판 더", 19, Color.white); }
@@ -296,7 +296,7 @@ public partial class EolPan : MonoBehaviour
     float skill, botT; Vector2 botD; bool dodge, iced;
     (Vector2, bool, bool, bool) Bot()
     {
-        var none = (Vector2.zero, false, false, false); if (Sum) return SumBot(); if (it == null || st != St.Play && st != St.Count || me.ice) return none; float dt = Time.deltaTime; botT -= dt;
+        var none = (Vector2.zero, false, false, false); if (Oj) return none; if (Sum) return SumBot(); if (it == null || st != St.Play && st != St.Count || me.ice) return none; float dt = Time.deltaTime; botT -= dt;
         if (it == me) { var q = Free.Where(k => k != ban).OrderBy(k => (k.P - me.P).magnitude).FirstOrDefault(); if (q == null) return none; float r = (q.P - me.P).magnitude; if (r < Mathf.Lerp(1.2f, 1.9f, skill) && act < 0 && stun <= 0) pressed = true; return (Path(me.P, q.P, false) is var o && (o - me.P).sqrMagnitude > .01f ? (o - me.P).normalized : Vector2.zero, r < 4, false, false); }
         var d = me.P - it.P; float g = d.magnitude; if (act < 0 || prey != me) { dodge = Random.value < skill; iced = Random.value < .5f; }
         if (prey == me && act > WindT + Mathf.Lerp(.10f, .0f, skill) && dodge) { if (iced && Free.Count() > 1) pressed = true; var side = Vector2.Perpendicular(d.normalized); if (Vector2.Dot(side, new Vector2(me.t.vel.x, me.t.vel.z)) > 0) side = -side; if (!Clear(me.P, me.P + side)) side = -side; botD = side; return (botD, true, false, false); }
@@ -315,7 +315,7 @@ public partial class EolPan : MonoBehaviour
         while (true)
         {
             var ks = new KeyboardState(); var m = new MouseState(); bool tick = Time.frameCount % 20 < 3; if (st == St.Rps) { if (tick) ks.Set(Key.Digit1 + Random.Range(0, 3), true); } else if (st == St.Over) { if (tick) m = m.WithButton(MouseButton.Left); }
-            else { pressed = false; var (v, run, _, _) = Bot(); if (pressed && !was) m = m.WithButton(MouseButton.Left); was = pressed; pressed = false; var f = new Vector2(cam.transform.forward.x, cam.transform.forward.z).normalized; float y = Vector2.Dot(v, f), x = Vector2.Dot(v, new Vector2(f.y, -f.x)); ks.Set(Key.W, y > .38f); ks.Set(Key.S, y < -.38f); ks.Set(Key.D, x > .38f); ks.Set(Key.A, x < -.38f); ks.Set(Key.LeftShift, run); ks.Set(Key.Space, Time.frameCount % 240 < 4); }
+            else if (Oj) OjHands(ref ks, ref m); else { pressed = false; var (v, run, _, _) = Bot(); if (pressed && !was) m = m.WithButton(MouseButton.Left); was = pressed; pressed = false; var f = new Vector2(cam.transform.forward.x, cam.transform.forward.z).normalized; float y = Vector2.Dot(v, f), x = Vector2.Dot(v, new Vector2(f.y, -f.x)); ks.Set(Key.W, y > .38f); ks.Set(Key.S, y < -.38f); ks.Set(Key.D, x > .38f); ks.Set(Key.A, x < -.38f); ks.Set(Key.LeftShift, run); ks.Set(Key.Space, Time.frameCount % 240 < 4); }
             if (Sum && st == St.Count && it == me && left < 6 && left > 2.5f) m = m.WithButton(MouseButton.Left);
             InputSystem.QueueStateEvent(kb, ks); InputSystem.QueueStateEvent(ms, m); yield return null;
         }

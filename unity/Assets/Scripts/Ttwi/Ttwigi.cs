@@ -3,7 +3,7 @@ using UnityEngine;
 // 주인공이 뛰어다니는 것만. 누르면 그 순간 몸이 가고, 자세는 사람이 만든 동작을 섞어서 따라감
 // WASD 뛰기, Shift 전력 질주, Ctrl 걷기, Space 점프
 [DefaultExecutionOrder(20)]
-public class Ttwigi : MonoBehaviour
+public partial class Ttwigi : MonoBehaviour
 {
     public Transform cam; public AudioClip step;
     // 만지면서 맞출 숫자. 빠르기는 미터/초
@@ -19,7 +19,7 @@ public class Ttwigi : MonoBehaviour
     public bool ice, tired, hold; public float wind, lunge, tap, pant, cover; public Vector3 tapAt, push; public float mud = 1;      // 얼음(그 자세 그대로), 숨차서 질주 안 됨, 덮치기 전에 팔 젖힘, 덮침, 한 손 뻗기, 헐떡임, 손 갈 자리. hold는 못 움직이게, cover는 눈 가리기, push는 몸 날리기
     public void Face(Texture f, Texture shut) { block.SetTexture("_FaceMap", f); block.SetTexture("_BlinkMap", shut ? shut : f); }
     public void Around(float far) { ear.spatialBlend = 1; ear.rolloffMode = AudioRolloffMode.Linear; ear.minDistance = 1.2f; ear.maxDistance = far; }      // 멀면 작게, 온 쪽에서 들리게
-    public void Put(Vector3 at, float yaw) { cc.enabled = false; transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); cc.enabled = true; vel = Vector3.zero; vy = 0; lastY = at.y; lastYaw = yaw; ice = tired = false; push = Vector3.zero; low = false; wind = lunge = tap = pant = cover = 0; stop = airK = 0; braking = turning = false; }
+    public void Put(Vector3 at, float yaw) { cc.enabled = false; transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); cc.enabled = true; vel = Vector3.zero; vy = 0; lastY = at.y; lastYaw = yaw; lead = false; Calm(); ice = tired = false; push = Vector3.zero; low = false; wind = lunge = tap = pant = cover = 0; stop = airK = 0; braking = turning = false; }
 
     CharacterController cc; public Vector3 vel; float vy, offGround, asked = 9, took, v0, landAt = 9, landHit, groundT; public bool ground = true; bool rising;
     float phase, speed, stop, turn, stopAt, yawRate, airK, idleT, fall0; bool braking, turning; int foot;
@@ -58,7 +58,7 @@ public class Ttwigi : MonoBehaviour
 
     void Update()
     {
-        float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0) return; Vector2 m; bool run, slow, held, press;
+        float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0) return; if (lead) { landAt += dt; offGround = 0; return; } Vector2 m; bool run, slow, held, press;
         if (bot != null) { var q = bot(); m = q.m; run = q.dash; slow = q.walk; held = q.jump; press = held && !jumpWas; jumpWas = held; }
         else
         {
@@ -154,7 +154,7 @@ public class Ttwigi : MonoBehaviour
         if (ground && landAt < .55f) { float n = 1 + landAt * 46; land.At(n, t0); if (foot == 1) { t1.Flip(t0); t0.Set(t1); } Straight(t0, .3f, .55f); p.To(t0, landHit * Mathf.Lerp(.72f, .18f, speed / 2.2f) * (1 - Ease((landAt - .09f) / .30f)) * Ease(landAt / .05f + .3f)); }
 
         lowK = Mathf.MoveTowards(lowK, low && ground ? 1 : 0, dt / .20f); if (lowK > 0) { lowP += speed / (crawl.pace * crawl.time * L) * dt; Jjogeu(t0); crawl.Loop(lowP, t1); Straight(t1, .1f, .35f); t1.hip.y -= .10f; t0.To(t1, Ease(speed / .6f)); p.To(t0, Ease(lowK)); }
-        Deot(); Body(dt, fwd, kr);
+        Oj_(dt); Deot(); Body(dt, fwd, kr);
         if (Time.time > blinkAt + .1f) blinkAt = Time.time + Random.Range(1.8f, 4.5f); block.SetFloat("_Blink", Time.time > blinkAt ? 1 : 0); skin.SetPropertyBlock(block);
     }
 
