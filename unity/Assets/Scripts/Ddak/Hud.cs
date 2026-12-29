@@ -29,14 +29,14 @@ public class Hud : MonoBehaviour
     public void Dim(bool on) { foreach (var q in row) foreach (var c in q) if (c.i) c.i.enabled = !on; }      // 장면 볼 때 점수 그림 감춤
     // 얼굴이 화면 위쪽에 크게 나올 땐 켜서 큰 글씨를 아래로
     [HideInInspector] public bool low; [HideInInspector] public float bigX;      // 가운데 얼굴이 있는 놀이는 큰 글씨를 옆으로
-    public void Big(string s, float sec, Color? c = null) { bigR.anchoredPosition = new Vector2(bigX, low ? -250 : 318); big.text = s; string flat = s.IndexOf('<') < 0 ? s : System.Text.RegularExpressions.Regex.Replace(s, "<[^>]*>", ""); foreach (var u in under) u.text = flat; big.color = c ?? Cream; bigT = 0; bigSec = sec; }
+    public void Big(string s, float sec, Color? c = null) { if (string.IsNullOrEmpty(s)) return; bigR.anchoredPosition = new Vector2(bigX, low ? -250 : 318); big.text = s; string flat = s.IndexOf('<') < 0 ? s : System.Text.RegularExpressions.Regex.Replace(s, "<[^>]*>", ""); foreach (var u in under) u.text = flat; big.color = c ?? Cream; bigT = 0; bigSec = sec; }
 
     // 딱지 이름이랑 성질. 비우면 사라짐
     // 손을 가리는 놀이는 이름표를 왼쪽 위로
     Vector2 tagAt; bool tagUp; public void TagUp(bool on) { if (on == tagUp) return; tagUp = on; if (on) tagAt = tag.anchoredPosition; tag.anchorMin = tag.anchorMax = tag.pivot = on ? new Vector2(0, 1) : new Vector2(.5f, 0); tag.anchoredPosition = on ? new Vector2(28, -128) : tagAt; }
     public void Tag(string a = null, string b = null)
     {
-        tagW = a == null ? 0 : 1; if (a == null || name_.text == a && trait.text == b) return; name_.text = a; trait.text = b ?? ""; float w = Mathf.Max(name_.preferredWidth, trait.preferredWidth) + 76; bool two = !string.IsNullOrEmpty(b); tag.sizeDelta = new Vector2(w, two ? 104 : 70);
+        if (a == "") a = null; tagW = a == null ? 0 : 1; if (a == null || name_.text == a && trait.text == b) return; name_.text = a; trait.text = b ?? ""; float w = Mathf.Max(name_.preferredWidth, trait.preferredWidth) + 76; bool two = !string.IsNullOrEmpty(b); tag.sizeDelta = new Vector2(w, two ? 104 : 70);
         name_.rectTransform.anchoredPosition = new Vector2(0, two ? 17 : 0); trait.rectTransform.anchoredPosition = new Vector2(0, -24);
     }
 

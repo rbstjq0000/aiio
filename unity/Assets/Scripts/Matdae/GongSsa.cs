@@ -16,13 +16,13 @@ public partial class Gongchaek
         "지우개똥" => F("지우개똥", "ddong", 8, .062f, "t r"), "왕지우개똥" => F("왕지우개똥", "ddong", 26, .098f, "c r tt", "rr cw tr", tempo: .95f, rage: "왕지우개똥 화났다."), "박쥐" => F("박쥐", "bat", 14, .072f, "s ss", "sss st"), "실내화 귀신" => F("실내화 귀신", "sil", 26, .078f, "r w", "rW rr"),
         "문지기" => F("문지기", "guard", 46, .098f, "t f r", "fr lt W", "kong", .95f, "어어, 문지기 진짜 화났다."), "뼈다귀" => F("뼈다귀", "bone", 22, .076f, "f t", "ft tt", "crumb"), "뼈다귀 대장" => F("뼈다귀 대장", "bone", 72, .108f, "f g tw", "gf Wt p", "crumb", .92f, "뼈가 더 많아졌다!"),
         "식판대왕" => F("식판대왕", "tray", 96, .112f, "n tl g b", "nr lW p bf", "spoon", .90f, "국물 튄다! 조심해라."), "숙제귀신" => F("숙제귀신", "suk", 82, .112f, "g l gn", "gl p Wg fb", "zero", .88f, "숙제 두 배로 늘었다!"), "문지기 형" => F("문지기 형", "guard", 150, .114f, "fr lw bt", "rrf Wl p gb", "kong", .84f, "형은 봐주는 거 없다."),
-        "마왕" => F("마왕", "king", 120, .112f, "t l wr b", "fw lr gt", "fire", .84f), _ => F("진짜 마왕", "king2", 180, .128f, "lf Wr p gn", "pf lW rrb gl nWf", "fire", .78f, "마왕 피가 다시 찼다! 아니 이건 원래 있던 거다.")
+        "마왕" => F("마왕", "king", 120, .112f, "t l wr b", "fw lr gt", "fire", .84f), _ => F("진짜 마왕", "king2", 180, .128f, "lf Wr p gn", "pf lW rrb gl nWf", "fire", .78f, "마왕 피 다시 찼다!")
     };
     int hp, ink, guard, hurt, streak; bool wingUsed; Nak hero; Foe foe; Vector2 q, qv; float up, upV, inv, swing = -1, rest_; readonly List<Nak> hearts = new List<Nak>(), inks = new List<Nak>(); const int InkMax = 5; int Cap => Mathf.Min(8, 3 + G.armor + (G.level - 1) / 5); int Atk => GongGi.Now.atk;
     static readonly Vector2 Home = new Vector2(-.015f, -.072f), Far_ = new Vector2(.005f, .058f);
 
     void Lives() { while (hearts.Count < Cap + guard) hearts.Add(null); for (int i = 0; i < hearts.Count; i++) { bool g = i >= Cap; if (hearts[i] == null || !hearts[i].t) { hearts[i] = Draw_(g ? "shield" : "heart", new Vector2(-.160f + i * .0155f, -.1195f), .0150f); hearts[i].mix = hearts[i].mixTo = 1; } var x = hearts[i]; float to = g ? (i - Cap < guard ? 1 : 0) : i < hp ? 1 : .16f; if (x.fadeTo > to) x.punch = 1.4f; x.fadeTo = to; } for (int i = 0; i < InkMax; i++) { if (inks.Count <= i) inks.Add(null); if (inks[i] == null || !inks[i].t) { inks[i] = Draw_("drop", new Vector2(.158f - i * .0145f, -.1195f), .0145f); inks[i].mix = inks[i].mixTo = 1; } float to = i < ink ? 1 : .16f; if (inks[i].fadeTo < to) inks[i].punch = 1.4f; inks[i].fadeTo = to; } }
-    void Ink_(int d) { int was = ink; ink = Mathf.Clamp(ink + d, 0, InkMax); if (ink > was) Snd("ting", .35f, 1.2f + ink * .12f); if (ink == InkMax && was < InkMax) { hud.Big("잉크 다 찼다!", .9f, Gold); } Lives(); }
+    void Ink_(int d) { int was = ink; ink = Mathf.Clamp(ink + d, 0, InkMax); if (ink > was) Snd("ting", .35f, 1.2f + ink * .12f); if (ink == InkMax && was < InkMax) { hud.Big("잉크 가득", .9f, Gold); } Lives(); }
 
     IEnumerator Fight(int gr, string[] back, params string[] who)
     {
@@ -45,7 +45,7 @@ public partial class Gongchaek
     {
         Snd("ttakbig", .5f, .9f); foe.d.sqV -= 10; if (foe.t) Unword(foe.t); foe.d.standTo = 0; foe.d.mixTo = 0; yield return new WaitForSeconds(.25f); foe.d.fadeTo = .5f; fading = false; var c = foe.at + new Vector2(0, foe.size * .5f); float r = foe.size * .42f; for (int k = 0; k < 2; k++) { Vector2 a = c + new Vector2(k == 0 ? -r : r, r), b = c + new Vector2(k == 0 ? r : -r, -r); Snd("sagak", .6f, 1.2f); for (float t = 0; t < .13f; t += Time.deltaTime) { over.Line(a, Vector2.Lerp(a, b, t / .13f), .0022f, Red, .95f); Pen_(Vector2.Lerp(a, b, t / .13f)); yield return null; } over.Line(a, b, .0022f, Red, .95f); } StartCoroutine(Let(him)); Bed(); yield return new WaitForSeconds(.35f); fading = true; foe.d.Out(2); yield return new WaitForSeconds(.3f);
     }
-    IEnumerator Rage() { if (foe.angry || foe.hp > foe.max / 2 || foe.max < 18) yield break; foe.angry = true; foe.n = 0; foe.d.flash = 1; foe.d.tone = new Color(.95f, .2f, .15f); foe.d.punch = 1.4f; foe.d.sqV += 12; cam.Shake(.4f); Snd("roar", .5f, 1.3f); hud.Big("화났다!", .8f, Pale); if (foe.rage != "") Say(1, foe.rage); yield return new WaitForSeconds(.75f); }
+    IEnumerator Rage() { if (foe.angry || foe.hp > foe.max / 2 || foe.max < 18) yield break; foe.angry = true; foe.n = 0; foe.d.flash = 1; foe.d.tone = new Color(.95f, .2f, .15f); foe.d.punch = 1.4f; foe.d.sqV += 12; cam.Shake(.4f); Snd("roar", .5f, 1.3f); hud.Big("", .8f, Pale); if (foe.rage != "") Say(1, foe.rage); yield return new WaitForSeconds(.75f); }
 
     // ── 덕배가 그때그때 정하는 규칙 ── 싫으면 우기기. 반은 통하고 반은 괴물 피가 늘어남
     int law; IEnumerator Law()
@@ -89,8 +89,8 @@ public partial class Gongchaek
     bool special; IEnumerator Mine()
     {
         special = false; if (hero.arm == null) Hold(hero, GongGi.Now.art, .82f).roll = -24; yield return Roll_(); hud.Tag(); if (special) { yield return Color_(); yield break; }
-        int f = face_; bool same = f == lastFace && f > 0; lastFace = f; int mul = 1; if (f == GongGi.Twice) { hud.Big("두 배! 한 번 더", .8f, Gold); yield return Roll_(); if (special) { yield return Color_(); yield break; } f = face_; mul = 2; if (f == GongGi.Twice) f = 6; }
-        if (f == GongGi.Heart) { hp = Mathf.Min(Cap, hp + 1); Lives(); } if (f == GongGi.Guard) { guard++; Lives(); } if (f == GongGi.Ink) Ink_(2); int n = GongGi.Hits(f); if (law == 2 && f < 20 && f % 2 == 1) n /= 2; if (law == 3 && same) { mul *= 3; hud.Big("세 배!", .7f, Gold); } if (n > 0) n += Atk; n *= mul;
+        int f = face_; bool same = f == lastFace && f > 0; lastFace = f; int mul = 1; if (f == GongGi.Twice) { hud.Big("두 배", .8f, Gold); yield return Roll_(); if (special) { yield return Color_(); yield break; } f = face_; mul = 2; if (f == GongGi.Twice) f = 6; }
+        if (f == GongGi.Heart) { hp = Mathf.Min(Cap, hp + 1); Lives(); } if (f == GongGi.Guard) { guard++; Lives(); } if (f == GongGi.Ink) Ink_(2); int n = GongGi.Hits(f); if (law == 2 && f < 20 && f % 2 == 1) n /= 2; if (law == 3 && same) { mul *= 3; hud.Big("세 배", .7f, Gold); } if (n > 0) n += Atk; n *= mul;
         if (n <= 0) { Low(.35f); yield return new WaitForSeconds(.3f); hero.leanTo = .5f; yield return Dash(hero, q, q + new Vector2(.01f, .035f), .2f); hero.standTo = .25f; Snd("teok", .5f, 1.3f); Say(1, "꽝! 넘어졌다.", "헛방이지롱."); yield return new WaitForSeconds(.4f); hero.standTo = 1; hero.leanTo = 0; yield return Dash(hero, hero.p, q, .2f); if (law == 1) { Say(1, "규칙대로 한 대!"); yield return new WaitForSeconds(.3f); Ouch(1, foe.at); yield return new WaitForSeconds(.4f); } yield break; }
         yield return Attack(n, f == GongGi.Fire); if (foe.hp > 0 && law == 4 && f == G.face.Where(z => z < 20).Max()) { Say(1, "한 번 더 굴려라."); yield return new WaitForSeconds(.4f); yield return Mine(); }
     }
@@ -199,7 +199,7 @@ public partial class Gongchaek
             var b = buls[i]; b.life -= dt; if (b.fall) { b.home -= dt; if (b.home < 0) { b.vh += 3.2f * dt; b.h -= b.vh * dt; } } b.p += b.v * dt; b.d.p = b.p; b.d.high = Mathf.Max(0, b.h); if (b.spin != 0) b.d.roll += b.spin * dt * (b.v.x > 0 ? -1 : 1);
             if (b.back) { if ((b.p - foe.at).magnitude < .03f || b.p.y > foe.at.y) { int n = b.big ? 4 + Atk : 2 + Atk / 2; b.d.Out(20); buls.RemoveAt(i); Strike(n, b.big, true); if (foe.hp <= 0) { foe.hp = 1; Hp_(); } } continue; }
             var d = b.p - q; float dist = d.magnitude - b.r - .009f, lo = b.h, hi = b.h + (b.hi - b.lo); bool tall = up < hi && up + .034f > lo;
-            if (act && b.white && dist < .017f && lo < .055f && d.y > -.02f) { b.back = true; b.v = (foe.at - b.p).normalized * 1.15f; b.fall = false; b.d.punch = 1; Thud(b.big ? .10f : .055f); Snd("ttak", .9f, 1.3f); Snd("ting", .4f, 1.5f); cam.Shake(b.big ? .4f : .2f); cam.Punch(.4f); Pop("star", b.p, b.h, .040f, .22f); parry++; Ink_(1); hud.Big("쳐냈다!", .45f, Gold); continue; }
+            if (act && b.white && dist < .017f && lo < .055f && d.y > -.02f) { b.back = true; b.v = (foe.at - b.p).normalized * 1.15f; b.fall = false; b.d.punch = 1; Thud(b.big ? .10f : .055f); Snd("ttak", .9f, 1.3f); Snd("ting", .4f, 1.5f); cam.Shake(b.big ? .4f : .2f); cam.Punch(.4f); Pop("star", b.p, b.h, .040f, .22f); parry++; Ink_(1); hud.Big("", .45f, Gold); continue; }
             if (dist < 0 && tall && inv <= 0) { Ouch(1, b.p); if (!b.big) { b.d.Out(20); buls.RemoveAt(i); continue; } } b.best = Mathf.Min(b.best, dist); if (dist < 0 && tall) b.near = true; if (!b.near && b.best < .008f && dist > .016f && inv <= 0) { b.near = true; Close(); }
             if (b.fall && b.h <= 0) { Snd("tok", .35f, Random.Range(.8f, 1.2f)); b.d.sqV -= 10; b.d.Out(7); Pop("poof", b.p, 0, .026f, .15f); buls.RemoveAt(i); continue; } if (b.life <= 0) { b.d.Out(10); buls.RemoveAt(i); }
         }
@@ -207,7 +207,7 @@ public partial class Gongchaek
     float closeAt; int closes; void Close() { if (Time.time - closeAt < .5f) return; closeAt = Time.time; closes++; Ink_(1); Snd("hwik", .3f, 1.9f); Pop("tuk", q + new Vector2(.022f, 0), up + .03f, .020f, .25f).cell = Cell("star"); }
     bool hurtNow; void Ouch(int n, Vector2 from)
     {
-        if (inv > 0 || hp <= 0) return; inv = .95f; hurtNow = true; if (guard > 0) { guard--; Lives(); Snd("tin", .7f, 1.2f); Pop("shield", q, .01f, .05f, .35f); hud.Big("막았다!", .6f, Gold); return; }
+        if (inv > 0 || hp <= 0) return; inv = .95f; hurtNow = true; if (guard > 0) { guard--; Lives(); Snd("tin", .7f, 1.2f); Pop("shield", q, .01f, .05f, .35f); hud.Big("", .6f, Gold); return; }
         hp = Mathf.Max(0, hp - n); hurt += n; Lives(); hero.flash = 1; hero.tone = new Color(1, .2f, .15f); hero.leanV += (q.x > from.x ? 1 : -1) * 10; hero.sqV -= 8; Snd("ppeok", .9f, .9f); Snd("slap", .5f); Thud(.10f); cam.Shake(.6f); Rumble(.9f, .18f); Pop("kwang", q, .02f, .055f, .3f); if (hp <= 0) { hero.standTo = 0; hero.high = 0; up = 0; Snd("lose", .5f, 1.1f); } else if (Random.value < .5f) Say(1, "맞았지?", "명중!", "아프겠다.", "거기 있으면 맞지.");
     }
 }

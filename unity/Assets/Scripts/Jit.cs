@@ -84,7 +84,7 @@ public partial class Jit : Thing
     IEnumerator Scratch()
     {
         yield return Hand(transform.position, .3f); Snd("tok", .4f); prop = Rod(new Color32(199, 154, 90, 255), new Vector3(.014f, .20f, .014f)); me.Go(Itch, 3.4f, .8f); yield return Drop(.2f); float s = 0; Snd("sabak", .35f);
-        for (int i = 0; i < 6; i++) { yield return Over(.26f, u => { s += dt; prop.SetPositionAndRotation(me.Palm + t.transform.rotation * new Vector3(-.03f, -.10f + .035f * Mathf.Sin(s * 15), -.03f), t.transform.rotation * Quaternion.Euler(-10, 0, 16)); me.Kick(9, Mathf.Sin(s * 15) * 9); }); if (i % 2 == 1) Snd("sabak", .3f, 1.1f); if (i == 3) Say("아, 시원해.", "거기 말고 위에.", "으, 거기 거기."); }
+        for (int i = 0; i < 6; i++) { yield return Over(.26f, u => { s += dt; prop.SetPositionAndRotation(me.Palm + t.transform.rotation * new Vector3(-.03f, -.10f + .035f * Mathf.Sin(s * 15), -.03f), t.transform.rotation * Quaternion.Euler(-10, 0, 16)); me.Kick(9, Mathf.Sin(s * 15) * 9); }); if (i % 2 == 1) Snd("sabak", .3f, 1.1f); if (i == 3) Say("아, 시원해.", "거기 말고 위에.", "으, 거기."); }
         me.Off(); yield return Hand(transform.position, .4f); Snd("tok", .3f); Destroy(prop.gameObject); yield return Drop();
     }
 

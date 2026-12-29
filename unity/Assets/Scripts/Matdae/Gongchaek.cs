@@ -24,7 +24,7 @@ public partial class Gongchaek : Noli
         new Jang { name = "6장 열쇠 세 개", boss = "문지기 형", ground = 1, back = new[] { "castle", "mount", "pine", "cloud" }, hunt = new[] { "뼈다귀", "실내화 귀신" }, hello = "마왕성 문 잠겼다. 열쇠 세 개 갖고 와.", tip = "내일 마왕 나온다. 잠 못 잘걸.", todo = new[] { ("hunt", "사냥터 열쇠"), ("maze", "미로 열쇠"), ("give", "캐쉬샵 열쇠"), ("boss", "문지기 형 잡기") } },
         new Jang { name = "마지막 장 마왕성", boss = "마왕", ground = 5, back = new[] { "castle", "castle", "tomb", "cloud" }, hunt = new[] { "실내화 귀신", "뼈다귀" }, hello = "오늘 마왕 나온다. 각오해라.", tip = "2탄 그려 온다. 기다려라.", floors = new[] { "마왕", "진짜 마왕" }, todo = new[] { ("give", "마지막 과자 주기"), ("boss", "마왕 잡기") } } };
     Jang J => Jangs[Mathf.Clamp(G.day, 0, 6)]; bool Did(int i) => (G.quest >> i & 1) == 1; int Todo(string k) => System.Array.FindIndex(J.todo, t => t.kind == k);
-    IEnumerator Done(string k) { int i = Todo(k); if (i < 0 || Did(i)) yield break; G.quest |= 1 << i; GongGi.Save(); hud.Big("할 일 하나 끝!", .9f, Gold); Snd("yay", .35f, 1.2f); if (k != "boss") yield return Exp(1); }
+    IEnumerator Done(string k) { int i = Todo(k); if (i < 0 || Did(i)) yield break; G.quest |= 1 << i; GongGi.Save(); hud.Big("하나 끝", .9f, Gold); Snd("yay", .35f, 1.2f); if (k != "boss") yield return Exp(1); }
 
     protected override IEnumerator Match()
     {
@@ -37,7 +37,7 @@ public partial class Gongchaek : Noli
     // ── 하루 ──
     IEnumerator Day()
     {
-        visits = 4; lost = 0; pity = false; if (G.debt > 0) yield return Owe(); Say(1, G.day == 0 ? "이게 마왕이고 레벨 천이다. 너는 일." : J.hello); yield return new WaitForSeconds(1.5f); if (!G.drawn) { yield return DrawMe(); yield return Done("draw"); } if (G.day == 0) Say(1, J.hello);
+        visits = 4; lost = 0; pity = false; if (G.debt > 0) yield return Owe(); Say(1, G.day == 0 ? "이게 마왕이다. 레벨 천." : J.hello); yield return new WaitForSeconds(1.5f); if (!G.drawn) { yield return DrawMe(); yield return Done("draw"); } if (G.day == 0) Say(1, J.hello);
         while (true)
         {
             yield return Map(); string s = where; if (s == "사냥터") { visits--; yield return Fight(J.ground, J.back, J.hunt[Random.Range(0, J.hunt.Length)]); if (won_) { G.gold += 2 + G.day * 2; yield return Stamp(false); yield return Exp(1); yield return Done("hunt"); } else { Say(1, "사냥터에서 죽냐.", "거기서 죽는 사람 처음 봤다."); yield return new WaitForSeconds(1.2f); } }
@@ -64,8 +64,8 @@ public partial class Gongchaek : Noli
     // 선생님 도장. 안 맞을수록 좋은 것
     IEnumerator Stamp(bool boss)
     {
-        int g = hurt == 0 ? 3 : hurt <= 2 ? 2 : 1; if (!boss) { if (g == 3) { hud.Big("한 대도 안 맞았다!", 1.1f, Gold); Ink_(0); G.gold += 3; yield return new WaitForSeconds(.8f); } yield break; }
-        yield return new WaitForSeconds(.4f); int d = Mathf.Min(G.day, 6); bool best = g > G.stamp[d]; G.stamp[d] = Mathf.Max(g, G.stamp[d]); Read_(.5f); foreach (var x in all) { x.standTo = 0; x.fadeTo = Mathf.Min(x.fadeTo, .35f); } groundTo = 0; yield return new WaitForSeconds(.5f); var s = Draw_("stamp", new Vector2(.02f, -.075f), .150f); s.still = true; s.roll = -12; s.mix = s.mixTo = 1; s.punch = 2.2f; if (g < 3) { s.fade = s.fadeTo = .0f; var t = Word(g == 2 ? "잘했음" : "노력 바람", new Vector2(.02f, .0f), .30f, Red); t.transform.localRotation *= Quaternion.Euler(0, 0, 8); } Snd("kung", .8f, 1.3f); cam.Shake(.35f); last = $"{J.name} {(g == 3 ? "참 잘했음" : g == 2 ? "잘했음" : "노력 바람")}, 맞은 것 {hurt}"; if (g == 3) { Snd("win", .7f); Say(1, "와 한 대도 안 맞았어? 사기 아니야?", "말도 안 돼. 연습했지."); } else Say(1, g == 2 ? "좀 하네." : "겨우 이긴 거다 그거."); yield return new WaitForSeconds(1.7f); if (best && g < 3) Say(1, "한 대도 안 맞으면 도장 큰 거 찍어 준다."); yield return new WaitForSeconds(.5f);
+        int g = hurt == 0 ? 3 : hurt <= 2 ? 2 : 1; if (!boss) { if (g == 3) { hud.Big("한 대도 안 맞음", 1.1f, Gold); Ink_(0); G.gold += 3; yield return new WaitForSeconds(.8f); } yield break; }
+        yield return new WaitForSeconds(.4f); int d = Mathf.Min(G.day, 6); bool best = g > G.stamp[d]; G.stamp[d] = Mathf.Max(g, G.stamp[d]); Read_(.5f); foreach (var x in all) { x.standTo = 0; x.fadeTo = Mathf.Min(x.fadeTo, .35f); } groundTo = 0; yield return new WaitForSeconds(.5f); var s = Draw_("stamp", new Vector2(.02f, -.075f), .150f); s.still = true; s.roll = -12; s.mix = s.mixTo = 1; s.punch = 2.2f; if (g < 3) { s.fade = s.fadeTo = .0f; var t = Word(g == 2 ? "잘했음" : "노력 바람", new Vector2(.02f, .0f), .30f, Red); t.transform.localRotation *= Quaternion.Euler(0, 0, 8); } Snd("kung", .8f, 1.3f); cam.Shake(.35f); last = $"{J.name} {(g == 3 ? "참 잘했음" : g == 2 ? "잘했음" : "노력 바람")}, 맞은 것 {hurt}"; if (g == 3) { Snd("win", .7f); Say(1, "한 대도 안 맞았어?", "너 연습했지."); } else Say(1, g == 2 ? "좀 하네." : "겨우 이겼네."); yield return new WaitForSeconds(1.7f); if (best && g < 3) Say(1, "한 대도 안 맞으면 도장 큰 거 찍어 준다."); yield return new WaitForSeconds(.5f);
     }
 
     // ── 레벨 ── 하루에 오를 수 있는 데까지만. 오르면 연필 면 하나를 깎아서 고쳐 씀
@@ -87,7 +87,7 @@ public partial class Gongchaek : Noli
     }
     IEnumerator Ended()
     {
-        where = "끝"; yield return Flip(() => { var k = Draw_("king2", new Vector2(.02f, -.05f), .13f); k.fade = k.fadeTo = .45f; var m = Draw_("나", new Vector2(-.095f, -.075f), .085f); m.Up(.8f); Hold(m, GongGi.Now.art, .82f); Word(G.loop > 0 ? $"{G.loop + 1}탄 끝" : "마왕 잡음", new Vector2(0, .095f), .24f, Red); }); hud.Big("마왕 잡았다!", 2, Gold); Snd("win", .8f); Say(1, "진짜 깼네. 2탄은 더 세게 그린다.", "마왕 그리는 데 이틀 걸렸는데."); yield return new WaitForSeconds(2.4f); talk.Hint("E", "2탄 하기", "Esc", "그만하기"); now = "다시"; while (!Pad.Use) yield return null; now = ""; talk.Hint(); GongGi.New(G.loop + 1); G.clear = -1; Say(1, "2탄이다. 레벨 일부터."); yield return new WaitForSeconds(1.2f);
+        where = "끝"; yield return Flip(() => { var k = Draw_("king2", new Vector2(.02f, -.05f), .13f); k.fade = k.fadeTo = .45f; var m = Draw_("나", new Vector2(-.095f, -.075f), .085f); m.Up(.8f); Hold(m, GongGi.Now.art, .82f); Word(G.loop > 0 ? $"{G.loop + 1}탄 끝" : "마왕 잡음", new Vector2(0, .095f), .24f, Red); }); hud.Big("마왕 잡음", 2, Gold); Snd("win", .8f); Say(1, "진짜 깼네. 2탄은 더 세게 그린다.", "마왕 그리는 데 이틀 걸렸는데."); yield return new WaitForSeconds(2.4f); talk.Hint("E", "2탄 하기", "Esc", "그만하기"); now = "다시"; while (!Pad.Use) yield return null; now = ""; talk.Hint(); GongGi.New(G.loop + 1); G.clear = -1; Say(1, "2탄이다. 레벨 일부터."); yield return new WaitForSeconds(1.2f);
     }
     IEnumerator Bye() { phase = "덮기"; son.Hide(); talk.Hint(); yield return Flip(Cover); Eye(false); cam.To(new Vector3(.02f, .56f, -1.50f), new Vector3(0, .24f, 0), 39, .5f); me.Face(2); him.Face(2); me.See(him.Head.position); him.See(me.Head.position); yield return new WaitForSeconds(1.2f); }
     protected override void Wipe() { StopAllCoroutines(); now = where = ""; pace = 1; if (toy) Destroy(toy.gameObject); if (chair0) chair0.localPosition = c0; hud.Tag(); him.reachW = 0; if (sheet) sheet.gameObject.SetActive(false); buls.Clear(); zones.Clear(); penAt = null; special_ = default; fading = false; if (pity) G.armor = Mathf.Max(0, G.armor - 2); pity = false; if (G.day < 7 && G.drawn) GongGi.Save(); if (ny) ny.Stop(); Bed(); Mine_(); Cover(); Clear_(); }

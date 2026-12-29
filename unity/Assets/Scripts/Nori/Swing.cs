@@ -125,7 +125,7 @@ public class Mugung : Game
             {
                 wait += dt; tag.yaw = Mathf.MoveTowardsAngle(tag.yaw, 180, 1100 * dt); tag.Pose(0, 0); lv += (lean * 2.4f + i.move.x * 5.2f) * dt; lean += lv * dt; n.Gauge(.5f + lean * .5f, .18f, .82f); bool move = wait > .24f && v > .14f, fall = Mathf.Abs(lean) >= 1;
                 if (move || fall) { life--; Shake(.5f); Snd("slap", .8f, .7f); Pop(fall ? "휘청" : "움직였다", me.head.position, Sky); Say(tag, "너 나와.", "봤다. 발 움직였어.", "숨 쉬는 것도 봤어."); if (life <= 0) { End(false, $"{Mathf.Max(1, D - .8f - z):0}걸음 남기고 걸림"); return; } z = Mathf.Max(0, z - 5); v = 0; lean = lv = 0; look = .5f; n.Big("뒤로 다섯 걸음", .9f); }
-                if (!sure && wait > .7f) { sure = true; if (Luck(.4f)) Say(tag, "누가 웃었어.", "다 보인다.", "흠."); } if (wait > look) Chant();
+                if (!sure && wait > .7f) { sure = true; if (Luck(.4f)) Say(tag, "누가 웃었어.", "봤어.", "흠."); } if (wait > look) Chant();
             }
             z = Mathf.Max(0, z); me.p = new V2(x0, z); me.tilt = -lean * 26; me.yaw = 0; if (v > .1f) me.Walk(new V2(0, v), dt, false); else if (phase == 1) me.Pose(-50 - lean * 40, 40 - lean * 40, -28, 22, 6); else me.Walk(V2.zero, dt);
             for (int k = 0; k < 3; k++) { var p = pals[k]; if (pc[k]) { p.p = V2.MoveTowards(p.p, new V2(1 + k * .75f, D - .1f), dt * 4); p.yaw = 180; p.Pose(-60, -60); continue; } if (phase == 0 && at >= 0 && pz[k] < D - 3) { pz[k] += ps[k] * dt; p.p.y = pz[k]; p.Walk(new V2(0, ps[k]), dt, false); p.yaw = 0; } else if (phase == 1) p.Pose(-40, 50, -25, 20, 5); }

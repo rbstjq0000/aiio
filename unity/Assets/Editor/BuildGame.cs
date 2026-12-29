@@ -40,12 +40,16 @@ public static class BuildGame
         BuildEol.Nori(); BuildEol.Sang(); One(name, exe, marks);
     }
 
-    static void One(string name, string exe, params string[] mark)
+    // 팽이만. ./shot.sh paeng - (시험도 이 파일로 됨)
+    public static void Paeng() => One_("Mun", "팽이", "Paengi", "PAENG", "MAKCHA_TEST");
+
+    static void One(string name, string exe, params string[] mark) => One_("Nol", name, exe, mark);
+    static void One_(string scene, string name, string exe, params string[] mark)
     {
         int code = 1; try
         {
             string was = PlayerSettings.productName, to = Path.GetFullPath($"Builds/{name}/{exe}.exe"); PlayerSettings.productName = name; PlayerSettings.SplashScreen.show = false;
-            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Nol.unity" }, locationPathName = to, target = BuildTarget.StandaloneWindows64, extraScriptingDefines = mark, options = BuildOptions.CompressWithLz4 }); PlayerSettings.productName = was; AssetDatabase.SaveAssets();
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { $"Assets/Scenes/{scene}.unity" }, locationPathName = to, target = BuildTarget.StandaloneWindows64, extraScriptingDefines = mark, options = BuildOptions.CompressWithLz4 }); PlayerSettings.productName = was; AssetDatabase.SaveAssets();
             Debug.Log("[Game] " + r.summary.result + ", 틀린 것 " + r.summary.totalErrors + ", " + r.summary.totalTime.TotalSeconds.ToString("0") + "초 -> " + to); if (r.summary.result == BuildResult.Succeeded) code = 0;
         }
         catch (Exception e) { Debug.LogException(e); }

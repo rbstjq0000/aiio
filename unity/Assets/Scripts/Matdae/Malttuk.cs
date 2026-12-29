@@ -25,7 +25,7 @@ public class Malttuk : Ddwi
     {
         for (int i = 0; i < 7; i++) { ro[i] = new Rol(); leg[i] = new Legs(); } score[0] = score[1] = 0; Count(); lookY = lookP = 0; Eye(true); mineUp = true; int n = 0, ups = 0; slams = braces = drops = 0;
         while (score[0] < 3 && score[1] < 3) { n++; yield return Ride_(n, mineUp ? ups++ : 0); bool win = res % 2 == 0 == mineUp; score[win ? 0 : 1]++; Count(); last = $"{n}판 {(mineUp ? "탐" : "말")} {(win ? "이김" : "짐")} {score[0]}:{score[1]} {why}, 쿵 {slams}, 버팀 {braces}, 떨굼 {drops}, 말 힘 {Of(h1).hp:0.0} {Of(h2).hp:0.0}"; phase = "쉼"; talk.Hint(); for (float t = 0; t < 1.9f; t += Time.deltaTime) { Tick2(Time.deltaTime); Watch_(); yield return null; } mineUp = win; }
-        bool w = score[0] > score[1]; hard = Mathf.Clamp(hard + (w ? .13f : -.13f), .05f, .95f); yield return Finale(w, w ? "이겼다!" : "졌다", k => (k.id == 0 || k.id == 2 || k.id == 3 || k.id == 6) == w, w ? new[] { "아이고 허리야.", "너네 셋 다 가벼워서 그래." } : new[] { "내 엉덩이 맛이 어떠냐!", "파스 붙이고 자라." });
+        bool w = score[0] > score[1]; hard = Mathf.Clamp(hard + (w ? .13f : -.13f), .05f, .95f); yield return Finale(w, w ? "이겼다!" : "졌다", k => (k.id == 0 || k.id == 2 || k.id == 3 || k.id == 6) == w, w ? new[] { "아이고 허리야.", "너네 너무 가벼워." } : new[] { "안 무겁냐?", "파스 붙이고 자라." });
     }
 
     // ── 한 판 ── res 0 말이 무너짐, 1 떨어짐, 2 가위바위보를 탄 쪽이 이김, 3 말 쪽이 이김
@@ -43,7 +43,7 @@ public class Malttuk : Ddwi
         }
         yield return null;
     }
-    void End_(int r, string w) { if (over) return; over = true; res = r; why = w; bool win = r % 2 == 0 == mineUp; Snd(win ? "win" : "aww", .5f); hud.Big(r == 0 ? "무너졌다!" : r == 1 ? w : (win ? "이겼다!" : "졌다!"), 1.5f, win ? Gold : Pale); foreach (var k in kid) k.a.Face((team.Contains(k) == (r % 2 == 0)) ? 2 : 4); }
+    void End_(int r, string w) { if (over) return; over = true; res = r; why = w; bool win = r % 2 == 0 == mineUp; Snd(win ? "win" : "aww", .5f); hud.Big(r == 0 ? "무너짐" : r == 1 ? w : (win ? "이겼다" : "졌다"), 1.5f, win ? Gold : Pale); foreach (var k in kid) k.a.Face((team.Contains(k) == (r % 2 == 0)) ? 2 : 4); }
 
     // 애들이 어디쯤 떨어질지 미리 정함
     float Air(float vy, float y) => (vy + Mathf.Sqrt(Mathf.Max(0, vy * vy - 2 * G * y))) / G;
@@ -62,7 +62,7 @@ public class Malttuk : Ddwi
             if (rps < 0) { if (turn < 3) { talk.Hint("왼쪽 단추", "떨어질 때 힘 주기"); if (MouseHit && m.t < 0) { m.t = 0; m.brace = 1; Shout(My, "으읏!", "끙!"); } } else { talk.Hint("마우스 왼쪽 오른쪽", "안 쓰러지게", "A D", "흔들기"); swayV += stroke.x * 20; shakeT -= dt; float mx = Pad.Move.x; if (Mathf.Abs(mx) > .5f && shakeT < 0) { shakeT = .50f; Shake_(Mathf.Sign(mx), 1.05f); m.hp -= .035f; } } } if (m.t >= 0) { m.t += dt; m.brace = m.t < .26f ? 1 : 0; if (m.t > .62f) m.t = -1; }
         }
         // 말 쪽 애들이 흔듦
-        if (up.Count > 0 && mineUp && rps < 0) { shakeH -= dt; if (shakeH < 0) { shakeH = R(1.1f, 2.1f) - .5f * hard; float d = 0; foreach (var k in up) if (Mathf.Abs(Of(k).tilt) > Mathf.Abs(d)) d = Of(k).tilt; Shake_(Random.value < .35f + .5f * hard && d != 0 ? Mathf.Sign(d) : Random.value < .5f ? -1 : 1, .70f + .55f * hard); if (Random.value < .5f) Tell(Deok, "흔들어!", "떨어져라, 떨어져!"); } }
+        if (up.Count > 0 && mineUp && rps < 0) { shakeH -= dt; if (shakeH < 0) { shakeH = R(1.1f, 2.1f) - .5f * hard; float d = 0; foreach (var k in up) if (Mathf.Abs(Of(k).tilt) > Mathf.Abs(d)) d = Of(k).tilt; Shake_(Random.value < .35f + .5f * hard && d != 0 ? Mathf.Sign(d) : Random.value < .5f ? -1 : 1, .70f + .55f * hard); if (Random.value < .5f) Tell(Deok, "흔들어!", "떨어져라!"); } }
     }
     float shakeH = 1.4f; IEnumerator Redo() { yield return new WaitForSeconds(.5f); var m = Of(My); for (float t = 0; t < 1.5f && (m.p.x > -4.6f); t += Time.deltaTime) { m.p.x -= 2.4f * Time.deltaTime; yield return null; } m.st = 0; wait = 0; }
     void Slam_(Kid k) { var r = Of(k); if (r.st != 4 || r.slam) return; r.slam = true; r.high = r.p.y; r.vx *= .35f; r.vy = Mathf.Min(r.vy, -3.8f); Snd("whoosh", .5f * Near(k), .9f); if (k == My) { cam.Punch(.3f); } }
@@ -74,7 +74,7 @@ public class Malttuk : Ddwi
         var r = Of(k); float room = up.Count == 0 ? Front_ : Of(up[^1]).p.x - Gap_; turn++; wait = mineUp && turn < 3 && team[turn] == My ? .5f : .75f; if (r.p.x < Back_ - .16f || room < Back_ - .03f) { r.st = 6; r.t = 0; r.side = Random.value < .5f ? -1 : 1; r.vx = -.6f; r.tilt = 0; Snd("aww", .4f); End_(1, room < Back_ - .03f ? "자리가 없다!" : "못 올라탔다!"); if (k != My) Tell(k, room < Back_ - .03f ? "앞에 좀 더 가라니까!" : "으악!"); return; }
         if (r.p.x > room) { if (up.Count > 0) { var q = Of(up[^1]); q.tv += R(-.8f, .8f); Snd("tok", .5f, .8f); if (k == My || up[^1] == My) cam.Shake(.2f); } } r.p.x = Mathf.Clamp(r.p.x, Back_, room); r.st = 5; r.tilt = r.err * .10f; r.tv = 0; up.Add(k); float hit = .13f * r.w + (r.slam ? .22f * r.w * Mathf.Clamp01(.55f + r.high) : 0); var h = Of(r.p.x > (H1 + H2) / 2 ? h1 : h2); var hk = r.p.x > (H1 + H2) / 2 ? h1 : h2;
         if (hk != My && h2 != My) h.brace = Random.value < hk.skill * .55f ? 1 : 0; else if (hk != My) h.brace = Random.value < .5f ? 1 : 0; bool held = Of(My).st == 1 && Of(My).brace > .5f; if (Of(My).st == 1 && hk == h1) Hurt(H2, hit * (held ? .1f : .7f)); Hurt(r.p.x, hit); h.hitS = 1; r.hitS = 1; Sfx.Play(ear, Peok, (.5f + hit * 1.6f) * Near(k), r.slam ? .85f : 1.1f); cam.Shake(.18f + hit * 1.3f); Rumble(.4f + hit, .12f); puffs.Dust(new Vector2(r.p.x, 0), .5f + hit, 8); if (r.slam) { Thud(.07f); if (k == My) slams++; }
-        if (Of(My).st == 1) { if (held) { braces++; hud.Big("버텼다!", .7f, Gold); Snd("ting", .4f); } else hud.Big(r.slam ? "윽!" : "무거워!", .7f, Pale); Of(My).t = -1; Of(My).brace = 0; } else if (r.slam) hud.Big("쿵!", .6f, k == My || mineUp ? Gold : Pale); if (hk != My && Random.value < .7f) StartCoroutine(After(.25f, () => { if (!over) Tell(hk, r.slam ? "으악! 허리!" : "무거워...", k == Deok ? "덕배 너 몇 킬로야!" : "살살 타라고!"); })); shakeH = R(.9f, 1.5f);
+        if (Of(My).st == 1) { if (held) { braces++; hud.Big("", .7f, Gold); Snd("ting", .4f); } else hud.Big(r.slam ? "" : "", .7f, Pale); Of(My).t = -1; Of(My).brace = 0; } else if (r.slam) hud.Big("", .6f, k == My || mineUp ? Gold : Pale); if (hk != My && Random.value < .7f) StartCoroutine(After(.25f, () => { if (!over) Tell(hk, r.slam ? "아 허리!" : "무거워...", k == Deok ? "덕배 너 몇 킬로야!" : "살살 타라고!"); })); shakeH = R(.9f, 1.5f);
         if (k == My && up.Count == 1 && room - r.p.x > .26f) Tell(team[1], "더 앞으로 갔어야지!", "뒤에 자리 없잖아!");
     }
 
@@ -110,7 +110,7 @@ public class Malttuk : Ddwi
     // ── 가위바위보 ──
     IEnumerator Rps_()
     {
-        rps = 0; var a = team[0]; var ours = mineUp ? a : post; var other = mineUp ? post : a; string[] cry = { "가위", "바위", "보!" }; pick = 1; if (ours != My) Tell(My, "내가 말하는 거 내!", "나 하라는 대로 해."); hud.Tag("가위바위보", "상대 손이 먼저 삐져나올 때가 있음"); for (float t = 0; t < .9f; t += Time.deltaTime) { rps += Time.deltaTime; yield return null; }
+        rps = 0; var a = team[0]; var ours = mineUp ? a : post; var other = mineUp ? post : a; string[] cry = { "가위", "바위", "보!" }; pick = 1; if (ours != My) Tell(My, "내가 말하는 거 내!", "나 하라는 대로 해."); hud.Tag("가위바위보", "손 잘 보기"); for (float t = 0; t < .9f; t += Time.deltaTime) { rps += Time.deltaTime; yield return null; }
         while (true)
         {
             Vector2 sum = Vector2.zero; talk.Hint("마우스 왼쪽", "가위", "위", "바위", "오른쪽", "보"); hisPick = Random.value < .4f ? 1 : Random.Range(0, 3); slip = Random.value < .75f - .35f * hard ? hisPick : Random.value < .3f ? Random.Range(0, 3) : -1; float at = R(.42f, .56f), beat = 0;

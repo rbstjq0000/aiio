@@ -36,7 +36,7 @@ public abstract class Noli : Duel
     protected IEnumerator Result(int w, string big, string[] his)
     {
         phase = "끝남"; Eye(false); Side(0); step[0] = step[1] = 0; if (w < 0) { hud.Big(big ?? "비겼다", 1.8f, Cream); Snd("ting", .6f); Say(1, his); yield return new WaitForSeconds(2); yield break; }
-        var b = Body(w); var o = Body(1 - w); hud.Big(big ?? (w == 0 ? "이겼다!" : "졌다"), 2, w == 0 ? Gold : Pale); Snd(w == 0 ? "win" : "lose", .8f); b.Go(Acting.Cheer, 3, .5f); b.Face(2); o.Go(Acting.Sulk); o.Face(4); b.See(o.Head.position); o.See(b.Head.position); StartCoroutine(Hop(b, 3)); yield return new WaitForSeconds(1.35f); Say(1, his); yield return new WaitForSeconds(1.5f);
+        var b = Body(w); var o = Body(1 - w); hud.Big(big ?? (w == 0 ? "이겼다" : "졌다"), 2, w == 0 ? Gold : Pale); Snd(w == 0 ? "win" : "lose", .8f); b.Go(Acting.Cheer, 3, .5f); b.Face(2); o.Go(Acting.Sulk); o.Face(4); b.See(o.Head.position); o.See(b.Head.position); StartCoroutine(Hop(b, 3)); yield return new WaitForSeconds(1.35f); Say(1, his); yield return new WaitForSeconds(1.5f);
     }
 
     // 두는 손. 어디로 옮길지(판 위 미터)랑 누를지. 덕배도 시험도 이걸 부름. skill 0~1

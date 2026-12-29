@@ -26,7 +26,7 @@ public class Dak : Ddwi
     protected override IEnumerator Rounds()
     {
         for (int i = 0; i < 7; i++) { fs[i] = new F(); leg[i] = new Legs(); } score[0] = score[1] = 0; Count(); lookY = lookP = 0; cam.Cut(); Eye(true); hits = near_ = smash = 0; int n = 0; while (score[0] < 2 && score[1] < 2) yield return Bout(++n); bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .13f : -.13f), .05f, .95f);
-        yield return Finale(win, win ? "우리 편이 이겼다!" : "졌다...", k => k.id < 6 ? Of(k).team == 0 == win : true, win ? new[] { "아 쥐 났어, 쥐!", "야 너 무릎에 뭐 넣었냐?" } : new[] { "내가 우리 반 닭싸움 일 등이야.", "너 뼈밖에 없어서 그래." });
+        yield return Finale(win, win ? "우리 편이 이겼다!" : "졌다...", k => k.id < 6 ? Of(k).team == 0 == win : true, win ? new[] { "아 쥐 났어, 쥐!", "아 무릎 아파." } : new[] { "내가 우리 반 닭싸움 일 등이야.", "너 약하네." });
     }
     IEnumerator Bout(int n)
     {
@@ -37,10 +37,10 @@ public class Dak : Ddwi
         phase = "준비"; for (float t = 0; t < 1.3f; t += Time.deltaTime) { Tick_(true); yield return null; } Voice.Say(kid[6].mouth, "시작!", High[6], .4f); talk.Tell(kid[6].a.Head, "시작!", false, true); hud.Big("시작!", .6f, Gold); live = true; left_ = 0; Hints();
         while (won < 0)
         {
-            phase = "싸움"; left_ += Time.deltaTime; if (ring == R0 && left_ > Shrink) { Ring(R1); hud.Big("금 좁힌다!", 1, Gold); Tell(kid[6], "이제 여기 안에서만 해!"); } if (ring == R1 && left_ > Shrink2) { Ring(R2); hud.Big("더 좁힌다!", 1, Gold); }
+            phase = "싸움"; left_ += Time.deltaTime; if (ring == R0 && left_ > Shrink) { Ring(R1); hud.Big("금 좁힘", 1, Gold); Tell(kid[6], "이제 여기 안에서만 해!"); } if (ring == R1 && left_ > Shrink2) { Ring(R2); hud.Big("", 1, Gold); }
             Tick_(false); int a = Play.Count(k => Of(k).team == 0), b = Play.Count(k => Of(k).team == 1); hud.Tag($"우리 {a}, 덕배네 {b}", Me_.leg < .3f ? "다리 아픔. 가만히 쉬기" : ""); if (Me_.dead) won = 1; else if (Of(Deok).dead) won = 0; yield return null;
         }
-        live = false; score[won]++; Count(); last = $"{n}판 {(won == 0 ? "이김" : "짐")} {score[0]}:{score[1]} {why} {left_:0}초, 맞힘 {hits}, 찍기 {smash}, 비킴 {near_}, 버팀 {Me_.saves}/{Of(Deok).saves}, 남은 우리 {Play.Count(k => Of(k).team == 0)} 남은 덕배네 {Play.Count(k => Of(k).team == 1)}"; phase = "쉼"; talk.Hint(); hud.Big(won == 0 ? "덕배 죽었다!" : why == "금" ? "금 나갔다" : "발 닿았다", 1.4f, won == 0 ? Gold : Pale); Snd(won == 0 ? "ting" : "aww", .6f); foreach (var k in kid) if (k.id < 6) k.a.Face(Of(k).team == won ? 2 : 4); if (won == 1) Tell(Deok, "너 발 닿았어. 내가 봤어.", "대장이 제일 먼저 죽냐."); else Tell(Deok, "안 닿았어! 스친 거야!", "아 야, 두 명이 덤비는 게 어딨어."); for (float t = 0; t < 1.7f; t += Time.deltaTime) { Tick_(true); yield return null; }
+        live = false; score[won]++; Count(); last = $"{n}판 {(won == 0 ? "이김" : "짐")} {score[0]}:{score[1]} {why} {left_:0}초, 맞힘 {hits}, 찍기 {smash}, 비킴 {near_}, 버팀 {Me_.saves}/{Of(Deok).saves}, 남은 우리 {Play.Count(k => Of(k).team == 0)} 남은 덕배네 {Play.Count(k => Of(k).team == 1)}"; phase = "쉼"; talk.Hint(); hud.Big(won == 0 ? "" : why == "금" ? "금 나감" : "발 닿았다", 1.4f, won == 0 ? Gold : Pale); Snd(won == 0 ? "ting" : "aww", .6f); foreach (var k in kid) if (k.id < 6) k.a.Face(Of(k).team == won ? 2 : 4); if (won == 1) Tell(Deok, "너 발 닿았어. 내가 봤어.", "대장이 제일 먼저 죽냐."); else Tell(Deok, "안 닿았어! 스친 거야!", "아 야, 두 명이 덤비는 게 어딨어."); for (float t = 0; t < 1.7f; t += Time.deltaTime) { Tick_(true); yield return null; }
     }
     void Hints() => talk.Hint("왼쪽 단추", "들이받기", "꾹 눌렀다 떼기", "찍기", "Space", "비키기", "WASD", "쏠린 쪽으로 버티기");
 
@@ -57,7 +57,7 @@ public class Dak : Ddwi
     // 넘어갈 뻔한 걸 깡충깡충 뛰어서 버팀. 다리 힘을 크게 써서 두세 번이 끝
     bool Save(Kid k)
     {
-        var f = Of(k); if (f.leg < .30f) return false; var n = f.tilt.normalized; f.leg -= .30f; f.tilt = n * .60f; f.tiltV = n * .12f; f.charge = -1; f.stun = .10f; f.saves++; Hop_(k, 0, n, .36f); k.a.Kick(4, Vector2.Dot(n, Turn90(k.m.Fore)) * 150); Snd("sabak", .5f * Near(k), .8f); if (k == My) { hud.Big("휘청!", .45f, Pale); cam.Shake(.18f); Rumble(.4f, .08f); } else if (Random.value < .4f) Shout(k, "어어, 안 닿았어!", "버텼다!", "워, 워!"); return true;
+        var f = Of(k); if (f.leg < .30f) return false; var n = f.tilt.normalized; f.leg -= .30f; f.tilt = n * .60f; f.tiltV = n * .12f; f.charge = -1; f.stun = .10f; f.saves++; Hop_(k, 0, n, .36f); k.a.Kick(4, Vector2.Dot(n, Turn90(k.m.Fore)) * 150); Snd("sabak", .5f * Near(k), .8f); if (k == My) { hud.Big("", .45f, Pale); cam.Shake(.18f); Rumble(.4f, .08f); } else if (Random.value < .4f) Shout(k, "어어, 안 닿았어!", "버텼다!", "워, 워!"); return true;
     }
     // 죽은 애랑 심판. 금 밖으로 나가서 구경
     void Off_(Kid k, float dt) { var f = Of(k); k.m.one = false; f.tilt = Vector2.zero; k.m.lean = Vector2.zero; k.a.hop = 0; if (f.dead && f.since < .8f) { f.since += dt; k.m.v = Vector2.zero; Pose(k, dt); return; } if (f.dead && k.a.want > 0) { k.a.Off(); } var to = k.id == 6 ? new Vector2(.3f, R0 + .7f) : k.m.p.sqrMagnitude < .01f ? Vector2.up * (R0 + .7f) : k.m.p.normalized * (R0 + .75f); k.want = (to - k.m.p).magnitude < .12f ? Vector2.zero : (to - k.m.p).normalized * 2.0f; Drive(k, dt, 9); var c = Play.OrderBy(q => (q.m.p - k.m.p).sqrMagnitude).FirstOrDefault(); Aim(k.m, k.want.sqrMagnitude > .1f ? k.want : -k.m.p, dt, 6); if (c != null) { k.f.lookWide = 180; k.f.lookRange = 14; k.f.look = c.a.Head; } Pose(k, dt); }
@@ -93,10 +93,10 @@ public class Dak : Ddwi
     void Strike(Kid a)
     {
         var fa = Of(a); float c = fa.from.x, reach = fa.kind == 2 ? .66f : .60f; Kid b = null; float best = 9; foreach (var q in Play) { if (!Foe(a, q)) continue; var d = q.m.p - a.m.p; float g = d.magnitude; if (g < reach + (Of(q).dodge > 0 ? .28f : 0) && Vector2.Dot(d / Mathf.Max(.01f, g), fa.dir) > .45f && g < best) { best = g; b = q; } } if (b == null) return; var fb = Of(b); fa.hit = true; var dir = ((b.m.p - a.m.p).normalized + fa.dir).normalized;
-        if (fb.dodge > 0 && fa.kind == 2) { fa.hit = false; fa.kind = 2; fa.tiltV += fa.dir * .5f; fa.stun = .55f; Snd("hwak", .5f * Near(a), .7f); if (b == My) { near_++; hud.Big("비켰다!", .6f, Gold); Thud(.05f); fb.leg = Mathf.Min(1, fb.leg + .15f); fb.cool = 0; } fa.hit = true; return; }
+        if (fb.dodge > 0 && fa.kind == 2) { fa.hit = false; fa.kind = 2; fa.tiltV += fa.dir * .5f; fa.stun = .55f; Snd("hwak", .5f * Near(a), .7f); if (b == My) { near_++; hud.Big("", .6f, Gold); Thud(.05f); fb.leg = Mathf.Min(1, fb.leg + .15f); fb.cool = 0; } fa.hit = true; return; }
         if (fb.dodge > 0) fb.dodge = 0;      // 들이받기는 짧아서 비키는 것도 따라잡음
         bool clash = fb.air >= 0 && fb.kind is 1 or 2 && !fb.hit && Vector2.Dot(fb.dir, dir) < -.3f; float pa = fa.kind == 2 ? .62f + .55f * c : .40f, pb = fb.kind == 2 ? .62f + .55f * fb.from.x : .40f; pa *= Mathf.Lerp(.75f, 1.08f, fa.leg) * (Vector2.Dot(b.m.Fore, dir) > .35f ? 1.35f : 1) * (fb.charge > .1f ? 1.25f : 1) * (fb.stun > .1f ? 1.45f : 1);
-        if (clash) { fb.hit = true; float win = pa - pb; fa.air = Mathf.Max(fa.air, .9f); fb.air = Mathf.Max(fb.air, .9f); Push(a, -dir, Mathf.Max(.14f, .22f - win * .8f), b); Push(b, dir, Mathf.Max(.14f, .22f + win * .8f), a); Sfx.Play(ear, Kkung, .7f * Mathf.Max(Near(a), Near(b)), 1.2f); puffs.Spark(new Vector3((a.m.p.x + b.m.p.x) / 2, .62f, (a.m.p.y + b.m.p.y) / 2), Vector3.up, 8); if (a == My || b == My) { hud.Big("맞부딪침!", .5f, Cream); Thud(.07f); cam.Shake(.3f); } return; }
+        if (clash) { fb.hit = true; float win = pa - pb; fa.air = Mathf.Max(fa.air, .9f); fb.air = Mathf.Max(fb.air, .9f); Push(a, -dir, Mathf.Max(.14f, .22f - win * .8f), b); Push(b, dir, Mathf.Max(.14f, .22f + win * .8f), a); Sfx.Play(ear, Kkung, .7f * Mathf.Max(Near(a), Near(b)), 1.2f); puffs.Spark(new Vector3((a.m.p.x + b.m.p.x) / 2, .62f, (a.m.p.y + b.m.p.y) / 2), Vector3.up, 8); if (a == My || b == My) { hud.Big("", .5f, Cream); Thud(.07f); cam.Shake(.3f); } return; }
         Push(b, dir, pa, a); fa.tiltV += -fa.dir * .15f; fa.tilt *= .8f; Sfx.Play(ear, fa.kind == 2 ? Kkung : Thump, (fa.kind == 2 ? .9f : .7f) * Mathf.Max(Near(a), Near(b)), R(.92f, 1.08f)); puffs.Dust(b.m.p, fa.kind == 2 ? 1 : .5f, fa.kind == 2 ? 10 : 5); a.a.Kick(3, -90); if (a == My || b == My) { Thud(fa.kind == 2 ? .10f : .05f); cam.Shake(fa.kind == 2 ? .45f : .22f); cam.Punch(fa.kind == 2 ? .7f : .3f); Rumble(fa.kind == 2 ? .9f : .5f, .1f); } if (a == My) { hits++; if (fa.kind == 2) smash++; }
         if (b != My && Random.value < .3f) Shout(b, "아야!", "어어어!", "악, 무릎!"); fa.air = Mathf.Max(fa.air, .86f);
     }
@@ -105,7 +105,7 @@ public class Dak : Ddwi
     void Crowd() { var l = Play.ToList(); for (int i = 0; i < l.Count; i++) for (int j = i + 1; j < l.Count; j++) { var d = l[j].m.p - l[i].m.p; float q = d.magnitude, o = .46f - q; if (o <= 0 || q < 1e-4f) continue; d /= q; l[i].m.p -= d * o * .5f; l[j].m.p += d * o * .5f; } }
     void Die(Kid k, string by)
     {
-        var f = Of(k); f.dead = true; f.since = 0; f.air = -1; f.charge = -1; k.a.hop = 0; if (f.cap) why = by; Snd("kung", .5f * Near(k), 1.1f); puffs.Dust(k.m.p, .8f, 8); k.a.Go(new Acting.Pose().Hip(.02f, -.10f, .02f, 22).Back(16, 0, 0, 12, 0, 0).Head(-10).Hand(.34f, .70f, .20f, -.34f, .74f, .16f).Elbow(1.5f, 1.5f).Foot(.06f, 0, .20f, -.05f, 0, -.14f).Tip(0, 24, 10, -10), 5, .6f); k.a.Face(3); if (k == My) { hud.Bar(0, -1); cam.Shake(.4f); Thud(.12f); } else if (!f.cap) { Tell(kid[6], by == "금" ? $"{k.name} 금 나갔어!" : $"{k.name} 발 닿았어!"); hud.Big($"{k.name} 죽음!", .8f, f.team == 1 ? Gold : Pale); if (Random.value < .5f) StartCoroutine(After(.9f, () => { if (live) Shout(k, "아 안 닿았는데!", "아 뭐야!", "에이.") ; })); } if (won < 0 && live) foreach (var q in Play) if (Of(q).foe == k) Of(q).foe = null;
+        var f = Of(k); f.dead = true; f.since = 0; f.air = -1; f.charge = -1; k.a.hop = 0; if (f.cap) why = by; Snd("kung", .5f * Near(k), 1.1f); puffs.Dust(k.m.p, .8f, 8); k.a.Go(new Acting.Pose().Hip(.02f, -.10f, .02f, 22).Back(16, 0, 0, 12, 0, 0).Head(-10).Hand(.34f, .70f, .20f, -.34f, .74f, .16f).Elbow(1.5f, 1.5f).Foot(.06f, 0, .20f, -.05f, 0, -.14f).Tip(0, 24, 10, -10), 5, .6f); k.a.Face(3); if (k == My) { hud.Bar(0, -1); cam.Shake(.4f); Thud(.12f); } else if (!f.cap) { Tell(kid[6], by == "금" ? $"{k.name} 금 나갔어!" : $"{k.name} 발 닿았어!"); hud.Big($"{k.name} 죽음", .8f, f.team == 1 ? Gold : Pale); if (Random.value < .5f) StartCoroutine(After(.9f, () => { if (live) Shout(k, "아 안 닿았는데!", "아 뭐야!", "에이.") ; })); } if (won < 0 && live) foreach (var q in Play) if (Of(q).foe == k) Of(q).foe = null;
     }
 
     // ── 내 손 ──

@@ -38,7 +38,7 @@ public class Jeong : Ddwi
     protected override IEnumerator Rounds()
     {
         Lay(); for (int i = 0; i < 7; i++) { gs[i] = new G(); leg[i] = new Legs(); } score[0] = score[1] = 0; Count(); swaps = reached = hopped = close_ = tags = best = slips = 0; int n = 0; Kid next = null; while (score[0] < 2 && score[1] < 2) { n++; yield return Bout(n, next); next = it; } bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .13f : -.13f), .05f, .95f); foreach (var k in kid) { k.a.reachW = k.a.reachW2 = 0; k.a.quick = 4; }
-        yield return Finale(win, win ? "끝까지 안 잡혔다!" : "내가 졌다", k => k == My == win || k != My && k != Deok, win ? new[] { "너 원숭이냐?", "아 손바닥 다 까졌어." } : new[] { "크크, 엉덩이 큰 애가 술래래요.", "정글짐은 내가 제일 잘하지." });
+        yield return Finale(win, win ? "끝까지 안 잡혔다!" : "내가 졌다", k => k == My == win || k != My && k != Deok, win ? new[] { "너 원숭이냐?", "아 손바닥 다 까졌어." } : new[] { "술래래요.", "정글짐은 내가 제일 잘하지." });
     }
     IEnumerator Bout(int n, Kid who)
     {
@@ -47,9 +47,9 @@ public class Jeong : Ddwi
         camA = Mathf.Atan2(spot[at[0]].z, spot[at[0]].x); camOff = 0; camP = .30f; Cam(true); for (float t = 0; t < 6; t += Time.deltaTime) { float dt = Time.deltaTime; bool all = true; foreach (var k in kid) { var to = Under(k); var d = to - k.m.p; bool ok = d.magnitude < .10f; if (!ok) { all = false; k.want = Route(k.m.p, to) * Mathf.Min(3.4f, d.magnitude * 3 + .4f); Drive(k, dt, 12); Aim(k.m, k.m.v, dt); } else { k.m.v = Vector2.zero; float y = Mathf.DeltaAngle(k.m.yaw * Mathf.Rad2Deg, Way_(k)); k.m.yaw += Mathf.Clamp(y, -500 * dt, 500 * dt) * Mathf.Deg2Rad; if (Mathf.Abs(y) > 4) all = false; } Pose(k, dt); } stroke = Pad.Stroke(); Cam(false); if (all) break; yield return null; }
         // 올라타기
         foreach (var k in Play) { var g = Of(k); g.at = g.from = at[k.id]; g.yaw = turn[g.at].eulerAngles.y; k.a.Go(Climb, 4, .7f); k.a.quick = 7; StartCoroutine(On_(k, .08f * k.id)); } for (float t = 0; t < .95f; t += Time.deltaTime) { stroke = Pad.Stroke(); Cam(false); yield return null; }
-        if (who == null) { who = kid[Ids[Random.Range(1, 5)]]; } it = who; foreach (var k in Play) Of(k).it = k == it; Of(it).stun = 1.6f; hud.Big(it == My ? "내가 술래!" : $"{it.name}, 술래!", 1.1f, it == My ? Pale : Gold); if (it != My) Tell(it, "에이 씨. 셋 센다.", "나 술래 싫은데!"); Hints(); left_ = Limit; live = true; Map(); int won = -1; bool late = false;
-        while (won < 0) { phase = it == My ? "술래" : "도망"; left_ -= Time.deltaTime; if (Of(it).prey != null) { gapSum += dist[Of(Of(it).prey).at]; gapN++; } Tick_(); hud.Tag($"{Mathf.CeilToInt(Mathf.Max(0, left_))}초", $"술래 {Nm(it)}" + (Me_.beat > 1 ? $", 박자 {Me_.beat}" : "")); if (left_ < 10 && !late) { late = true; hud.Big("십 초!", .9f, Gold); } if (left_ <= 0) won = it == My ? 1 : 0; yield return null; }
-        live = false; score[won]++; Count(); last = $"{n}판 {(won == 0 ? "이김" : "짐")} {score[0]}:{score[1]} 술래 {Nm(it)}, 바뀜 {swaps}/{reached}, 훌쩍 {hopped}, 틈 {gapSum / Mathf.Max(1, gapN):0.0}, 내가 잡음 {tags}, 아슬 {close_}, 박자 {best}, 미끌 {slips}"; phase = "쉼"; talk.Hint(); hud.Big(it == My ? "내가 술래로 끝남" : $"{it.name} 술래로 끝!", 1.4f, won == 0 ? Gold : Pale); Snd(won == 0 ? "ting" : "aww", .6f); foreach (var k in Play) k.a.Face(k == it ? 4 : 2); if (it != My) Tell(it, "아 손 아파서 놓쳤어.", "한 번만 더 해. 한 번만."); else Tell(Deok, "술래래요, 술래래요!", "너 땅 밟았으면 더 빨랐어."); for (float t = 0; t < 1.6f; t += Time.deltaTime) { Tick_(true); yield return null; }
+        if (who == null) { who = kid[Ids[Random.Range(1, 5)]]; } it = who; foreach (var k in Play) Of(k).it = k == it; Of(it).stun = 1.6f; hud.Big(it == My ? "내가 술래" : $"{it.name} 술래", 1.1f, it == My ? Pale : Gold); if (it != My) Tell(it, "에이 씨. 셋 센다.", "나 술래 싫은데!"); Hints(); left_ = Limit; live = true; Map(); int won = -1; bool late = false;
+        while (won < 0) { phase = it == My ? "술래" : "도망"; left_ -= Time.deltaTime; if (Of(it).prey != null) { gapSum += dist[Of(Of(it).prey).at]; gapN++; } Tick_(); hud.Tag($"{Mathf.CeilToInt(Mathf.Max(0, left_))}초", $"술래 {Nm(it)}" + (Me_.beat > 1 ? $", 박자 {Me_.beat}" : "")); if (left_ < 10 && !late) { late = true; hud.Big("십 초", .9f, Gold); } if (left_ <= 0) won = it == My ? 1 : 0; yield return null; }
+        live = false; score[won]++; Count(); last = $"{n}판 {(won == 0 ? "이김" : "짐")} {score[0]}:{score[1]} 술래 {Nm(it)}, 바뀜 {swaps}/{reached}, 훌쩍 {hopped}, 틈 {gapSum / Mathf.Max(1, gapN):0.0}, 내가 잡음 {tags}, 아슬 {close_}, 박자 {best}, 미끌 {slips}"; phase = "쉼"; talk.Hint(); hud.Big(it == My ? "내가 술래" : $"{it.name} 술래", 1.4f, won == 0 ? Gold : Pale); Snd(won == 0 ? "ting" : "aww", .6f); foreach (var k in Play) k.a.Face(k == it ? 4 : 2); if (it != My) Tell(it, "아 손 아파서 놓쳤어.", "한 번만 더 해. 한 번만."); else Tell(Deok, "술래래요!", "너 땅 밟았으면 더 빨랐어."); for (float t = 0; t < 1.6f; t += Time.deltaTime) { Tick_(true); yield return null; }
         // 내려오기
         foreach (var k in Play) StartCoroutine(Off_(k)); for (float t = 0; t < .75f; t += Time.deltaTime) { stroke = Pad.Stroke(); Cam(false); yield return null; }
     }
@@ -93,13 +93,13 @@ public class Jeong : Ddwi
         }
         if (w >= 1 && g.grab > Up + Out + .05f)
         {
-            bool near_ = g.armed && Play.Any(q => q != k && Of(q).arc > 0 && Of(q).t < 1.0f && (spot[Of(q).from] - spot[g.at]).magnitude < .95f); g.grab = -1; for (int i = 0; i < 2; i++) g.h0[i] = i == 0 ? L(k.a.reach) : g.h[1]; if (g.armed) { Fall_(k, near_ ? .95f : .55f, false); Snd("sarak", .4f * Near_(k)); if (near_ && Of(My).arc > 0 && it != My && (spot[Me_.from] - spot[g.at]).magnitude < .95f) { close_++; hud.Big("아슬아슬!", .7f, Gold); Thud(.05f); leg[0].wind = 1; Me_.beat = 3; } } else k.a.Face(0); g.armed = false;
+            bool near_ = g.armed && Play.Any(q => q != k && Of(q).arc > 0 && Of(q).t < 1.0f && (spot[Of(q).from] - spot[g.at]).magnitude < .95f); g.grab = -1; for (int i = 0; i < 2; i++) g.h0[i] = i == 0 ? L(k.a.reach) : g.h[1]; if (g.armed) { Fall_(k, near_ ? .95f : .55f, false); Snd("sarak", .4f * Near_(k)); if (near_ && Of(My).arc > 0 && it != My && (spot[Me_.from] - spot[g.at]).magnitude < .95f) { close_++; hud.Big("", .7f, Gold); Thud(.05f); leg[0].wind = 1; Me_.beat = 3; } } else k.a.Face(0); g.armed = false;
         }
     }
     void Caught(Kid t, Kid by)
     {
         var o = Of(by); var g = Of(t); swaps++; o.it = false; o.safe = 1.6f; o.stun = .25f; o.grab = -1; g.it = true; g.stun = 1.25f; g.safe = 0; g.grab = -1; g.ban = by; g.banT = 3.2f; g.beat = 0; g.prey = null; it = t; Map(); if (left_ < 5) left_ = 5; Snd("ttak", .7f * Mathf.Max(Near_(t), Near_(by)), .95f); Sfx.Play(ear, Ting(0), .5f, .7f); t.a.Kick(3, 120); g.pull = o.lunge * .12f; by.a.Face(2); t.a.Face(3); StartCoroutine(After(.9f, () => { if (by.a.Mood == 2) by.a.Face(0); if (t.a.Mood == 3) t.a.Face(0); })); puffs.Spark(L(t.a.transform.position) + Vector3.up * .8f, Vector3.up, 6);
-        hud.Big(t == My ? "내가 술래!" : $"{t.name}, 술래!", .9f, t == My ? Pale : Gold); if (t == My || by == My) { cam.Shake(.35f); Rumble(.8f, .12f); Thud(.08f); } if (by == My) tags++; Tell(by, "잡았다!", "너 술래!", "찍었다!"); if (t != My) StartCoroutine(After(.7f, () => { if (it == t && live) Tell(t, "아 뒤에서 오냐.", "하나 둘 셋! 간다!", "아 진짜!"); })); Hints();
+        hud.Big(t == My ? "내가 술래" : $"{t.name} 술래", .9f, t == My ? Pale : Gold); if (t == My || by == My) { cam.Shake(.35f); Rumble(.8f, .12f); Thud(.08f); } if (by == My) tags++; Tell(by, "잡았다!", "너 술래!", "찍었다!"); if (t != My) StartCoroutine(After(.7f, () => { if (it == t && live) Tell(t, "아 뒤에서 오냐.", "하나 둘 셋! 간다!", "아 진짜!"); })); Hints();
     }
 
     // ── 길 재기 ── 술래한테서 몇 칸인지

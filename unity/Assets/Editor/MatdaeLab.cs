@@ -15,16 +15,7 @@ public static class MatdaeLab
         try
         {
             var b = new StringBuilder(); var t0 = DateTime.Now; string only = Shot.Arg("only", "all"); var six = new ParallelOptions { MaxDegreeOfParallelism = 6 }; object key = new object();
-            // 팽이: 부품마다 이기는 비율, 걸린 시간, 어떻게 끝나나
-            if (only == "all" || only == "paeng")
-            {
-                var win = new float[3, 3]; var cnt = new float[3, 3]; float sec = 0, hits = 0, big = 0; int rang = 0, n = 0, longest = 0, stuck = 0; var secs = new System.Collections.Generic.List<float>();
-                PaengRule Fight(int g, Paengi x, Paengi y, float px, float py, System.Random q) { var r = new PaengRule((uint)(g * 7919 + 13)); r.Shoot(0, x, new Vector2(U(q, -.09f, -.03f), U(q, -.05f, .05f)), px, .1f, Vector2.right * .5f); r.Shoot(1, y, new Vector2(U(q, .03f, .08f), U(q, -.05f, .06f)), py, .1f, Vector2.left * .5f); for (int i = 0; i < 480 * 90 && !r.Over; i++) r.Tick(); return r; }
-                Parallel.For(0, 900, six, g => { var q = new System.Random(g); var x = new Paengi(q.Next(3), q.Next(3), q.Next(3)); var y = new Paengi(q.Next(3), q.Next(3), q.Next(3)); var r = Fight(g, x, y, .8f, .8f, q); lock (key) { n++; if (!r.Over) { stuck++; return; } secs.Add(r.t); sec += r.t; hits += r.hits; if (r.rang) rang++; longest = Mathf.Max(longest, (int)r.t); big += r.bumps.Count(k => k.power > .62f && !k.rim); int w = 1 - r.loser; var a = w == 0 ? x : y; var o = w == 0 ? y : x; int[] pa = { a.ring, a.disk, a.tip }, po = { o.ring, o.disk, o.tip }; for (int k = 0; k < 3; k++) if (pa[k] != po[k]) { win[k, pa[k]]++; cnt[k, pa[k]]++; cnt[k, po[k]]++; } } });
-                secs.Sort(); b.AppendLine($"팽이 {n}판: 평균 {sec / n:0.0}초(가운데 {secs[secs.Count / 2]:0.0}, 짧은 1할 {secs[secs.Count / 10]:0.0}, 긴 1할 {secs[secs.Count * 9 / 10]:0.0}, 제일 긴 것 {longest}), 부딪힘 {hits / n:0.0}번, 느린 화면 나올 만한 것 {big / n:0.0}번, 밖으로 나간 것 {100 * rang / n}%, 90초 안에 안 끝난 것 {stuck}"); string[][] nm = { Paengi.Rings, Paengi.Disks, Paengi.Tips }; for (int k = 0; k < 3; k++) b.AppendLine("  이기는 비율 " + string.Join("  ", Enumerable.Range(0, 3).Select(i => $"{nm[k][i]} {100 * win[k, i] / Mathf.Max(1, cnt[k, i]):0}%")));
-                foreach (float p in new[] { .1f, .4f, .7f, 1f }) { int w = 0; Parallel.For(0, 300, six, g => { var q = new System.Random(g + 9000); var r = Fight(g + 5000, new Paengi(q.Next(3), q.Next(3), q.Next(3)), new Paengi(q.Next(3), q.Next(3), q.Next(3)), p, U(q, .45f, .92f), q); if (r.loser == 1) Interlocked.Increment(ref w); }); b.AppendLine($"  내 세기 {p:0.0}: 이긴 비율 {w / 3}%"); }
-                var u = Fight(3, new Paengi(0, 0, 0), new Paengi(1, 1, 1), .8f, .7f, new System.Random(3)); var v = Fight(3, new Paengi(0, 0, 0), new Paengi(1, 1, 1), .8f, .7f, new System.Random(3)); b.AppendLine("  같은 씨앗 같은 결과: " + (u.t == v.t && u.loser == v.loser && u.s[0].p == v.s[0].p));
-            }
+            // 팽이는 유니티 없이 ./paeng/lab.sh 로 봄
             // 고무 딱지
             foreach (float me in only != "all" ? new float[0] : new[] { .3f, .6f, .9f })
             {

@@ -46,19 +46,19 @@ public class Jiok : Ddwi
     {
         for (int i = 0; i < 7; i++) { ro[i] = new Rol(); leg[i] = new Legs(); if (isles.Count == 0) y0_[i] = kid[i].y; } Lay(); foreach (var c in cards) c.SetActive(true); score[0] = score[1] = 0; Count(); lookY = lookP = 0; cam.Cut(); Eye(true); int n = 0; close_ = tags = blank = 0;
         while (score[0] < 2 && score[1] < 2) { n++; yield return Bout(n); } bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .13f : -.13f), .05f, .95f); Clean(); foreach (var c in cards) c.SetActive(true);
-        yield return Finale(win, win ? "지옥 탈출!" : "졌다", k => k == My ? win : k == Deok ? !win : win, win ? new[] { "너 돌 던진 거지? 치사하게.", "눈 감으니까 하나도 모르겠잖아." } : new[] { "난 발소리만 들어도 알아.", "네 신발 소리 다 들려." });
+        yield return Finale(win, win ? "지옥 탈출!" : "졌다", k => k == My ? win : k == Deok ? !win : win, win ? new[] { "너 돌 던진 거지? 치사하게.", "눈 감으니까 하나도 모르겠잖아." } : new[] { "발소리 다 들려.", "네 신발 소리 다 들려." });
     }
     IEnumerator Bout(int n)
     {
         phase = "모임"; talk.Hint(); Fresh_(); for (int i = 0; i < 7; i++) { ro[i] = new Rol { giggle = R(2, 6), wait = R(.5f, 2) }; kid[i].y = y0_[i]; } it = null; cry = -1; stones = 3; swaps = 0; hud.Tag($"{n}번째 판"); foreach (var k in kid) if (k != My) k.skill = Mathf.Clamp01(Skills[k.id] + (hard - .3f) * .6f); for (int i = 0; i < 14; i++) inn[i].w = 0; close = 1;
         yield return Gather(k => Yard + Dir(k.id / 7f * 6.2832f) * .78f, k => k.id / 7f * 360 + 180, 3.6f, 6); Tell(Deok, "안 내면 술래, 가위바위보!"); foreach (var k in kid) StartCoroutine(Pat(k, () => W(F3(Yard + (k.m.p - Yard) * .45f) + Vector3.up * .84f), 1)); for (float t = 0; t < 1.3f; t += Time.deltaTime) { float dt = Time.deltaTime; stroke = Pad.Stroke(); Turn_(); foreach (var k in kid) { k.m.v = Vector2.zero; Pose(k, dt); } View(dt); yield return null; }
-        it = first ? My : kid[Random.Range(0, 7)]; if (it == My && !first && Random.value < .4f) it = kid[Random.Range(1, 7)]; hud.Big(it == My ? "내가 술래!" : $"{it.name}, 술래!", 1.1f, it == My ? Pale : Gold); if (it != My) Tell(it, "나 눈 감는다. 얼른 올라가!", "아 눈 감는 거 무서운데."); Begin(4.2f); left_ = Limit; int won = -1; bool late = false; phase = "세기"; float T = 0;
+        it = first ? My : kid[Random.Range(0, 7)]; if (it == My && !first && Random.value < .4f) it = kid[Random.Range(1, 7)]; hud.Big(it == My ? "내가 술래" : $"{it.name} 술래", 1.1f, it == My ? Pale : Gold); if (it != My) Tell(it, "나 눈 감는다. 얼른 올라가!", "아 눈 감는 거 무서운데."); Begin(4.2f); left_ = Limit; int won = -1; bool late = false; phase = "세기"; float T = 0;
         while (won < 0)
         {
             T += Time.deltaTime; calm = Of(it).stun > .5f && cry < 0; phase = T < 4.2f ? "세기" : it == My ? "술래" : "건너기"; if (T > 4.2f) left_ -= Time.deltaTime; Tick_(); int a = Of(My).pt, b = Of(Deok).pt; hud.Tag($"나 {a} : {b} 덕배", $"{Mathf.CeilToInt(Mathf.Max(0, left_))}초, 술래 {Nm(it)}" + (it == My ? "" : $", 돌 {stones}개"));
-            if (left_ < 12 && !late) { late = true; hud.Big(a == b ? "얼마 안 남았다!" : a > b ? "이대로만!" : "덕배가 앞선다!", 1.1f, Gold); } if (a >= Win || b >= Win) won = a >= Win ? 0 : 1; else if (left_ <= 0 && a != b) won = a > b ? 0 : 1; else if (left_ <= -15) won = it == My ? 1 : 0; yield return null;
+            if (left_ < 12 && !late) { late = true; hud.Big(a == b ? "" : a > b ? "" : "", 1.1f, Gold); } if (a >= Win || b >= Win) won = a >= Win ? 0 : 1; else if (left_ <= 0 && a != b) won = a > b ? 0 : 1; else if (left_ <= -15) won = it == My ? 1 : 0; yield return null;
         }
-        score[won]++; Count(); last = $"{n}판 {(won == 0 ? "이김" : "짐")} {score[0]}:{score[1]} 점수 {Of(My).pt}:{Of(Deok).pt} {T - 4.2f:0}초, 술래 바뀜 {swaps}, 헛외침 {blank}, 아슬 {close_}, 내가 잡음 {tags}"; phase = "쉼"; talk.Hint(); hud.Big(won == 0 ? "내가 먼저!" : "덕배가 먼저...", 1.5f, won == 0 ? Gold : Pale); Snd(won == 0 ? "ting" : "aww", .6f); foreach (var k in kid) k.a.Face(k == it ? 4 : 2); calm = true; Of(it).stun = 9; for (float t = 0; t < 1.6f; t += Time.deltaTime) { Tick_(true); yield return null; }
+        score[won]++; Count(); last = $"{n}판 {(won == 0 ? "이김" : "짐")} {score[0]}:{score[1]} 점수 {Of(My).pt}:{Of(Deok).pt} {T - 4.2f:0}초, 술래 바뀜 {swaps}, 헛외침 {blank}, 아슬 {close_}, 내가 잡음 {tags}"; phase = "쉼"; talk.Hint(); hud.Big(won == 0 ? "이겼다" : "졌다", 1.5f, won == 0 ? Gold : Pale); Snd(won == 0 ? "ting" : "aww", .6f); foreach (var k in kid) k.a.Face(k == it ? 4 : 2); calm = true; Of(it).stun = 9; for (float t = 0; t < 1.6f; t += Time.deltaTime) { Tick_(true); yield return null; }
     }
     void Begin(float sec) { var r = Of(it); r.stun = sec; r.cool = 0; r.shout = -1; r.earT = 9; r.goal = -1; r.roam = Vector2.zero; it.a.Face(1); Hints(); int say = Mathf.Min(3, (int)(sec / .8f)); StartCoroutine(Count_(it, sec - say * .8f, say)); }
     IEnumerator Count_(Kid k, float wait, int n) { yield return new WaitForSeconds(Mathf.Max(0, wait)); string[] s = { "하나", "둘", "셋!" }; for (int i = 3 - n; i < 3 && it == k; i++) { Voice.Say(k.mouth, s[i], k.high, .3f * Mathf.Max(.4f, Near(k))); if (k != My) talk.Tell(k.a.Head, s[i], false, true); yield return new WaitForSeconds(.72f); } }
@@ -85,7 +85,7 @@ public class Jiok : Ddwi
     void Land(Kid k)
     {
         var r = Of(k); r.t = -1; r.at = r.to; r.y = r.y1; r.gt = 0; if (r.at < 0) { Snd("sabak", .5f * Near(k), .9f); Noise(k.m.p, .55f, 0, k); puffs.Dust(k.m.p, .5f, 6); return; } var s = isles[r.at]; Sfx.Play(ear, s.kind < 2 ? Gomu : s.kind == 2 ? Teong : s.kind == 3 ? Ppi : Geol, .6f * Mathf.Max(.15f, Near(k)), R(.92f, 1.1f)); Noise(k.m.p, s.loud, 3, k); r.wait = Mathf.Lerp(3.2f, 1.2f, k == Deok ? hard + .2f : k.skill) + R(0, 1.2f); r.goal = -1; r.sneak = false;
-        if (r.at == r.l1 || r.at == r.l2) return; bool start = r.l1 < 0; r.l2 = r.l1; r.l1 = r.at; if (start) return; if (phase == "세기") return; bool dare = r.near < 1.7f; int got = dare ? 3 : calm ? 1 : 2; r.pt += got; if (k == My) { hud.Big(dare ? "코앞으로! +3" : $"+{got}", .6f, Gold); Snd("ting", dare ? .6f : .35f, dare ? 1.2f : 1); if (dare) { close_++; cam.Punch(.3f); } } else if (k == Deok && it != My && Random.value < .35f) Tell(Deok, dare ? "봤냐? 코앞으로 지나감!" : "또 건넜다!", "나 지금 몇 점이게?");
+        if (r.at == r.l1 || r.at == r.l2) return; bool start = r.l1 < 0; r.l2 = r.l1; r.l1 = r.at; if (start) return; if (phase == "세기") return; bool dare = r.near < 1.7f; int got = dare ? 3 : calm ? 1 : 2; r.pt += got; if (k == My) { hud.Big(dare ? "+3" : $"+{got}", .6f, Gold); Snd("ting", dare ? .6f : .35f, dare ? 1.2f : 1); if (dare) { close_++; cam.Punch(.3f); } } else if (k == Deok && it != My && Random.value < .35f) Tell(Deok, dare ? "봤냐? 코앞으로 지나감!" : "또 건넜다!", "나 지금 몇 점이게?");
     }
     // 가려는 쪽에 있는 자리로. 멀면 땅으로 뜀
     void Leap(Kid k, Vector2 d, int want = -1)
@@ -105,12 +105,12 @@ public class Jiok : Ddwi
     bool Ground(Kid k) { var r = Of(k); return k != it && r.at < 0 && r.t < 0 && r.safe <= 0; }
     void Judge()
     {
-        cry = -1; var k = it; var r = Of(k); talk.Tell(k.a.Head, "탈출!", k == My, true); Noise(k.m.p, 1.5f, 2, k); cam.Shake(k == My ? .25f : .12f); var hit = kid.Where(Ground).OrderBy(q => Gap(q, k)).FirstOrDefault(); if (hit != null) { hud.Big(hit == My ? "땅 밟았다!" : $"{hit.name}, 땅 밟음!", 1, hit == My ? Pale : Gold); Swap(hit); return; }
-        blank++; r.stun = 2.5f; r.cool = 2.6f; StartCoroutine(Count_(k, .5f, 3)); if (k == My) hud.Big("아무도 없음", .8f, Pale); else if (wasGround) { Of(My).pt++; close_++; hud.Big("아슬아슬! +1", .8f, Gold); Rumble(.5f, .08f); cam.Punch(.4f); } if (k != My && Random.value < .4f) StartCoroutine(After(.7f, () => { var q = kid[Random.Range(1, 7)]; if (q != it) Shout(q, "메롱!", "못 잡겠지!", "여기다!"); }));
+        cry = -1; var k = it; var r = Of(k); talk.Tell(k.a.Head, "탈출!", k == My, true); Noise(k.m.p, 1.5f, 2, k); cam.Shake(k == My ? .25f : .12f); var hit = kid.Where(Ground).OrderBy(q => Gap(q, k)).FirstOrDefault(); if (hit != null) { hud.Big(hit == My ? "땅 밟음" : $"{hit.name} 땅 밟음", 1, hit == My ? Pale : Gold); Swap(hit); return; }
+        blank++; r.stun = 2.5f; r.cool = 2.6f; StartCoroutine(Count_(k, .5f, 3)); if (k == My) hud.Big("", .8f, Pale); else if (wasGround) { Of(My).pt++; close_++; hud.Big("+1", .8f, Gold); Rumble(.5f, .08f); cam.Punch(.4f); } if (k != My && Random.value < .4f) StartCoroutine(After(.7f, () => { var q = kid[Random.Range(1, 7)]; if (q != it) Shout(q, "메롱!", "못 잡겠지!", "여기다!"); }));
     }
     void Swap(Kid t)
     {
-        var old = it; swaps++; if (old == My || old == Deok) Of(old).pt += 3; if (old == My) tags++; var o = Of(old); o.safe = 4; o.stun = 0; o.grab = -1; o.goal = -1; o.l1 = o.l2 = -1; o.sneak = false; old.a.Face(2); old.a.reachW = old.a.reachW2 = 0; it = t; var r = Of(t); if (r.at >= 0) { r.t = -1; var d = (Yard - t.m.p).normalized; Leap(t, d); r.safe = 0; } r.at = r.t >= 0 ? r.at : -1; r.sneak = false; t.a.Face(3); if (stones < 3) stones++; foreach (var k in kid) if (k != t) Of(k).safe = Mathf.Max(Of(k).safe, 3.2f); Snd("ttak", .6f, 1.1f); cam.Shake(.3f); Thud(.06f); if (old != My && old != t) Tell(old, old == Deok ? "크크, 걸렸다!" : "너 술래!"); if (t == My) hud.Big("내가 술래!", 1, Pale); Begin(3.4f);
+        var old = it; swaps++; if (old == My || old == Deok) Of(old).pt += 3; if (old == My) tags++; var o = Of(old); o.safe = 4; o.stun = 0; o.grab = -1; o.goal = -1; o.l1 = o.l2 = -1; o.sneak = false; old.a.Face(2); old.a.reachW = old.a.reachW2 = 0; it = t; var r = Of(t); if (r.at >= 0) { r.t = -1; var d = (Yard - t.m.p).normalized; Leap(t, d); r.safe = 0; } r.at = r.t >= 0 ? r.at : -1; r.sneak = false; t.a.Face(3); if (stones < 3) stones++; foreach (var k in kid) if (k != t) Of(k).safe = Mathf.Max(Of(k).safe, 3.2f); Snd("ttak", .6f, 1.1f); cam.Shake(.3f); Thud(.06f); if (old != My && old != t) Tell(old, old == Deok ? "크크, 걸렸다!" : "너 술래!"); if (t == My) hud.Big("내가 술래", 1, Pale); Begin(3.4f);
     }
     void Grab(Kid k, Vector2 d) { var r = Of(k); if (r.grab >= 0 || r.stun > 0 || cry >= 0 || r.t >= 0) return; r.grab = 0; r.way = d.sqrMagnitude < .01f ? k.m.Fore : d.normalized; Snd("hwak", .5f * Near(k), 1.05f); if (k == My) Noise(k.m.p, .3f, 2, k); }
 
@@ -133,7 +133,7 @@ public class Jiok : Ddwi
             }
             if (!seek && r.at < 0 && !calm) r.near = Mathf.Min(r.near, Gap(k, it)); k.y = y0_[k.id] + r.y; float cr = r.sneak && r.at < 0 ? .13f : 0; k.f.crouch = Mathf.MoveTowards(k.f.crouch, cr, dt); k.f.lean = Mathf.Lerp(k.f.lean, r.grab >= 0 ? 24 : r.sneak ? 10 : 0, 1 - Mathf.Exp(-12 * dt)); if (seek) Blind(k, dt); else Peer(k, it, dt, r.at >= 0); Pose(k, dt);
         }
-        Bump(); foreach (var k in kid) if (Of(k).at >= 0) k.m.p = Edge(isles[Of(k).at], k.m.p); if (!rest && it != null && Of(it).stun <= 0 && cry < 0) foreach (var t in kid) if (t != it && Of(t).safe <= 0 && Gap(it, t) < Touch + (Of(it).grab >= 0 ? .20f : 0)) { hud.Big(t == My ? "잡혔다!" : it == My ? "잡았다!" : $"{t.name} 잡힘!", 1, t == My ? Pale : Gold); Swap(t); break; }
+        Bump(); foreach (var k in kid) if (Of(k).at >= 0) k.m.p = Edge(isles[Of(k).at], k.m.p); if (!rest && it != null && Of(it).stun <= 0 && cry < 0) foreach (var t in kid) if (t != it && Of(t).safe <= 0 && Gap(it, t) < Touch + (Of(it).grab >= 0 ? .20f : 0)) { hud.Big(t == My ? "" : it == My ? "" : $"", 1, t == My ? Pale : Gold); Swap(t); break; }
         View(dt); Dark(dt);
     }
     void Step_(Kid k, float dt, float loud, int kind) { var r = Of(k); if (k.m.Speed < .5f) return; r.stride -= k.m.Speed * dt; if (r.stride > 0) return; r.stride = .62f; if (loud > .1f) Snd("sabak", .42f * loud * Mathf.Max(.2f, Near(k)), R(.85f, 1.1f)); if (loud > .1f) Noise(k.m.p, loud, kind, k); }

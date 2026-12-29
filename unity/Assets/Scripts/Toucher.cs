@@ -93,7 +93,7 @@ public class Toucher : MonoBehaviour
         PoseHand(raise, hold); g.at += fix * raise;
     }
 
-    IEnumerator Won() { yield return new WaitForSeconds(1.6f); Lady(true, "또 나왔니. 너 때문에 망하겠다, 망하겠어.", "아이고, 삼백 원 날아갔네. 삼백 원."); }
+    IEnumerator Won() { yield return new WaitForSeconds(1.6f); Lady(true, "또 나왔니?", "아이고, 삼백 원."); }
 
     public void PoseHand(float raise, float hold)
     {

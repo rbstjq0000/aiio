@@ -225,7 +225,7 @@ public partial class Ddak : Thing
     void Look(int w, Vector3 p) { Body(w).See(p); Body(1 - w).See(p); }
     void Name(int id) { var c = rule.all[id]; hud.Tag(c.Rubber ? Ttakji.Hues[c.hue] + " " + c.Name : c.Name, Trait(c)); }
     static readonly string[] Traits = { "빳빳함", "작고 단단함", "얇아서 바닥에 딱 붙음", "무겁고 두꺼움", "큼직함", "제일 크고 무거움", "두루두루 괜찮음", "잘 휘고 잘 넘어감", "묵직하고 평평함", "가볍고 잘 튐", "작고 납작함", "제일 크고 무거움" };
-    static string Trait(Card c) => Traits[c.paper] + (c.stuff > 0 ? c.Rubber ? " · 동전 박음" : $" · 신문지 {c.stuff}장" : "") + (c.wet ? " · 젖음" : c.flat > 3 ? c.Rubber ? " · 축 늘어남" : " · 너덜너덜" : c.flat > 0 ? " · 밟음" : "");
+    static string Trait(Card c) => Traits[c.paper] + (c.stuff > 0 ? c.Rubber ? ", 동전 박음" : $", 신문지 {c.stuff}장" : "") + (c.wet ? ", 젖음" : c.flat > 3 ? c.Rubber ? ", 축 늘어남" : ", 너덜너덜" : c.flat > 0 ? ", 밟음" : "");
 
     // ── 치는 차례 ──
     bool away; float awayT, dip; int dips; bool wetTold;
@@ -306,7 +306,7 @@ public partial class Ddak : Thing
 
     IEnumerator Busted(int id)
     {
-        phase = "걸림"; stray[0] = Vector2.zero; talk.Hint(); hud.Tag(); ring.Hide(); me.reachW = 0; me.Go(Acting.Shock, 3.4f, .5f); me.Face(3); him.Go(Acting.Point, 4, .55f); him.Face(6); Root(1, .10f, .1f); him.See(me.Palm); me.See(him.Head.position); cam.To(new Vector3(0, .84f, -2.55f), new Vector3(0, .74f, 0), 37, .22f); cam.Shake(.6f); Snd("tok", 1, .7f); hud.Big("반칙!", 1.1f, new Color32(255, 214, 74, 255)); StartCoroutine(After(.75f, () => Say(1, "야! 물 묻혔지! 이건 반칙이야!", "너 지금 물 묻혔지! 그건 반칙이지!"))); puffs.Water(stage.InverseTransformPoint(me.Palm), 12);
+        phase = "걸림"; stray[0] = Vector2.zero; talk.Hint(); hud.Tag(); ring.Hide(); me.reachW = 0; me.Go(Acting.Shock, 3.4f, .5f); me.Face(3); him.Go(Acting.Point, 4, .55f); him.Face(6); Root(1, .10f, .1f); him.See(me.Palm); me.See(him.Head.position); cam.To(new Vector3(0, .84f, -2.55f), new Vector3(0, .74f, 0), 37, .22f); cam.Shake(.6f); Snd("tok", 1, .7f); hud.Big("반칙", 1.1f, new Color32(255, 214, 74, 255)); StartCoroutine(After(.75f, () => Say(1, "야! 물 묻혔지! 이건 반칙이야!", "너 지금 물 묻혔지! 그건 반칙이지!"))); puffs.Water(stage.InverseTransformPoint(me.Palm), 12);
         yield return new WaitForSeconds(2.4f); me.Face(4); me.Go(Acting.Sulk); Say(0, "아, 걸렸다.", "손 씻은 건데...", "더워서 그랬지."); yield return new WaitForSeconds(1.3f); Root(1, 0, .2f); him.Face(5); Say(1, "말려서 깔아. 내가 칠 거야."); him.Go(Acting.Hips); yield return new WaitForSeconds(1.2f);
         int old = rule.ground; rule.Caught(id); hud.Hands(rule); StartCoroutine(Tidy(1)); me.Go(Acting.Pick, 3.2f, .8f); Look(0, At(rule.at)); float walk = Come(0, rule.at); yield return new WaitForSeconds(walk); yield return Reach(me, At(rule.at, .05f), .3f); held[0] = -1; card[id].Lie(rule.at, rule.yaw, rule.face, rule.gap, rule.lift, .16f); Snd("tok", .8f); stray[0] = Vector2.zero; spot = rule.mid; StartCoroutine(Let(me)); me.Face(0); yield return new WaitForSeconds(.3f);
     }
@@ -324,7 +324,7 @@ public partial class Ddak : Thing
             if (n == 1) Say(1, "밟냐? 치사하게.", "어, 밟았다. 한 번은 봐준다."); else if (n == 2) { him.Face(5); Say(1, "야, 그만 좀 밟아라. 한 번만 더 밟으면 반칙이다."); yield return new WaitForSeconds(.8f); }
             else
             {
-                him.Face(6); him.Go(Acting.Point, 4, .55f); hud.Big("반칙!", 1.1f, new Color32(255, 214, 74, 255)); StartCoroutine(After(.7f, () => Say(1, "세 번 밟는 건 반칙이야!"))); me.Go(Acting.Shock, 3.2f, .55f); me.Face(3); cam.Shake(.5f); yield return new WaitForSeconds(2.2f); Say(1, "다시 벌려 놓을 거야."); him.Go(Acting.Pick, 3.2f, .8f); yield return Reach(him, At(rule.at, .05f), .3f); card[id].Lie(rule.at, rule.yaw, rule.face, rule.gap, rule.lift, .25f); Snd("fold", .7f); StartCoroutine(Let(him)); yield return new WaitForSeconds(.4f);
+                him.Face(6); him.Go(Acting.Point, 4, .55f); hud.Big("반칙", 1.1f, new Color32(255, 214, 74, 255)); StartCoroutine(After(.7f, () => Say(1, "세 번 밟는 건 반칙이야!"))); me.Go(Acting.Shock, 3.2f, .55f); me.Face(3); cam.Shake(.5f); yield return new WaitForSeconds(2.2f); Say(1, "다시 벌려 놓을 거야."); him.Go(Acting.Pick, 3.2f, .8f); yield return Reach(him, At(rule.at, .05f), .3f); card[id].Lie(rule.at, rule.yaw, rule.face, rule.gap, rule.lift, .25f); Snd("fold", .7f); StartCoroutine(Let(him)); yield return new WaitForSeconds(.4f);
             }
             if (torn && n < Rule.Foul) { me.Face(3); Say(0, rubber ? "어, 늘어났다." : "어, 찢어졌다."); } me.Go(Acting.Watch);
         }
@@ -371,10 +371,10 @@ public partial class Ddak : Thing
 
     IEnumerator Flipped(int w, int foe, int id)
     {
-        phase = "넘어감"; var b = Body(w); var o = Body(1 - w); bool king = rule.all[foe].King; hud.Big("넘어갔다!", 1.15f, w == 0 ? new Color32(255, 226, 92, 255) : (Color)new Color32(255, 247, 226, 255)); Snd(w == 0 ? "win" : "lose", .55f, 1.12f); cam.Shake(.35f); puffs.Ring(new Vector2(card[foe].transform.localPosition.x, card[foe].transform.localPosition.z), .5f);
+        phase = "넘어감"; var b = Body(w); var o = Body(1 - w); bool king = rule.all[foe].King; hud.Big("", 1.15f, w == 0 ? new Color32(255, 226, 92, 255) : (Color)new Color32(255, 247, 226, 255)); Snd(w == 0 ? "win" : "lose", .55f, 1.12f); cam.Shake(.35f); puffs.Ring(new Vector2(card[foe].transform.localPosition.x, card[foe].transform.localPosition.z), .5f);
         b.Go(Acting.Coil, 4, .8f); yield return new WaitForSeconds(.13f); float side = w == 0 ? -1 : 1; zoom = false; cam.To(new Vector3(side * .04f, .80f, -2.75f), new Vector3(side * .10f, .80f, 0), 38, 0); b.Go(Acting.Cheer, 3.2f, .5f); b.Face(2); o.Go(Acting.Shock, 3, .5f); o.Face(3); StartCoroutine(Hop(b, king ? 3 : 2)); Root(w, .02f, .15f); b.See(stage.TransformPoint(new Vector3(side * .3f, 1.3f, -1.4f))); o.See(card[foe].transform.position);
-        if (w == 0) Say(0, "됐다!", "앗싸, 내 거!", "오예, 넘어갔다!"); else Say(1, "앗싸, 내 거!", "모서리 치면 넘어간다니까.", "이거 내 거."); yield return new WaitForSeconds(1.15f);
-        if (w == 0) Say(1, king ? "내, 내 왕딱지..." : "아, 그거 아끼던 건데.", king ? "말도 안 돼. 왕딱지가 넘어가?" : "어? 뭐야, 어떻게 했어?", king ? "이럴 수가 있냐." : "야, 한 번만 봐줘라. 응?"); else Say(0, "아, 내 딱지.", "아, 진짜.", "한 장 뺏겼다."); o.Face(4); o.Go(Acting.Sulk); yield return new WaitForSeconds(.35f);
+        if (w == 0) Say(0, "됐다!", "앗싸, 내 거!", "오예, 넘어갔다!"); else Say(1, "앗싸, 내 거!", "모서리 쳐야 돼.", "이거 내 거."); yield return new WaitForSeconds(1.15f);
+        if (w == 0) Say(1, king ? "내 왕딱지..." : "아, 그거 아끼던 건데.", king ? "왕딱지가 넘어가?" : "어떻게 했어?", king ? "아 진짜." : "한 번만 봐줘."); else Say(0, "아, 내 딱지.", "아, 진짜.", "한 장 뺏겼다."); o.Face(4); o.Go(Acting.Sulk); yield return new WaitForSeconds(.35f);
         // 주워 감
         hud.Hands(rule); StartCoroutine(Tidy(1 - w)); yield return PickUp(w, foe, id); yield return new WaitForSeconds(.10f); Suspicious(w, id); o.Face(0); b.Face(0);
     }
@@ -383,7 +383,7 @@ public partial class Ddak : Thing
     {
         phase = "안 넘어감"; var b = Body(w); var o = Body(1 - w); bool near = h.peak > 52; if (h.far) card[id].Lie(h.stop, h.yaw, h.face, .3f, 0, .3f); else card[id].Lie(rule.at, rule.yaw, rule.face, rule.gap, rule.lift, .3f); bool was = zoom; zoom = false; cam.To(new Vector3(w == 0 ? -.10f : .10f, .84f, -2.45f), new Vector3(0, .62f, 0), 38, was ? 0 : .55f); b.Go(near ? Acting.Shock : Acting.Low, 3, .55f); b.Face(near ? 3 : 4); o.Face(near ? 3 : 2); o.Go(Acting.Watch); Root(w, 0, .25f);
         if (near) { if (w == 0) Say(0, "아, 아까비!", "으, 거의 다 넘어갔는데."); else Say(1, "아, 아까비!", "아, 옆을 쳤네."); yield return new WaitForSeconds(.9f); if (w == 1) { o.Go(Acting.Coil); o.Face(2); Say(0, "휴, 살았다.", "하마터면."); yield return new WaitForSeconds(.5f); } }
-        else { if (Random.value < .6f) { if (w == 0) Say(1, "파리 잡냐?", "하나도 안 움직이네.", "들린 데 옆을 쳐야지, 바보야."); else Say(1, "야, 네 발에 걸렸잖아. 무효.", "아, 팔 아파.", "이번 건 연습."); } yield return new WaitForSeconds(.65f); }
+        else { if (Random.value < .6f) { if (w == 0) Say(1, "파리 잡냐?", "하나도 안 움직이네.", "옆을 쳐야지 바보야."); else Say(1, "야, 네 발에 걸렸잖아. 무효.", "아, 팔 아파.", "이번 건 연습."); } yield return new WaitForSeconds(.65f); }
         Suspicious(w, id); b.Face(0); o.Face(0); if (h.far) { yield return Fetch(w, foe, id); yield break; }
         // 딱지가 옮겨 간 데로 둘 다 자리를 다시 잡고, 맞은 딱지는 주인이 도로 집어 감
         spot = rule.mid; b.Go(Acting.Watch); b.See(At(rule.at)); yield return PickUp(1 - w, foe);
@@ -406,7 +406,7 @@ public partial class Ddak : Thing
 
     IEnumerator Finish(int w)
     {
-        phase = "끝남"; var b = Body(w); var o = Body(1 - w); hud.Big(w == 0 ? "이겼다!" : "졌다", 2.0f, w == 0 ? new Color32(255, 226, 92, 255) : (Color)new Color32(214, 226, 240, 255)); Snd(w == 0 ? "win" : "lose", .8f); cam.To(new Vector3(0, .86f, -3.05f), new Vector3(0, .80f, 0), 36, .7f); b.See(o.Head.position); o.See(b.Head.position); b.Face(2); o.Face(4); b.Go(Acting.Cheer, 3.2f, .5f); o.Go(Acting.Sulk); StartCoroutine(Hop(b, 4)); for (int i = 0; i < 3; i++) { puffs.Bits(spot + new Vector2(Random.Range(-.3f, .3f), 0), 14); yield return new WaitForSeconds(.5f); }
-        if (w == 0) { kings++; Say(1, "내 왕딱지... 야, 한 판만 더 하자. 한 판만!", "우와, 다 털렸네. 한 판만 더 해, 응?"); him.Face(4); me.Go(Acting.Hips); } else { Say(1, "다 땄다. 더 접어 와.", "다 땄다! 또 할 사람?"); him.Go(Acting.Hips); } yield return new WaitForSeconds(.9f);
+        phase = "끝남"; var b = Body(w); var o = Body(1 - w); hud.Big(w == 0 ? "이겼다" : "졌다", 2.0f, w == 0 ? new Color32(255, 226, 92, 255) : (Color)new Color32(214, 226, 240, 255)); Snd(w == 0 ? "win" : "lose", .8f); cam.To(new Vector3(0, .86f, -3.05f), new Vector3(0, .80f, 0), 36, .7f); b.See(o.Head.position); o.See(b.Head.position); b.Face(2); o.Face(4); b.Go(Acting.Cheer, 3.2f, .5f); o.Go(Acting.Sulk); StartCoroutine(Hop(b, 4)); for (int i = 0; i < 3; i++) { puffs.Bits(spot + new Vector2(Random.Range(-.3f, .3f), 0), 14); yield return new WaitForSeconds(.5f); }
+        if (w == 0) { kings++; Say(1, "한 판만 더 해!", "다 털렸네. 한 판만 더 해."); him.Face(4); me.Go(Acting.Hips); } else { Say(1, "다 땄다. 더 접어 와.", "다 땄다! 또 할 사람?"); him.Go(Acting.Hips); } yield return new WaitForSeconds(.9f);
     }
 }

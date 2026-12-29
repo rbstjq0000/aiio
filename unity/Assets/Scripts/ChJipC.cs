@@ -188,7 +188,7 @@ public class Dungji : Ch
             else { q.gaze = Mathf.MoveTowards(q.gaze, tool == 1 && !hit ? .4f : 0, d * 2); lift = 0; }
 
             // 쓰다듬기, 놀래기
-            var c = L(q.Crown); float far = new Vector2(c.x - cur.x, c.z - cur.y).magnitude, K = q.Size; if (!aboard && !palm.HasValue && tool == 0 && !holdBulb && over == 0) { if (far < .030f + .012f * K) { want = q.Crown + Vector3.up * .020f; if (v > .02f && v < 1.0f) { q.joy = Mathf.MoveTowards(q.joy, 1, d * 1.3f); q.sit = q.joy > .5f; q.Peep_(d); still = 0; if (q.joy > .95f && asked != "보들") { asked = "보들"; Say("보들보들하다.", "눈 감는다.", "좋아하네."); } } } } if (!aboard) q.joy = Mathf.MoveTowards(q.joy, 0, d * .35f); if (v > 1.25f && far < .11f + .02f * K && scare < -.5f && !aboard && !covered && !q.Eating) { scare = .9f; palm = null; q.sit = false; q.sleepy = 0; q.Fright(new Vector3(cur.x, 0, cur.y), 1); if (UnityEngine.Random.value < .5f) Say("미안, 미안.", "안 잡아, 안 잡아."); }
+            var c = L(q.Crown); float far = new Vector2(c.x - cur.x, c.z - cur.y).magnitude, K = q.Size; if (!aboard && !palm.HasValue && tool == 0 && !holdBulb && over == 0) { if (far < .030f + .012f * K) { want = q.Crown + Vector3.up * .020f; if (v > .02f && v < 1.0f) { q.joy = Mathf.MoveTowards(q.joy, 1, d * 1.3f); q.sit = q.joy > .5f; q.Peep_(d); still = 0; if (q.joy > .95f && asked != "보들") { asked = "보들"; Say("보들보들하다.", "눈 감는다.", "좋아하네."); } } } } if (!aboard) q.joy = Mathf.MoveTowards(q.joy, 0, d * .35f); if (v > 1.25f && far < .11f + .02f * K && scare < -.5f && !aboard && !covered && !q.Eating) { scare = .9f; palm = null; q.sit = false; q.sleepy = 0; q.Fright(new Vector3(cur.x, 0, cur.y), 1); if (UnityEngine.Random.value < .5f) Say("미안.", "안 잡아."); }
 
             hand = Vector3.Lerp(hand, want, 1 - Mathf.Exp(-(holdBulb ? 30 : 17) * d)); me.reach = hand; me.reachW = Mathf.MoveTowards(me.reachW, 1, d * 4); me.shrug = Mathf.Clamp01(((hand - At(BX - .112f, .24f, LieZ - .24f)).magnitude - .28f) / .06f); me.See(covered ? At(q.p.x, .05f, q.p.z) : q.Crown, .9f); close = Mathf.MoveTowards(close, aboard && lift > .08f ? 1 : 0, d * 1.2f); Cam(Ease(close)); Chatter(d);
             if (again && !aboard) { yield return TakeOut(); yield break; } if (leave && tool > 0) { if (tool == 2) { pack.localPosition = Pack; pack.localRotation = Quaternion.Euler(0, 90, 0); Pour(0, d); } tool = 0; Hints(0); if (!Robot) continue; } if (leave) break;
@@ -200,7 +200,7 @@ public class Dungji : Ch
     // 보이는 대로 한마디. 뭘 하라고 시키지는 않음
     void Chatter(float d)
     {
-        if ((spoke -= d) > 0) return; spoke = R(9, 14); if (covered || q.sleepy > .5f) return; if (q.cold > .4f) Say("떤다, 떨어.", "전구 밑에만 있네."); else if (q.hot > .4f) Say("입 벌리고 있네.", "구석으로 가 버렸어."); else if (belly < .3f && seed.Count == 0) Say("신문지만 쪼네.", "배고픈가."); else if (water < .1f) Say("그릇이 말랐네."); else if (dung.Count > 5) Say("으, 냄새.", "똥밭이네."); else spoke = 3;
+        if ((spoke -= d) > 0) return; spoke = R(9, 14); if (covered || q.sleepy > .5f) return; if (q.cold > .4f) Say("떤다.", "전구 밑에만 있네."); else if (q.hot > .4f) Say("입 벌리고 있네.", "구석으로 가 버렸어."); else if (belly < .3f && seed.Count == 0) Say("신문지만 쪼네.", "배고픈가."); else if (water < .1f) Say("그릇이 말랐네."); else if (dung.Count > 5) Say("으, 냄새.", "똥밭이네."); else spoke = 3;
     }
 
     // 좁쌀 한 알
@@ -224,7 +224,7 @@ public class Dungji : Ch
         {
             yield return null; float d = Mathf.Min(dt, .05f); s += d; float g = Robot ? .34f * d : Pull(me.reach, transform.forward) + transform.InverseTransformDirection(Flat(Pad.Move * .35f * d)).z; v = Mathf.Lerp(v, Mathf.Clamp(g / Mathf.Max(.004f, d), -.1f, 1.3f), 1 - Mathf.Exp(-14 * d)); float p0 = pull; pull = Mathf.Clamp(pull + v * d, .001f, .36f); drag = Mathf.Clamp01(v * 1.6f) * .40f; float dp = pull - p0;
             // 병아리는 신문지에 실려 오다가 폴짝 뛰어 뒤로 감
-            hop -= d; if (!q.Busy || q.p.z > .10f) { q.p.z += dp; if (q.p.z > .105f && hop < 0) { hop = .5f; q.Flap(); q.Peep(1.2f); q.p.z = .10f; q.To(new Vector3(q.p.x + R(-.06f, .06f), Fl, -.10f), .5f); if (s > .4f && spoke < 6) { spoke = 12; Say("어어, 비켜.", "발 들어, 발."); } } } if (v > .9f && scare < -1) { scare = .8f; q.Flap(); } Two(1, h0); Bend(); me.See(At(0, .05f, .1f));
+            hop -= d; if (!q.Busy || q.p.z > .10f) { q.p.z += dp; if (q.p.z > .105f && hop < 0) { hop = .5f; q.Flap(); q.Peep(1.2f); q.p.z = .10f; q.To(new Vector3(q.p.x + R(-.06f, .06f), Fl, -.10f), .5f); if (s > .4f && spoke < 6) { spoke = 12; Say("어어, 비켜.", "발 들어."); } } } if (v > .9f && scare < -1) { scare = .8f; q.Flap(); } Two(1, h0); Bend(); me.See(At(0, .05f, .1f));
         }
         drag = 0; Snd("rustle", .6f, .9f); var e = On(0, SZ * .5f); foreach (var l in new[] { seed, wet }) for (int i = 0; i < l.Count; i++) if (l[i].t) l[i].t.gameObject.SetActive(false); foreach (var (t_, _) in spots) t_.gameObject.SetActive(false); Vector3 mid = L(T.TransformPoint(0, .40f, .30f));
         yield return Over(.60f, u => { crush = u; ball = Vector3.Lerp(e, mid, Ease(u)); var w = At(ball.x, ball.y, ball.z); float r = Mathf.Lerp(.13f, .034f, Ease(u)); me.reach = w + T.right * r; me.reach2 = w - T.right * r; Bend(); if (UnityEngine.Random.value < d_ * 9) Snd("rustle", .35f, R(.9f, 1.4f)); }); Snd("fold", .4f, .8f); crush = 1.4f; var to = new Vector3(Bin.x, .15f, Bin.z);

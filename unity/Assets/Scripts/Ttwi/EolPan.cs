@@ -115,7 +115,7 @@ public partial class EolPan : MonoBehaviour
     {
         myHand = h; int his = Random.Range(0, 3); shown = 1.05f; foreach (var k in new[] { me, rival }) { k.tapT = 0; k.t.tapAt = (k == me ? rival : me).t.transform.position + Vector3.up * .85f; } Sfx.Play(ear, "hwak", .3f); Say(rival, Hand[his], 1); if (h < 0) { it = me; Say(rival, Oj ? "안 냈으니까 졌지!" : "안 냈으니까 술래!", 1.2f); return; } Say(me, Hand[h], 1); if (h == his) Pop((me.Head + rival.Head) / 2, "비김", Color.white, 1.2f); else it = (h - his + 3) % 3 == 1 ? rival : me;
     }
-    void Count_() { if (Oj) { OjCount(); return; } if (Sum) { SumCount(); return; } st = St.Count; left = M.count; counted = -1; var spots = new List<Vector2>(); foreach (var k in All) { k.t.hold = k == it; k.turnT = 0; if (k == it || k == me) continue; var top = k.P; float far_ = -1; for (int i = 0; i < 24; i++) { var p = new Vector2(Random.Range(-1f, 1f) * (M.hx - .7f), Random.Range(-1f, 1f) * (M.hz - .7f)); var (x, y) = Of(p); if (map[x, y] > 0) continue; float s = Mathf.Min((p - it.P).magnitude, M.hz * .67f); foreach (var q in spots) s = Mathf.Min(s, (q - p).magnitude * 1.3f); if (s > far_) { far_ = s; top = p; } } spots.Add(top); k.home = top; } Mood(it, 1); Big(it == me ? "내가 술래!" : Name[it.id] + " 술래!", it == me ? Red : Gold); fc.dist = farther; fc.pitch = 29; } float farther = 5.7f, tilt = 29; bool wide;
+    void Count_() { if (Oj) { OjCount(); return; } if (Sum) { SumCount(); return; } st = St.Count; left = M.count; counted = -1; var spots = new List<Vector2>(); foreach (var k in All) { k.t.hold = k == it; k.turnT = 0; if (k == it || k == me) continue; var top = k.P; float far_ = -1; for (int i = 0; i < 24; i++) { var p = new Vector2(Random.Range(-1f, 1f) * (M.hx - .7f), Random.Range(-1f, 1f) * (M.hz - .7f)); var (x, y) = Of(p); if (map[x, y] > 0) continue; float s = Mathf.Min((p - it.P).magnitude, M.hz * .67f); foreach (var q in spots) s = Mathf.Min(s, (q - p).magnitude * 1.3f); if (s > far_) { far_ = s; top = p; } } spots.Add(top); k.home = top; } Mood(it, 1); Big(it == me ? "내가 술래" : Name[it.id] + " 술래", it == me ? Red : Gold); fc.dist = farther; fc.pitch = 29; } float farther = 5.7f, tilt = 29; bool wide;
 
     void Update()
     {
@@ -180,12 +180,12 @@ public partial class EolPan : MonoBehaviour
     void Moved(Kid k) { if (k.eol.Busy) return; k.ice = false; k.squirm = 0; Say(it, k == me ? "너 움직였어!" : Name[k.id] + " 움직였다!", 1.3f); ear.PlayOneShot(Eoleum.Split, .6f); var was = it; k.eol.Crack(k.t.transform.position + Vector3.up * .9f, () => { k.t.ice = false; ear.PlayOneShot(Eoleum.Broke, .7f); if (st == St.Play && it == was) Swap(k, was); }); }
     void Swap(Kid k, Kid by)
     {
-        swaps++; act = -1; stun = 1.25f; prey = null; pick = 0; it = k; ban = by; banT = 3.5f; by.safe = 2; by.turnT = 0; by.t.wind = by.t.lunge = 0; k.save = null; Sfx.Play(ear, "ttak", .7f, .8f); ear.pitch = 1; Mood(k, 5); Mood(by, 2); if (k == me) { chain = 0; Mood(me, 4); } StartCoroutine(Hit(.09f)); Big(k == me ? "내가 술래!" : Name[k.id] + " 술래!", k == me ? Red : Gold); fresh = 0; itSum += meIt; meIt = 0;
+        swaps++; act = -1; stun = 1.25f; prey = null; pick = 0; it = k; ban = by; banT = 3.5f; by.safe = 2; by.turnT = 0; by.t.wind = by.t.lunge = 0; k.save = null; Sfx.Play(ear, "ttak", .7f, .8f); ear.pitch = 1; Mood(k, 5); Mood(by, 2); if (k == me) { chain = 0; Mood(me, 4); } StartCoroutine(Hit(.09f)); Big(k == me ? "내가 술래" : Name[k.id] + " 술래", k == me ? Red : Gold); fresh = 0; itSum += meIt; meIt = 0;
     }
     void Caught(Kid k) { var by = it; Say(by, Pick("잡았다!", "너 술래!", "잡았지롱!"), 1.2f); Swap(k, by); if (k != me && by != me) return; if (k == me) { caught++; calm = 0; Lv(-.05f); } else { tagged++; if (meIt < 8) Lv(.02f); } }
     void Ended()
     {
-        st = St.Won; left = 2.6f; broke = false; if (it == me) { score += All10; Big("다 얼렸다! +" + All10, Gold); Mood(me, 2); wins++; log += $"[다 얼림 {t:0}초] "; Sfx.Play(ear, "ting", .5f); return; }
+        st = St.Won; left = 2.6f; broke = false; if (it == me) { score += All10; Big("+" + All10, Gold); Mood(me, 2); wins++; log += $"[다 얼림 {t:0}초] "; Sfx.Play(ear, "ting", .5f); return; }
         lost++; chain = 0; Lv(-.05f); Say(it, "다 얼었다! 내가 이김!", 2.5f); Mood(it, 2); log += $"[다 얼어붙음 {t:0}초] ";
     }
     // 2분이 다 됨

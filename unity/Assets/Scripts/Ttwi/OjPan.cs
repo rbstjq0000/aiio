@@ -26,7 +26,7 @@ public partial class EolPan
     void Round()
     {
         round_++; oj = new OjRule(Boot.Test ? 100 * tries + round_ : Random.Range(0, 1 << 30), atk_); for (int i = 0; i < 6; i++) { oj.h[i] = oj.all[i].team == 0 ? .5f : Mathf.Lerp(.10f, .92f, lv); outT[i] = -1; lunge_[i] = tug_[i] = comp_[i] = sayT[i] = 0; var k = K_(oj.all[i]); k.t.Put(V3(oj.all[i].p), oj.all[i].atk ? 180 : 0); k.t.hold = false; k.say = 0; Mood(k, 0); }
-        st = St.Play; t = 0; acc_ = 0; swap_ = 0; pushB = pullB = jumpB = 0; Take(oj.all[0]); fc.yaw = atk_ == 0 ? 180 : 0; fc.pitch = 34; fc.dist = 6.0f; fc.Jump(); tipOf = 0; Big(atk_ == 0 ? "우리 편 공격!" : "우리 편 수비!", atk_ == 0 ? Gold : Ours); log += $"\n {round_}번째 {(atk_ == 0 ? "공격" : "수비")}: ";
+        st = St.Play; t = 0; acc_ = 0; swap_ = 0; pushB = pullB = jumpB = 0; Take(oj.all[0]); fc.yaw = atk_ == 0 ? 180 : 0; fc.pitch = 34; fc.dist = 6.0f; fc.Jump(); tipOf = 0; Big(atk_ == 0 ? "우리 편 공격" : "우리 편 수비", atk_ == 0 ? Gold : Ours); log += $"\n {round_}번째 {(atk_ == 0 ? "공격" : "수비")}: ";
     }
     void Take(OjRule.P p) { if (my != null && oj.all.Contains(my)) my.slow = 1; my = p; oj.human = p; p.slow = 1; mine_ = K_(p); fc.target = mine_.t.transform; tipOf = 0; if (auto) oj.h[p.id] = skill; }
 
@@ -84,7 +84,7 @@ public partial class EolPan
         {
             mans[atk_]++; foreach (var k in oj.all) if (k.team == atk_) { Mood(K_(k), 2); if (!k.dead) Say(K_(k), "만세!", 2); } else Mood(K_(k), 4); Big("만세!", us ? Gold : Red); Sfx.Play(ear, us ? "win" : "aww", .55f); if (mans[atk_] < Goal_) log += $"만세 {oj.now:0}초"; fc.dist = 5.2f; if (oj.hero != null) fc.target = K_(oj.hero).t.transform;
         }
-        else { Big(oj.left <= 0 ? "시간 끝! 공수 교대" : us ? "다 막았다! 공수 교대" : "다 죽었다! 공수 교대", us ? Gold : Red); Sfx.Play(ear, us ? "win" : "aww", .4f); foreach (var k in oj.all) Mood(K_(k), k.team == oj.won ? 2 : 4); log += $"막음 {oj.now:0}초"; atk_ = 1 - atk_; }
+        else { Big(oj.left <= 0 ? "공수 교대" : us ? "공수 교대" : "공수 교대", us ? Gold : Red); Sfx.Play(ear, us ? "win" : "aww", .4f); foreach (var k in oj.all) Mood(K_(k), k.team == oj.won ? 2 : 4); log += $"막음 {oj.now:0}초"; atk_ = 1 - atk_; }
         if (!fixed_ && !fair) { lv = Mathf.Clamp01(lv + (us ? .05f : -.05f)); if (!Boot.Test) PlayerPrefs.SetFloat("오징어세기", lv); }
     }
     void Finish() { st = St.Over; hold = 0; bool us = mans[0] > mans[1]; if (us) wins_++; else losses_++; call = us ? "우리 편이 이김!" : "덕배네가 이김"; Big(call, us ? Gold : Red); Sfx.Play(ear, us ? "win" : "lose", .5f); log += $"\n[한 판 끝 {mans[0]}:{mans[1]} {round_}번] "; }

@@ -43,7 +43,7 @@ public partial class Ddak
         bool armed = false; int n = 0; float wob = 0; var c = new Card(s.print);
         while (n < 4)
         {
-            if (n == 0) { talk.Hint(s.stuff < 2 ? new[] { "왼쪽 단추", "접기", "E", "신문지 끼우기" } : new[] { "왼쪽 단추", "접기" }); hud.Tag(c.Name, s.stuff == 0 ? Traits[s.print] : s.stuff == 1 ? "신문지 1장 · 세지고, 조금 잘 넘어감" : "신문지 2장 · 아주 세지고, 잘 넘어감"); if (Pad.Use && s.stuff < 2) { s.stuff++; c.stuff = s.stuff; Snd("rustle", .8f, 1.1f); puffs.Dust(new Vector2(Work.x, Work.z), .12f, 4); wob = 1; } } else talk.Hint("왼쪽 단추", "접기");
+            if (n == 0) { talk.Hint(s.stuff < 2 ? new[] { "왼쪽 단추", "접기", "E", "신문지 끼우기" } : new[] { "왼쪽 단추", "접기" }); hud.Tag(c.Name, s.stuff == 0 ? Traits[s.print] : s.stuff == 1 ? "신문지 한 장" : "신문지 두 장"); if (Pad.Use && s.stuff < 2) { s.stuff++; c.stuff = s.stuff; Snd("rustle", .8f, 1.1f); puffs.Dust(new Vector2(Work.x, Work.z), .12f, 4); wob = 1; } } else talk.Hint("왼쪽 단추", "접기");
             wob = Mathf.MoveTowards(wob, 0, Time.deltaTime * 4); tr.localScale = new Vector3(1 + .05f * wob, 1, 1 + .05f * wob); if (!hitNow) armed = true;
             for (int i = n; i < 4; i++) s.fold[i] = .07f + .03f * Mathf.Sin(Time.time * 2.2f + i * 1.6f) + (i == n ? .05f : 0);
             var dir = Quaternion.Euler(0, 90 - n * 90, 0) * Vector3.forward; me.reach = stage.TransformPoint(Work + dir * s.half * 1.8f + Vector3.up * .06f); me.grip++; me.reachW = Mathf.MoveTowards(me.reachW, .9f, Time.deltaTime * 5); me.See(tr.position); him.See(tr.position); cam.Focus(Work);

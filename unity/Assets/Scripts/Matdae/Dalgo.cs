@@ -51,8 +51,8 @@ public class Dalgo : Noli
             Peek(dt); Lick(dt); for (int w = 0; w < 2; w++) { c[w].Tick(dt); if (Time.frameCount % 2 == w) if (!c[w].broke) c[w].Draw(); } Hands(push, hisRest, dt); Eyes_(); if (c[0].hurt > .55f) cam.Shake(.008f * c[0].hurt);
             if (caught) won = 1; else if (c[0].Clean) won = 0; else if (c[1].Clean) won = 1; else if (c[0].broke) { if (c[1].broke) won = -1; else { rest += dt; if (rest > 1.4f) won = 1; } } yield return null;
         }
-        last = $"{Candy.Names[shape]} 나 {c[0].Done * 100:0}%{(c[0].broke ? " 뿌러짐" : "")}, 덕배 {c[1].Done * 100:0}%{(c[1].broke ? " 뿌러짐" : "")}, {t:0}초"; talk.Hint(); phase = "보여 주기"; pin[0].gameObject.SetActive(false); show_ = true; if (c[0].Clean) { hud.Big(Candy.Names[shape] + " 완성!", 1.2f, Gold); Snd("yay", .6f); man.look = me.Head.position; man.Face(2); Man("오, 잘 뗐네. 약속대로 하나 더!"); for (float x = 0; x < 1.5f; x += Time.deltaTime) { Hands(false, true, Time.deltaTime); c[0].Tick(Time.deltaTime); c[1].Tick(Time.deltaTime); cam.Move(new Vector3(-.16f, .23f, 0), pivot[0].localPosition); yield return null; } }
-        score[0] = won == 0 ? 1 : 0; score[1] = won == 1 ? 1 : 0; pin[1].gameObject.SetActive(false); him.reachW2 = 0; yield return Result(won, caught ? "반칙패!" : null, won == 0 ? new[] { "하나 더 주는 거 나 반만 주라.", "너 이쑤시개 뭐 썼냐?" } : won == 1 ? caught ? new[] { "침 바른 사람은 무효지!" } : new[] { "달고나는 내 밥이다.", "뿌러진 건 내가 먹을게." } : new[] { "둘 다 뿌러졌네. 그냥 먹자." }); skill1 = Mathf.Clamp(skill1 + (won == 0 ? .10f : -.10f), .15f, .95f); man.Face(0);
+        last = $"{Candy.Names[shape]} 나 {c[0].Done * 100:0}%{(c[0].broke ? " 뿌러짐" : "")}, 덕배 {c[1].Done * 100:0}%{(c[1].broke ? " 뿌러짐" : "")}, {t:0}초"; talk.Hint(); phase = "보여 주기"; pin[0].gameObject.SetActive(false); show_ = true; if (c[0].Clean) { hud.Big(Candy.Names[shape] + " 성공", 1.2f, Gold); Snd("yay", .6f); man.look = me.Head.position; man.Face(2); Man("오, 잘 뗐네. 약속대로 하나 더!"); for (float x = 0; x < 1.5f; x += Time.deltaTime) { Hands(false, true, Time.deltaTime); c[0].Tick(Time.deltaTime); c[1].Tick(Time.deltaTime); cam.Move(new Vector3(-.16f, .23f, 0), pivot[0].localPosition); yield return null; } }
+        score[0] = won == 0 ? 1 : 0; score[1] = won == 1 ? 1 : 0; pin[1].gameObject.SetActive(false); him.reachW2 = 0; yield return Result(won, caught ? "반칙패!" : null, won == 0 ? new[] { "하나 더 주는 거 나 반만 주라.", "너 이쑤시개 뭐 썼냐?" } : won == 1 ? caught ? new[] { "침 바른 사람은 무효지!" } : new[] { "내가 이겼다.", "뿌러진 건 내가 먹을게." } : new[] { "둘 다 뿌러졌네. 그냥 먹자." }); skill1 = Mathf.Clamp(skill1 + (won == 0 ? .10f : -.10f), .15f, .95f); man.Face(0);
     }
     void Man(params string[] s) { var t = s[Random.Range(0, s.Length)]; talk.Tell(man.Head, t, false, true); Voice.Say(mouth1, t, .74f); }
     void Eyes_() { var eye = tip * .30f; cam.Move(On(0, new Vector2(-.012f + eye.x * .4f, eye.y), .205f), On(0, new Vector2(.002f + eye.x * .6f, eye.y), 0)); }
@@ -93,13 +93,13 @@ public class Dalgo : Noli
     void Hear(int w, int r, float dt)
     {
         float v = w == 0 ? 1 : .35f; if (r == 1 && (tick -= dt) < 0) { tick = Random.Range(.09f, .12f); Snd("click", .18f * v, Random.Range(1.7f, 2.3f)); if (w == 0) c[0].Crumb(tip); }
-        if (r == 2) { Snd("geum", .5f * v); if (w == 0) { cam.Punch(.2f); Rumble(.3f, .06f); } } if (r == 3) { Snd("kkae", .9f * v); if (w == 0) { cam.Shake(.3f); Rumble(.8f, .2f); hud.Big("뿌러졌다!", 1.1f, Pale); Say(1, "뿌러졌다! 나 한 입만.", "야, 소리 들었냐?"); } else { hud.Big("덕배 뿌러짐!", 1.1f, Gold); Say(1, "아아! 거의 다 했는데!", "아 뿌러졌다!"); him.Face(4); } }
+        if (r == 2) { Snd("geum", .5f * v); if (w == 0) { cam.Punch(.2f); Rumble(.3f, .06f); } } if (r == 3) { Snd("kkae", .9f * v); if (w == 0) { cam.Shake(.3f); Rumble(.8f, .2f); hud.Big("", 1.1f, Pale); Say(1, "뿌러졌다! 나 한 입만.", "야, 소리 들었냐?"); } else { hud.Big("", 1.1f, Gold); Say(1, "아아! 거의 다 했는데!", "아 뿌러졌다!"); him.Face(4); } }
     }
     // 덕배가 가끔 내 쪽을 봄. 볼 때 침 바르면 걸림
     void Peek(float dt) { if ((lookT -= dt) < 0) { eyes = !eyes && !c[1].broke || c[1].broke; lookT = eyes ? Random.Range(.9f, 1.7f) : Random.Range(2.5f, 5f); if (eyes) Snd("creak", .15f, 1.6f); } look = Mathf.MoveTowards(look, eyes ? 1 : 0, dt * 5); him.See(Vector3.Lerp(pivot[1].position, me.Head.position, look), 1); }
     void Lick(float dt)
     {
-        if (lick > 0) { lick -= dt; if (eyes && look > .7f && lick < .7f) { warns++; lick = 0; Snd("aww", .4f); if (warns > 1) { caught = true; Say(1, "또 발랐지! 끝났다, 끝났어!"); } else { hud.Big("걸렸다!", 1, Pale); Say(1, "야! 침 바르는 거 다 봤다!"); c[0].wet = 0; } } else if (lick <= 0) { c[0].wet = 7; Snd("dip", .5f, 1.3f); hud.Tag("말랑말랑", "잠깐 잘 파임"); StartCoroutine(After(1.2f, () => hud.Tag())); } }
+        if (lick > 0) { lick -= dt; if (eyes && look > .7f && lick < .7f) { warns++; lick = 0; Snd("aww", .4f); if (warns > 1) { caught = true; Say(1, "또 발랐지! 넌 끝!"); } else { hud.Big("", 1, Pale); Say(1, "야! 침 바르는 거 다 봤다!"); c[0].wet = 0; } } else if (lick <= 0) { c[0].wet = 7; Snd("dip", .5f, 1.3f); hud.Tag("말랑말랑", "잠깐 잘 파임"); StartCoroutine(After(1.2f, () => hud.Tag())); } }
         else if (Pad.Sneak && c[0].wet <= 0 && !c[0].broke) lick = 1.0f;
     }
 

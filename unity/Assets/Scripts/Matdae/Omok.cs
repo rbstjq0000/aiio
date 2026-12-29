@@ -23,7 +23,7 @@ public class Omok : Chaek
     protected override IEnumerator Match()
     {
         Wipe(); score[0] = score[1] = 0; sneaks = caught = tricked = 0; yield return SitDown(); Eye(true); int first = 0; while (score[0] < 2 && score[1] < 2) { yield return One(first); first = 1 - first; } bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .13f : -.13f), .05f, .95f); last = $"오목 {score[0]} 대 {score[1]}, 몰래 {sneaks}, 들킴 {caught}, 덕배 속임 {tricked}"; son.Hide(); him.reachW = 0; Bed(true); Bed(false);
-        yield return Result(win ? 0 : 1, $"{score[0]} 대 {score[1]}", win ? new[] { "나 원래 바둑 파야.", "아 사 만든 거 말을 해야지!" } : new[] { "오목은 내가 반에서 제일 잘 둔다.", "니가 한눈팔아서 그래." });
+        yield return Result(win ? 0 : 1, $"{score[0]} 대 {score[1]}", win ? new[] { "나 바둑은 잘해.", "아 사 만든 거 말을 해야지!" } : new[] { "오목은 내가 반에서 제일 잘 둔다.", "네가 못 봤잖아." });
     }
     void Look(float sec) => cam.To(new Vector3(-.245f, .335f, 0), new Vector3(-.004f, 0, 0), 39, sec, .05f);
     IEnumerator One(int first)
@@ -52,10 +52,10 @@ public class Omok : Chaek
         phase = "내 차례"; mine_ = false; limit = 14; bool armed = false, warned = false; Pencil(true); if (r.count < 4) talk.Hint("마우스", "연필", "왼쪽 단추", "여기 두기", "R", "두 번 뒀지?"); else talk.Hint(); him.reachW = 0; Bed(false); him.Go(Hak.Sit(14, .55f, .13f), 3, .85f); int first = r.count;
         while (true)
         {
-            float dt = Time.deltaTime; if (!Held) armed = true; limit -= dt; hud.Bar(0, limit / 14); Gaze(dt); Pencil(true); int i = Near_(cur); bool ok = i >= 0 && r.c[i] == 0 && (Of(i) - cur).magnitude < .0072f; if (limit < 5 && !warned) { warned = true; Say(1, "빨리 둬. 나 졸려.", "다섯 센다. 다섯, 넷."); }
+            float dt = Time.deltaTime; if (!Held) armed = true; limit -= dt; hud.Bar(0, limit / 14); Gaze(dt); Pencil(true); int i = Near_(cur); bool ok = i >= 0 && r.c[i] == 0 && (Of(i) - cur).magnitude < .0072f; if (limit < 5 && !warned) { warned = true; Say(1, "빨리 둬.", "다섯 센다. 다섯, 넷."); }
             if (away > 0 && !used && r.count > 3) talk.Mark(W(At(new Vector2(.072f, .03f), .03f)), "Space", "몰래 하나 더");
             if (Pad.Tap && ok && r.count > 0 && armed) { bool seen = away <= .12f; used = true; sneaks++; yield return Round_(i, true); if (r.Five(i)) { lastWay = "몰래 " + Name(i); hud.Bar(0, -1); yield break; } if (seen || away <= 0) { yield return Busted(i); yield break; } armed = false; if (Random.value < Mathf.Lerp(.25f, .65f, hard)) late = i; else late = -1; continue; }
-            if (Pad.Sneak) { if (extra >= 0) { caught++; phase = "따지기"; Say(0, "너 방금 두 번 뒀지!", "야 이거 뭐야, 두 개잖아!"); him.Face(3); yield return new WaitForSeconds(.9f); Say(1, "아... 들켰네.", "손이 미끄러진 거야."); hud.Big("잡았다!", .7f, Gold); Snd("ting", .5f); yield return Erase(extra, 1); extra = -1; mine_ = true; him.Face(4); him.reachW = 0; limit = Mathf.Max(limit, 9); phase = "내 차례"; armed = false; continue; } phase = "따지기"; Say(0, "너 두 번 뒀지?", "하나 더 둔 거 아냐?"); yield return new WaitForSeconds(.8f); him.Face(5); Say(1, "안 그랬거든? 너 한 번 쉬어.", "세어 봐. 아니잖아. 내가 둔다."); yield return new WaitForSeconds(1.0f); him.Face(0); lastWay = "잘못 따짐"; break; }
+            if (Pad.Sneak) { if (extra >= 0) { caught++; phase = "따지기"; Say(0, "너 방금 두 번 뒀지!", "야 이거 뭐야, 두 개잖아!"); him.Face(3); yield return new WaitForSeconds(.9f); Say(1, "아... 들켰네.", "안 뒀는데?"); hud.Big("", .7f, Gold); Snd("ting", .5f); yield return Erase(extra, 1); extra = -1; mine_ = true; him.Face(4); him.reachW = 0; limit = Mathf.Max(limit, 9); phase = "내 차례"; armed = false; continue; } phase = "따지기"; Say(0, "너 두 번 뒀지?", "하나 더 둔 거 아냐?"); yield return new WaitForSeconds(.8f); him.Face(5); Say(1, "안 그랬거든? 너 한 번 쉬어.", "세어 봐. 아니잖아. 내가 둔다."); yield return new WaitForSeconds(1.0f); him.Face(0); lastWay = "잘못 따짐"; break; }
             if (armed && Click && ok) { yield return Round_(i); int k = Shape_(i, 1); lastWay = Name(i) + (k == 3 ? " 사" : k == 2 ? " 삼" : ""); if (r.Five(i)) break; if (k is 3 or 4) Say(0, "사!"); else if (k == 2) Say(0, "삼."); break; }
             if (limit <= 0) { Say(1, "땡. 내가 둔다.", "시간 끝. 나 둔다."); lastWay = "시간 넘김"; yield return new WaitForSeconds(.6f); break; }
             yield return null;
@@ -63,11 +63,11 @@ public class Omok : Chaek
         extra = -1; hud.Bar(0, -1); talk.Hint(); if (late >= 0) { if (r.line.Count < 5) { int e = late; late = -1; yield return new WaitForSeconds(.4f); yield return Busted(e); } late = -1; }
     }
     int late = -1; int Shape_(int i, int w) { r.c[i] = 0; r.Worth(i, w, out int k); r.c[i] = w; return k; }
-    IEnumerator Busted(int i) { caught++; phase = "들킴"; away = 0; him.Face(5); hud.Big("들켰다!", .8f, Pale); Say(1, "야! 두 번 뒀잖아!", "어? 이거 아까 없었는데?", "내가 바보냐? 지워."); yield return new WaitForSeconds(.9f); yield return Erase(i, 1); him.reachW = 0; him.Face(0); hud.Bar(0, -1); talk.Hint(); lastWay = "몰래 두다 들킴"; }
+    IEnumerator Busted(int i) { caught++; phase = "들킴"; away = 0; him.Face(5); hud.Big("", .8f, Pale); Say(1, "야! 두 번 뒀잖아!", "어? 이거 아까 없었는데?", "내가 바보냐? 지워."); yield return new WaitForSeconds(.9f); yield return Erase(i, 1); him.reachW = 0; him.Face(0); hud.Bar(0, -1); talk.Hint(); lastWay = "몰래 두다 들킴"; }
     IEnumerator His()
     {
         phase = "덕배 차례"; float sk = Mathf.Clamp01(.06f + hard * .96f); away = 0; him.Face(0); int i = r.Think(2, Mathf.Lerp(.46f, .03f, sk), Mathf.Lerp(.9f, .10f, sk), () => Random.value); float think = Random.Range(.5f, 1.2f); var from = new Vector2(.06f, .10f); var hover = Of(i) + Random.insideUnitCircle * .02f; for (float t = 0; t < think; t += Time.deltaTime) { float u = Mathf.SmoothStep(0, 1, t / think); Pen_(Vector2.Lerp(from, Vector2.Lerp(hover, Of(i), u * u), Mathf.Clamp01(u * 1.6f)), .012f * (1 - u) + .003f); Pencil(true); yield return null; }
-        yield return Blot(i); Sfx.Play(ear, Kkuk, .4f); int k = Shape_(i, 2); lastWay = Name(i) + (k == 3 ? " 사" : k == 2 ? " 삼" : ""); if (r.Five(i)) yield break; bool say = Random.value < Mathf.Lerp(.9f, .45f, sk); if (k is 3 or 4 && say) Say(1, "사다, 사!"); else if (k == 2 && say) Say(1, "삼이야.");
+        yield return Blot(i); Sfx.Play(ear, Kkuk, .4f); int k = Shape_(i, 2); lastWay = Name(i) + (k == 3 ? " 사" : k == 2 ? " 삼" : ""); if (r.Five(i)) yield break; bool say = Random.value < Mathf.Lerp(.9f, .45f, sk); if (k is 3 or 4 && say) Say(1, "사!"); else if (k == 2 && say) Say(1, "삼이야.");
         // 가끔 슬쩍 하나 더
         if (!hisUsed && r.count > 7 && Random.value < Mathf.Lerp(.10f, .22f, sk)) { int e = r.Think(2, .5f, .8f, () => Random.value); r.Worth(e, 2, out int kk); if (kk < 5) { hisUsed = true; tricked++; Say(1, "어, 너 뒤에 벌!", "야 선생님 온 거 아냐?"); for (float t = 0; t < .32f; t += Time.deltaTime) { Pen_(Vector2.Lerp(Of(i), Of(e), Mathf.SmoothStep(0, 1, t / .32f)), .005f); Pencil(true); him.See(cam.transform.position); yield return null; } yield return Blot(e, true); extra = e; lastWay += " 몰래 " + Name(e); if (r.Five(e)) yield break; } }
         for (float t = 0; t < .22f; t += Time.deltaTime) { Pen_(Vector2.Lerp(Of(i), from, t / .22f), .012f); Pencil(true); yield return null; } him.reachW = 0; Momjit.Nip(him, 0, false); Bed(false);

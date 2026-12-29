@@ -202,7 +202,7 @@ public class Siso : Ch
     void Hold(Acting a, int s, float ext, float hop) { var seat = End(s) + Vector3.up * (.005f + hop); var rot = Tilt(s); a.hop = .012f; a.transform.SetPositionAndRotation(seat - rot * new Vector3(0, H - .095f, 0), rot); a.Go(Astride(-a.transform.position.y + .02f + ext, .19f, 4), 6); var g = On_(Bar_(s), .275f); a.reach = g + a.transform.right * .05f; a.reach2 = g - a.transform.right * .05f; a.reachW = a.reachW2 = 1; Mulli.Of(a).Soft(.12f, .6f, .5f); }
     protected override IEnumerator Do()
     {
-        if (taken) yield break; taken = true; var pal = ChNol.Pal(T.position, 14, 0, 4, 1); if (!pal) { taken = false; yield break; } var home = pal.transform.position; float hy = pal.transform.eulerAngles.y; Tell(pal.folk, "나도, 나도!", "같이 타.", "내가 저쪽."); StartCoroutine(Come(pal)); yield return Over(.4f, u => { ph = Mathf.Lerp(Mathf.Sign(a0) * Lim, -Lim, Ease(u)); Snd_(u); }); yield return Climb(true); while (!here) { Hold(me, 1, 0, 0); yield return null; }
+        if (taken) yield break; taken = true; var pal = ChNol.Pal(T.position, 14, 0, 4, 1); if (!pal) { taken = false; yield break; } var home = pal.transform.position; float hy = pal.transform.eulerAngles.y; Tell(pal.folk, "나도!", "같이 타.", "내가 저쪽."); StartCoroutine(Come(pal)); yield return Over(.4f, u => { ph = Mathf.Lerp(Mathf.Sign(a0) * Lim, -Lim, Ease(u)); Snd_(u); }); yield return Climb(true); while (!here) { Hold(me, 1, 0, 0); yield return null; }
         t.talk.Hint("왼쪽 단추", "땅 차기", "E", "내리기"); ph = -Lim; om = 0; float s = 0, hopMe = 0, hopPal = 0, vMe = 0, vPal = 0, ground = 0, palAt = 0, tm = 0; int good = 0; bool cried = false; float cd = 0;
         while (true)
         {
