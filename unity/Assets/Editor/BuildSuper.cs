@@ -118,7 +118,7 @@ public static class BuildSuper
         m.SetTexture("_BaseMap", T("_C")); m.SetTexture("_BumpMap", nm); m.SetTexture("_MetallicGlossMap", ms); m.SetTexture("_OcclusionMap", ms);
         m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", n == "backdrop" ? .5f : 1); m.SetFloat("_OcclusionStrength", n == "shop" ? .8f : .9f); m.SetFloat("_BumpScale", 1);
         CoreUtils.SetKeyword(m, "_NORMALMAP", nm); CoreUtils.SetKeyword(m, "_METALLICSPECGLOSSMAP", ms); CoreUtils.SetKeyword(m, "_OCCLUSIONMAP", ms);
-        bool two = n == "mtree" || n == "danF" || n == "mcurb" || n == "gyo_curt" || n == "grass" || n == "scallion" || n == "pots" || n == "backdrop" || n == "sgW" || n == "sgP";
+        bool two = n == "mtree" || n == "neH" || n == "neQ" || n == "danF" || n == "mcurb" || n == "gyo_curt" || n == "grass" || n == "scallion" || n == "pots" || n == "backdrop" || n == "sgW" || n == "sgP";
         m.SetFloat("_Cull", two ? 0 : 2); m.doubleSidedGI = two;
         if (n == "shop_glass" || n == "mun_glass" || n == "sgQ")
         {

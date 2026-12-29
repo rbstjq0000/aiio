@@ -46,10 +46,20 @@ public class EolPan : MonoBehaviour
             k.eol = Eoleum.Make(g.transform); if (i == 0) { me = k; k.t.cam = cam.transform; } else { kids.Add(k); k.t.bot = () => Mind(k); }
         }
         var cs = All.Select(k => k.t.GetComponent<CharacterController>()).ToArray(); foreach (var a in cs) foreach (var b in cs) if (a != b) Physics.IgnoreCollision(a, b);
-        cam.fieldOfView = 50; fc = cam.GetComponent<FollowCam>(); fc.enabled = true; fc.target = me.t.transform; fc.aim = new Vector3(0, .75f, 0); fc.yaw = 0; fc.pitch = 29; fc.dist = 5.7f; fc.walls = ~(1 << 2);
+        cam.fieldOfView = 50; fc = cam.GetComponent<FollowCam>(); fc.enabled = true; fc.target = me.t.transform; fc.aim = new Vector3(0, .75f, 0); fc.yaw = 0; fc.pitch = 29; fc.dist = 5.7f; fc.pitchLimit = new Vector2(-38, 80); fc.walls = ~(1 << 2);
         lv = fair ? .5f : PlayerPrefs.GetFloat("얼음땡세기", .3f); fixed_ = fair; place = PlayerPrefs.GetInt("얼음땡자리", 0) % EolMap.All.Length;
         var ar = System.Environment.GetCommandLineArgs(); int o = System.Array.IndexOf(ar, "-eol"); float A(string n, float d) { int i = System.Array.IndexOf(ar, n); return i > 0 ? float.Parse(ar[i + 1], System.Globalization.CultureInfo.InvariantCulture) : d; }
-        if (o > 0) { best = 0; lv = A("-lv", .3f); fixed_ = System.Array.IndexOf(ar, "-fix") > 0; place = (int)A("-map", 0); stay = A("-map", -1) >= 0; skill = A("-skill", .6f); auto = true; me.t.bot = Bot; me.t.cam = null; StartCoroutine(Film(ar[o + 1], A("-sec", 40), (int)A("-every", 6))); } Lay(place); StartCoroutine(First());
+        if (o > 0) { best = 0; lv = A("-lv", .3f); fixed_ = System.Array.IndexOf(ar, "-fix") > 0; place = (int)A("-map", 0); stay = A("-map", -1) >= 0; skill = A("-skill", .6f); auto = true; me.t.bot = Bot; me.t.cam = null; StartCoroutine(Film(ar[o + 1], A("-sec", 40), (int)A("-every", 6))); } { int q = System.Array.IndexOf(ar, "-dolla"); if (q > 0) StartCoroutine(Dolla(ar[q + 1])); } Lay(place); StartCoroutine(First());
+    }
+    // 시점 재기. 보통으로 켠 채 마우스를 가짜로 밀어 보고 카메라가 돈 만큼 적음
+    IEnumerator Dolla(string to)
+    {
+        var m = InputSystem.AddDevice<Mouse>("가짜"); m.MakeCurrent(); string s = ""; for (int i = 0; i < 4; i++)
+        {
+            yield return new WaitForSeconds(1.2f); if (i == 2) { var h = me.t.hold; Ice(me); me.t.hold = h; } float y0 = fc.yaw, p0 = fc.pitch; for (int k = 0; k < 60; k++) { InputSystem.QueueStateEvent(m, new MouseState { delta = new Vector2(i == 3 ? 0 : 40, i == 3 ? 12 : 0) }); yield return null; }
+            yield return null; s += $"{i} {st} 잠김 {Cursor.lockState} 앞창 {Application.isFocused} 손 {Pad.Busy} 옆 {fc.yaw - y0:0} 위 {fc.pitch - p0:0} 얼음 {me.ice}\n";
+        }
+        File.WriteAllText(to, s); Application.Quit();
     }
     IEnumerator First()
     {
@@ -64,10 +74,10 @@ public class EolPan : MonoBehaviour
     void Lay(int to)
     {
         foreach (var m in EolMap.All) m.Drop(); place = (to + EolMap.All.Length) % EolMap.All.Length; M.Raise(box, see); best = Boot.Test ? 0 : PlayerPrefs.GetInt(Slot, 0); if (!Boot.Test) PlayerPrefs.SetInt("얼음땡자리", place);
-        for (int i = 0; i < G; i++) for (int j = 0; j < G; j++) { var c = At(i, j); map[i, j] = (byte)(Mathf.Abs(c.x) > M.hx - .25f || Mathf.Abs(c.y) > M.hz - .25f ? 2 : 0); foreach (var q in M.obs) if (q.h > 0 && Mathf.Abs(c.x - q.x) < q.w / 2 + .27f && Mathf.Abs(c.y - q.z) < q.d / 2 + .27f) map[i, j] = (byte)Mathf.Max(map[i, j], q.h < .5f ? 1 : 2); }
+        for (int i = 0; i < G; i++) for (int j = 0; j < G; j++) { var c = At(i, j); map[i, j] = (byte)(Mathf.Abs(c.x) > M.hx - .25f || Mathf.Abs(c.y) > M.hz - .25f ? 2 : 0); foreach (var q in M.obs) if (q.k == EolMap.K.Round ? (c - new Vector2(q.x, q.z)).magnitude < q.w / 2 + .27f : q.h > 0 && Mathf.Abs(c.x - q.x) < q.w / 2 + .27f && Mathf.Abs(c.y - q.z) < q.d / 2 + .27f) map[i, j] = (byte)Mathf.Max(map[i, j], q.h < .5f ? 1 : 2); }
     }
     static Vector2 At(int i, int j) => new Vector2((i - G / 2 + .5f) * Cell, (j - G / 2 + .5f) * Cell); static (int, int) Of(Vector2 p) => (Mathf.Clamp((int)(p.x / Cell + G / 2), 0, G - 1), Mathf.Clamp((int)(p.y / Cell + G / 2), 0, G - 1));
-    bool Clear(Vector2 a, Vector2 b, bool over = false) { int n = Mathf.CeilToInt((b - a).magnitude / .15f), k = over ? 1 : 0; var (x0, y0) = Of(a); bool inside = map[x0, y0] > k; for (int i = 1; i <= n; i++) { var (x, y) = Of(Vector2.Lerp(a, b, i / (float)n)); bool no = map[x, y] > k; if (no && !inside) return false; if (!no) inside = false; } return !inside; }
+    bool Clear(Vector2 a, Vector2 b, bool over = false) { int n = Mathf.CeilToInt((b - a).magnitude / .15f), k = over ? 1 : 0; var (x0, y0) = Of(a); bool inside = map[x0, y0] > k; for (int i = 1; i <= n; i++) { var (x, y) = Of(Vector2.Lerp(a, b, i / (float)n)); bool no = map[x, y] > k; if (no && (!inside || i > 3)) return false; if (!no) inside = false; } return !inside; }
 
     // 길. 가려는 데서부터 물 번지듯 재고, 가까운 쪽으로 몇 칸 따라간 데를 봄
     readonly float[,] far = new float[G, G]; readonly Queue<(int, int)> q_ = new Queue<(int, int)>();
@@ -75,7 +85,7 @@ public class EolPan : MonoBehaviour
     {
         if (Clear(from, to, over)) return to; for (int i = 0; i < G; i++) for (int j = 0; j < G; j++) far[i, j] = 1e9f; var s = Of(to); far[s.Item1, s.Item2] = 0; q_.Clear(); q_.Enqueue(s);
         while (q_.Count > 0) { var (x, y) = q_.Dequeue(); for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) { int u = x + a, w = y + b; if (u < 0 || w < 0 || u >= G || w >= G || a == 0 && b == 0) continue; int m = map[u, w]; if (m == 2 || m == 1 && !over) if (far[x, y] > 1.2f) continue; float c = far[x, y] + (a != 0 && b != 0 ? 1.414f : 1) + (m == 1 ? 1.5f : 0); if (c < far[u, w] - .001f) { far[u, w] = c; q_.Enqueue((u, w)); } } }
-        var (i0, j0) = Of(from); var best_ = to; for (int n = 0; n < 9; n++) { int bi = i0, bj = j0; for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) { int u = i0 + a, w = j0 + b; if (u >= 0 && w >= 0 && u < G && w < G && far[u, w] < far[bi, bj]) { bi = u; bj = w; } } if (bi == i0 && bj == j0) break; i0 = bi; j0 = bj; var c = At(i0, j0); if (n > 1 && !Clear(from, c, over)) break; best_ = c; } return best_;
+        var (i0, j0) = Of(from); if (far[i0, j0] > 1e8f) { float near = 1e9f; int si = i0, sj = j0; for (int a = -3; a < 4; a++) for (int b = -3; b < 4; b++) { int u = si + a, w = sj + b; if (u < 0 || w < 0 || u >= G || w >= G || far[u, w] > 1e8f) continue; float e = (At(u, w) - from).sqrMagnitude; if (e < near) { near = e; i0 = u; j0 = w; } } if (near < 1e8f) return At(i0, j0); } var best_ = to; for (int n = 0; n < 9; n++) { int bi = i0, bj = j0; for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) { int u = i0 + a, w = j0 + b; if (u >= 0 && w >= 0 && u < G && w < G && far[u, w] < far[bi, bj]) { bi = u; bj = w; } } if (bi == i0 && bj == j0) break; i0 = bi; j0 = bj; var c = At(i0, j0); if (n > 1 && !Clear(from, c, over)) break; best_ = c; } return best_;
     }
 
     // ── 한 판. 가위바위보 → 열 세기 → 얼음땡. 술래 빼고 다 얼면 끝 ──
@@ -114,8 +124,8 @@ public class EolPan : MonoBehaviour
         else if (st == St.Won) { left -= dt; if (left < 1.5f && !broke) { broke = true; foreach (var k in All) if (k.ice) { k.ice = false; var q = k; ear.PlayOneShot(Eoleum.Split, .3f); k.eol.Crack(k.t.transform.position + Vector3.up * .9f, () => { q.t.ice = false; Mood(q, 4); ear.PlayOneShot(Eoleum.Broke, .4f); }); } } if (left <= 0) Rps(); }
         else { hold += Real.Dt; if (hold > .7f && (auto ? hold > 1.6f : Pad.Click || Pad.Use || Pad.Kb != null && Pad.Kb.rKey.wasPressedThisFrame)) Again(); }
         // 얼어 있는 동안은 뒤로 빠져서 누가 오는지 보임
-        if (st == St.Play || st == St.Over) { if (me.ice && !wide) { wide = true; farther = fc.dist; tilt = fc.pitch; } if (wide && (!me.ice || me.since < 1)) { float to = me.ice ? Mathf.Max(farther, 8.8f) : farther, up = me.ice ? Mathf.Max(tilt, 42) : tilt; fc.dist = Mathf.MoveTowards(fc.dist, to, dt * (me.ice ? 7 : 14)); fc.pitch = Mathf.MoveTowards(fc.pitch, up, dt * (me.ice ? 24 : 48)); if (!me.ice && Mathf.Abs(fc.dist - to) < .01f) wide = false; } } else wide = false;
-        foreach (var k in All) k.t.mud = M.Mud(k.P); if (Boot.Test && st == St.Play && it != me) { quiet += dt; if (act >= 0 || stun > 0) quiet = 0; if (quiet > 8) { quiet = 0; log += $"[술래 멈춤 {Name[it.id]} {it.P} 빠르기 {it.t.vel.magnitude:0.0} 노림 {(prey == null ? "없음" : Name[prey.id] + prey.P)} 길 {(prey == null ? it.P : Path(it.P, prey.P, false))} 칸 {map[Of(it.P).Item1, Of(it.P).Item2]}{(prey == null ? 0 : map[Of(prey.P).Item1, Of(prey.P).Item2])} 높이 {it.t.transform.position.y:0.00}] "; } } Apart(); Rings(); Eoleum.Fly(dt);
+        if (st == St.Play || st == St.Over) { if (me.ice && !wide) { wide = true; farther = fc.dist; } if (wide && (!me.ice || me.since < 1)) { float to = me.ice ? Mathf.Max(farther, 8.2f) : farther; fc.dist = Mathf.MoveTowards(fc.dist, to, dt * (me.ice ? 7 : 14)); if (!me.ice && Mathf.Abs(fc.dist - to) < .01f) wide = false; } } else wide = false;
+        foreach (var k in All) { k.t.mud = M.Mud(k.P); if (!k.ice) M.Live(k.t.transform.position, k.t.vel, dt); } M.Move(dt); if (Boot.Test && st == St.Play && it != me) { quiet += dt; if (act >= 0 || stun > 0) quiet = 0; if (quiet > 8) { quiet = 0; log += $"[술래 멈춤 {Name[it.id]} {it.P} 빠르기 {it.t.vel.magnitude:0.0} 노림 {(prey == null ? "없음" : Name[prey.id] + prey.P)} 길 {(prey == null ? it.P : Path(it.P, prey.P, false))} 칸 {map[Of(it.P).Item1, Of(it.P).Item2]}{(prey == null ? 0 : map[Of(prey.P).Item1, Of(prey.P).Item2])} 높이 {it.t.transform.position.y:0.00}] "; } } Apart(); Rings(); Eoleum.Fly(dt);
         if (it == me && st == St.Play) { meIt += dt; if (meIt > 20) { meIt -= 20; Lv(-.05f); } } M.Veil(cam.transform.position, me.t.transform.position, dt);
     }
     int Key_() { var k = Pad.Kb; var g = Pad.Gm; if (k != null) { if (k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame) return 0; if (k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame) return 1; if (k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame) return 2; } if (g != null) { if (g.buttonWest.wasPressedThisFrame) return 0; if (g.buttonNorth.wasPressedThisFrame) return 1; if (g.buttonEast.wasPressedThisFrame) return 2; } return -1; }
