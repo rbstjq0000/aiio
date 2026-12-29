@@ -1,0 +1,70 @@
+#if EOL
+using System.Collections.Generic;
+using UnityEngine;
+
+// 얼음땡 하는 곳들. 상자로만 세운 것이라 자리랑 크기만 여기서 고치면 됨
+// 공터는 뻥 뚫림, 놀이터는 가운데 모래에서 발이 느려짐, 주차장은 넓고 차 사이로 빙빙 돎, 교실은 좁고 책상 줄뿐
+public class EolMap
+{
+    public enum K { Box, Low, Car, Van, Slide, Jungle, Tree, Tires, Seesaw, Desk, Table, Sand }
+    public string name; public float hx, hz, ease = 1; public Vector2 meet; public float around = 1.5f; public (K k, float x, float z, float w, float d, float h)[] obs; public Color floor, wall;      // hx, hz는 판 반쪽. ease는 술래 빠르기에 곱함. meet는 가위바위보 하는 자리
+    public static readonly EolMap[] All =
+    {
+        new EolMap { name = "공터", hx = 7, hz = 7, meet = new Vector2(.6f, -2.1f), floor = new Color(.56f, .55f, .53f), wall = new Color(.42f, .43f, .45f), obs = new[] { (K.Box, -2.6f, 2.2f, 2.4f, 1.3f, 1.1f), (K.Box, 3.1f, -2.4f, 1.3f, 2.4f, 1.1f), (K.Low, 2.4f, 2.6f, 3.0f, .34f, .36f), (K.Low, -3.2f, -1.8f, .34f, 3.0f, .36f), (K.Low, -.6f, -4.3f, 2.6f, .34f, .36f), (K.Box, .2f, .1f, .9f, .9f, 1.0f) } },
+        new EolMap { name = "놀이터", hx = 8, hz = 7, meet = new Vector2(-3, -4.3f), floor = new Color(.60f, .54f, .46f), wall = new Color(.40f, .47f, .40f), obs = new[] { (K.Sand, .4f, .9f, 7.6f, 5.4f, 0), (K.Slide, -1.5f, 1.3f, 1.1f, 3.2f, 1.35f), (K.Jungle, 2.3f, .5f, 1.8f, 1.8f, 1.5f), (K.Seesaw, -5.7f, .2f, .34f, 3.0f, .40f), (K.Tires, 1.6f, -4.4f, 3.4f, .36f, .38f), (K.Tree, 6.2f, -3.0f, .6f, .6f, 2.6f), (K.Tree, -5.6f, 4.8f, .6f, .6f, 2.6f), (K.Low, 6.1f, 2.6f, .5f, 2.2f, .38f), (K.Low, .6f, 5.2f, 3.0f, .4f, .38f) } },
+        new EolMap { name = "주차장", hx = 9, hz = 7.5f, meet = new Vector2(-.6f, -4.5f), floor = new Color(.40f, .41f, .43f), wall = new Color(.55f, .54f, .50f), obs = new[] { (K.Car, -6.3f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -3.6f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -.9f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 4.5f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 7.2f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -7.0f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -4.3f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 2.9f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 5.6f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Van, 4.4f, 0, 3.8f, 1.6f, 1.7f), (K.Low, -2.8f, .2f, 3.2f, .34f, .36f) } },
+        new EolMap { name = "교실", hx = 5.4f, hz = 4.6f, ease = .97f, meet = new Vector2(-.2f, 3.0f), around = 1.2f, floor = new Color(.58f, .46f, .33f), wall = new Color(.62f, .66f, .58f), obs = new[] { (K.Desk, -3f, -3.1f, 1.2f, .75f, .66f), (K.Desk, 0f, -3.1f, 1.2f, .75f, .66f), (K.Desk, 3f, -3.1f, 1.2f, .75f, .66f), (K.Desk, -3f, -1.2f, 1.2f, .75f, .66f), (K.Desk, 0f, -1.2f, 1.2f, .75f, .66f), (K.Desk, 3f, -1.2f, 1.2f, .75f, .66f), (K.Desk, -3f, 0.7f, 1.2f, .75f, .66f), (K.Desk, 0f, 0.7f, 1.2f, .75f, .66f), (K.Desk, 3f, 0.7f, 1.2f, .75f, .66f), (K.Table, 3.4f, 3.1f, 1.1f, .6f, .9f) } },
+    };
+
+    // ── 세우기 ──
+    public class Thing { public Bounds b; public Renderer[] r; public Material[] was, see; public float fade, low = .22f; public bool thin; }
+    public readonly List<Thing> things = new List<Thing>(); public GameObject root; Material box, see; static readonly Color[] Paint = { new Color(.74f, .76f, .78f), new Color(.86f, .85f, .80f), new Color(.30f, .38f, .52f), new Color(.56f, .24f, .22f), new Color(.24f, .26f, .28f), new Color(.38f, .48f, .42f) };
+    public void Raise(Material box, Material see)
+    {
+        this.box = box; this.see = see; things.Clear(); root = new GameObject(name); var line = Color.Lerp(floor, Color.black, .13f);
+        Cube(new Vector3(0, -.54f, 0), new Vector3(70, 1, 70), Color.Lerp(floor, new Color(.30f, .33f, .36f), .62f)); Cube(new Vector3(0, -.5f, 0), new Vector3(hx * 2 + .4f, 1, hz * 2 + .4f), floor, true); for (float x = -Mathf.Floor(hx / 2) * 2; x <= hx; x += 2) Cube(new Vector3(x, .002f, 0), new Vector3(.03f, .004f, hz * 2), line); for (float z = -Mathf.Floor(hz / 2) * 2; z <= hz; z += 2) Cube(new Vector3(0, .002f, z), new Vector3(hx * 2, .004f, .03f), line);
+        foreach (var (x, z, w, d) in new[] { (0f, hz + .1f, hx * 2 + .4f, .2f), (0f, -hz - .1f, hx * 2 + .4f, .2f), (hx + .1f, 0f, .2f, hz * 2 + .4f), (-hx - .1f, 0f, .2f, hz * 2 + .4f) }) { Cube(new Vector3(x, .3f, z), new Vector3(w, .6f, d), wall, true); var g = new GameObject("막힘") { layer = 2 }; g.transform.SetParent(root.transform); g.transform.position = new Vector3(x, 2, z); g.AddComponent<BoxCollider>().size = new Vector3(w, 4, d); }
+        int n = 0; foreach (var o in obs) One(o.k, new Vector3(o.x, 0, o.z), o.w, o.d, o.h, n++);
+        if (name == "주차장") foreach (float s in new[] { 1f, -1f }) for (int i = 0; i < 7; i++) Cube(new Vector3((s > 0 ? -7.65f : -8.35f) + i * 2.7f, .004f, 4.6f * s), new Vector3(.08f, .004f, 4.2f), new Color(.80f, .80f, .76f));
+        if (name == "교실") { var g = Cube(new Vector3(-.2f, 1.35f, hz + .16f), new Vector3(4.4f, 1.2f, .08f), new Color(.16f, .30f, .24f)); var q = g.GetComponent<Renderer>(); things.Add(new Thing { b = q.bounds, r = new[] { q }, was = new[] { q.sharedMaterial } }); Cube(new Vector3(-.2f, .72f, hz + .06f), new Vector3(4.4f, .05f, .12f), new Color(.70f, .60f, .42f)); }
+    }
+    GameObject Cube(Vector3 at, Vector3 size, Color c, bool solid = false, PrimitiveType p = PrimitiveType.Cube, Transform up = null)
+    {
+        var g = GameObject.CreatePrimitive(p); if (!solid) { var q = g.GetComponent<Collider>(); q.enabled = false; Object.Destroy(q); } g.transform.SetParent(up ? up : root.transform, false); g.transform.localPosition = at; g.transform.localScale = size; var m = new Material(box); m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", .05f); g.GetComponent<Renderer>().sharedMaterial = m; return g;
+    }
+    void One(K k, Vector3 at, float w, float d, float h, int n)
+    {
+        if (k == K.Sand) { Cube(at + Vector3.up * .006f, new Vector3(w, .012f, d), new Color(.80f, .70f, .50f)); return; }
+        var g = new GameObject(k.ToString()) { layer = 2 }; g.transform.SetParent(root.transform); g.transform.position = at; var c = g.AddComponent<BoxCollider>(); c.center = Vector3.up * h / 2; c.size = new Vector3(w, h, d); var t = g.transform;      // 카메라가 걸려 얼굴에 달라붙지 않게 2번 켜
+        GameObject B(float x, float y, float z, float a, float b, float e, Color q) => Cube(new Vector3(x, y, z), new Vector3(a, b, e), q, false, PrimitiveType.Cube, t); GameObject R(float x, float y, float z, float r, float len, Color q, Vector3 turn) { var o = Cube(new Vector3(x, y, z), new Vector3(r * 2, len / 2, r * 2), q, false, PrimitiveType.Cylinder, t); o.transform.localRotation = Quaternion.Euler(turn); return o; }
+        var wood = new Color(.80f, .72f, .52f); var red = new Color(.78f, .30f, .24f); var blue = new Color(.28f, .46f, .70f); var yel = new Color(.88f, .72f, .26f); var dark = new Color(.17f, .17f, .18f);
+        switch (k)
+        {
+            case K.Box: B(0, h / 2, 0, w, h, d, new Color(.66f, .68f, .71f)); break;
+            case K.Low: B(0, h / 2, 0, w, h, d, wood); break;
+            case K.Car: { var q = Paint[n % Paint.Length]; float s = n % 2 == 0 ? 1 : -1; B(0, .50f, 0, w, .54f, d, q); B(0, 1.05f, -.15f * s, w * .86f, .58f, d * .52f, Color.Lerp(q, dark, .72f)); B(0, 1.33f, -.15f * s, w * .82f, .05f, d * .46f, q); foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -1f, 1f }) R(x * (w / 2 - .10f), .29f, z * d * .31f, .29f, .22f, dark, new Vector3(0, 0, 90)); break; }
+            case K.Van: { var q = new Color(.86f, .86f, .84f); B(0, .95f, 0, w, 1.35f, d, q); B(w * .06f, 1.22f, 0, w * .82f, .44f, d + .02f, dark); foreach (float x in new[] { -1f, 1f }) foreach (float z in new[] { -1f, 1f }) R(x * w * .32f, .29f, z * (d / 2 - .10f), .29f, .22f, dark, new Vector3(90, 0, 0)); break; }
+            case K.Slide: { float l = d / 2; B(0, h - .04f, l - .45f, w, .08f, .9f, red); foreach (float x in new[] { -1f, 1f }) { foreach (float z in new[] { l - .06f, l - .84f }) R(x * (w / 2 - .05f), h * .68f, z, .045f, h * 1.36f, blue, Vector3.zero); } float run = d - .9f; var s = B(0, h / 2, -.45f, w * .7f, .05f, Mathf.Sqrt(run * run + h * h), new Color(.76f, .78f, .80f)); s.transform.localRotation = Quaternion.Euler(-Mathf.Atan2(h, run) * Mathf.Rad2Deg, 0, 0); foreach (float x in new[] { -1f, 1f }) { var e = B(x * w * .38f, h / 2 + .08f, -.45f, .05f, .16f, Mathf.Sqrt(run * run + h * h), red); e.transform.localRotation = s.transform.localRotation; } for (int i = 1; i < 5; i++) B(0, h * i / 5, l + .02f, w * .8f, .05f, .06f, yel); break; }
+            case K.Jungle: { int m = 3; for (int i = 0; i <= m; i++) for (int j = 0; j <= m; j++) { float x = (i / (float)m - .5f) * w, z = (j / (float)m - .5f) * d, y = h * (j + 1) / (m + 1f); R(x, h / 2, z, .025f, h, blue, Vector3.zero); R(0, y, x * d / w, .022f, w, yel, new Vector3(0, 0, 90)); R(x, y, 0, .022f, d, red, new Vector3(90, 0, 0)); } break; }
+            case K.Tree: R(0, h / 2, 0, w * .36f, h, new Color(.44f, .34f, .26f), Vector3.zero); foreach (var (x, y, z, r) in new[] { (0f, h, 0f, 2.0f), (.6f, h + .5f, .2f, 1.5f), (-.5f, h + .6f, -.3f, 1.5f) }) Cube(new Vector3(x, y, z), Vector3.one * r, new Color(.40f, .55f, .32f), false, PrimitiveType.Sphere, t); break;
+            case K.Tires: for (int i = 0; i < 6; i++) R((i + .5f) / 6 * w - w / 2, .06f, 0, .32f, .20f, i % 2 == 0 ? dark : new[] { red, yel, blue }[i / 2], new Vector3(90, 0, 0)); break;
+            case K.Seesaw: { var p = B(0, h * .72f, 0, w * .8f, .07f, d, yel); p.transform.localRotation = Quaternion.Euler(7, 0, 0); B(0, h * .36f, 0, w, h * .72f, .3f, blue); foreach (float z in new[] { -1f, 1f }) R(0, h * .72f + .14f - z * .13f, z * d * .38f, .02f, w * .9f, dark, new Vector3(0, 0, 90)); break; }
+            case K.Desk: { t.localRotation = Quaternion.Euler(0, 180, 0); var metal = new Color(.36f, .44f, .40f); B(0, h - .03f, -.14f, w, .05f, .46f, wood); B(0, h - .11f, -.14f, w * .94f, .10f, .40f, metal); foreach (float x in new[] { -.94f, -.04f, .04f, .94f }) B(x * w / 2, h / 2 - .06f, -.14f, .04f, h - .12f, .40f, metal); foreach (float x in new[] { -.25f, .25f }) { B(x * w, .36f, .20f, w * .33f, .04f, .32f, wood); B(x * w, .58f, .35f, w * .33f, .20f, .03f, wood); foreach (float a in new[] { -1f, 1f }) B(x * w + a * w * .14f, .29f, .35f, .03f, .58f, .03f, metal); foreach (float a in new[] { -1f, 1f }) B(x * w + a * w * .14f, .17f, .07f, .03f, .34f, .03f, metal); } break; }
+            case K.Table: B(0, h / 2, 0, w, h, d, new Color(.62f, .46f, .30f)); B(0, h + .02f, 0, w + .1f, .05f, d + .1f, wood); break;
+        }
+        var th = new Thing { b = new Bounds(at + Vector3.up * h / 2, new Vector3(w, h, d)), r = g.GetComponentsInChildren<Renderer>(), thin = k == K.Jungle }; if (k == K.Tree) th.b = new Bounds(at + Vector3.up * 2.9f, new Vector3(3.2f, 2.6f, 2.8f)); if (k == K.Tree) th.low = .07f; if (h > .5f) { th.was = System.Array.ConvertAll(th.r, x => x.sharedMaterial); things.Add(th); }
+    }
+    // 나를 가리는 것은 비쳐 보이게
+    public void Veil(Vector3 eye, Vector3 me, float dt)
+    {
+        foreach (var t in things)
+        {
+            bool hide = false; if (!t.thin) foreach (float y in new[] { .25f, .8f, 1.25f }) { var to = me + Vector3.up * y - eye; if (t.b.IntersectRay(new Ray(eye, to.normalized), out float d) && d < to.magnitude - .15f) hide = true; } float was = t.fade; t.fade = Mathf.MoveTowards(t.fade, hide ? 1 : 0, dt * 7); if (t.fade == was) continue;
+            if (t.see == null) t.see = System.Array.ConvertAll(t.was, m => { var s = new Material(see); s.SetColor("_BaseColor", m.GetColor("_BaseColor")); return s; });
+            for (int i = 0; i < t.r.Length; i++) { t.r[i].sharedMaterial = t.fade > 0 ? t.see[i] : t.was[i]; if (t.fade > 0) { var c = t.see[i].GetColor("_BaseColor"); c.a = Mathf.Lerp(1, t.low, t.fade); t.see[i].SetColor("_BaseColor", c); } }
+        }
+    }
+    public void Drop() { if (root) { root.SetActive(false); Object.Destroy(root); } things.Clear(); }
+    public float Mud(Vector2 p) { foreach (var o in obs) if (o.k == K.Sand && Mathf.Abs(p.x - o.x) < o.w / 2 && Mathf.Abs(p.y - o.z) < o.d / 2) return .72f; return 1; }
+}
+#endif
