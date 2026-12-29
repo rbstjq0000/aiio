@@ -43,7 +43,7 @@ public class Jeonhwa : Ch
     Momjit mo; Transform grab; Vector3 fix, lift; bool aim; float missN, missS, missM;
     void Place()
     {
-        if (!body) return; if (me && !mo) mo = me.GetComponentInChildren<Momjit>(); if (grab && mo) grab.position = mo.Pinch(0) + lift; if (aim && mo && mine && me.reachW > .95f) { var e = me.reach - fix - mo.Tip(0); fix = Vector3.ClampMagnitude(fix + e * (1 - Mathf.Exp(-18 * dt)), .10f); missN++; missS += e.magnitude; missM = Mathf.Max(missM, e.magnitude); }
+        if (!body) return; if (had) { Lent_(); return; } if (me && !mo) mo = me.GetComponentInChildren<Momjit>(); if (grab && mo) grab.position = mo.Pinch(0) + lift; if (aim && mo && mine && me.reachW > .95f) { var e = me.reach - fix - mo.Tip(0); fix = Vector3.ClampMagnitude(fix + e * (1 - Mathf.Exp(-18 * dt)), .10f); missN++; missS += e.magnitude; missM = Mathf.Max(missM, e.magnitude); }
         if (!mine && Chueok.boy && (Chueok.boy.transform.position - transform.position).sqrMagnitude > 260) { cord.Hide(); if (!home && rest[spot] > 0 && Real.Now - since[spot] > 150) { rest[spot] = 0; top = false; } if (home) return; }
         if (!mine && lcd) lcd.text = rest[spot] > 0 ? $"{rest[spot]:0}" : "";
         var c = home ? transform.position + new Vector3(.07f, .02f, 0) : L(-.115f, -.1150f, .070f); var cr = home ? Quaternion.LookRotation(Vector3.up, Vector3.forward) : body.rotation; if (top) { c = L(-.01f, -.02f, .278f); cr = Quaternion.LookRotation(Vector3.up, Rt); }
@@ -52,6 +52,17 @@ public class Jeonhwa : Ch
         if (home && !mine) { cord.Hide(); return; }
         var a = home ? transform.position + new Vector3(.02f, -.035f, .03f) : L(-.115f, -.106f, -.098f); var b_ = hs.TransformPoint(0, -.126f, 0); float d = Vector3.Distance(a, b_), sag = Mathf.Lerp(.15f, .05f, Mathf.Clamp01(d / .6f)); var o = (home ? T.forward * -.05f : Fr * .07f) + Vector3.down * sag; if (home) o = Vector3.up * .03f; var q1 = a + o; var q2 = b_ + (hs.up * -.07f + Vector3.down * sag * .8f); if (twist > 0) { q2 = Vector3.Lerp(q2, mid.position * 1.5f - (a + b_) * .25f, twist); }
         for (int i = 0; i < line.Length; i++) { float u = i / (line.Length - 1f), w = 1 - u; line[i] = a * (w * w * w) + q1 * (3 * w * w * u) + q2 * (3 * w * u * u) + b_ * (u * u * u); } cord.Draw(line, _ => home ? .0042f : .0052f);
+    }
+
+    // 이야기에서 다른 사람이 받을 때. 왼손이 가서 집고, 귀로 가져가고, 줄이 따라감. 비우면 도로 내려놓음
+    Acting lent, had; float lentW; public void Lend(Acting a) { if (a) { had = a; Momjit.Crisp(a, .5f); } lent = a; }
+    void Lent_()
+    {
+        lentW = Mathf.MoveTowards(lentW, lent ? 1 : 0, dt * 1.35f); float go = Ease(Mathf.Clamp01(lentW / .34f)), u = Ease(Mathf.Clamp01((lentW - .34f) / .66f)); bool up = u > 0 || lent && go >= 1; if (hs.gameObject.activeSelf != up) { hs.gameObject.SetActive(up); if (cradle) cradle.SetActive(!up); if (!t) t = FindAnyObjectByType<Toucher>(); if (t) Snd("click", .5f, up ? .8f : .7f); }
+        var r = had.folk ? had.folk.HeadTurn : had.transform.rotation; var off = had.tall > 1.2f ? new Vector3(-.166f, .116f, .044f) : new Vector3(-.150f, .098f, .040f); var e = Quaternion.LookRotation(r * new Vector3(-1, -.02f, .16f), r * new Vector3(-.10f, .90f, -.40f)); var p = had.Head.position + r * off; var c0 = transform.position + new Vector3(.07f, .02f, 0);
+        hs.SetPositionAndRotation(Vector3.Lerp(c0, p, u) + Vector3.up * .16f * Mathf.Sin(u * Mathf.PI), Quaternion.Slerp(Quaternion.LookRotation(Vector3.up, Vector3.forward), e, u)); had.reach2 = hs.TransformPoint(0, 0, .026f); had.reachW2 = go;
+        if (up) { var a = transform.position + new Vector3(.02f, -.035f, .03f); var b_ = hs.TransformPoint(0, -.126f, 0); float sag = Mathf.Lerp(.15f, .05f, Mathf.Clamp01(Vector3.Distance(a, b_) / .6f)); var q1 = a + Vector3.up * .03f; var q2 = b_ + hs.up * -.07f + Vector3.down * sag * .8f; for (int i = 0; i < line.Length; i++) { float s = i / (line.Length - 1f), w = 1 - s; line[i] = a * (w * w * w) + q1 * (3 * w * w * s) + q2 * (3 * w * s * s) + b_ * (s * s * s); } cord.Draw(line, _ => .0042f); } else cord.Hide();
+        if (!lent && lentW <= 0) { had.reachW2 = 0; Momjit.Crisp(had, 0); had = null; }
     }
 
     // ── 뭐 할지 ──

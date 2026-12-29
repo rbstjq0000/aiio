@@ -8,7 +8,7 @@ using UnityEngine.UI;
 [DefaultExecutionOrder(200)]
 public class Meomchum : MonoBehaviour
 {
-    static Meomchum one; public static bool On => one && one.open;
+    static Meomchum one; public static bool On => one && one.open; public static void Show() { if (one) one.Open(true); }
     static readonly Color Ink = new Color32(51, 34, 31, 255), Soft = new Color32(134, 92, 70, 255), Fill = new Color32(226, 116, 58, 255);
     static readonly string[] Name = { "둘러보기", "손", "소리" }, Save = { "둘러보기속도", "손속도", "소리크기" };
 

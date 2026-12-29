@@ -26,7 +26,7 @@ public class Bak : Undong
         SamAt(new Vector2(0, 2.6f), Vector2.down); lookY = -Mathf.PI / 2; lookP = 0; cam.Cut(); Eye(true); hud.Tag("박 터뜨리기", "노란 줄 맞히기"); phase = "준비"; Sam("콩주머니 밟지 말고!"); for (float t = 0; t < 1.5f; t += Time.deltaTime) { Tick(true); yield return null; } Play(Whistle, .55f); Sam("시작!"); hud.Big("시작!", .6f, Gold); live = true; phase = "던지기"; gwan.Up(0, .8f, 2); gwan.Up(1, .8f, 2); gwan.clap[0] = gwan.clap[1] = .5f; Hints();
         while (won_ < 0) { clock += Time.deltaTime; Tick(false); if (g[0].burst) won_ = 0; else if (g[1].burst) won_ = 1; yield return null; }
         bool win = won_ == 0; score[won_] = 1; live = false; hard = Mathf.Clamp(hard + (win ? .13f : -.13f), .05f, .95f); last = $"{bouts + 1}판 {(win ? "이김" : "짐")} {clock:0}초, 던짐 {thrown} 맞힘 {hitN} 노란 줄 {seam}, 남은 박 {g[0].hp:0}/{g[1].hp:0}, 뺏긴 것 {stolen} 덕배 맞힘 {hitDeok}"; yield return Burst(won_);
-        yield return Team(win, win ? "우리 박이 먼저 터졌다!" : "백군 박이 먼저 터졌다", win ? new[] { "우리 박 왜 안 터져!", "점심시간이다! 됐어, 밥 먹어.", "아 한 대만 더 맞으면 됐는데." } : new[] { "내가 마지막에 맞힌 거야. 봤지?", "색종이 머리에 다 붙었다. 크크.", "너네 진짜 못 던져." });
+        yield return Team(win, win ? "청군 승!" : "백군 승!", win ? new[] { "우리 박 왜 안 터져!", "점심시간이다! 됐어, 밥 먹어.", "아 한 대만 더 맞으면 됐는데." } : new[] { "내가 마지막에 맞힌 거야. 봤지?", "색종이 머리에 다 붙었다. 크크.", "너네 진짜 못 던져." });
     }
     void Hints() => talk.Hint("Space", "콩주머니 줍기", "마우스", "박 쪽으로 휙", "WASD", "노란 줄 보이는 데로");
 

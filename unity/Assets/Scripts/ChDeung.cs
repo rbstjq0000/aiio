@@ -5,7 +5,8 @@ using UnityEngine;
 // 숨 들이쉴 때까지 누르고 있으면 아파함. 옆구리는 간지럼. 시원하게 푼 자리마다 백 원, 하루에 한 번만. 모델은 blender/ajeo.py의 ajeo6(서 있는 채로 만든 것을 여기서 눕힘)
 public class Deung : Ch
 {
-    public const float X = .35f, Y = 1.82f; const float Up = .137f, Beat_ = .60f; Ajeossi dad; Transform chest, spine, head, hips; Quaternion[] r0; Vector3 c0, h0; Vector3 O, Ax, Rt; bool on, called; float breath, bt, squash, pain, giggle, mumble, at, side, roll, rv, press; int mood; AudioSource air_;
+    public static bool story, hush; public static int got;      // 이야기에서는 빨리 세고 돈은 대본이 줌
+    public const float X = .35f, Y = 1.82f; const float Up = .137f; static float Beat_ => story ? .44f : .60f; Ajeossi dad; Transform chest, spine, head, hips; Quaternion[] r0; Vector3 c0, h0; Vector3 O, Ax, Rt; bool on, called; float breath, bt, squash, pain, giggle, mumble, at, side, roll, rv, press; int mood; AudioSource air_;
     static readonly float[,] Back = { { .24f, .150f }, { .30f, .166f }, { .34f, .166f }, { .40f, .156f }, { .48f, .138f }, { .58f, .124f }, { .70f, .126f }, { .80f, .130f }, { .88f, .122f }, { .945f, .104f } };
     static AudioClip Crack => Sfx.New("뼈 뚜둑", .34f, (t, r) => { float s = 0; foreach (var (a, f, v) in new[] { (.0f, 1150f, .8f), (.055f, 880f, 1f), (.125f, 1320f, .7f), (.150f, 960f, .9f) }) { float q = t - a; if (q > 0) s += v * Mathf.Exp(-q * 210) * (Mathf.Sin(6.2832f * f * q) * .7f + ((float)r.NextDouble() - .5f) * .8f) + v * .35f * Mathf.Exp(-q * 70) * Mathf.Sin(6.2832f * 190 * q); } return s * .8f; });
     static AudioClip Sigh => Sfx.New("아빠 숨", 1.3f, (t, r) => { float x = (float)r.NextDouble() * 2 - 1; s1 += (x - s1) * .10f; s2 += (s1 - s2) * .10f; return s2 * 1.9f * Mathf.Sin(Mathf.Clamp01(t / 1.3f) * Mathf.PI) * (1 - .4f * t); }); static float s1, s2;
@@ -23,7 +24,7 @@ public class Deung : Ch
     void Update()
     {
         if (!dad || off) return; float was = bt; bt = (bt + dt * (giggle > 0 ? 2.2f : 1)) % Cyc; breath = bt < In ? Mathf.SmoothStep(0, 1, bt / In) : 1 - Mathf.SmoothStep(0, 1, (bt - In) / (Cyc - In)); if (was < In && bt >= In && (on || (T_ - O).sqrMagnitude < 6)) { air_.volume = on ? .55f : .12f; air_.pitch = R(.94f, 1.05f); air_.Play(); } pain = Mathf.MoveTowards(pain, 0, dt * 1.6f); giggle = Mathf.MoveTowards(giggle, 0, dt); dad.Face(pain > .15f ? 2 : giggle > .1f ? 3 : mood);
-        if (!on && !called && Chueok.boy && !Chueok.boy.walk.busy && (T_ - transform.position).sqrMagnitude < 2.6f) { called = true; Talk_("등 좀 밟아 봐라.", "아들, 와서 등 좀 밟아."); }
+        if (!on && !called && !hush && Chueok.boy && !Chueok.boy.walk.busy && (T_ - transform.position).sqrMagnitude < 2.6f) { called = true; Talk_("등 좀 밟아 봐라.", "아들, 와서 등 좀 밟아."); }
     }
     Vector3 T_ => Chueok.boy.transform.position; void Talk_(params string[] s) => Chueok.boy.talk.Tell(head, s[Random.Range(0, s.Length)], false, true);
     void LateUpdate()
@@ -67,8 +68,8 @@ public class Deung : Ch
             if (Mathf.Abs(roll) > 1) { falls++; float w = Mathf.Sign(roll); t.talk.Hint(); squash = 0; press = 0; T.rotation = Quaternion.LookRotation(Ax); me.hop = 0; yield return Tumble(Rt * w * 1.35f + Vector3.up * .5f, false, "으악!", "어어어!"); Talk_(falls == 1 ? "괜찮냐? 양말 벗고 올라와." : "조심 좀 해라."); s += 1.0f; var side_ = O + Ax * .30f - Rt * .52f * -w; side_.y = 0; yield return t.Go(side_, Quaternion.LookRotation(-Rt * w).eulerAngles.y); me.Off(); yield return Climb_(false); hot = -1; tellT = .7f; t.talk.Hint("W A S D", "자리 옮기기", "마우스 좌우", "중심 잡기", "왼쪽 단추", "내쉴 때 꾹"); }
         }
         // 내려와서 받기
-        t.talk.Hint(); press = 0; squash = 0; me.hop = .012f; var a0 = T.position; var q0 = T.rotation; var b0 = O + Ax * .62f - Rt * .50f; b0.y = 0; var qb = Quaternion.LookRotation(Rt); me.Go(Acting.Stand, 5); yield return Over(.36f, u => { var p = Vector3.Lerp(a0, b0, Ease(u)); p.y += .12f * Mathf.Sin(u * Mathf.PI); T.position = p; T.rotation = Quaternion.Slerp(q0, qb, Ease(u)); }); me.hop = 0; me.Kick(1, -.9f); Snd("teok", .3f, .8f); yield return W(.25f); me.Off(); mood = done > 0 ? 1 : 0; last = $"등 밟기 {done}군데, 떨어짐 {falls}, 아야 {bad}, {s:0}초"; Debug.Log("[아빠] " + last);
-        if (done == 0) Talk_("그냥 서 있었지, 너."); else if (paid == Day || !Purse.memo && PlayerPrefs.GetString("아빠용돈", "") == Day) Talk_("시원하다. 돈은 아까 줬다.", "어우, 좋다. 돈은 내일.");
+        t.talk.Hint(); press = 0; squash = 0; me.hop = .012f; var a0 = T.position; var q0 = T.rotation; var b0 = O + Ax * .62f - Rt * .50f; b0.y = 0; var qb = Quaternion.LookRotation(Rt); me.Go(Acting.Stand, 5); yield return Over(.36f, u => { var p = Vector3.Lerp(a0, b0, Ease(u)); p.y += .12f * Mathf.Sin(u * Mathf.PI); T.position = p; T.rotation = Quaternion.Slerp(q0, qb, Ease(u)); }); me.hop = 0; me.Kick(1, -.9f); Snd("teok", .3f, .8f); yield return W(.25f); me.Off(); mood = done > 0 ? 1 : 0; last = $"등 밟기 {done}군데, 떨어짐 {falls}, 아야 {bad}, {s:0}초"; Debug.Log("[아빠] " + last); got = done;
+        if (story) { Talk_(done == 0 ? "그냥 서 있었지, 너." : "어우, 시원하다."); yield return W(1.4f); } else if (done == 0) Talk_("그냥 서 있었지, 너."); else if (paid == Day || !Purse.memo && PlayerPrefs.GetString("아빠용돈", "") == Day) Talk_("시원하다. 돈은 아까 줬다.", "어우, 좋다. 돈은 내일.");
         else
         {
             int won = Mathf.Min(5, done) * 100; paid = Day; if (!Purse.memo) PlayerPrefs.SetString("아빠용돈", Day); Talk_($"옛다, {Han(won)} 원.", $"자, {Han(won)} 원. 과자 사 먹어."); yield return W(.5f); var c = O + Ax * 1.02f - Rt * .30f; c.y = .02f; var coin = Lump(new Color32(206, 208, 206, 255), new Vector3(.026f, .0015f, .026f), true, .9f); coin.position = c; Snd("tin", .35f, 1.3f); me.Go(Acting.Squat, 3.4f); me.See(c); yield return Hand(c + Vector3.up * .02f, .4f); coin.SetParent(b.palm, true); Snd("ting", .4f); yield return W(.12f); me.Go(Acting.Stand, 3); yield return Drop(.3f); Destroy(coin.gameObject); Purse.Money(won); me.Off(); Say(won >= 300 ? "앗싸!" : "애걔, 더 밟을걸.");

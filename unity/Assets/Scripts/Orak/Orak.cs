@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // 오락실 기계랑 피시방 자리. 앉아서 손잡이를 잡고 화면 속 게임(Pan)을 함. 아무도 안 하면 혼자 돌아가고, player가 있으면 그 애가 하는 중이라 못 앉음
-public class Orak : Thing
+public partial class Orak : Thing
 {
     public string kind = "별똥대", body = "cab"; public Renderer screen; public Transform stick, wheel, mouse; public Transform[] btn = new Transform[0]; public Texture2D sheet; public TextAsset rects; public AudioSource speaker; public int price = 100; public FolkAnim player, mate; public Vector3 stand; public Vector3[] by = new Vector3[0];
     Pan g; PanBa ba; readonly System.Collections.Generic.Dictionary<string, Pan> disk = new System.Collections.Generic.Dictionary<string, Pan>(); Vector2 cur = new Vector2(128, 96), nudge; static float paid; public static void Free(float sec) => paid += sec; Texture2D tex; Vector3[] btn0; Quaternion wheel0; Vector3 mouse0; float late, lean, push, press, press2, over; bool mine; static readonly int Map = Shader.PropertyToID("_BaseMap"), Tiling = Shader.PropertyToID("_BaseMap_ST"); static readonly System.Collections.Generic.Dictionary<string, float> hard = new System.Collections.Generic.Dictionary<string, float>(); Toucher boy;
@@ -27,7 +27,8 @@ public class Orak : Thing
         if (player) { var i = g.Robot(); if (g.mode == Pan.Mode.Over) { if ((over += dt) > 3.5f) { over = 0; g.Play(); } } g.Step(dt, i); Sit(player, 1); Hands(player, 1, i, dt); if (player.look != screen.transform) { if (!player.look || player.look.name != "화면 눈길") { var q = new GameObject("화면 눈길").transform; q.position = screen.bounds.center; player.look = q; } player.lookRange = 9; player.lookTilt = 55; } } else g.Step(dt, default);
         if ((late -= dt) > 0) return; late = d < 9 ? 1 / 24f : 1 / 10f; if (screen.isVisible) Show();
     }
-    void Show() { g.Draw(); var k = new Color32(4, 4, 6, 255); for (int i = 0; i < Pan.W; i++) g.px[i] = g.px[(Pan.H - 1) * Pan.W + i] = k; for (int i = 0; i < Pan.H; i++) g.px[i * Pan.W] = g.px[i * Pan.W + Pan.W - 1] = k; tex.SetPixels32(g.px); tex.Apply(false); }
+    void Show() { if (boardOn && g.mode == Pan.Mode.Demo) g.Board(rank, mark); else g.Draw(); Blit(); }
+    void Blit() { var k = new Color32(4, 4, 6, 255); for (int i = 0; i < Pan.W; i++) g.px[i] = g.px[(Pan.H - 1) * Pan.W + i] = k; for (int i = 0; i < Pan.H; i++) g.px[i * Pan.W] = g.px[i * Pan.W + Pan.W - 1] = k; tex.SetPixels32(g.px); tex.Apply(false); }
 
     public override Vector3 Mark => At(0, -.36f, Race ? 1.25f : 1.12f);
     public override float Far(Vector3 who) { if (player) return 1e9f; return Mathf.Min(D(stand, who), D(At(0, -SeatY, 0), who)); } static float D(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));

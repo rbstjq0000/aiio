@@ -26,6 +26,13 @@ public class ArtImport : AssetPostprocessor
         m.meshCompression = ModelImporterMeshCompression.Off;
     }
 
+    // 벌써 들여온 것까지 줄이기. ./shot.sh slim -
+    public static void Slim()
+    {
+        var l = new System.Collections.Generic.List<string>(); foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Art" })) { var p = AssetDatabase.GUIDToAssetPath(g); if (!Path.GetFileNameWithoutExtension(p).EndsWith("_M") || AssetImporter.GetAtPath(p) is not TextureImporter t) continue; if (t.GetPlatformTextureSettings("Standalone").maxTextureSize > 2048) l.Add(p); }
+        AssetDatabase.StartAssetEditing(); try { foreach (var p in l) AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceUpdate); } finally { AssetDatabase.StopAssetEditing(); } AssetDatabase.SaveAssets(); Debug.Log("[Slim] " + l.Count); EditorApplication.Exit(0);
+    }
+
     void OnPreprocessTexture()
     {
         if (!Ours) return;
@@ -38,8 +45,9 @@ public class ArtImport : AssetPostprocessor
         else if (n.EndsWith("_M")) { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromGrayScale; }
         bool face = n.EndsWith("_B") || n.StartsWith("pul_") || n.StartsWith("cham_") || n.Length > 3 && (n.EndsWith("_F") || n[n.Length - 3] == '_' && n[n.Length - 2] == 'F'); if (face) { t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = true; }
         var p = t.GetPlatformTextureSettings("Standalone");
-        p.overridden = true; p.maxTextureSize = 4096;
+        p.overridden = true; p.maxTextureSize = n.EndsWith("_M") ? 2048 : 4096;      // 반들거림이랑 그늘은 반만 해도 눈에 안 띔. 다 크게 두면 뽑은 파일이 4기가를 넘어서 안 켜짐
         p.format = n.EndsWith("_N") ? TextureImporterFormat.BC5 : n.EndsWith("_C") || n.EndsWith("_S") ? TextureImporterFormat.DXT1 : face ? TextureImporterFormat.BC7 : TextureImporterFormat.DXT5;
+        if (n.EndsWith("_ti_M")) { p.format = TextureImporterFormat.RGB24; t.mipmapEnabled = t.streamingMipmaps = false; t.anisoLevel = 1; if (n.StartsWith("boy") || n.StartsWith("deok")) p.maxTextureSize = 1024; }      // 옷본 자리는 줄이면 그림이 삐뚤어짐
         t.SetPlatformTextureSettings(p);
     }
 
@@ -54,7 +62,7 @@ public class ArtImport : AssetPostprocessor
         }
     }
 
-    public static bool IsFolk(string path) => path.Contains("/boy/") || path.Contains("/lady/") || path.Contains("/deok/") || path.Contains("/hyun/") || path.Contains("/eun/") || path.Contains("/bora/") || path.Contains("/dong/") || path.Contains("/soon/") || path.Contains("/min/") || path.Contains("/yun/") || path.Contains("/chul/") || path.Contains("/ajeo") || path.Contains("/baekho/") || path.Contains("/jujak/") || path.Contains("/hyeonmu/") || path.Contains("/son/");
+    public static bool IsFolk(string path) => path.Contains("/boy/") || path.Contains("/boy_gin/") || path.Contains("/lady/") || path.Contains("/deok/") || path.Contains("/hyun/") || path.Contains("/eun/") || path.Contains("/bora/") || path.Contains("/dong/") || path.Contains("/soon/") || path.Contains("/min/") || path.Contains("/yun/") || path.Contains("/chul/") || path.Contains("/ajeo") || path.Contains("/baekho/") || path.Contains("/jujak/") || path.Contains("/hyeonmu/") || path.Contains("/son/");
     internal static bool Chueok(string p) { foreach (var n in new[] { "chua", "chub", "chuc", "chud", "chue", "chuf", "chug", "nolx", "nolz", "gyox", "jorip", "gyo", "jipC", "nolA", "geune", "gyo_prop", "stand", "unP", "unQ", "geoQ", "jeonx", "danE", "geoT", "jipB" }) if (p.Contains($"/{n}/")) return true; return false; }      // 게임 안에서 떼어 내거나 비트는 것
     static bool Loose(string path) => path.Contains("/ddakji/") || path.Contains("/paeng/") || path.Contains("/yong/") || path.Contains("/gomu/") || path.Contains("/jiu/") || path.Contains("/baduk/") || path.Contains("/mini/") || path.Contains("/nolja/") || path.Contains("/dalja/") || path.Contains("/muk/") || path.Contains("/yoki/") || path.Contains("/cha/") || path.Contains("/bi/");
 }

@@ -22,7 +22,7 @@ public class Gicha : Ddwi
 
     protected override IEnumerator Rounds()
     {
-        score[0] = score[1] = 0; hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); Fresh_(); phase = "모임"; car.Clear(); tr.Clear(); clock = 75; live = false; sayT = 2; pair[0] = pair[1] = -1; gateT = 9; talk.Hint();
+        score[0] = score[1] = 0; hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); Fresh_(); phase = "모임"; car.Clear(); tr.Clear(); clock = story ? 42 : 75; live = false; sayT = 2; pair[0] = pair[1] = -1; gateT = 9; talk.Hint();
         foreach (var k in kid) { k.set = true; if (k.id > 2) car.Add(new Car { a = k.a, f = k.f, t = k.a.transform, k = k, s = k.scale, y = k.y, id = k.id, mouth = k.mouth, high = k.high }); } foreach (var a in more) { var m = a.GetComponent<AudioSource>(); if (!m) { m = a.gameObject.AddComponent<AudioSource>(); m.playOnAwake = false; } car.Add(new Car { a = a, f = a.folk, t = a.transform, s = a.transform.localScale.x, y = L(a.transform.position).y, id = 20 + car.Count, home = a.transform.position, turn = a.transform.rotation, mouth = m, high = .72f + .06f * (car.Count % 5) }); }
         var S = new[] { (new Vector2(-1.2f, -9.2f), 0f), (new Vector2(6.4f, -3.4f), 180f), (new Vector2(6.8f, -21.6f), 150f) }; for (int i = 0; i < 3; i++) { var T = new Train { head = kid[i], yaw = S[i].Item2 * Mathf.Deg2Rad, v = 0 }; kid[i].m.Stand(S[i].Item1, T.yaw); var back = -Dir(T.yaw); for (int q = 40; q >= 0; q--) T.path.Add(S[i].Item1 + back * q * .05f); tr.Add(T); kid[i].a.Go(Aptja); leg[i] = new Legs { dir = Dir(T.yaw) }; }
         // 흩어 놓기

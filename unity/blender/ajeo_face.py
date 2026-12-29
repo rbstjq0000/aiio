@@ -80,4 +80,58 @@ def appa(m='F', to='ajeo6'):
     f.save(to + '_' + m)
 
 
-if __name__ == '__main__': [os.makedirs(os.path.join(OUT, q), exist_ok=True) for q in ('ajeo', 'ajeo4', 'ajeo5', 'ajeo6', 'ajeo7', 'ajeo8', 'ajeo9', 'ajeo10')]; [(ajeo(m), ajeo(m, 'ajeo9'), ajum(m, 'ajeo10', '#b8574a'), ajum(m), sam(m), appa(m), appa(m, 'ajeo7'), ajum(m, 'ajeo8', '#c25a5e')) for m in ('F', 'B', 'F1', 'F2')]
+def eomma(m='F', to='ajeo11'):
+    """우리 엄마. 화장기 없이 쌍꺼풀만 또렷한 눈, 가는 눈썹, 눈가 잔주름. F 보통, B 눈 감음, F1 웃음, F2 깜짝, F3 한숨, F4 노려봄, F5 버럭"""
+    f = Face(); LN, HR = '#a05c42', '#3d2a22'
+    for s in (-1, 1):
+        f.ell((s * 61, 55), 18, 11, '#ea7c62', a=105, blur=6); x = s * 37
+        if m == 'B': arch(f, x, 77, 12, -4.2)
+        elif m == 'F1': arch(f, x, 75, 13, 7.8, 4.4); f.line([(x - 8, 66), (x, 64.4), (x + 8, 66)], 1.2, LN)
+        elif m == 'F2': f.ell((x, 80), 11.5, 12.6, '#fffaf0'); f.line([(x + math.cos(i / 20 * math.tau) * 11.5, 80 + math.sin(i / 20 * math.tau) * 12.6) for i in range(21)], 1.8, INK); f.ell((x, 80), 5.2, 6.2, INK); f.ell((x - 1.6, 82.6), 1.7, 1.7, '#fffaf0')
+        elif m == 'F3': dot(f, x, 75, 6.4, 6.4); f.line([(x - 12, 79 + s * 2.6), (x, 81.8), (x + 12, 79 - s * 2.6)], 3.0, INK); f.line([(x - 9, 65.5), (x, 63.6), (x + 9, 65.5)], 1.4, LN)
+        elif m == 'F4': dot(f, x, 76, 6.4, 6.4); f.line([(x - s * 13, 80), (x, 82.4), (x + s * 13, 86)], 3.8, INK); f.line([(x - 8, 66.6), (x, 65.2), (x + 8, 66.6)], 1.3, LN)
+        elif m == 'F5': f.fill([(x - s * 12, 79), (x, 86), (x + s * 13, 90), (x + s * 9, 72), (x - s * 5, 70)], '#fffaf0'); dot(f, x - s * .5, 78, 5.4, 6.2); f.line([(x - s * 13, 79), (x, 85.6), (x + s * 14, 91)], 4.2, INK)
+        else: dot(f, x, 77, 6.6, 8.0); f.line([(x - 12, 83.4), (x, 88), (x + 12, 83.4)], 2.4, INK)
+        if m in ('F', 'F3', 'F4'): f.line([(x - 11, 88.4 - (3.4 if m == 'F3' else 0)), (x, 92.6 - (4.4 if m == 'F3' else 0)), (x + 11, 88.4 - (3.4 if m == 'F3' else 0))], 1.3, LN); f.line([(x + s * 11, 84), (x + s * 16.5, 88)], 1.9, INK)
+        a, h, c = {'F1': (103, 111, 104), 'F2': (110, 119, 111), 'F3': (105, 104, 95), 'F4': (92, 101, 108), 'F5': (91, 102, 111)}.get(m, (101, 107, 100)); f.line([(s * 19, a), (s * 37, h), (s * 56, c)], lambda t: 1.8 + 2.4 * math.sin(max(.05, min(.95, t)) * math.pi), HR)
+        f.line([(s * 30, 51), (s * 35.5, 43), (s * 34.5, 35)], 1.3, LN, a=190)
+        for u, v in ((82, 86), (76, 76)): f.line([(s * 60, u), (s * 66.5, v)], 1.1, LN, a=170)
+    f.line([(-7, 60), (0, 56.4), (7, 60)], 1.9, LN)
+    if m in ('F4', 'F5'): [f.line([(s * 4.6, 103), (s * 3.8, 95)], 1.5, LN) for s in (-1, 1)]
+    if m == 'F1': mouth(f, [(-24, 41), (0, 36), (24, 41), (18, 23), (0, 16), (-18, 23)], 8, 7)
+    elif m == 'F2': mouth(f, [(0, 39), (9, 35), (10, 25), (0, 18), (-10, 25), (-9, 35)], 0, 5)
+    elif m == 'F3': f.line([(-15, 30), (-5, 33.4), (5, 33.2), (15, 29.4)], lambda t: 2.0 + 2.2 * math.sin(t * math.pi), '#b45a50')
+    elif m == 'F4': f.line([(-16, 31), (0, 33.6), (16, 31)], lambda t: 2.2 + 2.0 * math.sin(t * math.pi), '#b45a50'); f.line([(-19, 34), (-16, 28)], 1.4, LN); f.line([(19, 34), (16, 28)], 1.4, LN)
+    elif m == 'F5': mouth(f, [(-20, 45), (0, 47), (20, 45), (25, 28), (14, 14), (0, 12), (-14, 14), (-25, 28)], 8, 9)
+    else: f.line([(-17, 34), (-6, 31.4), (6, 31.4), (17, 34.4)], lambda t: 2.2 + 2.6 * math.sin(t * math.pi), '#b45a50')
+    f.save(to + '_' + m)
+
+
+def hyeong(m='F', to='ajeo16', big=False):
+    """동네 중학생 형. F 심드렁, B 눈 감음, F1 비웃음, F2 깜짝, F4 노려봄. big은 눈 작고 눈썹 굵은 큰 형"""
+    f = Face(); LN, HR = ('#8f5236', '#241d1a') if big else ('#a5674a', '#33241d'); R = random.Random(21 if big else 4); x0 = 40 if big else 37; r = 5.0 if big else 6.2
+    for s in (-1, 1):
+        f.ell((s * 63, 52), 16, 9, '#d8765a', a=60, blur=6); x = s * x0
+        if m == 'B': arch(f, x, 77, 11, -3.4)
+        elif m == 'F1': arch(f, x, 75, 12, 5.8, 4.2)
+        elif m == 'F2': f.ell((x, 79), 10.5, 11.5, '#fffaf0'); f.line([(x + math.cos(i / 20 * math.tau) * 10.5, 79 + math.sin(i / 20 * math.tau) * 11.5) for i in range(21)], 1.8, INK); f.ell((x, 79), 4.6, 5.4, INK)
+        elif m == 'F4': dot(f, x, 75, r, r - .6); f.line([(x - s * 13, 78), (x, 81), (x + s * 13, 86)], 4.0, INK)
+        else: dot(f, x, 75, r, r - .2); f.line([(x - s * 13, 80), (x, 81.5), (x + s * 13, 83)], 3.8, INK); f.line([(x - 8, 66.5), (x, 65), (x + 8, 66.5)], 1.3, LN)
+        a, h, c = {'F1': (99, 107, 103), 'F2': (106, 114, 107), 'F4': (90, 100, 106)}.get(m, (97, 102, 101)); lift = 5 if m == 'F' and s > 0 and not big else 0; w0, w1 = (4.0, 5.0) if big else (2.4, 3.6); f.line([(s * 18, a + lift * .4), (s * 38, h + lift), (s * 59, c + lift * .4)], lambda t: w0 + w1 * math.sin(max(.05, min(.95, t)) * math.pi) ** .6, HR)
+    for i in range(9 if big else 14):      # 여드름
+        s = R.choice((-1, 1)); x, z = (s * R.uniform(44, 72), R.uniform(34, 58)) if i % 3 else (R.uniform(-34, 34), R.uniform(112, 124)); k = R.uniform(1.3, 2.2); f.ell((x, z), k, k, '#d2604c', a=190); f.ell((x - .4, z + .5), k * .35, k * .35, '#f6d2b0', a=200)
+    if big:      # 이제 막 나는 콧수염
+        for i in range(46): x, z = R.uniform(-22, 22), 45 + R.uniform(-2.6, 2.6); f.ell((x, z), .8, 1.3, '#4a3830', a=120)
+    f.line([(-9, 60), (0, 55.6), (9, 60)], 2.0, LN)
+    if m == 'F1': mouth(f, [(-20, 36), (0, 33), (24, 42), (18, 26), (0, 22), (-12, 27)], 5, 5)
+    elif m == 'F2': mouth(f, [(0, 38), (9, 34), (10, 25), (0, 19), (-10, 25), (-9, 34)], 0, 5)
+    elif m == 'F4': f.line([(-17, 28), (-5, 32), (7, 32), (17, 29)], lambda t: 2.2 + 2.0 * math.sin(t * math.pi), LIP)
+    elif big: f.line([(-15, 31), (0, 32), (15, 31)], lambda t: 2.2 + 1.8 * math.sin(t * math.pi), LIP)
+    else: f.line([(-15, 30), (-3, 31), (9, 33), (18, 37)], lambda t: 1.9 + 1.7 * math.sin(t * math.pi), LIP)
+    f.save(to + '_' + m)
+
+
+if __name__ == '__main__': 
+    if 'hyeong' in sys.argv: [os.makedirs(os.path.join(OUT, q), exist_ok=True) for q in ('ajeo16', 'ajeo17')]; [(hyeong(m), hyeong(m, 'ajeo17', True)) for m in ('F', 'B', 'F1', 'F2', 'F4')]; sys.exit()
+    if 'eomma' in sys.argv: os.makedirs(os.path.join(OUT, 'ajeo11'), exist_ok=True); [eomma(m) for m in ('F', 'B', 'F1', 'F2', 'F3', 'F4', 'F5')]; sys.exit()
+    [os.makedirs(os.path.join(OUT, q), exist_ok=True) for q in ('ajeo', 'ajeo4', 'ajeo5', 'ajeo6', 'ajeo7', 'ajeo8', 'ajeo9', 'ajeo10')]; [(ajeo(m), ajeo(m, 'ajeo9'), ajum(m, 'ajeo10', '#b8574a'), ajum(m), sam(m), appa(m), appa(m, 'ajeo7'), ajum(m, 'ajeo8', '#c25a5e')) for m in ('F', 'B', 'F1', 'F2')]

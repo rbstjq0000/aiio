@@ -25,7 +25,7 @@ public class Eungwon : Undong
         // 하나, 삼삼칠
         yield return Title("삼삼칠 박수"); yield return Clap337(0, 1); yield return Clap337(1, 1); yield return Title("응원 술 흔들기"); yield return Dance(); yield return Clap337(1, 2); yield return Title("파도타기"); yield return Wave_(); yield return His_wave();
         live = false; bool win = us >= them; score[win ? 0 : 1] = 1; hard = Mathf.Clamp(hard + (win ? .12f : -.12f), .05f, .95f); last = $"{bouts + 1}판 {(win ? "이김" : "짐")} {us:0}:{them:0}, 딱 {perfect} 비슷 {good} 놓침 {miss} 술 {moves}/8 파도 {waves:0.0}/3 야유 {heckle} 헛야유 {bad}"; phase = "겨룸"; talk.Hint(); hud.Cards(null); hud.Tag($"우리 {us:0}, 백군 {them:0}", "어디가 더 컸나"); Sam("자, 양쪽 다 같이 소리 질러!"); gwan.Up(0, Mathf.Clamp01(.45f + us / 90), 3); gwan.Up(1, Mathf.Clamp01(.45f + them / 90), 3); Shout(Deok, "백군 이겨라아아!"); StartCoroutine(After(.2f, () => Shout(My, "청군 이겨라아아!"))); yield return Run(2.4f); Play(Whistle, .5f);
-        yield return Team(win, win ? "청군이 더 크다!" : "백군이 더 크다", win ? new[] { "너네 쪽엔 스피커 숨겼지?", "일 학년들이 안 했어.", "나 목 쉬었어. 어제부터." } : new[] { "봐, 우리가 더 크지.", "너네 박수 다 틀렸어.", "우리 파도타기 봤어?" });
+        yield return Team(win, win ? "청군 승!" : "백군 승!", win ? new[] { "너네 쪽엔 스피커 숨겼지?", "일 학년들이 안 했어.", "나 목 쉬었어. 어제부터." } : new[] { "봐, 우리가 더 크지.", "너네 박수 다 틀렸어.", "우리 파도타기 봤어?" });
     }
     protected override void Wipe() { foreach (var k in kid) k.set = false; hud.Cards(null); hud.low = false; pom.Clear(); base.Wipe(); }
     IEnumerator Title(string s) { phase = s; hud.Cards(null); talk.Hint(); hud.Big(s, 1.0f, Cream); Play(Whistle, .35f); yield return Run(1.25f); }

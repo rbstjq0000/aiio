@@ -337,7 +337,7 @@ public static class BuildSuper
 
     // ── 딱지판 ── 이음매 없는 시멘트 한 칸 위
     const float StageX = 2.2f, StageY = -3.0f;
-    static readonly string[] Papers = { "cal", "milk", "test", "snack", "book", "king" };
+    public static readonly string[] Papers = { "cal", "milk", "test", "snack", "book", "king" };
 
     // 평상 앞 음료 상자. 엎어 놓고 바둑판을 폄
     const float AlkX = -.35f, AlkY = -4.95f;
@@ -419,11 +419,17 @@ public static class BuildSuper
     internal static TMPro.TMP_FontAsset Letters()
     {
         const string p = "Assets/Ui/Nanum.asset"; var set = new SortedSet<char>(Enumerable.Range(32, 95).Select(i => (char)i)) { '…', '“', '”', '·' };
-        foreach (var f in Directory.GetFiles("Assets/Scripts", "*.cs").Concat(Directory.GetFiles("Assets/Scripts/Ddak", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Matdae", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Orak", "*.cs")).Append("Assets/Editor/BuildPlaces.cs")) foreach (var c in File.ReadAllText(f)) if (c >= '가' && c <= '힣') set.Add(c);
+        foreach (var f in Directory.GetFiles("Assets/Scripts", "*.cs").Concat(Directory.GetFiles("Assets/Scripts/Ddak", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Matdae", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Orak", "*.cs")).Concat(Directory.GetFiles("Assets/Scripts/Iyagi", "*.cs")).Concat(Directory.Exists("Assets/Resources/Iyagi") ? Directory.GetFiles("Assets/Resources/Iyagi", "*.txt") : new string[0]).Append("Assets/Scripts/Ttwi/EolIyagi.cs").Append("Assets/Editor/BuildPlaces.cs")) foreach (var c in File.ReadAllText(f)) if (c >= '가' && c <= '힣') set.Add(c);
         var all = new string(set.ToArray()); var old = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p); if (old && old.atlasTextures.Length == 1 && all.All(c => old.HasCharacter(c))) return old;
-        AssetDatabase.DeleteAsset(p); TMPro.TMP_FontAsset a = null; bool ok = false; string miss = null; int size = 52;
+        TMPro.TMP_FontAsset a = null; bool ok = false; string miss = null; int size = 52;
         for (; size > 34; size -= 2) { a = TMPro.TMP_FontAsset.CreateFontAsset("C:/Windows/Fonts/NanumGothic.ttf", 0, size, 6, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048); a.isMultiAtlasTexturesEnabled = false; ok = a.TryAddCharacters(all, out miss); if (ok) break; }      // 한 장에 다 들어갈 때까지 글자를 줄임
-        a.name = "Nanum"; AssetDatabase.CreateAsset(a, p); a.atlasTexture.name = "Nanum Atlas"; a.material.name = "Nanum Material"; AssetDatabase.AddObjectToAsset(a.atlasTexture, a); AssetDatabase.AddObjectToAsset(a.material, a);
+        // 있던 것은 지우지 말고 속만 바꿈. 그래야 벌써 짜 둔 장면에서도 새 글자가 나옴
+        if (old && old.atlasTextures.Length == 1 && old.material)
+        {
+            var tex = old.atlasTextures[0]; var mat = old.material; a.atlasPopulationMode = TMPro.AtlasPopulationMode.Static; EditorUtility.CopySerialized(a.atlasTextures[0], tex); tex.name = "Nanum Atlas"; EditorUtility.CopySerialized(a, old); old.name = "Nanum"; old.atlasTextures = new[] { tex }; old.material = mat; mat.SetTexture("_MainTex", tex); foreach (var k in new[] { "_GradientScale", "_TextureWidth", "_TextureHeight" }) mat.SetFloat(k, a.material.GetFloat(k)); mat.SetFloat("_FaceDilate", .22f); mat.SetFloat("_WeightNormal", 0); old.ReadFontAssetDefinition();
+            EditorUtility.SetDirty(tex); EditorUtility.SetDirty(mat); EditorUtility.SetDirty(old); AssetDatabase.SaveAssets(); Debug.Log("[Build] 글꼴 제자리 " + all.Length + "자 크기 " + size + " " + ok + (string.IsNullOrEmpty(miss) ? "" : " 없음 " + miss)); return old;
+        }
+        AssetDatabase.DeleteAsset(p); a.name = "Nanum"; AssetDatabase.CreateAsset(a, p); a.atlasTexture.name = "Nanum Atlas"; a.material.name = "Nanum Material"; AssetDatabase.AddObjectToAsset(a.atlasTexture, a); AssetDatabase.AddObjectToAsset(a.material, a);
         a.atlasPopulationMode = TMPro.AtlasPopulationMode.Static; a.material.SetFloat("_FaceDilate", .22f); a.material.SetFloat("_WeightNormal", 0); EditorUtility.SetDirty(a); AssetDatabase.SaveAssets(); Debug.Log("[Build] 글꼴 " + all.Length + "자 크기 " + size + " " + a.atlasTextures.Length + "장 " + ok + (string.IsNullOrEmpty(miss) ? "" : " 없음 " + miss)); return AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(p);
     }
 

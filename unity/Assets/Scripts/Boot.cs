@@ -9,7 +9,7 @@ static class Boot
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Go()
     {
-        if (Application.isEditor) return; QualitySettings.vSyncCount = 1; QualitySettings.maxQueuedFrames = 1; bool walk = false, test = false, bare = false; foreach (var a in Environment.GetCommandLineArgs()) { walk |= a == "-walktest"; bare |= a == "-clean"; test |= a == "-ddaktest" || a == "-matdae" || a == "-noritest" || a == "-ttwi" || a == "-eol"; }
+        if (Application.isEditor) return; QualitySettings.vSyncCount = 1; QualitySettings.maxQueuedFrames = 1; bool walk = false, test = false, bare = false; foreach (var a in Environment.GetCommandLineArgs()) { walk |= a == "-walktest"; bare |= a == "-clean"; test |= a == "-ddaktest" || a == "-matdae" || a == "-noritest" || a == "-ttwi" || a == "-eol" || a == "-iyagi"; }
         if (!walk && !test) return; Test = true; Clean = bare; Debug.developerConsoleEnabled = false; QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; AudioListener.volume = walk ? Low : 0; var d = Screen.mainWindowDisplayInfo; Screen.MoveMainWindowTo(d, new Vector2Int(d.width - 200, d.height - 140));
     }
     public static bool Test;       // 시험으로 켠 창. 마우스를 안 붙잡고, 맞춰 둔 속도랑 소리를 안 건드림

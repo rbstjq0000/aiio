@@ -39,7 +39,7 @@ public class IceBox : Thing
             // 처음엔 고무가 붙어서 안 열리다가 확 젖혀짐. 손은 닿는 데까지만 밀고 뗌
             Lid(Mathf.Pow(Ease(u), 1.5f)); if (u < .5f) g.at = Handle; g.w = 1 - Ease(Mathf.Clamp01((u - .45f) / .4f)); b.tiptoe = .35f + .65f * Mathf.Sin(u * Mathf.PI);
         });
-        t.Lady(false, "하나만 꺼내라.", "맨 밑에 게 제일 시원하다, 얘.", "휘젓지 마라. 다 녹는다.", "이백 원이다, 얘."); float at = b.tiptoe;
+        if (gift) t.Lady(false, "하나만 꺼내라.", "맨 밑에 게 제일 시원하다, 얘.", "휘젓지 마라. 다 녹는다."); else t.Lady(false, "하나만 꺼내라.", "맨 밑에 게 제일 시원하다, 얘.", "휘젓지 마라. 다 녹는다.", "이백 원이다, 얘."); float at = b.tiptoe;
         yield return Over(.26f, u => { Rim(t, Ease(u)); b.lean = Mathf.Lerp(12, 27, Ease(u)); b.tiptoe = Mathf.Lerp(at, .75f, Ease(u)); });
         t.talk.Hint("A D", "고르기", "E", "꺼내기", "Esc", "닫기"); float time = 0; bool took = false, moved = false, nag = false;
         while (true)

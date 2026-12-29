@@ -10,6 +10,7 @@ public class Momjit : MonoBehaviour
     [System.NonSerialized] public readonly float[] Want = { Auto, Auto };      // 손가락 쥔 정도. 0번이 자기 오른손
     [System.NonSerialized] public readonly bool[] Point = new bool[2];         // 검지만 폄
     [System.NonSerialized] public readonly float[] Up = new float[2];            // 손목을 젖혀서 손끝이 위, 손바닥이 앞을 보게. 밀 때나 손뼉 맞출 때 1
+    [System.NonSerialized] public readonly float[] Cup = new float[2];           // 손바닥을 위로. 받으려고 내민 손
     [System.NonSerialized] public float crisp;                                  // 1이면 손을 안 다듬고 준 자리에 바로 댐
 
     class Arm
@@ -88,7 +89,7 @@ public class Momjit : MonoBehaviour
             // 손바닥. 한 손으로 낮은 데를 만질 땐 엎음
             float flat = reach > 0 && !both && !full ? reach * (1 - Ss(h, -.25f, .05f)) * (1 - Mathf.Abs(fl.y) * .7f) : 0; var pn = dl * a.palm; var dn = Vector3.ProjectOnPlane(Vector3.down, fd); float turn = dn.sqrMagnitude > .02f ? Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), dn, fd), -65, 65) * flat : 0; 
             float face = (1 - reach) * (full ? 0 : 1) * Ss(h, .35f, .75f); if (face > 0) { var fw = Vector3.ProjectOnPlane(body * Vector3.forward, fd); if (fw.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), fw, fd), -95, 95), face); }      // 번쩍 든 손은 손바닥이 앞을 봄
-            if (Up[i] > 0 && dn.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), dn, fd), -110, 110), Up[i] * reach); a.tw = Mathf.Lerp(a.tw, turn, 1 - Mathf.Exp(-9 * dt));
+            if (Up[i] > 0 && dn.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), dn, fd), -110, 110), Up[i] * reach); if (Cup[i] > 0 && dn.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), -dn, fd), -160, 160), Cup[i] * reach); a.tw = Mathf.Lerp(a.tw, turn, 1 - Mathf.Exp(-9 * dt));
             // 누를 땐 검지 끝, 집을 땐 두 손가락 사이를 자리에 맞춤
             a.toTip = Mathf.MoveTowards(a.toTip, Point[i] && reach > .05f ? 1 : 0, dt * 6); a.toNip = Mathf.MoveTowards(a.toNip, pinch[i] && reach > .05f ? 1 : 0, dt * 6); var grip = Vector3.Lerp(Vector3.Lerp(a.grip, a.nip, Ss(a.toNip, 0, 1)), a.tip, Ss(a.toTip, 0, 1));
             // ── 맞춤 ── 손목이 꺾인 만큼 팔을 다시 접어서 손 가운데가 자리에 닿게

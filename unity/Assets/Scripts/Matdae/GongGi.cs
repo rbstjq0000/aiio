@@ -6,8 +6,10 @@ public static class GongGi
 {
     public const int Days = 7, Items = 3;
     [System.Serializable] public class Data { public int day, level = 1, exp, gold = 1, cash, armor, job, debt, clear = -1, quest, loop, own = 1, wp, key; public int[] face = { 0, 1, 1, 2, 2, 3 }; public int[] item = new int[Items]; public int[] stamp = new int[Days]; public bool drawn, met; }
-    static Data d; public static Data D { get { if (d == null) { var s = Purse.memo ? "" : PlayerPrefs.GetString("공책", ""); d = s == "" ? new Data() : JsonUtility.FromJson<Data>(s); } return d; } }
-    public static void Save() { if (!Purse.memo) { PlayerPrefs.SetString("공책", JsonUtility.ToJson(D)); PlayerPrefs.Save(); } }
+    static Data d; public static Data D { get { if (d == null) { var s = Purse.memo ? "" : PlayerPrefs.GetString("공책RPG", ""); d = s == "" ? new Data() : JsonUtility.FromJson<Data>(s); } return d; } }
+    // 이야기에서 하는 건 따로. 하던 것도, 그려 둔 것도 안 건드림
+    static bool guest; static Data kept; static Texture2D line0, col0; public static void Guest(bool on) { if (on == guest) return; if (on) { kept = D; line0 = line; col0 = col; d = new Data { met = true }; line = col = null; } else { d = kept; line = line0; col = col0; } guest = on; }
+    public static void Save() { if (guest) return; if (!Purse.memo) { PlayerPrefs.SetString("공책RPG", JsonUtility.ToJson(D)); PlayerPrefs.Save(); } }
     public static void New(int loop) { bool drawn = D.drawn; d = new Data { loop = loop, drawn = drawn, met = true }; Save(); }
 
     // ── 무기 ── 덕배가 그려서 내놓는 것. 처음 둘 말고는 진짜 물건이랑 바꾸거나(swap 물건 번호) 캐쉬로 삼. day째 장부터 나옴
@@ -38,12 +40,12 @@ public static class GongGi
     public const int Pix = 384; static Texture2D line, col; static string Dir => Path.Combine(Application.persistentDataPath, "공책");
     public static bool Mine(out Texture2D l, out Texture2D c)
     {
-        l = line; c = col; if (line) return true; if (Purse.memo || !File.Exists(Path.Combine(Dir, "나선.png"))) return false;
+        l = line; c = col; if (line) return true; if (guest || Purse.memo || !File.Exists(Path.Combine(Dir, "나선.png"))) return false;
         Texture2D Load(string n) { var t = new Texture2D(2, 2, TextureFormat.RGBA32, true); t.LoadImage(File.ReadAllBytes(Path.Combine(Dir, n))); t.wrapMode = TextureWrapMode.Clamp; return t; } l = line = Load("나선.png"); c = col = Load("나색.png"); return true;
     }
     public static void Keep(Color32[] ln, Color32[] cl)
     {
-        Texture2D Make(Color32[] p) { var t = new Texture2D(Pix, Pix, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp }; t.SetPixels32(p); t.Apply(true); return t; } line = Make(ln); col = Make(cl); D.drawn = true; Save(); if (Purse.memo) return; Directory.CreateDirectory(Dir); File.WriteAllBytes(Path.Combine(Dir, "나선.png"), line.EncodeToPNG()); File.WriteAllBytes(Path.Combine(Dir, "나색.png"), col.EncodeToPNG());
+        Texture2D Make(Color32[] p) { var t = new Texture2D(Pix, Pix, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp }; t.SetPixels32(p); t.Apply(true); return t; } line = Make(ln); col = Make(cl); D.drawn = true; Save(); if (guest || Purse.memo) return; Directory.CreateDirectory(Dir); File.WriteAllBytes(Path.Combine(Dir, "나선.png"), line.EncodeToPNG()); File.WriteAllBytes(Path.Combine(Dir, "나색.png"), col.EncodeToPNG());
     }
     public static void Forget() { line = col = null; D.drawn = false; }
 }

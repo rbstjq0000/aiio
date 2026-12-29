@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 오락기 화면. 여기에 게임을 얹음. 왼쪽 위가 0,0이고 한 점씩 직접 찍음. 글자는 Assets/Ui/pan.png (blender/labels9.py)
-public abstract class Pan
+public abstract partial class Pan
 {
     public const int W = 256, H = 192; public enum Mode { Demo, Play, Over }
     public struct In { public Vector2 move; public bool a, b, ad, bd, cl, ho, rc; public Vector2 m, d; }      // a 첫 단추, b 둘째 단추. ad, bd는 막 누른 순간. 피시방: m 마우스 자리, d 마우스가 간 만큼, cl 막 누름, ho 누르고 있음, rc 오른쪽
@@ -30,6 +30,9 @@ public abstract class Pan
         if (mode == Mode.Demo) { Dim(.45f); Mid("t" + Title, 34); if (best > 0) Pair("best", best, 100, Y_); if (blink) Mid(Coin, 128); }
         else if (mode == Mode.Over) { Dim(.30f); Mid(won ? "win" : Title == 1 || Title >= 4 && Title < 10 && Title != 7 && Title != 8 ? "lose" : "over", 40); Pair("score", score, 84, Wh); Pair("best", best, 104, Y_); if (record && score > 0 && blink) Mid("rec", 128); }
     }
+
+    // 이어 할지 묻는 숫자
+    public void Count(int n) { Dim(.45f); Num(n, W / 2 - (n > 9 ? 40 : 20), 46, n < 4 ? Rd : Y_, 0, 5); if (n % 2 == 0) Mid("coin", 148); }
 
     // ── 그리기 ──
     protected static readonly Color32 Y_ = C(255, 214, 90), Wh = C(255, 255, 255), Bk = C(12, 12, 18), Rd = C(232, 70, 58), Sk = C(240, 190, 150); protected static Color32 C(int r, int g, int b) => new Color32((byte)r, (byte)g, (byte)b, 255);

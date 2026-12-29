@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e67e574af57508f419d5328195808189, type: 3}
+  m_Name: art
+  m_EditorClassIdentifier: Assembly-CSharp::IyArt
+  bubble: {fileID: 21300000, guid: e8c2b426b365e3f408db33abbd3c07b1, type: 3}
+  key: {fileID: 21300000, guid: ab76b9fbd833d4d4ba24d25244c75333, type: 3}
+  tail: {fileID: 21300000, guid: 1b3cb15534ad72245b8332b7e3e8e803, type: 3}
+  font: {fileID: 11400000, guid: 076409b069c687646bf918b884a5e0ab, type: 2}
+  plain: {fileID: 2100000, guid: 324c47f87ef78e9439359dc7ea73d5ec, type: 2}
+  puff: {fileID: 2100000, guid: f844d9e146ce82641b176f88c6829821, type: 2}
+  step: {fileID: 0}
+  ti:
+  - {fileID: 2800000, guid: 930ca119c90d7534e96b70f98450ee6f, type: 3}
+  - {fileID: 2800000, guid: b3f1ce793802790428f9dc989bee5379, type: 3}
+  - {fileID: 2800000, guid: c47ec527967b5324284dacc27b6e0cc2, type: 3}
+  - {fileID: 2800000, guid: dcd46487e6663c14bbf51c85a9692ab7, type: 3}
+  - {fileID: 2800000, guid: cb85d6975f6a3fd41bd085a1edaa1c33, type: 3}
+  - {fileID: 2800000, guid: d3f21bcb5ab42a44097aa35b8045cd13, type: 3}
+  - {fileID: 2800000, guid: 5f81231b879840d40adec4b6a6096e77, type: 3}
+  - {fileID: 2800000, guid: 5d9278e2ccf8072448c82095147f775b, type: 3}
+  - {fileID: 2800000, guid: ed131a6ad2c893140af5d23bae75fa8b, type: 3}
+  - {fileID: 2800000, guid: 7308539f63c95d2429cf6cf0b690344b, type: 3}
+  - {fileID: 2800000, guid: 68d891d8f0700944f8c83ddab614b4df, type: 3}
+  - {fileID: 2800000, guid: 545e903b903fcd845985d793ac8d710c, type: 3}
+  geo:
+  - {fileID: 2800000, guid: 62f56311a7978e746bb84576c1c3ede1, type: 3}
+  - {fileID: 2800000, guid: 403efe533e9f8f4479e11aced2f6afda, type: 3}
+  - {fileID: 2800000, guid: 60844171b7ff23b45bbfcfed32ea9d03, type: 3}
+  - {fileID: 2800000, guid: 30dbaa90323d8874ba5d23f20d56cc0c, type: 3}
+  yang:
+  - {fileID: 2800000, guid: 69e2eefcdcb144e48870c2ee4acaabbb, type: 3}
+  - {fileID: 2800000, guid: 1ab54119bb672114cb561e319fdc47ff, type: 3}
+  - {fileID: 2800000, guid: de5386c4b77afbf4bb0d3de4f0f9f7d1, type: 3}
+  - {fileID: 2800000, guid: 53afc482dc69d26439e37aad802b7cee, type: 3}
+  ban:
+  - {fileID: 2800000, guid: 1766ac8b359fcd04087c41c3ee0c5c0a, type: 3}
+  - {fileID: 2800000, guid: b71e2c6010ff0bd4eb49476f9e2556ba, type: 3}
+  - {fileID: 2800000, guid: 7cefee9cb7591d0408bb775f371695d3, type: 3}
+  - {fileID: 2800000, guid: 72730810f1cb10d41b40f79ab582a421, type: 3}
+  - {fileID: 2800000, guid: 88bd46fb002c5ba4bbea2ddf1e5d7a3a, type: 3}
+  - {fileID: 2800000, guid: 4b2d383dc98233348baccc115ff75908, type: 3}
+  ttf: {fileID: 12800000, guid: c5ce10da3260e8949a4c96e4457903f3, type: 3}
+  cut: {fileID: 2100000, guid: 4729b997fa20c0943a746a0a9679cb8c, type: 2}
+  tape: {fileID: 2100000, guid: 12949f2ebb715b34eb34cf233f1c368f, type: 2}
+  sheet: {fileID: 2100000, guid: 4e76ecfac076f3241bbaf9243c9e53e3, type: 2}
+  card: {fileID: 2100000, guid: f94465f8ad5af1d4dace165d7f4b6c0f, type: 2}
+  shapes:
+  - {fileID: -375755033297820130, guid: 607617ebfd388c447870b9908e88b6e1, type: 3}
+  - {fileID: -8181280836957388848, guid: 607617ebfd388c447870b9908e88b6e1, type: 3}
+  - {fileID: 4104487445037331054, guid: 607617ebfd388c447870b9908e88b6e1, type: 3}
+  - {fileID: 8192385414036414117, guid: 607617ebfd388c447870b9908e88b6e1, type: 3}
+  - {fileID: -1297550560237214917, guid: 607617ebfd388c447870b9908e88b6e1, type: 3}
+  - {fileID: 481497255511050463, guid: 607617ebfd388c447870b9908e88b6e1, type: 3}
+  gin: {fileID: 4451985386827787247, guid: 470825b653d6a5f4c8b84f131e5b85b9, type: 3}
+  ginBone:
+  - Root
+  - Hips
+  - Spine
+  - Chest
+  - Head
+  - Tuft
+  - CheekL
+  - CheekR
+  - Jaw
+  - ArmUL
+  - ArmLL
+  - HandL
+  - IdxAL
+  - IdxBL
+  - FinAL
+  - FinBL
+  - ThumbL
+  - ArmUR
+  - ArmLR
+  - HandR
+  - IdxAR
+  - IdxBR
+  - FinAR
+  - FinBR
+  - ThumbR
+  - LegUL
+  - LegLL
+  - FootL
+  - LegUR
+  - LegLR
+  - FootR
+  ginMap:
+  - {fileID: 2800000, guid: 23e981a53f7306f4ca328429ac81bfc7, type: 3}
+  - {fileID: 2800000, guid: 0264afb09b902a94cb9011b42cedbcf3, type: 3}
+  ice:
+  - {fileID: 2800000, guid: d95cad837ed6f5844a85af370762f969, type: 3}
+  - {fileID: 2800000, guid: fa8669ca3f11ab04da67436693397b41, type: 3}
+  - {fileID: 2800000, guid: d698a8043dc6ff546805e16ec235f640, type: 3}
+  - {fileID: 2800000, guid: de256e823e779f6428302559a3f12af2, type: 3}

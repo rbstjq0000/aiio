@@ -25,7 +25,7 @@ public abstract class Noli : Duel
     protected void Count() { if (marks != null && marks.Length > 1) for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, Goal, s, i => new Color(1, 1, 1, i < score[w] ? 1 : .22f), 64); } }
     protected override IEnumerator Play()
     {
-        hud.TagUp(true); while (true) { if (marks != null && marks.Length > 1 && hud.icons != marks) { icons = hud.icons; hud.icons = marks; } score[0] = score[1] = 0; Count(); me.Face(0); him.Face(0); yield return Match(); bouts++; if (Once) yield break; phase = "끝"; talk.Hint("E", "한 판 더", "Esc", "그만하기"); while (!Pad.Use) yield return null; talk.Hint(); }
+        hud.TagUp(true); while (true) { if (marks != null && marks.Length > 1 && hud.icons != marks) { icons = hud.icons; hud.icons = marks; } score[0] = score[1] = 0; Count(); me.Face(0); him.Face(0); yield return Match(); bouts++; if (story) winner = score[0] > score[1] ? 0 : score[0] < score[1] ? 1 : -1; if (Once || story) yield break; phase = "끝"; talk.Hint("E", "한 판 더", "Esc", "그만하기"); while (!Pad.Use) yield return null; talk.Hint(); }
     }
     protected abstract IEnumerator Match();
     protected override void Clean() { if (icons != null) { hud.icons = icons; icons = null; } Wipe(); hud.TagUp(false); }

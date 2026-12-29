@@ -38,7 +38,7 @@ public class Alkka : Duel
         for (int i = 0; i < 4; i++) Add(W(new Vector3((i % 2 * 2 - 1) * .22f, 0, (i / 2 * 2 - 1) * .235f)), .80f); if (!phase.StartsWith("0겨") && phase != "모양") { Who(0); Who(1); }
     }
 
-    protected override IEnumerator Play() { while (true) { yield return Match(); phase = "끝"; talk.Hint("E", "한 판 더", "Esc", "그만하기"); while (!Pad.Use) yield return null; talk.Hint(); } }
+    protected override IEnumerator Play() { while (true) { yield return Match(); if (story) { winner = rule.Winner; yield break; } phase = "끝"; talk.Hint("E", "한 판 더", "Esc", "그만하기"); while (!Pad.Use) yield return null; talk.Hint(); } }
 
     void Count() { for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, AlkkaRule.N, s == black ? 0 : 1, i => new Color(1, 1, 1, rule != null && i < rule.Left(w) ? 1 : .22f), 64); } }
     void Wipe() { foreach (var s in stone) if (s) Destroy(s.gameObject); stone.Clear(); }
@@ -150,7 +150,7 @@ public class Alkka : Duel
     {
         phase = "끝남"; games++; Home(0); Home(1); Eye(false); cam.To(new Vector3(0, .84f, -1.80f), new Vector3(0, .36f, 0), 38, 0); miss = Mathf.Clamp(miss + (w == 0 ? -.6f : w == 1 ? .4f : 0), 1.5f, 5); step[0] = step[1] = 0; if (w < 0) { hud.Big("비겼다", 1.8f, Cream); Snd("ting", .6f); Say(1, "둘 다 없네? 다시 해."); yield return new WaitForSeconds(2); yield break; }
         var b = Body(w); var o = Body(1 - w); hud.Big(w == 0 ? "이겼다" : "졌다", 2, w == 0 ? Gold : Pale); Snd(w == 0 ? "win" : "lose", .8f); b.Go(Acting.Cheer, 3, .5f); b.Face(2); o.Go(Acting.Sulk); o.Face(4); b.See(o.Head.position); o.See(b.Head.position); StartCoroutine(Hop(b, 3)); for (int i = 0; i < 3; i++) { puffs.Bits(new Vector2(Random.Range(-.2f, .2f), 0), 12); yield return new WaitForSeconds(.45f); }
-        int left = rule.Left(w); if (w == 0) Say(1, left > 3 ? "너 아빠랑 했지?" : "아, 한 알만 더 있었어도.", "내일 또 해."); else Say(1, "나 우리 형도 이겼어.", "개못하네."); yield return new WaitForSeconds(1.5f);
+        int left = rule.Left(w); if (w == 0) Say(1, left > 3 ? "너 아빠랑 했지?" : "아, 한 알만 더 있었어도.", "내일 또 해."); else Say(1, "나 우리 아빠도 이겼어.", "개못하네."); yield return new WaitForSeconds(1.5f);
     }
     protected override void Clean() { if (icons != null) { hud.icons = icons; icons = null; } Bare(); Wipe(); Eye(false); held = down = false; rule = null; near = false; me.shake = him.shake = 0; for (int w = 0; w < 2; w++) { Home(w); ang[w] = angTo[w]; angV[w] = 0; } var h = Stand_(1); foot[1] = new Vector3(h.x, foot[1].y, h.z); him.transform.SetPositionAndRotation(W(foot[1]), Quaternion.Euler(0, stage.eulerAngles.y + Turn(1), 0)); }
 }

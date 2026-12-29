@@ -22,7 +22,7 @@ public class Gima : Undong
     protected override IEnumerator Rounds()
     {
         score[0] = score[1] = 0; hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); swats = snaps = charges = grabs = 0; int n = 0; while (score[0] < 2 && score[1] < 2) yield return Bout(++n); bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .12f : -.12f), .05f, .95f); foreach (var k in kid) { k.set = false; k.a.hop = 0; k.a.reachW = k.a.reachW2 = 0; }
-        foreach (var r in rd) { Tuft(r.k, 1); r.cap.gameObject.SetActive(false); foreach (var b in r.band) b?.Hide(); } yield return Team(win, win ? "청군이 이겼다!" : "백군이 이겼다", win ? new[] { "야, 머리카락까지 뽑혔잖아!", "애들이 자꾸 웃잖아.", "모자가 커서 헐렁했다고." } : new[] { "모자 여기.", "너 손 진짜 짧다.", "현우 다리 풀린 거 봤냐?" });
+        foreach (var r in rd) { Tuft(r.k, 1); r.cap.gameObject.SetActive(false); foreach (var b in r.band) b?.Hide(); } yield return Team(win, win ? "청군 승!" : "백군 승!", win ? new[] { "야, 머리카락까지 뽑혔잖아!", "애들이 자꾸 웃잖아.", "모자가 커서 헐렁했다고." } : new[] { "모자 여기.", "너 손 진짜 짧다.", "현우 다리 풀린 거 봤냐?" });
     }
     IEnumerator Bout(int n)
     {

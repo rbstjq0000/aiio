@@ -9,7 +9,7 @@ using UnityEngine;
 public class Paeng : Duel
 {
     public Mesh yongMesh; public GameObject[] beast; public Material[] beastMat; public Material stormMat, beamMat, topMat; public Mesh[] parts; public Transform pan; public Sprite[] marks; Sasin sasin; readonly Dictionary<string, Mesh> mesh = new Dictionary<string, Mesh>();
-    public PaengRule rule; public readonly int[] score = new int[2]; public readonly Paengi[] top = { Paengi.Of(0), Paengi.Of(2) }; readonly TopView[] view = new TopView[2]; readonly Transform[] gun = new Transform[2], cord = new Transform[2]; Ring ring; Bulkkot bul; AudioSource hum0, hum1; public const int Goal = 3; public static int mine = -1, his = -1;      // 시험용. 팽이 정해 두기
+    public PaengRule rule; public readonly int[] score = new int[2]; public readonly Paengi[] top = { Paengi.Of(0), Paengi.Of(2) }; readonly TopView[] view = new TopView[2]; readonly Transform[] gun = new Transform[2], cord = new Transform[2]; Ring ring; Bulkkot bul; AudioSource hum0, hum1; public static int Goal = 3; public static int mine = -1, his = -1;      // 시험용. 팽이 정해 두기
 
     protected override string[] Hello => new[] { "야 팽이 있냐?" }; protected override string[] Again => new[] { "또?", "야 이번엔 안 봐줘." };
     protected override void Start()
@@ -43,7 +43,8 @@ public class Paeng : Duel
     bool near;
     protected override void Keep()
     {
-        if (fp || phase == "필살기") return; if (phase == "고르기") { for (int i = 0; i < 4; i++) Dot(W(Fan(i)), .05f, .62f); return; }
+        if (fp) return; if (phase == "필살기") { if (sasin && !sasin.diving) { var h = sasin.Head; var r = cam.transform.right; Add(h + Vector3.up * .20f, .95f); Add(h + r * .20f, .95f); Add(h - r * .20f, .95f); Add(W(new Vector3(0, 0, -.20f)), .95f); } return; }      // 머리가 화면 위로 안 나가게
+        if (phase == "고르기") { for (int i = 0; i < 4; i++) Dot(W(Fan(i)), .05f, .62f); return; }
         if (phase == "싸움" && near) { foreach (var v in view) if (v) Dot(v.transform.position, .05f, .80f); return; }
         for (int i = 0; i < 4; i++) Add(W(new Vector3((i % 2 * 2 - 1) * .17f, 0, (i / 2 * 2 - 1) * .17f)), .88f); if (phase != "싸움") { Who(0); Who(1); }
     }
@@ -54,13 +55,13 @@ public class Paeng : Duel
         while (true)
         {
             Eye(false); score[0] = score[1] = 0; if (hud.icons != marks) { icons = hud.icons; hud.icons = marks; } Marks(); Lay(); view[1].gameObject.SetActive(true); him.Go(Acting.Hips); me.Go(Acting.Watch); Look(W(Vector3.zero)); cam.To(new Vector3(0, .95f, -2.7f), new Vector3(0, .58f, 0), 36, 0); phase = "인사"; yield return new WaitForSeconds(.4f);
-            if (!met) { Say(1, "나가면 2점이다. 3점 먼저."); yield return new WaitForSeconds(2.0f); met = true; } yield return Choose();
+            if (!met) { Say(1, Goal == 3 ? "나가면 2점이다. 3점 먼저." : "나가면 2점이다. 2점 먼저."); yield return new WaitForSeconds(2.0f); met = true; } if (story && mine >= 0) { for (int w = 0; w < 2; w++) { top[w] = Paengi.Of(w == 0 ? mine : his); view[w].gameObject.SetActive(true); view[w].Set(top[w]); view[w].transform.localPosition = Spot(w); view[w].transform.localRotation = Quaternion.identity; view[w].Still(); } Marks(); } else yield return Choose();
             while (score[0] < Goal && score[1] < Goal)
             {
                 yield return Round(); if (score[0] >= Goal || score[1] >= Goal) break;
-                phase = "사이"; talk.Hint("왼쪽 단추", "바로 쏘기", "Q", "팽이 바꾸기"); bool armed = false; while (true) { if (!Held) armed = true; if (armed && Click || Pad.Use) break; if (Pad.Again) { yield return Choose(); break; } yield return null; } talk.Hint();
+                phase = "사이"; if (story) { yield return new WaitForSeconds(.7f); continue; } talk.Hint("왼쪽 단추", "바로 쏘기", "Q", "팽이 바꾸기"); bool armed = false; while (true) { if (!Held) armed = true; if (armed && Click || Pad.Use) break; if (Pad.Again) { yield return Choose(); break; } yield return null; } talk.Hint();
             }
-            bool won = score[0] >= Goal; Skill = Mathf.Clamp(Skill + (won ? .14f : -.12f), .05f, 1); yield return Finish(won ? 0 : 1); phase = "끝"; talk.Hint("E", "한 판 더", "Esc", "그만하기"); while (!Pad.Use) yield return null; talk.Hint(); me.Face(0); him.Face(0);
+            bool won = score[0] >= Goal; Skill = Mathf.Clamp(Skill + (won ? .14f : -.12f), .05f, 1); yield return Finish(won ? 0 : 1); if (story) { winner = won ? 0 : 1; yield break; } phase = "끝"; talk.Hint("E", "한 판 더", "Esc", "그만하기"); while (!Pad.Use) yield return null; talk.Hint(); me.Face(0); him.Face(0);
         }
     }
     void Marks() { for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, Goal, top[w].kind, i => new Color(1, 1, 1, i < score[w] ? 1 : .26f), 86); } }
@@ -220,7 +221,7 @@ public class Paeng : Duel
         {
             switch (e)
             {
-                case Sasin.Cue.Up: Eye(false); cam.Cut(); cam.To(new Vector3(.32f * s, .10f, -.72f), new Vector3(-.08f * s, .27f, 0), 60, 0, .2f); cam.To(new Vector3(.40f * s, .24f, k == 0 ? -1.12f : -.96f), new Vector3(-.12f * s, k == 0 ? .60f : k == 1 ? .50f : .40f, 0), 58, .34f, .2f); hud.Big("필살기!", .55f, c); Voice.Say(w == 0 ? mouth0 : mouth1, $"가라 {n}!", w == 0 ? 1.12f : .94f, .5f); Snd("gust", 1, .8f); Snd("thunder", .7f); cam.Shake(.6f); step[0] = step[1] = 0; p.Go(Cry, 9, .9f); p.Face(6); q.Go(Wow, 7, .8f); q.Face(3); bul.Burst(a, c, 1.4f); Rumble(.6f, .3f); break;
+                case Sasin.Cue.Up: Eye(false); cam.Cut(); cam.To(new Vector3(.32f * s, .10f, -.72f), new Vector3(-.08f * s, .27f, 0), 60, 0, .2f); cam.To(new Vector3(.46f * s, .22f, k == 0 ? -1.30f : k == 1 ? -1.18f : -1.40f), new Vector3(-.03f * s, k == 1 ? .56f : .64f, 0), 58, .26f, .2f); hud.low = true; hud.bigX = 470 * s; hud.Big("필살기!", .55f, c); hud.low = false; hud.bigX = 0; Voice.Say(w == 0 ? mouth0 : mouth1, $"가라 {n}!", w == 0 ? 1.12f : .94f, .5f); Snd("gust", 1, .8f); Snd("thunder", .7f); cam.Shake(.6f); step[0] = step[1] = 0; p.Go(Cry, 9, .9f); p.Face(6); q.Go(Wow, 7, .8f); q.Face(3); bul.Burst(a, c, 1.4f); Rumble(.6f, .3f); break;
                 case Sasin.Cue.Roar: cam.Punch(2.4f); cam.Shake(.9f); Snd("roar", 1, Cry_[k]); Rumble(1, .3f); break;
                 case Sasin.Cue.Dive: cam.To(new Vector3(.30f * s, .24f, -.70f), new Vector3(b.x * .8f, .08f, b.z * .8f), 58, .17f, .1f); Snd("gust", 1, 1.4f); break;
                 case Sasin.Cue.Slam: cam.Shake(1.2f); cam.Punch(3); Snd("ttakbig", 1, .8f); Snd("clang", 1, .75f); Snd("thunder", .9f, .85f); Rumble(1, .3f); bul.Hit(b + Vector3.up * .01f, b - a, 1.5f); bul.Burst(b, c, 1.6f); break;

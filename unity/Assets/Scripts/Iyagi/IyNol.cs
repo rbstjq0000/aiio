@@ -1,0 +1,48 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 만들어 둔 놀이를 이야기 가운데에 끼우기. 장면에서 자고 있는 놀이를 깨워 한 판만 하고 다시 재움. 나랑 상대는 벌써 제자리에 서 있어서 걸어가는 게 안 보임
+public partial class Iyagi
+{
+    public static Thing nori;      // 지금 하는 놀이. 시험 손이 봄
+    static T Nol<T>(System.Predicate<T> ok = null) where T : Thing { foreach (var d in FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (ok == null || ok(d)) return d; return null; }
+
+    IEnumerator Nol_(Thing d, string foe = "덕배", float crowd = 1.15f, System.Action ready = null)
+    {
+        if (!d) { Note("놀이 없음 " + file + ":" + pc); Set("이김", 0); yield break; } yield return Fade(true, .25f);
+        var du = d as Duel; var dd = d as Ddak; var host = (du ? du.him : dd.him).transform; var was = All.FindAll(b => b && b != me).ConvertAll(b => (b, p: b.transform.position, q: b.transform.rotation, b.body)); var p0 = me.transform.position; float y0 = me.transform.eulerAngles.y;
+        foreach (var b in All) if (b) { b.Halt(); b.follow = null; b.Body(""); b.Look((Baeu)null); b.Do("", 0); if (b.act) { b.act.Off(); b.act.Face(0); } }
+        var turn = born.TryGetValue(host, out var o) ? o.Item2 : host.rotation; if (!d.enabled) { if (o.Item1 != default) host.SetPositionAndRotation(o.Item1, turn); host.gameObject.SetActive(true); d.enabled = true; yield return null; yield return null; }
+        var him = Find(foe); if (him && du) { du.With(him.act); du.high = Baeu.Pitch(foe); } if (him && dd) { dd.With(him.act); dd.high = Baeu.Pitch(foe); } if (him && host != him.transform) { var h = was.Find(x => x.b.transform == host); if (h.b) { host.SetPositionAndRotation(h.p, h.q); h.b.act.Off(); } else host.gameObject.SetActive(false); }
+        var seat = du ? du.Seat0 : dd.Seat0; me.Put(seat.position, seat.rotation.eulerAngles.y); if (him) { him.Put(du ? du.Seat1 : o.Item1, turn.eulerAngles.y); him.frozen = true; } me.frozen = true;
+        var stage = du ? du.stage : dd.stage; var hid = Crowd(stage, was.ConvertAll(x => x.b).FindAll(b => b != him && !b.big), crowd); ready?.Invoke(); gongReady?.Invoke(stage); yield return Play_(d, () => du ? du.phase : dd.phase, () => du ? du.winner : dd.winner);
+        foreach (var b in hid) b.gameObject.SetActive(true); if (him) { him.frozen = false; if (him.act) him.act.Off(); } me.frozen = false; me.Put(p0, y0); foreach (var (b, p, q, body) in was) if (b) { b.transform.SetPositionAndRotation(p, q); b.Look(me); if (body != "") b.Body(body); } if (him && !was.Exists(x => x.b.transform == host)) host.gameObject.SetActive(false); if (pan_) pan_.gameObject.SetActive(true); yield return Back_();
+    }
+    // 어두운 동안 시작하고, 자리를 다 잡으면 밝힘. 끝나면 끝 자세가 남아 있을 때 어둡게
+    IEnumerator Play_(Thing d, System.Func<string> phase, System.Func<int> win)
+    {
+        nori = d; eye.Free(); game = true; Duel.story = true; boy.walk.busy = boy.cam.still = true; ui.TongShow(0, false); float t0 = Real.Now; bool done = false; IEnumerator Go_() { yield return d.Use(boy); done = true; } var c = StartCoroutine(Go_());
+        for (float t = 0; t < 3 && phase() is "걸어감" or ""; t += Time.deltaTime) yield return null; yield return null; yield return null; ui.Wipe(); black = false; yield return ui.Dark(false, .3f);
+        while (!done) { if (win() != -2 && !ui.Black) { yield return ui.Dark(true, .3f); black = true; } yield return null; } if (!ui.Black) yield return ui.Dark(true, .2f); black = true; int w = win(); Duel.story = false; game = false; nori = null; d.enabled = false; Time.timeScale = 1; Set("이김", w == 0 ? 1 : 0); play_ += Real.Now - t0; Note($"놀이 {d.GetType().Name} {Real.Now - t0:0}초, {(w == 0 ? "이김" : w == 1 ? "짐" : w == -1 ? "비김" : "그만둠")}");
+    }
+    IEnumerator Back_() { Lock(); boy.cam.shooting = false; boy.cam.still = false; ui.TongShow(N("통"), var.ContainsKey("통")); yield return null; eye.Hold(); yield return Fade(false, .3f); }
+    // 구경하는 애들. 판 뒤쪽(카메라 건너편)에 섬. 설 데가 없는 애는 잠깐 뺌
+    List<Baeu> Crowd(Transform stage, List<Baeu> l, float z)
+    {
+        var hid = new List<Baeu>(); var took = new List<Vector3>(); foreach (var b in l) { bool ok = false; for (int k = 0; k < 9 && !ok; k++) { var p = stage.TransformPoint(new Vector3((k % 3 == 0 ? 0 : k % 3 == 1 ? -.62f : .62f) + (k / 3 % 2 == 1 ? .30f : 0), 0, z + .34f * (k / 3))); p.y = Here_; if (took.Exists(q => (q - p).sqrMagnitude < .2f) || !Gil.Open(p)) continue; var d = stage.position - p; b.Put(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); b.Look(stage.position + Vector3.up * .1f); took.Add(p); ok = true; } if (!ok) { b.gameObject.SetActive(false); hid.Add(b); } } return hid;
+    }
+
+    // 혼자 하는 것. 그 자리에서 바로 이어짐
+    IEnumerator Run_(Thing d, System.Action ready = null)
+    {
+        if (!d) { Note("놀이 없음 " + file + ":" + pc); yield break; } me.Halt(); me.Look((Baeu)null); me.frozen = true; if (me.act) me.act.Off(); eye.Free(); game = true; nori = d; float t0 = Real.Now; d.enabled = true; ready?.Invoke(); yield return boy.Run(d);
+        me.frozen = false; nori = null; game = false; play_ += Real.Now - t0; Note($"놀이 {d.GetType().Name} {Real.Now - t0:0}초"); Lock(); boy.cam.shooting = boy.cam.still = false; yield return null; eye.Hold();
+    }
+    IEnumerator Deung_() { Deung.story = true; yield return Run_(FindAnyObjectByType<Deung>(FindObjectsInactive.Include)); Deung.story = false; Set("등값", Mathf.Clamp(Deung.got, 1, 4) * 100); }
+
+    // 딱지. 종이는 대본에서 정한 것
+    IEnumerator Ddakji(string foe = "덕배") { var d = Nol<Ddak>(x => !x.rubber); return Nol_(d, foe, 1.25f, () => { if (pan_) pan_.gameObject.SetActive(false); d.mine_ = new Card(0, 0, N("접기") > 0 ? 2 : 0); d.his_ = new Card(2); }); }
+    // 팽이. 내 것이랑 상대 것은 대본이 정함(변수 내팽이, 상대팽이. 안 정하면 백호랑 청룡)
+    IEnumerator Paengi_(string foe) { var d = Nol<Paeng>(); return Nol_(d, foe, 1.30f, () => { Paeng.mine = var.ContainsKey("내팽이") ? (int)N("내팽이") : 2; Paeng.his = var.ContainsKey("상대팽이") ? (int)N("상대팽이") : 0; Paeng.Goal = 2; }); }
+}

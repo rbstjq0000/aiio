@@ -125,6 +125,13 @@ def arm(s, sh, el, wr, r0, r1, mat, sk, folds=.0045, cuff=None, seed=0, curl=.5,
     mark('ArmL' + n); h = Vector(hd).normalized() if hd else d; hand(s, wr + h * .010, h, sk, hs, curl, up); mark(handw(s, n))
 
 
+GIN = False      # 긴 청바지
+
+
+def boy_gin():
+    global GIN; GIN = True; return boy()
+
+
 def boy():
     C = .945; K = 1.23; q0 = K / 1.17; sk = toon('skin', SKN, SKS); fa = toon('face', SKN, SKS, ball=(0, .07, C + .12), face=('boy', C, .1 * K), cut=.07); headshape(C, HEAD, fa, nose=(.007, .009, .010, .064), k=2.1, scale=K); hc = Vector((0, .006, C + .130 * K)); rad = tuple(x * K for x in (.0985, .0965, .1125))
     for s in (-1, 1):
@@ -150,6 +157,9 @@ def boy():
     PT = ring([(.47, .112, -.086, .092), (.52, .120, -.092, .098), (.57, .121, -.094, .096)], 2.3); loop(lambda u, v: PT(u, .478 + .092 * v), 72, 10, dn, .005); mark(bd)
     for s in (-1, 1):
         lw = leg(s, .44, .54, .29, .36); hx = s * .060; LG = [Vector((hx * .94, .002, .560)), Vector((hx * 1.04, 0, .455)), Vector((hx * 1.20, -.004, .338))]; rr = lambda t: .061 + .014 * t
+        if GIN:
+            LG = [Vector((hx * .94, .002, .560)), Vector((hx * 1.10, -.004, .320)), Vector((hx * 1.14, .006, .062))]; rr = lambda t: .062 - .008 * t + .004 * math.exp(-((t - .93) / .06) ** 2)
+            sleeve(LG, rr, dn, .0062, 48, 60, s * 4, ((.46, .10, .0055), (.90, .07, .0090), (.98, .05, .0060))); sleeve([LG[2] + Vector((0, 0, z)) for z in (.020, .010, -.002)], lambda t: rr(1) + .0032, hm, .0016, 48, 5, s, thick=.004); mark(lw); mark('LegL' + side(s)); shoe(hx * 1.10, '#3b69ad', '#27477f', None, s); mark('Foot' + side(s)); continue
         sleeve(LG, rr, dn, .0060, 48, 30, s * 4, ((.45, .14, .0045), (.80, .09, .0045))); sleeve([LG[2] + Vector((0, 0, z)) for z in (.013, .004, -.006)], lambda t: rr(1) + .0030, hm, .0018, 48, 5, s, thick=.004)
         on = lambda t, a, ex: (lambda x: (lambda i: LG[i].lerp(LG[i + 1], x - i))(min(1, int(x))))(t * 2) + Vector((math.sin(a), -math.cos(a), 0)) * (rr(t) + ex)
         q = sheet(lambda u, v, s=s: on(.40 + .34 * v, s * (.95 + 1.15 * u), .0075), 14, 12, dn, .005); q = sheet(lambda u, v, s=s: on(.39 + .11 * v, s * (.92 + 1.21 * u), .0125), 14, 5, dn, .004)   # 옆 주머니랑 뚜껑

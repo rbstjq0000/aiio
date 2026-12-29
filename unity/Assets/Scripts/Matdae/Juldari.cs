@@ -23,7 +23,7 @@ public class Juldari : Undong
     protected override IEnumerator Rounds()
     {
         score[0] = score[1] = 0; Count(); hits = perfect = slips = 0; Eye(false); while (score[0] < Goal && score[1] < Goal) yield return Bout(score[0] + score[1] + 1); bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .13f : -.13f), .05f, .95f);
-        foreach (var c in rope) c?.Hide(); yield return Team(win, win ? "청군이 이겼다!" : "백군이 이겼다", win ? new[] { "줄이 우리 쪽이 더 미끄러웠어.", "아 손바닥 까졌어. 나 못 해.", "너네 여섯 명이서 당겼지?" } : new[] { "우리가 더 세지?", "다 끌려오네.", "너네 진짜 약해." });
+        foreach (var c in rope) c?.Hide(); yield return Team(win, win ? "청군 승!" : "백군 승!", win ? new[] { "줄이 우리 쪽이 더 미끄러웠어.", "아 손바닥 까졌어. 나 못 해.", "너네 여섯 명이서 당겼지?" } : new[] { "우리가 더 세지?", "다 끌려오네.", "너네 진짜 약해." });
     }
 
     IEnumerator Bout(int n)

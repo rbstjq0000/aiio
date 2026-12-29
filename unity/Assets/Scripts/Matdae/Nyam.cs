@@ -90,7 +90,7 @@ public class Nyam : MonoBehaviour
     void OnDisable() { if (b) b.Over(null); shown = -1; }
 
     // ── 소리 ── 입안에서 나는 것이라 먹먹하고 가까움
-    static AudioClip Sound(string n)
+    public static AudioClip Sori(string n) => Sound(n); static AudioClip Sound(string n)
     {
         float lo = 0, lo2 = 0, amp = 0, ph = 0; float N(System.Random r) => (float)r.NextDouble() * 2 - 1; float Low(float x, float k) { lo += (x - lo) * k; return lo; } float Low2(float x, float k) { lo2 += (x - lo2) * k; return lo2; } float Bell(float t, float at, float w) => Mathf.Exp(-(t - at) * (t - at) / (w * w)); const float T = 6.2832f;
         switch (n)

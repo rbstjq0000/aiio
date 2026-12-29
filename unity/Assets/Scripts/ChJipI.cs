@@ -23,6 +23,9 @@ public class Ibul : Ch
         torch = Chu("torch"); lamp = new GameObject("이불 속 손전등").AddComponent<Light>(); lamp.type = LightType.Spot; lamp.spotAngle = 58; lamp.innerSpotAngle = 30; lamp.range = 3; lamp.color = new Color(1, .91f, .74f); lamp.shadows = LightShadows.Soft; lamp.shadowNearPlane = .05f; lamp.shadowBias = .02f; lamp.shadowNormalBias = .1f; soft = new GameObject("이불에 비친 빛").AddComponent<Light>(); soft.type = LightType.Point; soft.range = 1.9f; soft.color = new Color(1, .84f, .66f); soft.shadows = LightShadows.None; Lit(false); torch.gameObject.SetActive(false);
         wall = new GameObject("건조대 막힘"); wall.transform.position = R0 + Vector3.up * .5f; var bc = wall.AddComponent<BoxCollider>(); bc.size = new Vector3(.62f, 1, 1.48f); block = bc; Puppets(); word = "이불 집 만들기"; near = .6f; Up(up);
     }
+    // 다른 걸 할 때 통째로 치움(이야기)
+    public void Away() { if (rack) rack.gameObject.SetActive(false); if (c != null) c.go.SetActive(false); if (wall) wall.SetActive(false); if (torch) torch.gameObject.SetActive(false); gameObject.SetActive(false); }
+    public Transform Bare() { if (c != null) c.go.SetActive(false); if (torch) torch.gameObject.SetActive(false); gameObject.SetActive(false); return rack; }
     void Up(bool on) { up = on; var bc = (BoxCollider)block; if (on) { wall.transform.position = V(.92f, -1.42f, .5f); bc.size = new Vector3(1.06f, 1, 1.52f); word = "이불 집 들어가기"; stand = V(1.13f, -.36f); } else { stand = V(.98f, -.40f); } }
     // 이불 끝을 소파 등 뒤에 끼운 자리. 살살 던졌으면 앉는 데 걸림
     static bool tall = true; static Vector2 High => tall ? new Vector2(2.10f, .875f) : new Vector2(1.84f, .475f); float Row(int j) => -1.65f + (j / (c.nv - 1f) - .5f) * c.lv; void Hook(float k) { for (int j = 0; j < c.nv; j++) { var e = V(High.x, Row(j), High.y); if (Row(j) < -2.12f) e.y -= .05f; c.Pin(c.At(0, j), Vector3.Lerp(c.p[c.At(0, j)], e, k)); } } void Tight() { var (a, h, _) = c.box[0]; c.box[0] = (a, h, .96f); }

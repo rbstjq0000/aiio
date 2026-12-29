@@ -73,8 +73,30 @@ public class Toucher : MonoBehaviour
     Vector3 Spot(int i) => new Vector3(i % 2 == 0 ? -.013f : .013f, .092f - .031f * (i / 2) - (i % 2 == 0 ? 0 : .006f), 0);
 
     // 가슴 앞에 들고 다니다가 한 입. 입에 대고, 이로 물고 당기면 뚝 부러지고, 씹다가 이가 시림
+    // 친구가 한 입. 내가 팔을 내밀면 친구가 고개를 내밀어 크게 베어 묾. 침 바르기는 내 입에 대고 한 번 핥음
+    [System.NonSerialized] public bool lend;
+    public IEnumerator Hanip(FolkAnim who, float size)
+    {
+        if (!stick || left <= .01f) yield break; lend = true; var g = body.grip[0]; var n = Nyam.Of(who); PoseHand(0, 1); Vector3 off = Vector3.zero, tip = new Vector3(0, .078f - .031f * (bites / 2), 0); bool bit = false;
+        for (float t = 0; t < 2.4f && !bit; t += Time.deltaTime)
+        {
+            PoseHand(0, 1); var at = ice.TransformPoint(tip); n.Come(at, 1.15f); if (t > .15f) off += (n.Lips + n.Way * .010f - at) * (1 - Mathf.Exp(-7 * Time.deltaTime)); off = Vector3.ClampMagnitude(off, .42f); g.at += off; g.ext = .05f; g.spread = 1; if (t > .8f && (at - n.Lips).magnitude < .020f) bit = true; yield return null;
+        }
+        for (float t = 0; t < .30f; t += Time.deltaTime) { PoseHand(0, 1); g.at += off; n.Come(ice.TransformPoint(tip), 1.15f); n.tug = Mathf.Min(1, t / .22f); yield return null; }
+        n.Snap(1); var p = ice.TransformPoint(tip); ip.Bite(p, Vector3.down, ice.right, .019f * size); ip.Bite(p + Vector3.down * .016f * size, Vector3.down, ice.right, .017f * size); n.Bite(Nyam.Eoreum, 1.3f); bites = Mathf.Min(Bites - 1, bites + Mathf.RoundToInt(2 * size)); left = 1 - bites / (float)Bites; var o0 = off;
+        for (float t = 0; t < .5f; t += Time.deltaTime) { PoseHand(0, 1); g.at += o0 * (1 - Mathf.SmoothStep(0, 1, t / .5f)); yield return null; } act = 0; next = 2.6f; raise = 0; fix = Vector3.zero; lend = false;
+    }
+    public IEnumerator Halgi()
+    {
+        if (!stick) yield break; lend = true; var g = body.grip[0]; var n = Nyam.Of(body); Vector3 f = Vector3.zero; for (float t = 0; t < 1.7f; t += Time.deltaTime)
+        {
+            float up = Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / .4f)) * Mathf.SmoothStep(0, 1, Mathf.Clamp01((1.7f - t) / .35f)); PoseHand(up, 1); float u = Mathf.Clamp01((t - .4f) / .85f); var at = ice.TransformPoint(new Vector3(0, Mathf.Lerp(.01f, .088f, Mathf.PingPong(u * 2, 1)), 0)); if (t > .3f && t < 1.35f) { n.Come(at, .5f); f += (n.Lips + n.Way * .012f - at) * (1 - Mathf.Exp(-12 * Time.deltaTime)); n.suck = .5f; } else { n.suck = 0; f = Vector3.Lerp(f, Vector3.zero, 1 - Mathf.Exp(-8 * Time.deltaTime)); } g.at += f; yield return null;
+        }
+        n.suck = 0; act = 0; next = 1.4f; raise = 0; fix = Vector3.zero; lend = false;
+    }
     void Eat(float dt)
     {
+        if (lend) return;
         var g = body.grip[0]; var n = Nyam.Of(body); hold = Mathf.MoveTowards(hold, 1, dt * 3); next -= dt; var at = ice.TransformPoint(Spot(Mathf.Min(bites, Bites - 1)));
         if (act == 0) { raise = Mathf.MoveTowards(raise, 0, dt * 2.6f); fix = Vector3.Lerp(fix, Vector3.zero, 1 - Mathf.Exp(-6 * dt)); if (next < 0 && left > 0 && !n.Full && hold >= 1) { act = 1; tugT = 0; } }
         else if (act == 1) { tugT += dt; raise = Mathf.MoveTowards(raise, 1, dt * 2.9f); if (raise > .4f) fix += (n.Lips + n.Way * .004f - at) * (1 - Mathf.Exp(-13 * dt)); n.Come(at, .85f); if (raise >= 1 && ((at - n.Lips).magnitude < .013f || tugT > 1.1f)) { act = 2; tugT = 0; Sfx.Play(ear, "tok", .2f, 1.8f); } }

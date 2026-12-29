@@ -1,0 +1,69 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+// 이야기에 쓰는 사람 틀이랑 그림 모음을 만듦. Resources/Baeu 안에 사람 하나가 프리팹 하나, art.asset에 말풍선이랑 글꼴
+// 장면은 안 건드림. 이야기 파일을 뽑을 때(./shot.sh iyagi -) 늘 먼저 돎
+public static class BuildIyagi
+{
+    const string To = "Assets/Resources/Baeu/";
+    static Texture2D T(string p) => AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+
+    public static void Ready()
+    {
+        Directory.CreateDirectory(To); AssetDatabase.ImportAsset("Assets/Resources/Iyagi", ImportAssetOptions.ImportRecursive); foreach (var n in new[] { "ajeo11", "ajeo12", "ajeo13", "ajeo14", "ajeo15", "ajeo16", "ajeo17", "boy_gin", "bora_ti", "dong_ti", "eun_ti", "ajeo12_ti", "boy_ti", "deok_ti" }) AssetDatabase.ImportAsset("Assets/Art/" + n, ImportAssetOptions.ImportRecursive); BuildSuper.Letters();
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); yang.Clear();
+        foreach (var n in new[] { "boy", "deok", "hyun", "eun", "bora", "dong", "soon", "lady", "min", "yun", "chul" }) Kid(n); foreach (var (n, face) in new[] { ("ajeo5", "ajeo5"), ("ajeo7", "ajeo7"), ("ajeo8", "ajeo8"), ("ajeo9", "ajeo9"), ("ajeo10", "ajeo10"), ("ajeo11", "ajeo11"), ("ajeo12", "ajeo11"), ("ajeo13", "ajeo7"), ("ajeo14", "ajeo11"), ("ajeo15", "ajeo11"), ("ajeo16", "ajeo16"), ("ajeo17", "ajeo17") }) Big(n, face); Anj("ajeo3", "ajeo");
+        Art(); AssetDatabase.SaveAssets(); Debug.Log("[Build] 이야기 사람 " + Directory.GetFiles(To, "*.prefab").Length);
+    }
+    static void Save(GameObject g, string n) { PrefabUtility.SaveAsPrefabAsset(g, To + n + ".prefab"); Object.DestroyImmediate(g); }
+
+    static readonly List<Texture2D> yang = new List<Texture2D>();      // 집에 놀러 온 애들은 신발을 벗음
+    static void Kid(string n)
+    {
+        var f = BuildSuper.Folk(n, 0, 0, 0); f.name = n; f.seed = n.Sum(c => c) % 17 + .3f; if (n == "deok") f.wrist = new Vector3(.208f, .624f, .022f); if (n == "soon") f.transform.localScale = Vector3.one * .84f; if (n == "dong") f.transform.localScale = Vector3.one * 1.06f; if (n == "lady") f.hold = true; else BuildSuper.Act(n); f.transform.position = Vector3.zero; if (n is "deok" or "hyun") yang.AddRange(BuildPlaces.Sock(n, f, .118f)); Save(f.gameObject, n);
+    }
+    // 선 어른. 몸 가운데가 원점이라 발이 바닥에 닿게 올림. 표정이 넷뿐인 사람은 있는 걸로 나눠 씀
+    static void Big(string n, string face)
+    {
+        var f = BuildSuper.Folk(n, 0, 0, 0); f.name = n; f.seed = n.Sum(c => c) % 13 + .7f; f.wrist = n == "ajeo16" ? new Vector3(.175f, .772f, .026f) : n == "ajeo17" ? new Vector3(.239f, .837f, .028f) : new Vector3(.258f, .885f, .030f); f.transform.GetChild(0).localPosition += Vector3.up * .445f; var c = f.GetComponent<CapsuleCollider>(); if (c) { c.center = new Vector3(0, .86f, 0); c.height = 1.7f; c.radius = .28f; }
+        Texture2D F(string s) => T($"Assets/Art/{face}/{face}_{s}.png"); var a = f.gameObject.AddComponent<Acting>(); a.folk = f; a.tall = 1.45f; a.faces = new[] { "F", "B", "F1", "F2", "F3", "F4", "F5" }.Select(s => F(s) ? F(s) : s == "F5" && F("F4") ? F("F4") : s == "F5" && F("F1") && !F("F3") ? F("F1") : F("F")).ToArray(); if (!a.faces[0]) Debug.LogError("표정 없음 " + n);
+        foreach (var r in f.GetComponentsInChildren<Renderer>()) foreach (var m in r.sharedMaterials) if (m && m.HasProperty("_FaceMap")) { m.SetTexture("_FaceMap", a.faces[0]); m.SetTexture("_BlinkMap", a.faces[1]); EditorUtility.SetDirty(m); } f.transform.position = Vector3.zero; Save(f.gameObject, n);
+    }
+
+    // 앉은 채로 만든 어른. 걸음도 없고 팔이랑 고개만 움직임
+    static void Anj(string n, string face)
+    {
+        var f = BuildSuper.Folk(n, 0, 0, 0); var g = f.gameObject; g.name = n; Object.DestroyImmediate(f); foreach (var c in g.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c); var m = g.AddComponent<Ajeossi>(); m.gripL = BuildPlaces.Fist_(g, "ArmLL"); m.gripR = BuildPlaces.Fist_(g, "ArmLR"); m.faces = new[] { "F", "B", "F1", "F2" }.Select(s => T($"Assets/Art/{face}/{face}_{s}.png")).ToArray(); if (m.faces.Any(x => !x)) Debug.LogError("표정 없음 " + n); g.transform.position = Vector3.zero; Save(g, n);
+    }
+
+    static void Art()
+    {
+        const string p = To + "art.asset"; var a = AssetDatabase.LoadAssetAtPath<IyArt>(p); if (!a) { a = ScriptableObject.CreateInstance<IyArt>(); AssetDatabase.CreateAsset(a, p); }
+        a.bubble = BuildSuper.Pic("bubble", 44); a.key = BuildSuper.Pic("key", 26); a.tail = BuildSuper.Pic("tail", 0); a.font = BuildSuper.Letters(); const string ttf = "Assets/Resources/Iyagi/NanumGothic.ttf"; if (!File.Exists(ttf)) { File.Copy("C:/Windows/Fonts/NanumGothic.ttf", ttf); AssetDatabase.ImportAsset(ttf); } a.ttf = AssetDatabase.LoadAssetAtPath<Font>(ttf);
+        a.plain = Mat("plain", "Universal Render Pipeline/Lit"); a.puff = AssetDatabase.LoadAssetAtPath<Material>("Assets/Fx/dot.mat");
+        var ice = new List<Texture2D>(); for (int i = 0; i < 4; i++) { string q = $"Assets/Resources/Baeu/eol{i}.png"; if (!File.Exists(q)) continue; Flat(q); ice.Add(T(q)); } a.ice = ice.ToArray(); foreach (var f in Directory.Exists("Assets/Resources/Iyagi/그림") ? Directory.GetFiles("Assets/Resources/Iyagi/그림", "*.png") : new string[0]) { var q = f.Replace('\\', '/'); if (Path.GetFileName(q).StartsWith("일기") || Path.GetFileName(q).StartsWith("빨강") || Path.GetFileName(q).StartsWith("장사") || Path.GetFileName(q).StartsWith("현우") || new[] { "책상", "공책", "숫자", "표지" }.Contains(Path.GetFileNameWithoutExtension(q))) Flat(q); else Solid(q); }
+        a.ti = new[] { "bora", "dong", "eun", "ajeo12" }.SelectMany(n => new[] { "C.jpg", "S.jpg", "M.png" }.Select(s => T($"Assets/Art/{n}_ti/{n}_ti_{s}"))).ToArray(); a.geo = new[] { T("Assets/Art/boy_geo/boy_geo_C.jpg"), T("Assets/Art/boy_geo/boy_geo_S.jpg"), T("Assets/Art/boy_ti/boy_ti_M.png"), T("Assets/Art/deok_ti/deok_ti_M.png") }; if (a.ti.Concat(a.geo).Any(x => !x)) Debug.LogError("티 그림 없음");
+        a.yang = yang.ToArray(); a.ban = new[] { "min", "yun", "chul" }.SelectMany(n => new[] { "C", "S" }.Select(s => T($"Assets/Art/{n}_un/{n}_un_{s}.jpg"))).ToArray(); if (a.ban.Any(x => !x)) Debug.LogError("체육복 그림 없음");
+        var gin = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/boy_gin/boy_gin.fbx"); var gs = gin ? gin.GetComponentInChildren<SkinnedMeshRenderer>() : null; if (gs) { a.gin = gs.sharedMesh; a.ginBone = gs.bones.Select(b => b.name).ToArray(); a.ginMap = new[] { T("Assets/Art/boy_gin/boy_gin_C.jpg"), T("Assets/Art/boy_gin/boy_gin_S.jpg") }; } else Debug.LogError("긴 바지 없음"); Things(a); EditorUtility.SetDirty(a);
+    }
+    // 이야기에서 손에 드는 것. 재질을 파일로 만들어 둬야 켜 볼 파일에서도 비쳐 보이고 오려져 보임
+    static void Things(IyArt a)
+    {
+        Mat("code", "Universal Render Pipeline/Unlit"); a.cut = Mat("cut", "Universal Render Pipeline/Lit"); a.cut.SetFloat("_AlphaClip", 1); a.cut.SetFloat("_Cutoff", .5f); a.cut.EnableKeyword("_ALPHATEST_ON"); a.cut.renderQueue = 2450; a.cut.SetFloat("_Smoothness", .1f); EditorUtility.SetDirty(a.cut);
+        a.tape = Mat("tape", "Universal Render Pipeline/Lit"); var t = a.tape; t.SetFloat("_Surface", 1); t.SetFloat("_Blend", 0); t.SetFloat("_ZWrite", 0); t.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); t.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); t.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); t.SetOverrideTag("RenderType", "Transparent"); t.renderQueue = 3000; t.SetColor("_BaseColor", new Color(.90f, .82f, .62f, .52f)); t.SetFloat("_Smoothness", .82f); EditorUtility.SetDirty(t);
+        a.sheet = AssetDatabase.LoadAssetAtPath<Material>("Assets/Settings/Sheet.mat"); a.card = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/ddakji/ddakji.mat"); var m = AssetDatabase.LoadAllAssetsAtPath("Assets/Art/ddakji/ddakji.fbx").OfType<Mesh>().ToArray(); a.shapes = BuildSuper.Papers.Select(p => m.First(x => x.name.Contains("dk_" + p))).ToArray(); if (!a.sheet || !a.card) Debug.LogError("딱지 재질 없음");
+    }
+    // 물건에 바르는 그림. 멀리서 자글거리지 않게
+    static void Solid(string p) { AssetDatabase.ImportAsset(p); var i = (TextureImporter)AssetImporter.GetAtPath(p); if (i.mipmapEnabled && i.anisoLevel == 8) return; i.isReadable = false; i.mipmapEnabled = true; i.anisoLevel = 8; i.alphaIsTransparency = true; i.wrapMode = TextureWrapMode.Clamp; i.maxTextureSize = 2048; i.textureCompression = TextureImporterCompression.CompressedHQ; i.SaveAndReimport(); }
+    static Material Mat(string n, string sh) { string p = To + n + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(Shader.Find(sh)); AssetDatabase.CreateAsset(m, p); } return m; }
+    // 화면에 그대로 붙이는 그림. 글씨 자리를 재야 해서 읽을 수 있게
+    static void Flat(string p)
+    {
+        AssetDatabase.ImportAsset(p); var i = (TextureImporter)AssetImporter.GetAtPath(p); if (i.isReadable && !i.mipmapEnabled && i.npotScale == TextureImporterNPOTScale.None && i.textureCompression == TextureImporterCompression.CompressedHQ) return; i.isReadable = true; i.mipmapEnabled = false; i.npotScale = TextureImporterNPOTScale.None; i.alphaIsTransparency = true; i.wrapMode = TextureWrapMode.Clamp; i.maxTextureSize = 4096; i.textureCompression = TextureImporterCompression.CompressedHQ; i.SaveAndReimport();
+    }
+}

@@ -2,7 +2,7 @@ using UnityEngine;
 
 // 사람 움직임. 미리 만든 동작 없이 뼈를 그때그때 돌림.
 // 뼈 축이 어디를 보든 상관없게, 전부 몸 기준(앞 z, 위 y, 옆 x)으로 돌리고 뼈에 맞춰 넣음
-public class FolkAnim : MonoBehaviour
+public partial class FolkAnim : MonoBehaviour
 {
     public float speed;            // 지금 걷는 빠르기. Walker가 넣어 줌
     public float seed;
@@ -13,7 +13,7 @@ public class FolkAnim : MonoBehaviour
     [HideInInspector] public float phase, beat = -1;      // beat가 0보다 크면 걸음을 이걸로 맞춤(발맞춰 걷기)
 
     // 물건 만질 때 쓰는 것. Toucher랑 물건들이 넣어 줌
-    [HideInInspector] public float sit, seat = .52f, kick;     // 앉은 정도, 앉았을 때 골반 높이, 다리 흔드는 정도
+    [HideInInspector] public float sit, seat = .52f, kick, flat;     // 앉은 정도, 앉았을 때 골반 높이, 다리 흔드는 정도, 바닥에 다리 뻗은 정도
     [HideInInspector] public float lean, tiptoe, hop;          // 앞으로 숙인 각도, 까치발(0~1), 붕 뜬 높이
     // 떼로 뛰는 놀이. dash 전력 달리기(0~1), still이면 걸음 도중 그대로 얼어붙음, fold는 접어 든 다리(깽깽이. 0이 자기 오른쪽), arms는 균형 잡느라 벌린 팔
     [HideInInspector] public float dash, arms, crouch; [HideInInspector] public bool still; [HideInInspector] public readonly float[] fold = new float[2]; float skipWas;
@@ -40,10 +40,12 @@ public class FolkAnim : MonoBehaviour
     // 먹는 동안처럼 잠깐 딴 얼굴로. null이면 원래 얼굴로
     public void Over(Texture2D f) { Bind(); if (!face_) { face_ = (Texture2D)skin.sharedMaterial.GetTexture(FaceMap); shut_ = (Texture2D)skin.sharedMaterial.GetTexture(BlinkMap); } over = f; if (f) Paint(f, f); else Paint(face_, shut_); }
     static readonly int Flush_ = Shader.PropertyToID("_Flush"); static readonly int FaceShade_ = Shader.PropertyToID("_FaceShade"); public void Flush(float k, bool near = false) { Bind(); block.SetFloat(Flush_, k); block.SetColor(FaceShade_, near ? new Color(.94f, .88f, .86f) : skin.sharedMaterial.GetColor(FaceShade_)); skin.SetPropertyBlock(block); }      // 얼굴 빨개짐 0~1. near는 얼굴을 코앞에서 볼 때. 그늘에서도 눈 흰자가 하얗게
+    // 옷 갈아입기. 밝은 데 그림이랑 그늘 그림
+    static readonly int BaseMap_ = Shader.PropertyToID("_BaseMap"), ShadeMap_ = Shader.PropertyToID("_ShadeMap"); public Texture Lit { get { Bind(); return skin.sharedMaterial.GetTexture(BaseMap_); } } public Texture Dim { get { Bind(); return skin.sharedMaterial.GetTexture(ShadeMap_); } } public void Wear(Texture c, Texture s) { Bind(); block.SetTexture(BaseMap_, c); block.SetTexture(ShadeMap_, s); skin.SetPropertyBlock(block); }
     static readonly int Powder_ = Shader.PropertyToID("_Powder"); public void Powder(float k) { Bind(); block.SetFloat(Powder_, k); skin.SetPropertyBlock(block); }      // 밀가루 묻은 만큼 0~1
     static readonly int PaintMap_ = Shader.PropertyToID("_PaintMap"), Paint_ = Shader.PropertyToID("_Paint"); public void Paint(Texture2D t) { Bind(); if (!t && !painted) return; painted = t; if (t) block.SetTexture(PaintMap_, t); block.SetFloat(Paint_, t ? 1 : 0); skin.SetPropertyBlock(block); } bool painted;      // 볼에 그린 그림(Bolgrim). 얼굴 그림이랑 같은 자리
     Texture2D face_, shut_, over; void Paint(Texture2D f, Texture2D b) { block.SetTexture(FaceMap, f); block.SetTexture(BlinkMap, b); skin.SetPropertyBlock(block); }
-    public Transform HeadBone { get { Bind(); return head.t; } } public Quaternion HeadTurn => head.t.rotation * Quaternion.Inverse(head.rest);
+    public float HipRest => hipY; public Transform HeadBone { get { Bind(); return head.t; } } public Quaternion HeadTurn => head.t.rotation * Quaternion.Inverse(head.rest);
 
     void Awake() { Bind(); }
 
@@ -70,7 +72,7 @@ public class FolkAnim : MonoBehaviour
             palm = new GameObject("Palm").transform; palm.SetParent(armL[0].t, false); var thumb = Vector3.ProjectOnPlane(Vector3.forward, foreDir[0]).normalized;
             palm.SetPositionAndRotation(armL[0].t.position + transform.TransformVector(foreDir[0] * (foreLen + .040f)), transform.rotation * Quaternion.LookRotation(foreDir[0], thumb)); palm.position += palm.up * .012f;
         }
-        bound = true; Momjit.On(this);
+        RealBind(); bound = true; Momjit.On(this);
     }
 
     // 입 자리
@@ -176,8 +178,13 @@ public class FolkAnim : MonoBehaviour
         if (sit > 0)
         {
             // 앉으면 허벅지는 앞으로, 종아리는 늘어뜨리고 번갈아 흔듦
-            float k = i == 0 ? 1 : -1, beat = Mathf.Sin(swingAt + (k > 0 ? 0 : 2.7f)), hipS = -78 - thighRest * Mathf.Rad2Deg - beat * 1.5f * kick, shinS = (k > 0 ? 5 : 1) - beat * 21 * kick - shinRest * Mathf.Rad2Deg;
-            hip = Mathf.Lerp(hip, hipS, sit); knee = Mathf.Lerp(knee, shinS - hipS, sit); tip = Mathf.Lerp(tip, 14 - beat * 26 * kick, sit); open = k * 5 * sit; side *= 1 - sit;
+            float k = i == 0 ? 1 : -1, beat = Mathf.Sin(swingAt + (k > 0 ? 0 : 2.7f)), hipS = -78 - thighRest * Mathf.Rad2Deg - beat * 1.5f * kick, shinS = (k > 0 ? 5 : 1) - beat * 21 * kick - shinRest * Mathf.Rad2Deg, tipS = 14 - beat * 26 * kick;
+            if (flat > 0)      // 바닥에 다리 뻗고. 한쪽 무릎은 조금 세움. 발뒤꿈치가 바닥에 닿게 각도를 잼
+            {
+                float hy = seat + leg + ankle - hipY, lay = Mathf.Asin(Mathf.Clamp((hy - ankle * .8f) / (thigh + shin), -.2f, .5f)) * Mathf.Rad2Deg, bend = Mathf.Asin(Mathf.Clamp((hy + thigh * .29f - ankle) / shin, 0, .97f)) * Mathf.Rad2Deg;
+                hipS = Mathf.Lerp(hipS, (k > 0 ? lay - 83 : -100) - thighRest * Mathf.Rad2Deg, flat); shinS = Mathf.Lerp(shinS, (k > 0 ? lay : bend) - 83 - shinRest * Mathf.Rad2Deg, flat); tipS = Mathf.Lerp(tipS, k > 0 ? -58 : -4, flat);
+            }
+            hip = Mathf.Lerp(hip, hipS, sit); knee = Mathf.Lerp(knee, shinS - hipS, sit); tip = Mathf.Lerp(tip, tipS, sit); open = k * (5 + 7 * flat) * sit; side *= 1 - sit;
         }
         Turn(legU[i], hip, -hipYaw, -hipRoll - side + open); Turn(legL[i], knee); Turn(foot[i], tip - hip - knee, toes, side - open);
     }
@@ -200,7 +207,7 @@ public class FolkAnim : MonoBehaviour
         if (!still) run = dt > 0 ? Mathf.MoveTowards(run, dash, dt * 6) : dash; float skip = still ? skipWas : Mathf.SmoothStep(0, 1, (speed - 1.7f) / .9f) * (1 - run), before = phase / (2 * Mathf.PI); skipWas = skip;
         if (beat >= 0) phase = beat; else phase += speed / (Mathf.Lerp(Mathf.Lerp(WalkTravel / WalkPlant, 2 * Hop, skip), RunTravel / RunPlant, run) * leg * transform.lossyScale.x) * 2 * Mathf.PI * dt;
         float turn = phase / (2 * Mathf.PI);
-        if (speed > .2f && (Tick(before, turn, 0) || skip > .5f && Tick(before, turn, HopLand * .5f))) Step?.Invoke();
+        if (speed > .2f && rOn < .5f && (Tick(before, turn, 0) || skip > .5f && Tick(before, turn, HopLand * .5f))) Step?.Invoke();
         if (!still) walk = dt > 0 ? Mathf.Lerp(walk, Mathf.Clamp01(speed / 1.2f), 1 - Mathf.Exp(-9 * dt)) : Mathf.Clamp01(speed / 1.2f);
         float s = Mathf.Cos(phase), idle = 1 - walk, h = Mathf.Cos(phase - .52f * Mathf.PI);   // h는 투스텝에서 0번 발로 뛰어오른 순간이 1, 반대 발이 -1
         float breath = Mathf.Sin(time * 1.9f), sway = (Mathf.Sin(time * .53f) * .6f + Mathf.Sin(time * .31f + 2) * .4f) * .30f + Weight(time) * 1.45f; stance = sway * idle; Stance = sway;
@@ -280,7 +287,7 @@ public class FolkAnim : MonoBehaviour
         float nod = Mathf.Lerp(Mathf.Cos(2 * phase - 1.2f) * 1.6f, (Rise(.02f) - Rise(.16f)) * 48, skip) * walk, bend = bendA + bendB;
         Turn(head, gaze.y - bend * .82f + nod - breath * .5f * idle, gaze.x - (hipYaw + yawA + yawB) * .92f + Mathf.Clamp(rate * .03f, -14, 14), sway * 1.6f * idle - (hipRoll + rollA + rollB) * .55f + Swing(1.1f) * 5 * skip * walk + gaze.x * .04f);
 
-        Reach(0); Reach(1);
+        Real_(dt, surgeX, bankX); Reach(0); Reach(1);
 
         if (tuft != null)
         {

@@ -49,6 +49,7 @@ public class Acting : MonoBehaviour
     public FolkAnim folk; public Texture2D[] faces;        // 보통, 눈 감음, 함박웃음, 깜짝, 시무룩, 노려봄, 기합
     [HideInInspector] public float w, want, hz = 2.6f, damp = .72f, hop, shake;    // w는 덮어쓰는 정도, hop은 뛴 높이
     [HideInInspector] public Vector3 reach, reach2; [HideInInspector] public float reachW, reachW2; [System.NonSerialized] public int grip; // 오른손을 세계 자리에 갖다 대기. grip은 지금 손을 움직이는 쪽이 누군지
+    [HideInInspector] public float tall = 1;      // 자세는 애들 키로 적혀 있음. 어른은 이만큼 늘려 씀
     [HideInInspector] public float shrug;      // 매달릴 때 어깨가 귀까지 올라가고 팔이 쭉 펴짐(0~1). 안 하면 팔이 머리보다 짧아서 봉이 머리를 뚫음
     [HideInInspector] public Vector3 look; [HideInInspector] public float lookW;
     Pose to = Stand; readonly float[] x = new float[N], vel = new float[N]; bool fresh = true; Vector3 seen; float lw;
@@ -125,7 +126,7 @@ public class Acting : MonoBehaviour
             }
         var body = transform.rotation; float t = Time.time, br = Mathf.Sin(t * 2.1f + folk.seed * 9);
         Pull(dt); float calm = hop > .001f ? 0 : 1 - Mathf.Clamp01(Mathf.Abs(x[1]) / .10f), st = folk.Stance * calm;      // 가만히 서 있을 땐 짝다리
-        hips.t.localPosition = hips.pos + hips.t.parent.InverseTransformVector(transform.TransformVector(new Vector3(x[0] + .014f * st, x[1] + hop + br * .002f, x[2] - Mathf.Max(0, pull.x) * .0012f)));
+        hips.t.localPosition = hips.pos + hips.t.parent.InverseTransformVector(transform.TransformVector(new Vector3(x[0] * tall + .014f * st, x[1] * tall + hop + br * .002f, x[2] * tall - Mathf.Max(0, pull.x) * .0012f)));
         Turn(hips, x[3], x[4] + pull.y * .15f, x[5] + 2.2f * st); Turn(spine, x[6] + br * .6f + pull.x * .45f, x[7] + pull.y * .35f, x[8] - 1.9f * st + pull.z * .4f); Turn(chest, x[9] + br * 1.0f + pull.x * .55f, x[10] + pull.y * .50f, x[11] - 1.8f * st + pull.z * .6f); Turn(head, x[12] - br * .8f - pull.x * .5f, x[13] - pull.y * .8f, x[14] + 1.8f * st - pull.z * .6f);
         // 볼 데를 안 정해 줬으면 손 가는 데를 봄. 입에 넣을 때는 빼고
         var eye = look; float lk = lookW; if (lk <= 0 && (reachW > .2f || reachW2 > .2f)) { eye = reachW >= reachW2 ? reachW2 > .5f ? (reach + reach2) / 2 : reach : reach2; lk = .55f * Mathf.Max(reachW, reachW2) * Mathf.Clamp01(((eye - head.t.position).magnitude - .22f) / .12f); }
@@ -141,7 +142,7 @@ public class Acting : MonoBehaviour
         {
             if (shrug > 0) au[i].t.position += body * new Vector3(0, .045f * shrug, 0); al[i].t.localPosition = al[i].pos * (1 + .28f * shrug);
             float s = i == 0 ? 1 : -1; int h = 15 + i * 3, f = 27 + i * 3;
-            var at = transform.TransformPoint(new Vector3(x[h], x[h + 1] + hop, x[h + 2])); if (i == 0) { if (shake > 0) at += body * new Vector3(Mathf.PerlinNoise(t * 21, 0) - .5f, Mathf.PerlinNoise(0, t * 24) - .5f, Mathf.PerlinNoise(t * 19, 7) - .5f) * shake; at = Vector3.Lerp(at, reach, reachW); } else at = Vector3.Lerp(at, reach2, reachW2);
+            var at = transform.TransformPoint(new Vector3(x[h] * tall, x[h + 1] * tall + hop, x[h + 2] * tall)); if (i == 0) { if (shake > 0) at += body * new Vector3(Mathf.PerlinNoise(t * 21, 0) - .5f, Mathf.PerlinNoise(0, t * 24) - .5f, Mathf.PerlinNoise(t * 19, 7) - .5f) * shake; at = Vector3.Lerp(at, reach, reachW); } else at = Vector3.Lerp(at, reach2, reachW2);
             Lack[i] = Mathf.Max(0, (at - au[i].t.position).magnitude - aU - aF);
             Two(au[i], al[i], aUp[i], aFore[i], aU * (1 + .28f * shrug), aF, at, body * new Vector3(s * x[21 + i], -1, -x[23 + i]), x[25 + i] * s);
             // 발. 뒤꿈치를 들면 발끝으로 버팀

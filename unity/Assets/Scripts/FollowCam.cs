@@ -12,7 +12,7 @@ public class FollowCam : MonoBehaviour
 
     // 물건 만질 때 카메라가 가 있을 자리. 비우면 다시 따라다님. near는 앉았을 때처럼 조금 다가가기(0~1)
     [HideInInspector] public Pose shot; [HideInInspector] public float shotFov = 40, near, snug = 3.1f, roll; [HideInInspector] public bool shooting, still, locked, ghost, tilt;
-    Vector3 at; float d, mix, close, fov, deep; Camera cam; Vector2 turn; Pose eye; bool shot_;      // turn은 만지는 동안 둘러본 만큼, eye는 거기서 본 자리
+    Vector3 at; float d, mix, close, fov, deep, lift; Camera cam; Vector2 turn; Pose eye; bool shot_;      // turn은 만지는 동안 둘러본 만큼, eye는 거기서 본 자리
 
     // 놀이 카메라한테 넘겨줬다가 그 자리에서부터 다시 따라감
     public void Back(Vector3 p, Quaternion r, float f) { eye = shot = new Pose(p, r); shotFov = f; mix = 1; turn = Vector2.zero; shooting = shot_ = false; enabled = true; }
@@ -44,6 +44,7 @@ public class FollowCam : MonoBehaviour
 
     // 벽에 막히면 그 앞까지. 사람은 벽으로 안 침. 카메라가 사람 몸속에 들어갈 때만 그 앞으로 조금 당김
     static readonly RaycastHit[] hits = new RaycastHit[24]; public static readonly System.Collections.Generic.List<Bounds> gari = new System.Collections.Generic.List<Bounds>();      // 매달린 봉지처럼 몸은 지나가도 카메라는 그 앞에서 멈출 것
+    public static System.Func<Vector3, Vector3, float, float> thin;      // 천막이나 나뭇잎처럼 안 부딪히는 것 앞에서 멈출 거리. 이야기에서 씀
     float Clear(Vector3 from, Vector3 back, float far, float fat = .16f)
     {
         int n = Physics.SphereCastNonAlloc(from, fat, back, hits, far, walls, QueryTriggerInteraction.Ignore); float o = far, man = far;
@@ -66,12 +67,14 @@ public class FollowCam : MonoBehaviour
         close = Mathf.MoveTowards(close, near, dt * 1.3f); float c = Mathf.SmoothStep(0, 1, close), far = Mathf.Lerp(dist, Mathf.Min(dist, snug), c) * (1 - .40f * Mathf.InverseLerp(0, -26, pitch));      // 올려다볼 때는 바짝. 바닥 가까이서 가구 밑으로 안 들어가게
        
         at = Vector3.Lerp(at, target.position + (tilt ? target.rotation * aim : aim) - Vector3.up * .22f * c, 1 - Mathf.Exp(-9 * dt));
-        var back = Quaternion.Euler(pitch, yaw, 0) * Vector3.back;
+        // 등 뒤가 막혔으면 바짝 붙는 대신 위로 올라가서 내려다봄. 좁은 데서 기계나 벽 속으로 안 들어가게
+        if (thin != null && !ghost && mix < .5f) { float best = -1, e = 0, need = Mathf.Min(far, lift > 4 ? 2.1f : 1.8f); for (int up = 0; up <= 40 && pitch + up <= 66; up += 8) { var b = Quaternion.Euler(pitch + up, yaw, 0) * Vector3.back; float w = Clear(at, b, far); w = Mathf.Min(w, thin(at, b, w)); if (w > best + .12f) { best = w; e = up; } if (w >= need) break; } lift = Mathf.Lerp(lift, e, 1 - Mathf.Exp(-7 * dt)); } else lift = Mathf.Lerp(lift, 0, 1 - Mathf.Exp(-7 * dt));
+        var look = Quaternion.Euler(pitch + lift, yaw, 0); var back = look * Vector3.back;
         float want = far;
-        if (!ghost) want = Mathf.Max(.9f, Clear(at, back, far));
+        if (!ghost) want = Mathf.Max(.9f, Clear(at, back, far)); if (thin != null && !ghost) want = Mathf.Min(want, Mathf.Max(lift > 4 ? 1.0f : 1.5f, thin(at, back, want)));
         d = want < d ? Mathf.Lerp(d, want, 1 - Mathf.Exp(-20 * dt)) : Mathf.Lerp(d, want, 1 - Mathf.Exp(-3 * dt));
         if (shooting) eye = Around(dt); mix = Mathf.MoveTowards(mix, shooting ? 1 : 0, dt * 1.6f); float s = Mathf.SmoothStep(0, 1, mix);
-        transform.SetPositionAndRotation(Vector3.Lerp(at + back * d, eye.position, s), Quaternion.Slerp(Quaternion.Euler(pitch, yaw, 0), eye.rotation, s) * Quaternion.Euler(0, 0, roll));
+        transform.SetPositionAndRotation(Vector3.Lerp(at + back * d, eye.position, s), Quaternion.Slerp(look, eye.rotation, s) * Quaternion.Euler(0, 0, roll));
         cam.fieldOfView = Mathf.Lerp(fov, shotFov, s);
     }
 }

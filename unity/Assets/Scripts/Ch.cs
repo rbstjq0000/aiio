@@ -25,7 +25,7 @@ public abstract class Ch : Thing
     protected void Upright() { T.rotation = Quaternion.Euler(0, T.eulerAngles.y, 0); }
 
     // ── 자주 쓰는 짓 ──
-    protected void Say(params string[] s) => t.Me(s); protected void Snd(string n, float v = 1, float p = 1) => Sfx.Play(t.ear, n, v, p); protected void Snd(AudioClip c, float v = 1, float p = 1) => Sfx.Play(t.ear, c, v, p); protected static WaitForSeconds W(float s) => new WaitForSeconds(s); protected static float R(float a, float b) => UnityEngine.Random.Range(a, b);
+    protected void Say(params string[] s) => t.Me(s); protected void Snd(string n, float v = 1, float p = 1) { if (t) Sfx.Play(t.ear, n, v, p); } protected void Snd(AudioClip c, float v = 1, float p = 1) { if (t) Sfx.Play(t.ear, c, v, p); } protected static WaitForSeconds W(float s) => new WaitForSeconds(s); protected static float R(float a, float b) => UnityEngine.Random.Range(a, b);
     // 손이랑 얼굴이 같이 보이게 옆에서 봄. side는 오른쪽(+) 왼쪽(-) 거리. 그쪽이 막혀 있으면 반대쪽
     protected void Shot(Vector3 at, float side, float front, float up, float fov)
     {
