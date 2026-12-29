@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// 운동회 놀이가 같이 쓰는 것. 청군(나, 현우, 은지, 덕순이, 민재)이랑 백군(덕배, 보라, 동수, 유나, 철민), 총소리 출발, 등수 도장, 트랙, 끝나고 줄 서기
+// 운동회 놀이가 같이 쓰는 것. 청군(나, 현우, 지혜, 덕순이, 민재)이랑 백군(덕배, 보라, 동수, 유나, 철민), 총소리 출발, 등수 도장, 트랙, 끝나고 줄 서기
 // 판은 전부 운동장 한가운데라 자리 숫자가 블렌더(blender/un.py)랑 같음. x 오른쪽, z가 블렌더 y
 public abstract class Undong : Ddwi
 {

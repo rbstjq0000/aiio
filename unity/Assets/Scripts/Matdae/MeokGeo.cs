@@ -43,7 +43,7 @@ public partial class Meok
 
     // ── 새 축구공 ── 발밑에 두면 몰고 다님. 누른 채 휙 하면 차고, Space는 발로 차올리기. 사람한테 가면 되차 줌
     static AudioClip Ppang => Clip("새공 뻥", .28f, (x, r) => Mathf.Sin(6.2832f * (190 * x - 230 * x * x)) * Mathf.Exp(-x * 20) + Nz(r) * .4f * Mathf.Exp(-x * 75)); static AudioClip Tuk_ => Clip("새공 툭", .16f, (x, r) => Mathf.Sin(6.2832f * (150 * x - 240 * x * x)) * .8f * Mathf.Exp(-x * 30) + Nz(r) * .15f * Mathf.Exp(-x * 90));
-    const float GR = .105f; static readonly float[] Cha_ = { 5, 12, 20 }; static readonly string[] ChaW = { "은지", "동수", "현우" };
+    const float GR = .105f; static readonly float[] Cha_ = { 5, 12, 20 }; static readonly string[] ChaW = { "지혜", "동수", "현우" };
     IEnumerator Gongchagi()
     {
         step = "공"; t.cam.snug = 2.7f; var T = t.transform; var ball = Old("gong"); ball.localScale = Vector3.zero; var hold = new Vector3(.02f, .74f, .27f); Snd("tok", .4f, .8f); yield return For(.34f, u => { float e = E(u); ball.localPosition = Vector3.Lerp(new Vector3(.12f, .74f, -.16f), hold, e) + Vector3.right * .14f * Mathf.Sin(u * 3.1416f); ball.localScale = Vector3.one * Mathf.Clamp01(u * 3); R(ball.localPosition + new Vector3(.10f, 0, 0)); L(ball.localPosition - new Vector3(.10f, 0, 0)); Turn(); }); ball.SetParent(null, true); ball.localScale = Vector3.one; var p = ball.position; var v = T.forward * .5f + Vector3.down * .4f; want[0] = want[1] = 0; Free(); void Hint_() => t.talk.Hint("누른 채 휙", "차기", "Space", "차올리기", "G", "넣기"); Hint_();

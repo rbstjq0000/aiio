@@ -102,7 +102,7 @@ public partial class EolPan : MonoBehaviour
     }
 
     // ── 한 판. 가위바위보 → 열 세기 → 얼음땡. 술래 빼고 다 얼면 끝 ──
-    static readonly string[] Hand = { "가위!", "바위!", "보!" }, Num = { "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열!" }, Name = { "나", "덕배", "현우", "은지", "보라", "동수" };
+    static readonly string[] Hand = { "가위!", "바위!", "보!" }, Num = { "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열!" }, Name = { "나", "덕배", "현우", "지혜", "보라", "동수" };
     IEnumerable<Kid> All => kids.Append(me); IEnumerable<Kid> Free => All.Where(k => k != it && !k.ice);
     void Again() { if (Oj) { OjAgain(); return; } if (Sum) { SumAgain(); return; } tries++; score = 0; heat = 0; if (tries > 1 && !stay) Lay(place + 1); log += $"\n#{tries} {M.name} 세기 {lv:0.00} "; Rps(); }
     void Rps()

@@ -21,7 +21,7 @@ public class Gwaja : Undong
 
     class Eater { public Kid k; public Nyam n; public int lane, bites, step, rank; public float y, high, x, u, f, next, blowT, powder, pen, aim, open, hold, miss; public Vector3 p, v, node, nodeV, off; public Transform snack; public Ip ip; public Cord cord; public Vector3[] pts = new Vector3[4]; public bool latched, freed, hand, done, dig; public Transform tray, candy; public Mesh pow; public float[] h; public Vector2 hide; public float time, wait; }      // step 0 뛰어감, 1 과자, 2 쟁반으로, 3 밀가루, 4 들어옴
     readonly List<Eater> all = new List<Eater>(); Eater Us; float clock, hoist, hoistIn, watch, watchTo, lookAway, sayIn; int ranks, tugs, caught, cheats; bool live, seen; Cord rope; readonly Vector3[] rp = new Vector3[49]; Vector2 want; readonly Jjon jj = new Jjon(40, 7.5f, .42f, .10f); const int Gn = 21; const float Gr = .272f;
-    static readonly int[] Who = { 3, 1, 5, 0 };      // 안쪽 줄부터 은지, 덕배, 동수, 나
+    static readonly int[] Who = { 3, 1, 5, 0 };      // 안쪽 줄부터 지혜, 덕배, 동수, 나
 
     protected override IEnumerator Rounds()
     {

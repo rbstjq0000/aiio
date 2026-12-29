@@ -30,7 +30,7 @@ public class Dak : Ddwi
     }
     IEnumerator Bout(int n)
     {
-        phase = "모임"; talk.Hint(); Fresh_(); foreach (var g in marks_) if (g) Destroy(g); marks_.Clear(); Ring(R0); won = -1; why = ""; live = false; close = 1; hud.Tag($"{n}번째 판", "대장전. 현우 은지가 우리 편");
+        phase = "모임"; talk.Hint(); Fresh_(); foreach (var g in marks_) if (g) Destroy(g); marks_.Clear(); Ring(R0); won = -1; why = ""; live = false; close = 1; hud.Tag($"{n}번째 판", "대장전. 현우 지혜가 우리 편");
         for (int i = 0; i < 7; i++) { bool a = i == 0 || i == 2 || i == 3; fs[i] = new F { team = a ? 0 : 1, cap = i < 2, side = Random.value < .5f ? 1 : -1, nerve = R(.4f, 1) }; if (i > 0) kid[i].skill = Mathf.Clamp01(Skills[i] * .5f + hard * .8f); }
         Vector2 Spot(Kid k) => k.id == 6 ? new Vector2(.3f, R0 + .7f) : new Vector2(Of(k).team == 0 ? -1.75f : 1.75f, k.id < 2 ? 0 : k.id is 2 or 4 ? -.95f : .95f) + new Vector2(k.id < 2 ? Of(k).team == 0 ? -.55f : .55f : 0, 0);
         yield return Gather(Spot, k => k.id == 6 ? 270 : Of(k).team == 0 ? 0 : 180, 3.4f, 7); Tell(kid[6], n == 1 ? "발 닿으면 죽는 거다!" : "다시! 발 들어!"); foreach (var k in kid) if (k.id < 6) { k.a.Go(Hold, 2.6f, .6f); k.m.one = true; Snd("sarak", .10f, R(.9f, 1.2f)); }

@@ -32,7 +32,7 @@ public class Kkeut : Ddwi
         }
         phase = "틀림"; hud.Cards(null); fakeNow = false; int f = failed.id; life[f]--; Lives_(); Snd("aww", .4f); hud.Big(why, .9f, failed == My ? Pale : Gold); failed.a.Face(3); last = $"{n}번 {turns}바퀴째 {Nm(failed)} {why} ({word}), 남은 목숨 {string.Join(" ", life)}"; for (int i = 0; i < 7; i++) if (kid[i] != failed) kid[i].a.Face(2); var o = kid[f == 1 ? 2 : 1]; if (failed == My) Tell(o, why == "늦었다!" ? "땡! 너무 오래 생각했어." : why == "박자!" ? "박자 안 맞았어. 땡!" : why == "그 말 아니야!" ? "그걸로 시작하는 거 아니잖아!" : why == "했던 말!" ? "그거 아까 했어. 땡!" : why == "있는 말!" ? "있는 말이거든? 땡!" : "그런 말이 어딨어, 땡!"); else Tell(failed, why == "없는 말!" ? failed == Deok ? "우리 할머니는 그런 말 쓰거든?" : "어? 없는 말이야?" : failed == Deok ? "아 생각났었는데!" : "아, 입에서 맴돌았는데."); for (float t = 0; t < 1.7f; t += Time.deltaTime) { Still(Time.deltaTime); yield return null; } who = f; foreach (var k in kid) k.a.Face(0);
     }
-    void Lives_() { hud.Tag($"나 {Heart(0)}  덕배 {Heart(1)}  현우 {Heart(2)}  은지 {Heart(3)}", hype >= 1 ? "흥 다 참!" : $"흥 {(int)(hype * 100)}"); } string Heart(int i) => life[i].ToString();
+    void Lives_() { hud.Tag($"나 {Heart(0)}  덕배 {Heart(1)}  현우 {Heart(2)}  지혜 {Heart(3)}", hype >= 1 ? "흥 다 참!" : $"흥 {(int)(hype * 100)}"); } string Heart(int i) => life[i].ToString();
 
     // ── 낱말 고르기 ── 차례가 오기 전, 쿵쿵짝 하는 동안 카드가 먼저 보임
     void Deal()

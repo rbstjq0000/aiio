@@ -11,7 +11,7 @@ public abstract class Tte : Noli
     public class Kid { public Acting a; public FolkAnim f; public string name; public Mom m = new Mom(); public Mom.Nerve nerve = new Mom.Nerve(); public float skill, high, scale, y, clock, hopAt = 1; public Vector2 want, help; public int id, step; public Vector3 home; public Quaternion turn; public AudioSource mouth; public bool set; public float fell, skid, slowPass = 1; public Vector2 vWas, acc; public Pass pass = new Pass(); public bool Busy => pass.t >= 0; }
     public class Pass { public float t = -1, sec, high; public Vector2 from, to; public bool low, clean; public int hops, wall; }      // 넘기랑 빠져나가기. clean은 달리던 채로 딱 맞춰 넘은 것
     protected readonly List<Kid> kid = new List<Kid>(); protected Kid My => kid[0]; protected Kid Deok => kid[1];
-    protected static readonly float[] High = { 1.10f, .94f, 1.04f, 1.26f, 1.20f, .84f, 1.42f, 1.0f, 1.30f, .90f };      // 나, 덕배, 현우, 은지, 보라, 동수, 덕순, 민재, 유나, 철민
+    protected static readonly float[] High = { 1.10f, .94f, 1.04f, 1.26f, 1.20f, .84f, 1.42f, 1.0f, 1.30f, .90f };      // 나, 덕배, 현우, 지혜, 보라, 동수, 덕순, 민재, 유나, 철민
 
     protected static readonly float[] Skills = { .5f, .55f, .30f, .68f, .55f, .62f, .15f, .5f, .6f, .4f };
     protected override void Set()

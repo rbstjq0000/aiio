@@ -91,7 +91,7 @@ public abstract class Ch : Thing
     static float Ground(Vector3 p) { p.y = 1.1f; return Physics.Raycast(p, Vector3.down, out var h, 2, ~(1 << 2), QueryTriggerInteraction.Ignore) && !h.collider.GetComponentInParent<FolkAnim>() ? h.point.y : 0; }
 
     // ── 동네 애들 기록 ── 넘으면 다음 애 차례. small이면 작을수록 잘한 것(시간)
-    static readonly string[] Who = { "은지", "현우", "동수" }; static readonly Dictionary<string, float> rank = new Dictionary<string, float>();
+    static readonly string[] Who = { "지혜", "현우", "동수" }; static readonly Dictionary<string, float> rank = new Dictionary<string, float>();
     int Rank(string k) => Purse.memo ? (int)(rank.TryGetValue(k, out var v) ? v : 0) : PlayerPrefs.GetInt("동네" + k, 0);
     static readonly HashSet<string> heard = new HashSet<string>(); protected void Goal(string k, string unit, params float[] v) { int i = Rank(k); if (i < v.Length && heard.Add(k + i)) Say($"{Who[i]}는 {v[i]:0.#}{unit} 했댔지.", $"{Who[i]} {v[i]:0.#}{unit}, 내가 이긴다."); }
     protected bool Beat(string k, float mine, bool small, string unit, params float[] v)

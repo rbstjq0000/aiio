@@ -116,7 +116,7 @@ public class Eraser : Game
     void Go(V2 v) { var r = rub[turn]; r.from = r.p; r.to = r.p + Miss(v, N(1), N(1)); r.u = 0; r.dist = v.magnitude; r.yaw0 = r.yaw; r.yaw1 = r.yaw + N(70); shot = true; Snd("flick", .7f, .8f); }
     public override void Tick(float dt, In i)
     {
-        foe.Walk(V2.zero, dt); n.Top($"{won[0]} : {won[1]}"); n.Left("나"); n.Right("은지"); var r = rub[turn];
+        foe.Walk(V2.zero, dt); n.Top($"{won[0]} : {won[1]}"); n.Left("나"); n.Right("지혜"); var r = rub[turn];
         if (calm > 0) { if ((calm -= dt) < 0) { if (won[0] == 3 || won[1] == 3) End(won[0] == 3, won[0] == 3 ? "필통이 꽉 찼다" : "연필밖에 안 남았다"); else Deal(); } }
         else if (shot)
         {
