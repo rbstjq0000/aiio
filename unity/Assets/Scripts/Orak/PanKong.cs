@@ -46,8 +46,8 @@ public class PanKong : Pan
         if (vy >= 0) { if (Hit(x, ny, w, h)) { ny = F(ny - .01f) * T; vy = 0; on = true; } else if (soft) for (int a = F(x - w); a <= F(x + w - .01f); a++) { int r = F(ny); if (a >= 0 && a < cols && r >= 0 && r < Rows && map[a, r] == 'c' && y <= r * T + 1.5f) { ny = r * T; vy = 0; on = true; } } } else if (Hit(x, ny, w, h)) { ny = (F(ny - h) + 1) * T + h + .02f; vy = 20; head = true; } y = ny; return on;
     }
     bool head, pong; void Kill(Mob m, bool stomp) { m.dead = true; m.flat = stomp ? .35f : 0; combo = Mathf.Min(combo + 1, 8); int q = new[] { 0, 100, 200, 400, 800, 1000, 2000, 4000, 8000 }[combo]; score += q; Pop(m.x - cam, m.y - 22, q); bip(500 + combo * 90, 900 + combo * 140, .09f, .25f); if (!stomp) Burst(m.x - cam, m.y - 6, 10, Rd, 70); if (combo == 4) feel("좋음"); }
-    void Hurt() { if (safe > 0 || star > 0 || die > 0) return; if (big > 0) { big = 0; safe = 1.8f; bip(600, 200, .3f, .3f); feel("아야"); } else Die(); }
-    void Die() { if (die > 0) return; die = 2.0f; vy = -250; big = 0; bip(500, 80, .7f, .32f); feel("아야"); shake = .12f; }
+    void Hurt() { if (god || safe > 0 || star > 0 || die > 0) return; if (big > 0) { big = 0; safe = 1.8f; bip(600, 200, .3f, .3f); feel("아야"); } else Die(); }
+    void Die() { if (god) { clock = Mathf.Max(60, clock); if (y > Rows * T) { for (int k = 0; k < 40 && !Hard(F(x), Gr); k++) x += 8; y = Gr * T - 50; vx = 0; } return; } if (die > 0) return; die = 2.0f; vy = -250; big = 0; bip(500, 80, .7f, .32f); feel("아야"); shake = .12f; }
     void Box_(int a, int b)
     {
         char c = map[a, b]; bump[b * 1000 + a] = .18f; float X = a * T + 8 - cam, Y = b * T; foreach (var m in mobs) if (!m.dead && Mathf.Abs(m.x - (a * T + 8)) < 14 && Mathf.Abs(m.y - b * T) < 4) Kill(m, false);
@@ -75,9 +75,14 @@ public class PanKong : Pan
             if (Mathf.Abs(m.x - x) > 11 || y < m.y - 13 || y - tall > m.y - 1) continue; if (star > 0) Kill(m, false); else if (vy > 20 && was <= m.y - 5 && m.k != 'h') { Kill(m, true); vy = i.a ? -275 : -170; hold = i.a; gnd = false; } else Hurt();
         }
         for (int n = its.Count - 1; n >= 0; n--) { var q = its[n]; if (q.up > 0) { q.up -= dt * 1.6f; q.y -= 16 * dt * 1.6f; if (q.up <= 0) { q.vx = q.k == 'W' ? 40 : 55; q.vy = q.k == 'T' ? -160 : 0; } } else { q.vy += 640 * dt; if (Move(ref q.x, ref q.y, ref q.vx, ref q.vy, 5, 11, dt, true, true) && q.k == 'T') q.vy = -210; } if (Mathf.Abs(q.x - x) < 11 && y > q.y - 13 && y - tall < q.y) { its.RemoveAt(n); if (q.k == 'W') { big = Mathf.Min(2, big + 1); score += 1000; Pop(x - cam, y - 30, 1000); bip(400, 1200, .4f, .28f); feel("좋음"); } else if (q.k == 'T') { star = 8; bip(700, 1600, .3f, .3f); feel("좋음"); } else Up_(); } else if (q.y > H + 20) its.RemoveAt(n); }
-        if (!lock_) cam = Mathf.Clamp(Mathf.Lerp(cam, x - (left ? 140 : 100), 1 - Mathf.Exp(-6 * dt)), Mathf.Max(0, x - 170), Mathf.Max(0, Mathf.Min(cols * T - W, x - 70))); cam = Mathf.Max(0, cam); if (x > hole + 70 && boss == null) { lock_ = true; boss = new Mob(); bhp = 3; bst = 0; bt = 1.2f; bip(90, 60, .8f, .4f); } if (lock_) { cam = Mathf.MoveTowards(cam, hole, 200 * dt); x = Mathf.Clamp(x, hole + 8, hole + W - 8); Boss(dt); }
+        if (!lock_) cam = Mathf.Clamp(Mathf.Lerp(cam, x - (left ? 140 : 100), 1 - Mathf.Exp(-6 * dt)), Mathf.Max(0, x - 170), Mathf.Max(0, Mathf.Min(cols * T - W, x - 70))); cam = Mathf.Max(0, cam); if (x > hole + 70 && boss == null) { lock_ = true; boss = new Mob(); bhp = hp0; bst = 0; bt = 1.2f; bip(90, 60, .8f, .4f); } if (lock_) { cam = Mathf.MoveTowards(cam, hole, 200 * dt); x = Mathf.Clamp(x, hole + 8, hole + W - 8); Boss(dt); }
         if (x > bell - 7) { end = .01f; vx = 0; vy = 0; x = bell - 5; gnd = false; int q = y < 60 ? 5000 : y < 90 ? 2000 : y < 125 ? 1000 : 400; score += q; Pop(x - cam, y - 24, q); bip(1568, 1568, .5f, .3f); bip(2093, 2093, .7f, .2f); feel(q >= 2000 ? "좋음" : ""); }
     }
+    // 이야기에서 남이 하는 판. god는 안 죽음, hp0은 왕두더지가 맞을 횟수. To로 몇째 판을 바로 열고, near면 왕두더지 코앞
+    public bool god; public int hp0 = 3; public override void Once() => lives = 0; public bool Bossed => boss != null && bst > 0; public bool Dizzy => boss != null && bst == 3; public bool Beaten => boss != null && bst == 5; public int Left { get => boss == null ? hp0 : bhp; set { if (boss != null) bhp = value; } }
+    public void To(int n, bool near) { stage = n; half = farX = 0; lives = 9; Start_(false); card = 0; if (!near || hole > 1e8f) return; x = hole - 60; y = Gr * T; cam = Mathf.Max(0, x - 100); mobs.RemoveAll(m => m.x > x - 90); }
+    // 엄청 잘하는 손. 왕두더지한테 붙어 있다가 어지러울 때 바로 밟음
+    public In Jal() { var i = Robot(); if (boss == null || card > 0 || die > 0 || end > 0) return i; i = default; float d = boss.x - x, side = d > 0 ? -1 : 1, to = boss.x + side * 38 - x; if (!gnd) { i.move.x = Mathf.Clamp(d * .15f, -1, 1); i.a = vy < 0; } else if (bst == 3 && Mathf.Abs(d) > 18 && Mathf.Abs(d) < 52) { i.ad = i.a = true; i.move.x = Mathf.Sign(d); } else if (bst > 0 && bst < 5) { i.move.x = Mathf.Abs(to) > 4 ? Mathf.Sign(to) : 0; i.b = Mathf.Abs(to) > 30; } return i; }
     float farX; char At_(int a, int b) => a < 0 || a >= cols || b < 0 || b >= Rows ? '.' : map[a, b];
     // 줄 타고 내려와서 집으로 들어감
     void Finish(float dt)

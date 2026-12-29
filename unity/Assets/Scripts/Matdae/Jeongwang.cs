@@ -9,7 +9,7 @@ public class Jeongwang : MonoBehaviour
     [System.NonSerialized] public readonly int[] score = { 1, 1 }; [System.NonSerialized] public float clock = 40 * 60, rate = 6; [System.NonSerialized] public bool extra; [System.NonSerialized] public string word; float wordT;
     [System.NonSerialized] public float push; [System.NonSerialized] public int side = 1; public bool Shooting => shot > 0; public string Mode { get; private set; } = "중계";
     class Man { public Vector2 p, v, at; public bool us, gk; public float ph, dive; public int num; } readonly List<Man> men = new List<Man>(); Vector3 ball, from, to; float fly = -1, flyT, hold, shot, over, cx, net, close; int has = 5, result; bool auto_ = true; System.Random rnd = new System.Random(7);
-    readonly Color32[] px = new Color32[W * H]; Texture2D tex; float acc; readonly Dictionary<string, RectInt> at = new Dictionary<string, RectInt>(); Color32[] ink; int iw, ih;
+    readonly Color32[] px = new Color32[W * H]; Texture2D tex; public Texture2D Tex => tex; [System.NonSerialized] public bool half1; float acc; readonly Dictionary<string, RectInt> at = new Dictionary<string, RectInt>(); Color32[] ink; int iw, ih;
     float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a); static Color32 C(int r, int g, int b) => new Color32((byte)r, (byte)g, (byte)b, 255); static readonly Color32 Red = C(226, 40, 44), Wh = C(250, 250, 250), Bk = C(14, 14, 20), Skin = C(238, 186, 146), Yel = C(255, 214, 70), Blue = C(60, 96, 200);
 
     void Awake()
@@ -80,7 +80,7 @@ public class Jeongwang : MonoBehaviour
         if (close > 0) Close(); else Pitch();
         // 점수, 시간
         Fill(5, 5, 74, 13, Bk); Fill(5, 5, 3, 13, Red); int x = 11; x += Put("uri", x, 6, Wh) + 4; Fill(x - 1, 5, 23, 13, C(200, 30, 36)); x += Put(Mathf.Min(9, score[0]).ToString(), x + 1, 6, Wh) + 2; x += Put("colon", x, 6, Wh) + 2; x += Put(Mathf.Min(9, score[1]).ToString(), x, 6, Wh) + 4; Put("sang", x, 6, Wh);
-        int mm = Mathf.Min(99, (int)(clock / 60)), ss = (int)clock % 60; Fill(83, 5, 58, 13, C(24, 40, 96)); x = 86; x += Put(extra ? "yeon" : "hu", x, 6, Yel) + 4; if (mm > 9) x += Put((mm / 10).ToString(), x, 6, Wh); x += Put((mm % 10).ToString(), x, 6, Wh) + 1; x += Put("colon", x, 6, Wh); x += Put((ss / 10).ToString(), x, 6, Wh); Put((ss % 10).ToString(), x, 6, Wh);
+        int mm = Mathf.Min(99, (int)(clock / 60)), ss = (int)clock % 60; Fill(83, 5, 58, 13, C(24, 40, 96)); x = half1 ? 98 : 86; if (!half1) x += Put(extra ? "yeon" : "hu", x, 6, Yel) + 4; if (mm > 9) x += Put((mm / 10).ToString(), x, 6, Wh); x += Put((mm % 10).ToString(), x, 6, Wh) + 1; x += Put("colon", x, 6, Wh); x += Put((ss / 10).ToString(), x, 6, Wh); Put((ss % 10).ToString(), x, 6, Wh);
         if (Mathf.Repeat(Time.time, 1.6f) < 1.1f) { Disc(158, 11, 2, Red); Put("live", 163, 6, Wh); }
         if (word != null) { bool on = word != "gol" || Mathf.Repeat(Time.time, .24f) < .16f; if (on) Put(word, W / 2, word == "gol" ? 30 : 58, word == "gol" ? Yel : word == "meok" || word == "jyeo" ? C(170, 190, 230) : Wh, true, 1, true); }
     }

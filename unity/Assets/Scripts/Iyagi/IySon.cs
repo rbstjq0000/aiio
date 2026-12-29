@@ -52,7 +52,7 @@ public partial class Iyagi
         {
             t_ += Time.deltaTime; int n = -1; float best = 1.15f; for (int i = 0; i < spot.Count; i++) { float d = Flat(me.transform.position, spot[i].p); if (d < best) { best = d; n = i; } } bool hit = false;
             if (n >= 0) { boy.talk.Mark(spot[n].p + Vector3.up * .10f, "E", spot[n].w); hit = Pad.Use || bot && n == go; } if (t_ > 9) { int k = spot.FindIndex(s => s.l == end); if (k >= 0) ui.Way(spot[k].p, n == k ? 0 : 1); }
-            if (bot && !me.Going && n != go) me.Go(spot[go].p + (Flat(spot[go].p, Vector3.zero) > .1f ? new Vector3(-spot[go].p.x, 0, -spot[go].p.z).normalized * .75f : default), null); if (bot && t_ > 14) { Note("못 감 뒤지기 " + spot[go].l); me.Put(spot[go].p, 0); hit = true; n = go; }
+            if (bot && !me.Going && n != go) me.Go(spot[go].p + (Flat(spot[go].p, Vector3.zero) > .1f ? new Vector3(-spot[go].p.x, 0, -spot[go].p.z).normalized * .75f : default), null); if (bot && t_ > 14) { Note("못 감 뒤지기 " + spot[go].l); me.Put(new Vector3(spot[go].p.x, Here_, spot[go].p.z), 0); hit = true; n = go; }
             if (hit) { walkT += t_; ui.Way(default, 0); found.Add(key + spot[n].l); back.Push(here); Lock(); me.Halt(); var d = spot[n].p - me.transform.position; me.Turn(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); me.Look(spot[n].p); eye.Hold(); Jump(spot[n].l); yield break; } yield return null;
         }
     }
@@ -104,7 +104,7 @@ public partial class Iyagi
         act.shake = 0; ui.Keys(); Sfx.Play(ear, Buuk, .5f); Hand_(default); var h0 = d.pull; yield return Over_(.40f, u => { d.pull = h0 + new Vector3(0, -.10f * u, -.16f * u); d.june.Draw(); Hands(1 - .3f * u, 1); if (u > .4f) { d.lift = 1 - Ease_((u - .4f) / .6f); Curl(d); d.may.Draw(); } });
         // 뜯은 장을 앞에 들고 내려옴
         var q = d.june.transform; q.SetParent(null, true); left.Add(q.gameObject); d.june.f = (u, v) => new Vector3((u - .5f) * DalW, (.5f - v) * DalH, -.03f * Mathf.Sin(u * 3.14f) - .02f * v); d.june.Draw(); d.june = null; Set("유월", 1); d.lift = 0; Curl(d); d.may.Draw(); act.lookW = 0; act.Face(2); from = b.transform.position; to = new Vector3(1.36f, gy, -1.10f); float y1 = b.transform.eulerAngles.y; Momjit.Nip(act, 0, false);
-        void Carry() { var z = b.transform; Two(b, .17f, .80f, .30f); q.SetPositionAndRotation(z.TransformPoint(new Vector3(0, .82f, .31f)), z.rotation * Quaternion.Euler(-14, 180, 0)); }
+        void Carry() { if (!b || !q) return; var z = b.transform; Two(b, .17f, .80f, .30f); q.SetPositionAndRotation(z.TransformPoint(new Vector3(0, .82f, .31f)), z.rotation * Quaternion.Euler(-14, 180, 0)); }
         yield return Over_(.40f, u => { b.transform.SetPositionAndRotation(Vector3.Lerp(from, to, Ease_(u)) + Vector3.up * .08f * Mathf.Sin(u * Mathf.PI), Quaternion.Euler(0, Mathf.LerpAngle(y1, 232, Ease_(u)), 0)); Carry(); }); Sfx.Play(ear, "tok", .4f, .7f); b.frozen = false; b.keep = (x, dt) => Carry(); play_ += t + 2.5f;
     }
 

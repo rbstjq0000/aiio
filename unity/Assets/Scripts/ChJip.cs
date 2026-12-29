@@ -22,7 +22,7 @@ public static class ChJip
 
 // ── 게임팩 꽂는 게임기 ── 팩 고르고, 핀에 낀 먼지를 불고, 눌러 꽂고, 켬. 잘 안 꽂히거나 먼지가 남으면 화면이 깨져서 다시 불거나 때려야 나옴
 // 화면 속 게임은 Scripts/Orak/Pan*.cs. 팩 그림은 blender/labels12.py
-public class Geim : Ch
+public partial class Geim : Ch      // 이야기에서 쓰는 나머지 반쪽은 Iyagi/GeimIyagi.cs
 {
     static readonly string[] Kind = { "콩콩", "서커스", "탱크", "오리", "합본" }, Name = { "콩콩이 대모험", "불고리 서커스", "깡통 탱크", "오리 우체부", "999 합본" }; static readonly float[][] Mark_ = { new[] { 4500f, 11000, 20000 }, new[] { 6000f, 18000, 36000 }, new[] { 2500f, 6000, 12000 }, new[] { 9000f, 22000, 40000 } };
     const int N = 5; static readonly float[,] dust = new float[N, 5]; static int slot = -1; static bool made; static float seat = 1; public static int want = -1;
@@ -60,7 +60,7 @@ public class Geim : Ch
     {
         var a = con.TransformPoint(.09f, .012f, .098f); var b_ = pad.TransformPoint(0, .008f, -.026f); float len = 1.05f, d = Vector3.Distance(a, b_); var side = Vector3.Cross(Vector3.up, (b_ - a).normalized) * Mathf.Max(0, len - d) * .35f; for (int i = 0; i < 20; i++) { float u = i / 19f; var p = Vector3.Lerp(a, b_, u) + side * Mathf.Sin(u * Mathf.PI) * Mathf.Cos(u * 5); float y = Mathf.Lerp(a.y, b_.y, u * u * u * u); p.y = Mathf.Max(.004f, y); cord.SetPosition(i, p); }
     }
-    void LateUpdate() { if (mine) Cord_(); }
+    void LateUpdate() { if (mine || live) Cord_(); }
 
     // 카메라. 블렌더 좌표로 적음
     void Eye(float x, float y, float z, Vector3 at, float fov) { var p = V(x, y, z); t.cam.shot = new Pose(p, Quaternion.LookRotation(at - p)); t.cam.shotFov = fov; t.cam.shooting = true; t.talk.low = true; }
@@ -72,7 +72,7 @@ public class Geim : Ch
 
     protected override IEnumerator Do()
     {
-        tries = whack = 0; t.cam.near = 1; me.Go(Knee, 3); Snd("teok", .2f, 1.2f); pick = slot >= 0 ? slot : want >= 0 ? want % N : pick; int step = slot < 0 ? 0 : 3; float t1 = 0; yield return Near_(C, .40f, .4f);
+        if (story != null) { yield return story(this); yield break; } tries = whack = 0; t.cam.near = 1; me.Go(Knee, 3); Snd("teok", .2f, 1.2f); pick = slot >= 0 ? slot : want >= 0 ? want % N : pick; int step = slot < 0 ? 0 : 3; float t1 = 0; yield return Near_(C, .40f, .4f);
         while (step >= 0)
         {
             if (step == 0) { yield return Choose(); step = pick < 0 ? -1 : 1; if (pick < 0) pick = 0; }
@@ -135,7 +135,7 @@ public class Geim : Ch
     IEnumerator Switch(bool on)
     {
         t.talk.Hint(); if (Vector3.Distance(T.position, C) > .60f) yield return Near_(C, .42f); me.Go(Bow, 3.4f); if (on) Eye(-.40f, -1.04f, .92f, V(-1.60f, -.46f, .60f), 46); yield return Hand(con.TransformPoint(-.070f, .062f, .066f), .26f); Snd("tagak", .6f, 1.1f); power = on; Lamp(); if (!on) { Off_(); yield return Drop(.2f); yield break; }
-        if (!face) Screen_(); now = Kind[slot]; g = Pan.New(now, Random.Range(0, 9999)); Wire(); g.best = PlayerPrefs.GetInt(Key_, 0); if (hard.TryGetValue(now, out var h)) g.Hard = h; Begin();  tries++; float ok = Mathf.Clamp01(1.02f - Dirt(slot) * 1.15f - (1 - seat) * 1.5f); broken = Robot ? tries < 3 : Random.value > ok; how = Random.Range(0, 3); if (Robot) how = tries - 1; if (broken) for (int i = 0; i < 90; i++) g.Step(.03f, default);
+        if (!face) Screen_(); now = Kind[slot]; g = Pan.New(now, Random.Range(0, 9999)); Wire(); g.best = PlayerPrefs.GetInt(Key_, 0); if (hard.TryGetValue(now, out var h)) g.Hard = h; Begin();  tries++; float ok = Mathf.Clamp01(1.02f - Dirt(slot) * 1.15f - (1 - seat) * 1.5f); broken = force >= 0 ? force == 1 : Robot ? tries < 3 : Random.value > ok; how = Random.Range(0, 3); if (Robot) how = tries - 1; if (broken) for (int i = 0; i < 90; i++) g.Step(.03f, default);
         face.enabled = glow.enabled = true; float s = 0; while (s < .32f) { yield return null; s += dt; Noise(1 - s / .32f); } if (broken) { Sfx.Bip(tvs, 90, 88, .5f, .22f); Show(); Say(tries == 1 ? new[] { "아 또 이래.", "화면 왜 이래." } : new[] { "아 진짜.", "또 안 돼.", "왜 안 돼." }); } else { Show(); Sfx.Bip(tvs, 660, 660, .08f, .2f); Sfx.Bip(tvs, 990, 990, .16f, .2f); if (tries > 1) Say("오, 나온다!", "됐다."); } yield return Drop(.2f);
     }
     void Begin() { if (g is PanHap) g.Play(); else g.Demo(); } int fix; void Lamp() { led.GetComponent<Renderer>().sharedMaterial = Stuff.One.Plain(power ? new Color32(255, 60, 40, 255) : new Color32(60, 14, 12, 255), .8f); }
@@ -201,7 +201,7 @@ public class Geim : Ch
     // 깨진 화면은 진짜 게임 그림을 여덟 점씩 뒤섞은 것. 가끔 줄이 바뀜
     void Show()
     {
-        if (!face) return; g.Draw(); if (!broken) { Put_(g.px); return; } int seed = (int)(Time.time * (how == 0 ? 5 : 2.5f)); const int W_ = Pan.W, H_ = Pan.H;
+        if (!face || g == null) return; g.Draw(); if (!broken || flash) { Put_(g.px); return; } int seed = (int)(Time.time * (how == 0 ? 5 : 2.5f)); const int W_ = Pan.W, H_ = Pan.H;
         for (int y = 0; y < H_; y++) for (int x = 0; x < W_; x++)
         {
             int a = x / 8, b_ = y / 8, h = (a * 7919 + b_ * 104729 + (b_ % 5 == seed % 5 ? seed : 0) * 31) & 0x7fff; Color32 c; if (how == 0) { int sx = (h % 32) * 8 + x % 8, sy = (h / 32 % 24) * 8 + y % 8; c = g.px[sy * W_ + sx]; if (h % 3 == 0) c = new Color32(c.b, c.r, c.g, 255); } else if (how == 1) { int k = (x / 4 * 37 + seed / 3) % 11; c = g.px[(y / 8 * 8 % H_) * W_ + (k * 23 + x % 4) % W_]; if (k < 4) c = new Color32((byte)(c.g / 2), c.b, c.r, 255); } else { bool on = seed % 2 == 0; c = on ? new Color32(120, 120, 124, 255) : new Color32(104, 104, 110, 255); if (h % 17 == 0) c = g.px[y * W_ + (x * 3 + seed * 40) % W_]; }

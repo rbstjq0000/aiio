@@ -128,6 +128,9 @@ public class Sodok : Ch
 {
     readonly List<Vector3> path = new List<Vector3>(); readonly List<float> len = new List<float>(); float total, s, v, at0, at1, next, honk, chase, dens, fog0, white, shout; Transform car, nozzle, cab; readonly Transform[] wh = new Transform[4]; ParticleSystem smoke; AudioSource mo, bu; bool run, yelled, blind; Color fogC; Vector3 lastBoy; ParticleSystem.Particle[] ps = new ParticleSystem.Particle[400];
     public override float Far(Vector3 who) => Robot ? base.Far(who) : 99;
+    // 이야기에서 부를 때. 저절로는 안 오고, 따라 뛰는 애들이랑 말은 이야기 쪽에서 함
+    public static bool hush; public bool Dala => run; public float S => s; public float In => at0; public float Out => at1; public float V => v; public Vector3 Cha => car ? car.position : At(s); public void Oge(float before) { Begin(at0 - before); kids.Clear(); } public void Geotgi() { if (smoke) smoke.Clear(); dens = white = 0; }
+    public Vector3 Gil(float q, float side) { var o = At(q); return o + Vector3.Cross(Vector3.up, (At(q + .6f) - At(q - .6f)).normalized) * side; } public float Gakka(Vector3 p) { float bd = 1e9f, o = at0; for (float q = at0; q < at1; q += .5f) { var e = At(q) - p; e.y = 0; if (e.sqrMagnitude < bd) { bd = e.sqrMagnitude; o = q; } } return o; }
     class Kid { public Acting a; public Vector3 home; public float yaw, near, lag, side, sp; public int st; }
     readonly List<Kid> kids = new List<Kid>();
 
@@ -162,17 +165,17 @@ public class Sodok : Ch
     float carry;
     void Update()
     {
-        if (!run) { Haze(); if (ChDan.racing) return; if (next > 0 && (next -= dt) <= 0) Begin(6); return; }
+        if (!run) { Haze(); if (ChDan.racing || hush) return; if (next > 0 && (next -= dt) <= 0) Begin(6); return; }
         float want = s < at0 - 7 || s > at1 + 9 ? 5.2f : 2.25f; var fw = car.forward; var bp = t.transform.position; var loc = car.InverseTransformPoint(bp); bool stop = Mathf.Abs(loc.x) < 1.15f && loc.z > 1.2f && loc.z < 4.4f; foreach (var k in kids) { var q = car.InverseTransformPoint(k.a.transform.position); if (Mathf.Abs(q.x) < 1.05f && q.z > 1.5f && q.z < 4.0f) stop = true; } if (stop) want = 0;
-        v = Mathf.MoveTowards(v, want, dt * (stop ? 7 : 2.2f)); s += v * dt; honk -= dt; shout -= dt; if (stop && honk < 0) { honk = 2.6f; Sfx.Play(mo, Sfx.New("빵", .42f, (x, r) => (Sq(392, x) + Sq(494, x)) * .16f * Mathf.Clamp01(x * 60) * Mathf.Clamp01((.42f - x) * 20)), .8f); if (Random.value < .6f) t.talk.Tell(cab, new[] { "야, 비켜라!", "거 다친다! 나와!" }[Random.Range(0, 2)], false, true); }
+        v = Mathf.MoveTowards(v, want, dt * (stop ? 7 : 2.2f)); s += v * dt; honk -= dt; shout -= dt; if (stop && honk < 0) { honk = 2.6f; Sfx.Play(mo, Sfx.New("빵", .42f, (x, r) => (Sq(392, x) + Sq(494, x)) * .16f * Mathf.Clamp01(x * 60) * Mathf.Clamp01((.42f - x) * 20)), .8f); if (Random.value < .6f && !hush) t.talk.Tell(cab, new[] { "야, 비켜라!", "거 다친다! 나와!" }[Random.Range(0, 2)], false, true); }
         var p = At(s); var a = At(s + 1.5f); var c = At(s - 1.5f); var d = a - c; car.SetPositionAndRotation(p + Vector3.up * (.004f * Mathf.Sin(Time.time * 41)), Quaternion.LookRotation(d) * Quaternion.Euler(Mathf.Sin(Time.time * 7) * .15f, 0, Mathf.Sin(Time.time * 5.3f) * .2f)); foreach (var w in wh) if (w) w.localRotation = Quaternion.Euler(w.localEulerAngles.x, 0, 0) * Quaternion.Euler(v * dt / .31f * Mathf.Rad2Deg, 0, 0); mo.pitch = .85f + v * .09f;
         // 연기 뿜기. 단지 안이랑 길에서 다
         carry += dt * 17; while (carry > 1) { carry--; var bv = -car.forward * R(1.6f, 2.8f) + car.forward * v * .3f + Random.insideUnitSphere * .5f; smoke.Emit(new ParticleSystem.EmitParams { position = nozzle.position + Random.insideUnitSphere * .08f, velocity = bv, startSize = R(2.4f, 4.2f), startLifetime = R(5.5f, 9), rotation = R(0, 360), startColor = new Color(.95f, .96f, .97f, R(.42f, .62f)) }, 1); }
         Haze(); foreach (var k in kids) Chase(k);
         // 나는 얼마나 따라갔나
-        float sp = (bp - lastBoy).magnitude / Mathf.Max(dt, .001f); lastBoy = bp; bool with = loc.z < -2 && loc.z > -7.5f && Mathf.Abs(loc.x) < 3.2f && s > at0 && s < at1; if (with && sp > .8f) chase += dt; if (loc.z < -2.3f && loc.z > -3.5f && Mathf.Abs(loc.x) < 1.2f && shout < 0) { shout = 9; t.talk.Tell(cab, new[] { "떨어져라, 이놈들아!", "야, 매달리지 마!" }[Random.Range(0, 2)], false, true); }
-        if (dens > .55f && !blind) { blind = true; Say("앞이 하나도 안 보여!", "우와, 구름 속이다!"); } if (chase > 5 && !yelled && s > at0 + 14) { yelled = true; var w = new GameObject("베란다").transform; w.position = V(11.2f, -.6f, 6.6f); t.talk.Tell(w, "얘들아! 그거 마시면 안 돼!", false, true); Destroy(w.gameObject, 6); }
-        if (s > at1 + 1 && chase > 0) { if (chase > 3 && !t.walk.busy) Beat("소독차", Mathf.Round(chase), false, "초", 6, 12, 17); chase = 0; } if (s >= total - .5f) { run = false; car.gameObject.SetActive(false); next = R(170, 260); }
+        float sp = (bp - lastBoy).magnitude / Mathf.Max(dt, .001f); lastBoy = bp; bool with = loc.z < -2 && loc.z > -7.5f && Mathf.Abs(loc.x) < 3.2f && s > at0 && s < at1; if (with && sp > .8f) chase += dt; if (loc.z < -2.3f && loc.z > -3.5f && Mathf.Abs(loc.x) < 1.2f && shout < 0 && !hush) { shout = 9; t.talk.Tell(cab, new[] { "떨어져라, 이놈들아!", "야, 매달리지 마!" }[Random.Range(0, 2)], false, true); }
+        if (dens > .55f && !blind && !hush) { blind = true; Say("앞이 하나도 안 보여!", "우와, 구름 속이다!"); } if (chase > 5 && !yelled && s > at0 + 14 && !hush) { yelled = true; var w = new GameObject("베란다").transform; w.position = V(11.2f, -.6f, 6.6f); t.talk.Tell(w, "얘들아! 그거 마시면 안 돼!", false, true); Destroy(w.gameObject, 6); }
+        if (s > at1 + 1 && chase > 0) { if (chase > 3 && !t.walk.busy && !hush) Beat("소독차", Mathf.Round(chase), false, "초", 6, 12, 17); chase = 0; } if (s >= total - .5f) { run = false; car.gameObject.SetActive(false); next = R(170, 260); }
     }
     static float Sq(float f, float x) => Mathf.Repeat(f * x, 1) < .5f ? 1 : -1;
 

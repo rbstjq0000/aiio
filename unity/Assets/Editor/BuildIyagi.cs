@@ -15,9 +15,9 @@ public static class BuildIyagi
 
     public static void Ready()
     {
-        Directory.CreateDirectory(To); AssetDatabase.ImportAsset("Assets/Resources/Iyagi", ImportAssetOptions.ImportRecursive); foreach (var n in new[] { "ajeo11", "ajeo12", "ajeo13", "ajeo14", "ajeo15", "ajeo16", "ajeo17", "boy_gin", "bora_ti", "dong_ti", "eun_ti", "ajeo12_ti", "boy_ti", "deok_ti" }) AssetDatabase.ImportAsset("Assets/Art/" + n, ImportAssetOptions.ImportRecursive); BuildSuper.Letters();
+        Directory.CreateDirectory(To); AssetDatabase.ImportAsset("Assets/Resources/Iyagi", ImportAssetOptions.ImportRecursive); foreach (var n in new[] { "ajeo11", "ajeo12", "ajeo13", "ajeo14", "ajeo15", "ajeo16", "ajeo17", "boy_gin", "bora_ti", "dong_ti", "eun_ti", "ajeo12_ti", "boy_ti", "deok_ti", "ajeo18", "ajeo19", "jun", "jipox", "jipoh", "deok_yang" }) AssetDatabase.ImportAsset("Assets/Art/" + n, ImportAssetOptions.ImportRecursive); BuildSuper.Letters();
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); yang.Clear();
-        foreach (var n in new[] { "boy", "deok", "hyun", "eun", "bora", "dong", "soon", "lady", "min", "yun", "chul" }) Kid(n); foreach (var (n, face) in new[] { ("ajeo5", "ajeo5"), ("ajeo7", "ajeo7"), ("ajeo8", "ajeo8"), ("ajeo9", "ajeo9"), ("ajeo10", "ajeo10"), ("ajeo11", "ajeo11"), ("ajeo12", "ajeo11"), ("ajeo13", "ajeo7"), ("ajeo14", "ajeo11"), ("ajeo15", "ajeo11"), ("ajeo16", "ajeo16"), ("ajeo17", "ajeo17") }) Big(n, face); Anj("ajeo3", "ajeo");
+        foreach (var n in new[] { "boy", "deok", "hyun", "eun", "bora", "dong", "soon", "lady", "min", "yun", "chul", "jun" }) Kid(n); foreach (var (n, face) in new[] { ("ajeo5", "ajeo5"), ("ajeo7", "ajeo7"), ("ajeo8", "ajeo8"), ("ajeo9", "ajeo9"), ("ajeo10", "ajeo10"), ("ajeo11", "ajeo11"), ("ajeo12", "ajeo11"), ("ajeo13", "ajeo7"), ("ajeo14", "ajeo11"), ("ajeo15", "ajeo11"), ("ajeo16", "ajeo16"), ("ajeo17", "ajeo17"), ("ajeo18", "ajeo11"), ("ajeo19", "ajeo7") }) Big(n, face); Anj("ajeo3", "ajeo"); foreach (var n in new[] { "jipox", "jipoh" }) Mul(n);
         Art(); AssetDatabase.SaveAssets(); Debug.Log("[Build] 이야기 사람 " + Directory.GetFiles(To, "*.prefab").Length);
     }
     static void Save(GameObject g, string n) { PrefabUtility.SaveAsPrefabAsset(g, To + n + ".prefab"); Object.DestroyImmediate(g); }
@@ -25,8 +25,10 @@ public static class BuildIyagi
     static readonly List<Texture2D> yang = new List<Texture2D>();      // 집에 놀러 온 애들은 신발을 벗음
     static void Kid(string n)
     {
-        var f = BuildSuper.Folk(n, 0, 0, 0); f.name = n; f.seed = n.Sum(c => c) % 17 + .3f; if (n == "deok") f.wrist = new Vector3(.208f, .624f, .022f); if (n == "soon") f.transform.localScale = Vector3.one * .84f; if (n == "dong") f.transform.localScale = Vector3.one * 1.06f; if (n == "lady") f.hold = true; else BuildSuper.Act(n); f.transform.position = Vector3.zero; if (n is "deok" or "hyun") yang.AddRange(BuildPlaces.Sock(n, f, .118f)); Save(f.gameObject, n);
+        var f = BuildSuper.Folk(n, 0, 0, 0); f.name = n; f.seed = n.Sum(c => c) % 17 + .3f; if (n == "deok") f.wrist = new Vector3(.208f, .624f, .022f); if (n == "soon") f.transform.localScale = Vector3.one * .84f; if (n == "dong") f.transform.localScale = Vector3.one * 1.06f; if (n == "lady") f.hold = true; else BuildSuper.Act(n); f.transform.position = Vector3.zero; if (n is "deok" or "hyun" or "eun" or "bora" or "dong" or "soon" or "jun") yang.AddRange(BuildPlaces.Sock(n, f, .118f)); Save(f.gameObject, n);
     }
+    // 이야기에서만 꺼내 놓는 물건. 조각은 이름으로 골라 씀
+    static void Mul(string n) { var g = BuildSuper.Place(n, Vector3.zero, 0, 0, null); foreach (var t in g.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0); g.name = n; Save(g, n); }
     // 선 어른. 몸 가운데가 원점이라 발이 바닥에 닿게 올림. 표정이 넷뿐인 사람은 있는 걸로 나눠 씀
     static void Big(string n, string face)
     {
@@ -49,7 +51,7 @@ public static class BuildIyagi
         var ice = new List<Texture2D>(); for (int i = 0; i < 4; i++) { string q = $"Assets/Resources/Baeu/eol{i}.png"; if (!File.Exists(q)) continue; Flat(q); ice.Add(T(q)); } a.ice = ice.ToArray(); foreach (var f in Directory.Exists("Assets/Resources/Iyagi/그림") ? Directory.GetFiles("Assets/Resources/Iyagi/그림", "*.png") : new string[0]) { var q = f.Replace('\\', '/'); if (Path.GetFileName(q).StartsWith("일기") || Path.GetFileName(q).StartsWith("빨강") || Path.GetFileName(q).StartsWith("장사") || Path.GetFileName(q).StartsWith("현우") || new[] { "책상", "공책", "숫자", "표지" }.Contains(Path.GetFileNameWithoutExtension(q))) Flat(q); else Solid(q); }
         a.ti = new[] { "bora", "dong", "eun", "ajeo12" }.SelectMany(n => new[] { "C.jpg", "S.jpg", "M.png" }.Select(s => T($"Assets/Art/{n}_ti/{n}_ti_{s}"))).ToArray(); a.geo = new[] { T("Assets/Art/boy_geo/boy_geo_C.jpg"), T("Assets/Art/boy_geo/boy_geo_S.jpg"), T("Assets/Art/boy_ti/boy_ti_M.png"), T("Assets/Art/deok_ti/deok_ti_M.png") }; if (a.ti.Concat(a.geo).Any(x => !x)) Debug.LogError("티 그림 없음");
         a.yang = yang.ToArray(); a.ban = new[] { "min", "yun", "chul" }.SelectMany(n => new[] { "C", "S" }.Select(s => T($"Assets/Art/{n}_un/{n}_un_{s}.jpg"))).ToArray(); if (a.ban.Any(x => !x)) Debug.LogError("체육복 그림 없음");
-        var gin = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/boy_gin/boy_gin.fbx"); var gs = gin ? gin.GetComponentInChildren<SkinnedMeshRenderer>() : null; if (gs) { a.gin = gs.sharedMesh; a.ginBone = gs.bones.Select(b => b.name).ToArray(); a.ginMap = new[] { T("Assets/Art/boy_gin/boy_gin_C.jpg"), T("Assets/Art/boy_gin/boy_gin_S.jpg") }; } else Debug.LogError("긴 바지 없음"); Things(a); EditorUtility.SetDirty(a);
+        var gin = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/boy_gin/boy_gin.fbx"); var gs = gin ? gin.GetComponentInChildren<SkinnedMeshRenderer>() : null; if (gs) { a.gin = gs.sharedMesh; a.ginBone = gs.bones.Select(b => b.name).ToArray(); a.ginMap = new[] { T("Assets/Art/boy_gin/boy_gin_C.jpg"), T("Assets/Art/boy_gin/boy_gin_S.jpg") }; } else Debug.LogError("긴 바지 없음"); var dya = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/deok_yang/deok_yang.fbx"); var ds = dya ? dya.GetComponentInChildren<SkinnedMeshRenderer>() : null; if (ds) { a.dyang = ds.sharedMesh; a.dyangBone = ds.bones.Select(b => b.name).ToArray(); a.dyangMap = new[] { T("Assets/Art/deok_yang/deok_yang_C.jpg"), T("Assets/Art/deok_yang/deok_yang_S.jpg") }; } else Debug.LogError("덕배 양말 없음"); Things(a); EditorUtility.SetDirty(a);
     }
     // 이야기에서 손에 드는 것. 재질을 파일로 만들어 둬야 켜 볼 파일에서도 비쳐 보이고 오려져 보임
     static void Things(IyArt a)

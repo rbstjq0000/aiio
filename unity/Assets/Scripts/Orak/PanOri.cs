@@ -8,6 +8,7 @@ public class PanOri : Pan
     protected override int[] Tune => done > 0 || wait > 0 ? null : t1; protected override int[] Low => b1; static readonly int[] t1 = { 76, 0, 0, 79, 0, 0, 74, 0, 0, 0, 0, 0, 77, 0, 0, 81, 0, 0, 76, 0, 0, 0, 0, 0, 79, 0, 0, 84, 0, 0, 83, 0, 81, 79, 0, 0, 77, 0, 76, 74, 0, 71, 72, 0, 0, 0, 0, 0 }, b1 = { 48, 64, 67, 48, 64, 67, 43, 62, 65, 43, 62, 65, 43, 62, 65, 43, 62, 65, 48, 64, 67, 48, 64, 67, 45, 60, 64, 45, 60, 64, 41, 60, 65, 41, 60, 65, 43, 59, 62, 43, 59, 65, 48, 60, 64, 48, 0, 0 };
     class Ob { public float z, x, w, t; public int k; public bool hit; } readonly List<Ob> obs = new List<Ob>(); float pos, x, v, y, vy, clock, gate, trip, sink, done, wait, step, side, warm, near; int house, seq; bool gnd; readonly float[] turn = new float[64]; const int Hz = 74;
 
+    public override void Once() => clock = Mathf.Min(clock, 14);
     protected override void Reset() { obs.Clear(); bits.Clear(); pos = 0; x = v = y = vy = 0; gnd = true; house = 1; trip = sink = done = warm = side = 0; seq = 0; wait = 1.6f; for (int i = 0; i < 64; i++) turn[i] = i < 2 ? 0 : i % 5 < 3 ? R(-1, 1) : 0; Leg(); if (mode == Mode.Demo) wait = 0; }
     void Leg() { float len = 900 + house * 130; gate = pos + len; clock = 34 + house * 3.2f - (mod == 1 ? 6 : 0); near = pos + 90; }
     float At(float z) { float s = Mathf.Max(0, z) / 110; int i = (int)s; return Mathf.Lerp(turn[i % 64], turn[(i + 1) % 64], Mathf.SmoothStep(0, 1, s - i)); }

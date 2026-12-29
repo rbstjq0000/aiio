@@ -42,7 +42,7 @@ public class Gong : Noli
 
     protected override IEnumerator Match()
     {
-        tough = 0; stage_[0] = stage_[1] = 1; me.Go(Acting.Squat); him.Go(Acting.Squat); phase = "준비"; if (!met) { met = true; Say(1, "꺾기에서 받은 만큼 나이 먹는 거다."); yield return new WaitForSeconds(1.2f); } who = Random.Range(0, 2); hud.Big(who == 0 ? "나 먼저" : "덕배 먼저", .9f); yield return new WaitForSeconds(.9f);
+        tough = 0; stage_[0] = stage_[1] = 1; me.Go(Acting.Squat); him.Go(Acting.Squat); phase = "준비"; if (!met) { met = true; Say(1, "꺾기에서 받은 만큼 나이 먹는 거다."); yield return new WaitForSeconds(1.2f); } who = Random.Range(0, 2); Say(1, who == 0 ? "너부터 해." : "나부터 한다."); yield return new WaitForSeconds(.9f);
         while (score[0] < Years && score[1] < Years) { yield return Turn_(); who = 1 - who; } int w = score[0] >= Years ? 0 : 1; yield return Result(w, null, w == 0 ? new[] { "아 공깃돌 이상해.", "너 누나 있지?" } : new[] { "나 지혜한테 배웠거든.", "손이 작아서 그래." }); miss = Mathf.Clamp(miss + (w == 0 ? -.10f : .10f), .10f, .85f);
     }
     void Years_() { for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, Years, s, i => new Color(1, 1, 1, i < score[w] ? 1 : .18f), 40); } }

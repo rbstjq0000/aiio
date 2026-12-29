@@ -42,6 +42,16 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 1ab54119bb672114cb561e319fdc47ff, type: 3}
   - {fileID: 2800000, guid: de5386c4b77afbf4bb0d3de4f0f9f7d1, type: 3}
   - {fileID: 2800000, guid: 53afc482dc69d26439e37aad802b7cee, type: 3}
+  - {fileID: 2800000, guid: 14408e97645ade0459b5068320c4d599, type: 3}
+  - {fileID: 2800000, guid: 3dee2f6fe0eea224a8c930e5d9d6df4f, type: 3}
+  - {fileID: 2800000, guid: b77f7c4271c322c458e1228373f957e1, type: 3}
+  - {fileID: 2800000, guid: 68baa6b0fc2e338408b32275964a0f76, type: 3}
+  - {fileID: 2800000, guid: f7f14cd4c07e39f4882c0f0d2c9d74af, type: 3}
+  - {fileID: 2800000, guid: e6c3ffe168aac4343b9de3c93a72e63f, type: 3}
+  - {fileID: 2800000, guid: 3fb60808a356ed84483ff6caf3e80c8c, type: 3}
+  - {fileID: 2800000, guid: 16c2a22af1fce2f4698db387ec144ce3, type: 3}
+  - {fileID: 2800000, guid: eacfea1a29848e442b8a71ebe218ff23, type: 3}
+  - {fileID: 2800000, guid: 2bd61ad85b8de6d46aa9615cc7a8bef2, type: 3}
   ban:
   - {fileID: 2800000, guid: 1766ac8b359fcd04087c41c3ee0c5c0a, type: 3}
   - {fileID: 2800000, guid: b71e2c6010ff0bd4eb49476f9e2556ba, type: 3}
@@ -62,6 +72,7 @@ MonoBehaviour:
   - {fileID: -1297550560237214917, guid: 607617ebfd388c447870b9908e88b6e1, type: 3}
   - {fileID: 481497255511050463, guid: 607617ebfd388c447870b9908e88b6e1, type: 3}
   gin: {fileID: 4451985386827787247, guid: 470825b653d6a5f4c8b84f131e5b85b9, type: 3}
+  dyang: {fileID: 1015009080847795098, guid: b1c72c8ecd52f74499edfc0879a4c0d8, type: 3}
   ginBone:
   - Root
   - Hips
@@ -94,9 +105,43 @@ MonoBehaviour:
   - LegUR
   - LegLR
   - FootR
+  dyangBone:
+  - Root
+  - Hips
+  - Spine
+  - Chest
+  - Head
+  - CheekL
+  - CheekR
+  - Jaw
+  - ArmUL
+  - ArmLL
+  - HandL
+  - IdxAL
+  - IdxBL
+  - FinAL
+  - FinBL
+  - ThumbL
+  - ArmUR
+  - ArmLR
+  - HandR
+  - IdxAR
+  - IdxBR
+  - FinAR
+  - FinBR
+  - ThumbR
+  - LegUL
+  - LegLL
+  - FootL
+  - LegUR
+  - LegLR
+  - FootR
   ginMap:
   - {fileID: 2800000, guid: 23e981a53f7306f4ca328429ac81bfc7, type: 3}
   - {fileID: 2800000, guid: 0264afb09b902a94cb9011b42cedbcf3, type: 3}
+  dyangMap:
+  - {fileID: 2800000, guid: 8ae2b37207024b649824d713e824dd30, type: 3}
+  - {fileID: 2800000, guid: 53fc6689fc5591d4290d0c22189bcae7, type: 3}
   ice:
   - {fileID: 2800000, guid: d95cad837ed6f5844a85af370762f969, type: 3}
   - {fileID: 2800000, guid: fa8669ca3f11ab04da67436693397b41, type: 3}

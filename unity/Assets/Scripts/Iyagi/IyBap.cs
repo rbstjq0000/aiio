@@ -7,11 +7,12 @@ public partial class Iyagi
     class Bapja { public Baeu b; public Transform sp, bit; public Nyam ny; public Momjit mj; public int st, k, n; public float t, wait, len; public Vector3 tip, dir, a, da; public int[] pick; public bool far, stop; public Baeu saw; }
     readonly List<Bapja> bap = new List<Bapja>(); bool bapStop;
     // 그릇 자리(가로, 상에서 높이, 세로)랑 음식 빛깔. 0 내 밥 1 내 국 2 엄마 밥 3 엄마 국 4 아빠 밥 5 아빠 국 6 계란 7 햄 8 나물 9 김치
-    static readonly Vector3[] Chan = { new Vector3(.30f, .366f, -.85f), new Vector3(.16f, .356f, -.85f), new Vector3(.30f, .366f, -.39f), new Vector3(.16f, .356f, -.39f), new Vector3(.68f, .366f, -.39f), new Vector3(.54f, .356f, -.39f), new Vector3(.197f, .334f, -.61f), new Vector3(.05f, .334f, -.65f), new Vector3(.37f, .334f, -.62f), new Vector3(.55f, .334f, -.61f) };
+    static readonly Vector3[] Chan0 = { new Vector3(.30f, .366f, -.85f), new Vector3(.16f, .356f, -.85f), new Vector3(.30f, .366f, -.39f), new Vector3(.16f, .356f, -.39f), new Vector3(.68f, .366f, -.39f), new Vector3(.54f, .356f, -.39f), new Vector3(.197f, .334f, -.61f), new Vector3(.05f, .334f, -.65f), new Vector3(.37f, .334f, -.62f), new Vector3(.55f, .334f, -.61f) };
+    static Vector3[] Chan = (Vector3[])Chan0.Clone();
     static readonly Color32[] ChanC = { new Color32(248, 246, 238, 255), new Color32(150, 95, 45, 255), new Color32(248, 246, 238, 255), new Color32(150, 95, 45, 255), new Color32(248, 246, 238, 255), new Color32(150, 95, 45, 255), new Color32(246, 208, 84, 255), new Color32(236, 142, 128, 255), new Color32(92, 128, 56, 255), new Color32(196, 58, 30, 255) };
 
     // 다른 반찬. 구워진 접시 위에 넓은 접시를 덮어 놓음
-    static readonly Color32 Gye = new Color32(246, 208, 84, 255), Haem = new Color32(236, 142, 128, 255);
+    static readonly Color32 Gye = new Color32(246, 208, 84, 255), Haem = new Color32(236, 142, 128, 255), Namul = new Color32(92, 128, 56, 255), Kimchi = new Color32(196, 58, 30, 255);
     void Dubusang()
     {
         float y = Here_ + .306f; var r = new System.Random(5); float R(float a, float b) => Mathf.Lerp(a, b, (float)r.NextDouble()); var hin = Cm(new Color32(247, 246, 240, 255), .72f); var dish = Lathe(new[] { new Vector2(.040f, 0), new Vector2(.052f, .002f), new Vector2(.090f, .027f), new Vector2(.0975f, .0335f), new Vector2(.0955f, .0355f), new Vector2(.080f, .0315f), new Vector2(0, .0310f) }, 40); var sok = Cm(new Color32(252, 247, 232, 255), .35f); ChanC[6] = new Color32(250, 236, 200, 255); ChanC[7] = new Color32(206, 112, 62, 255);
@@ -28,9 +29,9 @@ public partial class Iyagi
 
     void Bapsang()
     {
-        ChanC[6] = Gye; ChanC[7] = Haem; bap.Clear(); bapStop = false; foreach (var b in new List<Baeu>(All))
+        Chan = (Vector3[])Chan0.Clone(); ChanC[6] = Gye; ChanC[7] = Haem; ChanC[8] = Namul; ChanC[9] = Kimchi; jipda = null; bap.Clear(); bapStop = false; foreach (var b in new List<Baeu>(All))
         {
-            if (!b || !b.isActiveAndEnabled || !b.act || b.Flat || b.gone) continue; b.Body("밥"); b.act.Snap(b.Anja(0)); var x = new Bapja { b = b, ny = Nyam.Of(b.folk), mj = b.GetComponentInChildren<Momjit>(), len = b.big ? .150f : .120f, wait = b.mine ? .9f : Random.Range(.2f, 1.8f) }; bool spoon = b.who == "아빠";
+            if (!b || !b.isActiveAndEnabled || !b.act || b.Flat || b.gone || b.body == "설거지") continue; b.Body("밥"); b.act.Snap(b.Anja(0)); var x = new Bapja { b = b, ny = Nyam.Of(b.folk), mj = b.GetComponentInChildren<Momjit>(), len = b.big ? .150f : .120f, wait = b.mine ? .9f : Random.Range(.2f, 1.8f) }; bool spoon = b.who == "아빠";
             x.pick = b.who switch { "나" => new[] { 0, 7, 0, 6, 0, 7 }, "엄마" => new[] { 2, 8, 2, 9 }, _ => new[] { 4, 5, 4, 9, 4, 8 } }; x.sp = new GameObject(spoon ? "숟가락" : "젓가락").transform; left.Add(x.sp.gameObject); var m = Stuff.One.Plain(new Color32(202, 206, 208, 255), .82f); var L = x.len * 2;
             Transform Part(Mesh mesh, Vector3 at, Vector3 size, Quaternion r) { var g = new GameObject("쇠").transform; g.SetParent(x.sp, false); g.localPosition = at; g.localRotation = r; g.localScale = size; g.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh; g.gameObject.AddComponent<MeshRenderer>().sharedMaterial = m; return g; }
             // 위쪽(y)이 끝. 젓가락은 끝이 모이고, 나는 가위처럼 엇갈리게 잡음
@@ -56,7 +57,7 @@ public partial class Iyagi
                     x.tip = Vector3.Lerp(x.tip, goal, 1 - Mathf.Exp(-9 * dt)); x.dir = Vector3.Slerp(x.dir, Jeo(b, 0), 1 - Mathf.Exp(-9 * dt)); if (bapStop || b.Saying) { x.wait = Mathf.Max(x.wait, .5f); break; } if ((x.wait -= dt) > 0) break;
                     x.k = x.pick[x.n++ % x.pick.Length]; x.st = 1; x.t = 0; x.a = x.tip; x.da = x.dir; x.saw = b.see; if (!b.pinned) b.Look(Chan[x.k] + Vector3.up * y); x.far = x.k > 5; if (x.far) b.act.Go(b.Anja(1), 2.4f, .9f); break;
                 case 1: u = Mathf.Clamp01(x.t / (x.far ? .52f : .40f)); x.tip = Vector3.Lerp(x.a, Chan[x.k] + Vector3.up * (y + .012f), Ease_(u)) + Vector3.up * .045f * Mathf.Sin(u * Mathf.PI); x.dir = Vector3.Slerp(x.da, Jeo(b, 1), Ease_(u)); if (u >= 1) { x.st = 2; x.t = 0; Sfx.Play(ear, b.who == "아빠" ? "glass" : "tick", .07f, Random.Range(1.7f, 2.2f)); } break;
-                case 2: u = Mathf.Clamp01(x.t / .20f); x.tip = Chan[x.k] + Vector3.up * (y + .012f - .022f * Mathf.Sin(u * Mathf.PI)); x.dir = Jeo(b, 1); if (u > .5f && x.bit.localScale.x == 0) { x.bit.GetComponent<Renderer>().sharedMaterial = Stuff.One.Plain(ChanC[x.k], .3f); x.bit.localScale = x.k is 7 or 6 ? new Vector3(.026f, .020f, .012f) : new Vector3(.024f, .022f, .015f); } if (u >= 1) { x.st = 3; x.t = 0; x.a = x.tip; x.da = x.dir; if (x.far) { x.far = false; b.act.Go(b.Anja(0), 2.2f, .9f); } if (x.saw && !b.pinned) b.Look(x.saw); x.saw = null; } break;
+                case 2: u = Mathf.Clamp01(x.t / .20f); x.tip = Chan[x.k] + Vector3.up * (y + .012f - .022f * Mathf.Sin(u * Mathf.PI)); x.dir = Jeo(b, 1); if (u > .5f && x.bit.localScale.x == 0) { x.bit.GetComponent<Renderer>().sharedMaterial = Stuff.One.Plain(ChanC[x.k], .3f); x.bit.localScale = x.k is 7 or 6 ? new Vector3(.026f, .020f, .012f) : new Vector3(.024f, .022f, .015f); jipda?.Invoke(x); } if (u >= 1) { x.st = 3; x.t = 0; x.a = x.tip; x.da = x.dir; if (x.far) { x.far = false; b.act.Go(b.Anja(0), 2.2f, .9f); } if (x.saw && !b.pinned) b.Look(x.saw); x.saw = null; } break;
                 case 3: u = Mathf.Clamp01(x.t / .56f); x.tip = Vector3.Lerp(x.a, x.ny.Lips - x.ny.Way * .006f, Ease_(u)) + Vector3.up * .030f * Mathf.Sin(u * Mathf.PI); x.dir = Vector3.Slerp(x.da, Jeo(b, 2), Ease_(u)); x.ny.Come(x.tip, .75f); if (u >= 1) { x.ny.Bite(x.k is 1 or 3 or 5 ? Nyam.Myeon : x.k is 8 or 9 ? Nyam.Kkae : Nyam.Tteok, .55f); x.bit.localScale = Vector3.zero; x.st = 4; x.t = 0; } break;
                 case 4: x.tip = x.ny.Lips; x.dir = Jeo(b, 2); if (x.t > .12f) { x.st = 5; x.t = 0; x.a = x.tip; x.da = x.dir; } break;
                 default: u = Mathf.Clamp01(x.t / .42f); x.tip = Vector3.Lerp(x.a, goal, Ease_(u)); x.dir = Vector3.Slerp(x.da, Jeo(b, 0), Ease_(u)); if (u >= 1) { x.st = 0; x.wait = Mathf.Max(x.wait, b.mine ? Random.Range(.5f, 1.3f) : Random.Range(1.0f, 2.8f)); } break;

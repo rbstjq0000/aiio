@@ -8,13 +8,13 @@ using UnityEngine.Rendering.Universal;
 public class IyCam : MonoBehaviour
 {
     enum K { Free, Auto, One, Two, Many, Back, Fix } K kind = K.Free; readonly List<Baeu> who = new List<Baeu>(); FollowCam cam; Vector3 pos, look, want; float fov = 36, age, side = 1, push, check; Baeu said; float lost; readonly List<Baeu> spoke = new List<Baeu>();
-    public bool Shooting => kind != K.Free; public bool Manual => kind is not (K.Free or K.Auto); static readonly RaycastHit[] hits = new RaycastHit[16];
+    public bool Shooting => kind != K.Free; public bool Fixed => kind == K.Fix; public bool Manual => kind is not (K.Free or K.Auto); static readonly RaycastHit[] hits = new RaycastHit[16];
 
     public void Bind(FollowCam c) { cam = c; kind = K.Free; who.Clear(); spoke.Clear(); said = talker = null; }
     // 걷기로 넘어갈 때는 미끄러지지 않고 바로 끊음. 안 그러면 사람 머리를 뚫고 지나감. 등 뒤가 막혔으면 트인 쪽으로 조금 돌려서 시작
     float freed = -9; public void Free(float? yaw = null)
     {
-        kind = K.Free; if (!cam) return; cam.locked = false; cam.shooting = false; cam.still = false; if (yaw is float y) { cam.yaw = y; cam.pitch = 14; } if (cam.target && cam.enabled) { Roomy(); cam.Jump(); } freed = Time.time;
+        Shown(); kind = K.Free; if (!cam) return; cam.locked = false; cam.shooting = false; cam.still = false; if (yaw is float y) { cam.yaw = y; cam.pitch = 14; } if (cam.target && cam.enabled) { Roomy(); cam.Jump(); } freed = Time.time;
     }
     void Roomy()
     {
@@ -28,7 +28,8 @@ public class IyCam : MonoBehaviour
 
     // 가려졌나. 사람은 벽이 아님
     static bool Wall(Vector3 a, Vector3 b, float fat = .06f) { if (Nunal.Between(a, b)) return true; var d = b - a; float n = d.magnitude; int k = Physics.SphereCastNonAlloc(a, fat, d / n, hits, n - .12f, ~(1 << 2 | 1 << 5), QueryTriggerInteraction.Ignore); for (int i = 0; i < k; i++) if (hits[i].distance > .01f && !hits[i].collider.GetComponentInParent<FolkAnim>()) return true; return false; }
-    static bool Inside(Vector3 p) { if (Crowd(p, .46f)) return true; if (Nunal.Near(p)) return true; foreach (var c in Physics.OverlapSphere(p, .16f, ~(1 << 2 | 1 << 5), QueryTriggerInteraction.Ignore)) if (!c.GetComponentInParent<FolkAnim>()) return true; return false; }
+    static bool Inside(Vector3 p) { if (Crowd(p, .46f)) return true; if (Iyagi.one.Where_ == "Jip" && (p.z < -4.26f || p.x > 2.10f)) return true;      // 집 창밖으로는 안 나감
+        if (Nunal.Near(p)) return true; foreach (var c in Physics.OverlapSphere(p, .16f, ~(1 << 2 | 1 << 5), QueryTriggerInteraction.Ignore)) if (!c.GetComponentInParent<FolkAnim>()) return true; return false; }
     // 누구 머리가 카메라 코앞에 있나
     static bool Crowd(Vector3 p, float r) { foreach (var b in Iyagi.All) if (b && b.isActiveAndEnabled) { var d = Head(b) - p; if (d.sqrMagnitude < r * r) return true; d.y = 0; if (d.magnitude < r * .8f && p.y < Head(b).y + .1f && !b.Flat) return true; } return false; }
     static Vector3 Head(Baeu b) => b.head ? b.head.position + (b.Flat ? Vector3.zero : Vector3.up * .10f) : b.transform.position + Vector3.up;
@@ -41,13 +42,15 @@ public class IyCam : MonoBehaviour
     {
         if (!s || kind == K.Free) return; talker = s; spoke.Remove(s); spoke.Insert(0, s); if (spoke.Count > 4) spoke.RemoveAt(4);
         // 대본에서 잡은 자리라도 말하는 애가 안 보이면 그대로 안 있음. 같이 잡은 애면 그 애가 보이는 쪽으로, 딴 애면 한 줄은 봐주고 두 줄째부터 알아서
-        if (kind is K.One or K.Two or K.Many) { if (Sees(s)) { away = 0; return; } if (kind != K.One && who.Contains(s)) { if (age > 1.7f) { var k = kind; Pick(new List<Baeu>(who), s); kind = k; } return; } if (++away < 2) return; away = 0; kind = K.Auto; said = s; lost = 0; Again(s); return; }
+        // 막 잡았는데 말하면서 고개를 딴 데로 돌리면 그쪽에서 다시 잡음. 안 그러면 뒤통수만 나옴
+        if (kind == K.One && who.Contains(s) && !s.Flat) { if (!Sees(s, age < .3f ? .45f : .12f) && (age < .3f || age > .6f)) One(s); away = 0; return; }
+        if (kind is K.One or K.Two or K.Many) { if (Sees(s)) { away = 0; return; } if (kind != K.One && who.Contains(s)) { if (age < .3f || age > 1.7f) { var k = kind; Pick(new List<Baeu>(who), s); kind = k; } return; } if (++away < 2) return; away = 0; kind = K.Auto; said = s; lost = 0; Again(s); return; }
         if (kind != K.Auto) return; bool same = said == s; said = s; lost = 0; if (who.Contains(s) && Sees(s) && (age < 9 || same)) return; Again(s);
     }
     int away; Baeu talker; float turned; void Again(Baeu s) { var l = Near(s, spoke); while (l.Count > 3) l.RemoveAt(l.Count - 1); lost = 0; Pick(l, s); }
-    bool Sees(Baeu s)
+    bool Sees(Baeu s, float least = -9)
     {
-        var h = Head(s); var d = h - pos; var q = Quaternion.LookRotation(want - pos); var l = Quaternion.Inverse(q) * d; if (l.z < .4f) return false; float t = Mathf.Tan(fov * .5f * Mathf.Deg2Rad), y = l.y / l.z / t, x = l.x / l.z / t / 1.78f; if (Mathf.Abs(x) > .84f || Mathf.Abs(y) > .80f) return false; var c = -d; c.y = 0; return Vector3.Dot(Fore(s), c.normalized) > (kind is K.Two or K.Many ? -.12f : .12f) && !Hid(pos, s) && !Crowd(pos, .42f);
+        var h = Head(s); var d = h - pos; var q = Quaternion.LookRotation(want - pos); var l = Quaternion.Inverse(q) * d; if (l.z < .4f) return false; float t = Mathf.Tan(fov * .5f * Mathf.Deg2Rad), y = l.y / l.z / t, x = l.x / l.z / t / 1.78f; if (Mathf.Abs(x) > .84f || Mathf.Abs(y) > .80f) return false; var c = -d; c.y = 0; return Vector3.Dot(Fore(s), c.normalized) > (least > -2 ? least : kind is K.Two or K.Many ? -.12f : .12f) && !Hid(pos, s) && !Crowd(pos, .42f);
     }
     // 다른 사람 몸에 가렸나
     static bool Hid(Vector3 from, Baeu s) { var h = Head(s) - from; float n = h.magnitude; foreach (var b in Iyagi.All) { if (b == s || !b || !b.isActiveAndEnabled) continue; var q = Head(b) - from; float k = Vector3.Dot(q, h / n); if (k < .05f || k > n - .15f) continue; var r = q - h / n * k; float side = new Vector2(r.x, r.z).magnitude; if (side < .21f && r.y > -.16f) return true; } return false; }
@@ -67,17 +70,20 @@ public class IyCam : MonoBehaviour
         }
         var c = Choose(l); var bd = c.p - mid; side = Mathf.Sign(Vector3.Cross(axis, bd).y); if (side == 0) side = 1; who.Clear(); who.AddRange(l); Set(c.p, c.l, c.f, true); push = 0;
     }
-    void Set(Vector3 p, Vector3 l, float f, bool cut) { pos = p; look = want = l; fov = f; age = 0; check = .5f; if (cam) { Send(); if (cut) cam.Cut(); } }
+    // 카메라가 머릿속에 들어가는 자리에서는 그 사람을 안 그림. 다음 컷으로 넘어가면 저절로 풀림
+    static readonly List<Renderer> gone = new List<Renderer>(); static void Shown() { foreach (var r in gone) if (r) r.forceRenderingOff = false; gone.Clear(); }
+    public void Garim(Baeu b) { if (!b) return; foreach (var r in b.GetComponentsInChildren<Renderer>()) if (r.enabled && !r.forceRenderingOff) { r.forceRenderingOff = true; gone.Add(r); } }
+    void Set(Vector3 p, Vector3 l, float f, bool cut) { Shown(); pos = p; look = want = l; fov = f; age = 0; check = .5f; if (cam) { Send(); if (cut) cam.Cut(); } }
 
     // ── 진짜로 보이나 ── 사람마다 한 가지 색으로 칠해서 작게 찍고, 얼굴 자리에 그 색이 얼마나 있나 봄
-    const int PW = 96, PH = 54; static Camera probe; static RenderTexture prt; static Texture2D ptx; static Material[] dye; public static int bad, shots; static readonly List<(Renderer, Material[])> kept = new List<(Renderer, Material[])>();
+    const int PW = 96, PH = 54; static Camera probe; static RenderTexture prt; static Texture2D ptx; static Material[] dye; public static int bad, shots; static readonly List<(Renderer, Material[], MaterialPropertyBlock)> kept = new List<(Renderer, Material[], MaterialPropertyBlock)>();
     static bool Ready_()
     {
         if (probe) return true; if (dye == null) { var a = Resources.Load<Material>("Baeu/code"); if (!a) return false; dye = new Material[4]; var c = new[] { new Color(1, 0, 1), new Color(0, 1, 0), new Color(0, 1, 1), new Color(1, 1, 0) }; for (int i = 0; i < 4; i++) { dye[i] = new Material(a); dye[i].SetColor("_BaseColor", c[i]); } prt = new RenderTexture(PW, PH, 24, RenderTextureFormat.ARGB32); ptx = new Texture2D(PW, PH, TextureFormat.RGBA32, false); }
         probe = new GameObject("재는 카메라").AddComponent<Camera>(); DontDestroyOnLoad(probe.gameObject); probe.enabled = false; probe.targetTexture = prt; probe.aspect = 16f / 9; probe.clearFlags = CameraClearFlags.SolidColor; probe.backgroundColor = Color.blue; probe.cullingMask = ~(1 << 5); probe.allowMSAA = false; probe.allowHDR = false; var d = probe.GetUniversalAdditionalCameraData(); d.renderPostProcessing = false; d.renderShadows = false; d.antialiasing = AntialiasingMode.None; return true;
     }
-    static void Dye(List<Baeu> l) { kept.Clear(); foreach (var b in Iyagi.All) { if (!b || !b.isActiveAndEnabled) continue; int i = l.IndexOf(b); var m = dye[i < 0 || i > 2 ? 3 : i]; foreach (var r in b.GetComponentsInChildren<Renderer>()) { var o = r.sharedMaterials; var n = new Material[o.Length]; for (int k = 0; k < n.Length; k++) n[k] = m; kept.Add((r, o)); r.sharedMaterials = n; } } }
-    static void Undye() { foreach (var (r, o) in kept) if (r) r.sharedMaterials = o; kept.Clear(); }
+    static void Dye(List<Baeu> l) { kept.Clear(); foreach (var b in Iyagi.All) { if (!b || !b.isActiveAndEnabled) continue; int i = l.IndexOf(b); var m = dye[i < 0 || i > 2 ? 3 : i]; foreach (var r in b.GetComponentsInChildren<Renderer>()) { var o = r.sharedMaterials; var n = new Material[o.Length]; for (int k = 0; k < n.Length; k++) n[k] = m; MaterialPropertyBlock w = null; if (r.HasPropertyBlock()) { w = new MaterialPropertyBlock(); r.GetPropertyBlock(w); r.SetPropertyBlock(null); } kept.Add((r, o, w)); r.sharedMaterials = n; } } }      // 갈아입힌 옷 그림이 남아 있으면 칠한 색이 안 나와서 못 잼
+    static void Undye() { foreach (var (r, o, w) in kept) if (r) { r.sharedMaterials = o; if (w != null) r.SetPropertyBlock(w); } kept.Clear(); }
     static void Shoot(Vector3 p, Quaternion q, float f, float far) { shots++; probe.transform.SetPositionAndRotation(p, q); probe.fieldOfView = f; probe.nearClipPlane = .05f; probe.farClipPlane = far; bool fog = RenderSettings.fog; RenderSettings.fog = false; probe.Render(); RenderSettings.fog = fog; var was = RenderTexture.active; RenderTexture.active = prt; ptx.ReadPixels(new Rect(0, 0, PW, PH), 0, 0, false); RenderTexture.active = was; }
     static int Code(Color32 c) => c.r > 200 && c.b > 200 && c.g < 50 ? 0 : c.g > 200 && c.r < 50 && c.b < 50 ? 1 : c.g > 200 && c.b > 200 && c.r < 50 ? 2 : c.r > 200 && c.g > 200 && c.b < 50 ? 3 : -1;
     // star는 첫 사람 얼굴이 보이는 몫, shut은 코앞에서 화면을 막은 몫

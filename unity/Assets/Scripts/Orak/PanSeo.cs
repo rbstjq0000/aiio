@@ -9,6 +9,7 @@ public class PanSeo : Pan
     class Ob { public float x, v, y, vy, r; public int k; public bool hit; } readonly List<Ob> obs = new List<Ob>(); int act, round, lives, hop; float x, y, vx, vy, len, clock, card, die, done, mark, run, next, tele; bool gnd; Ob on; float ph; bool fly; const float Gy = 160, Rope = 108;
     float Fast => 1 + (round - 1) * .16f + (mod > 0 ? .15f : 0); int Kind => act % 4;
 
+    public override void Once() => lives = 0;
     protected override void Reset() { act = mod == 1 ? 1 : mod == 2 ? 3 : 0; round = 1; lives = 3; mark = 0; Set(0); if (mode == Mode.Demo) card = 0; }
     void Set(float from)
     {

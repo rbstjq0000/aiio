@@ -49,21 +49,23 @@ public class IyUi : MonoBehaviour
     public bool Talking { get { foreach (var q in says) if (q.left > .05f) return true; return false; } }
     bool On(Vector3 p, out Vector2 o) { if (!cam || !cam.isActiveAndEnabled) cam = Camera.main; if (!cam) { o = default; return false; } var v = cam.WorldToViewportPoint(p); var s = root.rect.size; if (v.z < .05f) { v.x = v.x < .5f ? 1.2f : -.2f; v.y = .35f; o = new Vector2((v.x - .5f) * s.x, (v.y - .5f) * s.y); return false; } o = new Vector2((v.x - .5f) * s.x, (v.y - .5f) * s.y); return true; }
     [System.NonSerialized] public float low, high;      // 아래랑 위에서 말풍선이 못 들어가는 만큼
+    [System.NonSerialized] public Transform aside;     // 오락기 앞에 앉은 애. 머리 위가 게임 화면이라 말풍선을 왼쪽 옆에 띄움
     void Bubbles(float dt)
     {
         put.Clear(); var half = Half; if (todo != null && todo.Shown) put.Add(todo.Area(half)); if (box != null && box.Shown) put.Add(box.Area(half)); if (gwon != null && gwon.Shown) put.Add(gwon.Area(half)); if (Wallet.one && Wallet.one.Shown) put.Add(Wallet.one.Area(half)); if (dodge) { var z = dodge.sizeDelta; var q = dodge.anchoredPosition; put.Add(new Rect(q.x + (dodge.anchorMin.x - .5f) * half.x * 2 - z.x / 2, q.y + (dodge.anchorMin.y - .5f) * half.y * 2 - z.y / 2, z.x, z.y)); } System.Array.Sort(says, (a, b) => b.born.CompareTo(a.born));
         foreach (var q in says)
         {
             q.left -= dt; q.show = Mathf.MoveTowards(q.show, q.left > 0 ? 1 : 0, dt * (q.left > 0 ? 7 : 5)); q.g.alpha = q.show; if (q.show <= 0) continue; float s = Mathf.LerpUnclamped(.72f, 1, Pop(q.show)); q.r.localScale = new Vector3(s, s, 1);
-            float w = q.r.sizeDelta.x / 2, h = q.r.sizeDelta.y; Vector2 p; bool on = true;
+            float w = q.r.sizeDelta.x / 2, h = q.r.sizeDelta.y; Vector2 p; bool on = true; float dx = 0;
             if (q.kind == 1) { p = new Vector2(0, -half.y + 118 + low); on = false; }
             else if (q.kind == 4 && cam)      // 전화 목소리는 얼굴 옆 빈 데에. 옆이 좁으면 머리 위에
             {
                 var c = q.at + Vector3.down * .20f; On(c, out p); On(c + cam.transform.right * .25f, out var e); float rad = Mathf.Abs(e.x - p.x) + 14; if (q.side == 0) { bool l = p.x - rad - w * 2 > -half.x + 20, r = p.x + rad + w * 2 < half.x - 20; q.side = l && (!r || p.x > 0) ? 1 : r ? 2 : 3; }
                 if (q.side == 3) { On(q.at + Vector3.up * .1f, out p); p.y += 34; } else { p.x += (q.side == 1 ? -1 : 1) * (rad + w); p.y -= h * .5f; }
             }
+            else if (aside && q.who == aside) { p = new Vector2(-half.x + 590, -half.y + 236); dx = -w; }
             else { on = On(q.who ? q.who.position + Vector3.up * q.up : q.at, out p); p.y += 34; }
-            float x = Mathf.Clamp(p.x, -half.x + w + 26, half.x - w - 26), y = Mathf.Clamp(p.y, -half.y + 70 + low, half.y - h - 26 - high);
+            float x = Mathf.Clamp(p.x + dx, -half.x + w + 26, half.x - w - 26), y = Mathf.Clamp(p.y, -half.y + 70 + low, half.y - h - 26 - high);
             // 먼저 뜬 것 위로 비켜 줌
             for (int n = 0; n < 4; n++) foreach (var o in put) if (Mathf.Abs(x - o.center.x) < w + o.width / 2 - 14 && y < o.yMax + 8 && y + h > o.yMin - 8) { float over = o.yMax + 12, under = o.yMin - h - 12; y = over + h < half.y - 20 - high ? over : under; }
             put.Add(new Rect(x - w, y, w * 2, h)); q.r.anchoredPosition = Vector2.Lerp(q.r.anchoredPosition, new Vector2(x, y), q.show < .5f ? 1 : 1 - Mathf.Exp(-22 * dt)); var at = q.r.anchoredPosition; bool t = q.kind is 0 or 2 or 3; q.tail.gameObject.SetActive(t && p.y - at.y < 60 && at.y - p.y < 120); q.tail.anchoredPosition = new Vector2(Mathf.Clamp(p.x - at.x, -w + 46, w - 46), 7);
@@ -88,6 +90,7 @@ public class IyUi : MonoBehaviour
 
     // ── 어두워지기 ──
     public IEnumerator Dark(bool on, float sec = .4f) { darkTo = on ? 1 : 0; darkV = 1 / Mathf.Max(.01f, sec); while (Mathf.Abs(darkNow - darkTo) > .001f) yield return null; }
+    public void Huin(bool on) => dark.color = on ? new Color(.97f, .97f, .94f, 1) : (Color)new Color32(14, 10, 11, 255);      // 까만 막을 잠깐 하얗게
     public void DarkCut(bool on) { darkNow = darkTo = on ? 1 : 0; darkG.alpha = darkNow; }
 
     // ── 할 일 쪽지. 다 하면 줄을 긋고 사라짐 ──

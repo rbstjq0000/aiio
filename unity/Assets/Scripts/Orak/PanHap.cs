@@ -3,7 +3,7 @@ using UnityEngine;
 // 「999 합본」. 게임이 999개라더니 열어 보면 네 개를 이름만 바꿔 놓은 팩. 고르면 open에 적히고, 켜는 건 ChJip의 게임기
 public class PanHap : Pan
 {
-    public PanHap(int s) : base(s) { } public override int Title => 14; protected override string Coin => "press"; public override string[] Keys => new[] { "W S", "고르기", "Space", "시작" }; int at, top; float rep; public string open; public int openMod; static readonly string[] Kinds = { "콩콩", "서커스", "탱크", "오리" };
+    public PanHap(int s) : base(s) { } public override int Title => 14; protected override string Coin => "press"; public override string[] Keys => new[] { "W S", "고르기", "Space", "시작" }; int at, top; float rep; public int At => at; public string open; public int openMod; static readonly string[] Kinds = { "콩콩", "서커스", "탱크", "오리" };
     protected override int[] Tune => t1; protected override float Beat => .17f; static readonly int[] t1 = { 60, 0, 67, 0, 64, 0, 67, 0, 62, 0, 69, 0, 65, 0, 69, 0 };
     protected override void Reset() { open = null; rep = 0; }
     protected override void Run(float dt, In i)

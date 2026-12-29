@@ -5,8 +5,8 @@ using UnityEngine;
 [DefaultExecutionOrder(-5)]
 public class Baeu : MonoBehaviour
 {
-    public static readonly Dictionary<string, string> Model = new Dictionary<string, string> { { "나", "boy" }, { "덕배", "deok" }, { "현우", "hyun" }, { "지혜", "eun" }, { "보라", "bora" }, { "동수", "dong" }, { "덕순", "soon" }, { "엄마", "ajeo11" }, { "엄마티", "ajeo12" }, { "아빠", "ajeo13" }, { "할머니", "lady" }, { "선생님", "ajeo5" }, { "병아리아저씨", "ajeo9" }, { "작은형", "ajeo16" }, { "큰형", "ajeo17" } };
-    static readonly Dictionary<string, float> High = new Dictionary<string, float> { { "나", 1.10f }, { "덕배", .94f }, { "현우", 1.02f }, { "지혜", 1.22f }, { "보라", 1.16f }, { "동수", .82f }, { "덕순", 1.34f }, { "엄마", .80f }, { "엄마티", .80f }, { "아빠", .45f }, { "할머니", .74f }, { "선생님", .70f }, { "누나", 1.00f }, { "문구점", .48f }, { "오락실", .44f }, { "병아리아저씨", .50f }, { "방송", .55f }, { "보라엄마", .84f }, { "동수엄마", .76f }, { "덕배엄마", .88f }, { "작은형", .66f }, { "큰형", .52f } };
+    public static readonly Dictionary<string, string> Model = new Dictionary<string, string> { { "나", "boy" }, { "덕배", "deok" }, { "현우", "hyun" }, { "지혜", "eun" }, { "보라", "bora" }, { "동수", "dong" }, { "덕순", "soon" }, { "엄마", "ajeo11" }, { "엄마티", "ajeo12" }, { "아빠", "ajeo13" }, { "할머니", "lady" }, { "선생님", "ajeo5" }, { "병아리아저씨", "ajeo9" }, { "작은형", "ajeo16" }, { "큰형", "ajeo17" }, { "우비", "jun" }, { "아줌마", "ajeo8" } };
+    static readonly Dictionary<string, float> High = new Dictionary<string, float> { { "나", 1.10f }, { "덕배", .94f }, { "현우", 1.02f }, { "지혜", 1.22f }, { "보라", 1.16f }, { "동수", .82f }, { "덕순", 1.34f }, { "엄마", .80f }, { "엄마티", .80f }, { "아빠", .45f }, { "할머니", .74f }, { "선생님", .70f }, { "누나", 1.00f }, { "문구점", .48f }, { "오락실", .44f }, { "병아리아저씨", .50f }, { "방송", .55f }, { "보라엄마", .84f }, { "동수엄마", .76f }, { "덕배엄마", .88f }, { "작은형", .66f }, { "큰형", .52f }, { "사장님", .46f }, { "삼촌", .50f }, { "우비", 1.12f }, { "아줌마", .78f } };
     public static float Pitch(string n) => High.TryGetValue(n, out var h) ? h : n.EndsWith("밖") && High.TryGetValue(n.Substring(0, n.Length - 1), out h) ? h : n.EndsWith("엄마") ? .82f : 1;
 
     public string who; public FolkAnim folk; public Acting act; public AudioSource ear; public Ajeossi man; public bool mine, big; public CharacterController cc; public Transform head; public float tall = 1.32f; public bool gone, spawned, pinned; float pinT;      // gone은 다 걸어가면 사라짐, spawned는 이야기가 세운 사람, pinned면 말하는 애를 안 보고 딴 데를 봄
@@ -62,7 +62,9 @@ public class Baeu : MonoBehaviour
         Pal = new Acting.Pose().Hip(0, -.012f, 0, -2).Back(-2, 0, 0, -2, 0, 0).Head(2).Hand(-.060f, .800f, .150f, .060f, .765f, .165f).Elbow(1.2f, 1.2f, -.1f, -.1f).Foot(.040f, 0, 0, -.040f, 0, .02f).Tip(0, 0, 12, -12),
         Gwi = new Acting.Pose().Hip(.01f, -.02f, 0, 3).Back(3, 0, 0, 4, 0, 1).Head(7, 0, 5).Hand(.165f, .63f, .05f, -.105f, 1.045f, .040f).Elbow(.8f, 1.5f, .3f, .1f).Foot(.02f, 0, 0, -.03f, 0, .02f).Tip(0, 0, 8, -10),
         Kkiu = new Acting.Pose().Hip(0, -.055f, -.03f, 14).Back(10, 0, 0, 8, 0, 0).Head(-6, -18).Hand(.10f, .62f, .20f, -.10f, .62f, .20f).Elbow(1.2f, 1.2f).Foot(.02f, 0, -.05f, -.02f, 0, .08f).Tip(10, 0, 8, -8);
-    public static Acting.Pose Jase_(string s) => s switch { "가리킴" => Acting.Point, "허리손" => Acting.Hips, "숙임" => Acting.Watch, "쪼그림" => Acting.Squat, "만세" => Acting.Cheer, "놀람" => Acting.Shock, "삐짐" => Pal, "보여줌" => Acting.Show, "줍기" => Acting.Pick, "배" => Bae, "전화" => Gwi, "훔쳐봄" => Kkiu, "만짐" => Acting.Pick, "구경" => Jjo, _ => Acting.Stand };
+    // 등을 내주려고 엎드림. 무릎이랑 손을 바닥에 짚고 등을 판판하게
+    static readonly Acting.Pose Ne = new Acting.Pose().Hip(0, -.315f, -.10f, 76).Back(4, 0, 0, 2, 0, 0).Head(-34).Hand(.13f, .02f, .30f, -.13f, .02f, .30f).Elbow(.3f, .3f, .1f, .1f).Foot(.02f, .035f, -.40f, -.02f, .035f, -.40f).Tip(78, 78);
+    public static Acting.Pose Jase_(string s) => s switch { "네발" => Ne, "가리킴" => Acting.Point, "허리손" => Acting.Hips, "숙임" => Acting.Watch, "쪼그림" => Acting.Squat, "만세" => Acting.Cheer, "놀람" => Acting.Shock, "삐짐" => Pal, "보여줌" => Acting.Show, "줍기" => Acting.Pick, "배" => Bae, "전화" => Gwi, "훔쳐봄" => Kkiu, "만짐" => Acting.Pick, "구경" => Jjo, _ => Acting.Stand };
 
     // 하고 있는 일. 비우면 그냥 섬
     public System.Action<Baeu, float> keep; float bodyT;
@@ -71,7 +73,7 @@ public class Baeu : MonoBehaviour
         if (body == s) return; bool was = body != ""; if (body is "눕기" or "엎드림") Lay(false); body = s; bodyT = 0; if (folk) { folk.sit = 0; folk.flat = 0; folk.grip[0].w = folk.grip[1].w = 0; } keep = null; if (act && was) act.Off(); if (s == "" || !folk) return;
         switch (s)
         {
-            case "쪼그림": case "숙임": case "전화": case "만짐": case "삐짐": case "허리손": case "구경": act?.Go(Jase_(s)); break;
+            case "쪼그림": case "숙임": case "전화": case "만짐": case "삐짐": case "허리손": case "구경": case "네발": act?.Go(Jase_(s)); break;
             case "밥": act?.Go(Anja(0), 2.4f, .9f); break;
             case "필기": folk.seat = .40f; keep = Pilgi; break;
             case "의자": folk.seat = .40f; break;
@@ -110,12 +112,13 @@ public class Baeu : MonoBehaviour
     // ── 준비 ──
     public static Baeu Wrap(GameObject g, string who)
     {
-        var b = g.GetComponent<Baeu>(); if (!b) b = g.AddComponent<Baeu>(); b.who = who; b.folk = g.GetComponent<FolkAnim>(); b.act = g.GetComponent<Acting>(); b.man = g.GetComponent<Ajeossi>(); b.mine = who == "나"; b.cc = g.GetComponent<CharacterController>(); b.big = who is "엄마" or "엄마티" or "아빠" or "선생님" or "할머니" or "병아리아저씨" or "작은형" or "큰형";
+        var b = g.GetComponent<Baeu>(); if (!b) b = g.AddComponent<Baeu>(); b.who = who; b.folk = g.GetComponent<FolkAnim>(); b.act = g.GetComponent<Acting>(); b.man = g.GetComponent<Ajeossi>(); b.mine = who == "나"; b.cc = g.GetComponent<CharacterController>(); b.big = who is "엄마" or "엄마티" or "아빠" or "선생님" or "할머니" or "병아리아저씨" or "작은형" or "큰형" or "아줌마";
         if (!b.ear) { b.ear = g.AddComponent<AudioSource>(); b.ear.playOnAwake = false; b.ear.spatialBlend = .35f; b.ear.minDistance = 4; b.ear.maxDistance = 40; b.ear.dopplerLevel = 0; }
         foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t.name == "Head") { b.head = t; break; } if (b.head) b.tall = b.head.position.y - g.transform.position.y + .3f; if (!b.eye) b.eye = new GameObject(who + " 눈길").transform; if (b.act && b.big) b.act.tall = who == "작은형" ? 1.28f : who == "큰형" ? 1.38f : 1.45f; return b;
     }
     void OnDestroy() { if (eye) Destroy(eye.gameObject); }
 
+    [System.NonSerialized] public Mesh mesh0; [System.NonSerialized] public Transform[] bone0;      // 발 모양을 바꿔 신기 전 것
     public bool frozen;      // 놀이가 몸을 쓰는 중
     void Update()
     {

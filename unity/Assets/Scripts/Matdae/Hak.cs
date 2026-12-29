@@ -76,7 +76,7 @@ public class Hak : Duel
         }
         // 두 손으로 톡톡 쳐서 가지런히
         yield return new WaitForSeconds(.12f); StartCoroutine(Let(me)); him.reach2 = him.reach; for (float x = 0; x < .5f; x += Time.deltaTime) { float g = .034f + .012f * Mathf.Abs(Mathf.Cos(x * 14)); him.grip++; him.reach = W(new Vector3(0, .035f, g + .01f)); him.reach2 = W(new Vector3(0, .035f, -g - .01f)); him.reachW = him.reachW2 = Mathf.Clamp01(x * 8); if (Mathf.Repeat(x, .22f) < Time.deltaTime) Snd("tok", .25f, 1.6f); yield return null; } StartCoroutine(Let(him));
-        rule.turn = Random.Range(0, 2); hud.Big(rule.turn == 0 ? "나 먼저" : "덕배 먼저", .9f); if (rule.turn == 1) Say(1, "내가 먼저 한다!"); else Say(1, "너부터 해. 봐줄게."); yield return new WaitForSeconds(.9f);
+        rule.turn = Random.Range(0, 2); if (rule.turn == 1) Say(1, "내가 먼저 한다!"); else Say(1, "너부터 해. 봐줄게."); yield return new WaitForSeconds(.9f);
         while (!rule.Over && rule.blows < 40) yield return Turn(rule.turn);
         yield return Finish(rule.Winner);
     }

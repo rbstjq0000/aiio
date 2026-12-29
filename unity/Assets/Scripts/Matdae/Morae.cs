@@ -55,7 +55,7 @@ public class Morae : Noli
     }
     IEnumerator Round()
     {
-        near = false; phase = "쌓기"; sink = 0; Eye(false); me.Go(Acting.Squat); him.Go(Acting.Squat); Side(.6f); Look(W(new Vector3(0, .1f, 0))); New(); twig.gameObject.SetActive(true); StartCoroutine(Reach(him, W(new Vector3(.02f, .20f, 0)), .25f)); Snd("press", .4f, .8f); yield return new WaitForSeconds(.5f); StartCoroutine(Let(him)); hud.Big(turn == 0 ? "나 먼저" : "덕배 먼저", .9f); yield return new WaitForSeconds(.8f);
+        near = false; phase = "쌓기"; sink = 0; Eye(false); me.Go(Acting.Squat); him.Go(Acting.Squat); Side(.6f); Look(W(new Vector3(0, .1f, 0))); New(); twig.gameObject.SetActive(true); StartCoroutine(Reach(him, W(new Vector3(.02f, .20f, 0)), .25f)); Snd("press", .4f, .8f); yield return new WaitForSeconds(.5f); StartCoroutine(Let(him)); Say(1, turn == 0 ? "너부터 긁어." : "내가 먼저 긁는다."); yield return new WaitForSeconds(.8f);
         if (!met) { met = true; Say(1, "한 줌씩은 꼭 가져가야 된다."); } int w = turn; while (!rule.down) { if (w == 0) yield return Mine(); else yield return His(); w = 1 - w; } w = 1 - w; yield return Topple(w); score[1 - w]++; Count(); yield return new WaitForSeconds(.7f);
     }
     void Eyes(float sec) { Eye(true); cam.To(new Vector3(-.44f, .350f, 0), new Vector3(-.10f, .02f, 0), 55, sec, .10f); }

@@ -43,8 +43,8 @@ public partial class Orak
         {
             iy.Lock(); me.Halt(); me.frozen = true; b.speed = 0; if (first) yield return t.Go(stand, face, this.by); var from = t.transform.position; var turn = t.transform.rotation; var seat = At(0, -SeatY, 0); seat.y = from.y; b.seat = SeatZ + .075f; t.cam.near = .8f; Sfx.Play(t.ear, "creak", .16f, 1.3f); yield return Over(first ? .42f : .30f, u => { t.transform.SetPositionAndRotation(Vector3.Lerp(from, seat, Ease(u)), Quaternion.Slerp(turn, Quaternion.Euler(0, face, 0), Ease(u))); b.sit = Ease(Mathf.Clamp01(u * 1.25f)); b.hop = .05f * Mathf.Sin(u * Mathf.PI); }); b.hop = 0; Iyagi.game = true; View_(false, !first); t.Look(screen.bounds.center); mine = true;
         }
-        void View_(bool side, bool cut = true) { t.cam.locked = true; t.cam.shot = side ? Side_ : Shot; t.cam.shotFov = side ? 46 : 31; t.cam.shooting = t.talk.low = true; ui.low = 40; if (cut) t.cam.Cut(); }
-        IEnumerator Ireona() { var seat = t.transform.position; var to = stand; to.y = seat.y; b.grip[0].w = b.grip[1].w = 0; t.cam.shooting = t.talk.low = false; t.cam.locked = false; ui.low = 0; yield return Over(.24f, u => { t.transform.position = Vector3.Lerp(seat, to, Ease(u)); b.sit = 1 - Ease(u); b.lean = 7 * (1 - u); }); b.sit = b.lean = 0; t.Unlook(); me.frozen = false; Iyagi.game = false; }
+        void View_(bool side, bool cut = true) { t.cam.locked = true; t.cam.shot = side ? Side_ : Shot; t.cam.shotFov = side ? 46 : 31; t.cam.shooting = t.talk.low = true; ui.low = 40; ui.aside = side ? null : me.head; if (cut) t.cam.Cut(); }
+        IEnumerator Ireona() { var seat = t.transform.position; var to = stand; to.y = seat.y; b.grip[0].w = b.grip[1].w = 0; t.cam.shooting = t.talk.low = false; t.cam.locked = false; ui.low = 0; ui.aside = null; yield return Over(.24f, u => { t.transform.position = Vector3.Lerp(seat, to, Ease(u)); b.sit = 1 - Ease(u); b.lean = 7 * (1 - u); }); b.sit = b.lean = 0; t.Unlook(); me.frozen = false; Iyagi.game = false; }
         void Loose(Vector3 to) { iy.Free(); t.things = new Thing[0]; iy.eye.Toward(to); if (Iyagi.bot) { t.walk.busy = true; t.GetComponent<CharacterController>().enabled = false; me.Go(to, null, true); } }
         static float Flat(Vector3 a, Vector3 c) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(c.x, c.z));
 
@@ -99,6 +99,6 @@ public partial class Orak
             if (act == 3) break; if (act == 2) { yield return Bakkwo(); if (left > 0) View_(true); } yield return Neo();
         }
         ticking = false; ui.Keys(); count = -1; while (iy.parting && !beat) yield return null; if (beat) { d.record = true; View_(false); yield return Ireum(iy, Here() ? "이름말" : "", (i, dt) => Hands(b, 1, i, dt)); }
-        g.feel = s => { }; ui.low = 0; yield return ui.Dark(true, .45f); while (iy.parting) yield return null; Destroy(chip.gameObject); Destroy(tick.gameObject); g.Demo(); mine = false; t.cam.shooting = t.talk.low = false; b.hop = b.lean = b.sit = 0; b.grip[0].w = b.grip[1].w = 0; t.Unlook(); me.frozen = false; if (Here()) { me.Put(At(-.44f, -1.08f, 0), face + 112); deok.Put(At(.42f, -1.02f, 0), face - 112); } else me.Put(stand, face);
+        g.feel = s => { }; ui.low = 0; ui.aside = null; yield return ui.Dark(true, .45f); while (iy.parting) yield return null; Destroy(chip.gameObject); Destroy(tick.gameObject); g.Demo(); mine = false; t.cam.shooting = t.talk.low = false; b.hop = b.lean = b.sit = 0; b.grip[0].w = b.grip[1].w = 0; t.Unlook(); me.frozen = false; if (Here()) { me.Put(At(-.44f, -1.08f, 0), face + 112); deok.Put(At(.42f, -1.02f, 0), face - 112); } else me.Put(stand, face);
     }
 }

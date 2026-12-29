@@ -10,6 +10,7 @@ public class PanTaeng : Pan
     class Tank { public float x, y, wait, think, spawn, shield, slide, step; public int dir, kind, hp = 1; public bool gift; } class Shell { public float x, y; public int dir; public bool mine, big, dead; public Tank by; public float v; }
     readonly List<Tank> foes = new List<Tank>(); readonly List<Shell> shells = new List<Shell>(); Tank me; int stage, lives, star, left, item; float card, lose, next, stop, wall, win_, ix, iy, it; bool cake; static readonly int[] Dx = { 0, 1, 0, -1 }, Dy = { -1, 0, 1, 0 };
 
+    public override void Once() => lives = 0;
     protected override void Reset() { stage = 1; lives = mod == 2 ? 9 : 2; star = mod == 2 ? 3 : 0; score = 0; Set(); if (mode == Mode.Demo) card = 0; }
     void Set()
     {

@@ -14,7 +14,9 @@ KID = {
     # 옆 반 애들. 줄다리기나 기마전처럼 사람이 많이 드는 놀이에 나옴
     'min': dict(w=.90, skin=('#efc39a', '#cc9170'), tee=('#8fc7d8', '#5c93ab'), slv=('#8fc7d8', '#5c93ab'), rib=('#f4eee4', '#c9bcc0'), pants=('#5a6b4a', '#3f4c38'), hem=.340, shoe=('#d8553f', '#a03a35'), hair=('#2e2320', '#1d1615')),
     'yun': dict(w=.90, skin=('#fadac0', '#e0a890'), tee=('#f3a9b8', '#c47a90'), slv=('#fbf3df', '#cfbdb4'), rib=('#d6607a', '#a5445f'), pants=('#6c88c4', '#4b6196'), hem=.410, shoe=('#f4eee4', '#c9bcc0'), hair=('#3b2620', '#271815')),
-    'chul': dict(w=1.10, skin=('#e3b284', '#bf8561'), tee=('#6fae62', '#487a4c'), slv=('#6fae62', '#487a4c'), rib=('#f6e27a', '#cfa84c'), pants=('#4a4038', '#322b2a'), hem=.330, shoe=('#3b4a6b', '#28334f'), hair=('#2b2220', '#1b1514'))}
+    'chul': dict(w=1.10, skin=('#e3b284', '#bf8561'), tee=('#6fae62', '#487a4c'), slv=('#6fae62', '#487a4c'), rib=('#f6e27a', '#cfa84c'), pants=('#4a4038', '#322b2a'), hem=.330, shoe=('#3b4a6b', '#28334f'), hair=('#2b2220', '#1b1514')),
+    # 아무도 모르는 애. 노란 우비에 모자까지 씀
+    'jun': dict(w=.97, skin=('#ecc6a2', '#c79678'), tee=('#f7c81e', '#cc8f22'), slv=('#f7c81e', '#cc8f22'), rib=('#eab016', '#b57a18'), pants=('#3d5a86', '#2a3d63'), hem=.335, shoe=('#d8553f', '#a03a35'), hair=('#2a211f', '#1a1413'))}
 
 
 def specs(C, K):
@@ -55,6 +57,13 @@ def hairdo(n, C, K, q):
     elif n == 'yun':    # 뒤로 하나로 묶고 앞머리는 양쪽으로 가름
         bowl(hc, rad, mk(lambda a: 1.02 + .34 * ss(abs(a), .02, .55) + .02 * tri(a * 3), lambda b: 1.62 - .4 * abs(b - 1.24), lambda a: 1.86 + .02 * math.cos(a * 5)), lambda a, th: .006 + .008 * math.exp(-((th - 1.0) / .5) ** 2), mat); mark('Head'); b = Vector((0, .124, C + .175 * K))
         tube([b, b + Vector((0, .036, .012)), b + Vector((.004, .062, -.030)), b + Vector((0, .066, -.092)), b + Vector((-.004, .052, -.150)), b + Vector((0, .040, -.186))], lambda t: .018 + .021 * math.sin(min(1, t * 1.1) * math.pi) ** .8 - .015 * ss(t, .72, 1), hp, 20, 9); lathe([(.016, -.010), (.026, -.004), (.026, .006), (.016, .011)], b + Vector((0, .010, .003)), toon('tie', '#e8574f', '#b03c45'), 20, (math.pi / 2, 0, 0)); mark('Tuft'); T = b
+    elif n == 'jun':    # 앞머리만 보이고 우비 모자를 푹 씀. 챙은 짧고 정수리가 뾰족함
+        bowl(hc, tuple(r * k for r, k in zip(rad, (.99, 1.0, .98))), mk(lambda a: 1.30 + .05 * tri(a * 4.3 + .2), lambda b: 1.50, lambda a: 1.66, a0=.80, a1=.96), lambda a, th: .004 + .008 * math.exp(-((th - 1.1) / .4) ** 2), mat); mark('Head'); ho, hd = toon('hood', *q['tee']), toon('hoodb', *q['rib'])
+        eh = mk(lambda a: .98 + .10 * abs(a), lambda b: 2.02 - .10 * abs(b - 1.24), lambda a: 2.46 + .02 * math.cos(a * 5), a0=.86, a1=1.02); R2 = tuple(r * k for r, k in zip(rad, (1.10, 1.12, 1.07))); pf = lambda a, th: .010 + .014 * math.exp(-((th - .10) / .34) ** 2) + .0040 * math.sin(a * 6 + th * 3) * ss(th, .5, 1.6); bowl(hc, R2, eh, pf, ho, thick=.008)
+        def hp_(a, k=0): th = eh(a); d = Vector((math.sin(a) * math.sin(th), -math.cos(a) * math.sin(th), math.cos(th))); o = pf(a, th) + .001 + k; return hc + Vector((d.x * (R2[0] + o), d.y * (R2[1] + o), d.z * (R2[2] + o)))
+        def cape(u, v): a = 1.06 + (TAU - 2.12) * u; p = hp_(a if a <= math.pi else a - TAU, -.003); o = Vector((math.sin(a), -math.cos(a), 0)); return p.lerp(Vector((o.x * .083, .012 + o.y * .078, C - .024)), v) + o * (.009 * math.sin(math.pi * v) + .0035 * math.sin(a * 9) * v)
+        sheet(cape, 48, 7, ho, .005)
+        tube([hp_(-1.16 + 2.32 * i / 60) for i in range(61)], .0052, hd, 8); sheet(lambda u, v: hp_((u - .5) * 1.56) + Vector((0, -.040 * v * math.sin(math.pi * (.10 + .80 * u)) ** .6, -.016 * v)), 34, 8, ho, .005); tube([hp_((i / 34 - .5) * 1.56) + Vector((0, -.040 * math.sin(math.pi * (.10 + .80 * i / 34)) ** .6, -.016)) for i in range(35)], .0030, hd, 6)
     elif n == 'chul':   # 옆이랑 뒤를 짧게 친 머리. 위만 조금 남김
         bowl(hc, tuple(r * k for r, k in zip(rad, (1.05, 1.0, .98))), mk(lambda a: 1.10 + .05 * math.cos(a * 2.4) + .02 * tri(a * 6), lambda b: 1.42 + .26 * math.exp(-((b - 1.30) / .14) ** 2), lambda a: 1.70 + .02 * tri(a * 5)), lambda a, th: .004 + .012 * (1 - ss(th, .55, 1.0)), mat)
     else:               # 덕순이. 정수리에 하나로 묶은 분수 머리
@@ -83,11 +92,15 @@ def kid(n):
         move(r.o, (s * .117 * q0, .010, C + .098 * q0), (.10, 0, s * .35))
     mark('Head'); tube([(0, .022, C + .04), (0, .018, C - .01), (0, .012, C - .045)], lambda t: .030 + .010 * max(0, t - .5) * 2, sk, 20); mark(neck(.905, .955))
     if n == 'hyun': specs(C, K)
-    top = hairdo(n, C, K, q); bd = body(.58, .70, .70, .84); tee, slv, rb = toon('tee', *q['tee'], shirt(n)), toon('slv', *q['slv']), toon('rib', *q['rib'])
+    top = hairdo(n, C, K, q); bd = body(.58, .70, .70, .84); tee, slv, rb = toon('tee', *q['tee'], None if n == 'jun' else shirt(n)), toon('slv', *q['slv']), toon('rib', *q['rib'])
     T = ring([(z, x * W, a, b) for z, x, a, b in [(.535, .138, -.106, .106), (.60, .134, -.105, .100), (.68, .129, -.101, .094), (.76, .126, -.094, .090), (.84, .122, -.080, .086), (.885, .112, -.064, .078), (.912, .087, -.051, .064), (.928, .057, -.041, .057), (.936, .044, -.037, .053)]], 2.3); sd = sum(map(ord, n)); fo = lambda uu, p: p + Vector((math.sin(uu * TAU), -math.cos(uu * TAU), 0)) * fold(p, .0048, 1, sd)
     loop(lambda u, v: fo(u, T(u, .533 + .403 * v)), 84, 54, tee, .004); tube([T(i / 40, .934, .001) for i in range(41)], .0062, rb, 10); tube([T(i / 60, .536, .002) for i in range(61)], .0034, rb, 8); mark(bd)
     SH, EL, WR = (.108 * W, .010, .866), (.150 * W, .024, .735), (.170 * W, -.018, .612)
-    for s in (-1, 1): arm(s, (s * SH[0], *SH[1:]), (s * EL[0], *EL[1:]), (s * WR[0], *WR[1:]), .048, .035, slv, sk, seed=s * 2 + sd, cuff=rb, short=.80 if n in ('eun', 'soon') else .90)
+    for s in (-1, 1): arm(s, (s * SH[0], *SH[1:]), (s * EL[0], *EL[1:]), (s * WR[0], *WR[1:]), .048, .035, slv, sk, seed=s * 2 + sd, cuff=rb, short=0 if n == 'jun' else .80 if n in ('eun', 'soon') else .90)
+    if n == 'jun':      # 앞섶이랑 똑딱단추, 넓은 밑단, 큰 주머니
+        fl = lambda u, v, ex=0: T((u - .5) * .050 / W % 1, .540 + .388 * v, .0055 + ex); sheet(lambda u, v: fl(u, v), 6, 40, rb, .003); [ball((.0085, .0050, .0085), fl(.5, z, .0060), toon('snap', '#fbf5e8', '#cfc0b8'), sub=2) for z in (.10, .33, .56, .79)]; loop(lambda u, v: T(u, .500 + .050 * v, .012 - .006 * v), 84, 8, tee, .004); tube([T(i / 60, .500, .0130) for i in range(61)], .0040, rb, 8)
+        for s in (-1, 1): sheet(lambda u, v, s=s: T((s * (.090 + .100 * u)) % 1, .570 + .075 * v, .0060 + .004 * math.sin(u * math.pi) * math.sin(v * math.pi)), 12, 8, tee, .003); sheet(lambda u, v, s=s: T((s * (.084 + .112 * u)) % 1, .636 + .022 * v, .0110), 12, 4, rb, .003)
+        mark(bd)
     dn = toon('pants', *q['pants']); st = toon('stripe', '#fbf3df', '#cfbdb4'); PT = ring([(.47, .112 * W, -.086, .092), (.52, .120 * W, -.092, .098), (.57, .121 * W, -.094, .096)], 2.3); loop(lambda u, v: PT(u, .478 + .092 * v), 72, 10, dn, .005); mark(bd)
     for s in (-1, 1):
         lw = leg(s, .44, .54, .29, .36); hx = s * .060 * W; h = q['hem']; LG = [Vector((hx * .94, .002, .560)), Vector((hx * 1.04, 0, (.560 + h) / 2)), Vector((hx * 1.18, -.004, h))]; rr = lambda t: (.060 + .013 * t) * (.5 + .5 * W); sleeve(LG, rr, dn, .0058, 48, 30, s * 4 + sd, ((.45, .14, .0045), (.80, .09, .0045))); mark(lw)

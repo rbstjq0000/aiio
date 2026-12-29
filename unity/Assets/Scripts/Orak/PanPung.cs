@@ -12,9 +12,9 @@ public class PanPung : Pan
 
     protected override void Reset()
     {
-        bits.Clear(); bombs.Clear(); kids.Clear(); on.Clear(); clock = 120; endT = 0; System.Array.Clear(item, 0, item.Length); System.Array.Clear(wet, 0, wet.Length);
-        for (int x = 0; x < Gw; x++) for (int y = 0; y < Gh; y++) { bool corner = (x < 3 || x > Gw - 4) && (y < 3 || y > Gh - 4) && Mathf.Min(x, Gw - 1 - x) + Mathf.Min(y, Gh - 1 - y) < 3; map[x, y] = corner ? 0 : x % 2 == 1 && y % 2 == 1 ? 1 : Odds(.66f) ? 2 + rnd.Next(2) : 0; }
-        var st = new[] { (0, Gh - 1), (Gw - 1, 0), (0, 0), (Gw - 1, Gh - 1) }; var cs = new[] { C(236, 70, 70), C(80, 120, 240), C(90, 190, 90), C(240, 190, 60) }; for (int i = 0; i < 4; i++) kids.Add(new Kid { x = (st[i].Item1 + .5f) * T, y = (st[i].Item2 + .5f) * T, id = i, c = cs[i], thinkT = R(.3f, 1.2f) });
+        bits.Clear(); bombs.Clear(); kids.Clear(); on.Clear(); clock = limit; endT = 0; System.Array.Clear(item, 0, item.Length); System.Array.Clear(wet, 0, wet.Length);
+        for (int x = 0; x < Gw; x++) for (int y = 0; y < Gh; y++) { bool corner = (x < 3 || x > Gw - 4) && (y < 3 || y > Gh - 4) && Mathf.Min(x, Gw - 1 - x) + Mathf.Min(y, Gh - 1 - y) < 3; map[x, y] = corner ? 0 : x % 2 == 1 && y % 2 == 1 ? 1 : Odds(wall) ? 2 + rnd.Next(2) : 0; }
+        var st = new[] { (0, Gh - 1), (Gw - 1, 0), (0, 0), (Gw - 1, Gh - 1) }; var cs = new[] { C(236, 70, 70), C(80, 120, 240), C(90, 190, 90), C(240, 190, 60) }; for (int i = 0; i < 4; i++) kids.Add(new Kid { x = (st[i].Item1 + .5f) * T, y = (st[i].Item2 + .5f) * T, id = i, c = cs[i], thinkT = R(.3f, 1.2f), bombs = power, len = power, v = 45 + 7 * power }); if (boost > 0) { kids[0].bombs += boost; kids[0].len += boost; kids[0].v += 9 * boost; }
     }
     Vector2Int Cell(Kid k) => new Vector2Int(Mathf.Clamp((int)(k.x / T), 0, Gw - 1), Mathf.Clamp((int)(k.y / T), 0, Gh - 1)); bool In_(int x, int y) => x >= 0 && y >= 0 && x < Gw && y < Gh; Bomb At(int x, int y) => bombs.Find(b => b.x == x && b.y == y);
     bool Open(int x, int y) => In_(x, y) && map[x, y] == 0 && At(x, y) == null; static readonly Vector2Int[] D4 = { new Vector2Int(0, 1), new Vector2Int(0, -1), new Vector2Int(1, 0), new Vector2Int(-1, 0) };
@@ -28,22 +28,36 @@ public class PanPung : Pan
         for (int i = 0; i < l.Count; i++) { var c = l[i]; float g = good(c, far[c]); if (g > best) { best = g; to = c; } foreach (var d in D4) { var n = c + d; if (from.ContainsKey(n) || !Open(n.x, n.y)) continue; float when = (far[c] + 1) * T / v, bad = dan[n.x, n.y]; if (bad < 9 && when > bad - .35f && when < bad + .7f || bad <= 0) continue; from[n] = c; far[n] = far[c] + 1; l.Add(n); } }
         var p = new List<Vector2Int>(); while (to != s) { p.Insert(0, to); to = from[to]; } return best < -1e8f ? new List<Vector2Int>() : p;
     }
-    In Brain(Kid k, float dt)
+    In Brain(Kid k, float dt, float hard)
     {
         var i = new In(); var c = Cell(k); if (k.trap >= 0) { i.bd = k.needle > 0 && k.trap > 1.2f && Odds(dt * (.4f + hard)); return i; } var dan = Danger(); k.thinkT -= dt; bool hot = dan[c.x, c.y] < 9;
         if (k.way.Count == 0 && (k.thinkT < 0 || hot && k.thinkT < -.0f) || hot && k.thinkT < 0) { k.thinkT = Mathf.Lerp(.55f, .12f, hard) * R(.6f, 1.4f); k.way = Path(c, k.v, dan, (q, f) => { if (dan[q.x, q.y] < 9) return -1000 - f; float g = -f * 1.2f; if (item[q.x, q.y] > 0) g += 14; foreach (var d in D4) if (In_(q.x + d.x, q.y + d.y) && map[q.x + d.x, q.y + d.y] > 1) g += 5; foreach (var o in kids) if (o != k && !o.dead) { float m = (Cell(o) - q).sqrMagnitude; if (o.trap >= 0) g += Mathf.Max(0, 30 - m * 2); else g += Mathf.Max(0, 9 - m) * (.3f + hard); } return g + R(0, 3); });
             if (!hot && bombs.FindAll(b => b.by == k).Count < k.bombs && k.way.Count < 2) { bool worth = false; foreach (var q in Reach(c.x, c.y, k.len)) { if (map[q.x, q.y] > 1) worth = true; foreach (var o in kids) if (o != k && !o.dead && o.trap < 0 && Cell(o) == q) worth = true; } if (worth) { var d2 = Danger(new Bomb { x = c.x, y = c.y, len = k.len }); var w = Path(c, k.v, dan, (q, f) => d2[q.x, q.y] < 9 ? -1e9f : -f); if (w.Count > 0 || Odds((1 - hard) * .06f)) { i.ad = true; k.way = w; k.thinkT = .5f; } } } }
         if (k.way.Count > 0) { var n = k.way[0]; if (!Open(n.x, n.y)) { k.way.Clear(); return i; } var g = new Vector2((n.x + .5f) * T - k.x, (n.y + .5f) * T - k.y); if (g.magnitude < 1.6f) { k.x = (n.x + .5f) * T; k.y = (n.y + .5f) * T; k.way.RemoveAt(0); } else i.move = Mathf.Abs(g.x) > Mathf.Abs(g.y) ? new Vector2(Mathf.Sign(g.x), 0) : new Vector2(0, -Mathf.Sign(g.y)); } return i;
     }
-    protected override In Auto() => Brain(kids[0], .02f);
+    protected override In Auto() => Brain(kids[0], .02f, hard);
     bool Hit(Kid k, float x, float y) { foreach (var (a, b) in new[] { (-5f, -5f), (5f, -5f), (-5f, 5f), (5f, 5f) }) { float px_ = x + a, py = y + b; if (px_ < 0 || py < 0 || px_ >= Gw * T || py >= Gh * T) return true; int cx = (int)(px_ / T), cy = (int)(py / T); if (map[cx, cy] > 0) return true; var m = At(cx, cy); if (m != null && !on.Contains((k, m))) return true; } return false; }
+
+    // ── 이야기에서 여럿이 돌아가며 할 때 ── 이름이랑 솜씨를 정해 주고, 앉은 애가 지금 어떤지 밖에서 물어봄. 쪽은 화면대로(위가 +)
+    public string[] ids; public float[] sol; public float limit = 120, wall = .66f; public int power = 1, boost; public bool Trapped => kids[0].trap >= 0 && !kids[0].dead; public float TrapT => kids[0].trap; public bool Needle => kids[0].needle > 0; public bool Gone(int i) => kids[i].dead; public float Clock => clock; public Vector2 Pos => new Vector2(kids[0].x, -kids[0].y); public int Foes { get { int n = 0; for (int i = 1; i < kids.Count; i++) if (!kids[i].dead) n++; return n; } }
+    // 내 칸에 물이 닿기까지 남은 초. 9면 괜찮음
+    public float Hot { get { var c = Cell(kids[0]); return Danger()[c.x, c.y]; } }
+    public bool Can(Vector2 d) { var c = Cell(kids[0]); return Open(c.x + Mathf.RoundToInt(d.x), c.y - Mathf.RoundToInt(d.y)); }
+    public bool Mid { get { var k = kids[0]; return Mathf.Abs(k.x % T - 8) < 2.6f && Mathf.Abs(k.y % T - 8) < 2.6f; } }
+    public In Mind(float k, float dt) => Brain(kids[0], dt, k); public void Forget() { kids[0].way.Clear(); kids[0].thinkT = .25f; }
+    // 물을 피하려면 어느 쪽. 안 피해도 되거나 갈 데가 없으면 0
+    public Vector2 Flee() { var d = Danger(); var c = Cell(kids[0]); if (d[c.x, c.y] >= 9) return default; var w = Path(c, kids[0].v, d, (q, f) => d[q.x, q.y] < 9 ? -1e9f : -f); if (w.Count == 0) return default; var n = w[0] - c; return new Vector2(n.x, -n.y); }
+    // 제일 가까운 상대나 물건 쪽. 훈수 둘 때 아무 데나 부르지 않게
+    public Vector2 Toward() { var d = Danger(); var c = Cell(kids[0]); var w = Path(c, kids[0].v, d, (q, f) => { if (d[q.x, q.y] < 9) return -1e9f; float g = -f * 1.4f; if (item[q.x, q.y] > 0) g += 14; foreach (var e in D4) if (In_(q.x + e.x, q.y + e.y) && map[q.x + e.x, q.y + e.y] > 1) g += 5; foreach (var o in kids) if (o.id > 0 && !o.dead) g += Mathf.Max(0, (o.trap >= 0 ? 30 : 8) - (Cell(o) - q).sqrMagnitude); return g; }); if (w.Count == 0) return default; var n = w[0] - c; return new Vector2(n.x, -n.y); }
+    // 여기 놓으면 뭐가 터지고 피할 데도 있나
+    public bool Good() { var c = Cell(kids[0]); var k = kids[0]; if (At(c.x, c.y) != null || bombs.FindAll(b => b.by == k).Count >= k.bombs || Hot < 9) return false; bool worth = false; foreach (var q in Reach(c.x, c.y, k.len)) { if (map[q.x, q.y] > 1) worth = true; foreach (var o in kids) if (o.id > 0 && !o.dead && Cell(o) == q) worth = true; } if (!worth) return false; var d = Danger(new Bomb { x = c.x, y = c.y, len = k.len }); return Path(c, k.v, d, (q, f) => d[q.x, q.y] < 9 ? -1e9f : -f).Count > 0; }
 
     protected override void Run(float dt, In i)
     {
         Bits(dt, 60); clock -= dt; for (int x = 0; x < Gw; x++) for (int y = 0; y < Gh; y++) wet[x, y] -= dt;
         foreach (var k in kids)
         {
-            if (k.dead) continue; var u = k.id == 0 ? i : Brain(k, dt); if (k.trap >= 0) { k.trap += dt; k.x += Mathf.Sin(t * 3 + k.id) * 3 * dt; if (u.bd && k.needle > 0) { k.needle--; k.trap = -1; Pop(OX + k.x, OY + k.y - 10, "free"); bip(900, 1800, .12f, .25f); Burst(OX + k.x, OY + k.y, 16, C(150, 220, 255), 80); if (k.id == 0) feel("좋음"); continue; } bool gone = k.trap > 5; foreach (var o in kids) if (o != k && !o.dead && o.trap < 0 && Mathf.Abs(o.x - k.x) < 9 && Mathf.Abs(o.y - k.y) < 9) { gone = true; if (o.id == 0) { score += 500; Pop(OX + k.x, OY + k.y - 8, 500); feel("좋음"); } } if (gone) { k.dead = true; Burst(OX + k.x, OY + k.y, 30, C(130, 210, 255), 110); bip(900, 80, .4f, .3f); if (k.id == 0) feel("아야"); } continue; }
+            if (k.dead) continue; var u = k.id == 0 ? i : Brain(k, dt, sol != null ? sol[k.id] : hard); if (k.trap >= 0) { k.trap += dt; k.x += Mathf.Sin(t * 3 + k.id) * 3 * dt; if (u.bd && k.needle > 0) { k.needle--; k.trap = -1; Pop(OX + k.x, OY + k.y - 10, "free"); bip(900, 1800, .12f, .25f); Burst(OX + k.x, OY + k.y, 16, C(150, 220, 255), 80); if (k.id == 0) feel("좋음"); continue; } bool gone = k.trap > 5; foreach (var o in kids) if (o != k && !o.dead && o.trap < 0 && Mathf.Abs(o.x - k.x) < 9 && Mathf.Abs(o.y - k.y) < 9) { gone = true; if (o.id == 0) { score += 500; Pop(OX + k.x, OY + k.y - 8, 500); feel("좋음"); } } if (gone) { k.dead = true; Burst(OX + k.x, OY + k.y, 30, C(130, 210, 255), 110); bip(900, 80, .4f, .3f); if (k.id == 0) feel("아야"); } continue; }
             var m = u.move; if (Mathf.Abs(m.x) > Mathf.Abs(m.y)) m.y = 0; else m.x = 0; if (m.sqrMagnitude > .1f)
             {
                 k.step += dt * k.v * .12f; k.dir = m.y < 0 ? 0 : m.y > 0 ? 1 : m.x > 0 ? 2 : 3; float s = k.v * dt, nx = k.x + Mathf.Sign(m.x) * (m.x != 0 ? s : 0), ny = k.y - Mathf.Sign(m.y) * (m.y != 0 ? s : 0);
@@ -69,7 +83,7 @@ public class PanPung : Pan
     }
     protected override void Paint()
     {
-        Fill(0, 0, W, H, C(40, 84, 170)); int s = shake > 0 ? rnd.Next(-1, 2) : 0; for (int x = 0; x < Gw; x++) for (int y = 0; y < Gh; y++) Fill(OX + x * T, OY + y * T, T, T, (x + y & 1) == 0 ? C(130, 212, 110) : C(116, 200, 98));
+        Fill(0, 0, W, H, C(40, 84, 170)); int s = shake > 0 ? (int)(t * 60) % 3 - 1 : 0; for (int x = 0; x < Gw; x++) for (int y = 0; y < Gh; y++) Fill(OX + x * T, OY + y * T, T, T, (x + y & 1) == 0 ? C(130, 212, 110) : C(116, 200, 98));
         for (int x = 0; x < Gw; x++) for (int y = 0; y < Gh; y++)
         {
             int X = OX + x * T + s, Y = OY + y * T; if (wet[x, y] > 0) { float g = wet[x, y] / .42f; Fill(X + (1 - g) * 5, Y + (1 - g) * 5, T - (1 - g) * 10, T - (1 - g) * 10, C(90, 180, 255)); Fill(X + 4, Y + 4, 8 * g, 8 * g, C(210, 240, 255)); }
@@ -77,6 +91,6 @@ public class PanPung : Pan
             int m = map[x, y]; if (m == 1) { Fill(X, Y - 3, T, T + 3, C(120, 126, 146)); Fill(X + 1, Y - 3, T - 2, 11, C(176, 184, 204)); Fill(X + 3, Y - 1, T - 8, 2, Wh); } else if (m > 1) { var c = m == 2 ? C(222, 150, 80) : C(232, 104, 84); Fill(X, Y - 2, T, T + 2, Mix(c, Bk, .4f)); Fill(X + 1, Y - 2, T - 2, 9, Mix(c, Wh, .25f)); Fill(X + 1, Y + 7, T - 2, 8, c); Fill(X + 7, Y - 2, 2, T + 1, Mix(c, Bk, .2f)); }
         }
         foreach (var b in bombs) Bubble(OX + (b.x + .5f) * T, OY + (b.y + .5f) * T, 6.6f + Mathf.Sin(b.t * (5 + b.t * 4)) * .9f); var l = new List<Kid>(kids); l.Sort((a, b) => a.y.CompareTo(b.y)); foreach (var k in l) if (!k.dead) { Face(k); if (k.trap >= 0 && (k.trap < 3.4f || t % .2f < .13f)) { float x = OX + k.x, y = OY + k.y - 3; for (int a = 0; a < 40; a++) { float q = a * .157f; Dot((int)(x + Mathf.Cos(q) * 11), (int)(y + Mathf.Sin(q) * 11), C(210, 240, 255)); Dot((int)(x + Mathf.Cos(q) * 10), (int)(y + Mathf.Sin(q) * 10), C(110, 190, 255)); } Fill(x - 6, y - 7, 3, 2, Wh); } }
-        DrawBits(); int S_ = OX + Gw * T + 3; Fill(S_, OY, W - S_ - 3, 176, C(26, 58, 126)); Num(Mathf.Max(0, (int)clock), S_ + 8, OY + 6, clock < 15 ? Rd : Wh, 3); string[] nm = { "me", "deok", "hyun", "com" }; for (int i = 0; i < 4; i++) { var k = kids[i]; int y = OY + 26 + i * 26; Fill(S_ + 2, y, 36, 22, k.dead ? C(50, 56, 76) : C(50, 96, 186)); Disc(S_ + 9, y + 11, 5, k.dead ? C(90, 90, 100) : k.c); Put(nm[i], S_ + 16, y + 5, k.dead ? C(120, 124, 140) : Wh); } { var k = kids[0]; Bubble(S_ + 9, OY + 142, 4); Num(k.bombs, S_ + 18, OY + 137, Wh); Fill(S_ + 6, OY + 153, 6, 8, C(120, 200, 255)); Num(k.len, S_ + 18, OY + 152, Wh); Line(S_ + 5, OY + 172, S_ + 13, OY + 166, .5f, Wh); Num(k.needle, S_ + 18, OY + 164, Wh); }
+        DrawBits(); int S_ = OX + Gw * T + 3; Fill(S_, OY, W - S_ - 3, 176, C(26, 58, 126)); Num(Mathf.Max(0, (int)clock), S_ + 8, OY + 6, clock < 15 ? Rd : Wh, 3); string[] nm = { "me", "deok", "hyun", "com" }; for (int i = 0; i < 4; i++) { var k = kids[i]; int y = OY + 26 + i * 26; Fill(S_ + 2, y, 36, 22, k.dead ? C(50, 56, 76) : C(50, 96, 186)); if (ids != null) { Write(ids[i], S_ + 3, y + 2, k.dead ? C(120, 124, 140) : Wh); Disc(S_ + 9, y + 15, 4.4f, k.dead ? C(90, 90, 100) : k.c); if (k.dead) { Line(S_ + 16, y + 12, S_ + 34, y + 18, .5f, C(150, 90, 90)); } else if (k.trap >= 0) Bubble(S_ + 26, y + 15, 4); continue; } Disc(S_ + 9, y + 11, 5, k.dead ? C(90, 90, 100) : k.c); Put(nm[i], S_ + 16, y + 5, k.dead ? C(120, 124, 140) : Wh); } { var k = kids[0]; Bubble(S_ + 9, OY + 142, 4); Num(k.bombs, S_ + 18, OY + 137, Wh); Fill(S_ + 6, OY + 153, 6, 8, C(120, 200, 255)); Num(k.len, S_ + 18, OY + 152, Wh); Line(S_ + 5, OY + 172, S_ + 13, OY + 166, .5f, Wh); Num(k.needle, S_ + 18, OY + 164, Wh); }
     }
 }

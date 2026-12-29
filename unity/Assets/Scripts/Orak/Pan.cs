@@ -7,7 +7,8 @@ public abstract partial class Pan
 {
     public const int W = 256, H = 192; public enum Mode { Demo, Play, Over }
     public struct In { public Vector2 move; public bool a, b, ad, bd, cl, ho, rc; public Vector2 m, d; }      // a 첫 단추, b 둘째 단추. ad, bd는 막 누른 순간. 피시방: m 마우스 자리, d 마우스가 간 만큼, cl 막 누름, ho 누르고 있음, rc 오른쪽
-    public readonly Color32[] px = new Color32[W * H]; public Mode mode; public int score, best; public bool record, won; public float shake, t;
+    public readonly Color32[] px = new Color32[W * H]; public Mode mode; public int score, best; public bool record, won, plain;      // plain 끝나면 점수 없이 이겼다, 졌다만
+    public float shake, t;
     public Action<float, float, float, float> bip = (a, b, c, d) => { }; public Action<string> feel = s => { };       // feel은 하는 애 몸이랑 말이 따라가는 것
     protected readonly System.Random rnd; float tune; int note; protected Pan(int seed) { rnd = new System.Random(seed); }
 
@@ -16,6 +17,7 @@ public abstract partial class Pan
 
     public In Robot() => Auto(); public virtual float Hard { get => 0; set { } } public virtual string Keep { get => ""; set { } } public virtual bool Mouse => false;      // Keep 다음에 와도 남아 있을 것, Mouse 화살표를 쓰는 게임
     public void Demo() { mode = Mode.Demo; Clean(); Reset(); }
+    public virtual void Once() { } public void Quit() => End(false);      // 이야기에서 남이 한 판만 할 때. 목숨 하나, 시간 짧게
     public void Play() { mode = Mode.Play; Clean(); Reset(); }
     void Clean() { score = 0; record = won = false; shake = 0; note = 0; tune = 0; }
     public void Step(float dt, In i)
@@ -28,6 +30,7 @@ public abstract partial class Pan
     {
         Paint(); bool blink = Mathf.Repeat(t, .9f) < .55f;
         if (mode == Mode.Demo) { Dim(.45f); Mid("t" + Title, 34); if (best > 0) Pair("best", best, 100, Y_); if (blink) Mid(Coin, 128); }
+        else if (mode == Mode.Over && plain) { Dim(.45f); Mid(won ? "win" : "lose", 76); }
         else if (mode == Mode.Over) { Dim(.30f); Mid(won ? "win" : Title == 1 || Title >= 4 && Title < 10 && Title != 7 && Title != 8 ? "lose" : "over", 40); Pair("score", score, 84, Wh); Pair("best", best, 104, Y_); if (record && score > 0 && blink) Mid("rec", 128); }
     }
 

@@ -11,7 +11,7 @@ public partial class Orak : Thing
 
     void Awake()
     {
-        Pan.Sheet(sheet, rects.text); g = Pan.New(kind, Mathf.Abs(transform.position.GetHashCode()) % 9973); tex = new Texture2D(Pan.W, Pan.H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave }; var m = new MaterialPropertyBlock(); m.SetTexture(Map, tex); if (body == "cab") m.SetVector(Tiling, new Vector4(1.05f, 1.13f, -.025f, -.015f)); screen.SetPropertyBlock(m);
+        Pan.Sheet(sheet, rects.text); g = Pan.New(kind, Mathf.Abs(transform.position.GetHashCode()) % 9973); tex = new Texture2D(Pan.W, Pan.H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave }; var m = new MaterialPropertyBlock(); m.SetTexture(Map, tex); if (body == "cab") m.SetVector(Tiling, new Vector4(1.05f, 1.13f, -.025f, -.015f)); else if (Pc) m.SetVector(Tiling, PcTile); screen.SetPropertyBlock(m);
         Wire(g); g.best = PlayerPrefs.GetInt(Best, 0); btn0 = System.Array.ConvertAll(btn, b => b.localPosition); if (wheel) wheel0 = Quaternion.Inverse(transform.rotation) * wheel.rotation; if (mouse) mouse0 = mouse.localPosition; late = (Mathf.Abs(transform.position.GetHashCode()) % 8) * .02f;
         if (g is PanBa pb) { ba = pb; ba.locked = true; ba.Play(); } else if (player) { g.Play(); g.t = 5; } else { g.Demo(); if (kind == "별똥대" || kind == "질주") for (int i = 0; i < 160; i++) g.Step(.03f, default); }
     }
@@ -23,7 +23,7 @@ public partial class Orak : Thing
 
     void Update()
     {
-        if (mine) return; if (!boy) boy = FindAnyObjectByType<Toucher>(); float dt = Time.deltaTime, d = boy ? (boy.transform.position - transform.position).sqrMagnitude : 0; if (d > 80) return;
+        if (mine) { Geudae(); return; } if (!boy) boy = FindAnyObjectByType<Toucher>(); float dt = Time.deltaTime, d = boy ? (boy.transform.position - transform.position).sqrMagnitude : 0; if (d > 80) return;
         if (player) { var i = g.Robot(); if (g.mode == Pan.Mode.Over) { if ((over += dt) > 3.5f) { over = 0; g.Play(); } } g.Step(dt, i); Sit(player, 1); Hands(player, 1, i, dt); if (player.look != screen.transform) { if (!player.look || player.look.name != "화면 눈길") { var q = new GameObject("화면 눈길").transform; q.position = screen.bounds.center; player.look = q; } player.lookRange = 9; player.lookTilt = 55; } } else g.Step(dt, default);
         if ((late -= dt) > 0) return; late = d < 9 ? 1 / 24f : 1 / 10f; if (screen.isVisible) Show();
     }
