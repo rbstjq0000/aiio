@@ -17,7 +17,7 @@ public class IyUi : MonoBehaviour
     void Awake()
     {
         art = IyArt.One; font = art.font; root = Canvas_(gameObject, 30);
-        for (int i = 0; i < says.Length; i++) says[i] = new Say(this); todo = new Todo(this); box = new Money(this); gwon = new Money(this, "공책", "권", 1);
+        for (int i = 0; i < says.Length; i++) says[i] = new Say(this); todo = new Todo(this); box = new Money(this); gwon = new Money(this, "공책", "권", 1); sae = new Money(this, "흰머리", "개", 1);
         var d = new GameObject("어둠", typeof(RectTransform)); d.transform.SetParent(transform, false); Fill((RectTransform)d.transform); darkG = d.AddComponent<CanvasGroup>(); darkG.alpha = 0; dark = Pic("까만", null, d.transform).GetComponent<Image>(); dark.color = new Color32(14, 10, 11, 255); Fill(dark.rectTransform);
         lines = new GameObject("글들", typeof(RectTransform)).AddComponent<CanvasGroup>(); lines.transform.SetParent(transform, false); Fill((RectTransform)lines.transform);
     }
@@ -33,11 +33,11 @@ public class IyUi : MonoBehaviour
     // ── 말풍선 ──
     public class Say
     {
-        readonly IyUi u; public RectTransform r, tail; public CanvasGroup g; public TextMeshProUGUI w, tag; public Transform who; public Vector3 at; public float left, show, born; public int kind; public float up = .47f; public int side;      // kind 0 보통, 1 속마음, 2 작게, 3 크게, 4 전화
+        readonly IyUi u; public RectTransform r, tail; public CanvasGroup g; public TextMeshProUGUI w, tag; public Transform who; public Vector3 at; public float left, show, born; public int kind; public float up = .47f, garim; public int side;      // kind 0 보통, 1 속마음, 2 작게, 3 크게, 4 전화, 5 화면 자리
         public Say(IyUi u) { this.u = u; r = u.Pic("말풍선", u.art.bubble, u.root); r.pivot = new Vector2(.5f, 0); g = r.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0; tail = u.Pic("꼬리", u.art.tail, r); tail.anchorMin = tail.anchorMax = new Vector2(.5f, 0); tail.pivot = new Vector2(.4f, 1); tail.sizeDelta = new Vector2(44, 37); tail.anchoredPosition = new Vector2(0, 7); w = u.Word("", r, 36, Ink); w.textWrappingMode = TextWrappingModes.Normal; Fill(w.rectTransform); w.rectTransform.offsetMin = new Vector2(32, 15); w.rectTransform.offsetMax = new Vector2(-32, -15); tag = u.Word("", r, 24, Soft); tag.rectTransform.anchorMin = tag.rectTransform.anchorMax = new Vector2(0, 1); tag.rectTransform.pivot = new Vector2(0, 0); tag.alignment = TextAlignmentOptions.BottomLeft; tag.rectTransform.sizeDelta = new Vector2(300, 30); tag.rectTransform.anchoredPosition = new Vector2(24, 2); }
         public void Set(Transform who, Vector3 at, string s, int kind, float sec, string name)
         {
-            this.who = who; this.at = at; this.kind = kind; side = 0; left = sec; born = Time.unscaledTime; show = 0; if (name != "") s = $"<size=64%><color=#a0714f>{name}</color></size>\n{s}"; w.text = s; w.fontSize = kind == 3 ? 42 : kind == 2 ? 29 : kind == 1 ? 33 : 36; w.fontStyle = FontStyles.Normal; float wide = kind == 3 ? 620 : 560; var z = w.GetPreferredValues(s, wide, 0); r.sizeDelta = new Vector2(Mathf.Min(z.x, wide) + 68, z.y + 34); tail.gameObject.SetActive(kind is 0 or 2 or 3); r.GetComponent<Image>().color = kind == 1 ? new Color(1, 1, 1, .86f) : kind == 4 ? new Color(.90f, .96f, 1) : Color.white; tag.gameObject.SetActive(false);
+            this.who = who; this.at = at; this.kind = kind; side = 0; garim = 0; left = sec; born = Time.unscaledTime; show = 0; if (name != "") s = $"<size=64%><color=#a0714f>{name}</color></size>\n{s}"; w.text = s; w.fontSize = kind == 3 ? 42 : kind == 2 ? 29 : kind == 1 ? 33 : 36; w.fontStyle = FontStyles.Normal; float wide = kind == 3 ? 620 : kind == 5 ? 760 : 560; var z = w.GetPreferredValues(s, wide, 0); r.sizeDelta = new Vector2(Mathf.Min(z.x, wide) + 68, z.y + 34); tail.gameObject.SetActive(kind is 0 or 2 or 3); r.GetComponent<Image>().color = kind == 1 ? new Color(1, 1, 1, .86f) : kind == 4 ? new Color(.90f, .96f, 1) : Color.white; tag.gameObject.SetActive(false);
         }
     }
     readonly Say[] says = new Say[5]; readonly List<Rect> put = new List<Rect>(); Camera cam;
@@ -50,24 +50,59 @@ public class IyUi : MonoBehaviour
     bool On(Vector3 p, out Vector2 o) { if (!cam || !cam.isActiveAndEnabled) cam = Camera.main; if (!cam) { o = default; return false; } var v = cam.WorldToViewportPoint(p); var s = root.rect.size; if (v.z < .05f) { v.x = v.x < .5f ? 1.2f : -.2f; v.y = .35f; o = new Vector2((v.x - .5f) * s.x, (v.y - .5f) * s.y); return false; } o = new Vector2((v.x - .5f) * s.x, (v.y - .5f) * s.y); return true; }
     [System.NonSerialized] public float low, high;      // 아래랑 위에서 말풍선이 못 들어가는 만큼
     [System.NonSerialized] public Transform aside;     // 오락기 앞에 앉은 애. 머리 위가 게임 화면이라 말풍선을 왼쪽 옆에 띄움
+    // ── 말풍선이 얼굴 피하기 ── 머리 위가 먼저. 남의 얼굴이나 제 얼굴이 걸리면 옆으로 밀고, 그래도 걸리면 머리 옆에 붙임
+    readonly List<(Transform who, Vector2 c, float r, float k)> eol = new List<(Transform, Vector2, float, float)>(); static readonly float[] Silta = { 0, 0, .05f, .05f, .10f, .10f, .24f, .24f }; Vector3 camP, camF; public static float pungT, garimT, garimT0;
+    void Eolgul()
+    {
+        eol.Clear(); if (!cam) return; var half = Half; bool cut = (cam.transform.position - camP).sqrMagnitude > .16f || Vector3.Dot(cam.transform.forward, camF) < .97f; camP = cam.transform.position; camF = cam.transform.forward; if (cut) foreach (var q in says) if (q.kind != 4) q.side = 0;
+        foreach (var b in Iyagi.All)
+        {
+            if (!b || !b.folk || !b.gameObject.activeInHierarchy) continue; var m = b.folk.Mouth + b.folk.HeadTurn * new Vector3(0, .075f, -.03f); if (!On(m, out var c)) continue; On(m + cam.transform.right * .15f, out var e); float r = Mathf.Abs(e.x - c.x); if (r < 15 || Mathf.Abs(c.x) > half.x + r || Mathf.Abs(c.y) > half.y + r) continue;
+            eol.Add((b.head, c, r, Mathf.Clamp(Vector3.Dot(b.folk.HeadTurn * Vector3.forward, (camP - m).normalized) + .5f, .12f, 1)));      // 뒤통수는 덜 따짐
+        }
+    }
+    float Garim(Vector2 p, float w, float h) { float s = 0; foreach (var (_, c, r, k) in eol) { float a = Mathf.Min(p.x + w, c.x + r) - Mathf.Max(p.x - w, c.x - r), b = Mathf.Min(p.y + h, c.y + r * .8f) - Mathf.Max(p.y, c.y - r * .8f); if (a > 0 && b > 0) s += k * Mathf.Min(1, a * b / (r * r * 2)); } return s; }
+    // 옆에 붙을 얼굴. 말하는 애 얼굴이고, 목소리만 나는 사람은 말풍선이 제일 많이 가리는 얼굴
+    bool Yeopeol(Say q, Vector2 p, float w, float h, out Vector2 c, out float r)
+    {
+        c = default; r = 0; float most = 0; foreach (var f in eol) { if (q.who) { if (f.who != q.who) continue; c = f.c; r = f.r; return true; } float a = Mathf.Min(p.x + w, f.c.x + f.r) - Mathf.Max(p.x - w, f.c.x - f.r), b = Mathf.Min(p.y + h, f.c.y + f.r * .8f) - Mathf.Max(p.y, f.c.y - f.r * .8f); if (a > 0 && b > 0 && a * b * f.k > most) { most = a * b * f.k; c = f.c; r = f.r; } } return most > 0;
+    }
+    Vector2 Jari(int i, Say q, Vector2 p, float w, float h)
+    {
+        if (i > 5 && Yeopeol(q, p, w, h, out var c, out var r)) p = new Vector2(c.x + (i == 6 ? -1 : 1) * (r * 1.22f + w + 8), q.who ? c.y - h * .30f : p.y);
+        if (i is > 1 and < 6) p.x += (i % 2 == 0 ? -1 : 1) * (i < 4 ? .5f : 1) * Mathf.Max(0, w - 54); var half = Half; return new Vector2(Mathf.Clamp(p.x, -half.x + w + 26, half.x - w - 26), Mathf.Clamp(p.y, -half.y + 70 + low, half.y - h - 26 - high));
+    }
+    int Goreugi(Say q, Vector2 p, float w, float h)
+    {
+        int best = 1; float least = 9; bool na = Yeopeol(q, p, w, h, out _, out _); if (!q.who && Garim(p, w, h) < .30f) return 1; for (int i = 1; i < (na ? 8 : 6); i++) { var j = Jari(i, q, p, w, h); float c = Silta[i] + Garim(j, w, h) * 1.4f; foreach (var o in put) if (Mathf.Abs(j.x - o.center.x) < w + o.width / 2 - 14 && j.y < o.yMax + 8 && j.y + h > o.yMin - 8) c += .16f; if (i > 5 && q.who && (Mathf.Abs(j.x - p.x) < w || Mathf.Abs(j.x) > Half.x - w - 27)) c += .3f; if (c < least - .001f) { least = c; best = i; } } return best;
+    }
+
     void Bubbles(float dt)
     {
-        put.Clear(); var half = Half; if (todo != null && todo.Shown) put.Add(todo.Area(half)); if (box != null && box.Shown) put.Add(box.Area(half)); if (gwon != null && gwon.Shown) put.Add(gwon.Area(half)); if (Wallet.one && Wallet.one.Shown) put.Add(Wallet.one.Area(half)); if (dodge) { var z = dodge.sizeDelta; var q = dodge.anchoredPosition; put.Add(new Rect(q.x + (dodge.anchorMin.x - .5f) * half.x * 2 - z.x / 2, q.y + (dodge.anchorMin.y - .5f) * half.y * 2 - z.y / 2, z.x, z.y)); } System.Array.Sort(says, (a, b) => b.born.CompareTo(a.born));
+        Eolgul(); put.Clear(); var half = Half; if (todo != null && todo.Shown) put.Add(todo.Area(half)); if (box != null && box.Shown) put.Add(box.Area(half)); if (gwon != null && gwon.Shown) put.Add(gwon.Area(half)); if (sae != null && sae.Shown) put.Add(sae.Area(half)); if (Wallet.one && Wallet.one.Shown) put.Add(Wallet.one.Area(half)); if (dodge) { var z = dodge.sizeDelta; var q = dodge.anchoredPosition; put.Add(new Rect(q.x + (dodge.anchorMin.x - .5f) * half.x * 2 - z.x / 2, q.y + (dodge.anchorMin.y - .5f) * half.y * 2 - z.y / 2, z.x, z.y)); } System.Array.Sort(says, (a, b) => b.born.CompareTo(a.born)); int pan = put.Count;
         foreach (var q in says)
         {
             q.left -= dt; q.show = Mathf.MoveTowards(q.show, q.left > 0 ? 1 : 0, dt * (q.left > 0 ? 7 : 5)); q.g.alpha = q.show; if (q.show <= 0) continue; float s = Mathf.LerpUnclamped(.72f, 1, Pop(q.show)); q.r.localScale = new Vector3(s, s, 1);
             float w = q.r.sizeDelta.x / 2, h = q.r.sizeDelta.y; Vector2 p; bool on = true; float dx = 0;
-            if (q.kind == 1) { p = new Vector2(0, -half.y + 118 + low); on = false; }
+            if (q.kind == 1) { p = new Vector2(0, -half.y + 118 + low); on = false; } else if (q.kind == 5) { p = q.at; on = false; }      // 화면 정해진 자리에
             else if (q.kind == 4 && cam)      // 전화 목소리는 얼굴 옆 빈 데에. 옆이 좁으면 머리 위에
             {
                 var c = q.at + Vector3.down * .20f; On(c, out p); On(c + cam.transform.right * .25f, out var e); float rad = Mathf.Abs(e.x - p.x) + 14; if (q.side == 0) { bool l = p.x - rad - w * 2 > -half.x + 20, r = p.x + rad + w * 2 < half.x - 20; q.side = l && (!r || p.x > 0) ? 1 : r ? 2 : 3; }
                 if (q.side == 3) { On(q.at + Vector3.up * .1f, out p); p.y += 34; } else { p.x += (q.side == 1 ? -1 : 1) * (rad + w); p.y -= h * .5f; }
             }
             else if (aside && q.who == aside) { p = new Vector2(-half.x + 590, -half.y + 236); dx = -w; }
-            else { on = On(q.who ? q.who.position + Vector3.up * q.up : q.at, out p); p.y += 34; }
+            else
+            {
+                on = On(q.who ? q.who.position + Vector3.up * q.up : q.at, out p); p.y += 34; if (q.who ? on && q.kind != 4 : q.kind is 0 or 2 or 3)
+                {
+                    var z = q.who ? p : Jari(1, q, p, w, h); if (q.side == 0 || q.side > 1 && q.show < .1f) q.side = Goreugi(q, z, w, h); var j = Jari(q.side, q, z, w, h); float g = Garim(j, w, h); q.garim = g > .30f ? q.garim + dt : 0; if (q.garim > .30f) { q.garim = 0; q.side = Goreugi(q, z, w, h); j = Jari(q.side, q, z, w, h); } if (q.left > 0) { pungT += dt; if (g > .30f) garimT += dt; if (Garim(Jari(1, q, z, w, h), w, h) > .30f) garimT0 += dt; } dx = j.x - p.x; if (q.side > 5) p.y = j.y;
+                }
+            }
             float x = Mathf.Clamp(p.x + dx, -half.x + w + 26, half.x - w - 26), y = Mathf.Clamp(p.y, -half.y + 70 + low, half.y - h - 26 - high);
             // 먼저 뜬 것 위로 비켜 줌
             for (int n = 0; n < 4; n++) foreach (var o in put) if (Mathf.Abs(x - o.center.x) < w + o.width / 2 - 14 && y < o.yMax + 8 && y + h > o.yMin - 8) { float over = o.yMax + 12, under = o.yMin - h - 12; y = over + h < half.y - 20 - high ? over : under; }
+            // 위아래로 비킬 데가 없으면 구석 판(돈통, 할 일) 옆으로
+            for (int k = 0; k < pan; k++) { var o = put[k]; if (Mathf.Abs(x - o.center.x) < w + o.width / 2 - 14 && y < o.yMax + 8 && y + h > o.yMin - 8) x = Mathf.Clamp(o.center.x > 0 ? o.xMin - w - 12 : o.xMax + w + 12, -half.x + w + 26, half.x - w - 26); }
             put.Add(new Rect(x - w, y, w * 2, h)); q.r.anchoredPosition = Vector2.Lerp(q.r.anchoredPosition, new Vector2(x, y), q.show < .5f ? 1 : 1 - Mathf.Exp(-22 * dt)); var at = q.r.anchoredPosition; bool t = q.kind is 0 or 2 or 3; q.tail.gameObject.SetActive(t && p.y - at.y < 60 && at.y - p.y < 120); q.tail.anchoredPosition = new Vector2(Mathf.Clamp(p.x - at.x, -w + 46, w - 46), 7);
         }
     }
@@ -115,7 +150,7 @@ public class IyUi : MonoBehaviour
         public void Tick(float dt) { pop = Mathf.MoveTowards(pop, 0, dt * 3); shown = step == 1 ? now : Mathf.MoveTowards(shown, now, Mathf.Max(300, Mathf.Abs(now - shown) * 5) * dt); show = Mathf.MoveTowards(show, open ? 1 : 0, dt * 5); g.alpha = show; w.text = $"<size=74%><color=#865c46>{name}</color></size>  {Mathf.RoundToInt(shown / step) * step:#,0}{unit}"; r.sizeDelta = new Vector2(w.preferredWidth + 62, 74); r.localScale = Vector3.one * (1 + .10f * Mathf.Sin(pop * Mathf.PI)); }
     }
     // 공책 따먹기 하는 날만. 돈통 자리에 가진 공책이 몇 권인지
-    Money gwon; public void Gwon(int n, bool on) { if (on) { bool fresh = !gwon.open; gwon.Set(n, fresh); box.Close(); } else gwon.Close(); }
+    Money gwon; public void Gwon(int n, bool on) { if (on) { bool fresh = !gwon.open; gwon.Set(n, fresh); box.Close(); } else gwon.Close(); } Money sae; public void Sae(int n, bool on) { if (on) sae.Set(n, !sae.open); else sae.Close(); }
     public void TongShow(float n, bool on) { if (on) box.Set((int)n, true); else box.Close(); }
     Money box; public void Tong(int n, bool cut = false) => box.Set(n, cut); public void TongOff() => box.Close();
 
@@ -129,7 +164,7 @@ public class IyUi : MonoBehaviour
     }
 
     // ── 아래쪽 글쇠 안내. 놀이가 장면의 말풍선을 치워도 남음 ──
-    RectTransform keys; CanvasGroup keysG; string keysNow; float keysTo;
+    RectTransform keys; CanvasGroup keysG; string keysNow; float keysTo; [System.NonSerialized] public Vector2 keysAt = new Vector2(0, 40);
     public void Keys(params string[] kv)
     {
         keysTo = kv.Length > 0 ? 1 : 0; if (kv.Length == 0) return; var s = string.Join("|", kv) + Pad.Name("E"); if (s == keysNow) return; keysNow = s; const float size = 28;
@@ -171,7 +206,7 @@ public class IyUi : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Real.Dt; darkNow = Mathf.MoveTowards(darkNow, darkTo, dt * darkV); darkG.alpha = darkNow; Bubbles(dt); Lines(dt); todo.Tick(dt, hideTodo || darkNow > .5f); box.Tick(dt); gwon.Tick(dt); Ways(dt); if (keysG) { keysG.alpha = Mathf.MoveTowards(keysG.alpha, Boot.Clean && !EolClean || Iyagi.one && Iyagi.one.Manjim ? 0 : keysTo, dt * 6); }
+        float dt = Real.Dt; darkNow = Mathf.MoveTowards(darkNow, darkTo, dt * darkV); darkG.alpha = darkNow; Bubbles(dt); Lines(dt); todo.Tick(dt, hideTodo || darkNow > .5f); box.Tick(dt); gwon.Tick(dt); sae.Tick(dt); Ways(dt); if (keysG) { keys.anchoredPosition = keysAt; keysG.alpha = Mathf.MoveTowards(keysG.alpha, Boot.Clean && !EolClean || Iyagi.one && Iyagi.one.Manjim ? 0 : keysTo, dt * 6); }
         if (ices != null) { iceA = Mathf.MoveTowards(iceA, iceTo, dt * 5); for (int i = 0; i < ices.Length; i++) { ices[i].color = new Color(1, 1, 1, iceA * (i == 0 || i <= iceAt ? 1 : 0)); ices[i].enabled = iceA > .01f; } }
     }
 }

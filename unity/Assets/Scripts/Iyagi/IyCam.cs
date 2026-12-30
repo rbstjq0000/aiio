@@ -18,7 +18,7 @@ public class IyCam : MonoBehaviour
     }
     void Roomy()
     {
-        var from = cam.target.position + cam.aim; float best = -9, by = cam.yaw; foreach (float a in new[] { 0f, 22, -22, 44, -44, 66, -66, 90, -90, 120, -120 }) { var back = Quaternion.Euler(cam.pitch, cam.yaw + a, 0) * Vector3.back; float far = 2.6f; int k = Physics.SphereCastNonAlloc(from, .14f, back, hits, far, ~(1 << 2 | 1 << 5), QueryTriggerInteraction.Ignore); for (int i = 0; i < k; i++) if (hits[i].distance > .01f && !hits[i].collider.GetComponentInParent<FolkAnim>()) far = Mathf.Min(far, hits[i].distance); far = Nunal.Far(from, back, far); float s = far - Mathf.Abs(a) * .012f; if (s > best + .01f) { best = s; by = cam.yaw + a; } if (a == 0 && far > 2.3f) break; } cam.yaw = by;
+        var from = cam.target.position + cam.aim; float best = -9, by = cam.yaw; foreach (float a in new[] { 0f, 22, -22, 44, -44, 66, -66, 90, -90, 120, -120 }) { var back = Quaternion.Euler(cam.pitch, cam.yaw + a, 0) * Vector3.back; float far = 2.6f; int k = Physics.SphereCastNonAlloc(from, .14f, back, hits, far, ~(1 << 2 | 1 << 4 | 1 << 5), QueryTriggerInteraction.Ignore); for (int i = 0; i < k; i++) if (hits[i].distance > .01f && !hits[i].collider.GetComponentInParent<FolkAnim>()) far = Mathf.Min(far, hits[i].distance); far = Nunal.Far(from, back, far); float s = far - Mathf.Abs(a) * .012f; if (s > best + .01f) { best = s; by = cam.yaw + a; } if (a == 0 && far > 2.3f) break; } cam.yaw = by;
     }
     // 막 풀려났으면 갈 데가 앞에 보이게
     public void Toward(Vector3 to) { if (kind != K.Free || !cam || Time.time - freed > .25f) return; var d = to - cam.target.position; if (new Vector2(d.x, d.z).sqrMagnitude < .3f) return; cam.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; cam.pitch = 14; Roomy(); cam.Jump(); }
@@ -27,9 +27,9 @@ public class IyCam : MonoBehaviour
     void First() { var l = Near(Iyagi.me, null); if (l.Count > 0) Pick(l, l[0]); }
 
     // 가려졌나. 사람은 벽이 아님
-    static bool Wall(Vector3 a, Vector3 b, float fat = .06f) { if (Nunal.Between(a, b)) return true; var d = b - a; float n = d.magnitude; int k = Physics.SphereCastNonAlloc(a, fat, d / n, hits, n - .12f, ~(1 << 2 | 1 << 5), QueryTriggerInteraction.Ignore); for (int i = 0; i < k; i++) if (hits[i].distance > .01f && !hits[i].collider.GetComponentInParent<FolkAnim>()) return true; return false; }
+    static bool Wall(Vector3 a, Vector3 b, float fat = .06f) { if (Nunal.Between(a, b)) return true; var d = b - a; float n = d.magnitude; int k = Physics.SphereCastNonAlloc(a, fat, d / n, hits, n - .12f, ~(1 << 2 | 1 << 4 | 1 << 5), QueryTriggerInteraction.Ignore); for (int i = 0; i < k; i++) if (hits[i].distance > .01f && !hits[i].collider.GetComponentInParent<FolkAnim>()) return true; return false; }
     static bool Inside(Vector3 p) { if (Crowd(p, .46f)) return true; if (Iyagi.one.Where_ == "Jip" && (p.z < -4.26f || p.x > 2.10f)) return true;      // 집 창밖으로는 안 나감
-        if (Nunal.Near(p)) return true; foreach (var c in Physics.OverlapSphere(p, .16f, ~(1 << 2 | 1 << 5), QueryTriggerInteraction.Ignore)) if (!c.GetComponentInParent<FolkAnim>()) return true; return false; }
+        if (Nunal.Near(p)) return true; foreach (var c in Physics.OverlapSphere(p, .16f, ~(1 << 2 | 1 << 4 | 1 << 5), QueryTriggerInteraction.Ignore)) if (!c.GetComponentInParent<FolkAnim>()) return true; return false; }
     // 누구 머리가 카메라 코앞에 있나
     static bool Crowd(Vector3 p, float r) { foreach (var b in Iyagi.All) if (b && b.isActiveAndEnabled) { var d = Head(b) - p; if (d.sqrMagnitude < r * r) return true; d.y = 0; if (d.magnitude < r * .8f && p.y < Head(b).y + .1f && !b.Flat) return true; } return false; }
     static Vector3 Head(Baeu b) => b.head ? b.head.position + (b.Flat ? Vector3.zero : Vector3.up * .10f) : b.transform.position + Vector3.up;

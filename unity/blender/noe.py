@@ -1,5 +1,6 @@
 # 얼음땡 놀이터. 2002년 주공아파트 놀이터 사진 보고 새로 만든 것. 기구마다 자기 가운데가 (0, 0)
 # neG 흙바닥, neS 두 줄 미끄럼틀, neJ 층층 정글짐, neM 뺑뺑이(도는 데는 dol), neC 철봉 셋, neE 시소 하나, neW 그네 틀, neT 반쯤 묻은 타이어, neN 긴 의자, neB 둘레(턱, 빨간 울타리, 팻말, 쓰레기통), neH 회양목이랑 풀, neD 놓고 간 것들
+# neK 구름사다리(끝 사다리는 살 셋만 있고 위가 트임), neL 봉 넷(가운데 둘은 나무)
 # neP 동 앞 살림, 현수막, neQ 동 앞 화단. 둘 다 danji.py에서 골라 옴
 # 미리 보기: PV=폴더 ./run.sh noe.py neS ...   뽑기: ./run.sh noe.py neS ...   바닥 줄 그림은 labels23.py
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -132,6 +133,37 @@ def neN():
     for s in (-1, 1): pipe([(s * .66, -.17, -.05), (s * .66, -.17, .38), (s * .66, .17, .38), (s * .66, .17, -.05)], .022, f); [cyl(.009, .006, (s * .66, -.165 + i * .11, .44), st(), n=8) for i in range(4)]
 
 
+def grip(name, c, seed, mask):
+    """손이랑 발이 닿는 데만 칠이 벗겨져 쇠가 드러난 봉. mask(g, x, y, z)가 닿는 데"""
+    g = Graph(name); x, y, z = g.xyz(); v = g.sc((1, 1, 1), off=(seed, seed * 2, 0)); mid = g.noise(3.4, 5, .6, v=v); fine = g.noise(60, 4, .7, v=v); chip = g.noise(13, 7, .72, v=g.warp(.12, 6, v=v))
+    col = g.mix(c, g.mix(c, '#fff2d8', .42), g.step(mid, .44, .74) * .5); col = g.mix(col, g.mix(c, '#1a120c', .5), g.step(mid, .46, .28) * .4); on = mask(g, x, y, z); w = g.sat(g.step(chip + on * .34, .72, .78) + g.edge(.018, 13, .40, .58) * .8)
+    halo = g.sat(g.step(chip + on * .34, .64, .74) - w); fe = g.mix('#6f655c', '#8d857c', g.step(fine, .4, .65)); rs = g.mix('#7a3514', '#3a1a0c', g.noise(22, 6, .75, v=v)); fe = g.mix(fe, rs, g.step(g.noise(9, 6, .7, v=v), .50, .62) * .85)
+    col = g.mix(col, '#a85a24', halo * .35); col = g.mix(col, fe, w); col = g.mix(col, '#2c2119', g.step(g.dirt(.1), .3, .85) * .5)
+    return g.done(col, g.mix(.40, .52, w) + fine * .08, w * .35, (1 - w) * .4 + fine * w * .4, .004, .005)
+
+
+def neK():
+    """구름사다리. 끝 사다리는 아래 살 셋만 있어서 셋째 살에 서서 첫 봉을 잡고 그대로 빠져나감. 살마다 가운데만 칠이 벗겨짐"""
+    H, X, Y = 1.72, .35, 1.575; bl = PT('kb', '#2f64a8', 91, 1.5); near = lambda g, x, y, z: g.step(g.math('ABSOLUTE', x), .25, .08); ye = [grip('ky%d' % i, c, 92 + i, near) for i, c in enumerate(('#d9a834', '#cf5a3c'))]; cn = con()
+    for s in (-1, 1):
+        pipe([(s * X, -Y, H), (s * X, Y, H)], .031, bl, 18)
+        for t in (-1, 1): pipe([(s * X, t * Y, -.1), (s * X, t * Y, H)], .031, bl, 18); ball((.036, .036, .030), (s * X, t * Y, H), bl); pipe([(s * X, t * Y, H - .40), (s * X, t * (Y - .32), H)], .016, bl); lathe([(0, .035), (.09, .032), (.13, .01), (.14, -.04)], (s * X, t * Y, 0), cn, 22, wob=.12, seed=s * 3 + t)
+    for i in range(10): y = -Y + i * .35; pipe([(-X, y, H), (X, y, H)], .0165, ye[i % 2], 14)
+    for t in (-1, 1): [pipe([(-X, t * Y, z), (X, t * Y, z)], .018, ye[1 if z > .5 and z < .7 else 0], 14) for z in (.32, .62, .92)]
+
+
+def neL():
+    """봉 오르기. 양 끝 기둥에 가로대를 얹고 봉을 넷 내림. 바깥 둘은 쇠, 가운데 둘은 나무"""
+    H = 2.45; po, tp, cn = PT('lp', '#3d7a4e', 95, 1.5), PT('lt', '#c8463a', 96, 1.4), con(); hi = lambda g, x, y, z: g.step(z, .25, .6) * g.step(z, 2.4, 2.0)
+    iron = [grip('li%d' % i, c, 97 + i, hi) for i, c in enumerate(('#d9a834', '#4f8fb8'))]; st_ = steel('ls', '#8f9592', 1.0, 9)
+    g = Graph('lw'); x, y, z = g.xyz(); v = g.sc((9, 9, .55)); gn = g.noise(1, 6, .7, v=v); mid = g.noise(2.6, 5, .6); col = g.mix('#a8733f', '#7b4d29', g.step(gn, .40, .62)); col = g.mix(col, '#3b2213', g.step(gn, .64, .78) * .5); col = g.mix(col, '#c99a63', g.step(mid, .5, .72) * .35); hand = g.step(z, .30, .7) * g.step(z, 2.35, 1.9); col = g.mix(col, g.mix(col, '#4a2c18', .55), hand * g.step(mid, .35, .6) * .7); col = g.mix(col, '#8f867a', g.step(z, .28, .02) * .55)
+    wd = g.done(col, g.mix(.72, .40, hand), 0, gn * -.5 + mid * .1, .003, .004)
+    for s in (-1, 1): pipe([(s * 1.75, 0, -.1), (s * 1.75, 0, H + .02)], .042, po, 20); ball((.047, .047, .030), (s * 1.75, 0, H + .03), po); lathe([(0, .035), (.11, .032), (.15, .01), (.16, -.04)], (s * 1.75, 0, 0), cn, 24, wob=.12, seed=s)
+    pipe([(-1.75, 0, H), (1.75, 0, H)], .036, tp, 18)
+    for i, x in enumerate((-1.05, -.35, .35, 1.05)):
+        w = i in (1, 2); r = .027 if w else .019; pipe([(x, 0, -.08), (x, 0, H)], r, wd if w else iron[i % 2], 18); cyl(r + .012, .06, (x, 0, H - .055), st_, n=18); cyl(.050, .034, (x, 0, H), st_, (0, pi / 2, 0), n=20); lathe([(0, .02), (.055, .018), (.08, .004), (.09, -.04)], (x, 0, 0), cn, 20, wob=.15, seed=i + 5)
+
+
 def side(): return ((-9.12, -7.62, 9.12, -7.62), (-9.12, 7.62, 9.12, 7.62), (-9.12, -7.62, -9.12, 7.62), (9.12, -7.62, 9.12, 7.62))
 HOLE = (3.4, 5.6)      # 들어오는 데. 남쪽(블렌더 +y) x 자리
 
@@ -235,5 +267,5 @@ if __name__ == '__main__':
         globals()[what]()
         if prev:
             [q.rotation_euler.__setitem__(2, 0) for q in bpy.data.objects]; obj('g', [(-60, -60, -.001), (60, -60, -.001), (60, 60, -.001), (-60, 60, -.001)], [(0, 1, 2, 3)], concrete('pg', '#c2a67c', '#a98a60'))
-            v = dict(neS=((3.4, 3.4, 1.7), (0, 0, .9), 50), neJ=((3.4, -3.8, 1.9), (0, 0, 1.1), 50), neM=((1.7, -2.5, 1.45), (0, 0, .5), 50), neC=((3.6, -3.0, 1.5), (0, 0, .7), 54), neE=((2.4, -2.4, 1.3), (0, 0, .3), 52), neW=((2.0, -4.6, 1.5), (0, 0, 1.1), 54), neT=((1.6, -2.4, 1.0), (0, 0, .1), 60), neN=((1.4, -1.6, 1.0), (0, 0, .25), 50), neB=((5.6, 2.6, 1.7), (2.6, 8.2, .6), 66), neH=((4.4, 3.6, 1.5), (0, 8.4, .3), 60), neD=((2.0, -4.2, 1.1), (2.1, -6.4, .15), 50), neP=((2, -13, 2.4), (-1, 0, 2.2), 80), neQ=((2, -9, 2.4), (-1, 0, .6), 80))[what]; preview(A[-1], *v, (1000, 640), 24, power=3)
+            v = dict(neS=((3.4, 3.4, 1.7), (0, 0, .9), 50), neJ=((3.4, -3.8, 1.9), (0, 0, 1.1), 50), neM=((1.7, -2.5, 1.45), (0, 0, .5), 50), neC=((3.6, -3.0, 1.5), (0, 0, .7), 54), neE=((2.4, -2.4, 1.3), (0, 0, .3), 52), neW=((2.0, -4.6, 1.5), (0, 0, 1.1), 54), neT=((1.6, -2.4, 1.0), (0, 0, .1), 60), neN=((1.4, -1.6, 1.0), (0, 0, .25), 50), neK=((2.6, -3.4, 1.5), (0, 0, .85), 50), neL=((2.0, -3.9, 1.5), (0, 0, 1.2), 50), neB=((5.6, 2.6, 1.7), (2.6, 8.2, .6), 66), neH=((4.4, 3.6, 1.5), (0, 8.4, .3), 60), neD=((2.0, -4.2, 1.1), (2.1, -6.4, .15), 50), neP=((2, -13, 2.4), (-1, 0, 2.2), 80), neQ=((2, -9, 2.4), (-1, 0, .6), 80))[what]; preview(A[-1], *v, (1000, 640), 24, power=3)
         else: o = join(what); soft(o, 42); bake(o, what, 1024 if what in ('neN',) else 4096 if what in ('neB', 'neH', 'neJ', 'neM', 'neP') else 2048, 8, floor=what not in ('neH', 'neQ')); one_material(o, what); L = split(o) if PARTS else [o]; export(what, [q for q in L if len(q.data.polygons)])

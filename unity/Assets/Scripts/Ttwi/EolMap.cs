@@ -12,7 +12,7 @@ public partial class EolMap
     {
         new EolMap { name = "공터", hx = 7, hz = 7, meet = new Vector2(.6f, -2.1f), floor = new Color(.56f, .55f, .53f), wall = new Color(.42f, .43f, .45f), obs = new[] { (K.Box, -2.6f, 2.2f, 2.4f, 1.3f, 1.1f), (K.Box, 3.1f, -2.4f, 1.3f, 2.4f, 1.1f), (K.Low, 2.4f, 2.6f, 3.0f, .34f, .36f), (K.Low, -3.2f, -1.8f, .34f, 3.0f, .36f), (K.Low, -.6f, -4.3f, 2.6f, .34f, .36f), (K.Box, .2f, .1f, .9f, .9f, 1.0f) } },
         // 놀이터만 진짜 모양을 입힌 것(Resources/Eol/Nori.prefab, 짜는 건 Editor/BuildEol.cs). 여기 obs는 막히는 자리만
-        new EolMap { name = "놀이터", pre = "Eol/Nori", hx = 9, hz = 7.5f, meet = new Vector2(-3, -4.3f), floor = new Color(.60f, .54f, .46f), wall = new Color(.40f, .47f, .40f), obs = new[] { (K.Sand, .6f, 1.2f, 8.7f, 6.3f, 0), (K.Slide, -1.6f, 1.6f, 1.2f, 4.1f, 1.7f), (K.Jungle, 3f, 1.2f, 2.46f, 2.46f, 1.8f), (K.Round, 6f, -3.2f, 2.28f, 2.28f, .95f), (K.Box, -7f, -3.5f, .22f, 4.3f, 1.3f), (K.Seesaw, -6.1f, 2f, .34f, 3.0f, .42f), (K.Seesaw, -4.9f, 2f, .34f, 3.0f, .42f), (K.Box, 3.56f, 5.3f, .22f, 1.9f, 1.9f), (K.Box, 7.24f, 5.3f, .22f, 1.9f, 1.9f), (K.Tires, .6f, -4.6f, 3.6f, .30f, .38f), (K.Low, -2.2f, 6.5f, 1.7f, .5f, .43f), (K.Low, 8.3f, 1.2f, .44f, 1.7f, .43f), (K.Tree, -7.6f, 6.1f, .44f, .44f, 2.6f), (K.Tree, 8.1f, -6.6f, .44f, .44f, 2.6f), (K.Box, 8.3f, 7f, .56f, .56f, .85f) } },
+        new EolMap { name = "놀이터", pre = "Eol/Nori", hx = 9, hz = 7.5f, meet = new Vector2(-3, -4.3f), floor = new Color(.60f, .54f, .46f), wall = new Color(.40f, .47f, .40f), obs = new[] { (K.Sand, .6f, 1.2f, 8.7f, 6.3f, 0), (K.Slide, -1.6f, 1.6f, 1.2f, 4.1f, 1.7f), (K.Jungle, 3f, 1.2f, 2.46f, 2.46f, 1.8f), (K.Round, 6f, -3.2f, 2.28f, 2.28f, .95f), (K.Box, -7f, -3.5f, .22f, 4.3f, 1.3f), (K.Seesaw, -6.1f, 2f, .34f, 3.0f, .42f), (K.Seesaw, -4.9f, 2f, .34f, 3.0f, .42f), (K.Box, 3.56f, 5.3f, .22f, 1.9f, 1.9f), (K.Box, 7.24f, 5.3f, .22f, 1.9f, 1.9f), (K.Tires, .6f, -4.6f, 3.6f, .30f, .38f), (K.Low, -2.2f, 6.5f, 1.7f, .5f, .43f), (K.Low, 8.3f, 1.2f, .44f, 1.7f, .43f), (K.Tree, -7.6f, 6.1f, .44f, .44f, 2.6f), (K.Tree, 8.1f, -6.6f, .44f, .44f, 2.6f), (K.Box, 8.3f, 7f, .56f, .56f, .85f), (K.Box, 6.125f, -.875f, .70f, .10f, 1.7f), (K.Box, 6.125f, 2.275f, .70f, .10f, 1.7f), (K.Round, -1.225f, 4.725f, .10f, .10f, 2.6f), (K.Round, -.525f, 4.725f, .06f, .06f, 2.6f), (K.Round, .175f, 4.725f, .06f, .06f, 2.6f), (K.Round, .875f, 4.725f, .06f, .06f, 2.6f), (K.Round, 1.575f, 4.725f, .06f, .06f, 2.6f), (K.Round, 2.275f, 4.725f, .10f, .10f, 2.6f) } },
         Sang(),      // 넓은 상가. EolSang.cs
         new EolMap { name = "주차장", hx = 9, hz = 7.5f, meet = new Vector2(-.6f, -4.5f), floor = new Color(.40f, .41f, .43f), wall = new Color(.55f, .54f, .50f), obs = new[] { (K.Car, -6.3f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -3.6f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -.9f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 4.5f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 7.2f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -7.0f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -4.3f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 2.9f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 5.6f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Van, 4.4f, 0, 3.8f, 1.6f, 1.7f), (K.Low, -2.8f, .2f, 3.2f, .34f, .36f) } },
         new EolMap { name = "교실", hx = 5.4f, hz = 4.6f, ease = .97f, meet = new Vector2(-.2f, 3.0f), around = 1.2f, floor = new Color(.58f, .46f, .33f), wall = new Color(.62f, .66f, .58f), obs = new[] { (K.Desk, -3f, -3.1f, 1.2f, .75f, .66f), (K.Desk, 0f, -3.1f, 1.2f, .75f, .66f), (K.Desk, 3f, -3.1f, 1.2f, .75f, .66f), (K.Desk, -3f, -1.2f, 1.2f, .75f, .66f), (K.Desk, 0f, -1.2f, 1.2f, .75f, .66f), (K.Desk, 3f, -1.2f, 1.2f, .75f, .66f), (K.Desk, -3f, 0.7f, 1.2f, .75f, .66f), (K.Desk, 0f, 0.7f, 1.2f, .75f, .66f), (K.Desk, 3f, 0.7f, 1.2f, .75f, .66f), (K.Table, 3.4f, 3.1f, 1.1f, .6f, .9f) } },
@@ -34,11 +34,10 @@ public partial class EolMap
         if (name == "교실") { var g = Cube(new Vector3(-.2f, 1.35f, hz + .16f), new Vector3(4.4f, 1.2f, .08f), new Color(.16f, .30f, .24f)); var q = g.GetComponent<Renderer>(); things.Add(new Thing { b = q.bounds, r = new[] { q }, was = new[] { q.sharedMaterial } }); Cube(new Vector3(-.2f, .72f, hz + .06f), new Vector3(4.4f, .05f, .12f), new Color(.70f, .60f, .42f)); }
     }
     // 진짜 모양을 입힌 곳. 모양은 통째로 불러오고 막히는 자리만 obs로 세움
-    Transform dol; readonly List<(Transform t, Vector3 at)> seats = new List<(Transform, Vector3)>(); readonly float[] sway = new float[4], swing = new float[4]; float spin;
+
     void Real_()
     {
-        var g = Object.Instantiate(Resources.Load<GameObject>(pre), root.transform); g.name = "모양"; dol = null; seats.Clear(); spin = 0; for (int i = 0; i < 4; i++) { sway[i] = 0; swing[i] = 0; }
-        foreach (var t in g.GetComponentsInChildren<Transform>()) { if (t.name == "dol") dol = t; if (t.name == "그네" && seats.Count < 4) seats.Add((t, t.position)); }
+        var g = Object.Instantiate(Resources.Load<GameObject>(pre), root.transform); g.name = "모양"; Gigu.Clear(); if (name == "놀이터") Gigu.Nori(g.transform);
         words.Clear(); if (plats.Length > 0) Steps(); Thing Of(List<Renderer> q) { var b = q[0].bounds; foreach (var r in q) b.Encapsulate(r.bounds); var t = new Thing { b = b, r = q.ToArray(), was = q.ConvertAll(r => r.sharedMaterial).ToArray(), low = .16f }; things.Add(t); return t; }
         // 벽은 토막마다(붙은 종이도 같이), 물건은 하나마다, 지붕은 건물마다 따로 비쳐 보임
         if (g.transform.Find("벽") is Transform wl) { var sets = new Dictionary<string, List<Renderer>>(); foreach (var r in wl.GetComponentsInChildren<Renderer>()) { string n = r.name; n = n.StartsWith("p_f_") ? n.Substring(2) : n.StartsWith("p_") ? "w" + n.Substring(1) : n; if (!sets.TryGetValue(n, out var q)) sets[n] = q = new List<Renderer>(); q.Add(r); } foreach (var (n, q) in sets) { var t = Of(q); var b = t.b; b.SetMinMax(b.min, new Vector3(b.max.x, Mathf.Min(b.max.y, 2.7f), b.max.z)); t.b = b; } }
@@ -50,20 +49,16 @@ public partial class EolMap
             things.Add(new Thing { b = b, r = rs, was = System.Array.ConvertAll(rs, x => x.sharedMaterial), low = t.name == "나무" ? .04f : .26f });
         }
         foreach (var (x, z, w, d) in new[] { (0f, hz + .1f, hx * 2 + .4f, .2f), (0f, -hz - .1f, hx * 2 + .4f, .2f), (hx + .1f, 0f, .2f, hz * 2 + .4f), (-hx - .1f, 0f, .2f, hz * 2 + .4f) }) Wall(new Vector3(x, 2, z), new Vector3(w, 4, d));
-        foreach (var o in obs) if (o.h > 0) { if (o.k == K.Round) { var c = new GameObject("막힘") { layer = 2 }; c.transform.SetParent(root.transform); c.transform.position = new Vector3(o.x, .5f, o.z); var q = c.AddComponent<CapsuleCollider>(); q.radius = o.w / 2; q.height = 5; } else Wall(new Vector3(o.x, o.h / 2, o.z), new Vector3(o.w, o.h, o.d)); }
+        foreach (var o in obs) if (o.h > 0) { if (o.k == K.Round) { var c = new GameObject("막힘") { layer = 2 }; c.transform.SetParent(root.transform); c.transform.position = new Vector3(o.x, .5f, o.z); var q = c.AddComponent<CapsuleCollider>(); q.radius = o.w / 2; q.height = 5; } else if (o.k == K.Jungle && Gigu.wis.Count > 0) { foreach (var (w, h) in new[] { (2.44f, .90f), (1.48f, 1.80f), (.52f, 2.25f) }) Wall(new Vector3(o.x, h / 2, o.z), new Vector3(w, h, w)); } else Wall(new Vector3(o.x, o.h / 2, o.z), new Vector3(o.w, o.h, o.d)); }
     }
     void Wall(Vector3 at, Vector3 size) { var g = new GameObject("막힘") { layer = 2 }; g.transform.SetParent(root.transform); g.transform.position = at; g.AddComponent<BoxCollider>().size = size; }
     // 뺑뺑이는 옆을 스치면 돌고, 그네는 지나가면 흔들림. 놀이에는 아무 영향 없음
     public void Live(Vector3 p, Vector3 v, float dt)
     {
-        if (dol) { var d = p - dol.position; d.y = 0; if (d.magnitude < 1.62f && d.magnitude > .1f) { float way = Vector3.Dot(Vector3.Cross(Vector3.up, d.normalized), v); spin = Mathf.MoveTowards(spin, way * 48, Mathf.Abs(way) * 60 * dt); } }
-        for (int i = 0; i < seats.Count; i++) { var d = p - seats[i].at; d.y = 0; if (Mathf.Abs(d.x) < .42f && Mathf.Abs(d.z - 1.8f * Mathf.Sin(sway[i])) < .36f) swing[i] += Mathf.Clamp(v.z * .9f - swing[i], -26 * dt, 26 * dt); }
+        foreach (var b in Gigu.baengs) { if (b.by || b.on.Count > 0) continue; var d = p - b.at; d.y = 0; if (d.magnitude < 1.62f && d.magnitude > .1f) { float way = Vector3.Dot(Vector3.Cross(Vector3.up, d.normalized), v); b.w = Mathf.MoveTowards(b.w, way * .84f, Mathf.Abs(way) * 1.05f * dt); } }
+        foreach (var g in Gigu.geunes) { if (g.who || g.Seat.y - p.y > 1.12f) continue; var d = p - g.at; d.y = 0; if (Mathf.Abs(d.x) < .42f && Mathf.Abs(d.z - 1.8f * Mathf.Sin(g.th)) < .36f) g.om += Mathf.Clamp(v.z * .9f - g.om, -26 * dt, 26 * dt); }
     }
-    public void Move(float dt)
-    {
-        if (dol && spin != 0) { dol.Rotate(0, spin * dt, 0, Space.World); spin *= Mathf.Exp(-.42f * dt); if (Mathf.Abs(spin) < .6f) spin = 0; }
-        for (int i = 0; i < seats.Count; i++) { swing[i] += (-9.8f / 1.85f * Mathf.Sin(sway[i]) - .32f * swing[i]) * dt; sway[i] = Mathf.Clamp(sway[i] + swing[i] * dt, -1.1f, 1.1f); seats[i].t.rotation = Quaternion.Euler(-sway[i] * Mathf.Rad2Deg, 0, 0); }
-    }
+    public void Move(float dt) => Gigu.Tick(dt);
     GameObject Cube(Vector3 at, Vector3 size, Color c, bool solid = false, PrimitiveType p = PrimitiveType.Cube, Transform up = null)
     {
         var g = GameObject.CreatePrimitive(p); if (!solid) { var q = g.GetComponent<Collider>(); q.enabled = false; Object.Destroy(q); } g.transform.SetParent(up ? up : root.transform, false); g.transform.localPosition = at; g.transform.localScale = size; var m = new Material(box); m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", .05f); g.GetComponent<Renderer>().sharedMaterial = m; return g;
@@ -108,7 +103,7 @@ public partial class EolMap
         }
         foreach (var (w, on) in words) { var c = w.color; c.a = Mathf.Lerp(1, .15f, on.fade); w.color = c; }
     }
-    public void Drop() { if (root) { root.SetActive(false); Object.Destroy(root); } things.Clear(); }
+    public void Drop() { if (root && Gigu.Any) Gigu.Clear(); if (root) { root.SetActive(false); Object.Destroy(root); } things.Clear(); }
     public float Mud(Vector2 p) { foreach (var o in obs) if (o.k == K.Sand && (pre == null || Mathf.Pow(Mathf.Abs(p.x - o.x) / o.w * 2, 3.2f) + Mathf.Pow(Mathf.Abs(p.y - o.z) / o.d * 2, 3.2f) < 1) && Mathf.Abs(p.x - o.x) < o.w / 2 && Mathf.Abs(p.y - o.z) < o.d / 2) return .72f; return 1; }
 }
 #endif

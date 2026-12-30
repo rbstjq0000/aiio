@@ -113,9 +113,10 @@ public class Acting : MonoBehaviour
 
     static void Turn(Bone b, float x, float y, float z) => b.t.localRotation = b.inv * Quaternion.Euler(x, y, z) * b.rest;
 
-    void LateUpdate()
+    void LateUpdate() => Step_(Mathf.Min(Time.deltaTime, .05f));
+    public void Step_(float dt)
     {
-        float dt = Mathf.Min(Time.deltaTime, .05f); w = Mathf.MoveTowards(w, want, dt * 3.2f); if (w <= 0) { fresh = true; if (shrug == 0) for (int i = 0; i < 2; i++) al[i].t.localPosition = al[i].pos; if (reachW > 0 || reachW2 > 0) Arms(); return; }
+        w = Mathf.MoveTowards(w, want, dt * 3.2f); if (w <= 0) { fresh = true; if (shrug == 0) for (int i = 0; i < 2; i++) al[i].t.localPosition = al[i].pos; if (reachW > 0 || reachW2 > 0) Arms(); return; }
         foreach (var b in all) b.was = b.t.localRotation; var hipWas = hips.t.localPosition;
         if (fresh) { for (int i = 0; i < N; i++) { x[i] = to.v[i]; vel[i] = 0; } fresh = false; foot[0] = Spot(0); foot[1] = Spot(1); bodyWas = transform.position; footT[0] = footT[1] = 1; }
         else if (dt > 0)

@@ -12,9 +12,9 @@ public partial class Iyagi
     IEnumerator PaengiBogi()
     {
         var b = Find("덕배"); var pg = PaengOf(); if (!b || !pg) { Note("없음 팽이 보기"); yield break; } var z = b.transform; var act = b.act; var d = me.transform.position - z.position; b.Turn(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); yield return new WaitForSeconds(.30f);
-        var t = Topi(pg, Paengi.Of(0), 1.45f); left.Add(t.gameObject); Vector3 P(float u) => z.TransformPoint(Vector3.Lerp(new Vector3(.12f, .62f, .10f), new Vector3(.02f, .93f, .30f), Ease_(u))); float a = 0, v = 40, tick = 0, sec = 0; b.frozen = true; act.Face(2); Sfx.Play(ear, "rustle", .3f, 1.2f);
+        var t = Topi(pg, Paengi.Of(0), 1.62f); left.Add(t.gameObject); Vector3 P(float u) => z.TransformPoint(Vector3.Lerp(new Vector3(.12f, .62f, .10f), new Vector3(.03f, .885f, .36f), Ease_(u))); float a = 0, v = 40, tick = 0, sec = 0; b.frozen = true; act.Face(2); Sfx.Play(ear, "rustle", .3f, 1.2f);
         void Put(float u) { act.reach = P(u) + z.right * .028f - Vector3.up * .012f; act.reachW = Mathf.Clamp01(u * 1.5f); Momjit.Nip(act, 0); t.position = P(u); t.rotation = z.rotation * Quaternion.Euler(58, 0, 0) * Quaternion.Euler(0, a, 0); act.See(me.Top, .8f); }
-        eye.Fix(z.TransformPoint(new Vector3(.05f, 1.02f, .74f)), P(1) + Vector3.up * .035f, 27); yield return Over_(.32f, Put); Sfx.Play(ear, "chak", .5f);
+        eye.Fix(z.TransformPoint(new Vector3(.07f, 1.00f, 1.02f)), z.TransformPoint(new Vector3(.01f, 1.005f, .10f)), 38); yield return Over_(.32f, Put); Sfx.Play(ear, "chak", .5f);
         while (sec < 2.9f) { float dt = Time.deltaTime; sec += dt; v = Mathf.Lerp(v, 40, 1 - Mathf.Exp(-1.6f * dt)) - Stroke_().x * 1500; v = Mathf.Clamp(v, -1400, 1400); a += v * dt; tick += Mathf.Abs(v) * dt; if (tick > 30) { tick = 0; if (Mathf.Abs(v) > 160) Sfx.Play(ear, "tick", .22f, 1.4f); } Put(1); yield return null; }
         yield return Over_(.25f, u => Put(1 - u)); Destroy(t.gameObject); Momjit.Nip(act, 0, false); act.reachW = 0; act.lookW = 0; b.frozen = false; b.Look(me); eye.End(); play_ += 3;
     }

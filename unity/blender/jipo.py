@@ -1,4 +1,4 @@
-# 비 오는 날 우리 집. jipox 현관에 쌓이는 신발, 우산, 두꺼비집 / jipoh 현관문 밖 계단참(구멍으로 내다볼 때도 이걸 봄)
+# 비 오는 날 우리 집. jipox 현관에 쌓이는 신발, 우산, 두꺼비집 / jipoh 현관문 밖 계단참(구멍으로 내다볼 때도 이걸 봄) / jipou 편 우산
 # 미리 보기: PV=폴더 ./run.sh jipo.py jipox jipoh   뽑기: ./run.sh jipo.py jipox jipoh   jipoh 자리는 jip.py랑 같은 좌표
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chu import *
@@ -116,10 +116,24 @@ def jipoh():
     cyl(.10, .05, (X, 5.62, H - .02), wh, n=30); ball((.085, .085, .045), (X, 5.62, H - .05), glow('hlb', '#ffe7b8'), sub=3)
 
 
-CAMS = {'jipox': {'0': ((.55, -1.15, .75), (.48, 0, .05), 48), '1': ((1.9, -.75, .30), (1.88, 0, .14), 46), '2': ((-.12, -.36, .20), (.16, 0, .04), 48)}, 'jipoh': {'0': ((1.57, 4.60, 1.35), (1.75, 6.8, 1.05), 92), '1': ((.6, 4.8, 1.6), (3.2, 6.6, .9), 70)}}
+def jipou():
+    """편 우산. 원점이 쥔 손, 위가 +z. 살 여덟 개, 살 사이는 조금 처짐"""
+    R0, H0, Z = .475, .150, .640; m, m2, st, hd = col('usp', '#7c2f42', .55, .5), col('usp2', '#e6dccb', .55, .5), steel('ust', '#c2c5c6', .3, 3), col('usg', '#3a2620', .4, .4); N = 8
+    def top(a, v, d=0):
+        s = abs(math.sin(a * N / 2)); r = R0 * v * (1 - .085 * s * v ** 2); z = H0 * (1 - v ** 1.9) - .020 * s * v ** 1.5 * (1 - .4 * v); return V((cos(a) * r, sin(a) * r, Z + z - d))
+    with P('us2', 0):
+        def skin(v0, v1, d, mm, flip): sheet((lambda u, v: top((1 - u if flip else u) * TAU, v0 + (v1 - v0) * v, d)), 128, 14, mm)
+        skin(.02, .80, 0, m, False); skin(.80, .88, 0, m2, False); skin(.88, 1, 0, m, False); skin(.02, .80, .0022, m, True); skin(.80, .88, .0022, m2, True); skin(.88, 1, .0022, m, True)
+        for i in range(N):
+            a = i * TAU / N; tube([top(a, v, .006) for v in (.03, .25, .5, .75, .97)], .0018, st, 6, 4); ball((.0042, .0042, .0042), top(a, 1.005, .003), st, sub=2); tube([(cos(a) * .012, sin(a) * .012, Z - .115), tuple(top(a, .50, .008))], .0015, st, 6)
+        cyl(.0052, Z + H0 - .02, (0, 0, (Z + H0 - .02) / 2 + .03), st, n=14); lathe([(0, 0), (.011, 0), (.012, .026), (.008, .030), (0, .030)], (0, 0, Z - .130), st, 14); lathe([(0, 0), (.010, 0), (.007, .010), (.0045, .016), (.0035, .046), (0, .048)], (0, 0, Z + H0 - .002), st, 14)
+        tube([(0, 0, .075), (0, 0, -.045), (.006, 0, -.082), (.026, 0, -.100), (.048, 0, -.086), (.053, 0, -.062)], .0100, hd, 14, 6)
+
+
+CAMS = {'jipou': {'0': ((1.05, -1.25, .30), (0, 0, .42), 44), '1': ((.75, -.95, 1.45), (0, 0, .55), 44)}, 'jipox': {'0': ((.55, -1.15, .75), (.48, 0, .05), 48), '1': ((1.9, -.75, .30), (1.88, 0, .14), 46), '2': ((-.12, -.36, .20), (.16, 0, .04), 48)}, 'jipoh': {'0': ((1.57, 4.60, 1.35), (1.75, 6.8, 1.05), 92), '1': ((.6, 4.8, 1.6), (3.2, 6.6, .9), 70)}}
 if __name__ == '__main__':
     A = args(); prev = 'preview' in A; what = [a for a in A if a != 'preview'][0]; reset(); R.seed(5); random.seed(5); globals()[what](); obs = [q for q in bpy.data.objects if q.type == 'MESH']
     if prev:
         if what == 'jipox': obj('g', [(-9, -9, -.001), (9, -9, -.001), (9, 9, -.001), (-9, 9, -.001)], [(0, 1, 2, 3)], wood('gw'))
         for k in os.environ.get('CAM', '0').split(','): cam, look, f = CAMS[what][k]; preview(A[-1].replace('.png', k + '.png'), cam, look, f)
-    else: o = join(what, obs); soft(o, 42); bake(o, what, 2048, 12, floor=what == 'jipox'); one_material(o, what); export(what, [q for q in split(o) if len(q.data.polygons)])
+    else: o = join(what, obs); soft(o, 42); bake(o, what, 1024 if what == 'jipou' else 2048, 12, floor=what == 'jipox'); one_material(o, what); export(what, [q for q in split(o) if len(q.data.polygons)])

@@ -26,6 +26,9 @@ public class ArtImport : AssetPostprocessor
         m.meshCompression = ModelImporterMeshCompression.Off;
     }
 
+    // 윗옷 자락 자리 적어 두기(Jarak). 벌써 들여온 사람은 ./shot.sh jarak - 로 다시
+    void OnPostprocessModel(GameObject g) { if (Ours && IsFolk(assetPath)) Debug.Log("[자락]" + Jarak.Sew(g)); }
+
     // 벌써 들여온 것까지 줄이기. ./shot.sh slim -
     public static void Slim()
     {

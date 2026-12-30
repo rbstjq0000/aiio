@@ -12,7 +12,7 @@ public partial class FolkAnim
     {
         Vector3 P(Transform t) => transform.InverseTransformPoint(t.position); rHip = P(hips.t); big = wrist.y > .75f; rId = seed * 7.7f;
         for (int i = 0; i < 2; i++) { var u = P(legU[i].t); var l = P(legL[i].t); rAnkle[i] = P(foot[i].t); rLeg[i] = u - rHip; rThigh[i] = l - u; rShin[i] = rAnkle[i] - l; }
-        rL = rThigh[0].magnitude + rShin[0].magnitude; rAll = new[] { hips, spine, chest, head, armU[0], armL[0], armU[1], armL[1], legU[0], legL[0], foot[0], legU[1], legL[1], foot[1] }; rWas = new Quaternion[rAll.Length];
+        rL = rThigh[0].magnitude + rShin[0].magnitude; rAll = new[] { hips, spine, chest, head, armU[0], armL[0], armU[1], armL[1], legU[0], legL[0], foot[0], legU[1], legL[1], foot[1] }; rWas = new Quaternion[rAll.Length]; jAt = new[] { P(hips.t), P(spine.t), P(chest.t), P(head.t), P(armU[0].t), P(armU[1].t) };
     }
 
     static float E01(float x) { x = Mathf.Clamp01(x); return x * x * (3 - 2 * x); }
@@ -41,9 +41,10 @@ public partial class FolkAnim
         if (rp == null) { rp = new Jase(); ra = new Jase(); rq = new Jase(); dIdle = Dongjak.Get("Idle_Loop"); dTalk = Dongjak.Get("Idle_Talking_Loop"); dWalk = Dongjak.Get("Walk_Loop"); dJog = Dongjak.Get("Jog_Fwd_Loop"); dDash = Dongjak.Get("Sprint_Loop"); }
         float step = still ? 0 : dt, was = rPh; rV = dt > 0 ? Mathf.Lerp(rV, speed, 1 - Mathf.Exp(-13 * dt)) : speed; rId += step; rSay = dt > 0 ? Mathf.MoveTowards(rSay, say, dt * 3.2f) : say; float v = rV, kw = E01(v / .7f), kr = E01((v - 1.35f) / 1.3f), kd = E01((v - 3.4f) / 1.3f);
         float len = Mathf.Lerp(Mathf.Lerp(dWalk.pace * dWalk.time * StepW, dJog.pace * dJog.time * StepR, kr), dDash.pace * dDash.time * StepD, kd) * rL * transform.lossyScale.x;
-        if (speed < .12f) { if (v < .15f) rPh = Mathf.Repeat(rPh, 1) < .5f ? 0 : .5f; } else rPh += speed / len * step; if (speed > .3f && Mathf.Floor((rPh - .10f) * 2) != Mathf.Floor((was - .10f) * 2)) Step?.Invoke();
+        if (speed < .12f) { if (v < .15f) rPh = Mathf.Repeat(rPh, 1) < .5f ? 0 : .5f; } else rPh += (backward ? -1 : 1) * speed / len * step; if (speed > .3f && Mathf.Floor((rPh - .10f) * 2) != Mathf.Floor((was - .10f) * 2)) Step?.Invoke();
 
         dIdle.Loop(rId / dIdle.time, rp); Seo(rp);
+        Jit_(rp, 1);
         if (rSay > 0) { float q = E01(rSay) * .80f; dTalk.Loop((rId + seed * 3) / dTalk.time, ra); Pyeo(ra, 0, .75f); for (int i = 1; i < Jase.Foot; i++) rp.q[i] = Quaternion.Slerp(rp.q[i], ra.q[i], i < 4 ? q * .6f : q); if (big) for (int i = 0; i < 2; i++) for (int j = 0; j < 3; j++) rp.q[4 + 3 * i + j] = Quaternion.Euler(0, 0, (i == 0 ? 6 : -6) * q) * rp.q[4 + 3 * i + j]; }
         if (kw > 0)
         {

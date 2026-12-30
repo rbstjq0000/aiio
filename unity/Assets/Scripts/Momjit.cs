@@ -11,6 +11,7 @@ public class Momjit : MonoBehaviour
     [System.NonSerialized] public readonly bool[] Point = new bool[2];         // 검지만 폄
     [System.NonSerialized] public readonly float[] Up = new float[2];            // 손목을 젖혀서 손끝이 위, 손바닥이 앞을 보게. 밀 때나 손뼉 맞출 때 1
     [System.NonSerialized] public readonly float[] Cup = new float[2];           // 손바닥을 위로. 받으려고 내민 손
+    [System.NonSerialized] public readonly Vector3[] Son = new Vector3[2]; [System.NonSerialized] public readonly float[] SonW = new float[2], Firm = new float[2]; [System.NonSerialized] public readonly bool[] Jip = new bool[2];      // 손바닥이 볼 쪽(몸 기준)이랑 세기, 손목에 힘 준 정도. 손을 안 뻗고 팔만 움직일 때(Sonjit) 씀
     [System.NonSerialized] public float crisp;                                  // 1이면 손을 안 다듬고 준 자리에 바로 댐
 
     class Arm
@@ -30,10 +31,11 @@ public class Momjit : MonoBehaviour
     // 진짜 손끝이 지금 어디 있나. 순서 55 다음에 볼 것
     Vector3 On_(int i, Vector3 g) => arms[i].h.position + arms[i].h.rotation * Quaternion.Inverse(arms[i].rh) * g; public Vector3 Tip(int i) => On_(i, arms[i].tip); public Vector3 Pinch(int i) => On_(i, arms[i].nip);
 
+    public static bool Edit;      // 에디터에서 자세 사진을 뽑을 때만 켬
     // 처음 자세에서 불러야 함. 손 뼈가 없는 사람이면 안 붙음
     public static void On(FolkAnim f)
     {
-        if (!Application.isPlaying || f.GetComponent<Momjit>()) return; Transform H = null; foreach (var t in f.GetComponentsInChildren<Transform>(true)) if (t.name == "HandL") H = t; if (!H) return; f.gameObject.AddComponent<Momjit>().Init(f);
+        if (!Application.isPlaying && !Edit || f.GetComponent<Momjit>()) return; Transform H = null; foreach (var t in f.GetComponentsInChildren<Transform>(true)) if (t.name == "HandL") H = t; if (!H) return; f.gameObject.AddComponent<Momjit>().Init(f);
     }
 
     void Init(FolkAnim f)
@@ -54,9 +56,10 @@ public class Momjit : MonoBehaviour
     static void Spring(ref float x, ref float v, float to, float hz, float d, float dt) { float o = hz * 2 * Mathf.PI; int n = Mathf.CeilToInt(dt * o / .25f); float h = dt / Mathf.Max(1, n); for (int k = 0; k < n; k++) { v += ((to - x) * o * o - 2 * d * o * v) * h; x += v * h; } }
     static void Spring(ref Vector3 x, ref Vector3 v, Vector3 to, float hz, float d, float dt) { float o = hz * 2 * Mathf.PI; int n = Mathf.CeilToInt(dt * o / .25f); float h = dt / Mathf.Max(1, n); for (int k = 0; k < n; k++) { v += ((to - x) * o * o - 2 * d * o * v) * h; x += v * h; } }
 
-    void LateUpdate()
+    void LateUpdate() => Step(Mathf.Min(Time.deltaTime, .07f));
+    public void Step(float dt)
     {
-        float dt = Mathf.Min(Time.deltaTime, .07f); if (dt <= 0 || folk.hold) { foreach (var a in arms) a.fresh = true; if (folk.hold) return; }
+        if (dt <= 0 || folk.hold) { foreach (var a in arms) a.fresh = true; if (folk.hold) return; }
         if (!act) act = GetComponent<Acting>(); var body = transform.rotation; var inv = Quaternion.Inverse(body); var root = transform.position; float sc = transform.lossyScale.x, now = Time.time + seed;
         bool both = R(0) > .5f && R(1) > .5f && (Aim(0) - Aim(1)).magnitude < .30f * sc;
         for (int i = 0; i < 2; i++)
@@ -84,12 +87,12 @@ public class Momjit : MonoBehaviour
             float cross = Ss(-s * q.x, -.05f, .10f); var nat = new Vector3(s * (.38f + .60f * Ss(h, -.55f, .55f) + .40f * cross), -1 + .55f * Ss(h, .3f, .9f), -.55f * (1 - Ss(h, -.65f, .1f)) + .30f * Ss(h, .45f, .95f)); var nw = Vector3.ProjectOnPlane(body * nat, dir).normalized;
             float k = reach > 0 ? .60f * reach : act && act.w > 0 ? .28f * act.w : 0; var pole = Vector3.Slerp(had, nw, k); if (Vector3.Dot(had, nw) < -.9f) pole = had; var pl = inv * pole; a.pole = a.pole.sqrMagnitude < .1f || k == 0 ? pl : Vector3.Slerp(a.pole, pl, 1 - Mathf.Exp(-16 * dt)); pole = Vector3.ProjectOnPlane(body * a.pole, dir).normalized;
             // ── 손목 ── 힘 뺀 손은 처지고, 움직이면 한 박자 늦게 끌려옴
-            var fd = (W - E).normalized; var fl = inv * fd; float loose = (1 - Mathf.Max(reach, full ? 1 : 0)) * (1 - Ss(h, .25f, .6f)); var to = Vector3.ProjectOnPlane(Vector3.down, fl) * (.36f * loose) - Vector3.ProjectOnPlane(go, fl) * (reach > .9f && a.off.magnitude < .03f ? .03f : .095f); to = Vector3.ClampMagnitude(to, .60f);
+            var fd = (W - E).normalized; var fl = inv * fd; float loose = (1 - Mathf.Max(reach, full ? 1 : 0)) * (1 - Ss(h, .25f, .6f)) * (1 - Firm[i]); var to = Vector3.ProjectOnPlane(Vector3.down, fl) * (.36f * loose) - Vector3.ProjectOnPlane(go, fl) * (reach > .9f && a.off.magnitude < .03f ? .03f : .095f); to = Vector3.ClampMagnitude(to, .60f);
             Spring(ref a.bend, ref a.bv, to, 3.4f, .48f, dt); a.bend = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(a.bend, fl), .75f) * (1 - crisp); Vector3 Bent(Vector3 f) { var o = (f + a.bend).normalized; return body * (Up[i] > 0 ? Vector3.Slerp(o, new Vector3(0, .97f, .22f), Up[i] * reach) : o); } var bq = Quaternion.FromToRotation(fd, Bent(fl));
             // 손바닥. 한 손으로 낮은 데를 만질 땐 엎음
             float flat = reach > 0 && !both && !full ? reach * (1 - Ss(h, -.25f, .05f)) * (1 - Mathf.Abs(fl.y) * .7f) : 0; var pn = dl * a.palm; var dn = Vector3.ProjectOnPlane(Vector3.down, fd); float turn = dn.sqrMagnitude > .02f ? Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), dn, fd), -65, 65) * flat : 0; 
             float face = (1 - reach) * (full ? 0 : 1) * Ss(h, .35f, .75f); if (face > 0) { var fw = Vector3.ProjectOnPlane(body * Vector3.forward, fd); if (fw.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), fw, fd), -95, 95), face); }      // 번쩍 든 손은 손바닥이 앞을 봄
-            if (Up[i] > 0 && dn.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), dn, fd), -110, 110), Up[i] * reach); if (Cup[i] > 0 && dn.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), -dn, fd), -160, 160), Cup[i] * reach); a.tw = Mathf.Lerp(a.tw, turn, 1 - Mathf.Exp(-9 * dt));
+            if (Up[i] > 0 && dn.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), dn, fd), -110, 110), Up[i] * reach); if (Cup[i] > 0 && dn.sqrMagnitude > .02f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), -dn, fd), -160, 160), Cup[i] * reach); if (SonW[i] > 0) { var sn = Vector3.ProjectOnPlane(body * Son[i], fd); if (sn.sqrMagnitude > .04f) turn = Mathf.Lerp(turn, Mathf.Clamp(Vector3.SignedAngle(Vector3.ProjectOnPlane(pn, fd), sn, fd), -125, 125), SonW[i]); } a.tw = Mathf.Lerp(a.tw, turn, 1 - Mathf.Exp(-9 * dt));
             // 누를 땐 검지 끝, 집을 땐 두 손가락 사이를 자리에 맞춤
             a.toTip = Mathf.MoveTowards(a.toTip, Point[i] && reach > .05f ? 1 : 0, dt * 6); a.toNip = Mathf.MoveTowards(a.toNip, pinch[i] && reach > .05f ? 1 : 0, dt * 6); var grip = Vector3.Lerp(Vector3.Lerp(a.grip, a.nip, Ss(a.toNip, 0, 1)), a.tip, Ss(a.toTip, 0, 1));
             // ── 맞춤 ── 손목이 꺾인 만큼 팔을 다시 접어서 손 가운데가 자리에 닿게
@@ -102,7 +105,7 @@ public class Momjit : MonoBehaviour
             // ── 손가락 ──
             if (Point[i] || pinch[i]) { if (reach > .3f) poked[i] = 1; else if (reach < .05f && (poked[i] > 0 || (poked[i] -= dt) < -1.5f)) Point[i] = pinch[i] = false; }
             bool near = reach > .85f && a.off.magnitude < .028f; float busy = act && act.w > .5f ? 1 : 0; float want = Want[i]; if (want < 0) want = full ? .80f : reach > .05f ? near ? both ? .58f : .46f : .04f : folk.speed > 1.6f ? .74f : h > .35f ? .06f : go.magnitude > 1.6f ? .60f : Easy + .07f * Mathf.Sin(now * .7f + i * 2.1f);
-            bool poke = Point[i] || i == 0 && act && act.w > .5f && act.Now == Acting.Point && reach < .5f; if (poke) want = .95f; else if (pinch[i] && reach > .05f) want = near ? .56f : .30f; Spring(ref a.cur, ref a.cv, want, near ? 7 : 5, .68f, dt); Spring(ref a.idx, ref a.iv, poke ? -.03f : want - .07f * (1 - want), near ? 8 : 5.6f, .68f, dt);
+            bool poke = Point[i] || Jip[i] || i == 0 && act && act.w > .5f && act.Now == Acting.Point && reach < .5f; if (poke) want = .95f; else if (pinch[i] && reach > .05f) want = near ? .56f : .30f; Spring(ref a.cur, ref a.cv, want, near ? 7 : 5, .68f, dt); Spring(ref a.idx, ref a.iv, poke ? -.03f : want - .07f * (1 - want), near ? 8 : 5.6f, .68f, dt);
             float B(float x) => x < .27f ? Mathf.LerpUnclamped(-22, 0, x / .27f) : Mathf.LerpUnclamped(0, 60, (x - .27f) / .73f); float T(float x) => x < .27f ? Mathf.LerpUnclamped(-34, 0, x / .27f) : Mathf.LerpUnclamped(0, 74, (x - .27f) / .73f); var ax = Vector3.Cross(a.z, a.palm);
             void Fold(Transform x, Quaternion r, float deg) => x.rotation = hq * Quaternion.AngleAxis(deg, ax) * r;
             Fold(a.fa, a.rfa, B(a.cur)); Fold(a.fb, a.rfb, B(a.cur) + T(a.cur)); Fold(a.ia, a.ria, B(a.idx)); Fold(a.ib, a.rib, B(a.idx) + T(a.idx)); a.th.rotation = hq * Quaternion.AngleAxis(Mathf.LerpUnclamped(-10, 34, a.cur), Vector3.Cross(a.side, a.palm)) * a.rth;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // 이야기에 나오는 사람 하나. 길 따라 걷기, 앞장서기, 따라오기, 말할 때 보기, 정해 둔 자세
@@ -7,6 +8,7 @@ public class Baeu : MonoBehaviour
 {
     public static readonly Dictionary<string, string> Model = new Dictionary<string, string> { { "나", "boy" }, { "덕배", "deok" }, { "현우", "hyun" }, { "지혜", "eun" }, { "보라", "bora" }, { "동수", "dong" }, { "덕순", "soon" }, { "엄마", "ajeo11" }, { "엄마티", "ajeo12" }, { "아빠", "ajeo13" }, { "할머니", "lady" }, { "선생님", "ajeo5" }, { "병아리아저씨", "ajeo9" }, { "작은형", "ajeo16" }, { "큰형", "ajeo17" }, { "우비", "jun" }, { "아줌마", "ajeo8" } };
     static readonly Dictionary<string, float> High = new Dictionary<string, float> { { "나", 1.10f }, { "덕배", .94f }, { "현우", 1.02f }, { "지혜", 1.22f }, { "보라", 1.16f }, { "동수", .82f }, { "덕순", 1.34f }, { "엄마", .80f }, { "엄마티", .80f }, { "아빠", .45f }, { "할머니", .74f }, { "선생님", .70f }, { "누나", 1.00f }, { "문구점", .48f }, { "오락실", .44f }, { "병아리아저씨", .50f }, { "방송", .55f }, { "보라엄마", .84f }, { "동수엄마", .76f }, { "덕배엄마", .88f }, { "작은형", .66f }, { "큰형", .52f }, { "사장님", .46f }, { "삼촌", .50f }, { "우비", 1.12f }, { "아줌마", .78f } };
+    [System.NonSerialized] public Sonjit jit; public bool Holds(int i) => i == 0 && folk && folk.palm && folk.palm.Cast<Transform>().Any(c => c.gameObject.activeInHierarchy) || (body is "밥" or "필기" or "설거지" or "전화" or "네발" or "만짐");      // 손짓을 하면 안 되는 손
     public static float Pitch(string n) => High.TryGetValue(n, out var h) ? h : n.EndsWith("밖") && High.TryGetValue(n.Substring(0, n.Length - 1), out h) ? h : n.EndsWith("엄마") ? .82f : 1;
 
     public string who; public FolkAnim folk; public Acting act; public AudioSource ear; public Ajeossi man; public bool mine, big; public CharacterController cc; public Transform head; public float tall = 1.32f; public bool gone, spawned, pinned; float pinT;      // gone은 다 걸어가면 사라짐, spawned는 이야기가 세운 사람, pinned면 말하는 애를 안 보고 딴 데를 봄
@@ -48,12 +50,12 @@ public class Baeu : MonoBehaviour
     }
 
     // ── 말하기 ──
-    float sayT; public float Say(string s, float vol) { float n = 0; if (ear) n = Voice.Say(ear, s, High.TryGetValue(who, out var h) ? h : 1, vol); sayT = Mathf.Max(n, .3f); return n; } public bool Saying => sayT > 0;
+    float sayT; public float Say(string s, float vol) { float n = 0; if (ear) n = Voice.Say(ear, s, High.TryGetValue(who, out var h) ? h : 1, vol); sayT = Mathf.Max(n, .3f); if (jit) jit.Talk(s, sayT, see ? see.Top : spot); return n; } public bool Saying => sayT > 0;
 
     // ── 자세 ──
     public string body = "", doing = ""; float doT; Acting.Pose pose;
-    public void Do(string pose, float sec) { if (!act || body == "밥") return; doing = pose; doT = sec; act.Go(Jase_(pose)); }
-    public void Face(int m) { if (act) act.Face(m); else if (man) man.Face(m == 2 ? 2 : m == 3 || m == 5 ? 3 : m == 1 ? 1 : 0); faceT = 0; } float faceT = 99; [System.NonSerialized] public int mood0;      // 따로 안 적힌 말에 짓는 표정. 장면이 바뀌면 0
+    public void Do(string pose, float sec) { if (jit && Sonjit.Has(pose)) { jit.Play(pose, sec, -1, pose == "가리킴" && !pinned ? null : see ? see.Top : spot); return; } if (!act || body == "밥" || Tago) return; if (jit) jit.Clear(); doing = pose; doT = sec; act.Go(Jase_(pose)); }
+    public void Face(int m) { if (jit) jit.mood = m; if (act) act.Face(m); else if (man) man.Face(m == 2 ? 2 : m == 3 || m == 5 ? 3 : m == 1 ? 1 : 0); faceT = 0; } float faceT = 99; [System.NonSerialized] public int mood0;      // 따로 안 적힌 말에 짓는 표정. 장면이 바뀌면 0
     public void Rise() { if (body != "") Body(""); }
 
     // 쪼그려 앉아 구경. 접을 때처럼 엎드리지 않고 고개를 들고 있음
@@ -114,9 +116,13 @@ public class Baeu : MonoBehaviour
     {
         var b = g.GetComponent<Baeu>(); if (!b) b = g.AddComponent<Baeu>(); b.who = who; b.folk = g.GetComponent<FolkAnim>(); b.act = g.GetComponent<Acting>(); b.man = g.GetComponent<Ajeossi>(); b.mine = who == "나"; b.cc = g.GetComponent<CharacterController>(); b.big = who is "엄마" or "엄마티" or "아빠" or "선생님" or "할머니" or "병아리아저씨" or "작은형" or "큰형" or "아줌마";
         if (!b.ear) { b.ear = g.AddComponent<AudioSource>(); b.ear.playOnAwake = false; b.ear.spatialBlend = .35f; b.ear.minDistance = 4; b.ear.maxDistance = 40; b.ear.dopplerLevel = 0; }
-        foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t.name == "Head") { b.head = t; break; } if (b.head) b.tall = b.head.position.y - g.transform.position.y + .3f; if (!b.eye) b.eye = new GameObject(who + " 눈길").transform; if (b.act && b.big) b.act.tall = who == "작은형" ? 1.28f : who == "큰형" ? 1.38f : 1.45f; return b;
+        foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t.name == "Head") { b.head = t; break; } if (b.head) b.tall = b.head.position.y - g.transform.position.y + .3f; if (!b.eye) b.eye = new GameObject(who + " 눈길").transform; if (b.act && b.big) b.act.tall = who == "작은형" ? 1.28f : who == "큰형" ? 1.38f : 1.45f; if (Application.isPlaying && b.folk) b.jit = Sonjit.On(b); return b;
     }
     void OnDestroy() { if (eye) Destroy(eye.gameObject); }
+
+    // 놀이터 기구에 올라가 있음. 몸은 얹은 Ttwigi가 움직이고 말이랑 눈길은 그대로(IyDul.cs)
+    [System.NonSerialized] public Ttwigi tt; [System.NonSerialized] public NolAe nol; public bool Tago => tt && tt.enabled; void Tan() { v = 0; folk.speed = 0; folk.sit = 0; folk.hold = tt.tam is not Ttwigi.TamWi { Sitting: true }; Eyes(); tt.bogi = spot ?? (see && see != this && see.isActiveAndEnabled ? see.head ? see.head.position + Vector3.up * .06f : see.transform.position + Vector3.up : (Vector3?)null); }
+    [System.NonSerialized] public System.Action<float> kkeul;      // 끌려가거나 나란히 걸음. 자리는 여기서 정해 줌
 
     [System.NonSerialized] public Mesh mesh0; [System.NonSerialized] public Transform[] bone0;      // 발 모양을 바꿔 신기 전 것
     public bool frozen;      // 놀이가 몸을 쓰는 중
@@ -124,7 +130,8 @@ public class Baeu : MonoBehaviour
     {
         float dt = Time.deltaTime; if (sayT > 0) sayT -= dt; if (frozen || !folk) return; faceT += dt; bodyT += dt; if (pinned && (pinT -= dt) <= 0) pinned = false;
         if (doT > 0 && (doT -= dt) <= 0 && act) { doing = ""; if (body != "" && Jase_(body) != Acting.Stand) act.Go(Jase_(body)); else act.Off(); }
-        folk.say = Mathf.MoveTowards(folk.say, sayT > .05f && v < .3f && (!act || act.want < .5f) ? 1 : 0, dt * 5); if (follow) Tail(dt); if (Going) Move(dt); else if (!mine || cc && !cc.enabled) { v = Mathf.MoveTowards(v, 0, dt * 9); folk.speed = v; Turning(dt); }
+        if (Tago) { Tan(); return; } if (kkeul != null) { v = 0; folk.sit = 0; kkeul(dt); if (kkeul != null) { Eyes(); return; } }
+        folk.say = jit ? 0 : Mathf.MoveTowards(folk.say, sayT > .05f && v < .3f && (!act || act.want < .5f) ? 1 : 0, dt * 5); if (follow) Tail(dt); if (Going) Move(dt); else if (!mine || cc && !cc.enabled) { v = Mathf.MoveTowards(v, 0, dt * 9); folk.speed = v; Turning(dt); Geodit(dt); } if (!Going) backT = 0; folk.backward = backT > 0 || gT > 0 && gBack;
         folk.sit = Mathf.MoveTowards(folk.sit, body is "의자" or "계단" or "앉기" or "필기" or "뻗고" ? 1 : 0, dt * 2.2f); keep?.Invoke(this, dt); Eyes();
     }
 
@@ -134,6 +141,24 @@ public class Baeu : MonoBehaviour
         if (think > 0) return; think = run ? .18f : .30f; if (run || d > 1.75f + slot * .25f) { var side = a.right * (slot % 2 == 0 ? .92f : -.92f); var p = a.position - a.forward * (.42f + slot * .30f - s0 * .75f) + side; if (!Gil.Open(p)) p = a.position - a.forward * .7f; if (!Gil.Open(p)) p = a.position; var f = follow; int s = slot; Go(p); follow = f; slot = s; face = null; }
     }
     void Halt_() { way.Clear(); at = 0; }
+
+    // ── 가만히 못 있기 ── 서서 얘기할 때 가끔 반 발짝 다가가거나 물러섬. 처음 선 자리에서 안 멀어짐
+    float gT, gL = .42f, gNext = 4, gGo; bool gBack; Vector3 gHome, gD; public void Millim(Vector3 d, float far, float sec) { d.y = 0; if (Going || body != "" || d.sqrMagnitude < .0001f || !Gil.Free(transform.position + d.normalized * far, .15f)) return; gD = d.normalized; gL = gT = sec; gGo = far / (sec * .6366f); gBack = Vector3.Dot(gD, transform.forward) < -.1f; }      // 밀리거나 내디딤
+     [System.NonSerialized] public bool still;
+    void Geodit(float dt)
+    {
+        if (gT > 0) { gT -= dt; float u = Mathf.Sin(Mathf.Clamp01(1 - gT / gL) * Mathf.PI) * gGo; transform.position += gD * (u * dt); folk.speed = Mathf.Max(folk.speed, Mathf.Abs(u) * .9f); return; }
+        if (still || pinned || mine && cc && cc.enabled || body != "" || doing != "" || turnTo != null || folk.sit > .1f || v > .01f || act && (act.want > .5f || act.reachW > 0) || folk.grip[0].w > 0 || folk.grip[1].w > 0) { gNext = Mathf.Max(gNext, 1.5f); return; }
+        if ((gNext -= dt) > 0) return; gNext = Random.Range(4f, 9f); Beodit(0);
+    }
+    // 반 발짝. to가 0이면 알아서
+    public void Beodit(float to)
+    {
+        if (gT > 0 || Going) return; var f = transform.forward; float off = Vector3.Dot(transform.position - gHome, f); if ((transform.position - gHome).magnitude > .5f) { gHome = transform.position; off = 0; } if (to == 0) to = off > .06f ? -Random.Range(.09f, .15f) : off < -.06f ? Random.Range(.09f, .15f) : Random.Range(.08f, .15f) * (Random.value < .5f ? 1 : -1); to = Mathf.Clamp(off + to, -.16f, .24f) - off; if (Mathf.Abs(to) < .04f) return;
+        if (!Gil.Free(transform.position + f * (to + Mathf.Sign(to) * .10f), .16f)) return; foreach (var b in Iyagi.All) if (b != this && b && (b.transform.position - transform.position - f * to).magnitude < .50f) return; gGo = to / (.42f * .6366f); gBack = to < 0; gD = f; gL = gT = .42f;
+    }
+    // 앞장서서 갈 때 뒤돌아 뒤로 걸으며 말함. 곧은 길에서만
+    float backT; public void Dwiro(float sec) { if (!Going || top > 2 || at >= way.Count || big) return; var d = way[at] - transform.position; d.y = 0; if (d.magnitude > sec * 1.1f + .8f) backT = sec; }
 
     void Move(float dt)
     {
@@ -146,7 +171,8 @@ public class Baeu : MonoBehaviour
         float left = d; for (int i = at + 1; i < way.Count; i++) left += (way[i] - way[i - 1]).magnitude; float want = last || left < 1.2f ? Mathf.Clamp(left * 3.4f, .35f, top) : top; want *= pace; var dir = d > .001f ? to / d : transform.forward; float off = Vector3.Angle(transform.forward, dir); if (off > 60 && v < 1) want = Mathf.Min(want, .45f);
         // 다른 사람이 앞에 있으면 옆으로 비낌
         var push = Vector3.zero; foreach (var b in Iyagi.All) { if (b == this || !b.isActiveAndEnabled) continue; var q = p - b.transform.position; q.y = 0; float n = q.magnitude; if (n < .62f && n > .01f && d > .3f) push += (q / n + Vector3.Cross(Vector3.up, q / n) * .8f) * (.62f - n) * 2.2f; }
-        v = Mathf.MoveTowards(v, want, dt * (want > v ? 5.5f : 8)); transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), (240 + 330 * Mathf.Clamp01(off / 90)) * dt); var go = (d < .3f ? dir : Vector3.Slerp(transform.forward, dir, .55f)).normalized * v + push; float step = Mathf.Min(v * dt, d); var n_ = p + (d < v * dt * 1.2f ? to : go * dt); n_.y = Mathf.MoveTowards(p.y, Height(n_), dt * 2.2f); transform.position = n_; folk.speed = v;
+        if (backT > 0) { backT -= dt; if (d < .9f) backT = 0; want = Mathf.Min(want, .95f); } bool dwi = backT > 0;
+        v = Mathf.MoveTowards(v, want, dt * (want > v ? 5.5f : 8)); transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dwi ? -dir : dir), (240 + 330 * Mathf.Clamp01(off / 90)) * dt); var go = (d < .3f || dwi || Vector3.Dot(transform.forward, dir) < -.2f ? dir : Vector3.Slerp(transform.forward, dir, .55f)).normalized * v + push; float step = Mathf.Min(v * dt, d); var n_ = p + (d < v * dt * 1.2f ? to : go * dt); n_.y = Mathf.MoveTowards(p.y, Height(n_), dt * 2.2f); transform.position = n_; folk.speed = v;
         if (d - step < (last ? .02f : .22f)) { at++; if (at >= way.Count) { way.Clear(); lead = false; if (face is float y) turnTo = y; } }
     }
     float Height(Vector3 p) { float y = Gil.Floor(p, p.y); return y > -50 ? y : p.y; }

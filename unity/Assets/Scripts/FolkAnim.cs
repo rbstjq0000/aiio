@@ -72,7 +72,7 @@ public partial class FolkAnim : MonoBehaviour
             palm = new GameObject("Palm").transform; palm.SetParent(armL[0].t, false); var thumb = Vector3.ProjectOnPlane(Vector3.forward, foreDir[0]).normalized;
             palm.SetPositionAndRotation(armL[0].t.position + transform.TransformVector(foreDir[0] * (foreLen + .040f)), transform.rotation * Quaternion.LookRotation(foreDir[0], thumb)); palm.position += palm.up * .012f;
         }
-        RealBind(); bound = true; Momjit.On(this);
+        RealBind(); bound = true; if (Application.isPlaying) Otjarak.On(gameObject); Momjit.On(this);
     }
 
     // 입 자리

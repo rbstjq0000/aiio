@@ -5,7 +5,7 @@ import bpy, os, math
 from mathutils import Vector, Quaternion, Matrix
 H = os.path.dirname(os.path.abspath(__file__)); bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=H + '/dongjak/ual.glb'); A = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); sc = bpy.context.scene; FPS = sc.render.fps; print('FPS', FPS)
-CLIPS = 'Idle_Loop Idle_Talking_Loop Walk_Loop Jog_Fwd_Loop Sprint_Loop Jump_Start Jump_Loop Jump_Land Roll Crouch_Idle_Loop Crouch_Fwd_Loop Push_Loop Hit_Chest Dance_Loop Sitting_Enter Sitting_Idle_Loop Sitting_Exit Interact PickUp_Table'.split()
+CLIPS = 'Idle_Loop Idle_Talking_Loop Walk_Loop Jog_Fwd_Loop Sprint_Loop Jump_Start Jump_Loop Jump_Land Roll Crouch_Idle_Loop Crouch_Fwd_Loop Push_Loop Hit_Chest Dance_Loop Sitting_Enter Sitting_Idle_Loop Sitting_Exit Interact PickUp_Table Sitting_Talking_Loop Idle_Torch_Loop Spell_Simple_Enter Spell_Simple_Idle_Loop Spell_Simple_Exit Punch_Jab Hit_Head'.split()
 # 우리 뼈: (저쪽 뼈, 우리 처음 자세 방향, 저쪽 처음 자세 방향). 방향이 없으면 돌린 만큼 그대로
 S = {'Hips': 'DEF-hips', 'Spine': 'DEF-spine.002', 'Chest': 'DEF-spine.003', 'Head': 'DEF-head'}; ALIGN = {}
 sh, el, wr = Vector((.112, .010, .872)), Vector((.150, .024, .735)), Vector((.170, -.018, .612))

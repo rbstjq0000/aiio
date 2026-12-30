@@ -78,6 +78,88 @@ class Hand:
                     k = i / max(1, n - 1); w = s.w * K * (1.12 - .42 * k * k) * r.uniform(.88, 1.10); a, b = L[i], L[i + 1]; col = s.c + (r.randrange(196, 246) if s.grain else 240,); d.line([(a[0] * K, a[1] * K), (b[0] * K, b[1] * K)], fill=col, width=max(1, round(w))); q = w * .48; d.ellipse([b[0] * K - q, b[1] * K - q, b[0] * K + q, b[1] * K + q], fill=col)
             x += adv * z * s.tight * r.uniform(.94, 1.08)
         return x
+# ── 아이 글씨 ── 글꼴을 안 쓰고 자음 모음을 획으로 따로 써서 맞춤. 칸마다 크기랑 자리랑 기울기가 제멋대로라 삐뚤삐뚤함
+CHO, JUNG = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'
+JONG = ['', 'ㄱ', 'ㄲ', 'ㄱㅅ', 'ㄴ', 'ㄴㅈ', 'ㄴㅎ', 'ㄷ', 'ㄹ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ', 'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ', 'ㄹㅎ', 'ㅁ', 'ㅂ', 'ㅂㅅ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ']
+def _o(x, y, a, b, t0=-1.9, t1=6.9, n=16): return [(x + a * math.cos(t0 + t1 * i / n), y + b * math.sin(t0 + t1 * i / n)) for i in range(n + 1)]
+JA = {      # 획마다 0~1 칸 안의 점. 여러 벌이면 그때그때 골라 씀
+    'ㄱ': [[[(0, .12), (.5, .06), (.96, .10), (.92, .5), (.70, 1)]], [[(.02, .06), (.98, .14), (.80, .62), (.52, 1.02)]]], 'ㄱ아래': [[[(0, .12), (.55, .04), (1, .08), (.97, .5), (.95, 1)]]],
+    'ㄴ': [[[(.06, 0), (.03, .5), (.05, .92), (.5, .95), (1, .84)]]], 'ㄷ': [[[(.04, .08), (.95, .02)], [(.06, .06), (.02, .5), (.06, .94), (.5, .98), (1, .88)]], [[(.95, .04), (.05, .10), (.02, .55), (.08, .95), (1, .92)]]],
+    'ㄹ': [[[(.02, .06), (.55, .0), (.95, .04), (.90, .40), (.45, .48), (.05, .50), (.03, .92), (.5, .98), (1.02, .88)]], [[(0, .05), (.92, .02), (.86, .42), (.08, .52), (.06, .96), (1, .94)]]],
+    'ㅁ': [[[(.06, .06), (.02, .5), (.08, .98)], [(.04, .08), (.95, .02), (.98, .5), (.92, .96)], [(.06, .94), (.95, .92)]], [[(.08, .04), (.04, .96), (.94, .94), (.98, .06), (.04, .08)]]],
+    'ㅂ': [[[(.06, .0), (.04, .5), (.10, .98)], [(.94, .04), (.96, .5), (.90, 1.0)], [(.06, .48), (.94, .44)], [(.08, .94), (.92, .96)]]],
+    'ㅅ': [[[(.50, .02), (.42, .42), (.0, 1.0)], [(.44, .42), (.70, .70), (1.02, .94)]], [[(.55, .0), (.36, .55), (.02, .92)], [(.40, .46), (1.0, 1.02)]]],
+    'ㅇ': [[_o(.5, .5, .5, .48)], [_o(.5, .5, .46, .52, -1.4, 6.0)], [_o(.5, .52, .52, .44, -2.3, 7.2)]],
+    'ㅈ': [[[(.04, .10), (.96, .04), (.56, .48), (.0, 1.0)], [(.52, .50), (1.0, .98)]], [[(0, .06), (1, .08)], [(.54, .08), (.40, .55), (.02, .98)], [(.44, .50), (1.0, 1.0)]]],
+    'ㅊ': [[[(.40, -.16), (.62, -.10)], [(.04, .16), (.96, .12), (.55, .54), (.0, 1.0)], [(.52, .55), (1.0, .98)]]], 'ㅋ': [[[(0, .10), (.96, .06), (.90, .5), (.66, 1)], [(.06, .52), (.88, .44)]]], 'ㅋ아래': [[[(0, .10), (.98, .06), (.95, 1)], [(.06, .52), (.92, .46)]]],
+    'ㅌ': [[[(.04, .06), (.95, .0)], [(.04, .50), (.88, .44)], [(.05, .04), (.02, .55), (.06, .95), (1, .88)]]], 'ㅍ': [[[(.0, .06), (1, .02)], [(.30, .06), (.34, .92)], [(.70, .06), (.64, .92)], [(-.02, .96), (1.02, .92)]]],
+    'ㅎ': [[[(.36, -.10), (.64, -.06)], [(.02, .22), (.98, .16)], _o(.5, .68, .34, .32)]],
+}
+MO = {      # 모음. 세로 기둥 자리(x)나 가로 줄 자리에 맞춰 둔 획
+    'ㅏ': [[(.22, 0), (.20, .5), (.22, 1)], [(.22, .50), (.98, .44)]], 'ㅑ': [[(.22, 0), (.20, 1)], [(.22, .34), (.95, .28)], [(.22, .64), (.98, .60)]], 'ㅓ': [[(.0, .50), (.76, .46)], [(.80, 0), (.78, .5), (.80, 1)]], 'ㅕ': [[(.0, .34), (.76, .30)], [(.02, .64), (.76, .60)], [(.80, 0), (.78, 1)]], 'ㅣ': [[(.50, 0), (.47, .5), (.50, 1)]],
+    'ㅐ': [[(.14, .04), (.12, .96)], [(.14, .50), (.74, .46)], [(.78, 0), (.76, 1.02)]], 'ㅔ': [[(-.06, .50), (.36, .46)], [(.40, .06), (.38, .94)], [(.86, 0), (.84, 1.02)]], 'ㅒ': [[(.14, .04), (.12, .96)], [(.14, .36), (.74, .32)], [(.14, .62), (.74, .60)], [(.78, 0), (.76, 1)]], 'ㅖ': [[(-.06, .34), (.36, .32)], [(-.04, .64), (.36, .60)], [(.40, .06), (.38, .94)], [(.86, 0), (.84, 1.02)]],
+    'ㅗ': [[(.50, 0), (.48, .80)], [(0, .92), (.5, .86), (1, .88)]], 'ㅛ': [[(.34, .06), (.36, .84)], [(.66, 0), (.64, .84)], [(0, .94), (1, .88)]], 'ㅜ': [[(0, .10), (.5, .04), (1, .08)], [(.52, .08), (.48, 1)]], 'ㅠ': [[(0, .10), (1, .06)], [(.32, .10), (.26, .96)], [(.68, .08), (.70, 1)]], 'ㅡ': [[(0, .54), (.5, .48), (1, .52)]],
+}
+SE, GA = 'ㅏㅑㅓㅕㅣㅐㅔㅒㅖ', 'ㅗㅛㅜㅠㅡ'; GYEOP = {'ㅘ': 'ㅗㅏ', 'ㅙ': 'ㅗㅐ', 'ㅚ': 'ㅗㅣ', 'ㅝ': 'ㅜㅓ', 'ㅞ': 'ㅜㅔ', 'ㅟ': 'ㅜㅣ', 'ㅢ': 'ㅡㅣ'}; SSANG = {'ㄲ': 'ㄱㄱ', 'ㄸ': 'ㄷㄷ', 'ㅃ': 'ㅂㅂ', 'ㅆ': 'ㅅㅅ', 'ㅉ': 'ㅈㅈ'}
+def kan(c):      # 글자 하나를 (획들, 칸)으로. 칸은 왼, 위, 오른, 아래
+    n = ord(c) - 0xAC00; a, b, f = CHO[n // 588], JUNG[n % 588 // 28], JONG[n % 28]; o = []
+    def put(s, B, low=False):
+        s = SSANG.get(s, s); w = (B[2] - B[0]) / len(s)
+        for i, q in enumerate(s): o.append((q + '아래' if low and q + '아래' in JA else q, (B[0] + w * i + (.03 if i else 0), B[1], B[0] + w * (i + 1) - (.02 if i < len(s) - 1 else 0), B[3])))
+    wide = b in 'ㅐㅔㅒㅖ'
+    if b in SE: put(a, (.03, .05, .52, .46) if f else (.03, .16, .52, .80)); o.append((b, ((.58 if wide else .62), .0, (1.04 if wide else .98), .56) if f else ((.58 if wide else .62), .0, (1.06 if wide else 1.0), 1.0)))
+    elif b in GA:
+        put(a, (.20, .0, .82, .32) if f else (.18, .04, .82, .50), True); o.append((b, {'ㅡ': (.0, .36, 1, .56), 'ㅗ': (.0, .34, 1, .58), 'ㅛ': (.0, .34, 1, .58)}.get(b, (.0, .40, 1, .66)) if f else {'ㅡ': (.0, .56, 1, .96), 'ㅗ': (.0, .52, 1, .94), 'ㅛ': (.0, .52, 1, .94)}.get(b, (.0, .58, 1, 1.04))))
+    else: g, s = GYEOP[b]; put(a, (.03, .02, .52, .32) if f else (.03, .06, .54, .46), True); o.append((g, (.0, .34, .60, .56) if f else (.0, .50, .62, .84))); o.append((s, (.64, .0, 1.04, .60) if f else (.66, .0, 1.06, 1.0)))
+    if f: put(f, (.18, .68, .90, 1.02), True)
+    return o
+def dul(P, z):      # 꺾인 데를 둥글리면서 촘촘하게
+    o = []
+    for a, b in zip(P, P[1:]):
+        n = max(3, int(math.dist(a, b) * z / 2.2))
+        for k in range(n): t = k / n; t = t * t * (3 - 2 * t); o.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    o.append(P[-1]); q = []
+    for i in range(len(o)): w = o[max(0, i - 3):i + 4] if 0 < i < len(o) - 1 else [o[i]]; q.append((sum(p[0] for p in w) / len(w), sum(p[1] for p in w) / len(w)))
+    return q
+class Ai(Hand):
+    # wild 1이면 보통, 2면 엉망. mark에는 {틀린 글자|고친 글자}가 놓인 자리가 쌓임(빨간 펜이 씀). [나중에 까맣게 칠할 데]는 kkam에 줄마다 (왼쪽, 오른쪽, 밑줄)
+    def __init__(s, *a, **k): super().__init__(*a, **k); s.mark = []; s.kkam = []; s.ing = False
+    def adv(s, c): return .36 if c == ' ' else (.30 if c in '.,!' else .56 if c == '?' else .60) if not '가' <= c <= '힣' else .80 if JUNG[(ord(c) - 0xAC00) % 588 // 28] == 'ㅣ' else .94
+    @staticmethod
+    def bare(t): import re; return re.sub(r'\{([^|}]*)\|[^}]*\}', r'\1', t).replace('[', '').replace(']', '')
+    def width(s, t): return sum(s.adv(c) * 1.10 + .02 for c in s.bare(t)) * s.size * s.tight
+    def write(s, im, x, y, t, tilt=0):
+        d = ImageDraw.Draw(im, 'RGBA'); r = s.r; W = s.wild; drift = r.gauss(0, 1.5 * W); tilt += r.gauss(0, .009 * W); x0 = x; i = 0; fix = None; big = 1; k0 = x
+        while i < len(t):
+            c = t[i]; i += 1
+            if c == '[': s.ing = True; k0 = x; continue
+            if c == ']': s.ing = False; s.kkam.append((k0, x, y)); continue
+            if c == '{': fix = [x, y + drift + (x - x0) * tilt, None]; continue
+            if c == '|' and fix: j = t.index('}', i); s.mark.append((fix[0], fix[1], x, t[i:j])); i = j + 1; fix = None; continue
+            if c == ' ': x += s.size * s.tight * r.uniform(.20, .52); big = 1 + r.gauss(0, .07 * W); continue
+            z = s.size * big * max(.70, min(1.34, 1 + r.gauss(-.02, .105 * W))); rot = r.gauss(-.02, .060 * W); sh = r.gauss(.02, .07 * W); drift = drift * .86 + r.gauss(0, 1.7 * W); oy = y + drift + (x - x0) * tilt; hard = r.uniform(.84, 1.16)
+            if not '가' <= c <= '힣':
+                S, adv = bone(c); L = [[(u, v - .06) for u, v in st] for st in S]; parts = [(L, (0, 0, 1, 1), True)]; wd = adv if c not in '.,' else .30
+            else:
+                parts = []; wd = s.adv(c)
+                for q, B in kan(c):
+                    jx, jy = r.gauss(0, .028 * W), r.gauss(0, .034 * W); kx, ky = 1 + r.gauss(0, .10 * W), 1 + r.gauss(0, .10 * W)
+                    if q[0] == 'ㅇ': g = r.uniform(.86, 1.22); kx *= g; ky *= g
+                    cx, cy = (B[0] + B[2]) / 2 + jx, (B[1] + B[3]) / 2 + jy; w, h = (B[2] - B[0]) * kx, (B[3] - B[1]) * ky; parts.append((r.choice(JA[q]) if q in JA else MO[q], (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), False))
+            for L, B, raw in parts:
+                pr = r.gauss(0, .055 * W)
+                for st in L:
+                    P = [(B[0] + (B[2] - B[0]) * u, B[1] + (B[3] - B[1]) * v) for u, v in st]; P = [(u + r.gauss(0, .012 * W), v + r.gauss(0, .012 * W)) for u, v in P] if not raw else P
+                    if not raw and len(P) < 9: ex = r.uniform(-.04, .07) * W; a, b = P[-2], P[-1]; n = math.dist(a, b) or 1; P[-1] = (b[0] + (b[0] - a[0]) / n * ex, b[1] + (b[1] - a[1]) / n * ex)
+                    P = dul(P, z) if not raw else P; cx, cy = (B[0] + B[2]) / 2, (B[1] + B[3]) / 2; o = []; ph = r.uniform(0, 6)
+                    for k, (u, v) in enumerate(P):
+                        du, dv = u - cx, v - cy; u, v = cx + du * math.cos(pr) - dv * math.sin(pr), cy + du * math.sin(pr) + dv * math.cos(pr); u += .008 * W * math.sin(k * .22 + ph); v += .008 * W * math.sin(k * .19 + ph * 2); v -= .88; u += -v * sh; o.append((x + (u * math.cos(rot) - v * math.sin(rot)) * z * (wd / .94 if not raw else 1), oy + (u * math.sin(rot) + v * math.cos(rot)) * z))
+                    n = len(o)
+                    for k in range(n - 1):
+                        q = k / max(1, n - 1); w = s.w * K * hard * (1.16 - .46 * q * q) * r.uniform(.90, 1.10); a, b = o[k], o[k + 1]; col = s.c + (r.randrange(190, 246) if s.grain else 240,); d.line([(a[0] * K, a[1] * K), (b[0] * K, b[1] * K)], fill=col, width=max(1, round(w))); e = w * .48; d.ellipse([b[0] * K - e, b[1] * K - e, b[0] * K + e, b[1] * K + e], fill=col)
+            x += wd * z * s.tight * r.uniform(1.0, 1.16) + z * .03 if '가' <= c <= '힣' else wd * z * s.tight * r.uniform(.9, 1.1)
+        if s.ing: s.kkam.append((k0, x, y))
+        return x
 def page(): return Image.new('RGBA', (int(PW * K), int(PH * K)), (0, 0, 0, 0))
 def grain(im, seed=3, k=70):      # 연필이 종이 결에 걸려 희끗한 것
     n = Image.effect_noise(im.size, k).filter(ImageFilter.GaussianBlur(.8)); a = im.split()[3]; m = n.point(lambda v: max(150, min(255, 150 + (v - 96) * 3))); im.putalpha(ImageChops.multiply(a, m)); return im
@@ -154,10 +236,10 @@ def cover():
     im.save(os.path.join(OUT, '표지.png'))
 
 # ── 하루치 ──
-ME = lambda s: Hand(PEN, 45, 1.15, 0, 3.0, s)
+ME = lambda s: Ai(PEN, 45, .95, 0, 3.0, s)
 SAM = lambda s: Hand(RED, 33, .55, .16, 2.4, s, False, .93)
-HY = lambda s: Hand(BLUE, 27, .45, 0, 1.9, s, False, .95)
-DB = lambda s: Hand((52, 48, 54), 42, 1.7, -.05, 4.2, s)      # 덕배. 크고 꾹꾹 눌러 씀
+HY = lambda s: Ai(BLUE, 27, .5, 0, 1.9, s, False, .98)
+DB = lambda s: Ai((52, 48, 54), 41, 1.45, 0, 4.2, s)      # 덕배. 크고 꾹꾹 눌러 씀
 def wrap(h, t, w):
     o = []; now = ''
     for q in t.split(' '):
@@ -165,22 +247,78 @@ def wrap(h, t, w):
         if h.width(n) > w and now: o.append(now); now = q
         else: now = n
     return o + [now]
+MARK = {}
+# 선생님 도장. 고무도장에 보라색 잉크. 그때 것처럼 동그란 테 위쪽에 글씨가 둥글게 들어가고 안에 애들 얼굴. 제일 좋은 것만 테가 꽃 모양
+VIO = (100, 60, 150)
+def dojang(im, kind, cx, cy, R, seed):
+    r = random.Random(seed * 5 + 3); Q = 4; S = int(R * K * 2.3) * Q; m = Image.new('L', (S, S), 0); d = ImageDraw.Draw(m); c = S / 2; u = R * K * Q
+    def disc(x, y, a, v): d.ellipse([c + x * u - a * u, c + y * u - a * u, c + x * u + a * u, c + y * u + a * u], fill=v)
+    def ring(x, y, a, w): disc(x, y, a + w / 2, 255); disc(x, y, a - w / 2, 0)
+    def ln(P, w): P = [(c + x * u, c + y * u) for x, y in P]; d.line(P, fill=255, width=int(w * u), joint='curve'); [d.ellipse([x - w * u / 2, y - w * u / 2, x + w * u / 2, y + w * u / 2], fill=255) for x, y in (P[0], P[-1])]
+    if kind == '참':
+        for e, v in ((0, 255), (.048, 0)):
+            disc(0, 0, .86 - e, v)
+            for i in range(12): t = i * math.pi / 6 + .26; disc(.80 * math.cos(t), .80 * math.sin(t), .225 - e, v)
+        ring(0, 0, .80, .028)
+    else: ring(0, 0, .97, .05); ring(0, 0, .86, .022)
+    w = {'참': '참 잘했어요', '보통': '잘했어요', '노력': '좀더 노력하세요'}[kind]; f = ImageFont.truetype(FONT, int(u * (.31 if kind != '노력' else .25))); L = [f.getlength(q) * (.55 if q == ' ' else 1.06) / u for q in w]; rad = .56 if kind != '노력' else .60; a = -math.pi / 2 - sum(L) / rad / 2
+    for q, l in zip(w, L):
+        t = a + l / rad / 2; a += l / rad
+        if q == ' ': continue
+        g = Image.new('L', (int(u * .5), int(u * .5)), 0); ImageDraw.Draw(g).text((u * .25, u * .25), q, font=f, fill=255, anchor='mm', stroke_width=int(u * .013), stroke_fill=255); g = g.rotate(-math.degrees(t) - 90, resample=Image.BICUBIC); m.paste(255, (int(c + rad * math.cos(t) * u - u * .25), int(c + rad * math.sin(t) * u - u * .25)), g)
+    def head(x, y, a, who, mood):
+        ring(x, y, a, .034)
+        if who == '남':      # 챙 달린 모자
+            d.pieslice([c + (x - a * 1.06) * u, c + (y - a * 1.12) * u, c + (x + a * 1.06) * u, c + (y + a * .72) * u], 180, 360, fill=255); ln([(x - a * 1.36, y - a * .20), (x + a * .2, y - a * .22)], .05); d.pieslice([c + (x - a * .34) * u, c + (y - a * .96) * u, c + (x + a * .34) * u, c + (y - a * .30) * u], 0, 360, fill=0)
+        elif who == '여':      # 단발에 앞머리
+            d.pieslice([c + (x - a * 1.12) * u, c + (y - a * 1.12) * u, c + (x + a * 1.12) * u, c + (y + a * .70) * u], 180, 360, fill=255); [d.rounded_rectangle([c + (x + s * a * 1.0 - a * .17) * u, c + (y - a * .30) * u, c + (x + s * a * 1.0 + a * .17) * u, c + (y + a * .62) * u], int(a * .12 * u), fill=255) for s in (-1, 1)]
+        else: [ln([(x + s * a * .5, y - a * 1.0), (x + s * a * .3, y - a * .72)], .034) for s in (-1, 0, 1)]
+        for s in (-1, 1): ln([(x + s * a * .40, y + a * .02), (x + s * a * .40, y + a * .20)], .046)
+        if mood: ln([(x - a * .36, y + a * .44), (x - a * .16, y + a * .60), (x + a * .16, y + a * .60), (x + a * .36, y + a * .44)], .036)
+        else: ln([(x - a * .30, y + a * .66), (x - a * .1, y + a * .52), (x + a * .1, y + a * .62), (x + a * .30, y + a * .50)], .036); [ln([(x + s * a * .62, y - a * .30), (x + s * a * .24, y - a * .16)], .034) for s in (-1, 1)]; [ln([(x + a * (1.24 + .22 * i), y - a * (.42 - .3 * i)), (x + a * (1.32 + .22 * i), y - a * (.18 - .3 * i))], .046) for i in (0, 1)]
+    if kind == '참': head(-.255, .235, .235, '남', True); head(.275, .235, .235, '여', True)
+    elif kind == '보통': head(0, .19, .31, '여', True)
+    else: head(-.03, .27, .29, '민', False)
+    m = m.rotate(r.uniform(-15, 13), resample=Image.BICUBIC).resize((S // Q, S // Q), Image.LANCZOS); z = m.size[0]
+    # 잉크가 고르게 안 묻음. 한쪽이 흐리고 군데군데 빠짐
+    n1 = Image.effect_noise((z, z), 90).filter(ImageFilter.GaussianBlur(.9)); n2 = Image.effect_noise((max(2, z // 26), max(2, z // 26)), 120).resize((z, z), Image.BICUBIC); t = r.uniform(0, 6.28); p, q1, q2 = m.load(), n1.load(), n2.load()
+    for y in range(z):
+        for x in range(z):
+            if p[x, y]: side = .5 + ((x / z - .5) * math.cos(t) + (y / z - .5) * math.sin(t)); k = .62 + .5 * side + (q1[x, y] - 128) / 150 + (q2[x, y] - 128) / 300; p[x, y] = int(p[x, y] * max(.10, min(.94, k)))
+    o = Image.new('RGBA', (z, z), VIO + (0,)); o.putalpha(m); im.alpha_composite(o, (int(cx * K - z / 2), int(cy * K - z / 2)))
+def nalssi(im, t, n):      # 날씨 칸. 할 말이 많으면 글씨를 줄여서 욱여넣음. "해무리"라고 적으면 해랑 동그라미를 그림
+    ring = '해무리' in t; t = t.replace('해무리', '').strip(' ,'); h = Ai(PEN, 40, .9, 0, 3.0, n * 7 + 3); wide = h.width(t); room = 186
+    if wide <= room: x = h.write(im, 546, 85, t)
+    elif wide <= room * 1.5: h.size = 40 * room / wide; h.w = 2.8; x = h.write(im, 544, 83, t)
+    else:
+        w = t.split(' '); i = min(range(1, len(w)), key=lambda i: abs(len(' '.join(w[:i])) - len(' '.join(w[i:])))) if len(w) > 1 else 1; L = [' '.join(w[:i]), ' '.join(w[i:])]; h.size = min(27, 27 * room / max(1, max(Ai(PEN, 27, .9, 0, 3, 1).width(q) for q in L))); h.w = 2.6; [h.write(im, 544, 68 + 29 * j, q) for j, q in enumerate(L)]; x = 730
+    if ring:
+        q = ImageDraw.Draw(im, 'RGBA'); r = random.Random(n + 40); cx, cy = x + 42, 72; s = oval(cx, cy, 9, 9, 14); shade(im, s, (250, 110, 60), r, 190, 4); pen(q, s, (240, 90, 50), 2.6, r, .4); [pen(q, [(cx + 13 * math.cos(a), cy + 13 * math.sin(a)), (cx + 18 * math.cos(a), cy + 18 * math.sin(a))], (250, 110, 60), 2.6, r, .3) for a in (.2, 1.2, 2.3, 3.3, 4.3, 5.4)]; pen(q, oval(cx, cy, 27, 25, 26), (230, 120, 70), 2.8, r, .7); pen(q, oval(cx, cy, 30, 28, 26), (120, 150, 210), 2.2, r, .7)
+def body(n, d):      # 날짜 칸이랑 본문. 씨앗이 정해져 있어서 다시 불러도 글자 자리가 똑같음
+    im = page(); h = ME(n * 31 + 1); a = d.get('날', '0 0 월').split(); h2 = Ai(PEN, 40, .9, 0, 3.0, n * 7); h2.write(im, 124 - h2.width(a[0]) / 2, 85, a[0]); h2.write(im, 236 - h2.width(a[1]) / 2, 85, a[1]); h2.write(im, 352 - h2.width(a[2]) / 2, 85, a[2]); nalssi(im, d.get('날씨', ''), n); y = 1
+    for para in d['글'].split('/'):
+        for q in wrap(h, para.strip(), PW - 104): h.write(im, 50, TOP + GAP * y - 9, q, h.r.uniform(-.006, .004)); y += 1
+    return im, h, y
+BIG = {1: 4}      # 가까이 들여다볼 쪽은 이만큼 크게 그린 다음 줄임. 큰 것은 KEUN 폴더에 따로 남김
 def day(n, d):
     if '글' in d:
-        im = page(); h = ME(n * 31 + 1); a = d.get('날', '0 0 월').split(); h2 = Hand(PEN, 40, 1.1, 0, 3.0, n * 7); h2.write(im, 124 - h2.width(a[0]) / 2, 85, a[0]); h2.write(im, 236 - h2.width(a[1]) / 2, 85, a[1]); h2.write(im, 352 - h2.width(a[2]) / 2, 85, a[2]); h2.write(im, 546, 85, d.get('날씨', ''))
-        y = 1
-        for para in d['글'].split('/'):
-            for q in wrap(h, para.strip(), PW - 104): h.write(im, 50, TOP + GAP * y - 9, q, h.r.uniform(-.006, .004)); y += 1
-        used = y; f = DRAW.get(n); 
+        global K; k0 = K; K = k0 * BIG.get(n, 1); im, h, y = body(n, d); f = DRAW.get(n); MARK[n] = h.mark
         if f: f(im, TOP + GAP * (y - 1) + 26, random.Random(n))
+        K = k0
+        if n in BIG:
+            if os.environ.get('KEUN'): im.save(os.path.join(os.environ['KEUN'], f'큰일기{n}.png'))
+            im = im.resize((int(PW * K), int(PH * K)), Image.LANCZOS)
         grain(im).save(os.path.join(OUT, f'일기{n}.png')); print(n, '일기', y - 1, '줄')
     if '빨강' in d:
-        im = page(); h = SAM(n * 13 + 2); L = wrap(h, d['빨강'], PW - 250); y = PH - 40 - 46 * (len(L) - 1)
+        im = page(); h = SAM(n * 13 + 2); L = wrap(h, d['빨강'], PW - 270); y = PH - 40 - 46 * (len(L) - 1)
         for i, q in enumerate(L): h.write(im, 56, y + 46 * i, q, -.012)
-        q = ImageDraw.Draw(im, 'RGBA'); r = random.Random(n + 9); cx, cy = PW - 112, PH - 74; pen(q, oval(cx, cy, 50, 50, 40), RED, 4, r, .5); pen(q, oval(cx, cy, 43, 43, 40), RED, 2, r, .4); g = ImageFont.truetype(FONT, int(50 * K)); t = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(t).text((cx * K, cy * K), '검', font=g, fill=RED + (225,), anchor='mm', stroke_width=int(1.4 * K), stroke_fill=RED + (225,)); t = t.rotate(-9 + n * 3 % 14, center=(cx * K, cy * K), resample=Image.BICUBIC); im.alpha_composite(t); a = im.split()[3]; nz = Image.effect_noise(im.size, 90).filter(ImageFilter.GaussianBlur(1.1)).point(lambda v: 255 if v > 104 else 170); im.putalpha(ImageChops.multiply(a, nz)); im.save(os.path.join(OUT, f'빨강{n}.png'))
+        q = ImageDraw.Draw(im, 'RGBA'); r = random.Random(n + 9)
+        for x0, y, x1, w in MARK.get(n, []):      # 틀린 글자에 줄을 긋고 위에 고쳐 써 줌
+            pen(q, [(x0 - 3, y - 13), (x1 + 3, y - 19)], RED, 2.6, r, .5); g2 = SAM(n * 7 + 1); g2.size = 25; g2.write(im, (x0 + x1) / 2 - g2.width(w) / 2, y - 37, w)
+        im.save(os.path.join(OUT, f'빨강{n}.png')); s = page(); dojang(s, d.get('도장', '참'), PW - 112, PH - 100, 77, n); s.crop([int(v * K) for v in (PW - 208, PH - 196, PW - 16, PH - 4)]).save(os.path.join(OUT, f'도장{n}.png'))      # 도장은 게임에서 꾹 찍으니 따로. 가운데가 (PW - 112, PH - 100), 한 변 192
     im = page(); h = ME(n * 17 + 5); q = ImageDraw.Draw(im, 'RGBA'); r = random.Random(n * 5); t = d.get('회사', ''); x = 126
     for part in t.split('|'):      # 앞에 -가 붙으면 줄을 긋고 고쳐 씀
-        cut = part.startswith('-'); part = part.lstrip('-'); x2 = Hand(PEN, 50, 1.1, 0, 3.4, n * 3 + len(part)).write(im, x, 112, part)
+        cut = part.startswith('-'); part = part.lstrip('-'); x2 = Ai(PEN, 50, .95, 0, 3.4, n * 3 + len(part)).write(im, x, 112, part)
         if cut: pen(q, [(x - 6, 92), (x2 + 4, 86)], PEN, 3.4, r); pen(q, [(x - 2, 100), (x2, 98)], PEN, 3, r)
         x = x2 + 22
     for i, w in enumerate(d.get('줄', '번 돈|쓴 돈|남은 돈|오락기까지').split('|')): h.write(im, 122, TOP + GAP * (i * 2 + 2) - 11, w)
@@ -208,14 +346,16 @@ def dr(n):
 _g = os.path.join(H, 'iyagi', 'ilgi_dr.py')
 if os.path.exists(_g): exec(compile(open(_g, encoding='utf-8').read(), _g, 'exec'))
 
-if __name__ == '__main__':
-    days = {}; now = None; src = os.environ.get('ILGI', os.path.join(RES, '일기.txt'))
-    for s in open(src, encoding='utf-8').read().splitlines():
+def read():
+    days = {}; now = None
+    for s in open(os.environ.get('ILGI', os.path.join(RES, '일기.txt')), encoding='utf-8-sig').read().splitlines():
         s = s.strip()
         if not s or s[0] == '#': continue
         if s.startswith('=='): now = int(s[2:].strip()); days[now] = {}
         else: a, b = s.split(':', 1); days[now][a.strip()] = b.strip()
-    want = [int(v) for v in sys.argv[2:]]
+    return days
+if __name__ == '__main__':
+    days = read(); want = [int(v) for v in sys.argv[2:]]
     if not want: desk(); book(); nums(); cover()
     for n in days:
         if not want or n in want: day(n, days[n])

@@ -144,10 +144,10 @@ public partial class Iyagi
         else { O(1, 0, .27f, .094f, .092f); var a = new float[12]; for (int i = 0; i < 6; i++) { a[i * 2] = .032f * Mathf.Sin(i * 1.2566f); a[i * 2 + 1] = .27f + .032f * Mathf.Cos(i * 1.2566f); } L(0, a); for (int i = 0; i < 5; i++) L(0, a[i * 2], a[i * 2 + 1], .088f * Mathf.Sin(i * 1.2566f), .27f + .086f * Mathf.Cos(i * 1.2566f)); L(1, -.150f, .20f, -.112f, .222f); L(1, -.158f, .24f, -.116f, .250f); } return o;
     }
 
-    // ── 널어 놓기 ── 가운데 철봉에 집게로. 앞에 상자 하나
+    // ── 널어 놓기 ── 철봉 셋에 하나씩 집게로. 앞에 상자 하나
     void TiGeolgi()
     {
-        Jwapan("티", 9.90f, 3.35f, 270); var red = Cm(new Color32(220, 70, 60, 255), .5f); var blue = Cm(new Color32(70, 130, 200, 255), .5f); tees.Clear(); int i = 0; foreach (var n in new[] { "보라", "동수", "지혜" }) { var o = Ot.Make(TiOf(n), .90f); o.Pegs(i % 2 == 0 ? red : blue); o.Hang(new Vector3(11.385f, Here_ + 1.225f, 3.90f - .55f * i), Quaternion.Euler(0, 90, 0)); left.Add(o.gameObject); tees[n] = o.transform; i++; }
+        Jwapan("티", -5.515f, -3.50f, 90); var bo = new[] { (-2.10f, 1.62f), (-3.50f, 1.28f), (-4.90f, .96f) }; var red = Cm(new Color32(220, 70, 60, 255), .5f); var blue = Cm(new Color32(70, 130, 200, 255), .5f); tees.Clear(); int i = 0; foreach (var n in new[] { "보라", "동수", "지혜" }) { var o = Ot.Make(TiOf(n), .90f); o.Pegs(i % 2 == 0 ? red : blue); o.Hang(new Vector3(-6.985f, bo[i].Item2 - .055f, bo[i].Item1), Quaternion.Euler(0, 270, 0)); left.Add(o.gameObject); tees[n] = o.transform; i++; }
     }
 
     // ── 입히기 ── 흰 옷으로 구운 그림에 칠한 티를 얹음. drip은 물감이 흘러내린 만큼

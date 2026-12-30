@@ -55,6 +55,12 @@ Material:
     - _Powder: 0
     - _Vivid: 1.25
     m_Colors:
+    - _Dari0: {r: 0, g: 0, b: 0, a: 0}
+    - _Dari1: {r: 0, g: 0, b: 0, a: 0}
+    - _DariD0: {r: 0, g: 0, b: 0, a: 0}
+    - _DariD1: {r: 0, g: 0, b: 0, a: 0}
+    - _DariN0: {r: 0, g: 0, b: 0, a: 0}
+    - _DariN1: {r: 0, g: 0, b: 0, a: 0}
     - _FaceShade: {r: 0.78, g: 0.6, b: 0.65, a: 1}
     - _LineColor: {r: 0.19999996, g: 0.13299996, b: 0.12199997, a: 1}
     - _LitTint: {r: 1.02, g: 0.95, b: 0.87, a: 1}
