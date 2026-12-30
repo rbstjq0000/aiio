@@ -69,7 +69,7 @@ public class Dudeoji : Gige
 
     bool Smack(Mole q, bool byFist)
     {
-        if (q.helm) { q.helm = false; q.hp--; q.s = 0; q.stay += .25f; Snd(Kkang, .8f, R(.95f, 1.05f)); Spray(q.t.position + Vector3.up * .2f, Vector3.up * .6f, .5f, 6, .02f, .3f, new Color(1, .95f, .6f, 1), false); var h = Chu("duhat"); h.SetPositionAndRotation(q.hat.position, q.hat.rotation); StartCoroutine(Fly(h, byFist)); if (byFist) { sore = 1.4f; Say("아야!", "으, 딱딱해."); } return true; }
+        if (q.helm) { q.helm = false; q.hp--; q.s = 0; q.stay += .25f; Snd(Kkang, .8f, R(.95f, 1.05f)); Spray(q.t.position + Vector3.up * .2f, Vector3.up * .6f, .5f, 6, .02f, .3f, new Color(1, .95f, .6f, 1), false); var h = Chu("duhat"); h.SetPositionAndRotation(q.hat.position, q.hat.rotation); StartCoroutine(Fly(h, byFist)); if (byFist) { sore = 1.4f; Say("아야!", "아, 얘 모자 썼잖아!"); } return true; }
         q.st = 3; q.hit = 0; hits++; combo++; Snd(Ppyong, .9f, 1 + Mathf.Min(combo, 14) * .025f); var p = q.t.position + Vector3.up * .19f; for (int i = 0; i < 6; i++) { float a = i * 1.047f; Spray(p, new Vector3(Mathf.Cos(a), .7f, Mathf.Sin(a)) * .55f, .05f, 1, .028f, .32f, new Color(1, .86f, .25f, 1), false); } return true;
     }
     IEnumerator Fly(Transform h, bool l) { var v = transform.TransformDirection(V(l ? .7f : R(-.9f, .9f), .2f, 1.9f)); for (float x = 0; x < .8f; x += dt) { v.y -= 9.8f * dt; h.position += v * dt; h.Rotate(500 * dt, 300 * dt, 0); if (h.position.y < .03f) break; yield return null; } if (h) Destroy(h.gameObject); }
@@ -78,13 +78,13 @@ public class Dudeoji : Gige
 
     protected override IEnumerator Do()
     {
-        if (Poor(100, "백 원 없네.", "아, 백 원.")) { yield return W(.9f); yield break; } Hud(true); yield return Step_(A(0, -.475f), Yaw_(-transform.forward), .25f); Eye(A(1.0f, -.70f, 1.82f), A(-.01f, -.05f, .76f), 42); yield return Coins(100, A(.206f, -.30f, .28f), 0); yield return Over(.15f, u => Loose_(0));
+        if (Poor(100, "백 원 없네.", "아까 백 원 어디다 썼지.")) { yield return W(.9f); yield break; } Hud(true); yield return Step_(A(0, -.475f), Yaw_(-transform.forward), .25f); Eye(A(1.0f, -.70f, 1.82f), A(-.01f, -.05f, .76f), 42); yield return Coins(100, A(.206f, -.30f, .28f), 0); yield return Over(.15f, u => Loose_(0));
         // 방망이 집기
-        me.Go(Lean_(0), 3.4f); var g0 = ham.position; yield return Over(.30f, u => { me.reach2 = Vector3.Lerp(me.reach2, g0, 1); me.reachW2 = Ease(u); }); held = true; Momjit.Crisp(me, .7f); Snd("tok", .3f, 1.5f); ham.SetParent(null, true); hits = combo = 0; swing = sp = sore = punch = 0; cur = new Vector2(0, 0); foreach (var q in m) { q.st = 0; q.up = 0; q.helm = false; } num.color = left.color = Lit; bg.volume = .55f; bg.pitch = 1; bg.Play(); t.talk.Hint("마우스", "겨누기", "왼쪽 단추", "내려치기", "Space", "왼 주먹"); Goal("두더지", "마리", 30, 42, 54); shade.gameObject.SetActive(true);
+        me.Go(Lean_(0), 3.4f); var g0 = ham.position; yield return Over(.30f, u => { me.reach2 = Vector3.Lerp(me.reach2, g0, 1); me.reachW2 = Ease(u); }); held = true; Momjit.Crisp(me, .7f); Snd("tok", .3f, 1.5f); ham.SetParent(null, true); hits = combo = 0; swing = sp = sore = punch = 0; cur = new Vector2(0, 0); foreach (var q in m) { q.st = 0; q.up = 0; q.helm = false; } num.color = left.color = Lit; bg.volume = .55f; bg.pitch = 1; bg.Play(); t.talk.Hint("마우스", "겨누기", "왼쪽 단추", "내려치기", "Space", "주먹으로 치기"); Goal("두더지", "마리", 30, 42, 54); shade.gameObject.SetActive(true);
         const float Len = 40; float s = -1.2f, next = 0, tired = 0; int misses = 0, late = 0; bool rush = false; float robT = 0; Mole robM = null; float skill = Skill; for (int i = 3; i > 0; i--) { Snd(Beep(0), .8f); left.text = i.ToString(); num.text = "00"; float w = 0; while (w < .4f) { w += dt; Hands(false); yield return null; } } Snd(Beep(12), 1); s = 0;
         while (s < Len)
         {
-            yield return null; s += dt; float k = s / Len; if (s > Len - 10 && !rush) { rush = true; bg.pitch = 1.28f; Say("으아, 막 나온다!", "몰려온다!"); }
+            yield return null; s += dt; float k = s / Len; if (s > Len - 10 && !rush) { rush = true; bg.pitch = 1.28f; Say("으아, 왜 이렇게 많아!", "야, 좀 천천히 나와!"); }
             if ((next -= dt) < 0) { int n = rush && Random.value < .55f || k > .4f && Random.value < .22f ? 2 : 1; for (int i = 0; i < n; i++) { var l = System.Array.FindAll(m, q => q.st == 0 && q.up < .05f); if (l.Length > 0) Rise(l[Random.Range(0, l.Length)], Mathf.Lerp(1.05f, .52f, k) * R(.85f, 1.2f), k > .2f && Random.value < .20f); } next = (rush ? .52f : Mathf.Lerp(.95f, .60f, k)) * R(.8f, 1.2f); }
             foreach (var q in m)
             {
@@ -140,7 +140,7 @@ public class Dolju : Gige
 
     protected override IEnumerator Do()
     {
-        if (Poor(100, "백 원 없네.", "백 원만 있었어도.")) { yield return W(.9f); yield break; }
+        if (Poor(100, "아, 이거 한번 쳐야 되는데.", "백 원만 있었어도.")) { yield return W(.9f); yield break; }
         Hud(true); var F = -transform.forward; float face = Yaw_(F); int tries = 0; bool up = true; float cy = Kid; var N = transform.right; var mj = me.GetComponentInChildren<Momjit>();
         Vector3 Fl(float q) { var w = A(0, q); w.y = Rise(q); return w; }
         void Cam(float p, float shakeK = 0, float push = 0) { cy = Mathf.Lerp(cy, p, 1 - Mathf.Exp(-9 * Mathf.Max(dt, .0001f))); float far = Mathf.Max(0, -cy - .60f), mid = Mathf.Lerp(cy, Hy, .5f); var e = A(1.92f + far * .60f - push, mid - .30f, 1.18f) + UnityEngine.Random.insideUnitSphere * shakeK; Eye(e, A(0, mid + .02f, 1.00f - far * .05f), 36); }
@@ -149,7 +149,7 @@ public class Dolju : Gige
             // 동전, 공 내려오기
             yield return Step_(A(.10f, -.40f), face, tries == 0 ? .35f : .3f); Cam(Kid);
             if (up) { yield return Coins(100, A(.17f, .03f, .62f), 0); yield return Over(.12f, u => Loose_(0)); num.color = best.color = On_; num.text = "000"; Lamps(0); Snd(Chain, .7f); yield return Over(.4f, u => { drop = 1 - Ease(u); Hang_(); Cam(Kid); }); om = 40; up = false; }
-            t.talk.Hint("마우스", "주먹", "A D", "물러나기, 달리기", "Space", "뛰기", "오른쪽 단추", "날라차기"); Goal("펀치", "점", 480, 680, 860); if (tries == 0) Say("좋아.", "비켜 봐.");
+            t.talk.Hint("마우스", "주먹 뻗기", "A D", "물러나기, 달리기", tries == 0 ? "Space" : "오른쪽 단추", tries == 0 ? "뛰기" : "날라차기"); Goal("펀치", "점", 480, 680, 860);
             float p = -.40f; yield return Over(.28f, u => { p = Mathf.Lerp(-.40f, Kid, Ease(u)); T.position = Fl(p); me.Go(Ready_, 4); Swing(); Cam(p); });
             if (mj) { mj.Want[0] = mj.Want[1] = Momjit.Fist; mj.crisp = .9f; }
             // o는 어깨에서 주먹까지(앞, 위), vel은 주먹 빠르기(m/s)
@@ -167,7 +167,7 @@ public class Dolju : Gige
                 vr = Mathf.Max(v, vr - 7 * dt); float wall = kt >= 0 ? -.44f : -.50f; if (p >= wall) { p = wall; if (v > 1.9f && kt < 0 && !stuck && gone <= 0) { v = 0; T.position = Fl(p); whiff = true; Snd("kung", .5f, 1.2f); Say("악!", "아야!"); break; } v = Mathf.Min(v, 0); }
                 if (jump && hop <= 0) { hv = 1.95f; hop = .001f; Snd("sabak", .4f, 1.3f); } if (hop > 0) { hv -= 9.8f * dt; hop += hv * dt; if (hop <= 0) { hop = 0; Snd("tok", .3f, .8f); } } me.hop = hop; T.position = Fl(p);
                 // 날라차기
-                if (right && kt < 0) { if (v > .8f) { kt = 0; hv = Mathf.Max(hv, 1.7f); hop = Mathf.Max(hop, .001f); Say("이얏!", "받아라!"); } else Say("달려가면서 차야지."); }
+                if (right && kt < 0) { if (v > .8f) { kt = 0; hv = Mathf.Max(hv, 1.7f); hop = Mathf.Max(hop, .001f); Say("이얏!", "받아라!"); } else Say("아, 뛰어가면서 차야 되는데."); }
                 if (kt >= 0)
                 {
                     float k0 = kt; kt += dt; me.Go(Kick_, 7, .7f); me.reachW = Mathf.MoveTowards(me.reachW, 0, dt * 12); Cam(p); if (k0 < .14f && kt >= .14f) { float off = Mathf.Abs(Hy - p - .56f); if (off > .24f) { whiff = true; Snd("hwik", .6f, .8f); break; } score = Mathf.Clamp(Mathf.RoundToInt(999 * (.58f + .24f * Mathf.Clamp01(v / 2.8f) + .18f * Mathf.Clamp01(hop / .12f)) * (off < .10f ? 1 : Mathf.Lerp(.95f, .5f, (off - .10f) / .14f)) * 1.12f * R(.96f, 1.03f)), 40, 999); hit = true; power = 1; break; }
@@ -201,11 +201,11 @@ public class Dolju : Gige
                 me.hop = 0; me.Go(Acting.Stand, 3); if (mj) { mj.Want[0] = mj.Want[1] = Momjit.Auto; mj.crisp = 0; } if (kicked) { var door = new GameObject("아저씨 목소리").transform; door.position = A(.95f, .35f, 1.5f); t.talk.Tell(door, UnityEngine.Random.value < .5f ? "야! 발로 차지 말랬지!" : "누구야! 발로 찬 놈!", false, true); Destroy(door.gameObject, 5); }
                 // 숫자가 올라감. 카메라가 숫자판 쪽으로 스윽
                 float shown = 0, tick = 0, z = 0; var e0 = t.cam.shot; var e1 = A(.80f, -1.70f, 1.50f); var r1 = Quaternion.LookRotation(A(0, -.20f, 1.53f) - e1); while (shown < score) { yield return null; Swing(); z = Mathf.MoveTowards(z, 1, dt * 2.2f); t.cam.shot = new Pose(Vector3.Lerp(e0.position, e1, Ease(z)), Quaternion.Slerp(e0.rotation, r1, Ease(z))); me.reachW = Mathf.MoveTowards(me.reachW, 0, dt * 4); float left = 1 - shown / score; shown = Mathf.Min(score, shown + (90 + 620 * left) * dt); tick -= dt; if (tick < 0) { tick = .05f + .06f * (1 - left); Snd(Beep((int)(shown / 999 * 24) - 4), .7f); } num.text = ((int)shown).ToString("000"); Lamps(shown / 999); me.See(num.transform.position); }
-                num.text = score.ToString("000"); for (int i = 0; i < 4; i++) { num.enabled = i % 2 == 1; Swing(); yield return W(.09f); } num.enabled = true; if (score >= 900) for (int i = 0; i < 6; i++) { Snd(Beep(i % 2 == 0 ? 12 : 17), 1); Lamps(i % 2); yield return W(.12f); } Lamps(score / 999f); me.Face(score >= 680 ? 2 : score < 300 ? 4 : 0); if (score >= 680) me.Go(Acting.Cheer, 3); bool won = Beat("펀치", score, false, "점", 480, 680, 860); Best_(); yield return W(1.3f); if (score < 300 && !won) Say("아, 잘못 때렸어.", "에이, 살살 쳤네.");
+                num.text = score.ToString("000"); for (int i = 0; i < 4; i++) { num.enabled = i % 2 == 1; Swing(); yield return W(.09f); } num.enabled = true; if (score >= 900) for (int i = 0; i < 6; i++) { Snd(Beep(i % 2 == 0 ? 12 : 17), 1); Lamps(i % 2); yield return W(.12f); } Lamps(score / 999f); me.Face(score >= 680 ? 2 : score < 300 ? 4 : 0); if (score >= 680) me.Go(Acting.Cheer, 3); bool won = Beat("펀치", score, false, "점", 480, 680, 860); Best_(); yield return W(1.3f); if (score < 300 && !won) Say("방금은 살살 친 거야.", "나 신발이 미끄러졌어.");
             }
             else if (whiff) { if (mj) { mj.Want[0] = mj.Want[1] = Momjit.Auto; mj.crisp = 0; } if (kicked) yield return Tumble(F * .6f, false, "으악!", "어어!"); else { me.reachW = 0; me.Go(Acting.Low, 4); yield return W(.7f); me.Go(Acting.Stand, 2.6f); me.hop = 0; yield return W(.3f); } }
             me.Face(0); me.reachW = 0; tries++; if (whiff) me.Off();
-            t.talk.Hint("E", hit ? "한 번 더 100원" : "다시", "Esc", "그만하기"); float wait = 0; bool more = false; while (true) { yield return null; wait += dt; Swing(); if (Pad.Use || Pad.Click) { more = true; break; } if (Pad.Back || Pad.Move.sqrMagnitude > .3f && wait > .4f || Robot && wait > .6f) break; }
+            t.talk.Hint("E", hit ? "한 판 더 100원" : "다시", "Esc", "그만"); float wait = 0; bool more = false; while (true) { yield return null; wait += dt; Swing(); if (Pad.Use || Pad.Click) { more = true; break; } if (Pad.Back || Pad.Move.sqrMagnitude > .3f && wait > .4f || Robot && wait > .6f) break; }
             if (more && hit && Purse.Won < 100) { Say("백 원이 없네.", "돈 다 썼다."); yield return W(.8f); more = false; } if (!more) break; t.talk.Hint(); if (hit) { up = true; yield return Over(.25f, u => { drop = Ease(u); th *= .8f; Hang_(); }); }
         }
         Time.timeScale = 1; if (mj) { mj.Want[0] = mj.Want[1] = Momjit.Auto; mj.crisp = 0; } me.Face(0); me.hop = 0; me.reachW = 0; me.Go(Acting.Stand, 3); yield return Over(.4f, u => { drop = Mathf.Max(drop, Ease(u)); th *= .8f; Hang_(); }); num.color = best.color = Dim; Lamps(0); Hud(false); me.Off();

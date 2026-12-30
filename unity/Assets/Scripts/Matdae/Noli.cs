@@ -23,9 +23,10 @@ public abstract class Noli : Duel
 
     protected virtual int Goal => 2; protected virtual bool Once => false;      // Once면 한 판만 하고 저절로 끝남(운동회를 순서대로 할 때)
     protected void Count() { if (marks != null && marks.Length > 1) for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, Goal, s, i => new Color(1, 1, 1, i < score[w] ? 1 : .22f), 64); } }
+    protected virtual string Tto => "한 판 더";
     protected override IEnumerator Play()
     {
-        hud.TagUp(true); while (true) { if (marks != null && marks.Length > 1 && hud.icons != marks) { icons = hud.icons; hud.icons = marks; } score[0] = score[1] = 0; Count(); me.Face(0); him.Face(0); yield return Match(); bouts++; if (story) winner = score[0] > score[1] ? 0 : score[0] < score[1] ? 1 : -1; if (Once || story) yield break; phase = "끝"; talk.Hint("E", "한 판 더", "Esc", "그만하기"); while (!Pad.Use) yield return null; talk.Hint(); }
+        hud.TagUp(true); while (true) { if (marks != null && marks.Length > 1 && hud.icons != marks) { icons = hud.icons; hud.icons = marks; } score[0] = score[1] = 0; Count(); me.Face(0); him.Face(0); yield return Match(); bouts++; if (story) winner = score[0] > score[1] ? 0 : score[0] < score[1] ? 1 : -1; if (Once || story) yield break; phase = "끝"; talk.Hint("E", Tto, "Esc", "그만"); while (!Pad.Use) yield return null; talk.Hint(); NolSeong.Geodwo(); }
     }
     protected abstract IEnumerator Match();
     protected override void Clean() { if (icons != null) { hud.icons = icons; icons = null; } Wipe(); hud.TagUp(false); }
@@ -35,8 +36,8 @@ public abstract class Noli : Duel
     protected virtual void Side(float sec) => cam.To(new Vector3(0, .84f, -1.85f), new Vector3(0, .42f, 0), 38, sec);
     protected IEnumerator Result(int w, string big, string[] his)
     {
-        phase = "끝남"; Eye(false); Side(0); step[0] = step[1] = 0; if (w < 0) { hud.Big(big ?? "비겼다", 1.8f, Cream); Snd("ting", .6f); Say(1, his); yield return new WaitForSeconds(2); yield break; }
-        var b = Body(w); var o = Body(1 - w); hud.Big(big ?? (w == 0 ? "이겼다" : "졌다"), 2, w == 0 ? Gold : Pale); Snd(w == 0 ? "win" : "lose", .8f); b.Go(Acting.Cheer, 3, .5f); b.Face(2); o.Go(Acting.Sulk); o.Face(4); b.See(o.Head.position); o.See(b.Head.position); StartCoroutine(Hop(b, 3)); yield return new WaitForSeconds(1.35f); Say(1, his); yield return new WaitForSeconds(1.5f);
+        phase = "끝남"; Eye(false); Side(0); step[0] = step[1] = 0; if (w < 0) { hud.Big(big ?? "비겼다", 1.8f, Cream); Snd("ting", .6f); if (his != null) Say(1, his); else Malhae(1, "비김", true); yield return new WaitForSeconds(2); yield break; }
+        hud.Big(big ?? (w == 0 ? "이겼다!" : "졌다"), 2, w == 0 ? Gold : Pale); Snd(w == 0 ? "win" : "lose", .8f); Igijim(w); yield return Kkeutmal(w, his);
     }
 
     // 두는 손. 어디로 옮길지(판 위 미터)랑 누를지. 덕배도 시험도 이걸 부름. skill 0~1

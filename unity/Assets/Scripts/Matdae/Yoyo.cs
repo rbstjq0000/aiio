@@ -10,7 +10,7 @@ public class Yoyo : Noli
 {
     public Material stringMat; [HideInInspector] public YoyoRule rule; [HideInInspector] public string now = ""; [HideInInspector] public int trick, stage_n; Cord cord; readonly Transform[] yo = new Transform[2]; readonly Vector3[] line = new Vector3[9]; int who; Vector3 h; float want, need, val, jam, open, miss = .5f, tick, seen, since; bool ok, leads; int ban, done; string tagWas; readonly Hwik hwik = new Hwik(); readonly Jjon jj = new Jjon(250, 8, .30f, .055f); Vector3 g;
     static readonly string[] Name_ = { "내리고 올리기", "잠재우기", "강아지 산책", "세계일주" };
-    protected override string[] Hello => new[] { "요요 새로 샀다. 기술 따라 하기 하자.", "너 강아지 산책 할 줄 아나?" }; protected override string[] Again => new[] { "나 줄 새로 갈았다.", "줄 새로 감았다. 와." }; protected override Acting.Pose Rest => Acting.Stand; protected override int Goal => 3; protected override float Big => 1.05f; protected override Vector3 Arm => new Vector3(.17f, -.33f, .02f); const float Fat = 1.45f;
+    protected override string[] Hello => new[] { "야, 나 요요 샀다. 베어링 들어간 거다.", "너 강아지 산책 할 줄 아냐? 나는 된다." }; protected override string[] Again => new[] { "나 줄 새로 갈았다. 다시 해.", "야, 나 세계일주 이제 열 바퀴 된다." }; protected override Acting.Pose Rest => Acting.Stand; protected override int Goal => 3; protected override float Big => 1.05f; protected override Vector3 Arm => new Vector3(.17f, -.33f, .02f); const float Fat = 1.45f;
     float Sg => who == 0 ? 1 : -1; Vector3 S(Vector3 p) => new Vector3(p.x * Sg, p.y, p.z * Sg); Vector3 Home => who == 0 ? new Vector3(-.40f, .72f, -.075f) : new Vector3(-.47f, .68f, -.10f);
 
     protected override void Set() { for (int w = 0; w < 2; w++) { yo[w] = Part("yo" + w, Vector3.zero); yo[w].localScale = Vector3.one * (YoyoRule.R / .0283f * Fat); yo[w].gameObject.SetActive(false); var b = new MaterialPropertyBlock(); b.SetColor("_BaseColor", new Color(.74f, .74f, .74f)); yo[w].GetComponent<Renderer>().SetPropertyBlock(b); } cord = new Cord(stage, stringMat, line.Length, 6); }
@@ -47,47 +47,49 @@ public class Yoyo : Noli
     string Say_(float v) => trick == 0 ? $"{v:0}번" : trick == 1 ? $"{v:0.0}초" : trick == 2 ? $"{v * 100:0}센티" : $"{Mathf.Floor(v):0}바퀴";
     protected override IEnumerator Match()
     {
-        phase = "준비"; now = ""; stage_n = 0; ban = -1; score[0] = score[1] = Goal; Count(); me.Go(Acting.Stand); him.Go(Acting.Stand); Eye(true); son.Hide(); See(1, .5f); Say(1, met ? "하던 대로. 셋 깎이면 끝." : "먼저 하는 사람이 정하고 따라 하는 거다. 셋 깎이면 끝."); met = true; yield return new WaitForSeconds(1.6f); int f = Random.value < .6f ? 0 : 1; trick = 0;
+        phase = "준비"; now = ""; stage_n = 0; ban = -1; score[0] = score[1] = Goal; Count(); me.Go(Acting.Stand); him.Go(Acting.Stand); Eye(true); son.Hide(); See(1, .5f); Malhae(1, "준비", true); met = true; yield return new WaitForSeconds(1.6f); int f = Random.value < .6f ? 0 : 1; trick = 0;
         while (score[0] > 0 && score[1] > 0)
         {
             stage_n++; if (f == 1 || trick == ban) do trick = Random.Range(0, 4); while (trick == ban); leads = true; need = Min_[trick]; if (f == 1) want = Aim_(1 - miss); yield return Try(f);
             if (!ok) { last = $"{(f == 0 ? "나" : "덕배")} {Name_[trick]} 못 함, 차례 넘어감"; f = 1 - f; continue; }
-            float v = trick == 0 ? done : trick == 3 ? Mathf.Floor(since) : since; hud.Big(Say_(v) + "!", 1, f == 0 ? Gold : Pale); if (f == 0) Say(1, v > Aim_(1) ? "와, 뭐야 그거." : "그 정도는 나도 하지."); else Say(1, "너도 해 봐.", "이만큼 해 봐."); yield return new WaitForSeconds(1.1f);
+            float v = trick == 0 ? done : trick == 3 ? Mathf.Floor(since) : since; hud.Big(Say_(v), 1, f == 0 ? Gold : Pale); if (f == 1) Mal(1, "잘함", .55f); else if (v > Aim_(1)) Mal(1, "내기록큼", .9f); else Mal(1, "내기록", .5f); yield return new WaitForSeconds(1.1f);
             leads = false; need = want = v; if (trick == 1) need = want = Mathf.Floor(v * 10) / 10; yield return Try(1 - f); last = $"{(f == 0 ? "나" : "덕배")} {Name_[trick]} {Say_(v)}, 따라 하기 {(ok ? "됨" : "안 됨")}"; ban = trick; if (ok) f = 1 - f; else { score[1 - f]--; Count(); Snd("lose", .3f, 1.4f); } last += $", 남은 것 {score[0]} 대 {score[1]}";
         }
-        int win = score[0] > 0 ? 0 : 1; Off(); hud.Tag(); yield return Result(win, null, win == 0 ? new[] { "내 거 줄이 꼬여서 그래.", "어, 그거 어떻게 했어?" } : new[] { "손을 탁 내려.", "잘 안 되지?" }); miss = Mathf.Clamp(miss + (win == 0 ? -.10f : .10f), .10f, .85f);
+        int win = score[0] > 0 ? 0 : 1; Off(); hud.Tag(); yield return Result(win, null, null); miss = Mathf.Clamp(miss + (win == 0 ? -.10f : .10f), .10f, .85f);
     }
     float Aim_(float k) => trick == 0 ? Mathf.Round(Mathf.Lerp(2, 5, k) + Bell() * .6f) : trick == 1 ? Mathf.Lerp(1.4f, 4.4f, k) + Bell() * .3f : trick == 2 ? Mathf.Lerp(.18f, .75f, k) + Bell() * .05f : Mathf.Max(1, Mathf.Round(Mathf.Lerp(1, 4, k) + Bell() * .5f)) + .05f;
     void See(int w, float sec) { if (w == 0 && trick == 3) cam.To(new Vector3(-.74f, .95f, .05f), new Vector3(-.10f, .74f, -.05f), 78, sec, .1f); else if (w == 0) cam.To(new Vector3(-.70f, .97f, .02f), new Vector3(-.37f, .43f, -.05f), 58, sec, .1f); else cam.To(new Vector3(-.62f, .90f, -.36f), new Vector3(.46f, trick == 3 ? .74f : .60f, -.02f), trick == 3 ? 62 : 58, sec); }
     void Off() { foreach (var t in yo) t.gameObject.SetActive(false); cord.Hide(); son.Hide(); Hush(); }
-    void Tag_(int w) { string s = leads ? w == 0 ? "내가 먼저" : "덕배가 먼저" : Say_(need) + " 넘기기"; hud.Tag(Name_[trick], s); tagWas = s; }
+    // 한 번 주고받을 때마다 말하면 시끄러우니 가끔만
+    void Mal(int w, string when, float p) { if (Random.value < p) Malhae(w, when, true); }
+    void Tag_() { string s = leads ? null : Say_(need); hud.Tag(Name_[trick], s); tagWas = s; }
 
     IEnumerator Try(int w)
     {
-        if (who == 1 && w == 0) StartCoroutine(Let(him)); Off(); who = w; ok = false; h = h0 = g = Home; rule = new YoyoRule { hand = h, p = h }; hwik.Clear(); jj.Clear(); toss = -1; acc = 0; open = 0; val = since = 0; jam = 0; done = 0; bool good = false, told = false, armed = false; string bad = null; See(w, w == 0 ? 0 : .4f); if (w == 0) cam.Cut(); Tag_(w); if (!leads) { hud.Big(Name_[trick], .8f); Snd("ting", .4f); } Paint(); if (w == 1) yield return new WaitForSeconds(.5f); if (w == 0 && leads && !Pad.Hit) want = Aim_(.8f);
+        if (who == 1 && w == 0) StartCoroutine(Let(him)); Off(); who = w; ok = false; h = h0 = g = Home; rule = new YoyoRule { hand = h, p = h }; hwik.Clear(); jj.Clear(); toss = -1; acc = 0; open = 0; val = since = 0; jam = 0; done = 0; bool good = false, told = false, armed = false; string bad = null; See(w, w == 0 ? 0 : .4f); if (w == 0) cam.Cut(); Tag_(); if (!leads) Snd("ting", .4f); Paint(); if (w == 1) yield return new WaitForSeconds(.5f); if (w == 0 && leads && !Pad.Hit) want = Aim_(.8f);
         while (true)
         {
             // 던지기
-            phase = w + "던지기"; now = "던지기"; seenT = 0; hwik.Clear(); void H() { if (leads && done == 0) talk.Hint("왼쪽 단추", trick == 3 ? "누른 채 위로 휙" : "누른 채 아래로 탁", "A D", "기술 바꾸기"); else talk.Hint("왼쪽 단추", trick == 3 ? "누른 채 위로 휙" : "누른 채 아래로 탁"); } if (w == 0) H(); float t = 0; bool stop = false;
+            phase = w + "던지기"; now = "던지기"; seenT = 0; hwik.Clear(); void H() { var q = trick == 3 ? "누른 채 위로 던지기" : "누른 채 내려치기"; if (leads && done == 0) talk.Hint("왼쪽 단추", q, "A D", "기술 바꾸기"); else talk.Hint("왼쪽 단추", q); } if (w == 0) H(); float t = 0; bool stop = false;
             while (true)
             {
-                float dt = Time.deltaTime; t += dt; int s = trick == 3 ? 1 : -1; if (w == 0 && leads && done == 0) { var k = Pad.Kb; int c = Pad.Wheel; if (k != null) { if (k.aKey.wasPressedThisFrame) c = -1; if (k.dKey.wasPressedThisFrame) c = 1; } if (c != 0) { do trick = (trick + c + 4) % 4; while (trick == ban); need = Min_[trick]; want = Aim_(.8f); See(0, .25f); Tag_(0); H(); Snd("fold", .3f, 1.3f); } }
-                Read(dt, s); if (!grip) { armed = true; if (w == 1 || done > 0) h.y = Mathf.Lerp(h.y, Home.y, 1 - Mathf.Exp(-3 * dt)); } Run(dt); if (toss >= 0 && armed) break; if (done > 0 && t > (leads ? 1.6f : 2.4f)) { if (leads && done >= need) stop = true; else bad = "끊겼다!"; break; } yield return null;
+                float dt = Time.deltaTime; t += dt; int s = trick == 3 ? 1 : -1; if (w == 0 && leads && done == 0) { var k = Pad.Kb; int c = Pad.Wheel; if (k != null) { if (k.aKey.wasPressedThisFrame) c = -1; if (k.dKey.wasPressedThisFrame) c = 1; } if (c != 0) { do trick = (trick + c + 4) % 4; while (trick == ban); need = Min_[trick]; want = Aim_(.8f); See(0, .25f); Tag_(); H(); Snd("fold", .3f, 1.3f); } }
+                Read(dt, s); if (!grip) { armed = true; if (w == 1 || done > 0) h.y = Mathf.Lerp(h.y, Home.y, 1 - Mathf.Exp(-3 * dt)); } Run(dt); if (toss >= 0 && armed) break; if (done > 0 && t > (leads ? 1.6f : 2.4f)) { if (leads && done >= need) stop = true; else bad = "끊김"; break; } yield return null;
             }
             if (bad != null) break; if (stop) { ok = true; break; } rule.Throw(toss, tossSide, trick == 3); Snd("whoosh", .25f + .3f * toss, (trick == 3 ? .9f : 1.1f) + .3f * toss); hwik.Clear(); if (w == 1) him.Kick(1, -.6f);
             // 도는 동안. 위로 채고, 올라오면 잡기
-            phase = w + "돌기"; now = "돌기"; seenT = 0; if (w == 0) talk.Hint("위로 탁", "채서 감기", "왼쪽 단추", "손에 올 때 잡기"); float slow = 0;
+            phase = w + "돌기"; now = "돌기"; seenT = 0; if (w == 0) talk.Hint("마우스", "위로 채기", "왼쪽 단추", "잡기"); float slow = 0;
             while (true)
             {
-                float dt = Time.deltaTime; Read(dt, 1); if (rule.at == YoyoRule.At.Sleep && toss >= 0) { if (rule.Tug(toss)) { since = val; Snd("zip", .30f, 1.3f + .4f * toss); jj.Hit(Vector3.down * (.5f + .5f * toss)); if (!good && trick != 0) bad = leads ? "너무 빨랐다!" : trick == 1 ? "모자란다!" : trick == 2 ? "산책이 짧다!" : "덜 돌았다!"; } else if (rule.spin < .16f) bad = "힘이 다 됐다!"; else Snd("rustle", .3f, .8f); }
+                float dt = Time.deltaTime; Read(dt, 1); if (rule.at == YoyoRule.At.Sleep && toss >= 0) { if (rule.Tug(toss)) { since = val; Snd("zip", .30f, 1.3f + .4f * toss); jj.Hit(Vector3.down * (.5f + .5f * toss)); if (!good && trick != 0) bad = leads ? "일찍" : "짧음"; } else if (rule.spin < .16f) bad = "멈춤"; else Snd("rustle", .3f, .8f); }
                 if (grip && !gripWas && rule.at == YoyoRule.At.Up) { if (jam <= 0 && rule.Catch(.13f)) { Snd("clap", .6f, 1.2f); cam.Punch(.25f); jj.Hit(Vector3.up * .7f); Thud(.05f); if (w == 0) Rumble(.5f, .06f); Run(dt); break; } jam = .22f; }
-                Run(dt); val = trick == 1 ? rule.slept : trick == 2 ? rule.rolled : trick == 3 ? Mathf.Max(0, (rule.round + 30) / 360) : done; if (trick != 0 && !good && val >= need) { good = true; if (!leads) { Snd("ting", .6f, 1.3f); hud.Tag(Name_[trick], "지금"); } } if (trick != 0 && (leads || !good) && rule.at == YoyoRule.At.Sleep) { var q = leads ? trick == 3 ? $"{val:0.0}바퀴" : Say_(val) : trick == 1 ? $"{val:0.0} / {need:0.0}초" : trick == 2 ? $"{val * 100:0} / {need * 100:0}센티" : $"{val:0.0} / {need:0}바퀴"; if (q != tagWas) hud.Tag(Name_[trick], tagWas = q); }
+                Run(dt); val = trick == 1 ? rule.slept : trick == 2 ? rule.rolled : trick == 3 ? Mathf.Max(0, (rule.round + 30) / 360) : done; if (trick != 0 && !good && val >= need) { good = true; if (!leads) Snd("ting", .6f, 1.3f); } if (trick != 0 && rule.at == YoyoRule.At.Sleep) { var q = leads ? trick == 3 ? $"{val:0.0}바퀴" : Say_(val) : trick == 1 ? $"{val:0.0} / {need:0.0}초" : trick == 2 ? $"{val * 100:0} / {need * 100:0}센티" : $"{val:0.0} / {need:0}바퀴"; if (q != tagWas) hud.Tag(Name_[trick], tagWas = q); }
                 if (trick == 3 && !told && rule.round > 60) { told = true; slow = .34f; Snd("whoosh", .5f, .7f); } if (slow > 0) { slow -= Real.Dt; pace = slow > 0 ? .45f : 1; }
-                if (rule.falls > 0) { bad = "놓쳤다!"; break; } if (rule.at == YoyoRule.At.Dead) { bad = "멈췄다!"; break; } if (bad == "힘이 다 됐다!") break; yield return null;
+                if (rule.falls > 0) { bad = "놓침"; break; } if (rule.at == YoyoRule.At.Dead) bad = "멈춤"; if (bad == "멈춤") break; yield return null;
             }
-            pace = 1; if (bad != null) break; if (trick == 0) { done++; Thud(.03f); if (leads || done < need) { hud.Big(done + "!", .5f); if (done >= 9) { ok = true; break; } continue; } } ok = true; break;
+            pace = 1; if (bad != null) break; if (trick == 0) { done++; Thud(.03f); if (leads || done < need) { hud.Big(done.ToString(), .5f); if (done >= 9) { ok = true; break; } continue; } } ok = true; break;
         }
-        talk.Hint(); now = ""; phase = w + "끝"; if (ok) { if (!leads) { hud.Big("성공", .9f, w == 0 ? Gold : Pale); Snd("yay", .45f, 1.1f); if (w == 0) Say(1, "어, 하네?", "어, 되네."); else { him.Face(2); Say(1, "오, 됐다.", "봤나?"); } } } else { hud.Big(bad ?? "실패", .9f, w == 0 ? Pale : Gold); Snd("aww", .35f, 1.1f); if (w == 1) { him.Face(4); Say(1, "아, 줄이 짧아서.", "아, 줄 꼬였어."); } else if (Random.value < .6f) Say(1, "힘을 더 줘야지.", "채는 게 늦었다."); }
+        talk.Hint(); now = ""; phase = w + "끝"; if (ok) { if (!leads) { Snd("yay", .45f, 1.1f); if (w == 1) { him.Face(2); Mal(1, "따라함", .5f); } else if (Random.value < .2f) Mal(0, "잘함", 1); else Mal(1, "남잘함", .6f); } } else { Snd("aww", .35f, 1.1f); if (w == 1) { him.Face(4); Mal(1, "아까움", .8f); } else if (Random.value < .2f) Mal(0, "아까움", 1); else if (bad != null) Mal(1, bad, .75f); }
         for (float x = 0; x < .9f; x += Time.deltaTime) { Read(Time.deltaTime, 1); Run(Time.deltaTime); yield return null; } him.Face(0);
     }
     protected override void Wipe() { StopAllCoroutines(); pace = 1; now = ""; Off(); hud.Tag(); him.reachW = 0; }

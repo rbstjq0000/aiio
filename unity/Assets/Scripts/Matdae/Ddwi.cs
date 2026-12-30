@@ -55,7 +55,7 @@ public abstract class Ddwi : Tte
     protected virtual IEnumerator Finale(bool win, string big, System.Func<Kid, bool> glad, string[] says)
     {
         phase = "끝남"; cam.roll = 0; Eye(false); son.Hide(); left.Hide(); var c = Yard; int n0 = 0, n1 = 0; float Lane(bool f) { int q = f ? n0++ : n1++; return (q % 2 == 0 ? -1 : 1) * ((q + 1) / 2) * .46f + (f ? 0 : .23f); } int glads = 0; foreach (var k in kid) if (glad(k)) glads++; bool lone = kid.Count > 4 && glads == kid.Count - 1; for (int i = 0; i < kid.Count; i++) { Settle(kid[i]); kid[i].f.speed = 0; if (kid[i].m.down) Up(kid[i]); kid[i].m.Stand(c + new Vector2(glad(kid[i]) ? .15f : lone ? .55f : -.45f, lone && !glad(kid[i]) ? -(glads - 1) / 2 * .46f - .60f : Lane(glad(kid[i]))), 0); Pose(kid[i], .1f); }
-        cam.To(new Vector3(c.x + 3.3f, 1.2f, .3f + c.y), new Vector3(c.x, .74f, c.y), 42, 0, .4f); hud.Big(big, 1.35f, win ? Gold : Pale); Snd(win ? "win" : "lose", .8f); foreach (var k in kid) { bool up = glad(k); k.a.Go(up ? Acting.Cheer : Acting.Sulk, 3, .5f); k.a.Face(up ? 2 : 4); if (up) StartCoroutine(Hop(k.a, 3)); } yield return new WaitForSeconds(1.4f); Say(1, says); yield return new WaitForSeconds(1.7f);
+        cam.To(new Vector3(c.x + 3.3f, 1.2f, .3f + c.y), new Vector3(c.x, .74f, c.y), 42, 0, .4f); hud.Big(big, 1.35f, win ? Gold : Pale); Snd(win ? "win" : "lose", .8f); Igijim(glad); yield return Kkeutmal(glad, says);
     }
     protected virtual Vector2 Yard => Vector2.zero;
     // 시험 손이 그쪽을 보게 하는 마우스

@@ -47,7 +47,7 @@ public class Talk : MonoBehaviour
     {
         var c = gameObject.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 10;
         var s = gameObject.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1; root = (RectTransform)transform;
-        mark = new Row(this, "표시", 30); hint = new Row(this, "안내", 28); hint.r.anchorMin = hint.r.anchorMax = new Vector2(.5f, 0); hint.r.pivot = new Vector2(.5f, 0); hint.r.anchoredPosition = new Vector2(0, 46);
+        mark = new Row(this, "표시", 32); hint = new Row(this, "안내", 34); hint.r.anchorMin = hint.r.anchorMax = new Vector2(.5f, 0); hint.r.pivot = new Vector2(.5f, 0); hint.r.anchoredPosition = new Vector2(0, 46);
         says = new Say[2];
         for (int i = 0; i < 2; i++)
         {
@@ -68,16 +68,20 @@ public class Talk : MonoBehaviour
     public static int markF; public static string markK = "";      // 마지막으로 띄운 표시. 시험 손이 봄
     public void Mark(Vector3 at, string k, string word)
     {
-        markF = Time.frameCount; markK = k; if (!On(at, out var p)) return;
+        Jeok("표시", k + " " + word); markF = Time.frameCount; markK = k; if (!On(at, out var p)) return;
         mark.Set(k, word); mark.r.anchoredPosition = p + Vector2.up * Mathf.Sin(Time.time * 3) * 3; marked = true;
     }
 
-    public void Hint(params string[] kv) { if (kv.Length > 0) hint.Set(kv); hint.want = kv.Length > 0 ? 1 : 0; }
+    // 시험할 때 화면에 뜬 글을 차례대로 로그에 적음(-geul). 말투 볼 때 씀
+    public static bool jeok; static readonly Dictionary<string, string> jeokWas = new Dictionary<string, string>();
+    [System.Diagnostics.Conditional("MAKCHA_TEST")] public static void Jeok(string k, string s) { if (!jeok || jeokWas.TryGetValue(k, out var w) && w == s) return; jeokWas[k] = s; if (!string.IsNullOrEmpty(s)) Debug.Log($"[글] {Time.time:0.0} {k} {s.Replace("\n", " / ")}"); }
+
+    public void Hint(params string[] kv) { Jeok("안내", string.Join(" | ", kv)); if (kv.Length > 0) hint.Set(kv); hint.want = kv.Length > 0 ? 1 : 0; }
 
     // 말풍선. alone이면 혼잣말이라 꼬리가 없음
     public void Tell(Transform who, string s, bool alone = false, bool tailed = false)
     {
-        var q = says[alone ? 1 : 0]; q.who = who; q.alone = alone; q.left = 1.5f + s.Length * .085f; q.show = 0; q.w.text = s; q.w.fontSize = alone ? 30 : 34;
+        if (jeok) { var f_ = who ? who.GetComponentInParent<FolkAnim>() : null; jeokWas.Remove("말"); Jeok("말", $"<{(f_ ? f_.name : who ? who.name : "혼잣말")}> {s}"); } var q = says[alone ? 1 : 0]; q.who = who; q.alone = alone; q.left = 1.5f + s.Length * .085f; q.show = 0; q.w.text = s; q.w.fontSize = alone ? 30 : 34;
         var z = q.w.GetPreferredValues(s, 600, 0); q.r.sizeDelta = new Vector2(Mathf.Min(z.x, 600) + 72, z.y + 36); q.tail.gameObject.SetActive(!alone || tailed); if (tailed) { q.alone = false; q.left = 1.1f + s.Length * .07f; }
     }
 
@@ -97,7 +101,7 @@ public class Talk : MonoBehaviour
         foreach (var q in says)
         {
             q.left -= Time.deltaTime; q.show = Mathf.MoveTowards(q.show, q.left > 0 ? 1 : 0, Time.deltaTime * 6); q.g.alpha = q.show; if (!q.who) continue;
-            bool on = On(q.who.position + Vector3.up * (q.alone ? .50f : .47f), out var p); if (pinned && q.who == pinned) { on = true; p = pinAt; } if (q.alone && low) p = new Vector2(0, -root.rect.height / 2 + 100); else if (!on) q.g.alpha = 0; float s = Mathf.LerpUnclamped(.7f, 1, Pop(q.show)); q.r.localScale = new Vector3(s, s, 1);
+            bool on = On(q.who.position + Vector3.up * (q.alone ? .50f : .47f), out var p); if (pinned && q.who == pinned) { on = true; p = pinAt; } if (q.alone && low) p = new Vector2(0, -root.rect.height / 2 + 124); else if (!on) q.g.alpha = 0; float s = Mathf.LerpUnclamped(.7f, 1, Pop(q.show)); q.r.localScale = new Vector3(s, s, 1);
             // 화면 밖으로 안 나가게 밀어 넣음. 꼬리는 말한 사람 쪽에 남김
             var half = root.rect.size / 2; float w = q.r.sizeDelta.x / 2; float aside = p.x; if (parted > 1 && !q.alone && p.y > 120) aside = p.x < 0 ? Mathf.Min(p.x, -parted - w) : Mathf.Max(p.x, parted + w); float x = Mathf.Clamp(aside, -half.x + w + 24, half.x - w - 24), y = Mathf.Clamp(p.y + 34, -half.y + 60, half.y - q.r.sizeDelta.y - ((x < 0 ? x - w < left - half.x : x + w > half.x - right) ? roof : 24));
             q.r.anchoredPosition = new Vector2(x, y); q.tail.anchoredPosition = new Vector2(Mathf.Clamp(p.x - x, -w + 50, w - 50), 7);

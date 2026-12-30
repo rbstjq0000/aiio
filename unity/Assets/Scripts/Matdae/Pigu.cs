@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 public class Pigu : Ddwi
 {
     public static float hard = .3f; const float HX = 3.5f, HZ = 2.35f, BR = .15f, G = 7.6f;
-    protected override string[] Hello => new[] { "피구하자! 편은 내가 짰음.", "야, 피구 할래? 덕순이는 깍두기." }; protected override string[] Again => new[] { "이번엔 얼굴 맞아도 안 봐준다.", "피구 한 판 더. 편 그대로." };
+    protected override string[] Hello => new[] { "마침 한 명 모자랐다. 너 저쪽 편 해라.", "야, 피구 할래? 덕순이는 깍두기." }; protected override string[] Again => new[] { "덕순이가 한 판 더 하재. 빨리 와라.", "아까는 공이 젖어서 그랬다. 또 하자." };
     protected override Vector3 Behind => new Vector3(2.75f, 1.18f, -.26f); protected override Vector2 Yard => new Vector2(0, 0);
     protected override float Shoulder_ => .42f;
     class Role { public int side; public bool ext, kkak, wJump, wDuck, wCatch, wFake, wantFake; public Kid prey, pass; public float stun, react = -1, veer, duck, hop = -1, grab = -1, cool, tick, wait, arm, fake, scare, wPow = -1; public int plan; public Vector2 way, goal, wDir; public float wHigh; }
@@ -23,21 +23,21 @@ public class Pigu : Ddwi
 
     protected override IEnumerator Rounds()
     {
-        if (!ball) { ball = Part("pigong", Vector3.zero); ball.localScale = Vector3.one * (BR / .112f); } ball.gameObject.SetActive(true); if (marks_.Count == 0) { Scratch(new Vector2(-HX, -HZ), new Vector2(HX, -HZ), new Vector2(HX, HZ), new Vector2(-HX, HZ), new Vector2(-HX, -HZ)); Scratch(new Vector2(0, -HZ), new Vector2(0, HZ)); }
+        foreach (var k in kid) if (k.name == "덕순이") k.name = "덕순"; if (!ball) { ball = Part("pigong", Vector3.zero); ball.localScale = Vector3.one * (BR / .112f); } ball.gameObject.SetActive(true); if (marks_.Count == 0) { Scratch(new Vector2(-HX, -HZ), new Vector2(HX, -HZ), new Vector2(HX, HZ), new Vector2(-HX, HZ), new Vector2(-HX, -HZ)); Scratch(new Vector2(0, -HZ), new Vector2(0, HZ)); }
         for (int i = 0; i < 7; i++) { ro[i] = new Role(); leg[i] = new Legs(); } score[0] = score[1] = 0; Count(); lookY = lookP = 0; cam.Cut(); Eye(true); int n = 0; hits = catches = dodges = comeback = 0; while (score[0] < 2 && score[1] < 2) { n++; yield return Bout(n); } bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .13f : -.13f), .05f, .95f);
-        ball.gameObject.SetActive(false); yield return Finale(win, $"{score[0]} 대 {score[1]}" + (win ? ", 이겼다!" : ", 졌다"), k => Of(k).kkak || (Of(k).side == 0) == win, win ? new[] { "아 나 손 미끄러졌다니까.", "너네 편에 현우 있잖아. 불공평해." } : new[] { "너 왜 도망가?", "내가 던지면 못 피하지." });
+        ball.gameObject.SetActive(false); yield return Finale(win, win ? "이겼다!" : "졌다", k => Of(k).kkak ? win : (Of(k).side == 0) == win, null);
     }
     IEnumerator Bout(int n)
     {
         phase = "모임"; talk.Hint(); Fresh_(); Put_(null); for (int i = 0; i < 7; i++) ro[i] = new Role { side = i == 0 || i == 2 || i == 3 ? 0 : 1, kkak = i == 6 }; held = thrower = hurt = passTo = null; live = -1; wide = 1.1f; foreach (var k in kid) if (k != My) k.skill = Of(k).side == 0 ? Mathf.Clamp01(Skills[k.id]) : Mathf.Clamp01(Skills[k.id] + (hard - .35f) * .8f);
-        hud.Tag($"{n}번째 판", "나, 현우, 지혜 / 덕배, 보라, 동수"); var at = new[] { new Vector2(-1.3f, 0), new Vector2(1.3f, 0), new Vector2(-2.3f, 1.2f), new Vector2(-2.3f, -1.2f), new Vector2(2.3f, 1.2f), new Vector2(2.3f, -1.2f), new Vector2(0, HZ + .7f) }; bp = new Vector3(0, BR, HZ + .4f); bv = Vector3.zero; yield return Gather(k => at[k.id], k => k.id == 6 ? -90 : Of(k).side == 0 ? 0 : 180, 3.5f, 7);
-        var first = n % 2 == 1 ? My : Deok; Give_(kid[6]); Tell(kid[6], n % 2 == 1 ? "오빠 받아!" : "덕배 오빠!"); for (float t = 0; t < .5f; t += Time.deltaTime) { Tick_(true); yield return null; } Pass(kid[6], first); phase = "피구"; int won = -1; age = 0; late = false; hud.Big("시작!", .8f, Gold);
-        while (won < 0) { age += Time.deltaTime; if (!late && age > 40) { late = true; hud.Big("이제 나가면 끝", 1.2f, Pale); Snd("ting", .5f); Shout(Deok, "이제부터 못 들어와!"); } Tick_(false); int a = Inner(0).Count(), b = Inner(1).Count(); hud.Tag($"우리 {a}, 덕배네 {b}", Me_.ext ? late ? "밖에서 던져서 도와주기" : "밖에서 맞히면 다시 들어감" : late ? "이제 나가면 못 들어옴" : ""); if (a == 0) won = 1; else if (b == 0) won = 0; yield return null; }
-        score[won]++; Count(); last = $"{n}판 {(won == 0 ? "이김" : "짐")} {score[0]}:{score[1]} 내가 맞힘 {hits}, 받음 {catches}, 피함 {dodges}, 돌아옴 {comeback}"; phase = "쉼"; talk.Hint(); hud.Big(won == 0 ? "이겼다" : "졌다", 1.4f, won == 0 ? Gold : Pale); Snd(won == 0 ? "ting" : "aww", .6f); foreach (var k in kid) k.a.Face(Of(k).kkak || Of(k).side == won ? 2 : 4); for (float t = 0; t < 1.7f; t += Time.deltaTime) { Tick_(true); yield return null; }
+        hud.Tag($"{n}번째 판", "우리 편 현우, 지혜"); bool solo = false, solo2 = false; var at = new[] { new Vector2(-1.3f, 0), new Vector2(1.3f, 0), new Vector2(-2.3f, 1.2f), new Vector2(-2.3f, -1.2f), new Vector2(2.3f, 1.2f), new Vector2(2.3f, -1.2f), new Vector2(0, HZ + .7f) }; bp = new Vector3(0, BR, HZ + .4f); bv = Vector3.zero; yield return Gather(k => at[k.id], k => k.id == 6 ? -90 : Of(k).side == 0 ? 0 : 180, 3.5f, 7);
+        var first = n % 2 == 1 ? My : Deok; Give_(kid[6]); Malhae(kid[6], n % 2 == 1 ? "첫공나" : "첫공덕배", true); for (float t = 0; t < .5f; t += Time.deltaTime) { Tick_(true); yield return null; } Pass(kid[6], first); phase = "피구"; int won = -1; age = 0; late = false; hud.Big("시작!", .8f, Gold);
+        while (won < 0) { age += Time.deltaTime; if (!late && age > 40) { late = true; Snd("ting", .5f); Shout(Deok, "이제부터 맞으면 끝이다!"); } Tick_(false); int a = Inner(0).Count(), b = Inner(1).Count(); hud.Tag($"우리 {a} : {b} 덕배네"); if (!solo && a == 1 && b > 0) { solo = true; StartCoroutine(After(2.2f, () => { var o = Inner(0).FirstOrDefault(); if (phase == "피구" && o != null && Inner(0).Count() == 1) Malhae(o == My ? Random.value < .6f ? Deok : kid[4] : o, o == My ? "하나남음" : "혼자"); })); } if (!solo2 && b == 1 && a > 0) { solo2 = true; StartCoroutine(After(2.2f, () => { var o = Inner(1).FirstOrDefault(); if (phase == "피구" && o != null && Inner(1).Count() == 1) Malhae(o, "혼자"); })); } if (a == 0) won = 1; else if (b == 0) won = 0; yield return null; }
+        score[won]++; Count(); last = $"{n}판 {(won == 0 ? "이김" : "짐")} {score[0]}:{score[1]} 내가 맞힘 {hits}, 받음 {catches}, 피함 {dodges}, 돌아옴 {comeback}"; phase = "쉼"; talk.Hint(); hud.Big($"{score[0]} 대 {score[1]}", 1.4f, won == 0 ? Gold : Pale); Snd(won == 0 ? "ting" : "aww", .6f); foreach (var k in kid) k.a.Face(Of(k).kkak || Of(k).side == won ? 2 : 4); for (float t = 0; t < 1.7f; t += Time.deltaTime) { Tick_(true); yield return null; }
     }
     protected override void Wipe() { if (ball) ball.gameObject.SetActive(false); base.Wipe(); }
     void Put_(Kid k) { held = k; }
-    int hint_ = -1; void Hints() { int h = held == My ? 1 : 0; if (h == hint_ && phase == "피구") return; hint_ = h; if (h == 1) talk.Hint("왼쪽 단추 누른 채 앞으로 휙", "던지기", "그냥 떼면", "던지는 시늉", "E", "밖으로 넘기기"); else talk.Hint("왼쪽 단추", "받기", "Space", "뛰기", "R", "숙이기"); }
+    int hint_ = -1; void Hints() { int h = held == My ? 1 : 0; if (h == hint_ && phase == "피구") return; hint_ = h; if (h == 1 && score[0] + score[1] == 0) talk.Hint("왼쪽 단추", "누른 채 휙 던지기", "E", "넘기기"); else if (h == 1) talk.Hint("누른 채 휙", "던지기", "왼쪽 단추", "던지는 척", "E", "넘기기"); else talk.Hint("왼쪽 단추", "받기", "Space", "폴짝 뛰기", "R", "숙이기"); }
 
     // ── 공 ──
     void Give_(Kid k) { held = k; heldT = 0; live = -1; passTo = null; thrower = null; hurt = null; bv = Vector3.zero; aimed = false; var r = Of(k); r.wait = R(.45f, 1.0f) - .25f * k.skill; r.arm = r.fake = 0; hw.Clear(); if (k == My) Rumble(.3f, .06f); }
@@ -45,7 +45,7 @@ public class Pigu : Ddwi
     // 겨눈 데로 v로 던지면 거기 높이에 오게 위로 얼마나 줘야 하는지
     void Throw(Kid k, Vector2 dir, float power, float high, float dist, float curve)
     {
-        var r = Of(k); pow_ = power; float v = Mathf.Lerp(6.4f, 14f, power) * (1 + .18f * Mathf.Clamp01((age - 30) / 30)); bp = Shoulder(k); float t = Mathf.Max(.12f, dist / v); bv = F3(dir.normalized) * v + Vector3.up * Mathf.Clamp((high - bp.y) / t + .5f * G * t, -5, 6); swerve = curve; held = null; live = r.side; thrower = k; passTo = null; flew = 0; near_ = 9; hurt = null; r.arm = 0; r.cool = .4f; roll = new Vector3(bv.z, 0, -bv.x) * 5; Snd("hwak", (.35f + .5f * power) * Near(k), 1.15f - .3f * power); k.a.Kick(1, -.6f); StartCoroutine(Pat(k, () => k.a.transform.position + k.a.transform.forward * .34f + Vector3.up * .86f * k.scale, .30f)); if (k == My) { cam.Shake(.12f + .25f * power); Rumble(.3f + .5f * power, .09f); hud.Tag("", power > .85f ? "쌩" : power < .3f ? "살살 던짐" : ""); } if (Random.value < .5f) Shout(k, "받아라!", "으랏차!", "간다!");
+        var r = Of(k); pow_ = power; float v = Mathf.Lerp(6.4f, 14f, power) * (1 + .18f * Mathf.Clamp01((age - 30) / 30)); bp = Shoulder(k); float t = Mathf.Max(.12f, dist / v); bv = F3(dir.normalized) * v + Vector3.up * Mathf.Clamp((high - bp.y) / t + .5f * G * t, -5, 6); swerve = curve; held = null; live = r.side; thrower = k; passTo = null; flew = 0; near_ = 9; hurt = null; r.arm = 0; r.cool = .4f; roll = new Vector3(bv.z, 0, -bv.x) * 5; Snd("hwak", (.35f + .5f * power) * Near(k), 1.15f - .3f * power); k.a.Kick(1, -.6f); StartCoroutine(Pat(k, () => k.a.transform.position + k.a.transform.forward * .34f + Vector3.up * .86f * k.scale, .30f)); if (k == My) { cam.Shake(.12f + .25f * power); Rumble(.3f + .5f * power, .09f); } if (Random.value < .5f) Oechyeo(k, "던짐");
         foreach (var e in kid) if (In_(e, 1 - r.side) && (e != My || dry)) Warn(e, true);
     }
     void Pass(Kid k, Kid to) { bp = Shoulder(k); var d = new Vector3(to.m.p.x + to.m.v.x * .3f, .80f, to.m.p.y + to.m.v.y * .3f) - bp; float t = Mathf.Clamp(new Vector2(d.x, d.z).magnitude / 6.5f, .30f, 1.1f); bv = new Vector3(d.x / t, d.y / t + .5f * G * t, d.z / t); held = null; live = -1; passTo = to; thrower = k; swerve = 0; flew = 0; hurt = null; Of(k).arm = 0; roll = new Vector3(bv.z, 0, -bv.x) * 3; Snd("whoosh", .25f * Near(k), 1.3f); StartCoroutine(Pat(k, () => k.a.transform.position + k.a.transform.forward * .34f + Vector3.up * .8f, .3f)); }
@@ -53,7 +53,7 @@ public class Pigu : Ddwi
     void Warn(Kid e, bool real)
     {
         var r = Of(e); if (r.react >= 0 || r.veer > 0 || r.stun > 0) return; if (real) { var p = new Vector2(bp.x, bp.z); var v = new Vector2(bv.x, bv.z); float t = Mathf.Max(0, Vector2.Dot(e.m.p - p, v) / Mathf.Max(.1f, v.sqrMagnitude)); var at = p + v * t; float miss = (at - e.m.p).magnitude, h = bp.y + bv.y * t - .5f * G * t * t; if (miss > .75f || t > 1.3f || Random.value > .50f + .34f * e.skill) return; float can = Mathf.Lerp(.05f, .50f, e.skill) * (1.15f - pow_); r.plan = Random.value < can ? 1 : h < .45f && Random.value < .7f ? 2 : h > .82f && Random.value < .7f ? 3 : 0; var s = Turn90(v.normalized); r.way = Vector2.Dot(e.m.p - at, s) >= 0 ? s : -s; if (Mathf.Abs(e.m.p.y + r.way.y * .8f) > HZ - .1f) r.way = -r.way; r.react = Mathf.Lerp(.34f, .12f, e.skill) + R(0, .14f); if (r.plan == 1) r.react = Mathf.Max(.02f, t - R(.10f, .22f)); if (r.plan == 2) r.react = Mathf.Max(r.react, t - .20f); }
-        else if (Random.value < Mathf.Lerp(.85f, .35f, e.skill)) { r.plan = Random.value < .6f ? 0 : Random.Range(2, 4); r.way = new Vector2(0, Random.value < .5f ? 1 : -1); if (Mathf.Abs(e.m.p.y + r.way.y) > HZ) r.way = -r.way; r.react = R(.05f, .18f); r.scare = .6f; }
+        else if (Random.value < Mathf.Lerp(.85f, .35f, e.skill)) { r.plan = Random.value < .6f ? 0 : Random.Range(2, 4); r.way = new Vector2(0, Random.value < .5f ? 1 : -1); if (Mathf.Abs(e.m.p.y + r.way.y) > HZ) r.way = -r.way; r.react = R(.05f, .18f); r.scare = .6f; if (held == My && Random.value < .35f) Malhae(e, "속음"); }
     }
     void Act_(Kid k, int plan) { var r = Of(k); if (plan == 0) r.veer = .26f; else if (plan == 1) Catch_(k); else if (plan == 2) Hop_(k); else r.duck = .42f; }
     void Catch_(Kid k) { var r = Of(k); if (dry) { r.wCatch = true; return; } if (r.grab >= 0 || r.cool > 0 || r.stun > 0) return; r.grab = 0; }
@@ -73,9 +73,9 @@ public class Pigu : Ddwi
                 var bd = new Vector2(bv.x, bv.z); bool front = bd.sqrMagnitude < .5f || Vector2.Dot(-bd.normalized, k.m.Fore) > .15f; bool foe = live >= 0 && In_(k, 1 - live) && hurt == null;
                 if (passTo == k && d < .48f) { Got(k); return; }
                 // 받기. 튄 공은 같은 편이면 받아서 살림
-                if (r.grab >= 0 && r.grab < .32f && front && d < .46f && bp.y > low + .15f && bp.y < top + .12f && (foe || hurt != null && Of(hurt).side == r.side || live < 0)) { if (foe && pow_ > .55f && r.grab > .10f + .22f * (1 - pow_)) { } else { bool saved = hurt != null; if (k == My) { catches++; Thud(.06f); cam.Punch(.6f); hud.Big(saved ? "" : "", .8f, Gold); } else if (foe || saved) Shout(k, "잡았다!", "오예!"); Sfx.Play(ear, Pang, (foe ? .9f : .4f) * Near(k)); Got(k); return; } }
+                if (r.grab >= 0 && r.grab < .32f && front && d < .46f && bp.y > low + .15f && bp.y < top + .12f && (foe || hurt != null && Of(hurt).side == r.side || live < 0)) { if (foe && pow_ > .55f && r.grab > .10f + .22f * (1 - pow_)) { } else { bool saved = hurt != null; if (k == My) { catches++; Thud(.06f); cam.Punch(.6f); if (foe && Random.value < .4f) Malhae(My, "잘함"); } else if (foe || saved) Shout(k, "잡았다!"); Sfx.Play(ear, Pang, (foe ? .9f : .4f) * Near(k)); Got(k); return; } }
                 if (foe && d < .33f && bp.y > low - .06f && bp.y < top + .04f) { Hit(k); break; }
-                if (foe && d < near_) { near_ = d; if (k == My && d < .50f && bd.magnitude > 5 && (r.duck > 0 || r.hop >= 0 || k.m.Speed > 1.2f) && Vector2.Dot(bd, q - p) < 0) { dodges++; near_ = 0; hud.Big("", .4f, Gold); leg[0].wind = 1; Rumble(.3f, .05f); } }
+                if (foe && d < near_) { near_ = d; if (k == My && d < .50f && bd.magnitude > 5 && (r.duck > 0 || r.hop >= 0 || k.m.Speed > 1.2f) && Vector2.Dot(bd, q - p) < 0) { dodges++; near_ = 0; leg[0].wind = 1; Rumble(.3f, .05f); } }
                 // 굴러가는 공 줍기
                 if (live < 0 && hurt == null && passTo == null && d < .42f && bp.y < .9f && bv.magnitude < 6 && Mine_(k, p)) { Got(k); return; }
             }
@@ -83,7 +83,7 @@ public class Pigu : Ddwi
     }
     // 거기 떨어진 공은 누가 줍나. 금 안은 그쪽 편, 밖은 그 뒤에 나가 있는 애, 없으면 깍두기
     bool Mine_(Kid k, Vector2 p) { var r = Of(k); int half = p.x < 0 ? 0 : 1; bool inside = Mathf.Abs(p.x) < HX && Mathf.Abs(p.y) < HZ; if (inside) return In_(k, half); bool any = kid.Any(q => Of(q).ext && Of(q).side != half); return any ? r.ext && r.side != half : r.kkak; }
-    void Got(Kid k) { if (hurt != null) { Tell(hurt, hurt == My ? "안 죽었다!" : "나 안 죽었어!"); hurt = null; } Give_(k); Of(k).grab = -1; Sfx.Play(ear, Pang, .25f * Near(k), 1.1f); }
+    void Got(Kid k) { if (hurt != null) { Malhae(hurt, "안죽음", true); hurt = null; } Give_(k); Of(k).grab = -1; Sfx.Play(ear, Pang, .25f * Near(k), 1.1f); }
     void Hit(Kid k)
     {
         hurt = k; var r = Of(k); r.stun = .5f; r.veer = 0; var d = new Vector2(bv.x, bv.z).normalized; k.m.v += d * (1.2f + 2.6f * pow_); k.a.Kick(1, 1.2f); k.a.Face(3); Sfx.Play(ear, Pok, (.6f + .4f * pow_) * Near(k), R(.95f, 1.06f)); puffs.Dust(k.m.p, .8f, 8); puffs.Spark(bp, Vector3.up, 12); bool me_ = k == My || thrower == My; if (me_) { cam.Shake(.5f + .4f * pow_); Rumble(1, .14f); Thud(.05f + .06f * pow_); } bv = new Vector3(-d.x * 1.1f + R(-.8f, .8f), 3.3f + 1.2f * pow_, -d.y * 1.1f + R(-.8f, .8f)); swerve = 0;
@@ -92,8 +92,8 @@ public class Pigu : Ddwi
     }
     void Out(Kid k)
     {
-        var r = Of(k); hurt = null; live = -1; r.ext = true; r.arm = 0; r.goal = Vector2.zero; k.a.Face(4); if (k == My) { hud.Big("", 1, Pale); Snd("aww", .5f); } else Tell(k, "아 맞았어.", "아얏.", "아 진짜!"); var t = thrower; if (t == null) return; if (t == My) hits++; if (t == My) StartCoroutine(After(.2f, () => hud.Big($"{k.name} 아웃", .9f, Gold))); if (Of(t).ext && !late) { Of(t).ext = false; Of(t).goal = Vector2.zero; if (t == My) { comeback++; hud.Big("", 1.1f, Gold); Snd("yay", .5f); } else StartCoroutine(After(.3f, () => Tell(t, "나 살았다! 들어간다!"))); }
-        if (Of(t).side == 1 && t != My && Random.value < .6f) StartCoroutine(After(.7f, () => Tell(t, "맞았지? 나가!", "아싸, 하나!", "다음 너다."))); else if (Of(t).side == 0 && t != My) StartCoroutine(After(.7f, () => Shout(t, "나이스!", "봤지?")));
+        var r = Of(k); hurt = null; live = -1; r.ext = true; r.arm = 0; r.goal = Vector2.zero; k.a.Face(4); var t = thrower; bool back = t != null && Of(t).ext && !late, mal = k != My && (t == null || t == My || !back && Random.value < .6f); if (k == My) { Snd("aww", .5f); if (!late && (juk++ == 0 || Random.value < .5f)) { mal = true; StartCoroutine(After(.6f, () => { var o = Inner(0).FirstOrDefault(); if (o != null) Malhae(o, "빨리와", true); })); } } else if (mal) Malhae(k, "맞음", t == My); if (t == null) return; if (t == My) hits++; if (back) { Of(t).ext = false; Of(t).goal = Vector2.zero; if (t == My) { comeback++; Snd("yay", .5f); Malhae(My, "들어감", true); } }
+        if (t != My && !mal) StartCoroutine(After(back ? .3f : .7f, () => { if (phase == "피구") Malhae(t, back ? "들어감" : "맞힘"); }));
     }
 
     // ── 한 박자 ──
@@ -115,10 +115,10 @@ public class Pigu : Ddwi
             if (held == k) { float want = k == My ? (Me_.wPow > -2 && Pad.Hit && !dry ? 1 : 0) : r.wait < .35f && r.wPow >= 0 ? 1 : 0; if (r.fake > .12f) want = .2f; else if (r.fake > 0) want = .6f; r.arm = Mathf.MoveTowards(r.arm, want, dt * 7); bp = Shoulder(k); bv = Vector3.zero; var sd = k.a.transform.right * .095f; k.a.reach = W(bp) + sd - k.a.transform.forward * .03f; k.a.reach2 = W(bp) - sd * (1 - r.arm * .4f) + k.a.transform.forward * .05f * r.arm; k.a.reachW = Mathf.MoveTowards(k.a.reachW, 1, dt * 9); k.a.reachW2 = Mathf.MoveTowards(k.a.reachW2, 1 - r.arm * .55f, dt * 9); }
             else { float w = r.grab >= 0 ? 1 : 0; if (w > 0) { var c = k.a.transform.position + k.a.transform.forward * .28f + Vector3.up * .78f * k.scale; var bw = W(bp); if ((bw - c).magnitude < .7f) c = Vector3.Lerp(c, bw, .6f); k.a.reach = c + k.a.transform.right * .10f; k.a.reach2 = c - k.a.transform.right * .10f; k.a.reachW = Mathf.MoveTowards(k.a.reachW, 1, dt * 12); } else if (r.cool < .1f) k.a.reachW = Mathf.MoveTowards(k.a.reachW, 0, dt * 6); k.a.reachW2 = Mathf.MoveTowards(k.a.reachW2, w, dt * (w > 0 ? 12 : 6)); }
         }
-        Bump(.17f); if (held != null || bv.magnitude > 1.5f) stuck_ = 0; else if ((stuck_ += dt) > 4.5f) { stuck_ = 0; var c = new Vector3(-bp.x, 0, -bp.z).normalized; bv = c * 3.2f + Vector3.up * 3; live = -1; passTo = null; } if (held == null) Fly(dt); else { heldT += dt; if (heldT > 4.2f && held != My && !calm) { var r = Of(held); r.wait = 0; } if (held == My && heldT > 5 && heldT - dt <= 5) Tell(kid[2], "야, 빨리 던져!"); if (held == My && heldT > 8) Loose(); }
+        Bump(.17f); if (held != null || bv.magnitude > 1.5f) stuck_ = 0; else if ((stuck_ += dt) > 4.5f) { stuck_ = 0; var c = new Vector3(-bp.x, 0, -bp.z).normalized; bv = c * 3.2f + Vector3.up * 3; live = -1; passTo = null; } if (held == null) Fly(dt); else { heldT += dt; if (heldT > 4.2f && held != My && !calm) { var r = Of(held); r.wait = 0; } if (held == My && heldT > 5 && heldT - dt <= 5) Malhae(kid[2], "공재촉", true); if (held == My && heldT > 8) Loose(); }
         ball.localPosition = bp; if (held == null) ball.Rotate(stage.TransformDirection(roll) * 57 * dt, Space.World); hold_ = true; View_(dt);
     }
-    void Loose() { Tell(kid[6], "너무 오래 들고 있어!"); var o = Inner(1).OrderBy(k => Gap(k, My)).FirstOrDefault(); if (o != null) Pass(My, o); }
+    void Loose() { Malhae(kid[6], "뺏음", true); var o = Inner(1).OrderBy(k => Gap(k, My)).FirstOrDefault(); if (o != null) Pass(My, o); }
     // 마우스를 안 움직이면 카메라가 공 쪽을 따라봄
     void View_(float dt) { still_ = stroke.sqrMagnitude > 1e-6f ? 0 : still_ + dt; if (still_ > .35f && !(held == My)) { var d = new Vector2(bp.x, bp.z) - My.m.p; if (d.magnitude > .9f) { float to = Mathf.Atan2(-d.y, d.x); lookY += Mathf.DeltaAngle(lookY * Mathf.Rad2Deg, to * Mathf.Rad2Deg) * Mathf.Deg2Rad * (1 - Mathf.Exp(-2.6f * dt)); } } MyEye(); Hands(dt, false); }
 
@@ -163,5 +163,5 @@ public class Pigu : Ddwi
         kW = kA = kS = kD = kSpace = kR = kQ = false; if (phase != "피구" || Me_ == null) { bt = 0; return; } var r = Me_; float sk = My.skill; My.skill = skill; r.wJump = r.wDuck = r.wCatch = r.wantFake = false; if (live < 0) seen_ = false; else if (!seen_ && live != r.side && !r.ext) { seen_ = true; Warn(My, true); } dry = true; float duck = r.duck, veer = r.veer; Think(My, Time.deltaTime); dry = false; My.skill = sk; var want = My.want; My.want = Vector2.zero; if (r.duck > duck) { r.duck = duck; duckT = .4f; } if (r.veer > veer) { r.veer = veer; veerT = .32f; } duckT -= Time.deltaTime; veerT -= Time.deltaTime; if (veerT > 0) want = r.way * 3.4f; kR = duckT > 0; kSpace = r.wJump; press = r.wCatch;
         if (held == My) { if (r.wPow >= 0 && r.wDir.sqrMagnitude > .1f) { bt += Time.deltaTime; float off = Mathf.Abs(Mathf.DeltaAngle(lookY * Mathf.Rad2Deg, Mathf.Atan2(-r.wDir.y, r.wDir.x) * Mathf.Rad2Deg)); if (bt < .35f || !Pad.Hit && off > 4 && bt < 1.4f) mv = LookTo(r.wDir, (r.wHigh - .72f) / 1.6f - .06f); else { press = true; if (bt > 1.7f || off < 5 && bt > .75f && r.arm > .8f) { mv = Flick.Hand(r.wPow, Bell() * Mathf.Lerp(.4f, .08f, skill), Vector2.up); } } if (bt > 2.6f) bt = 0; } else bt = 0; } else bt = 0; if (want.magnitude > .3f && !press) Press(want.normalized);
     }
-    float duckT, veerT, stuck_, age; bool seen_, late;
+    float duckT, veerT, stuck_, age; bool seen_, late; int juk;
 }

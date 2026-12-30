@@ -56,9 +56,9 @@ public class Cabinet : Thing
             if (on && game.mode == Banggu.Mode.Over)
             {
                 t.talk.Hint("E", "한 판 더", "Esc", "그만"); if (game.record) { PlayerPrefs.SetInt(Best, game.best); PlayerPrefs.Save(); }
-                if (game.top) IceBox.gift = true; if (game.top) t.Lady(true, "어머, 일 등이 바뀌었네. 하드 하나 먹어라."); else if (game.record && score > 0) t.Me("오, 신기록."); else if (Random.value < .5f) t.Me("아깝다.", "한 판만 더.", "아, 물렸다.");
+                if (game.top) IceBox.gift = true; if (game.top) t.Lady(true, "어머, 일 등이 바뀌었네. 하드 하나 먹어라."); else if (game.record && score > 0) t.Me("이거 덕배한테 자랑해야지."); else if (Random.value < .5f) t.Me("거기서 연기를 왜 아꼈지.", "한 판이면 백 원인데.");
             }
-            if (game.mode == Banggu.Mode.Over && Pad.Use && Purse.Won < 100) { Sfx.Play(t.ear, "tok", .4f, .8f); t.Me("돈 다 썼다."); } else if (game.mode == Banggu.Mode.Over && Pad.Use) { Purse.Money(-100); Sfx.Play(t.ear, "coin", .7f); game.Play(); time = 0; t.talk.Hint("A D", "운전", "Space", "연기", "Esc", "그만"); }
+            if (game.mode == Banggu.Mode.Over && Pad.Use && Purse.Won < 100) { Sfx.Play(t.ear, "tok", .4f, .8f); t.Me("어, 백 원도 안 남았네."); } else if (game.mode == Banggu.Mode.Over && Pad.Use) { Purse.Money(-100); Sfx.Play(t.ear, "coin", .7f); game.Play(); time = 0; t.talk.Hint("A D", "운전", "Space", "연기", "Esc", "그만"); }
             if (Pad.Back) break;
         }
         if (game.record) { PlayerPrefs.SetInt(Best, game.best); PlayerPrefs.Save(); }

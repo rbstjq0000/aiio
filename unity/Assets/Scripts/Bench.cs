@@ -46,7 +46,7 @@ public class Bench : Thing, Meok.Hand_
         on = true; while (true)
         {
             yield return null; float dt = Time.deltaTime; time += dt; b.kick = Mathf.MoveTowards(b.kick, .55f + .45f * Mathf.PerlinNoise(time * .22f, 3), dt * .9f); Hands(t, 1, at + lift, n, 0);
-            if ((say -= dt) < 0) { say = Random.Range(11, 20); if (!t.Holding && !(Meok.one && Meok.one.Busy)) t.Me("다리 아팠는데.", "개미다.", "바람 분다.", "숙제 안 했는데.", "덥다."); }
+            if ((say -= dt) < 0) { say = Random.Range(11, 20); if (!t.Holding && !(Meok.one && Meok.one.Busy)) t.Me("개미가 과자 부스러기 들고 간다.", "덕배는 왜 안 나오지.", "숙제 안 했는데.", "위에서 피아노 소리 난다. 지혜인가.", "벌써 밥하는 집 있네."); }
             if (Pocket.Open) { time = .2f; continue; } if (Pad.Use || Pad.Back || time > .5f && Pad.Move.sqrMagnitude > .3f) break;
         }
         on = false; t.talk.Hint(); t.cam.near = 0; float k0 = b.kick;

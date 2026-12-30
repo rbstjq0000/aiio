@@ -6,7 +6,7 @@ using UnityEngine;
 // 사람은 이름_C 밝은 색, 이름_S 그늘 색, 이름_F 얼굴, 이름_B 눈 감은 얼굴. 나머지는 이름_C 색, 이름_N 결, 이름_M은 빨강=쇠 초록=그늘 파랑=매끈함. 유니티는 매끈함을 투명 자리에서 읽어서 옮겨 줌
 public class ArtImport : AssetPostprocessor
 {
-    bool Ours => assetPath.StartsWith("Assets/Art/") || assetPath.StartsWith("Assets/Resources/Nyam/") || assetPath.StartsWith("Assets/Resources/Uteum/");
+    bool Ours => assetPath.StartsWith("Assets/Art/") || assetPath.StartsWith("Assets/Resources/Nyam/") || assetPath.StartsWith("Assets/Resources/Uteum/") || assetPath.StartsWith("Assets/Resources/Eolgul/") || assetPath.StartsWith("Assets/Resources/Sibeom/");
     public override uint GetVersion() => 7;
 
     void OnPreprocessModel()
@@ -46,7 +46,7 @@ public class ArtImport : AssetPostprocessor
         t.alphaSource = TextureImporterAlphaSource.None;
         if (n.EndsWith("_N")) t.textureType = TextureImporterType.NormalMap;
         else if (n.EndsWith("_M")) { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromGrayScale; }
-        bool face = n.EndsWith("_B") || n.StartsWith("pul_") || n.StartsWith("cham_") || n.Length > 3 && (n.EndsWith("_F") || n[n.Length - 3] == '_' && n[n.Length - 2] == 'F'); if (face) { t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = true; }
+        bool face = assetPath.Contains("/Eolgul/") || assetPath.Contains("/Sibeom/") || n.EndsWith("_B") || n.StartsWith("pul_") || n.StartsWith("cham_") || n.Length > 3 && (n.EndsWith("_F") || n[n.Length - 3] == '_' && n[n.Length - 2] == 'F'); if (face) { t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = true; }
         var p = t.GetPlatformTextureSettings("Standalone");
         p.overridden = true; p.maxTextureSize = n.EndsWith("_M") ? 2048 : 4096;      // 반들거림이랑 그늘은 반만 해도 눈에 안 띔. 다 크게 두면 뽑은 파일이 4기가를 넘어서 안 켜짐
         p.format = n.EndsWith("_N") ? TextureImporterFormat.BC5 : n.EndsWith("_C") || n.EndsWith("_S") ? TextureImporterFormat.DXT1 : face ? TextureImporterFormat.BC7 : TextureImporterFormat.DXT5;

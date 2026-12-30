@@ -8,7 +8,7 @@ public class Cha : Noli
 {
     public ChaRule rule = new ChaRule(); [HideInInspector] public Vector2 foot_, footV; [HideInInspector] public Vector3 hand; Vector3 handV; Transform ball, shoe, shin, thigh; float lunge, lungeV; readonly Transform[] bags = new Transform[2]; readonly Vector2[] tip = new Vector2[2], tipV = new Vector2[2]; float rest, acc, body, bodyV, lean, duck, duckV, hisZ, hisVz, hisGoal, hisUp, hisReact, hisLean, dust, spinA; int turn, shot; bool kicked, saved, held, chase; public static float hard = .15f; Quaternion roll = Quaternion.identity; readonly int[] shots = new int[2]; Vector3 aimAt; float bt, react, err; bool fake;
     const float KeepX = ChaRule.Goal - .30f, Eye_ = 1.06f; const int Five = 5;
-    protected override string[] Hello => new[] { "승부차기 하자. 가방 놓을게.", "내가 골키퍼 먼저 한다." }; protected override string[] Again => new[] { "또 막아 주지.", "나 신발 끈 묶고." }; protected override Acting.Pose Rest => Acting.Stand; protected override int Goal => Five; protected override float Big => 1.05f;
+    protected override string[] Hello => new[] { "야, 가방 좀 줘 봐. 골대 하게.", "나 어제 열 개 차서 아홉 개 넣었다." }; protected override string[] Again => new[] { "나 신발 끈 묶고.", "야, 이번엔 내가 다 막는다. 차 봐." }; protected override Acting.Pose Rest => Acting.Stand; protected override int Goal => Five; protected override float Big => 1.05f;
     protected override Vector3 Stand_(int w) => w == 0 ? new Vector3(-1.1f, 0, .12f) : new Vector3(ChaRule.Goal, 0, 0); public override float Far(Vector3 who) { var p = L(who); return Mathf.Max(0, new Vector2(p.x + .6f, p.z).magnitude - .5f); }
     protected override void Keep() { if (fp) return; Who(0); Who(1); }
     protected override void Side(float sec) => cam.To(new Vector3(1.6f, .95f, -2.6f), new Vector3(1.6f, .55f, 0), 42, sec);
@@ -68,28 +68,28 @@ public class Cha : Noli
         }
         if (held) { rule.p = Vector3.Lerp(rule.p, hand + Vector3.left * .10f, 1 - Mathf.Exp(-30 * dt)); rule.v = Vector3.zero; }
         for (int i = 0; i < 2; i++) { var s = i == 0 ? -1 : 1; if (rule.bag && !b0 && Mathf.Sign(rule.p.z) == s) tipV[i] = new Vector2(Mathf.Min(rule.knock, 9) * 38, 0); tipV[i] += (-tip[i] * 260 - tipV[i] * 13) * dt; tip[i] += tipV[i] * dt; bags[i].localRotation = Quaternion.AngleAxis(-tip[i].x, Vector3.forward) * Quaternion.Euler(0, 90 + s * 14, 0); }
-        if (rule.bag && !b0) { Snd("press", .8f, .6f); cam.Shake(.12f); hud.Big("", .7f, Cream); } if (rule.knock > .8f) { Snd("tong", Mathf.Min(.7f, rule.knock * .09f), Random.Range(.95f, 1.05f)); if (rule.p.y < ChaRule.R + .03f) puffs.Dust(new Vector2(rule.p.x, rule.p.z), .06f, 3); }
+        if (rule.bag && !b0) { Snd("press", .8f, .6f); cam.Shake(.12f); } if (rule.knock > .8f) { Snd("tong", Mathf.Min(.7f, rule.knock * .09f), Random.Range(.95f, 1.05f)); if (rule.p.y < ChaRule.R + .03f) puffs.Dust(new Vector2(rule.p.x, rule.p.z), .06f, 3); }
         ball.localPosition = rule.p; var h = new Vector3(rule.v.x, 0, rule.v.z); if (!held && h.magnitude > .05f) ball.localRotation = Quaternion.AngleAxis(h.magnitude / ChaRule.R * Mathf.Rad2Deg * dt * .6f, Vector3.Cross(Vector3.up, h.normalized)) * Quaternion.AngleAxis(rule.w.y * Mathf.Rad2Deg * dt * .5f, Vector3.up) * ball.localRotation;
     }
     void Save(bool grab) { if (!saved) { saved = true; Snd(grab ? "teok" : "ppeok", 1); cam.Shake(.20f); cam.Punch(1.2f); if (turn == 1) Rumble(1, .15f); StartCoroutine(Freeze(.09f)); } }
 
     protected override IEnumerator Match()
     {
-        Eye(true); Behind(rear); shots[0] = shots[1] = 0; shot = 0; Say(1, met ? "다섯 번씩. 가방 넘으면 노골이다." : "가방 사이가 골대다. 높으면 무효."); met = true;
-        while (true) { turn = shot % 2; yield return One(); shots[turn]++; shot++; int l0 = Mathf.Max(0, Five - shots[0]), l1 = Mathf.Max(0, Five - shots[1]); bool even = shots[0] == shots[1]; if (shots[0] <= Five && shots[1] <= Five ? score[0] > score[1] + l1 || score[1] > score[0] + l0 : even && score[0] != score[1]) break; if (even && shots[0] == Five && score[0] == score[1]) { hud.Big("한 번씩 더", 1, Gold); yield return new WaitForSeconds(.8f); } }
-        int w = score[0] > score[1] ? 0 : 1; Off(); Behind(false); me.Go(Acting.Stand); foot[0] = new Vector3(1.1f, foot[0].y, 0); foot[1] = new Vector3(2.1f, foot[1].y, 0); me.transform.rotation = Quaternion.Euler(0, stage.eulerAngles.y + 90, 0); him.transform.rotation = Quaternion.Euler(0, stage.eulerAngles.y - 90, 0); yield return Result(w, null, w == 0 ? new[] { "공이 이상하게 휘었어.", "아, 반대로 뛰었어." } : new[] { "손에 맞고 나갔다!", "발등으로 차야지, 발등." }); hard = Mathf.Clamp(hard + (w == 0 ? .15f : -.2f), 0, 1);
+        Eye(true); Behind(rear); shots[0] = shots[1] = 0; shot = 0; Malhae(1, "준비", true); met = true;
+        while (true) { turn = shot % 2; yield return One(); shots[turn]++; shot++; int l0 = Mathf.Max(0, Five - shots[0]), l1 = Mathf.Max(0, Five - shots[1]); bool even = shots[0] == shots[1]; if (shots[0] <= Five && shots[1] <= Five ? score[0] > score[1] + l1 || score[1] > score[0] + l0 : even && score[0] != score[1]) break; if (even && shots[0] == Five && score[0] == score[1]) { hud.Big($"{score[0]} 대 {score[1]}", 1, Gold); Malhae(1, "비김", true); yield return new WaitForSeconds(.8f); } }
+        int w = score[0] > score[1] ? 0 : 1; Off(); Behind(false); me.Go(Acting.Stand); foot[0] = new Vector3(1.1f, foot[0].y, 0); foot[1] = new Vector3(2.1f, foot[1].y, 0); me.transform.rotation = Quaternion.Euler(0, stage.eulerAngles.y + 90, 0); him.transform.rotation = Quaternion.Euler(0, stage.eulerAngles.y - 90, 0); yield return Result(w, null, null); hard = Mathf.Clamp(hard + (w == 0 ? .15f : -.2f), 0, 1);
     }
     IEnumerator One()
     {
         me.hop = 0; me.reachW = me.reachW2 = 0; rule.Put(); acc = 0; kicked = saved = held = chase = false; bt = 0; float lv = Mathf.Clamp01(hard + .06f * (score[0] - score[1])); react = -1; ball.localRotation = Random.rotation; me.transform.rotation = Quaternion.Euler(0, stage.eulerAngles.y + (turn == 0 ? 90 : -90), 0); float t;
         if (turn == 0)
         {
-            phase = "차기"; son.Hide(); left.Hide(); foot[0] = behind ? new Vector3(-.44f, foot[0].y, .15f) : Stand_(0); foot_ = new Vector2(-.36f, .10f); lunge = lungeV = 0; footV = Vector2.zero; hisZ = hisVz = hisLean = 0; hisGoal = 0; hisUp = .62f; hisReact = Mathf.Lerp(.35f, .13f, lv) * Random.Range(.85f, 1.25f); err = Bell() * Mathf.Lerp(.30f, .07f, lv); him.Go(Ready); him.Face(5); LookKick(0); cam.Cut(); hud.Tag($"{shots[0] + 1}번째"); talk.Hint("앞으로 휙", "차기", "왼쪽 단추", "띄우기"); if (shots[0] > 0 && Random.value < .4f) Say(1, "왼쪽으로 찰 거지?", "봤어.", "빨리 차!", "왼쪽이지?");
+            phase = "차기"; son.Hide(); left.Hide(); foot[0] = behind ? new Vector3(-.44f, foot[0].y, .15f) : Stand_(0); foot_ = new Vector2(-.36f, .10f); lunge = lungeV = 0; footV = Vector2.zero; hisZ = hisVz = hisLean = 0; hisGoal = 0; hisUp = .62f; hisReact = Mathf.Lerp(.35f, .13f, lv) * Random.Range(.85f, 1.25f); err = Bell() * Mathf.Lerp(.30f, .07f, lv); him.Go(Ready); him.Face(5); LookKick(0); cam.Cut(); hud.Tag($"{shots[0] + 1}번째"); talk.Hint("마우스", "앞으로 차기", "왼쪽 단추 꾹", "띄우기"); if (shots[0] > 0 && Random.value < .4f) Malhae(1, "약올림");
             float sway = Random.value * 9; for (t = 0; !kicked; t += Time.deltaTime) { hisGoal = Mathf.Sin((Time.time + sway) * 2.1f) * .22f; Goalie(Time.deltaTime); Foot(Time.deltaTime); Sim(Time.deltaTime); yield return null; } talk.Hint(); hisGoal = hisZ; phase = "날아감";
         }
         else
         {
-            phase = "막기"; Leg(false); him.reachW = him.reachW2 = 0; body = bodyV = lean = duckV = 0; duck = .95f; hand = new Vector3(KeepX, .70f, 0); handV = Vector3.zero; him.hop = 0; him.Go(Acting.Stand); him.Face(5); LookKeep(0); cam.Cut(); hud.Tag("막기"); talk.Hint("마우스", "손 뻗어 막기"); var away = Quaternion.Euler(0, stage.eulerAngles.y + 90, 0); him.transform.rotation = away;
+            phase = "막기"; Leg(false); him.reachW = him.reachW2 = 0; body = bodyV = lean = duckV = 0; duck = .95f; hand = new Vector3(KeepX, .70f, 0); handV = Vector3.zero; him.hop = 0; him.Go(Acting.Stand); him.Face(5); LookKeep(0); cam.Cut(); hud.Tag($"{shots[1] + 1}번째"); talk.Hint("마우스", "손 뻗기"); var away = Quaternion.Euler(0, stage.eulerAngles.y + 90, 0); him.transform.rotation = away;
             float side = Random.value < .5f ? -1 : 1, z = side * Random.Range(.35f, Mathf.Lerp(.88f, 1.05f, lv)), y = Random.value < .45f ? Random.Range(.6f, 1.05f) : .14f; fake = Random.value < Mathf.Lerp(0, .45f, lv); float run = side * .35f; Vector3 A = new Vector3(-1.5f, foot[1].y, -run), B = new Vector3(-.26f, foot[1].y, -.10f); foot[1] = A; aimAt = new Vector3(ChaRule.Goal, y, z); float wait = Random.Range(.7f, 1.5f);
             // 차기 전에 찰 쪽을 힐끔 봄. 세지면 일부러 딴 데를 봄
             for (t = 0; t < wait; t += Time.deltaTime) { him.See(W(t > wait * .35f && t < wait * .8f ? new Vector3(ChaRule.Goal, .3f, fake ? -z : z) : rule.p)); Hands(Time.deltaTime); Sim(Time.deltaTime); yield return null; }
@@ -104,12 +104,13 @@ public class Cha : Noli
         pace = 1; if (!called) Verdict(rule.Call() == 1 ? 1 : 0); him.reachW = him.reachW2 = 0; him.hop = 0; roll = Quaternion.identity; him.Go(Acting.Stand);
     }
     static readonly Acting.Pose Ready = new Acting.Pose().Hip(0, -.07f, -.02f, 12).Back(8, 0, 0, 6, 0, 0).Head(-14).Hand(.32f, .60f, .20f, -.32f, .60f, .20f).Foot(.05f, 0, 0, -.05f, 0, 0), Swing0 = new Acting.Pose().Foot(0, .22f, -.26f, 0, 0, 0).Back(6, 0, 0, 4, 0, 0), Swing1 = new Acting.Pose().Foot(0, .30f, .34f, 0, 0, 0).Back(-8, 0, 0, -4, 0, 0);
-    void Later(string[] s) => StartCoroutine(After(.75f, () => Say(1, s)));
+    // 공이 멎고 조금 있다가. 내가 말할 때도 있고 아무도 말 안 할 때도 있음
+    void Later(string his, string my) { float r = Random.value; if (r < .7f) StartCoroutine(After(.75f, () => { if (r < .16f) Malhae(0, my, true); else Malhae(1, his, true); })); }
     void Verdict(int c)
     {
-        bool mine = turn == 0; if (c == 2) { hud.Big("", 1, Cream); Say(1, mine ? "높았어, 무효. 다시 차." : "아 들어갔잖아! 다시 찬다."); return; }
-        if (c == 1) { score[turn]++; Count(); hud.Big(mine ? "골!" : "", 1, mine ? Gold : Pale); Snd(mine ? "win" : "aww", .6f); him.Face(mine ? 4 : 2); Later(mine ? new[] { "아, 손 스쳤는데!", "아 모래.", "그걸 거기로 차냐." } : new[] { "봤냐?", "골이다, 골!", "구석 들어갔다!" }); }
-        else { bool high = rule.passed && Mathf.Abs(rule.over) < ChaRule.Half && !saved; hud.Big(held ? "" : saved ? (mine ? "" : "") : high ? "" : "", 1, mine ? Pale : Gold); Snd(mine ? "aww" : "ting", .55f); him.Face(mine ? 2 : 4); Later(mine ? saved ? new[] { "하나도 안 아파.", "이쪽일 줄 알았어." } : new[] { "어디다 차는 거야.", "공 네가 주워 와." } : new[] { "살살 찬 거야.", "아, 삐끗했다." }); }
+        bool mine = turn == 0; if (c == 2) { Malhae(1, mine ? "높음" : "제높음", true); return; }
+        if (c == 1) { score[turn]++; Count(); hud.Big("골!", 1, mine ? Gold : Pale); Snd(mine ? "win" : "aww", .6f); him.Face(mine ? 4 : 2); Later(mine ? "먹힘" : "넣음", mine ? "넣음" : "먹힘"); }
+        else { Snd(mine ? "aww" : "ting", .55f); him.Face(mine ? 2 : 4); string s0 = saved ? "막음" : "어디차", s1 = saved ? "막힘" : "못넣음"; Later(mine ? s0 : s1, mine ? s1 : s0); }
         last = $"{(mine ? "나" : "덕배")} {(c == 1 ? "골" : held ? "잡힘" : saved ? "막힘" : "빗나감")} {score[0]}:{score[1]} [옆 {rule.over:0.00} 높이 {rule.height:0.00} {rule.age:0.00}초]";
     }
     void Off() { pace = 1; if (shoe) Leg(false); son.Hide(); left.Hide(); hud.Tag(); talk.Hint(); him.hop = 0; him.reachW = him.reachW2 = 0; me.hop = 0; me.quick = 4; }

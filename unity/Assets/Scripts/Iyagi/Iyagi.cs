@@ -196,7 +196,7 @@ public partial class Iyagi : MonoBehaviour
     float dated = -9, momed = -9; IEnumerator Fade(bool on, float sec)      // momed: 까만 동안 시킨 자세가 다 잡힌 다음에 밝아짐
     {
         if (on) { yield return new RealWait(Mathf.Max(0, Mathf.Min(1.2f, passed - Time.unscaledTime))); ui.Hush(.1f); yield return ui.Dark(true, bot && fast ? .1f : sec); black = true; ui.Task(""); ui.Keys(); if (boy) boy.talk.Hint(); }
-        else { while (Time.unscaledTime - dated < (bot && fast ? .4f : 1.9f) || Time.time - momed < .55f) yield return null; ui.Melt(); black = false; if (!free) eye.Hold(); yield return null; yield return ui.Dark(false, bot && fast ? .1f : sec); ui.Huin(false); }
+        else { while (Time.unscaledTime - dated < (bot && fast ? .4f : 1.9f) || Time.time - momed < .55f) yield return null; if (ui.Melt() && !(bot && fast)) yield return new RealWait(.34f); black = false; if (!free) eye.Hold(); yield return null; yield return ui.Dark(false, bot && fast ? .1f : sec); ui.Huin(false); }
     }
     void If(string e, string l)
     {

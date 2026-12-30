@@ -43,7 +43,7 @@ public class Ojing : Tte
     protected IEnumerator End(bool win, string big, string[] says)
     {
         phase = "끝남"; Eye(false); son.Hide(); left.Hide(); var c = new Vector2(8.2f, 0); for (int i = 0; i < kid.Count; i++) { bool mine = i == 0 || i == 2 || i == 3; kid[i].f.speed = 0; kid[i].m.Stand(c + new Vector2(mine ? .1f : -.75f, (new[] { 0, -.75f, -.62f, .62f, .75f, 0, 1.35f })[i]), Mathf.PI); Pose(kid[i], .1f); if (!mine) kid[i].a.transform.position = W(new Vector3(c.x + .8f, kid[i].y, kid[i].m.p.y)); }
-        cam.roll = 0; cam.To(new Vector3(c.x - 3.2f, 1.2f, .3f), new Vector3(c.x, .72f, 0), 42, 0, .4f); hud.Big(big + (win ? ", 이겼다" : ", 졌다"), 2.2f, win ? Gold : Pale); Snd(win ? "win" : "lose", .8f); foreach (var k in kid) { bool mine = k.id == 0 || k.id == 2 || k.id == 3, up = mine == win || k == Ref; k.a.Go(up ? Acting.Cheer : Acting.Sulk, 3, .5f); k.a.Face(up ? 2 : 4); if (up) StartCoroutine(Hop(k.a, 3)); } yield return new WaitForSeconds(1.4f); Say(1, says); yield return new WaitForSeconds(1.7f);
+        cam.roll = 0; cam.To(new Vector3(c.x - 3.2f, 1.2f, .3f), new Vector3(c.x, .72f, 0), 42, 0, .4f); hud.Big(big + (win ? ", 이겼다" : ", 졌다"), 2.2f, win ? Gold : Pale); Snd(win ? "win" : "lose", .8f); bool Up_(Kid k) => (k.id == 0 || k.id == 2 || k.id == 3) == win || k == Ref; Igijim(Up_); yield return Kkeutmal(Up_, says);
     }
 
     // ── 금 긋기 ── 덕배가 뒤꿈치로 모래를 파며 걸음. 그은 자리는 파이고 양옆으로 모래가 밀림

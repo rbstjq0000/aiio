@@ -149,7 +149,7 @@ public class Mukjji : Game
     }
     void Judge()
     {
-        round++; bet = 0; string r; if (mine < 0) { medal--; r = "늦게 냈다"; atk = -1; } else if (mine == his) { if (atk == 0) { bet = 1; r = "이겼다"; Bip(500, 1500, .3f); Shake(.2f); } else if (atk == 1) { medal -= 3; atk = -1; lose++; r = "먹혔다"; Bip(400, 100, .4f); } else r = "다시"; } else if (mine == Beat(his)) { atk = 0; r = "내 공격"; } else { atk = 1; r = "기계 공격"; }
+        round++; bet = 0; string r; if (mine < 0) { medal--; r = "늦게 냈다"; atk = -1; } else if (mine == his) { if (atk == 0) { bet = 1; r = "이겼다!"; Bip(500, 1500, .3f); Shake(.2f); } else if (atk == 1) { medal -= 3; atk = -1; lose++; r = "먹혔다"; Bip(400, 100, .4f); } else r = "다시"; } else if (mine == Beat(his)) { atk = 0; r = "내 공격"; } else { atk = 1; r = "기계 공격"; }
         Pop(r, new V3(0, 1.2f, -.4f), bet > 0 ? Yellow : Color.white); last = his; if (mine >= 0) lastMine = mine; if (!told && (lose >= 2 || round >= 9)) { told = true; Say(pal, Tell[habit]); }
     }
     bool bd; public override In Bot(float dt)

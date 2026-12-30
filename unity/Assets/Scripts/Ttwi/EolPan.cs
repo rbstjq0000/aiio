@@ -24,7 +24,7 @@ public partial class EolPan : MonoBehaviour
     const float LungeT = .40f, MissT = .85f, Reach = 1.75f, Catch = .55f, Lead = .18f;      // 덮침, 헛손질 뒤 비는 시간, 덮치기 시작하는 거리, 손 닿는 거리, 가던 쪽을 내다보는 초. "!"를 보고 꺾으면 피하고 가던 대로 가면 잡힘
     const float Breath = 2.1f, Rest = 3.4f, Tag = .98f;      // 질주 숨, 다시 차는 시간, 땡 닿는 거리
 
-    class Kid { public Transform head; public AudioSource ear; public Eoleum eol; public int id; public float run, squirm, near_ = -1, kind; public bool let; public Kid save; public string n; public Ttwigi t; public Texture2D[] face; public int mood = -1; public bool ice; public float safe, since, tapT = -1, say, react, pace, turnT; public string word; public Vector2 go, home; public Vector2 P => new Vector2(t.transform.position.x, t.transform.position.z); public Vector3 Head => t.transform.position + Vector3.up * 1.42f; }
+    class Kid { public Transform head; public AudioSource ear; public Eoleum eol; public int id; public float run, squirm, near_ = -1, kind; public bool let; public Kid save; public string n; public Ttwigi t; public Texture2D[] face; public int mood = -1; public bool ice; public float safe, since, tapT = -1, say, react, pace, turnT; public string word; public Seong se; public float yak = 5, yakT; public Vector2 go, home; public Vector2 P => new Vector2(t.transform.position.x, t.transform.position.z); public Vector3 Head => t.transform.position + Vector3.up * 1.42f; }
     Kid me; readonly List<Kid> kids = new List<Kid>(); Camera cam; FollowCam fc; AudioSource ear; Material box, line, see;
     enum St { None, Rps, Count, Play, Won, Over } St st; float t, clock, left, breath = 1, stun, act = -1, pick, best, hold; int score, chain, saves, perfect, tries, dodged; Vector2 way; Kid prey; bool lunged;
     readonly List<(Vector3 at, string s, Color c, float born, float big)> pops = new List<(Vector3, string, Color, float, float)>();
@@ -40,7 +40,7 @@ public partial class EolPan : MonoBehaviour
         box = Resources.Load<Material>("Eol/box"); line = Resources.Load<Material>("Eol/line"); var see = Resources.Load<Material>("Eol/see"); this.see = see; ear = gameObject.AddComponent<AudioSource>(); ear.spatialBlend = 0;
         for (int i = 0; i < who.Length; i++)
         {
-            var g = who[i]; var a = g.GetComponent<Acting>(); var k = new Kid { id = i, run = new[] { 1, 1, .96f, .95f, .92f, .90f }[i], n = names[i], face = a ? a.faces : null, pace = new[] { 1, .90f, .86f, .90f, .82f, .77f }[i] }; foreach (var m in g.GetComponents<MonoBehaviour>()) { m.enabled = false; Destroy(m); } foreach (var c in g.GetComponentsInChildren<Collider>()) if (!(c is CharacterController)) c.enabled = false;
+            var g = who[i]; var a = g.GetComponent<Acting>(); var se = Seonggyeok.Of(Name[i]); var k = new Kid { id = i, se = se, run = i == 0 ? 1 : Mathf.Lerp(.87f, 1.02f, se.ppa), n = names[i], face = a ? a.faces : null, pace = i == 0 ? 1 : Mathf.Lerp(.75f, .93f, se.ppa) }; foreach (var m in g.GetComponents<MonoBehaviour>()) { m.enabled = false; Destroy(m); } foreach (var c in g.GetComponentsInChildren<Collider>()) if (!(c is CharacterController)) c.enabled = false;
             if (!g.TryGetComponent<CharacterController>(out var cc)) { cc = g.AddComponent<CharacterController>(); cc.height = steps.height; cc.radius = steps.radius; cc.center = steps.center; cc.stepOffset = steps.stepOffset; cc.skinWidth = steps.skinWidth; cc.slopeLimit = steps.slopeLimit; }
             foreach (var c in g.GetComponentsInChildren<Transform>(true)) c.gameObject.layer = 2; k.t = g.AddComponent<Ttwigi>(); k.t.step = step; if (i > 0) k.t.Around(6);
             k.eol = Eoleum.Make(g.transform); if (i == 0) { me = k; k.t.cam = cam.transform; } else { kids.Add(k); k.t.bot = () => Mind(k); }
@@ -127,11 +127,11 @@ public partial class EolPan : MonoBehaviour
             if (shown > 0) { shown -= dt; if (shown <= 0) { if (it != null) Count_(); else { left = 4; myHand = -1; Say(rival, "다시, 가위바위보!", 4); } } }
             else { left -= dt; if (!Sum && !Oj && !auto && Pad.Kb != null && Pad.Kb.tabKey.wasPressedThisFrame && myHand < 0 && score == 0 && heat == 0) { Lay(place + 1); Rps(); return; } int h = auto ? (clock > .3f ? Random.Range(0, 3) : -1) : Key_(); if (h >= 0) Throw(h); else if (left <= 0) Throw(-1); }
         }
-        else if (st == St.Count) { left -= dt; int n = Mathf.Clamp((int)((M.count - left) / (M.count / 10.3f)), 0, 9); if (n != counted) { counted = n; Say(it, Num[n], .5f); } if (left <= 0) { st = St.Play; t = 0; Mood(it, 5); it.t.hold = false; Say(it, "간다!", .9f); } }
+        else if (st == St.Count) { left -= dt; int n = Mathf.Clamp((int)((M.count - left) / (M.count / 10.3f)), 0, 9); if (n != counted) { counted = n; Say(it, Num[n], .5f); } if (left <= 0) { st = St.Play; t = 0; Mood(it, 5); it.t.hold = false; Hae(it, "간다", .9f); } }
         else if (st == St.Play)
         {
             t += dt; if (!intro) heat += dt; Breathe(dt); bool press = Press() && !intro; if (it == me) MyHand(press, dt); else if (press) Ice(me); if (!intro) { if (me.ice) Squirm(dt); Touch(); } banT -= dt; if (banT <= 0) ban = null;
-            foreach (var k in kids) if (k.ice && !k.eol.Busy && k.since > 9 && Random.value < dt * .035f) { Moved(k); break; }      // 오래 얼어 있으면 못 참고 움직이는 애가 나옴
+            foreach (var k in kids) if (k.ice && !k.eol.Busy && k.since > 9 && Random.value < dt * .035f) { Moved(k); break; } if (!intro) Bureum_(dt);      // 오래 얼어 있으면 못 참고 움직이는 애가 나옴
             if (story) { if (!intro) IyTick(dt); } else if (heat >= Len) Home(); else if (!Free.Any() && All.All(k => !k.eol.Busy)) Ended();
             if (it != me && !me.ice) { calm += dt; if (calm > 25) { calm = 0; Lv(.02f); } }
         }
@@ -139,11 +139,12 @@ public partial class EolPan : MonoBehaviour
         else if (!story) { hold += Real.Dt; if (hold > .7f && (auto ? hold > 1.6f : Pad.Click || Pad.Use || Pad.Kb != null && Pad.Kb.rKey.wasPressedThisFrame)) Again(); }
         // 얼어 있는 동안은 뒤로 빠져서 누가 오는지 보임
         if (st == St.Play || st == St.Over) { if (me.ice && !wide) { wide = true; farther = fc.dist; } if (wide && (!me.ice || me.since < 1)) { float to = me.ice ? Mathf.Max(farther, 8.2f) : farther; fc.dist = Mathf.MoveTowards(fc.dist, to, dt * (me.ice ? 7 : 14)); if (!me.ice && Mathf.Abs(fc.dist - to) < .01f) wide = false; } } else wide = false;
-        if (Boot.Test && M.plats.Length > 0) foreach (var k in All) { if (k.t.transform.position.y > 1.9f) high_ += dt; if (k.P.x > -10 && k.P.x < 4 && k.P.y > 3 && k.P.y < 10) inA += dt; } foreach (var k in All) { k.t.mud = M.Mud(k.P); if (!k.ice) M.Live(k.t.transform.position, k.t.vel, dt); } M.Move(dt); if (Boot.Test && st == St.Play) Seom(dt); if (Boot.Test && st == St.Play && it != me) { quiet += dt; if (act >= 0 || stun > 0) quiet = 0; if (quiet > 8) { quiet = 0; log += $"[술래 멈춤 {Name[it.id]} {it.P} 빠르기 {it.t.vel.magnitude:0.0} 노림 {(prey == null ? "없음" : Name[prey.id] + prey.P)} 길 {(prey == null ? it.P : Path(it.P, prey.P, false))} 칸 {map[Of(it.P).Item1, Of(it.P).Item2]}{(prey == null ? 0 : map[Of(prey.P).Item1, Of(prey.P).Item2])} 높이 {it.t.transform.position.y:0.00}] "; } } Apart(); Rings(); Eoleum.Fly(dt, M.plats.Length > 0 ? M.Lift : null);
+        if (Boot.Test && M.plats.Length > 0) foreach (var k in All) { if (k.t.transform.position.y > 1.9f) high_ += dt; if (k.P.x > -10 && k.P.x < 4 && k.P.y > 3 && k.P.y < 10) inA += dt; } foreach (var k in All) { k.t.mud = M.Mud(k.P); if (!k.ice) M.Live(k.t.transform.position, k.t.vel, dt); } M.Move(dt); if (Boot.Test && st == St.Play) Seom(dt); if (Boot.Test && st == St.Play && it != me) { quiet += dt; if (act >= 0 || stun > 0) quiet = 0; if (quiet > 6) { quiet = 0; string g_ = $"[술래 조용 {t:0.0}초 {Name[it.id]} {it.P} 빠르기 {it.t.vel.magnitude:0.0} 노림 {(prey == null ? "없음" : Name[prey.id] + prey.P)} 길 {(prey == null ? it.P : Path(it.P, prey.P, false))} 칸 {map[Of(it.P).Item1, Of(it.P).Item2]}{(prey == null ? 0 : map[Of(prey.P).Item1, Of(prey.P).Item2])} 높이 {it.t.transform.position.y:0.00} 빠를 것 {Pace:0.0} lv {lv:0.00} 한 놈만 {tailT:0.0} 질주 {burst:0.0}] "; log += g_; Il(g_); } } Apart(); Rings(); Eoleum.Fly(dt, M.plats.Length > 0 ? M.Lift : null);
         if (it == me && st == St.Play) { meIt += dt; if (meIt > 20) { meIt -= 20; Lv(-.05f); } } { fc.near = M.Under(me.t.transform.position) >= 0 ? 1 : 0; fc.snug = 3.3f; M.Veil(cam.transform.position, me.t.transform.position, dt); }
     }
     int Key_() { var k = Pad.Kb; var g = Pad.Gm; if (k != null) { if (k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame) return 0; if (k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame) return 1; if (k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame) return 2; } if (g != null) { if (g.buttonWest.wasPressedThisFrame) return 0; if (g.buttonNorth.wasPressedThisFrame) return 1; if (g.buttonEast.wasPressedThisFrame) return 2; } return -1; }
     // 시험. 술래나 쫓기는 애가 까닭 없이 서 있으면 적음
+    [System.Diagnostics.Conditional("MAKCHA_TEST")] void Il(string s) { if (story) Debug.Log($"[얼음땡] {t:0.0} {s}"); }
     readonly float[] seom = new float[8]; void Seom(float dt)
     {
         void Note(string s) { log += s; if (story) Debug.Log("[얼음땡] " + s); }
@@ -166,16 +167,16 @@ public partial class EolPan : MonoBehaviour
     // ── 얼음, 땡, 술래 바뀌기 ──
     void Ice(Kid k)
     {
-        if (k.ice || k == it || k.t.ice || st != St.Play || k.t.Tada && k.t.transform.position.y > .95f) return; k.ice = k.t.ice = true; k.since = 0; k.squirm = 0; k.let = false; k.eol.Freeze(); Mood(k, 3); Say(k, "얼음!", .9f); ear.pitch = 1; ear.PlayOneShot(Eoleum.Froze, k == me ? .8f : .4f); if (k != me) return;
+        if (k.ice || k == it || k.t.ice || st != St.Play || k.t.Tada && k.t.transform.position.y > .95f) return; k.ice = k.t.ice = true; k.since = 0; k.squirm = 0; k.let = false; k.eol.Freeze(); Mood(k, 3); Say(k, "얼음!", .9f); Il("얼음 " + Name[k.id]); ear.pitch = 1; ear.PlayOneShot(Eoleum.Froze, k == me ? .8f : .4f); if (k != me) return;
         // 덮치는 순간에 딱 맞추면 안 끊김
-        float d = (it.P - me.P).magnitude; if (prey == me && act >= 0 && d < 2.1f) { perfect++; stun = 1.15f; act = -1; Say(it, Pick("아 진짜!", "아깝다!", "아오!"), 1.1f); Pop(me.Head + Vector3.up * .55f, "딱!", Gold, 1.3f); StartCoroutine(Hit(.07f)); } else if (chain > 0) { chain = 0; Pop(me.Head, "끊김", new Color(.75f, .82f, .9f), 1); }
+        float d = (it.P - me.P).magnitude; if (prey == me && act >= 0 && d < 2.1f) { perfect++; stun = 1.15f; act = -1; Hae(it, "얼음늦음", 1.1f); StartCoroutine(Hit(.07f)); } else if (chain > 0) { chain = 0; Pop(me.Head, "끊김", new Color(.75f, .82f, .9f), 1); }
     }
     void Thaw(Kid k, Kid by)
     {
-        k.ice = false; k.safe = 1.1f; k.turnT = 0; by.tapT = 0;      // 금이 다 번질 때까지는 아직 못 움직임
+        Il($"땡 {Name[by.id]} → {Name[k.id]}"); k.ice = false; k.safe = 1.1f; k.turnT = 0; by.tapT = 0;      // 금이 다 번질 때까지는 아직 못 움직임
         by.t.tapAt = k.t.transform.position + Vector3.up * .95f; Say(by, "땡!", .7f); float loud = by == me || k == me ? 1 : .6f; ear.pitch = 1; ear.PlayOneShot(Eoleum.Split, .75f * loud);
         k.eol.Crack(k.t.transform.position + (by.t.transform.position - k.t.transform.position).normalized * .55f + Vector3.up * .95f, () => { k.t.ice = false; Mood(k, 2); ear.PlayOneShot(Eoleum.Broke, .8f * loud); if (loud == 1) StartCoroutine(Hit(.045f)); });
-        if (by == me) { chain = Mathf.Min(chain + 1, 5); score += chain; saves++; Lv(.003f); Sfx.Play(ear, Eoreum.Ttaeng, .40f, new[] { 1, 1.122f, 1.26f, 1.335f, 1.498f }[chain - 1]); ear.pitch = 1; Pop(k.Head + Vector3.up * .45f, "+" + chain, Gold, 1 + chain * .14f); breath = Mathf.Min(1, breath + .25f); if (Random.value < .5f) Say(k, Pick("살았다!", "고마워!", "빨리 튀어!"), 1); }
+        if (by == me) { chain = Mathf.Min(chain + 1, 5); score += chain; saves++; Lv(.003f); Sfx.Play(ear, Eoreum.Ttaeng, .40f, new[] { 1, 1.122f, 1.26f, 1.335f, 1.498f }[chain - 1]); ear.pitch = 1; Pop(k.Head + Vector3.up * .45f, "+" + chain, Gold, 1 + chain * .14f); breath = Mathf.Min(1, breath + .25f); if (Random.value < .6f) Hae(k, "살아남", 1); }
     }
     void Touch() { foreach (var k in All) if (k.ice && k.since > .35f) { var by = Free.Where(q => !q.t.ice && (q.P - k.P).magnitude < Tag && Mathf.Abs(q.t.transform.position.y - k.t.transform.position.y) < .9f && (q == me || k == me || q.save == k)).FirstOrDefault(); if (by != null) { Thaw(k, by); by.save = null; break; } } }
     // 얼음인데 움직이면 술래. 얼 때 누르고 있던 글쇠는 한 번 뗄 때까지 봐줌
@@ -183,16 +184,16 @@ public partial class EolPan : MonoBehaviour
     {
         bool push = auto ? skill < .5f && me.since > 2.5f : Pad.Move.sqrMagnitude > .1f || Pad.Fire; if (!push) me.let = true; bool bad = push && (me.let || me.since > 1.6f) && me.since > .35f; if (bad && me.squirm <= 0) ear.PlayOneShot(Eoleum.Split, .3f); me.squirm = Mathf.Clamp01(me.squirm + (bad ? dt / .45f : -dt)); if (!me.eol.Busy) me.eol.Strain(me.squirm); if (me.squirm >= 1) Moved(me);
     }
-    void Moved(Kid k) { if (k.eol.Busy) return; k.ice = false; k.squirm = 0; Say(it, k == me ? "너 움직였어!" : Name[k.id] + " 움직였다!", 1.3f); ear.PlayOneShot(Eoleum.Split, .6f); var was = it; k.eol.Crack(k.t.transform.position + Vector3.up * .9f, () => { k.t.ice = false; ear.PlayOneShot(Eoleum.Broke, .7f); if (st == St.Play && it == was) Swap(k, was); }); }
+    void Moved(Kid k) { if (k.eol.Busy) return; k.ice = false; k.squirm = 0; if (k == me) Hae(it, "움직임", 1.3f); else Say(it, Name[k.id] + " 움직였다!", 1.3f); ear.PlayOneShot(Eoleum.Split, .6f); var was = it; k.eol.Crack(k.t.transform.position + Vector3.up * .9f, () => { k.t.ice = false; ear.PlayOneShot(Eoleum.Broke, .7f); if (st == St.Play && it == was) Swap(k, was); }); }
     void Swap(Kid k, Kid by)
     {
-        swaps++; act = -1; stun = 1.25f; prey = null; pick = 0; it = k; ban = by; banT = 3.5f; by.safe = 2; by.turnT = 0; by.t.wind = by.t.lunge = 0; k.save = null; Sfx.Play(ear, "ttak", .7f, .8f); ear.pitch = 1; Mood(k, 5); Mood(by, 2); if (k == me) { chain = 0; Mood(me, 4); } StartCoroutine(Hit(.09f)); Big(k == me ? "내가 술래" : Name[k.id] + " 술래", k == me ? Red : Gold); fresh = 0; itSum += meIt; meIt = 0;
+        Il($"술래 {Name[by.id]} → {Name[k.id]}"); swaps++; han = by; act = -1; stun = 1.25f; prey = null; pick = 0; it = k; ban = by; banT = 3.5f; by.safe = 2; by.turnT = 0; by.t.wind = by.t.lunge = 0; k.save = null; Sfx.Play(ear, "ttak", .7f, .8f); ear.pitch = 1; Mood(k, 5); Mood(by, 2); if (k == me) { chain = 0; Mood(me, 4); } StartCoroutine(Hit(.09f)); Big(k == me ? "내가 술래" : Name[k.id] + " 술래", k == me ? Red : Gold); fresh = 0; itSum += meIt; meIt = 0;
     }
-    void Caught(Kid k) { var by = it; Say(by, Pick("잡았다!", "너 술래!", "잡았지롱!"), 1.2f); Swap(k, by); if (k != me && by != me) return; if (k == me) { caught++; calm = 0; Lv(-.05f); } else { tagged++; if (meIt < 8) Lv(.02f); } }
+    void Caught(Kid k) { var by = it; Hae(by, "잡음", 1.2f); Swap(k, by); if (k != me && by != me) return; if (k == me) { caught++; calm = 0; Lv(-.05f); } else { tagged++; if (meIt < 8) Lv(.02f); } }
     void Ended()
     {
         st = St.Won; left = 2.6f; broke = false; if (it == me) { score += All10; Big("+" + All10, Gold); Mood(me, 2); wins++; log += $"[다 얼림 {t:0}초] "; Sfx.Play(ear, "ting", .5f); return; }
-        lost++; chain = 0; Lv(-.05f); Say(it, "다 얼었다! 내가 이김!", 2.5f); Mood(it, 2); log += $"[다 얼어붙음 {t:0}초] ";
+        lost++; chain = 0; Lv(-.05f); Hae(it, "다얼림", 2.5f); Mood(it, 2); log += $"[다 얼어붙음 {t:0}초] ";
     }
     // 2분이 다 됨
     void Home()
@@ -222,18 +223,18 @@ public partial class EolPan : MonoBehaviour
         float dt = Time.deltaTime; var none = (Vector2.zero, false, false, false); hop -= dt; var a = it.t;
         if (stun > 0) { stun -= dt; a.lunge = Mathf.MoveTowards(a.lunge, 0, dt * 4); a.wind = Mathf.MoveTowards(a.wind, 0, dt * 8); a.pant = Mathf.MoveTowards(a.pant, stun > .1f ? .8f : 0, dt * 5); return none; } a.pant = Mathf.MoveTowards(a.pant, 0, dt * 5);
         pick -= dt; if (act < 0 && (pick <= 0 || prey == null || prey.ice))      // 가까운 애부터. 내가 줄줄이 풀고 있으면 나를 더 노림
-        { pick = .6f; prey = Free.Where(k => k != ban && k.safe < .3f && (k != dull || dullT <= 0)).OrderBy(k => (k.P - it.P).magnitude - (k == prey ? .9f : 0) - (k == me ? chain * .55f : 0)).FirstOrDefault(); }
+        { pick = .6f; prey = Free.Where(k => k != ban && k.safe < .3f && (k != dull || dullT <= 0)).OrderBy(k => (k.P - it.P).magnitude - (k == prey ? .9f : 0) - (k == me ? chain * .55f : 0) - (it.se.geup > .8f && it.se.nun > .3f ? (1 - k.pace) * 9 : 0) - (k == han ? 2.4f * (1 - it.se.geop) : 0)).FirstOrDefault(); }
         if (prey == null) { if (dullT > 0 && dull != null && !dull.ice) dullT = 0; return Jiki(dt); } var d = prey.P - it.P; bool over = heat > Jumps; if (prey.t.Tada && act < 0) { var q = Wi(dt); if (q != null) return q.Value; } else wiT = 0;
         // 뒤만 졸졸 따라 도는 걸 막음. 좀 쫓았으면 확 질주하고, 그래도 안 되면 딴 애한테 감
-        dullT -= dt; burst -= dt; if (prey != tail) { tail = prey; tailT = 0; } else if (act < 0) tailT += dt * (d.magnitude < 5 ? 1 : .5f); if (tailT > 3 && burst < -4.5f && d.magnitude < 3.6f) { burst = 1.3f; Say(it, Pick("거기 서!", "잡히면 죽는다!"), .8f); } if (tailT > 7.5f && act < 0) { dull = prey; dullT = 5; tail = prey = null; pick = 0; Say(it, Pick("치사해!", "너 안 잡아!"), 1); return none; }
+        dullT -= dt; burst -= dt; if (prey != tail) { tail = prey; tailT = 0; } else if (act < 0) tailT += dt * (d.magnitude < 5 ? 1 : .5f); if (tailT > 3 && burst < -4.5f && d.magnitude < 3.6f) { burst = 1.3f; Hae(it, "쫓기", .8f); } if (tailT > Mathf.Lerp(6, 10.5f, it.se.geup) && act < 0) { dull = prey; dullT = 5; tail = prey = null; pick = 0; Hae(it, "포기", 1); return none; }
         if (act >= 0)
         {
-            act += dt; if (act < WindT) { a.wind = act / WindT; way = (prey.P + new Vector2(prey.t.vel.x, prey.t.vel.z) * Lead - it.P).normalized; return Run_(d, Pace * .85f); }
+            act += dt; float WindT = Wind_; if (act < WindT) { a.wind = act / WindT; way = (prey.P + new Vector2(prey.t.vel.x, prey.t.vel.z) * (Lead * Mathf.Lerp(.75f, 1.25f, it.se.nun)) - it.P).normalized; return Run_(d, Pace * .85f); }
             a.wind = Mathf.MoveTowards(a.wind, 0, dt * 12); a.lunge = Mathf.MoveTowards(a.lunge, 1, dt * 14); if (!lunged) { lunged = true; Sfx.Play(ear, "hwak", .4f); ear.pitch = 1; }
             if (act < WindT + LungeT) { if (d.magnitude < Catch && Mathf.Abs(prey.t.transform.position.y - a.transform.position.y) < (prey.t.Tada ? 1.28f : prey.t.ground ? .95f : .42f) && !prey.ice) { Caught(prey); return none; } return Run_(way, LungeV, prey.t.Tada && prey.t.transform.position.y > .9f && act < WindT + .10f); }
-            act = -1; stun = prey.ice ? .5f : MissT; if (prey == me && !me.ice) { dodged++; Lv(.006f); breath = Mathf.Min(1, breath + .2f); Say(it, Pick("어디 가!", "아오!", "거기 서!"), .9f); } prey = null; return none;
+            Il($"헛손질 {Name[it.id]} ↛ {Name[prey.id]}"); act = -1; stun = prey.ice ? .5f : MissT * Mathf.Lerp(1.2f, .85f, it.se.ppa); if (prey == me && !me.ice) { dodged++; Lv(.006f); breath = Mathf.Min(1, breath + .2f); Hae(it, "놓침", .9f); } prey = null; return none;
         }
-        if (d.magnitude < Reach && (prey.t.Tada || Clear(it.P, prey.P, true) || d.magnitude < 1.2f && Dah(it, prey)) && prey.safe < .2f) { act = 0; tailT = 0; burst = Mathf.Min(burst, 0); lunged = false; if (prey == me) aimed++; prey.react = Random.value < .16f ? 9 : Random.Range(.35f, 1.15f); }      // 가끔 얼음을 못 외치는 애가 있음
+        if (d.magnitude < Reach + Mathf.Lerp(-.18f, .26f, it.se.geup) && (prey.t.Tada || Clear(it.P, prey.P, true) || d.magnitude < 1.2f && Dah(it, prey)) && prey.safe < .2f) { act = 0; tailT = 0; burst = Mathf.Min(burst, 0); lunged = false; if (prey == me) aimed++; prey.react = Random.value < Heot(Mathf.Lerp(.26f, .06f, prey.se.nun)) ? 9 : Random.Range(.35f, 1.15f) - (prey.se.geop - .45f) * .5f; }      // 가끔 얼음을 못 외치는 애가 있음
         var to = Path(it.P, prey.P, over) - it.P; if (over && hop <= 0 && a.ground && !Clear(it.P, it.P + to.normalized * .62f)) hop = .5f; return Run_(to, Pace + (burst > 0 ? 1.5f : burst > -1.2f ? -.5f : 0), hop > .15f);
     }
 
@@ -242,11 +243,11 @@ public partial class EolPan : MonoBehaviour
     (Vector2, bool, bool, bool)? Wi(float dt)
     {
         float y = prey.t.transform.position.y, g = (prey.P - it.P).magnitude; bool top = y > (Gigu.sals.Count > 0 && (prey.P - F2(Gigu.sals[0].At(4.5f))).magnitude < 1.9f ? 1.80f : 1.05f); if (!top || prey.ice) { wiT = 0; return null; } if (g > 3.4f && wiT <= 0) return null; tailT = 0; var o = it.P - prey.P; if (o.magnitude < .1f) o = Vector2.up;
-        wiT += dt; if (wiT - dt <= 0) { wiN = -1; Say(it, Pick("야, 내려와! 다섯 센다!", "거기 있는 게 어딨어! 다섯 센다!"), 1.5f); } int n = Mathf.FloorToInt((wiT - 1.7f) / .85f); if (n > wiN && n < 5) { wiN = n; Say(it, Dasot[n], .7f); } if (n >= 5) { wiT = 0; var k = prey; var by = it; Say(by, k == me ? "니가 술래!" : Name[k.id] + " 술래!", 1.2f); if (k.t.tam != null) k.t.Naeri(Vector3.zero); Swap(k, by); return (Vector2.zero, false, false, false); }
+        wiT += dt; if (wiT - dt <= 0) { wiN = -1; Hae(it, "기구위", 1.5f); } int n = Mathf.FloorToInt((wiT - 1.7f) / .85f); if (n > wiN && n < 5) { wiN = n; Say(it, Dasot[n], .7f); } if (n >= 5) { wiT = 0; var k = prey; var by = it; Say(by, k == me ? "니가 술래!" : Name[k.id] + " 술래!", 1.2f); if (k.t.tam != null) k.t.Naeri(Vector3.zero); Swap(k, by); return (Vector2.zero, false, false, false); }
         // 도망갈 틈을 주고 한 발 떨어져서 서성거림
         var to = prey.P + (Vector2)(Quaternion.Euler(0, 0, Mathf.Sin(clock * .9f) * 40) * o.normalized) * 2.5f; if (map[Of(to).Item1, Of(to).Item2] > 0) to = it.P; return (to - it.P).magnitude < .25f ? (Vector2.zero, false, false, false) : Run_(Path(it.P, to, false) - it.P, 1.7f);
     }
-    static Vector2 F2(Vector3 v) => new Vector2(v.x, v.z);
+    static Vector2 F2(Vector3 v) => new Vector2(v.x, v.z); float Wind_ => WindT * (it == null ? 1 : Mathf.Lerp(1.10f, .92f, it.se.geup));
     // 구석에 바짝 붙어서 길 찾기로는 막힌 칸이어도, 둘 사이에 벽이 없으면 손이 닿음
     static bool Dah(Kid a, Kid b) { var p = a.t.transform.position + Vector3.up * .6f; var d = b.t.transform.position + Vector3.up * .6f - p; foreach (var h in Physics.RaycastAll(p, d, d.magnitude, ~0, QueryTriggerInteraction.Ignore)) if (h.collider is not CharacterController) return false; return true; }
 
@@ -266,12 +267,15 @@ public partial class EolPan : MonoBehaviour
     // ── 도망치는 애들. 가까이 오면 튀고, 코앞이면 얼음. 틈이 나면 언 애를 풀어 주러 감 ──
     (Vector2, bool, bool, bool) Flee(Kid k)
     {
-        var none = (Vector2.zero, false, false, false); if (k.ice) return none; float dt = Time.deltaTime; var d = k.P - it.P; float g = d.magnitude; bool mine = it == me; if (mine && k.near_ < 0 && g < Mathf.Min(2.5f, M.hz * .38f)) k.near_ = Random.value < Mathf.Lerp(.20f, .06f, lv) ? 9 : Random.Range(.02f, Mathf.Lerp(.42f, .25f, lv)); if (g > 3.2f) k.near_ = -1;
-        if (st == St.Play && k.safe < 0 && k != ban) { if (!mine && prey == k && act > k.react * WindT || !mine && g < .75f && stun <= 0) { Ice(k); return none; } if (mine && k.near_ >= 0 && stun <= 0) { if (g < 1.3f || !kids.Any(o => o != k && !o.ice && (o.P - me.P).magnitude < g)) if (act >= 0 || g < 1.1f || Vector2.Dot(new Vector2(me.t.vel.x, me.t.vel.z), d / g) > 1.6f) k.near_ -= dt; if (k.near_ < 0) { Ice(k); return none; } } }
+        var none = (Vector2.zero, false, false, false); if (k.ice) return none; float dt = Time.deltaTime; var d = k.P - it.P; float g = d.magnitude; bool mine = it == me; if (mine && k.near_ < 0 && g < Mathf.Min(2.5f, M.hz * .38f)) k.near_ = Random.value < Heot(Mathf.Lerp(.20f, .06f, lv)) ? 9 : Random.Range(.02f, Mathf.Lerp(.42f, .25f, lv)); if (g > 3.2f) k.near_ = -1;
+        if (st == St.Play && k.safe < 0 && k != ban) { if (!mine && prey == k && act > k.react * Wind_ || !mine && g < .75f && stun <= 0 || !mine && prey == k && k.se.geop > .8f && g < 2.1f && Random.value < dt * 1.6f) { Ice(k); return none; } if (mine && k.near_ >= 0 && stun <= 0) { if (g < 1.3f || !kids.Any(o => o != k && !o.ice && (o.P - me.P).magnitude < g)) if (act >= 0 || g < 1.1f || Vector2.Dot(new Vector2(me.t.vel.x, me.t.vel.z), d / g) > 1.6f) k.near_ -= dt; if (k.near_ < 0) { Ice(k); return none; } } }
         // 풀어 주러 가기. 내가 얼었으면 하나는 꼭 옴. 내가 술래일 땐 서로 더 잘 풀어 줌
-        if (k.save != null && (!k.save.ice || g < 1.9f)) k.save = null; k.kind -= dt; if (k.save == null && k.kind < 0 && g > 2.6f) { k.kind = mine ? Random.Range(.3f, .9f) : Random.Range(.8f, 1.8f); var f = All.Where(q => q.ice && q.since > .8f && ((q.P - it.P).magnitude > 2.2f || q.since > 4)).OrderBy(q => (q.P - k.P).magnitude).FirstOrDefault(q => kids.Count(o => o.save == q) < (story && q == me ? 2 : 1)); if (f != null && (f == me || Random.value < (mine ? .85f : .10f))) k.save = f; }
-        if (k.save != null) { if (k.save == me && k.say < -2) Say(k, "기다려!", .8f); return Run_(Path(k.P, k.save.P, false) - k.P, story && k.save == me ? 3.7f : 3.1f); }
-        float fast = Mathf.Lerp(1, 1.14f, heat / Ramp); k.turnT -= dt; if (st == St.Count) return (k.home - k.P).magnitude < .35f ? none : Run_(Path(k.P, k.home, false) - k.P, 3.2f * k.pace + .3f); if (g < 4.2f)
+        if (k.save != null && (!k.save.ice || g < 1.9f)) k.save = null; k.kind -= dt; if (k.save == null && k.kind < 0 && g > 2.6f) { k.kind = mine ? Random.Range(.3f, .9f) : Random.Range(.8f, 1.8f); var f = All.Where(q => q.ice && q.since > .8f && ((q.P - it.P).magnitude > Mathf.Lerp(1.6f, 3.0f, k.se.geop) || q.since > 4)).OrderBy(q => (q.P - k.P).magnitude).FirstOrDefault(q => kids.Count(o => o.save == q) < (story && q == me ? 2 : 1)); if (f != null && (f == me || Random.value < (mine ? .85f : Mathf.Lerp(.04f, .24f, k.se.som)))) k.save = f; }
+        if (k.save != null) { if (k.save == me && k.say < -2) Hae(k, "구하러", .8f); return Run_(Path(k.P, k.save.P, false) - k.P, story && k.save == me ? 3.7f : 3.1f); }
+        float fast = Mathf.Lerp(1, 1.14f, heat / Ramp); k.turnT -= dt; if (st == St.Count) return (k.home - k.P).magnitude < .35f ? none : Run_(Path(k.P, k.home, false) - k.P, 3.2f * k.pace + .3f);
+        // 덕배랑 보라는 저를 안 쫓으면 그 자리에서 폴짝거리며 약을 올림. 그러다 진짜로 쫓김
+        if (k.yakT > 0) { k.yakT -= dt; if (prey == k && g < 2.8f) k.yakT = 0; if (k.yakT > 0) return (-d.normalized * (k.yakT > .85f ? .12f : 0), false, false, k.t.ground && k.yakT < .8f && k.yakT > .25f); k.yak = Random.Range(7f, 13f); } else if (k.yak > 0) k.yak -= dt; else if (st == St.Play && !intro && prey != k && g > 3.1f && g < 7 && k.se.geop < .35f) { k.yakT = 1.05f; Hae(k, "약올림", 1); if (it != me && act < 0 && Random.value < .5f) { prey = k; pick = 1.6f; } }
+        if (g < Mathf.Lerp(3.5f, 5.0f, k.se.geop))
         {
             if (k.turnT <= 0) { k.turnT = .16f; float top = -99; for (int i = 0; i < 16; i++) { float a = i * 22.5f * Mathf.Deg2Rad; var v = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); float s = 0; if (!Clear(k.P, k.P + v * .7f)) continue; if (!Clear(k.P, k.P + v * 1.7f)) s -= 1.2f; var e = k.P + v * 1.6f; s += (e - it.P).magnitude * 1.3f - .12f * e.magnitude + Vector2.Dot(v, k.go) * .5f; foreach (var o in kids) if (o != k && o != it) s -= Mathf.Clamp01((2.6f - (o.P - e).magnitude) / 1.6f) * 1.5f; if (s > top) { top = s; k.home = v; } } k.go = k.home; } Mood(k, g < 3 ? 3 : 0); return Run_(k.go, 3.2f * k.pace * fast);
         }
@@ -280,6 +284,10 @@ public partial class EolPan : MonoBehaviour
 
     // ── 화면 ──
     void Mood(Kid k, int m) { if (k.mood == m || k.face == null) return; k.mood = m; k.t.Face(k.face[m], m == 0 || m == 4 ? k.face[1] : null); }
+    // 성격표대로 말함(Resources/Malssi/놀이/EolPan.txt). han은 나를 술래로 만든 애. 보라랑 덕배는 그 애부터 잡으러 감
+    Kid han; bool Hae(Kid k, string when, float sec) { var s = Malssi.Get(Name[k.id], when, "EolPan"); if (s == "") return false; Say(k, s, Mathf.Max(sec, .55f + s.Length * .07f)); return true; }
+    // 얼어 있는 애가 가끔 풀어 달라고 부름
+    float burT = 5; void Bureum_(float dt) { burT -= dt; if (burT > 0) return; var l = kids.Where(k => k.ice && !k.eol.Busy && k.since > 3 && k.say < 0).ToArray(); if (l.Length == 0) { burT = 1; return; } burT = Random.Range(4f, 7f); Hae(l[Random.Range(0, l.Length)], "언채로", 1.2f); }
     static string Pick(params string[] s) => s[Random.Range(0, s.Length)]; void Say(Kid k, string s, float sec) { k.word = s; k.say = sec; if (story) IySay(k, s, sec); } void Pop(Vector3 at, string s, Color c, float big) => pops.Add((at + Vector3.up * .2f, s, c, Real.Now, big));
     float high_, inA;
     LineRenderer[] ring; void Rings()

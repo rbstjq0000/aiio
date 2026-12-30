@@ -10,14 +10,21 @@ public class Chajang : MonoBehaviour
     public const int Mask = 1, Dugeon = 2, Mangto = 4, Glove = 8, N = 512; static readonly int[] tone = new int[2]; static readonly string[] Who = { "boy", "deok" }; static readonly int[] wear = new int[2]; static readonly Texture2D[] face = new Texture2D[2]; static readonly int[] day = { -1, -1 }; static bool read;
     static string At(int w) => Path.Combine(Application.persistentDataPath, "볼그림" + w + ".png");
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Boot() { SceneManager.sceneLoaded += (s, m) => Put(); Nal.Turned += () => { for (int w = 0; w < 2; w++) Wash(w); }; Put(); }
-    static void Read() { if (read) return; read = true; if (Purse.memo) return; for (int w = 0; w < 2; w++) { wear[w] = PlayerPrefs.GetInt("차림" + w, 0); tone[w] = PlayerPrefs.GetInt("마스크색" + w, 0); day[w] = PlayerPrefs.GetInt("볼그림날" + w, -1); if (day[w] == Nal.Now && File.Exists(At(w))) { var t = new Texture2D(2, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; if (t.LoadImage(File.ReadAllBytes(At(w)))) face[w] = t; } } }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Boot() { SceneManager.sceneLoaded += (s, m) => { if (Iyagi_) Da(); Put(); }; Nal.Turned += () => { for (int w = 0; w < 2; w++) Wash(w); }; Put(); }
+    // 이야기에서는 딴 데서 그린 그림이나 차림이 안 따라옴. 장면이 바뀌면 다 벗음
+#if IYAGI
+    const bool Iyagi_ = true;
+#else
+    const bool Iyagi_ = false;
+#endif
+    static bool Memo => Iyagi_ || Purse.memo; static void Da() { read = true; for (int w = 0; w < 2; w++) { wear[w] = 0; face[w] = null; day[w] = -1; } }
+    static void Read() { if (read) return; read = true; if (Memo) return; for (int w = 0; w < 2; w++) { wear[w] = PlayerPrefs.GetInt("차림" + w, 0); tone[w] = PlayerPrefs.GetInt("마스크색" + w, 0); day[w] = PlayerPrefs.GetInt("볼그림날" + w, -1); if (day[w] == Nal.Now && File.Exists(At(w))) { var t = new Texture2D(2, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; if (t.LoadImage(File.ReadAllBytes(At(w)))) face[w] = t; } } }
     public static bool On(int w, int k) { Read(); return (wear[w] & k) != 0; }
-    public static void Set(int w, int k, bool on) { Read(); wear[w] = on ? wear[w] | k : wear[w] & ~k; if (!Purse.memo) { PlayerPrefs.SetInt("차림" + w, wear[w]); PlayerPrefs.Save(); } Put(); }
+    public static void Set(int w, int k, bool on) { Read(); wear[w] = on ? wear[w] | k : wear[w] & ~k; if (!Memo) { PlayerPrefs.SetInt("차림" + w, wear[w]); PlayerPrefs.Save(); } Put(); }
     // 볼에 그린 것. 그림을 그대로 받아 둠
-    public static void Face(int w, Texture2D t) { Read(); face[w] = t; day[w] = Nal.Now; if (!Purse.memo) { File.WriteAllBytes(At(w), t.EncodeToPNG()); PlayerPrefs.SetInt("볼그림날" + w, day[w]); PlayerPrefs.Save(); } Put(); }
+    public static void Face(int w, Texture2D t) { Read(); face[w] = t; day[w] = Nal.Now; if (!Memo) { File.WriteAllBytes(At(w), t.EncodeToPNG()); PlayerPrefs.SetInt("볼그림날" + w, day[w]); PlayerPrefs.Save(); } Put(); }
     public static bool Drawn(int w) { Read(); return face[w]; }
-    public static void Wash(int w) { Read(); face[w] = null; day[w] = -1; if (!Purse.memo && File.Exists(At(w))) File.Delete(At(w)); Put(); }
+    public static void Wash(int w) { Read(); face[w] = null; day[w] = -1; if (!Memo && File.Exists(At(w))) File.Delete(At(w)); Put(); }
 
     // 이 장면에 있는 나랑 덕배한테 입힘
     public static void Put() { Read(); for (int w = 0; w < 2; w++) { var o = GameObject.Find(Who[w]); var f = o ? o.GetComponent<FolkAnim>() : null; if (!f) continue; f.Paint(face[w]); var c = o.GetComponent<Chajang>(); if (!c) { if (wear[w] == 0) continue; c = o.AddComponent<Chajang>(); c.w = w; } c.Dress(); } }
@@ -27,7 +34,7 @@ public class Chajang : MonoBehaviour
     void Dress() { for (int i = 0; i < 4; i++) { bool want = (wear[w] & 1 << i) != 0; if (want && !on[i]) on[i] = Make(transform, w, i); if (on[i]) on[i].SetActive(want); if (i == 0 && on[0]) on[0].GetComponent<Renderer>().sharedMaterial = Skin(0, tone[w]); } cape = on[2] ? on[2].transform : null; }
     static Material Skin(int i, int t) => Resources.Load<Material>("Geo/" + Shape[i] + (i == 0 && t > 0 ? t.ToString() : ""));
     // 마스크 색. 0 검정, 1 빨강, 2 상앗빛
-    public static int Tone(int w) { Read(); return tone[w]; } public static void Tone(int w, int t) { Read(); tone[w] = t; if (!Purse.memo) PlayerPrefs.SetInt("마스크색" + w, t); Put(); }
+    public static int Tone(int w) { Read(); return tone[w]; } public static void Tone(int w, int t) { Read(); tone[w] = t; if (!Memo) PlayerPrefs.SetInt("마스크색" + w, t); Put(); }
     public static GameObject Make(Transform body, int w, int i)
     {
         var sm = Resources.Load<Mesh>($"Geo/{Who[w]}_{Shape[i]}"); if (!sm) return null; if (i == 3) { var s = body.GetComponentInChildren<SkinnedMeshRenderer>(); var g = new GameObject("장갑"); g.transform.SetParent(s.transform, false); var r = g.AddComponent<SkinnedMeshRenderer>(); r.sharedMesh = sm; r.bones = s.bones; r.rootBone = s.rootBone; r.localBounds = s.localBounds; r.sharedMaterial = Skin(3, 0); return g; }

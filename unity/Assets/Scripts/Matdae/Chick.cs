@@ -73,14 +73,20 @@ public class Chick
 public class Pet : Jari
 {
     static Pet one; Chick q; readonly List<Vector3> trail = new List<Vector3>(); float stop, tail; bool on; readonly List<Transform> seed = new List<Transform>();
-    public static void Call(int hue, Toucher t, Vector3? from = null) { if (one || !Pocket.one) return; Dungji.Out(true); var g = new GameObject("내 병아리"); one = g.AddComponent<Pet>(); one.word = "병아리"; one.near = .95f; one.t = t; var a = g.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 0; one.q = new Chick(null, hue, a, Dungji.Age) { wild = false }; one.q.p = Ground(from ?? t.transform.position - t.transform.forward * .5f); one.q.Volume(.07f); t.things = new List<Thing>(t.things) { one }.ToArray(); }
+    public static void Call(int hue, Toucher t, Vector3? from = null)
+    {
+        if (one || !Pocket.one) return;
+#if IYAGI
+        if (Iyagi.one) return;      // 이야기에서는 안 따라다님. 거기 나오는 병아리는 대본대로만
+#endif
+        Dungji.Out(true); var g = new GameObject("내 병아리"); one = g.AddComponent<Pet>(); one.word = "병아리"; one.near = .95f; one.t = t; var a = g.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 0; one.q = new Chick(null, hue, a, Dungji.Age) { wild = false }; one.q.p = Ground(from ?? t.transform.position - t.transform.forward * .5f); one.q.Volume(.07f); t.things = new List<Thing>(t.things) { one }.ToArray(); }
     // 상자에 넣을 때 데려감
     public static Chick Take(out Vector3 at) { at = Vector3.zero; if (!one) return null; var q = one.q; at = q.p; one.t.things = System.Array.FindAll(one.t.things, x => x != one); q.root.SetParent(null, true); Destroy(one.gameObject); one = null; return q; } public static bool Near(Vector3 w, float r) => one && (one.q.p - w).magnitude < r; public static bool Here => one;
     static Vector3 Ground(Vector3 p) => Physics.Raycast(p + Vector3.up * .6f, Vector3.down, out var h, 2, ~0, QueryTriggerInteraction.Ignore) && h.point.y < p.y + .35f ? h.point : p;
     public override Vector3 Mark => q.p + Vector3.up * .30f; public override float Far(Vector3 w) { if (q == null || stop < .8f) return 99; var d = w - q.p; d.y = 0; return d.magnitude + .25f; }
     void LateUpdate()
     {
-        if (q == null || on) return; float dt = Mathf.Min(Time.deltaTime, .05f); var w = t.transform.position; if (trail.Count == 0 || (trail[trail.Count - 1] - w).magnitude > .12f) trail.Add(w); while (trail.Count > 60) trail.RemoveAt(0); float d = new Vector2(w.x - q.p.x, w.z - q.p.z).magnitude; if (d > 6) { q.p = Ground(w - t.transform.forward * .6f); trail.Clear(); trail.Add(w); }
+        if (q == null || on || !t) return; float dt = Mathf.Min(Time.deltaTime, .05f); var w = t.transform.position; if (trail.Count == 0 || (trail[trail.Count - 1] - w).magnitude > .12f) trail.Add(w); while (trail.Count > 60) trail.RemoveAt(0); float d = new Vector2(w.x - q.p.x, w.z - q.p.z).magnitude; if (d > 6) { q.p = Ground(w - t.transform.forward * .6f); trail.Clear(); trail.Add(w); }
         float far = .50f + .05f * q.Size; if (d > far) { while (trail.Count > 1 && (trail[0] - q.p).magnitude < .30f) trail.RemoveAt(0); var g = trail[0]; if ((g - q.p).magnitude > d) g = w; q.To(new Vector3(g.x, q.p.y, g.z), Mathf.Clamp((d - .30f) * 1.9f, .15f, 3.2f)); stop = 0; } else { if (d < far - .13f && q.Busy) q.To(q.p, 0); stop += dt; if (stop > 1 && Random.value < dt * .4f) q.Eat(); } tail -= dt; if (tail < 0) { tail = .12f; q.p.y = Mathf.Lerp(q.p.y, Ground(q.p).y, .6f); } q.Tick(dt);
     }
     public override IEnumerator Use(Toucher t)

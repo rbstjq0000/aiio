@@ -69,7 +69,7 @@ public class Jeonhwa : Ch
     protected override IEnumerator Do()
     {
         if (!hud) hud = FindAnyObjectByType<Hud>(); hud.Show(true); if (home) { yield return Friend(); End(); yield break; }
-        Wall_(true); b.tiptoe = 0; Front_(); t.Look(L(.05f, -.08f, .05f)); if (top) Say("어, 남은 돈 있다.", "누가 안 끊고 갔네."); float s = 0; int k = Robot ? 1 : -1; t.talk.Hint("E", "전화 걸기", "왼쪽 단추", "반환구 뒤지기", "S", "그냥 가기");
+        Wall_(true); b.tiptoe = 0; Front_(); t.Look(L(.05f, -.08f, .05f)); if (top) Say("어, 남은 돈 있다.", "누가 안 끊고 갔네."); float s = 0; int k = Robot ? 1 : -1; t.talk.Hint("E", "전화 걸기", "왼쪽 단추", "반환구 뒤지기", "S", "그만");
         while (k < 0) { yield return null; s += dt; if (s < .15f) continue; if (Pad.Click) k = 1; else if (Pad.Use) k = 0; else if (Pad.Back || s > .5f && Pad.Move.y < -.5f) k = 2; }
         t.talk.Hint(); if (k == 1) yield return Pick_(); if (k == 0 || Robot) yield return Friend(); End(); if (Robot && Arg("-wait") != "") { t.cam.shooting = false; yield return W(float.Parse(Arg("-wait"))); }
     }
@@ -91,8 +91,8 @@ public class Jeonhwa : Ch
             float wasX = x; x = Mathf.Clamp(x + dx, -.034f, .034f); d = Mathf.Clamp01(d + dd); me.reach = F(x, d) + fix; me.reachW = 1; flap.localRotation = Quaternion.Slerp(flap.localRotation, Quaternion.Euler(74 * Mathf.Clamp01(d * 1.7f), 0, 0), 1 - Mathf.Exp(-24 * dt)); if (d > .45f) { lo = Mathf.Min(lo, x); hi = Mathf.Max(hi, x); } tick += Mathf.Abs(x - wasX); if (tick > .016f && d > .3f) { tick = 0; Snd("tok", .10f, R(1.9f, 2.3f)); }
             if (c && !on && d > cd - .16f && Mathf.Abs(x - cx) < .0095f) { on = true; if (got == 1) { yield return Gum(c); done = true; break; } Snd("coin", .35f, 1.5f); me.Kick(2, 60); Say("어?", "뭐 있다."); }
             if (on && c) { cx = x; cd = Mathf.Min(cd, d); c.position = C(cx, cd) + Vector3.up * .002f; if (cd < .12f) { yield return Take(c, got); done = true; break; } }
-            if (Pad.Tap && !on) { yield return Smack(); if (!hit && !c) { hit = true; if (UnityEngine.Random.value < .22f) { got = UnityEngine.Random.value < .6f ? 10 : 100; cx = R(-.02f, .02f); cd = .9f; Coin(got); Snd("coin", .6f, 1.2f); Say("나왔다!", "떨어졌다!"); } else Say("아야.", "아, 손 아파."); } else Say("안 나오네."); H(); }
-            if (!c && lo < -.022f && hi > .022f) { idle += dt; if (idle > .5f) { me.Face(4); if (fresh) Say("없네.", "에이, 없어.", "먼지만 있다."); else Say("아까 뒤졌지.", "또 없네."); yield return W(.9f); break; } }
+            if (Pad.Tap && !on) { yield return Smack(); if (!hit && !c) { hit = true; if (UnityEngine.Random.value < .22f) { got = UnityEngine.Random.value < .6f ? 10 : 100; cx = R(-.02f, .02f); cd = .9f; Coin(got); Snd("coin", .6f, 1.2f); Say("어, 진짜 나왔다!"); } else Say("아야.", "쇠라서 되게 아프네."); } else Say("안 나오네."); H(); }
+            if (!c && lo < -.022f && hi > .022f) { idle += dt; if (idle > .5f) { me.Face(4); if (fresh) Say("에이, 없어.", "누가 벌써 뒤졌나 봐."); else Say("아까 뒤졌지.", "또 없네."); yield return W(.9f); break; } }
             if (s > .4f && (Pad.Use || Pad.Back) || Robot && s > 7) break;
         }
         Miss("반환구"); grab = null; if (c) Destroy(c.gameObject); t.talk.Hint(); Momjit.Crisp(me, 0); yield return Over(.25f, u => flap.localRotation = Quaternion.Slerp(flap.localRotation, Quaternion.identity, u)); Snd("clack", .3f, 1.3f); yield return Drop(); me.Off(); me.Face(0); if (!Robot) yield return W(.2f);
@@ -108,7 +108,7 @@ public class Jeonhwa : Ch
         aim = false; t.talk.Hint(); Snd("coin", .7f, 1.1f); Momjit.Nip(me); grab = c; lift = Vector3.zero; me.Face(2); b.Flush(0); float yw = T.eulerAngles.y, to = 150; var a = me.reach; me.Go(Acting.Stand, 6); Momjit.Crisp(me, 1); View_(yw + to);
         void Show(float y) { c.localScale = Vector3.one * 1.7f; lift = Vector3.up * .022f + (t.cam.transform.position - c.position).normalized * .012f; me.reach = Me_(.17f, y, .24f); c.rotation = Quaternion.LookRotation(Vector3.up, t.cam.transform.position - c.position); }
         yield return Over(.36f, u => { T.rotation = Quaternion.Euler(0, yw + to * Ease(u), 0); me.reach = Vector3.Lerp(a, Me_(.17f, .97f, .24f), Ease(u)); c.rotation = Quaternion.LookRotation(Vector3.up, t.cam.transform.position - c.position); });
-        Purse.Money(won); Say(won == 100 ? new[] { "우와, 백 원!", "백 원이다! 오락 한 판!" } : won == 50 ? new[] { "오십 원! 불량식품 하나 되겠다.", "오십 원이다!" } : new[] { "십 원이네.", "에이, 십 원." }); for (float s = 0; s < 1.1f; s += dt) { Show(.97f + .012f * Mathf.Abs(Mathf.Sin(s * 9)) * Mathf.Clamp01(1.4f - s * 2)); yield return null; }
+        Purse.Money(won); Say(won == 100 ? new[] { "와, 백 원이다!", "앗싸, 오락 한 판 하겠다." } : won == 50 ? new[] { "오십 원이면 껌은 사겠다." } : new[] { "에이, 십 원." }); for (float s = 0; s < 1.1f; s += dt) { Show(.97f + .012f * Mathf.Abs(Mathf.Sin(s * 9)) * Mathf.Clamp01(1.4f - s * 2)); yield return null; }
         yield return Over(.3f, u => me.reach = Vector3.Lerp(Me_(.17f, .97f, .24f), Me_(.15f, .52f, .04f), Ease(u))); grab = null; c.gameObject.SetActive(false); Momjit.Nip(me, 0, false); Snd("pusi", .3f, 1.3f); me.reachW = 0; yield return Over(.35f, u => T.rotation = Quaternion.Euler(0, yw + to * (1 - Ease(u)), 0)); Front_();
     }
     Vector3 Me_(float x, float y, float z) => T.TransformPoint(new Vector3(x, y, z));
@@ -124,7 +124,7 @@ public class Jeonhwa : Ch
     // ── 고르기 ── A D나 마우스 좌우, 숫자, E
     IEnumerator Choose(string[] s, Action<int> done, int robot = 0, bool out_ = true)
     {
-        float x = 0, w = 0; int k = -1; t.talk.Hint("A D", "고르기", "E", "정하기"); while (true) { yield return null; w += dt; x = Mathf.Clamp(x + Pad.Stroke().x * 6, -.49f, s.Length - .51f); if (K_(Key.A, Key.LeftArrow)) { x = Mathf.Max(0, Mathf.Round(x) - 1); Snd("tok", .3f, 1.3f); } if (K_(Key.D, Key.RightArrow)) { x = Mathf.Min(s.Length - 1, Mathf.Round(x) + 1); Snd("tok", .3f, 1.3f); } for (int i = 0; i < s.Length; i++) if (K_(Key.Digit1 + i)) { k = i; x = i; } int c = Mathf.RoundToInt(x); if (Robot) c = robot; hud.Cards(s, c); if (w > .2f && (Pad.Use || Pad.Click)) k = c; if (Robot && w > .7f) k = robot; if (out_ && Pad.Back) { k = -2; break; } if (k >= 0) break; }
+        float x = 0, w = 0; int k = -1; t.talk.Hint("A D", "고르기", "E", "이걸로"); while (true) { yield return null; w += dt; x = Mathf.Clamp(x + Pad.Stroke().x * 6, -.49f, s.Length - .51f); if (K_(Key.A, Key.LeftArrow)) { x = Mathf.Max(0, Mathf.Round(x) - 1); Snd("tok", .3f, 1.3f); } if (K_(Key.D, Key.RightArrow)) { x = Mathf.Min(s.Length - 1, Mathf.Round(x) + 1); Snd("tok", .3f, 1.3f); } for (int i = 0; i < s.Length; i++) if (K_(Key.Digit1 + i)) { k = i; x = i; } int c = Mathf.RoundToInt(x); if (Robot) c = robot; hud.Cards(s, c); if (w > .2f && (Pad.Use || Pad.Click)) k = c; if (Robot && w > .7f) k = robot; if (out_ && Pad.Back) { k = -2; break; } if (k >= 0) break; }
         Snd("press", .4f, 1.1f); hud.Cards(null); t.talk.Hint(); done(k); yield return null;
     }
     static bool K_(params Key[] k) { var b = Pad.Kb; if (b == null) return false; foreach (var q in k) if (b[q].wasPressedThisFrame) return true; return false; }
@@ -149,11 +149,11 @@ public class Jeonhwa : Ch
         yield return Turn_();
         // 신호 가는 동안
         bool self = false; int[] p_ = f == 0 ? new[] { 0, 1 } : f == 1 ? new[] { 0, 2 } : new[] { 1, 3 }; who = mom ? 0 : p_[UnityEngine.Random.Range(0, 2)]; float luck = UnityEngine.Random.value; bool none = !mom && luck < .07f; self = !mom && luck > .80f; string wa = Arg("-who"); if (wa != "") { none = wa == "없음"; self = wa == "본인"; for (int i = 0; i < 4; i++) if (Eo(i) == wa) who = i; }
-        int ring = none ? 5 : UnityEngine.Random.Range(2, 4); if (!mom) Say($"제발 {n}가 받아라.", "아줌마가 받으면 뭐라 그러지.", $"{n}야, 네가 받아. 네가."); nerv = mom ? 0 : .15f; if (!mom) me.Face(4);
+        int ring = none ? 5 : UnityEngine.Random.Range(2, 4); if (!mom) Say($"제발 {n}가 받아라.", "아줌마가 받으면 뭐라 그러지.", $"{n}야, 니가 받아라."); nerv = mom ? 0 : .15f; if (!mom) me.Face(4);
         for (int i = 0; i < ring; i++) { Sfx.Bip(t.ear, 440, 440, .9f, .025f); for (float s = 0; s < (i == ring - 1 && !none ? 1.05f : 1.7f); s += dt) { Twist(); if (!mom) Beat(dt, .9f + i * .2f); yield return null; } }
         if (none) { Say("안 받네.", "아무도 없나 봐."); yield return W(1.0f); if (!home) { rest[spot] = had; since[spot] = Real.Now; } yield return Hang(had > 0); if (!home) { Snd("coin", .7f, 1); Purse.Money(pay); yield return W(.3f); Say("돈 도로 나왔다."); yield return W(1.0f); } yield break; }
         Snd("click", .4f, 1.2f); if (lcd) lcd.text = $"{rest[spot]:0}"; if (mom) { yield return Mom_(); yield break; }
-        if (self) { Hear(f == 0 ? "여보세요?" : f == 1 ? "여보세요오." : "여보세요!", 1.12f); yield return Wait(1.1f); me.Face(2); Say("어? 너냐? 아, 살았다.", $"휴, {n}네."); yield return Wait(1.3f); }
+        if (self) { Hear(f == 0 ? "여보세요?" : f == 1 ? "여보세요! 누구야?" : "여보세요……?", 1.12f); yield return Wait(1.1f); me.Face(2); Say("어? 너야? 아, 살았다.", "휴, 난 또 아줌마인 줄 알았네."); yield return Wait(1.3f); }
         else { yield return Talk_(); if (fail) { yield return Hang(); yield break; } }
         yield return Out_(self);
     }
@@ -180,13 +180,13 @@ public class Jeonhwa : Ch
     {
         string e = Eo(who), sp = $"저 친{n[1]} {n[0]}구인데요."; nerv = new[] { .22f, .45f, .12f, .25f }[who];      // 아빠가 받으면 제일 떨림
         yield return Ask(W_("여보세요?", "여보세요.", "예에, 여보세요오.", "여보세요."), W_("여보세요?", "누구냐니까.", "안 들려, 크게 말해.", "뭐야, 누구세요."), new Mal(0, "안녕하세요.", "안하녕세요."), new Mal(who == 2 ? 2 : 1, "안녕히 계세요.", "안녕히 가세요.", W_("응? 벌써 끊게?", "뭐?", "오냐, 들어가라.", "네? 네에."), "너 전화하자마자 안녕히 계세요 그랬다며?"), new Mal(1, "야, 나와!", "야, 나가!", W_("어딜 나와?", "누가 나와.", "나오긴, 나 방에 있는데.", "나보고 나오라고?"), $"우리 {e}한테 나오라 그랬지?")); if (fail) yield break;
-        yield return Ask(W_("누구니?", "누구냐.", "누구라고?", "누군데?"), W_("말을 해야지.", "누구냐고.", "으응?", "안 들려요."), new Mal(0, $"저 {n} 친구인데요.", sp), new Mal(1, $"저 {n}인데요.", $"저 {n}네인데요.", W_($"{n}는 여기서 밥 먹는데?", $"{n}는 내 옆에 있는데.", $"{n}야, 너 언제 나갔냐.", $"{n}라고? 진짜?"), "네가 왜 나냐?"), new Mal(1, "엄마, 나.", "아빠, 나.", W_("난 네 엄마 아닌데.", "엄마?", "애미 장 보러 갔다.", "엄마? 나 중학생인데."), $"우리 {e}보고 엄마라 그랬다며. 아 웃겨.")); if (fail) yield break;
-        yield return Ask(W_("그래, 왜?", "왜.", "응, 그래. 왜애?", "아아. 왜?"), W_("얘기해.", "용건이 뭐야.", "뭐라고?", "빨리 말해."), new Mal(0, $"{n} 있어요?", $"{n} 맛있어요?"), new Mal(1, $"{n} 엄마 있어요?", $"{n} 엄마 맛있어요?", W_("내가 엄마잖아.", "엄마는 왜 찾아.", "애미는 왜.", "우리 엄마를 왜?"), "우리 엄마는 왜 찾았어?"), new Mal(1, $"{n} 바꿔.", $"{n} 바꿔 먹어요.", W_("바꿔?", "바꿔라?", "어이구, 급하기도 하다.", "야, 너 몇 살이야."), "반말했다며? 나까지 혼났잖아.")); if (fail) yield break;
+        yield return Ask(W_("누구니?", "누구냐.", "누구라고?", "누군데?"), W_("말을 해야지.", "누구냐고.", "으응?", "안 들려요."), new Mal(0, $"저 {n} 친구인데요.", sp), new Mal(1, $"저 {n}인데요.", $"저 {n}네인데요.", W_($"{n}는 여기서 밥 먹는데?", $"{n}는 내 옆에 있는데.", $"{n}야, 너 언제 나갔냐.", $"{n}라고? 진짜?"), "니가 왜 나야?"), new Mal(1, "엄마, 나.", "아빠, 나.", W_("난 니 엄마 아닌데.", "엄마?", "에미 장 보러 갔다.", "엄마? 나 중학생인데."), $"우리 {e}보고 엄마라 그랬다며?")); if (fail) yield break;
+        yield return Ask(W_("그래, 왜?", "왜.", "응, 그래. 왜애?", "아아. 왜?"), W_("얘기해.", "용건이 뭐야.", "뭐라고?", "빨리 말해."), new Mal(0, $"{n} 있어요?", $"{n} 맛있어요?"), new Mal(1, $"{n} 엄마 있어요?", $"{n} 엄마 맛있어요?", W_("내가 엄마잖아.", "엄마는 왜 찾아.", "에미는 왜.", "우리 엄마를 왜?"), "우리 엄마는 왜 찾았어?"), new Mal(1, $"{n} 바꿔.", $"{n} 바꿔 먹어요.", W_("바꿔?", "바꿔라?", "어이구, 급하기도 하다.", "야, 너 몇 살이야."), "반말했다며? 나까지 혼났잖아.")); if (fail) yield break;
         if (UnityEngine.Random.value < .10f && Arg("-who") == "") { Hear(W_($"{n} 학원 갔는데.", $"{n} 없다.", $"{n} 지 애비랑 목욕탕 갔다.", $"{n} 나갔어. 어디 갔는지 몰라."), Hi(who)); yield return Wait(1.8f); Slack(); Bow_(); Said("네. 안녕히 계세요."); yield return W(1.3f); fail = true; yield break; }
-        Mal[] m = who switch { 0 => new[] { new Mal(0, "네, 다 했어요.", "네, 다 했는데 안 했어요."), new Mal(1, "숙제 있었어요?", "숙제가 뭐예요?", "알림장 안 봤어?", "너 때문에 나 알림장 검사했잖아."), new Mal(2, "아니요.", "아니요, 네.", "그럼 하고 놀아야지. 끊는다.") }, 1 => new[] { new Mal(0, "여섯 시요.", "여섯 시간요."), new Mal(1, "깜깜할 때까지요.", "깜깜한 데서요.", "뭐?", "우리 아빠가 여섯 시 되면 바로 들어오래."), new Mal(1, "몰라요.", "아저씨는요?", "모르면 어떡해.", "우리 아빠가 너 웃기대.") }, 2 => new[] { new Mal(0, "네, 먹었어요.", "네, 먹혔어요."), new Mal(3, "아니요.", "아니요, 주세요.", "아이고, 밥도 안 먹고 무슨.", "할머니가 너 이따 밥 먹고 가래."), new Mal(1, "뭐라고요?", "네? 네?", "밥! 밥 먹었냐고!", "할머니가 너 귀 먹었냐는데.") }, _ => new[] { new Mal(0, "아 누나, 바꿔 줘요.", "아 누나, 누나 바꿔 줘요."), new Mal(2, "잘못 걸었습니다.", "잘 걸었습니다.", "네에."), new Mal(1, "진짜요?", "진짜 이사 갔어요?", "어. 이사 갔어.", "우리 누나 아직도 웃어. 네가 믿었다고.") } };
+        Mal[] m = who switch { 0 => new[] { new Mal(0, "네, 다 했어요.", "네, 다 했는데 안 했어요."), new Mal(1, "숙제 있었어요?", "숙제가 뭐예요?", "알림장 안 봤어?", "너 때문에 나 알림장 검사받았잖아."), new Mal(2, "아니요.", "아니요, 네.", "그럼 하고 놀아야지. 끊는다.") }, 1 => new[] { new Mal(0, "여섯 시요.", "여섯 시간요."), new Mal(1, "깜깜할 때까지요.", "깜깜한 데서요.", "뭐?", "우리 아빠가 여섯 시 되면 바로 들어오래."), new Mal(1, "몰라요.", "아저씨는요?", "모르면 어떡해.", "우리 아빠가 너 웃기대.") }, 2 => new[] { new Mal(0, "네, 먹었어요.", "네, 먹혔어요."), new Mal(3, "아니요.", "아니요, 주세요.", "아이고, 밥도 안 먹고 무슨.", "할머니가 너 이따 밥 먹고 가래."), new Mal(1, "뭐라고요?", "네? 네?", "밥! 밥 먹었냐고!", "할머니가 너 귀 먹었냐 그러던데.") }, _ => new[] { new Mal(0, "아 누나, 바꿔 줘요.", "아 누나, 누나 바꿔 줘요."), new Mal(2, "잘못 걸었습니다.", "잘 걸었습니다.", "네에."), new Mal(1, "진짜요?", "진짜 이사 갔어요?", "어. 이사 갔어.", "우리 누나 아직도 웃어. 니가 믿었다고.") } };
         yield return Ask(W_("숙제는 다 했고?", "몇 시까지 놀 건데.", "밥은 먹었냐?", $"{n}? 그런 애 안 사는데."), W_("했어, 안 했어.", "대답.", "먹었냐고오.", "끊는다?"), m); if (fail) { if (who == 0) end = "했다고 할걸."; if (who == 3) end = "어? 번호 맞는데."; yield break; }
         if (slip >= 3) { Hear(W_($"{n} 지금 바쁘다. 다음에 걸어.", $"{n} 공부한다. 끊어라.", "뭐라는지 하나도 모르겠다. 끊는다.", "너 웃긴다. 다시 걸어."), Hi(who)); yield return Wait(1.7f); fail = true; end = "아, 망했다."; yield break; }
-        Hear(W_($"{n}야! 전화!", $"{n}. 전화.", $"{n}야아, 전화 왔다아.", "야, 전화! 네 친구!"), Hi(who)); yield return Wait(1.6f); Slack(); Bow_(); Said("감사합니다."); yield return Wait(1.2f); me.Face(2); nerv = 0; b.Flush(0);
+        Hear(W_($"{n}야! 전화!", $"{n}. 전화.", $"{n}야아, 전화 왔다아.", "야, 전화! 니 친구!"), Hi(who)); yield return Wait(1.6f); Slack(); Bow_(); Said("감사합니다."); yield return Wait(1.2f); me.Face(2); nerv = 0; b.Flush(0);
     }
     string end = ""; void Bow_() { StartCoroutine(Bend()); } IEnumerator Bend() { me.Go(Bow, 6); yield return W(.55f); me.Go(Lean, 4); }
 
@@ -199,11 +199,11 @@ public class Jeonhwa : Ch
         {
             yield return null; s += dt; Twist(); bool tang = Beat(dt, .85f + 1.0f * nerv + .22f * s); for (int i = 0; i < a.Length; i++) txt[i] = tang ? a[i].tw : a[i].s; y = Mathf.Clamp(y - Pad.Stroke().y * 7, -.49f, a.Length - .51f); if (K_(Key.W, Key.UpArrow)) y = Mathf.Max(0, Mathf.Round(y) - 1); if (K_(Key.S, Key.DownArrow)) y = Mathf.Min(a.Length - 1, Mathf.Round(y) + 1); int c = Robot ? rk : Mathf.RoundToInt(y); hud.Lines(txt, c, tang ? .5f + nerv : nerv * .25f); b.Flush(Mathf.Clamp01(nerv * .9f)); if (s > .15f && (Pad.Use || Pad.Click)) { k = c; twd = tang; } for (int i = 0; i < a.Length; i++) if (K_(Key.Digit1 + i)) { k = i; twd = tang; }
             if (Robot && s > bot && (!tang || UnityEngine.Random.value < (1 - Skill) * .02f)) { k = rk; twd = tang; }
-            if (s > lim) { s = 0; mute++; nerv = Mathf.Min(1, nerv + .18f); hud.Lines(null); if (mute > 1) { Say("어… 그…"); yield return Wait(.8f); Hear(who == 2 ? "누가 장난치나 보다. 끊는다." : "장난 전화 하지 마라.", Hi(who)); yield return Wait(1.5f); fail = true; end = "말이 안 나왔어."; yield break; } Say("어…", "저기…"); yield return Wait(.7f); Hear(again, Hi(who)); yield return Wait(.6f); }
+            if (s > lim) { s = 0; mute++; nerv = Mathf.Min(1, nerv + .18f); hud.Lines(null); if (mute > 1) { Say("어…… 그……"); yield return Wait(.8f); Hear(who == 2 ? "누가 장난치나 보다. 끊는다." : "장난 전화 하지 마라.", Hi(who)); yield return Wait(1.5f); fail = true; end = "말이 안 나왔어."; yield break; } Say("어……", "저기……"); yield return Wait(.7f); Hear(again, Hi(who)); yield return Wait(.6f); }
         }
         hud.Lines(null); t.talk.Hint(); var m = a[k]; Slack(); Snd("press", .3f, 1.2f); if (m.s == "안녕하세요." || m.k == 1 && m.s == "안녕히 계세요.") Bow_(); Said(twd ? m.tw : m.s); me.Face(twd || m.k == 1 ? 3 : 0); yield return Wait(.55f + m.s.Length * .06f); Log($"{ask} / {(twd ? m.tw : m.s)}{(twd ? " (꼬임)" : "")}");
         if (m.k == 2) { Hear(m.back, Hi(who)); yield return Wait(1.6f); fail = true; end = who == 2 ? "진짜 끊었어." : ""; yield break; }
-        if (twd && m.k == 0) { slip++; nerv = Mathf.Min(1, nerv + .16f); Hear(m.tw.Contains("맛있") ? "맛있긴 뭐가 맛있어." : m.tw.StartsWith("저 친") ? "친… 누구?" : W_("뭐라고?", "뭐?", "으응?", "뭐래."), Hi(who)); tease.Add(m.tw.Contains("맛있") ? "내가 맛있냐고 물어봤다며?" : m.tw.StartsWith("저 친") ? $"{m.tw.Substring(2, 5)}가 누구야?" : $"{m.tw.TrimEnd('.')}가 뭐야."); yield return Wait(1.3f); }
+        if (twd && m.k == 0) { slip++; nerv = Mathf.Min(1, nerv + .16f); Hear(m.tw.Contains("맛있") ? "맛있긴 뭐가 맛있어." : m.tw.StartsWith("저 친") ? "친…… 누구?" : W_("뭐라고?", "뭐?", "으응?", "뭐래."), Hi(who)); tease.Add(m.tw.Contains("맛있") ? "내가 맛있냐고 물어봤다며?" : m.tw.StartsWith("저 친") ? $"{m.tw.Substring(2, 5)}가 누구야?" : $"{m.tw.TrimEnd('.')}가 뭐야."); yield return Wait(1.3f); }
         else if (m.k == 1) { slip++; nerv = Mathf.Min(1, nerv + .22f); Hear(m.back, Hi(who)); tease.Add(m.tease); yield return Wait(.7f + m.back.Length * .06f); Say("아, 아니, 그게 아니고요."); yield return Wait(.9f); }
         else if (m.k == 3) { Hear(m.back, Hi(who)); tease.Add(m.tease); yield return Wait(1.6f); }
         me.Face(4);
@@ -221,19 +221,19 @@ public class Jeonhwa : Ch
 
     IEnumerator Out_(bool self)
     {
-        if (!self) { Hear(F_(f, "어, 왜.", "왜애.", "어, 나야."), 1.12f); yield return Wait(1.0f); } Slack();
+        if (!self) { Hear(F_(f, "어, 왜.", "왜. 빨리 말해.", "어…… 왜?"), 1.12f); yield return Wait(1.0f); } Slack();
         if (!home)
         {
-            me.Face(0); Said("공중전화 있는 데로 나와."); yield return Wait(1.4f); Hear(F_(f, "벌써 신발 신었어.", "머리만 묶고 갈게.", "뛰어갈게!"), 1.12f); yield return Wait(1.5f); yield return Hang(); Dongmu.Come(f, t, tease.Count > 0 ? tease[tease.Count - 1] : ""); yield break;
+            me.Face(0); Said("공중전화 있는 데로 나와."); yield return Wait(1.4f); Hear(F_(f, "벌써 신발 신었어.", "머리만 묶고 갈게.", "이거 다 먹고 갈게……."), 1.12f); yield return Wait(1.5f); yield return Hang(); Dongmu.Come(f, t, tease.Count > 0 ? tease[tease.Count - 1] : ""); yield break;
         }
-        me.Face(0); Said("나와. 놀자."); yield return Wait(1.0f); Hear(F_(f, "뭐 하게?", "뭐 할 건데?", "뭐 하지?"), 1.12f); yield return Wait(.8f); var th = Three(f); int k = 0; yield return Choose(new[] { Play_[f][th[0]].n, Play_[f][th[1]].n, Play_[f][th[2]].n }, x => k = x, 0, false); var g = Play_[f][th[k]]; Said(g.n + "!"); yield return Wait(1.0f); Hear(F_(f, "그거 내가 이겨.", "좋아. 거기서 봐.", "나 먼저 가 있는다!"), 1.12f); yield return Wait(1.4f);
+        me.Face(0); Said("나와. 놀자."); yield return Wait(1.0f); Hear(F_(f, "뭐 하게?", "뭐 할 건데?", "뭐 하는데……?"), 1.12f); yield return Wait(.8f); var th = Three(f); int k = 0; yield return Choose(new[] { Play_[f][th[0]].n, Play_[f][th[1]].n, Play_[f][th[2]].n }, x => k = x, 0, false); var g = Play_[f][th[k]]; Said(g.n + "!"); yield return Wait(1.0f); Hear(F_(f, "그거 내가 이겨.", "늦으면 나 먼저 한다.", "나 먼저 가 있을게……."), 1.12f); yield return Wait(1.4f);
         if (tease.Count > 0) { Hear(tease[tease.Count - 1], 1.12f); me.Face(5); yield return Wait(1.7f); Said("끊어!"); yield return Wait(.7f); } yield return Hang(); int go = 1; yield return Choose(new[] { "지금 나가기", "이따가" }, x => go = x, 1); if (go == 0) Trip.To(g.sc, g.sp, g.pl, t.talk.font);
     }
 
     // 엄마한테 걸기
     IEnumerator Mom_()
     {
-        bool geo = spot == 1; Hear("여보세요?", Hi(0)); yield return Wait(1.0f); Slack(); Said(geo ? Pick__("엄마, 여기 사람 진짜 많아!", "엄마, 우리 지금 텔레비전에 나올지도 몰라!") : Pick__("엄마, 나 놀이터에서 더 놀아도 돼?", "엄마, 오늘 저녁 뭐야?")); yield return Wait(1.9f); Hear(geo ? Pick__("차 조심하고 덕배랑 꼭 붙어 다녀.", "몇 시에 올 건데? 막차 끊긴다.", "너 거기 어디야! 얼른 안 와?", "올 때 전화해. 아빠 보낼게.") : Pick__("여섯 시까지 들어와.", "숙제는 했어?", "저녁 먹을 때 됐다. 들어와.", "올 때 두부 한 모 사 와."), Hi(0)); yield return Wait(2.0f); Said("네에."); yield return Wait(.7f); yield return Hang();
+        bool geo = spot == 1; Hear("여보세요?", Hi(0)); yield return Wait(1.0f); Slack(); Said(geo ? Pick__("엄마, 여기 사람 진짜 많아!", "엄마, 우리 지금 텔레비전에 나올지도 몰라!") : Pick__("엄마, 나 놀이터에서 더 놀아도 돼?", "엄마, 오늘 저녁 뭐야?")); yield return Wait(1.9f); Hear(geo ? Pick__("차 조심하고 덕배랑 꼭 붙어 다녀.", "몇 시에 올 건데? 막차 끊긴다.", "너 거기 어디니! 얼른 안 와?", "올 때 전화해. 아빠 보낼게.") : Pick__("여섯 시까지 들어와.", "됐고, 숙제는 했니?", "저녁 먹을 때 됐다. 들어와.", "올 때 두부 한 모 사 와."), Hi(0)); yield return Wait(2.0f); Said("네에."); yield return Wait(.7f); yield return Hang();
     }
     static string Pick__(params string[] s) => s[UnityEngine.Random.Range(0, s.Length)];
 
@@ -242,7 +242,7 @@ public class Jeonhwa : Ch
     {
         Slack(); hud.Lines(null); hud.Cards(null); float yaw = T.eulerAngles.y; bool up = keep; float left = home ? 0 : rest[spot]; if (lcd) lcd.text = left > 0 ? $"{left:0}" : "";
         me.reachW = 0; Momjit.Crisp(me, 1); yield return Over(.45f, u => T.rotation = Quaternion.Euler(0, yaw + Mathf.DeltaAngle(yaw, Face) * Ease(u), 0)); Front_(); Momjit.Crisp(me, 0);
-        if (left > 0 && !keep) { t.talk.Hint("E", "끊기", "왼쪽 단추", $"{left:0}원 남기고 올려 두기"); for (float s = 0; ; s += dt) { yield return null; if (s > .15f && Pad.Click || Robot && s > 1) { up = true; break; } if (s > .15f && (Pad.Use || Pad.Back)) break; } t.talk.Hint(); }
+        if (left > 0 && !keep) { t.talk.Hint("E", "끊기", "왼쪽 단추", $"{left:0}원 남겨 두기"); for (float s = 0; ; s += dt) { yield return null; if (s > .15f && Pad.Click || Robot && s > 1) { up = true; break; } if (s > .15f && (Pad.Use || Pad.Back)) break; } t.talk.Hint(); }
         top = up; b.tiptoe = up ? .8f : 0; yield return Over(.45f, u => ear = 1 - u); Snd("clack", up ? .3f : .55f, up ? 1.2f : .8f); if (!up && !home) { rest[spot] = 0; lcd.text = ""; } since[spot] = Real.Now; held = false; if (home) { hs.gameObject.SetActive(false); if (cradle) cradle.SetActive(true); } yield return Over(.25f, u => { me.reachW2 = 1 - Ease(u); b.tiptoe *= 1 - u; }); me.Off(); b.Flush(0);
         if (end != "") { me.Face(4); Say(end); end = ""; yield return W(1.3f); } else if (up && !keep && left > 0) { Say("다음 사람 써라."); yield return W(.8f); } me.Face(0);
     }
@@ -263,7 +263,7 @@ public class Dongmu : Ch
     IEnumerator Run_()
     {
         var w = way[f]; a.transform.SetPositionAndRotation(V(w[0].x, w[0].y), Quaternion.Euler(0, 180, 0)); a.folk.look = null; yield return W(R(1.2f, 2.2f)); for (int i = 1; i < w.Length; i++) yield return Leg(V(w[i].x, w[i].y));
-        while ((T.position - a.transform.position).magnitude > 1.25f) { Step(T.position, 3.0f); yield return null; } a.folk.speed = sp = 0; Turn(); yield return W(.25f); if (joke != "") { a.Face(2); Tell(a.folk, joke); yield return W(1.9f); a.Face(0); Say("아, 하지 마.", "조용히 해.", "까먹어."); yield return W(1.2f); } Tell(a.folk, f == 0 ? "뭐 하고 놀까? 내가 다 이겨." : f == 1 ? "나 나왔어. 뭐 할래?" : "헉헉, 뭐 하고 놀아?"); a.folk.look = Head(b_()); a.folk.lookRange = 6; busy = false; off = false; if (Robot) Debug.Log("[전화] " + Jeonhwa.Name[f] + " 나옴"); joke = "";
+        while ((T.position - a.transform.position).magnitude > 1.25f) { Step(T.position, 3.0f); yield return null; } a.folk.speed = sp = 0; Turn(); yield return W(.25f); if (joke != "") { a.Face(2); Tell(a.folk, joke); yield return W(1.9f); a.Face(0); Say("아, 하지 마.", "그거 애들한테 말하지 마."); yield return W(1.2f); } Tell(a.folk, f == 0 ? "야, 뭐 할 거냐? 뭘 해도 내가 이긴다." : f == 1 ? "나 나왔어. 빨리 정해." : "헉헉, 나 뛰어왔어……."); a.folk.look = Head(b_()); a.folk.lookRange = 6; busy = false; off = false; if (Robot) Debug.Log("[전화] " + Jeonhwa.Name[f] + " 나옴"); joke = "";
     }
     FolkAnim b_() => t.body; new Transform T => t.transform;
     IEnumerator Leg(Vector3 to) { for (float s = 0; s < 14; s += dt) { var d = to - a.transform.position; d.y = 0; if (d.magnitude < .35f) break; Step(to, 3.3f); yield return null; } }
@@ -277,13 +277,13 @@ public class Dongmu : Ch
     void Update()
     {
         if (!here || !a) return; transform.position = stand = a.transform.position; if (busy || mine) return; var d = T.position - a.transform.position; d.y = 0; float g = d.magnitude; if (sp > .05f ? g > 1.15f : g > 1.9f) Step(T.position, Mathf.Clamp(g * 1.3f, 1.2f, 3.6f)); else { sp = Mathf.MoveTowards(sp, 0, 9 * dt); a.folk.speed = sp; Turn(); }
-        if ((quiet -= dt) < 0) { quiet = R(14, 26); if (g < 3 && !t.walk.busy && !t.talk.Telling(false) && quiet < 20) Tell(a.folk, f == 0 ? new[] { "빨리 정해. 나 이따 들어가야 돼.", "너 아까부터 어디 가?" } : f == 1 ? new[] { "다리 아파. 우리 뭐 해?", "놀이터 가자." } : new[] { "나 다리 근질근질해.", "아무거나 하자." }); }
+        if ((quiet -= dt) < 0) { quiet = R(14, 26); if (g < 3 && !t.walk.busy && !t.talk.Telling(false) && quiet < 20) Tell(a.folk, f == 0 ? new[] { "야, 너 아까부터 어디 가냐?", "나 저녁 먹기 전에 들어가야 된다." } : f == 1 ? new[] { "아, 뭐 할 건데!", "놀이터 가자니까." } : new[] { "우리 어디 가……?", "나 배고픈데……." }); }
     }
     protected override bool Walks => false;
     protected override IEnumerator Do()
     {
-        var hud = FindAnyObjectByType<Hud>(); hud.Show(true); a.folk.speed = 0; var d = a.transform.position - T.position; d.y = 0; var r0 = T.rotation; var r1 = Quaternion.LookRotation(d); yield return Over(.25f, u => { T.rotation = Quaternion.Slerp(r0, r1, u); Turn(); }); var g = Jeonhwa.Three(f); var s = new[] { Jeonhwa.Play_[f][g[0]].n, Jeonhwa.Play_[f][g[1]].n, Jeonhwa.Play_[f][g[2]].n, "이따가" }; int k = -1; float x = 0, w = 0; t.talk.Hint("A D", "고르기", "E", "정하기");
+        var hud = FindAnyObjectByType<Hud>(); hud.Show(true); a.folk.speed = 0; var d = a.transform.position - T.position; d.y = 0; var r0 = T.rotation; var r1 = Quaternion.LookRotation(d); yield return Over(.25f, u => { T.rotation = Quaternion.Slerp(r0, r1, u); Turn(); }); var g = Jeonhwa.Three(f); var s = new[] { Jeonhwa.Play_[f][g[0]].n, Jeonhwa.Play_[f][g[1]].n, Jeonhwa.Play_[f][g[2]].n, "이따가" }; int k = -1; float x = 0, w = 0; t.talk.Hint("A D", "고르기", "E", "이걸로");
         while (k < 0) { yield return null; w += dt; Turn(); x = Mathf.Clamp(x + Pad.Stroke().x * 6, -.49f, 3.49f); var kb = Pad.Kb; if (kb != null) { if (kb.aKey.wasPressedThisFrame) x = Mathf.Max(0, Mathf.Round(x) - 1); if (kb.dKey.wasPressedThisFrame) x = Mathf.Min(3, Mathf.Round(x) + 1); } int c = Mathf.RoundToInt(x); hud.Cards(s, c); if (w > .2f && (Pad.Use || Pad.Click)) k = c; if (Pad.Back || Robot && w > 1) k = 3; }
-        hud.Cards(null); hud.Show(false); t.talk.Hint(); Snd("press", .4f, 1.1f); if (k == 3) { Say("이따가."); yield break; } var q = Jeonhwa.Play_[f][g[k]]; Say(q.n + " 하자."); yield return W(.8f); Tell(a.folk, f == 0 ? "그거 내가 제일 잘해." : f == 1 ? "좋아, 가자." : "뛰어!"); yield return W(.9f); Trip.To(q.sc, q.sp, q.pl, t.talk.font);
+        hud.Cards(null); hud.Show(false); t.talk.Hint(); Snd("press", .4f, 1.1f); if (k == 3) { Say("이따가."); yield break; } var q = Jeonhwa.Play_[f][g[k]]; Say(q.n + " 하자."); yield return W(.8f); Tell(a.folk, f == 0 ? "그거 내가 제일 잘해." : f == 1 ? "가. 내가 먼저 할 거야." : "천천히 가자……."); yield return W(.9f); Trip.To(q.sc, q.sp, q.pl, t.talk.font);
     }
 }

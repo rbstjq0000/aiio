@@ -45,7 +45,7 @@ public partial class Iyagi
         me.pace = 1; walkT += t; ui.Way(default, 0); Lock(); me.Halt(); ui.Task("");
     }
 
-    // ── 두꺼비집 ── 엎드린 등 위에서 A, D로 버티면서 손잡이를 위로 밈. 세게 밀수록 몸이 흔들리고, 떨어지면 다시
+    // ── 두꺼비집 ── 엎드린 등 위에서 마우스로 중심 잡으면서 그대로 위로 밈(A, D도 됨). 세게 밀수록 몸이 흔들리고, 떨어지면 다시
     static readonly Vector3 DeungP = new Vector3(-1.13f, 0, -4.10f); float DeungH => Nt("등높이", .335f); Vector3 Deung0 => new Vector3(-.925f, DeungH, -4.06f);
     static readonly Acting.Pose Olryeo = new Acting.Pose().Hip(0, .012f, 0, -2).Back(-3, 0, 0, -3, 0, 0).Head(-22).Hand(.06f, 1.12f, .16f, -.30f, .80f, .05f).Elbow(1.4f, .7f, .2f, .5f).Foot(.030f, 0, .010f, -.030f, 0, -.020f).Tip(10, 10, 14, -14);
     void DeokNe(Baeu d) { d.frozen = false; d.Put(DeungP, 90, true); d.Body("네발"); d.act.Snap(Baeu.Jase_("네발")); d.Pin(60); d.Look(DeungP + new Vector3(.9f, .05f, .25f)); }
@@ -58,11 +58,11 @@ public partial class Iyagi
         while (true)
         {
             // 올라서기
-            me.act.Off(); yield return Georeo(me, 1.2f, new Vector3(-.90f, 0, -3.66f)); me.folk.speed = 0; var p0 = z.position; var q0 = z.rotation; var q1 = Quaternion.Euler(0, 176, 0); me.act.Go(Olryeo, 3, .8f); yield return Over_(.42f, u => { z.SetPositionAndRotation(Vector3.Lerp(p0, Deung0, Ease_(u)) + Vector3.up * .10f * Mathf.Sin(u * Mathf.PI), Quaternion.Slerp(q0, q1, Ease_(u))); }); d.act.Kick(1, -.5f); d.act.Kick(6, 40); Sfx.Play(ear, "pusi", .3f, .8f); Banter("등"); ui.Keys("A D", "버티기", "마우스", "위로 밀기");
+            me.act.Off(); yield return Georeo(me, 1.2f, new Vector3(-.90f, 0, -3.66f)); me.folk.speed = 0; var p0 = z.position; var q0 = z.rotation; var q1 = Quaternion.Euler(0, 176, 0); me.act.Go(Olryeo, 3, .8f); yield return Over_(.42f, u => { z.SetPositionAndRotation(Vector3.Lerp(p0, Deung0, Ease_(u)) + Vector3.up * .10f * Mathf.Sin(u * Mathf.PI), Quaternion.Slerp(q0, q1, Ease_(u))); }); d.act.Kick(1, -.5f); d.act.Kick(6, 40); Sfx.Play(ear, "pusi", .3f, .8f); Banter("등"); ui.Keys("마우스", "안 떨어지게 위로 밀기");
             float roll = 0, rv = Random.Range(-.3f, .3f), t = 0, say = Random.Range(3.5f, 5), push = 0, tick = 0, sd = Random.Range(0, 50f); bool off = false;
             while (lev < 1)
             {
-                yield return null; float dt = Mathf.Min(Time.deltaTime, .05f); t += dt; tick -= dt; float m = Pad.Move.x, up = Mathf.Max(0, Pad.Stroke().y) / Ttara.Px; if (bot) { float e = roll + rv * .30f, m_ = Mathf.Abs(e) > .10f ? -Mathf.Sign(e) : 0, up_ = t > 1.1f && Mathf.Abs(roll) < .45f ? 620 * dt * Mathf.Lerp(.8f, 1.2f, skill) : 0; if (son) { Move_(new Vector2(m_, 0)); Hand_(new Vector2(0, up_)); } else { m = m_; up = up_; } } if (t < .5f) up = 0;
+                yield return null; float dt = Mathf.Min(Time.deltaTime, .05f); t += dt; tick -= dt; var sv = Pad.Stroke() / Ttara.Px; float m = Pad.Move.x, up = Mathf.Max(0, sv.y), mx = Mathf.Clamp(sv.x, -70, 70); if (bot) { float e = roll + rv * .30f, m_ = Mathf.Abs(e) > .10f ? -Mathf.Sign(e) : 0, up_ = t > 1.1f && Mathf.Abs(roll) < .45f ? 620 * dt * Mathf.Lerp(.8f, 1.2f, skill) : 0; if (son) Hand_(new Vector2(m_ * 920 * dt, up_)); else { m = m_; up = up_; } } if (t < .5f) up = mx = 0; rv += mx * .005f;
                 float wob = (Mathf.PerlinNoise(sd + t * .9f, 1) - .5f) * 3.4f; int n = Mathf.CeilToInt(dt / .008f); float h = dt / n; for (int i = 0; i < n; i++) { rv += (3.2f * roll + (wob + push * Mathf.Sin(t * 13) * 5) * hard + m * 4.6f) * h; rv *= Mathf.Exp(-1.5f * h); roll += rv * h; } push = Mathf.MoveTowards(push, Mathf.Clamp01(up / Mathf.Max(.001f, dt) / 1500), dt * 7);
                 float was = lev; lev = Mathf.Max(0, lev + Mathf.Min(up, 760 * dt) / Mathf.Lerp(520, 860, lev) - (up < .5f ? dt * .75f : dt * .15f)); if (lev > was && tick < 0) { tick = .11f; Sfx.Play(ear, "tick", .10f + .10f * lev, .6f + lev * .5f); }
                 dukl.localPosition = new Vector3(.085f, Mathf.Lerp(-.028f, .030f, lev), .035f); float lean = roll * 13; z.SetPositionAndRotation(Deung0 + z.right * roll * .05f + Vector3.up * .006f * Mathf.Sin(t * 9) * (1 + push * 2), q1 * Quaternion.Euler(0, 0, -lean)); Son1(me, 0, Jap(lev) + Vector3.up * .004f * Mathf.Sin(t * 31) * push, 1); me.act.reach2 = z.TransformPoint(-.30f - .05f * Mathf.Abs(roll), .84f + .16f * roll, .05f); me.act.reachW2 = Mathf.Clamp01(Mathf.Abs(roll) * 2.2f); if (Random.value < dt * (2 + 5 * Mathf.Abs(roll))) d.act.Kick(3 + Random.Range(0, 3), Random.Range(-16f, 16f)); d.act.shake = .006f + .010f * Mathf.Abs(roll); me.folk.say = Mathf.MoveTowards(me.folk.say, me.Saying ? 1 : 0, dt * 5);

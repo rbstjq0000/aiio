@@ -16,7 +16,7 @@ public abstract class Tte : Noli
     protected static readonly float[] Skills = { .5f, .55f, .30f, .68f, .55f, .62f, .15f, .5f, .6f, .4f };
     protected override void Set()
     {
-        for (int i = 0; i < 2 + pals.Length; i++) { var a = i == 0 ? me : i == 1 ? him : pals[i - 2]; var k = new Kid { a = a, f = a.folk, id = i, name = i == 0 ? "나" : i == 1 ? "덕배" : names[i - 2], high = High[i], scale = a.transform.localScale.x, home = a.transform.position, turn = a.transform.rotation, y = L(a.transform.position).y, skill = Skills[i] }; if (i > 1) { k.mouth = gameObject.AddComponent<AudioSource>(); k.mouth.playOnAwake = false; } else k.mouth = i == 0 ? mouth0 : mouth1; kid.Add(k); }
+        for (int i = 0; i < 2 + pals.Length; i++) { var a = i == 0 ? me : i == 1 ? him : pals[i - 2]; var k = new Kid { a = a, f = a.folk, id = i, name = i == 0 ? "나" : i == 1 ? "덕배" : names[i - 2] == "덕순이" ? "덕순" : names[i - 2], high = High[i], scale = a.transform.localScale.x, home = a.transform.position, turn = a.transform.rotation, y = L(a.transform.position).y, skill = Skills[i] }; if (i > 1) { k.mouth = gameObject.AddComponent<AudioSource>(); k.mouth.playOnAwake = false; } else k.mouth = i == 0 ? mouth0 : mouth1; kid.Add(k); }
         foreach (var w in GameObject.Find("막힌 데").GetComponents<BoxCollider>()) { var b = w.bounds; if (b.max.y < .3f || b.size.x > 100) continue; var c = L(b.center); var r = stage.InverseTransformVector(b.extents); walls.Add(new Vector4(c.x, c.z, Mathf.Abs(r.x), Mathf.Abs(r.z))); tall.Add(b.max.y); }
     }
     protected readonly List<Vector4> walls = new List<Vector4>(); protected readonly List<float> tall = new List<float>();      // 가운데 x, z, 반 너비 둘
@@ -87,7 +87,16 @@ public abstract class Tte : Noli
     readonly List<GameObject> away = new List<GameObject>(); void Tidy(bool on) { if (on) foreach (var n in FindObjectsByType<Noli>(FindObjectsSortMode.None)) { if (n != this && !(n is Tte)) { n.gameObject.SetActive(false); away.Add(n.gameObject); } } else { foreach (var g in away) if (g) g.SetActive(true); away.Clear(); } }
 
     // ── 말 ── 말풍선은 한꺼번에 하나. 소리는 겹쳐도 됨
-    protected void Tell(Kid k, params string[] s) { var t = s[Random.Range(0, s.Length)]; talk.Tell(k.a.Head, t, k.id == 0, true); Voice.Say(k.mouth, t, k.high, .32f * Mathf.Max(.35f, Near(k))); }
+    protected void Tell(Kid k, params string[] s) { var t = Fresh(s); talk.Tell(k.a.Head, t, k.id == 0, true); Voice.Say(k.mouth, t, k.high, .32f * Mathf.Max(.35f, Near(k))); }
+    // 성격표대로(Malssi). Malhae는 말풍선, Oechyeo는 소리만. 할 말이 없거나 방금 누가 말했으면 안 함. sure면 꼭 함
+    float malT_; protected bool Malhae(Kid k, string when, bool sure = false, string nugu = null) { if (!sure && Real.Now < malT_) return false; var t = Malssi.Neo(Malssi.Get(k.name, when, Nori_), nugu); if (t == "") return false; malT_ = Real.Now + 1.6f + t.Length * .05f; Tell(k, t); return true; } protected void Oechyeo(Kid k, string when) { var t = Malssi.Get(k.name, when, Nori_); if (t != "") Shout(k, t); }
+    // 끝나고. 애마다 제 몸짓으로 좋아하거나 시무룩하고, 이긴 쪽에서 하나 진 쪽에서 하나 말함. says는 이 놀이에서만 하는 덕배 말
+    protected void Igijim(System.Func<Kid, bool> glad) { foreach (var k in kid) { bool up = glad(k); k.set = true; k.a.Off(); k.a.Face(up ? 2 : 4); NolSeong.Kkeut(k.a, up, k.id * .23f); } }
+    protected virtual bool Ttwin(Kid k) => true;      // 구경만 한 애는 이겼다 졌다 말을 안 함
+    protected IEnumerator Kkeutmal(System.Func<Kid, bool> glad, string[] says, float first = .8f)
+    {
+        yield return new WaitForSeconds(first); for (int i = 0; i < 2; i++) { Kid who = null; float hi = 0; foreach (var k in kid) { if (glad(k) != (i == 0) || !Ttwin(k)) continue; float r = Random.value * (k == Deok ? 1.6f : k == My ? story ? -1 : .8f : 1); if (r > hi) { hi = r; who = k; } } if (who == null) continue; var l = new List<string>(Malssi.All(who.name, i == 0 ? "이김" : "짐", Nori_)); if (who == Deok && says != null) l.AddRange(says); if (l.Count == 0) continue; Tell(who, l.ToArray()); yield return new WaitForSeconds(1.45f); }
+    }
     protected void Shout(Kid k, params string[] s) => Voice.Say(k.mouth, s[Random.Range(0, s.Length)], k.high, .30f * Mathf.Max(.3f, Near(k)));
 
     // 쇠 골대(blender/nol.py). 카메라가 골대 뒤로 가면 가로대가 화면을 자르니 그 앞에서 멈춤

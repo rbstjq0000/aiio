@@ -21,11 +21,13 @@ public class Buri : MonoBehaviour
 
     void Update()
     {
-        bool moving = a.folk.speed > .05f || (transform.position - was).sqrMagnitude > 1e-6f; was = transform.position; bool off = moving || t.walk.busy && (mine || !Solo()) || mine && t.Holding || Trip.Busy || Time.timeScale < .9f;
+        if (!a || !a.folk) return; bool moving = a.folk.speed > .05f || (transform.position - was).sqrMagnitude > 1e-6f; was = transform.position; bool off = moving || t.walk.busy && (mine || !Solo()) || mine && t.Holding || Trip.Busy || Time.timeScale < .9f;
         if (quiet) { idle = 0; if (now != null) { StopCoroutine(now); now = null; a.hop = 0; a.folk.hop = 0; a.reachW = a.reachW2 = 0; } return; }
         if (off) { idle = 0; if (now != null) { StopCoroutine(now); now = null; if (!t.walk.busy || !mine) a.Off(); a.hop = 0; a.folk.hop = 0; } return; }
-        if (now != null) return; if (a.want > 0) { idle = 0; return; } idle += Time.deltaTime; if (idle < wait) return; idle = 0; wait = mine ? Random.Range(3f, 6.5f) : Random.Range(1.2f, 4.5f); int k; do k = Random.Range(0, 7); while (k == last); last = k; now = StartCoroutine(Do(k));
+        if (now != null) return; if (a.want > 0) { idle = 0; return; } idle += Time.deltaTime; if (idle < wait) return; idle = 0; wait = mine ? Random.Range(3f, 6.5f) : Random.Range(1.2f, 4.5f); int k; var l = Je(a.name); do k = l[Random.Range(0, l.Length)]; while (k == last); last = k; now = StartCoroutine(Do(k));
     }
+    // 애마다 하는 버릇. 0 머리 긁기 1 코 훔치기 2 발로 바닥 3 기지개 4 뒷짐 5 신발 6 콩콩
+    static int[] Je(string who) => who switch { "deok" => new[] { 1, 2, 6 }, "hyun" => new[] { 4, 5, 1 }, "eun" => new[] { 4, 6, 5 }, "bora" => new[] { 2, 6, 3 }, "dong" => new[] { 0, 3, 1 }, "soon" => new[] { 6, 2, 5 }, "min" => new[] { 4, 0, 3 }, "yun" => new[] { 6, 5, 4 }, "chul" => new[] { 6, 2, 5 }, "boy" => new[] { 2, 0, 3, 5 }, _ => new[] { 0, 1, 2, 3, 4, 5, 6 } };
     // 주인공이 혼자 뭘 만지는 중이면 옆 애들은 하던 대로 함. 놀이 중이면 멈춤
     static Duel[] duels; static float seen; static bool Solo() { if (Real.Now > seen || duels == null) { seen = Real.Now + 5; duels = FindObjectsByType<Duel>(FindObjectsSortMode.None); } foreach (var d in duels) if (d && d.phase != "" && d.phase != null) return false; return true; }
 

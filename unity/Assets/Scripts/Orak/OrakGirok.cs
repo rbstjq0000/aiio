@@ -93,7 +93,7 @@ public partial class Orak
             if (deok && !d.gone) deok.Look(me);
             while (act == 0)
             {
-                yield return null; w += Time.deltaTime; bool own = Purse.Won >= price, can = own || d.pile > 0, more = !can && d.bill >= 100, end = left <= 0; if (end) Show2(); if (!can && !asked) { asked = true; Say_("돈없음"); } var r = $"{can}{more}{end}"; if (r != row) { row = r; if (can) ui.Keys("E", end ? "백 원 넣고 처음부터" : "백 원 더 넣기", "Q", "그만하기"); else if (more) ui.Keys("E", "돈 바꿔 오기", "Q", "그만하기"); else ui.Keys("Q", "그만하기"); }
+                yield return null; w += Time.deltaTime; bool own = Purse.Won >= price, can = own || d.pile > 0, more = !can && d.bill >= 100, end = left <= 0; if (end) Show2(); if (!can && !asked) { asked = true; Say_("돈없음"); } var r = $"{can}{more}{end}"; if (r != row) { row = r; if (can) ui.Keys("E", end ? "처음부터 100원" : "이어서 100원", "Q", "그만"); else if (more) ui.Keys("E", "돈 바꿔 오기", "Q", "그만"); else ui.Keys("Q", "그만"); }
                 b.lean = Mathf.MoveTowards(b.lean, 7, Time.deltaTime * 60); if (w > .4f && Pad.Use || Iyagi.bot && w > (more ? 3.5f : 1.1f) && d.used < most && (can || more)) act = can ? 1 : more ? 2 : 0; if (w > 1 && Pad.Again && !Iyagi.bot || Iyagi.bot && w > 5) act = 3;
             }
             if (act == 3) break; if (act == 2) { yield return Bakkwo(); if (left > 0) View_(true); } yield return Neo();

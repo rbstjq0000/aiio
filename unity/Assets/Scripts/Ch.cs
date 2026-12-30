@@ -96,9 +96,9 @@ public abstract class Ch : Thing
     static readonly HashSet<string> heard = new HashSet<string>(); protected void Goal(string k, string unit, params float[] v) { int i = Rank(k); if (i < v.Length && heard.Add(k + i)) Say($"{Who[i]}는 {v[i]:0.#}{unit} 했댔지.", $"{Who[i]} {v[i]:0.#}{unit}, 내가 이긴다."); }
     protected bool Beat(string k, float mine, bool small, string unit, params float[] v)
     {
-        int i = Rank(k); bool win = i < v.Length && (small ? mine < v[i] : mine > v[i]); if (win) { if (Purse.memo) rank[k] = i + 1; else PlayerPrefs.SetInt("동네" + k, i + 1); Snd("win", .4f); Say($"{mine:0.#}{unit}! {Who[i]} 이겼다!"); var pal = ChNol.Pal(T.position, 14); if (pal) StartCoroutine(Wow(pal)); } else if (Record(k, small ? 100 - mine : mine)) Say($"{mine:0.#}{unit}! 아까보다 낫다."); else Say($"{mine:0.#}{unit}."); return win;
+        int i = Rank(k); bool win = i < v.Length && (small ? mine < v[i] : mine > v[i]); if (win) { if (Purse.memo) rank[k] = i + 1; else PlayerPrefs.SetInt("동네" + k, i + 1); Snd("win", .4f); Say($"{mine:0.#}{unit}! {Who[i]} 꺼 깼다!"); var pal = ChNol.Pal(T.position, 14); if (pal) StartCoroutine(Wow(pal)); } else if (Record(k, small ? 100 - mine : mine)) Say($"{mine:0.#}{unit}!"); else Say($"{mine:0.#}{unit}."); return win;
     }
-    IEnumerator Wow(Acting a) { yield return W(.9f); Tell(a.folk, "헐, 진짜?", "한 번만 더 해 봐.", "오, 좀 하는데?", "나도 해 볼래."); }
+    IEnumerator Wow(Acting a) { yield return W(.9f); var s = Malssi.Get(a.name switch { "deok" => "덕배", "hyun" => "현우", "eun" => "지혜", "bora" => "보라", "dong" => "동수", "soon" => "덕순", "min" => "민재", "yun" => "유나", "chul" => "철민", _ => "" }, "남잘함"); if (s != "") Tell(a.folk, s); }
     protected static void Dust(Vector3 p, int n = 8) => Spray(p + Vector3.up * .03f, Vector3.up * .22f, .50f, n, .085f, .6f, new Color(.80f, .67f, .46f, .26f), false);
     protected static Vector3 Floor(Vector3 p) { p.y = Mathf.Min(Ground(p), .06f); return p; }
 

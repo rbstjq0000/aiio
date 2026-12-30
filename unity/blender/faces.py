@@ -285,11 +285,75 @@ def cham(who, m):
     out(f, f'cham_{who}_{m}')
 
 
+# 놀 때 얼굴. 애마다 붓은 그대로 두고 표정만. Resources/Eolgul/이름_표정.png
+# a 아 벌림, mul 이로 물고 당김, oL oR 오물오물, kkul 꿀꺽, mat 맛있음, him 끙(힘줌), aya 아야, hek 헥헥, jip 혀 빼꼼(집중), eo 어어(휘청), meong 멍, heh 씨익, ul 울상
+NORI = ('a', 'mul', 'oL', 'oR', 'kkul', 'mat', 'him', 'aya', 'hek', 'jip', 'eo', 'meong', 'heh', 'ul')
+
+
+def nori(n, m):
+    d, b = n == 'deok', n == 'boy'; ex, ey, bt, droop, ch = (7.0, 9.6, 1, 0, 58) if b else (6.8, 8.2, 1.9, 0, 55) if d else KIDS[n]; f = Face(); girl = n in ('eun', 'bora', 'soon', 'yun'); LN = '#a2553a' if d else '#8d4a33' if n == 'dong' else '#a85a40'
+    HR = {'boy': '#3f2a23', 'eun': '#4a2d1f', 'dong': '#1d1716'}.get(n, '#2c211e'); bw = (lambda t: 2.6 + 5.0 * math.sin(max(.05, min(.95, t)) * math.pi) ** .55) if d else (lambda t: bt * (1.4 + 2.6 * math.sin(min(1, t * .9 + .1) * math.pi) ** .7)); gap = {'soon': -5, 'min': 6, 'deok': -5}.get(n)
+    X = 38 if d else 40; Z = -2 if d else 0; ln = lambda P, w=2.2, c=LIP: f.line(P, lambda t: 1.0 + w * math.sin(t * math.pi) ** .6, c); lid = lambda x, z, w, k=1.8: f.line([(x - w, z), (x, z + 1.5), (x + w, z)], k, INK)
+    tight = lambda s: f.line([(s * 52, 91 + Z), (s * 31, 82 + Z), (s * 52, 74 + Z)], lambda t: 2.0 + 2.2 * math.sin(t * math.pi) ** .7, INK)
+    drop = lambda x, z, r: (f.fill([(x, z + r * 2.0), (x + r, z), (x + r * .7, z - r), (x, z - r * 1.35), (x - r * .7, z - r), (x - r, z)], '#a9dcf2'), f.line([(x, z + r * 2.0), (x + r, z), (x + r * .7, z - r), (x, z - r * 1.35), (x - r * .7, z - r), (x - r, z), (x, z + r * 2.0)], 1.2, '#4f8fb0'), f.ell((x - r * .3, z - r * .2), r * .22, r * .35, '#ffffff'))
+    BR = {'a': ((24, 113), (39, 118), (56, 112)), 'mul': ((22, 99), (38, 105), (57, 108)), 'kkul': ((25, 110), (39, 113.5), (55, 107)), 'mat': ((25, 111), (39, 117), (55, 111)), 'him': ((20, 95), (37, 101), (57, 107)), 'hek': ((24, 111), (39, 110), (56, 102)), 'jip': ((23, 104), (38, 108), (56, 107)), 'eo': ((24, 117), (39, 121), (56, 111)), 'meong': ((25, 112), (39, 115), (55, 111)), 'ul': ((24, 113), (38, 108), (56, 98))}
+    for s in (-1, 1):
+        x = s * X; cheek(f, s * (70 if d else 64), ch + (3 if m in ('mat', 'heh') else 0), s)
+        if d: [f.ell((s * a, c), 1.25, 1.25, '#c0694a', a=190) for a, c in ((54, 66), (61, 69), (67, 64))]
+        elif n in ('soon', 'dong'): [f.ell((s * a, c), 1.2, 1.2, '#c0694a', a=170) for a, c in ((52, 66), (59, 69), (65, 64))]
+        if m == 'a': dot(f, x, 80 + Z, ex, ey * .95)
+        elif m == 'mul': f.line([(s * 28, 84 + Z), (s * 40, 80.5 + Z), (s * 53, 83 + Z)], lambda t: 1.8 + 2.4 * math.sin(t * math.pi) ** .7, INK); f.line([(s * 46, 76 + Z), (s * 52, 73.5 + Z)], 1.2, INK)
+        elif m in ('oL', 'oR'): dot(f, x, 81 + Z, ex * .96, ey * .86); lid(x, 81 + Z + ey * .86 + 1.2, ex + 4, 1.7)
+        elif m == 'kkul': arch(f, x, 81 + Z, ex + 4, -4.2, 3.4)
+        elif m == 'mat': arch(f, x, 78 + Z, ex + 5.5, 9.5, 4.4)
+        elif m == 'him': tight(s); f.line([(s * 13, 97 + Z), (s * 10.6, 90 + Z)], 1.5, LN)
+        elif m == 'aya':
+            if s > 0: tight(s)
+            else: dot(f, x, 81 + Z, ex * .9, ey * .72); lid(x, 81 + Z + ey * .72 + 1, ex + 4.4, 2.2)
+        elif m == 'hek': dot(f, x, 78 + Z, ex * .96, ey * .62); f.line([(x - 11, 84.4 + Z + s * 1.4), (x, 86.2 + Z), (x + 11, 84.4 + Z - s * 1.4)], 2.6, INK); f.line([(x - 8, 68 + Z), (x, 66.2 + Z), (x + 8, 68 + Z)], 1.2, LN)
+        elif m == 'jip': dot(f, x, 78.5 + Z, ex * .96, ey * .80); lid(x, 78.5 + Z + ey * .8 + 1, ex + 4.2, 2.2)
+        elif m == 'eo': f.ell((x, 84 + Z), 12.6, 14.8, '#fffaf0'); f.line([(x + math.cos(i / 20 * math.tau) * 12.6, 84 + Z + math.sin(i / 20 * math.tau) * 14.8) for i in range(21)], 1.7, INK); f.ell((x + s * 1.2, 82 + Z), 4.4, 5.6, INK); f.ell((x + s * 1.2 - 1.4, 84.4 + Z), 1.4, 1.7, '#fffaf0')
+        elif m == 'meong': dot(f, x, 82 + Z, ex * .66, ex * .72)
+        elif m == 'heh':
+            if s > 0: arch(f, x, 79 + Z, ex + 5, 7.6, 4.2)
+            else: dot(f, x, 80 + Z, ex, ey * .66); lid(x, 80 + Z + ey * .66 + 1.2, ex + 4.6, 2.4)
+        elif m == 'ul': m_ = f.ell((x, 80 + Z), ex + 1.4, ey * .95, INK); f.ell((x - ex * .3, 80 + Z + ey * .4), ex * .34, ey * .26, '#fffaf0'); f.ell((x + ex * .1, 80 + Z - ey * .62), ex * .9, ey * .30, '#bfe6f6', m_); f.line([(x - 11, 89 + Z + s * 2.6), (x, 91 + Z), (x + 11, 89 + Z - s * 2.6)], 2.0, INK); drop(s * (X + 7), 66 + Z, 3.0)
+        if girl and m in ('a', 'oL', 'oR', 'jip', 'meong', 'ul'):
+            for k in (0, 1): f.line([(x + s * (ex + .5), 86 - k * 4), (x + s * (ex + 6.5), 90 - k * 5)], 1.6, INK)
+        q = BR.get(m, ((25, 107 + droop), (39, 111.5), (55, 107 - droop)));
+        if m == 'aya': q = ((22, 98), (38, 103), (57, 105)) if s > 0 else ((24, 112), (39, 113), (56, 104))
+        if m == 'heh': q = ((25, 108), (39, 115), (56, 111)) if s > 0 else ((22, 99), (38, 104), (57, 108))
+        f.line([(s * a, c - (5 if d else 0)) for a, c in q], bw, HR)
+    if n == 'jun': c = [(-70, 70), (-46, 75), (-43.6, 64), (-67.6, 59)]; f.fill(c, '#e6b183'); f.line(c + [c[0]], 1.2, '#b57a52')
+    if d: nose(f, True, LN)
+    else: f.line([(-4.6, 62), (0, 59.4), (4.6, 62)] if girl else [(1, 75), (8.0, 63.6), (-1.6, 60.4)], 1.9, LN)
+    def grit(q, zs, xs, mid):      # 앙다문 이
+        k = f.fill(q, TTH); f.line(mid, 1.6, '#b9a184', k); [f.line([(x, zs[0]), (x, zs[1])], 1.0, '#d2bfa2', k) for x in xs]
+        if gap is not None: f.fill([(gap - 3.1, zs[0]), (gap + 3.1, zs[0]), (gap + 3.1, (zs[0] + zs[1]) / 2), (gap - 3.1, (zs[0] + zs[1]) / 2)], MOU, False, k)
+        f.line(q + [q[0], q[1]], 2.0, '#5c241f')
+    if m == 'a': mouth(f, [(-24, 47), (0, 51), (24, 47), (29, 27), (18, 9), (0, 5), (-18, 9), (-29, 27)], 7, 12, gap)
+    elif m == 'mul': grit([(-22, 41), (0, 43.5), (22, 41), (20, 29), (0, 26.5), (-20, 29)], (44, 26), (-13.5, -6.6, 0, 6.6, 13.5), [(-20, 35.2), (0, 35.6), (20, 35.2)])
+    elif m in ('oL', 'oR'): c = -1 if m == 'oL' else 1; ln([(c * -10, 33.5), (c * -2, 36.0), (c * 7, 33.8), (c * 17, 37.6)], 2.6); f.line([(c * 17.4, 41.4), (c * 21, 36.4), (c * 18.6, 32.6)], 1.5, LIP); f.line([(c * -4, 25.6), (c * 5, 24.4), (c * 12, 26.6)], 1.4, LN); f.line([(c * 50, 50), (c * 58, 42), (c * 52, 33)], 1.5, LN)
+    elif m == 'kkul': ln([(-9, 34.5), (0, 36.6), (9, 34.5)], 2.4); f.line([(-6, 28.4), (0, 27.0), (6, 28.4)], 1.4, LN)
+    elif m == 'mat': ln([(-17, 38.4), (-6, 31.6), (6, 31.6), (17, 38.4)], 2.6); [f.line([(s * 15.4, 41.6), (s * 20, 37.6)], 1.5, LIP) for s in (-1, 1)]
+    elif m == 'him': grit([(-27, 40), (-13, 43.6), (0, 41), (13, 43.6), (27, 40), (25, 27), (12, 24), (0, 26.6), (-12, 24), (-25, 27)], (45, 22), (-19, -12.6, -6.3, 0, 6.3, 12.6, 19), [(-26, 33.4), (-12, 34.6), (0, 33.6), (12, 34.6), (26, 33.4)]); [f.line([(s * 31, 45), (s * 34, 37), (s * 31, 29)], 1.5, LN) for s in (-1, 1)]
+    elif m == 'aya': k = f.fill([(-21, 38), (-9, 44), (4, 41), (22, 47), (20, 32), (6, 26), (-8, 28), (-19, 24)], MOU); f.fill([(-22, 48), (24, 52), (22, 40.4), (4, 36), (-9, 38), (-20, 33)], TTH, False, k); f.line([(-21, 38), (-9, 44), (4, 41), (22, 47), (20, 32), (6, 26), (-8, 28), (-19, 24), (-21, 38), (-9, 44)], 1.9, '#5c241f')
+    elif m == 'hek': mouth(f, [(-19, 43), (0, 46), (19, 43), (22, 28), (12, 14), (0, 11), (-12, 14), (-22, 28)], 5, 0, gap); k = f.fill([(-9, 27), (0, 30), (9, 27), (10, 13), (5, 5.4), (0, 4), (-5, 5.4), (-10, 13)], TNG); f.line([(-9, 27), (-10, 13), (-5, 5.4), (0, 4), (5, 5.4), (10, 13), (9, 27)], 1.6, '#9c4036'); f.line([(0, 26), (.4, 13)], 1.2, '#b9493e', k); drop(66, 94, 4.4); drop(-71, 82, 3.4)
+    elif m == 'jip': ln([(-13, 35.4), (-2, 33.6), (8, 34.6), (17, 38.4)], 2.4); k = f.fill([(6, 35.4), (12, 37.6), (17, 38), (19, 29), (14, 24.6), (8, 27)], TNG); f.line([(6, 34.8), (8, 27), (14, 24.6), (19, 29), (17.4, 37.6)], 1.6, '#9c4036'); f.line([(12, 34), (13.4, 29)], 1.1, '#b9493e', k)
+    elif m == 'eo': k = f.fill([(-20, 40), (-10, 44), (0, 40), (10, 44), (20, 40), (17, 25), (8, 21.6), (0, 24.6), (-8, 21.6), (-17, 25)], MOU); f.ell((0, 23), 9, 5, TNG, k); f.line([(-20, 40), (-10, 44), (0, 40), (10, 44), (20, 40), (17, 25), (8, 21.6), (0, 24.6), (-8, 21.6), (-17, 25), (-20, 40), (-10, 44)], 1.9, '#5c241f')
+    elif m == 'meong': k = f.fill([(0, 38), (4.6, 36), (5.2, 31), (0, 27.6), (-5.2, 31), (-4.6, 36)], MOU); f.line([(0, 38), (4.6, 36), (5.2, 31), (0, 27.6), (-5.2, 31), (-4.6, 36), (0, 38), (4.6, 36)], 1.6, '#5c241f')
+    elif m == 'heh': mouth(f, [(-20, 34), (-4, 35.4), (12, 40), (28, 49), (25, 34), (12, 24.6), (-4, 23.6), (-15, 27)], 13, 0, gap); f.line([(26, 52), (31, 45.6)], 1.6, LIP)
+    elif m == 'ul': f.line([(-20, 28), (-12, 35.4), (-4, 32.4), (4, 35.4), (12, 32.2), (20, 27)], lambda t: 1.8 + 1.7 * math.sin(t * math.pi), LIP); f.line([(-8, 22.6), (-3, 24.6), (3, 22.4), (8, 24.4)], 1.4, LN)
+    s = os.path.join(OUT, '..', 'Resources', 'Eolgul'); os.makedirs(s, exist_ok=True); f.im.resize((1024, 1024), Image.LANCZOS).save(os.path.join(s, f'{n}_{m}.png'))
+
+
+
 if __name__ == '__main__':
     os.makedirs(os.path.join(OUT, 'deok'), exist_ok=True); A = sys.argv[1:] or ['boy', 'deok', 'lady']
     for w in A:
         if w == 'eat': [eat(m) for m in range(14)]; continue
         if w == 'uteum': [pul(n, e, m) for n in ('boy', 'deok') for e in range(4) for m in range(4)]; [cham(n, m) for n in ('boy', 'deok') for m in range(6)]; continue
+        if w == 'nori': [nori(n, m) for n in (A[A.index('nori') + 1:] or ('boy', 'deok', *[k for k in KIDS if k != 'jun'])) for m in (NORI[6:] if n == 'boy' else NORI)]; break
         if w in KIDS: os.makedirs(os.path.join(OUT, w), exist_ok=True); [kid(w, m) for m in MOODS]; continue
         if w == 'lady': lady()
         else: [globals()[w](m) for m in MOODS]

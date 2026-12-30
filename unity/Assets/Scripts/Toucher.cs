@@ -56,6 +56,8 @@ public class Toucher : MonoBehaviour
     // 할머니가 한마디. 방금 했으면 가만히 있음
     public void Lady(bool must, params string[] s) { if (!lady || !must && (quiet > 0 || talk.Telling(false))) return; quiet = 9; talk.Tell(Head(lady), Pick(s)); }
     public void Me(params string[] s) => talk.Tell(Head(body), Pick(s), true);
+    // 처음 한 번만 하는 혼잣말. 만질 때마다 중얼거리면 시끄러움
+    static readonly System.Collections.Generic.HashSet<string> haetda = new System.Collections.Generic.HashSet<string>(); public void MeHan(params string[] s) { if (haetda.Add(s[0])) Me(s); }
     string last; string Pick(string[] s) { string p; do p = s[Random.Range(0, s.Length)]; while (s.Length > 1 && p == last); return last = p; }
     static Transform Head(FolkAnim f) { foreach (var t in f.GetComponentsInChildren<Transform>()) if (t.name == "Head") return t; return f.transform; }
 

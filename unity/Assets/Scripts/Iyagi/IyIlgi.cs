@@ -98,7 +98,8 @@ public partial class Iyagi
         ui.DarkCut(true); black = true; game = false; free = false; var g = new GameObject("표지", typeof(RectTransform)).AddComponent<CanvasGroup>(); g.transform.SetParent(ui.root, false); Raw_("책상", Gr("책상"), g.transform, Vector2.zero, new Vector2(2100, 1181)); Raw_("일기장", Gr("표지"), g.transform, new Vector2(-330, 0), new Vector2(740, 1000)); g.alpha = 0; for (float t = 0; t < .6f; t += Real.Dt) { g.alpha = t / .6f; yield return null; } g.alpha = 1; bool can = Saved;
         while (true)
         {
-            var l = new List<string>(); if (can) l.Add("이어서"); l.Add("처음부터"); l.Add("날 고르기"); l.Add("설정"); l.Add("그만"); yield return Gol(l.ToArray()); string from = "01", set = ""; var q = l[Mathf.Clamp(ui.picked, 0, l.Count - 1)]; if (q == "설정") { Meomchum.Show(); yield return null; while (Meomchum.On) yield return null; continue; } if (q == "그만") { Application.Quit(); yield break; }
+            var l = new List<string>(); if (can) l.Add("이어서"); l.Add("처음부터"); l.Add("날 고르기"); l.Add("놀이만 하기"); l.Add("설정"); l.Add("그만"); yield return Gol(l.ToArray()); string from = "01", set = ""; var q = l[Mathf.Clamp(ui.picked, 0, l.Count - 1)]; if (q == "설정") { Meomchum.Show(); yield return null; while (Meomchum.On) yield return null; continue; } if (q == "그만") { Application.Quit(); yield break; }
+            if (q == "놀이만 하기") { yield return Nolgi(g); continue; }
             if (q == "날 고르기")
             {
                 var d = Nal_(); l.Clear(); foreach (var x in d) { var m = x.day.Split(' ')[0]; if (!l.Contains(m)) l.Add(m); } l.Add("뒤로"); yield return Gol(l.ToArray()); if (ui.picked >= l.Count - 1) continue;

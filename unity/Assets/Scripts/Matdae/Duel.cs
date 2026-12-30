@@ -9,7 +9,7 @@ public abstract class Duel : Thing
     [HideInInspector] public string phase = ""; public static bool story; [System.NonSerialized] public int winner = -2; [System.NonSerialized] public float high = .94f;      // 이야기 안이면 한 판만 하고 저절로 끝남. winner는 0 나, 1 상대, -1 비김
     public Pose Seat0 => new Pose(W(Stand_(0)), Quaternion.Euler(0, stage.eulerAngles.y + Turn(0), 0)); public Vector3 Seat1 => W(foot[1]);
     // 덕배 말고 딴 애랑 붙을 때
-    public void With(Acting a) { if (him == a) return; him = a; hisSkin = null; a.Step += () => { if (on && him == a) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; }
+    [System.NonSerialized] public string foe = "덕배"; public void With(Acting a, string who = "덕배") { foe = who; if (him == a) return; him = a; hisSkin = null; a.Step += () => { if (on && him == a) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; }
     public virtual string Shot => phase; protected virtual bool Free => false; protected Puffs puffs; protected bool on, met; protected float pace = 1; bool hitNow, hitWas, done; protected float songVol; readonly string[] lastSaid = new string[2]; protected readonly Vector3[] foot = new Vector3[2]; protected readonly float[] step = new float[2]; readonly float[] stepV = new float[2], stepNow = new float[2];
 
     // ── 내 눈 ── 켜면 내 몸은 안 보이고 큰 손만 보임. son은 오른손, left는 왼손
@@ -49,7 +49,7 @@ public abstract class Duel : Thing
     {
         hitWas = hitNow; hitNow = Pad.Hit; if (talk && hud) { talk.part = on ? hud.Wide : 0; talk.left = Mathf.Max(hud.Row(0), hud.Corner.x); talk.right = hud.Row(1); if (on) talk.roof = Mathf.Max(170, hud.Corner.y); }
         Shy(); if (!on) { if (!Here || phase == "걸어감") return; var h = me.Head.position; bool near = (h - him.Head.position).sqrMagnitude < 9; him.See(near ? h : W(new Vector3(.1f, 0, 0)), 1); Idle(); return; }
-        if (stuck > 0) stuck -= Real.Dt; Time.timeScale = stuck > 0 ? .02f : pace; if (!Free) for (int i = 0; i < 2; i++) { stepNow[i] = Mathf.SmoothDamp(stepNow[i], step[i], ref stepV[i], .16f); var p = foot[i] + Fore(i) * stepNow[i]; Body(i).transform.position = W(p); }
+        if (stuck > 0) stuck -= Real.Dt; if (!Pad.mute) Time.timeScale = stuck > 0 ? .02f : pace; if (!Free) for (int i = 0; i < 2; i++) { stepNow[i] = Mathf.SmoothDamp(stepNow[i], step[i], ref stepV[i], .16f); var p = foot[i] + Fore(i) * stepNow[i]; Body(i).transform.position = W(p); }
         cam.keep.Clear(); if (phase != "" && phase != "걸어감") Keep(); Tick(Time.deltaTime); if (song) song.volume = Mathf.MoveTowards(song.volume, songVol * .45f, Real.Dt * .3f);
     }
     // 맞는 순간 멈칫
@@ -76,14 +76,14 @@ public abstract class Duel : Thing
 
     public override IEnumerator Use(Toucher t)
     {
-        phase = "걸어감"; winner = -2; if (!story) Say(1, met ? Again : Hello); if (!Here) StartCoroutine(Come()); var from = L(t.transform.position); yield return t.Go(W(Stand_(0)), stage.eulerAngles.y + Turn(0), System.Array.ConvertAll(Way(from), W));
+        phase = "걸어감"; winner = -2; if (!story && !Undong.series) Say(1, met ? Again : Hello); if (!Here) StartCoroutine(Come()); var from = L(t.transform.position); yield return t.Go(W(Stand_(0)), stage.eulerAngles.y + Turn(0), System.Array.ConvertAll(Way(from), W));
         while (coming) yield return null; foot[0] = L(t.transform.position); step[0] = step[1] = stepNow[0] = stepNow[1] = 0; songVol = song ? song.volume : 0; on = true; pace = 1; walkCam.enabled = false; cam.stage = stage; cam.enabled = true; hud.Show(true); while (!Here) yield return null; me.Face(0); me.Go(Acting.Stand); talk.low = false; talk.roof = 170; done = false;
-        StartCoroutine(Loop()); while (!done) { if (Pad.Back) { StopAllCoroutines(); break; } yield return null; } if (story && done) for (float e = 0; e < .5f; e += Real.Dt) yield return null;
-        phase = ""; on = false; Time.timeScale = 1; if (song) song.volume = songVol; me.shake = him.shake = 0; me.Off(); me.Face(0); him.reachW = him.reachW2 = 0; me.hop = him.hop = 0; him.Face(0); him.Go(Rest); him.transform.position = W(foot[1]); talk.Hint(); talk.roof = 24; hud.Show(false); hud.Tag(); hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); hud.Bar(0, -1); hud.Bar(1, -1); stuck = 0; Hush(); Clean(); Eye(false);
+        StartCoroutine(After(.3f, () => Sibeom.Jjokji(hud, Nori_, 5.5f, foe))); StartCoroutine(Loop()); while (!done) { if (Pad.Back) { StopAllCoroutines(); break; } yield return null; } if (story && done) for (float e = 0; e < .5f; e += Real.Dt) yield return null;
+        phase = ""; on = false; Sibeom.Da(); NolSeong.Geodwo(); Time.timeScale = 1; if (song) song.volume = songVol; me.shake = him.shake = 0; me.Off(); me.Face(0); him.reachW = him.reachW2 = 0; me.hop = him.hop = 0; him.Face(0); him.Go(Rest); him.transform.position = W(foot[1]); talk.Hint(); talk.roof = 24; hud.Show(false); hud.Tag(); hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); hud.Bar(0, -1); hud.Bar(1, -1); stuck = 0; Hush(); Clean(); Eye(false);
         cam.enabled = false; var c = cam.transform; walkCam.Back(c.position, c.rotation, cam.GetComponent<Camera>().fieldOfView); while (me.w > 0) yield return null;
     }
     bool coming; IEnumerator Come() { coming = true; yield return Over(him, W(foot[1]), stage.eulerAngles.y + Turn(1), Rest, System.Array.ConvertAll(HisWay(L(him.transform.position)), W)); coming = false; }
-    IEnumerator Loop() { yield return Play(); done = true; }
+    IEnumerator Loop() { yield return Play(); if (story && winner == -2) winner = -1; done = true; }      // 이기고 지는 게 없는 것도 이야기에서는 끝난 줄 알게. 안 그러면 일어서는 게 다 보임
 
     // ── 자주 쓰는 것 ──
     protected void Snd(string n, float v = 1, float p = 1) => Sfx.Play(ear, n, v, p);
@@ -91,6 +91,19 @@ public abstract class Duel : Thing
     static readonly System.Collections.Generic.Dictionary<string, int> said = new System.Collections.Generic.Dictionary<string, int>(); static int saidN;
     public static string Fresh(string[] s) { string best = s[0]; float low = float.MaxValue; foreach (var q in s) { float k = (said.TryGetValue(q, out var n) ? n : -99) + Random.value * .9f; if (k < low) { low = k; best = q; } } said[best] = ++saidN; return best; }
     protected void Say(int w, params string[] s) { var t = Fresh(s); lastSaid[w] = t; talk.Tell(Body(w).Head, t, w == 0, true); Voice.Say(w == 0 ? mouth0 : mouth1, t, w == 0 ? 1.10f : high); }
+    // ── 끝났을 때 ── 이기고 진 몸짓이랑 한마디가 애마다 다름(NolSeong, Malssi)
+    protected virtual bool Anja => Rest == Hak.Idle_;      // 책상에 앉아서 하는 놀이. 뛰고 누울 자리가 없음
+    protected void Igijim(int w, float cam_ = .6f)
+    {
+        for (int i = 0; i < 2; i++) { var a = Body(i); bool up = i == w; a.Face(up ? 2 : 4); if (Anja) { a.Go(up ? Acting.Cheer : Acting.Sulk, 3, .5f); a.See(Body(1 - i).Head.position); if (up) StartCoroutine(Hop(a, 3)); } else { a.reachW = a.reachW2 = 0; NolSeong.Kkeut(a, up, i * .2f, Quaternion.Slerp(a.transform.rotation, Quaternion.Euler(0, stage.eulerAngles.y + 180, 0), cam_).eulerAngles.y); } }
+    }
+    // 이긴 쪽 먼저, 그다음 진 쪽. his는 이 놀이에서만 하는 덕배 말(이겼으면 이긴 말, 졌으면 진 말)
+    protected IEnumerator Kkeutmal(int w, string[] his = null, float first = .8f)
+    {
+        yield return new WaitForSeconds(first); for (int i = 0; i < 2; i++) { int k = i == 0 ? w : 1 - w; var l = new System.Collections.Generic.List<string>(Malssi.All(k == 0 ? "나" : foe, i == 0 ? "이김" : "짐", Nori_)); if (k == 1 && foe == "덕배" && his != null) l.AddRange(his); if (l.Count == 0 || story && k == 0) continue; Say(k, l.ToArray()); yield return new WaitForSeconds(1.35f); }
+    }
+    // 성격표대로 말함(Malssi). when은 "이김", "짐", "재촉" 같은 때. 할 말이 없거나 방금 누가 말했으면 안 함. sure면 꼭 함
+    protected virtual string Nori_ => GetType().Name; float malT; protected bool Malhae(int w, string when, bool sure = false, string nugu = null) { if (!sure && (Real.Now < malT || Talking(0) || Talking(1))) return false; var t = Malssi.Neo(Malssi.Get(w == 0 ? "나" : foe, when, Nori_), nugu ?? foe); if (t == "") return false; malT = Real.Now + 1.6f + t.Length * .05f; Say(w, t); return true; }
     protected bool Talking(int w) => talk.Telling(w == 0);
     protected IEnumerator After(float s, System.Action f) { yield return new WaitForSeconds(s); f(); }
     protected IEnumerator Reach(Acting b, Vector3 at, float sec, float arc = .5f)

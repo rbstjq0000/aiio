@@ -68,7 +68,7 @@ MonoBehaviour:
   still: 0
   lookWide: 100
   lookTilt: 24
-  wrist: {x: 0.258, y: 0.885, z: 0.03}
+  wrist: {x: 0.232, y: 0.885, z: 0.03}
   palm: {fileID: 0}
   say: 0
 --- !u!136 &8944090269738634964

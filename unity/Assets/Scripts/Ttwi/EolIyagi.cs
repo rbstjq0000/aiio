@@ -50,16 +50,22 @@ public partial class EolPan
         ear.PlayOneShot(Eoleum.Broke, .9f); Destroy(muff); ui.Ice(0, 3); foreach (var r in mine) r.enabled = true; bool shut = false; me.eol.Crack(new Vector3(deok.P.x, .95f, deok.P.y), () => { me.t.ice = false; shut = true; Mood(me, 2); }); yield return new WaitForSeconds(.05f);
         eyes = null; cam.fieldOfView = 50; fc.enabled = true; fc.yaw = 24; fc.pitch = 19; fc.dist = 4.4f; fc.Jump(); while (!shut) yield return null; me.ice = false; me.safe = 1.5f; StartCoroutine(Hit(.05f)); yield return new WaitForSeconds(.35f); Mood(deok, 0); Say(deok, q[1], 1.5f); deok.t.bot = pal; deok.go = deok.home = new Vector2(3, -1.5f); deok.turnT = .2f; ban = null; prey = null; pick = 0; intro = false; me.since = 0; ui.Keys("W A S D", "움직이기", "Shift", "빨리 뛰기", "마우스", "둘러보기");
     }
-    Vector3 look_; System.Action eyes; int taught; float taughtT;
+    Vector3 look_; System.Action eyes; int taught; float taughtT, motJab, joyong, daEol; Kid itJeon;
+    // 이야기 첫 판에서 애들이 얼음을 제때 못 외치는 정도. 술래가 오래 안 바뀔수록 커짐
+    float Heot(float def) => story && !second ? Mathf.Lerp(def, .80f, it == me ? Mathf.InverseLerp(2, 9, motJab) : Mathf.InverseLerp(5, 17, motJab)) : def;
     void LateUpdate() { eyes?.Invoke(); }
 
     // 처음 겪는 일마다 글쇠를 한 번씩만 알려 줌
     void IyTick(float dt)
     {
+        // 첫 판은 심심할 틈이 없게. 술래가 오래 못 잡거나 한참 조용하면 빨라지고, 애들도 얼음을 놓침
+        if (it != itJeon) { itJeon = it; motJab = 0; } motJab += dt; joyong = act >= 0 || stun > 0 ? 0 : joyong + dt; if (!second) lv = it == me ? .08f : Mathf.Max(Mathf.Lerp(.14f, .80f, Mathf.InverseLerp(6, 20, motJab)), Mathf.Lerp(.14f, .95f, Mathf.InverseLerp(3, 9, joyong)));
+        // 너무 일찍 다 얼어 버리면 제일 급한 애가 못 참고 움직여서 술래가 됨
+        if (!second && !ending && heat < 46 && !Free.Any() && All.All(k => !k.eol.Busy)) { daEol += dt; if (daEol > 1.5f) { daEol = -9; var k = kids.Where(q => q != it && q.ice).OrderByDescending(q => q.se.geup + Random.value * .2f).First(); Say(k, k.id == 4 ? "아, 못 참겠다!" : "아, 다리 저려!", 1.0f); Moved(k); } } else if (Free.Any()) daEol = 0;
         var ui = Iyagi.one.ui; taughtT += dt; void Teach(int bit, params string[] s) { if ((taught & bit) != 0) return; taught |= bit; taughtT = 0; ui.Keys(s); } if (taughtT > 7) ui.Keys();
-        if (it == me) Teach(1, "왼쪽 단추", "덮쳐서 잡기"); else if (me.ice) Teach(2, "꼼짝 말기", "친구가 땡 해 줄 때까지"); else if ((it.P - me.P).magnitude < 3.4f && heat > 3) Teach(4, "왼쪽 단추", "얼음!"); else if (kids.Any(k => k.ice) && heat > 9) Teach(8, "가까이 가기", "땡!");
+        if (it == me) Teach(1, "왼쪽 단추", "덮쳐서 잡기"); else if (me.ice) Teach(2, "", "친구가 땡 해 줄 때까지 꼼짝 말기"); else if ((it.P - me.P).magnitude < 3.4f && heat > 3) Teach(4, "왼쪽 단추", "얼음!"); else if (kids.Any(k => k.ice) && heat > 9) Teach(8, "", "얼음 된 친구한테 가서 땡!");
         if (second) { Iyagi.one.Jeonyeok(Mathf.Lerp(.38f, .60f, heat / 80)); if (calls < 2 && !ending && heat > (calls == 0 ? 23 : 45)) StartCoroutine(Bureum(calls++)); if (!ending && (heat > iyEnd || heat > 12 && !Free.Any() && All.All(k => !k.eol.Busy))) { ending = true; StartCoroutine(IyEnd2()); } return; }
-        if (!ending && (heat > IyLen || heat > 12 && !Free.Any() && All.All(k => !k.eol.Busy))) { ending = true; StartCoroutine(IyEnd()); }
+        if (!ending && (heat > IyLen || heat > 46 && !Free.Any() && All.All(k => !k.eol.Busy))) { ending = true; StartCoroutine(IyEnd()); }
     }
     IEnumerator IyEnd()
     {

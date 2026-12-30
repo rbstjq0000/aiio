@@ -85,7 +85,7 @@ public class Seon : Ch
     }
     // 목 뒤 꼭지. 누르면 돌고 뽑으면 멈춤
     IEnumerator Knob() { me.Go(Front, 3); var at = head.TransformPoint(0, .075f, -.10f); yield return Hand(at + Vector3.up * .05f, .28f); yield return Over(.08f, u => me.reach = Vector3.Lerp(at + Vector3.up * .05f, at + Vector3.up * .02f, u)); Snd("tagak", .5f, turning ? 1.4f : 1.2f); turning = !turning; yield return Drop(.2f); if (turning && !told) { told = true; Goal("선풍기", "초", 5, 8, 12); } Hints(); }
-    bool told; void Hints() => t.talk.Hint("왼쪽 단추", "아~", "Space", "말하기", "E", gear == 3 ? "끄기" : Gear[gear + 1], "Q", turning ? "고정" : "회전", "Esc", "그만");
+    bool told; void Hints() { if (!said) t.talk.Hint("왼쪽 단추 꾹", "아~", "Space", "말하기", "Esc", "그만"); else t.talk.Hint("E", gear == 3 ? "끄기" : Gear[gear + 1], "Q", turning ? "고정" : "회전", "Esc", "그만"); }
 
     protected override IEnumerator Do()
     {
@@ -95,7 +95,7 @@ public class Seon : Ch
             yield return null; s += dt; var m = Pad.Stroke(); bool hit = Pad.Hit && !Pad.Fire; float side = Vector3.Dot(Flat(new Vector2(m.x, 0)), -transform.right); float mv = Vector3.Dot(Flat(Pad.Move), -transform.right);
             if (Robot) { turn = Mathf.Lerp(turn, yaw + 5 * Mathf.Sin(s * 2), 1 - Mathf.Exp(-6 * dt)); hit = s > 1 && s % 3.4f < 2.6f; tone = 1 + .22f * Mathf.Sin(s * 2.4f); wait += dt; } else { turn = Mathf.Clamp(turn - side * 260 - mv * 46 * dt, -52, 52); tone = Mathf.Clamp(tone + m.y * 1.6f, .72f, 1.55f); if (!hit) tone = Mathf.Lerp(tone, 1, 1 - Mathf.Exp(-2 * dt)); }
             // 얼굴이 바람 한가운데 있을수록 목소리가 잘게 끊김
-            float off = Mathf.Abs(turn - yaw), k = spin / Rps[3], inside = Mathf.Exp(-off * off / 190) * Mathf.Clamp01(spin / 3); if (hit && breath > .12f && !on) { on = true; if (!said) { said = true; Say("아~~~"); } me.Go(Close, 3.2f); } if (!hit || breath <= 0) { if (on) { on = false; me.Go(Front, 2.6f); if (breath <= 0) { Say("헥, 헥.", "아이고 숨차.", "숨 모자라."); b.arms = .1f; } if (held > 3 && turning) Beat("선풍기", held, false, "초", 5, 8, 12); held = 0; } }
+            float off = Mathf.Abs(turn - yaw), k = spin / Rps[3], inside = Mathf.Exp(-off * off / 190) * Mathf.Clamp01(spin / 3); if (hit && breath > .12f && !on) { on = true; if (!said) { said = true; Hints(); Say("아~~~"); } me.Go(Close, 3.2f); } if (!hit || breath <= 0) { if (on) { on = false; me.Go(Front, 2.6f); if (breath <= 0) { Say("헥, 어지러워.", "헥, 덕배는 더 오래 하던데.", "헥, 한 번만 더 해야지."); b.arms = .1f; } if (held > 3 && turning) Beat("선풍기", held, false, "초", 5, 8, 12); held = 0; } }
             breath = Mathf.Clamp01(breath + (on ? -1 / 13f : .7f) * dt); near = Mathf.Lerp(near, on ? .585f : .68f, 1 - Mathf.Exp(-5 * dt)); Move(turn, near, 1 - Mathf.Exp(-13 * dt)); lit = Mathf.Lerp(lit, on ? 1 : 0, 1 - Mathf.Exp(-3 * dt)); Eye(lit);
             if (on && inside > .35f) { held += dt; lost = 0; } else if (on) { lost += dt; if (lost > .5f) { if (held > 3 && turning) Beat("선풍기", held, false, "초", 5, 8, 12); held = 0; } }
             voice.volume = Mathf.Lerp(voice.volume, on ? .42f * (.55f + .45f * Mathf.Min(1, breath * 4)) : 0, 1 - Mathf.Exp(-18 * dt)); voice.pitch = tone * (1 - .05f * (1 - breath)); cut.hz = cut2.hz = spin * 3; cut.depth = cut2.depth = .94f * inside; me.shake = on ? .001f + .002f * inside : 0; me.Face(on ? 2 : blow > .5f ? 1 : 0); b.lean = 0;

@@ -143,7 +143,7 @@ public class Nori : MonoBehaviour
         if (game.over)
         {
             if (done == 0) { if (game.win) { PlayerPrefs.SetInt(Key(now), PlayerPrefs.GetInt(Key(now), 0) + 1); PlayerPrefs.Save(); } Sfx.Play(ear, game.win ? "yay" : "aww", .6f); }
-            done += dt; if (done > .9f && !end.gameObject.activeSelf) { end.gameObject.SetActive(true); endBig.text = game.win ? "이겼다" : "졌다"; endBig.color = game.win ? new Color32(184, 55, 42, 255) : new Color32(70, 84, 120, 255); endSmall.text = game.why; talk.Hint("Space", "한 판 더", "Esc", "목록"); }
+            done += dt; if (done > .9f && !end.gameObject.activeSelf) { end.gameObject.SetActive(true); endBig.text = game.win ? "이겼다!" : "졌다"; endBig.color = game.win ? new Color32(184, 55, 42, 255) : new Color32(70, 84, 120, 255); endSmall.text = game.why; talk.Hint("Space", "한 판 더", "Esc", "목록"); }
             if (done > .9f) { float s = 1 + .12f * Mathf.Exp(-9 * (done - .9f)); end.localScale = new Vector3(s, s, 1); }
             if (done > 1.3f && !bot && Read() is var e && e.hold && !last.hold) { Begin(now); return; } if (done > .9f) last = Read();
         }

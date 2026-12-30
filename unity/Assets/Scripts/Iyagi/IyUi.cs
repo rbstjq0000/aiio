@@ -43,7 +43,7 @@ public class IyUi : MonoBehaviour
     readonly Say[] says = new Say[5]; readonly List<Rect> put = new List<Rect>(); Camera cam;
     public Say Tell(Transform who, string s, int kind, float sec, string name = "", Vector3 at = default)
     {
-        Say q = null; foreach (var x in says) if (x.left > 0 && x.who == who && (who || x.at == at)) q = x; if (q == null) foreach (var x in says) if (x.left <= 0 && x.show <= .01f) { q = x; break; } if (q == null) { q = says[0]; foreach (var x in says) if (x.left < q.left) q = x; } q.Set(who, at, s, kind, sec, name); return q;
+        Talk.Jeok("말", $"<{(who && who.GetComponentInParent<FolkAnim>() is FolkAnim f_ && f_ ? f_.name : name)}> {s}"); Say q = null; foreach (var x in says) if (x.left > 0 && x.who == who && (who || x.at == at)) q = x; if (q == null) foreach (var x in says) if (x.left <= 0 && x.show <= .01f) { q = x; break; } if (q == null) { q = says[0]; foreach (var x in says) if (x.left < q.left) q = x; } q.Set(who, at, s, kind, sec, name); return q;
     }
     public void Hush(float keep = 0) { foreach (var q in says) q.left = Mathf.Min(q.left, keep); }
     public bool Talking { get { foreach (var q in says) if (q.left > .05f) return true; return false; } }
@@ -121,7 +121,7 @@ public class IyUi : MonoBehaviour
         }
     }
     public void Wipe() { foreach (var q in said) Destroy(q.w.gameObject); said.Clear(); }
-    public void Melt() { for (int i = 0; i < said.Count; i++) said[i] = (said[i].w, said[i].born, Mathf.Min(said[i].sec, Time.unscaledTime - said[i].born + .4f)); }      // 스르르 지움
+    public bool Melt() { for (int i = 0; i < said.Count; i++) said[i] = (said[i].w, said[i].born, Mathf.Min(said[i].sec, Time.unscaledTime - said[i].born + .4f)); return said.Count > 0; }      // 스르르 지움. 지울 글이 있었으면 참
 
     // ── 어두워지기 ──
     public IEnumerator Dark(bool on, float sec = .4f) { darkTo = on ? 1 : 0; darkV = 1 / Mathf.Max(.01f, sec); while (Mathf.Abs(darkNow - darkTo) > .001f) yield return null; }
@@ -167,7 +167,7 @@ public class IyUi : MonoBehaviour
     RectTransform keys; CanvasGroup keysG; string keysNow; float keysTo; [System.NonSerialized] public Vector2 keysAt = new Vector2(0, 40);
     public void Keys(params string[] kv)
     {
-        keysTo = kv.Length > 0 ? 1 : 0; if (kv.Length == 0) return; var s = string.Join("|", kv) + Pad.Name("E"); if (s == keysNow) return; keysNow = s; const float size = 28;
+        Talk.Jeok("안내", string.Join(" | ", kv)); keysTo = kv.Length > 0 ? 1 : 0; if (kv.Length == 0) return; var s = string.Join("|", kv) + Pad.Name("E"); if (s == keysNow) return; keysNow = s; const float size = 34;
         if (!keys) { keys = Pic("글쇠 안내", art.bubble, root); keys.anchorMin = keys.anchorMax = new Vector2(.5f, 0); keys.pivot = new Vector2(.5f, 0); keys.anchoredPosition = new Vector2(0, 40); keysG = keys.gameObject.AddComponent<CanvasGroup>(); keysG.alpha = 0; } for (int i = keys.childCount - 1; i >= 0; i--) Destroy(keys.GetChild(i).gameObject);
         float x = size * .7f; void Put(RectTransform q, float w, float h, float y) { q.anchorMin = q.anchorMax = q.pivot = new Vector2(0, .5f); q.anchoredPosition = new Vector2(x, y); q.sizeDelta = new Vector2(w, h); }
         for (int i = 0; i + 1 < kv.Length; i += 2)

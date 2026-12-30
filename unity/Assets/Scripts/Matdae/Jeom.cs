@@ -16,8 +16,8 @@ public class Jeom : Jari
     protected override Vector3 Feet => new Vector3(0, 0, -.46f); public override Vector3 Mark => W(0, .80f, 0); static string Num(int n) => n == 100 ? "백" : n == 200 ? "이백" : n == 300 ? "삼백" : "오백";
     public override IEnumerator Use(Toucher t)
     {
-        this.t = t; if (t.Holding) { t.Me("손에 든 것부터 먹고."); yield break; }
-        yield return t.Go(W(Feet), transform.eulerAngles.y); Shot(new Vector3(.98f, 1.42f, -.66f), new Vector3(-.02f, .50f, -.10f), 42); Hud(true); step = "고르기"; Boss("어 왔냐.", "골라 봐라.", "뭐 줄까."); cur = new Vector2(0, -.02f); Ware hot = null; int bought = -1; float x = 0; int robotBuys = 0; void Hint() { if (bought >= 0) t.talk.Hint("왼쪽 단추", "사기", "G", "방금 산 것 뜯기", "E", "그만 보기"); else t.talk.Hint("마우스", "고르기", "왼쪽 단추", "사기", "E", "그만 보기"); } Hint();
+        this.t = t; if (t.Holding) { t.Me("먹던 거 들고 들어가면 혼나는데."); yield break; }
+        yield return t.Go(W(Feet), transform.eulerAngles.y); Shot(new Vector3(.98f, 1.42f, -.66f), new Vector3(-.02f, .50f, -.10f), 42); Hud(true); step = "고르기"; Boss("어 왔냐.", "오늘은 뭐 사게.", "만지작거리지 말고 하나 골라라."); cur = new Vector2(0, -.02f); Ware hot = null; int bought = -1; float x = 0; int robotBuys = 0; void Hint() { if (bought >= 0) t.talk.Hint("왼쪽 단추", "사기", "G", "뜯기", "E", "그만"); else t.talk.Hint("마우스", "고르기", "왼쪽 단추", "사기", "E", "그만"); } Hint();
         while (true)
         {
             x += dt; if (Robot) { var w = all.Find(q => q.k == Mathf.Max(0, order) && q.t.gameObject.activeSelf); if (w != null) Glide(new Vector2(w.at.x, w.at.z)); } else Point(-.44f, .44f, -.22f, .22f);

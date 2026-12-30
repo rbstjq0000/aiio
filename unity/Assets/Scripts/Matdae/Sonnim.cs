@@ -1,143 +1,264 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
-// 손님 찾기. 쪽지를 주워 펴 보고, 거기 적힌 사람을 운동장에서 찾아서, 손잡고 가운데 동그라미까지 뛰어옴
-// 어른은 바로 안 따라옴. 마우스로 휙휙 당겨야 일어서고, 손잡고 뛸 땐 팔이 팽팽할수록 빨라지는데 너무 앞서면 손을 놓침
-public class Sonnim : Undong
+// 손님 찾기(엄마 찾기). 쪽지에 적힌 어른을 응원석에서 찾아 손잡고 결승선까지 끌고 뜀
+// 손짓은 처음부터 끝까지 하나. 누르면 손을 잡고, 끌면 당김. 찾을 땐 마우스가 가리키는 손, 뛸 땐 끈 만큼 내 몸이 눕고 둘 팔이 펴지고 어른이 빨라짐
+// 팽팽하게 오래 끌면 어른 신발 뒤꿈치가 빠지다가 벗겨져 날아가고, 고쳐 신는 동안 못 감. 살짝 늦춰 주면 발을 콩콩 디뎌 도로 들어감. 그러니 당겼다 늦췄다가 제일 빠름
+// 이 파일은 차례랑 규칙. 몸은 SonnimMom.cs, 신발이랑 쪽지 같은 물건은 SonnimMul.cs. 몸은 NolMom, 손짓 기준은 docs/손짓.md
+public partial class Sonnim : Undong
 {
-    public static float hard = .3f; const float Xs = -10.4f, Hub = 1.72f; const int Read_ = 1;
-    protected override string[] Hello => new[] { "우리 아빠 여기 왔거든? 아빠 쪽지 나오면 내가 일등이야.", "쪽지 바꾸기 없기다. 이상한 거 나와도." }; protected override string[] Again => new[] { "내 쪽지는 글씨가 안 보였어. 다시 해.", "이번엔 내가 쪽지 먼저 고른다." };
-    protected override int Goal => 1; protected override Vector3 Behind => new Vector3(2.75f, 1.16f, -.19f);
-    static readonly Acting.Pose Lean_ = new Acting.Pose().Hip(0, -.08f, -.12f, -12).Back(-8, 6, 0, -4, 6, 0).Head(10).Hand(.24f, .72f, .30f, -.16f, .70f, .34f).Elbow(.5f, .5f, .4f, .4f).Foot(.05f, 0, .14f, -.05f, 0, -.04f).Tip(-6, 6, 6, -6), Peek = new Acting.Pose().Hip(0, -.02f, 0, 2).Back(4, 0, 0, 6, 0, 0).Head(12).Hand(.13f, .80f, .27f, -.13f, .80f, .27f).Elbow(1.2f, 1.2f, .3f, .3f).Foot(.03f, 0, .05f, -.03f, 0, -.04f).Tip(0, 0, 8, -8), Call_ = new Acting.Pose().Hip(0, 0, .02f, 4).Back(2, 0, 0, 4, 0, 0).Head(-8).Hand(.075f, 1.02f, .20f, -.075f, 1.02f, .20f).Elbow(1.9f, 1.9f, .3f, .3f).Foot(.04f, 0, .05f, -.04f, 0, -.05f).Tip(0, 8, 8, -8);
-    static AudioClip Rustle => Sfx.New("쪽지 바스락", .34f, (t, r) => { float g = Mathf.Repeat(t * 23 + .3f * Mathf.Sin(t * 60), 1) < .4f ? 1 : .25f; return ((float)r.NextDouble() * 2 - 1) * .34f * g * Mathf.Clamp01(t * 40) * Mathf.Clamp01((.34f - t) * 9); }); static AudioClip Ppodeuk => Sfx.New("손 뽀드득", .16f, (t, r) => (Mathf.Repeat(t * (190 + 260 * t), 1) - .5f) * .26f * Mathf.Sin(Mathf.PI * Mathf.Min(1, t / .16f)) + ((float)r.NextDouble() - .5f) * .05f);
+    public static float hard = .18f; public static FolkAnim mom; protected override int Goal => 1;
+    protected override string[] Hello => new[] { "우리 아빠 여기 왔거든? 아빠 쪽지 나오면 내가 일등이야.", "쪽지 바꾸기 없기다." }; protected override string[] Again => new[] { "내 쪽지는 글씨가 안 보였어. 다시 해.", "이번엔 내가 쪽지 먼저 고른다." };
+    static readonly int[] Who = { 0, 1, 3, 5 }, Dwi = { 2, 4, 6, 7, 8, 9 };      // 나, 덕배, 지혜, 동수. 나머지는 결승선에서 구경
+    // 만지면서 맞출 숫자. 시험에서 -jeong으로 바꿔 봄. 빠르기는 미터/초, Dang은 다 당기는 데 끄는 길이(화면 높이가 1), Ppaji는 다 당긴 채로 신발이 벗겨질 때까지 초
+    public static float Neurin = .95f, Ppareun = 2.60f, Kasok = 2.6f, Dang = .28f, Ppaji = 1.9f, Kkeut_ = -14f; public static float dap = -1, mak = 0, gol = -1, cheot = 1;      // dap은 쪽지에 나올 말(0 엄마 1 안경 2 할머니 3 빨간 모자), mak은 막 흔드는 시험 손(1 아무 데나, 2 늘 끝까지), gol은 시험 손이 처음 고를 사람, cheot은 이야기 첫 판에 신발이 꼭 한 번 벗겨지기(2면 시험에서 판마다 첫 판처럼)
+    static readonly float[] Jul_ = { -7.75f, -8.75f, -9.60f, -10.35f };
 
-    class Who_ { public string word, line; public FolkAnim f; public Kid k; public Vector2 p, v; public float yaw, y, need, left, pace, top, pitch, heave, tired, hop; public Run by; public Transform head; public string[] ask, yes, no, run, slip; public Transform handL, handR; public bool any; }
-    class Run { public Kid k; public int step, lane, rank; public Note n; public Who_ g; public float t, stretch, over, time, wait, side = -1, yank, plan; public Vector2 off, last; public bool lost, done; }      // step 0 쪽지로, 1 읽기, 2 찾기, 3 일으키기, 4 손잡고 뛰기
-    class Note { public Vector2 p; public Transform t; public Mesh m; public string word; public Who_ g; public Run by; public bool used; public TextMeshPro txt; public float open; }
-    public static FolkAnim mom; Who_ eom;      // 이야기에서는 내 쪽지에 늘 엄마가 적혀 있음
-    readonly List<Who_> men = new List<Who_>(); readonly List<Run> all = new List<Run>(); readonly List<Note> notes = new List<Note>(); Run Us; float clock, sayIn; int ranks, wrong, slips, yanks; bool live, pointed; readonly Hwik hw = new Hwik(); Vector2 dirW = Vector2.up;
-    static readonly Vector2[] Spot = { new Vector2(-17.2f, -3.4f), new Vector2(17.4f, 1.8f), new Vector2(-15.6f, 5.4f), new Vector2(16.2f, -4.2f), new Vector2(-6.2f, 8.6f), new Vector2(8.2f, 8.8f) };
+    // 사람 하나. p는 선 자리, yaw는 세상에서 본 쪽, y는 뛴 높이, jse는 지금 자세 이름
+    class Saram { public NolMom m; public FolkAnim f; public Kid k; public string n, jse = ""; public Vector2 p, v; public float yaw, y, by, t, high = 1, pal = .30f; public Sin sin; public Transform[] mu; public Vector3[] bp; public Quaternion[] bq; public Transform Head => m.a ? m.a.Head : f.HeadBone; }
+    // 응원석 어른. il은 일어선 만큼, see는 나를 본 만큼, dg는 끌려온 만큼
+    class Hubo : Saram { public int jit; public bool an, dap, wrong, ppok, nae; public Transform an_; public float il, see, dg, yaw0, seeT = 9, wave; public Chul ilC, dgC; public Vector3 eye; public Transform[] mul = new Transform[2]; public Hubo yeop; }
+    // 짝. jong 0 애가 끎, 1 나란히, 2 어른이 끎. st 0 기다림, 1 뜀, 2 신발(숨) 때문에 섬, 3 다 옴
+    class Jjak
+    {
+        public Saram a, b; public int i, jong, st, beot, rank, dan, bal; public string mal; public Vector2 p, dir = Vector2.left; public float lane, ap, D = .70f, gyo, v, raw, T, slip, low, kong, g, time, start, ma = 1, seen, lim = .7f, nop = 1, wait, ppok, g1, yaw0, tt, ddal; public float moja; public bool hi = true, done, jwi, gida, swim; public Vector2 f0, f1, f2; public float yaw1; public Chul tb, heel; public Vector3 G, u; public Vector2 to;
+        public bool Go => st == 1 || st == 2;
+    }
+    readonly List<Jjak> all = new List<Jjak>(); readonly List<Hubo> hubo = new List<Hubo>(); readonly List<Saram> dwi = new List<Saram>(); Jjak Na; Saram Me; Hubo Dap, sel; Baeu eomBaeu; Sibeom card; Vector2 jom; float clock, sayIn, chat, camT; int ranks, teul; bool live, first, wave_, warn, cheo; float malKk, ck_;
+    static Quaternion E(float x, float y = 0, float z = 0) => Quaternion.Euler(x, y, z); static float S(float x) { x = Mathf.Clamp01(x); return x * x * (3 - 2 * x); } static float S(float a, float b, float x) => S((x - a) / (b - a));
+    float Yw(Vector2 d) => stage.eulerAngles.y + Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; static Vector2 Oreun(Vector2 d) => new Vector2(d.y, -d.x);      // 세상 각도, 그쪽을 볼 때 오른쪽
 
-    Who_ Man(string word, string line, FolkAnim f, Kid k, float need, float top, float pitch, string[] ask, string[] yes, string[] no, string[] run, string[] slip) { var g = new Who_ { word = word, line = line, f = f, k = k, need = need, top = top, pitch = pitch, ask = ask, yes = yes, no = no, run = run, slip = slip, head = k != null ? k.a.Head : f.HeadBone, y = k != null ? k.y : L(f.transform.position).y }; foreach (var t in f.GetComponentsInChildren<Transform>()) if (t.name == "HandL") g.handL = t; else if (t.name == "HandR") g.handR = t; men.Add(g); return g; }
     protected override IEnumerator Rounds()
     {
-        score[0] = score[1] = 0; hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); phase = "모임"; talk.Hint(); Fresh_(); all.Clear(); men.Clear(); notes.Clear(); clock = 0; ranks = wrong = slips = yanks = 0; live = pointed = false; sayIn = 2; close = 1; hw.Clear();
-        Man("빨간 모자", "빨간 모자 쓴\n아저씨", guests[0], null, 3, 3.75f, .56f, new[] { "아저씨! 저랑 뛰어요!", "빨간 모자 아저씨! 빨리요!" }, new[] { "나? 나 구두 신었는데?", "어이구, 나 방금 밥 먹었어." }, new[] { "나 아닌 거 같은데. 다시 봐 봐.", "쪽지 줘 봐. 에이, 나 아니네." }, new[] { "야 야, 천천히!", "아저씨 옛날엔 빨랐다!" }, new[] { "어이쿠, 손 빠졌다!", "야, 나 두고 가냐!" }); Man("파마머리", "파마머리\n아주머니", guests[1], null, 2, 3.45f, .98f, new[] { "아줌마! 같이 가요!", "파마머리 아줌마죠? 맞죠?" }, new[] { "어머, 나? 진짜 나야?", "아이고, 나 치마 입었는데." }, new[] { "아줌마 아니야. 딴 사람 찾아봐.", "나 말고 저기 저쪽 아니니?" }, new[] { "어머 어머, 넘어져!", "얘, 손 꽉 잡아!" }, new[] { "어머, 놓쳤다!", "얘! 나 여기 있어!" }); Man("할머니", "머리 하얀\n할머니", guests[2], null, 1, 2.55f, .86f, new[] { "할머니! 저랑 가요!", "할머니, 손 주세요!" }, new[] { "오야 오야, 가자.", "뛰는 건 못 해도 걷는 건 잘해." }, new[] { "할미 찾는 거 아니여?", "이잉, 나는 아닌갑네." }, new[] { "아이고, 숨차다.", "살살 가자, 살살." }, new[] { "아가, 할미 여기 있다.", "손을 놓으면 어쩐다냐." }); Man("뿔테 안경", "뿔테 안경\n쓴 친구", kid[2].f, kid[2], 2, 3.60f, 1.04f, new[] { "야 너 안경 맞지? 가자!", "현우야! 뛰어!" }, new[] { "원래 이런 건 달리기 잘하는 애 데려가는 거거든?", "잠깐만, 안경 흘러내려!" }, new[] { "나 아니거든? 쪽지 다시 읽어 봐.", "그건 내가 아니라 딴 사람이거든?" }, new[] { "안경! 안경 벗겨져!", "너무 빠르거든?" }, new[] { "야, 손 놓으면 실격이거든?", "나 두고 가면 어떡해!" });
-        int[] pick = Enumerable.Range(0, 6).ToArray(); float best = 99; for (int q = 0; q < 80; q++) { var p = Enumerable.Range(0, 6).OrderBy(_ => Random.value).ToArray(); float lo = 99, hi = 0; for (int i = 0; i < 4; i++) { float c = (Spot[p[i]] - new Vector2(-1.4f, -8)).magnitude / 3.4f + men[i].need * .45f + (Spot[p[i]].magnitude - Hub) / (men[i].top * .82f); lo = Mathf.Min(lo, c); hi = Mathf.Max(hi, c); } if (hi - lo < best - .6f || hi - lo < best && Random.value < .5f) { best = hi - lo; pick = p; } }
-        for (int i = 0; i < 4; i++) { var g = men[i]; g.p = Spot[pick[i]] + Random.insideUnitCircle * .5f; g.yaw = Mathf.Atan2(-g.p.y, -g.p.x); if (g.k != null) { g.k.set = true; g.k.m.Stand(g.p, g.yaw); } Show(g, .1f); }
-        { var c = new[] { 4, 5, 6, 7, 9 }; int q = 0; foreach (int i in c) { var s = Spot[pick[q < 2 ? 4 : q < 4 ? 5 : R(0, 1) < .5f ? 0 : 1]] + Dir(q * 2.1f) * (q == 4 ? 1.3f : .55f); kid[i].m.Stand(s, Mathf.Atan2(-s.y, -s.x)); kid[i].want = Vector2.zero; q++; } }
-        var words = men.Select(g => (g, g.line)).Append((null, "어른\n아무나 한 명")).OrderBy(_ => Random.value).ToList(); for (int i = 0; i < 5; i++) { var n = new Note { p = new Vector2(-1.4f + R(-.35f, .35f), -6.15f - .98f * i), g = words[i].Item1, word = words[i].Item2 }; Paper_(n); notes.Add(n); }
-        eom = null; if (story && mom) { eom = Man("엄마", "엄마", mom, null, 2, 3.35f, .98f, new[] { "엄마! 빨리! 뛰어!", "엄마, 나랑 가야 돼!" }, new[] { "나? 지금? 나 김밥 먹는데!", "어머, 왜. 뭔데 그래." }, new[] { "우리 애 저기 뛰는데.", "아니야, 난 우리 애 거야." }, new[] { "야, 신발! 신발 벗겨져!", "천천히 좀 가! 엄마 구두야!" }, new[] { "야! 엄마를 두고 가냐!", "아이고, 신발!" }); eom.p = new Vector2(-16.4f, -1.4f); eom.yaw = 0; Show(eom, .1f); }
-        int[] ids = { 0, 1, 3, 8 }; ids = ids.OrderBy(_ => Random.value).ToArray(); for (int i = 0; i < 4; i++) { var k = kid[ids[i]]; var r = new Run { k = k, lane = i }; k.m.Stand(new Vector2(Xs, LaneY(i)), 0); k.want = Vector2.zero; all.Add(r); if (k == My) Us = r; } Deok.skill = Mathf.Clamp01(.12f + hard * .85f); kid[3].skill = Mathf.Clamp01(.10f + hard * .7f); kid[8].skill = Mathf.Clamp01(.05f + hard * .75f);
-        lookY = 0; lookP = 0; Eye(true); cam.Cut(); hud.Tag("손님 찾기", "쪽지에 적힌 사람 손잡고 동그라미로"); foreach (var k in kid) Pose(k, .1f); yield return Ready(new Vector2(Xs + .5f, LaneY(0) + 1.5f), new Vector2(.4f, -1), all.Select(r => r.k)); live = true; phase = "달리기"; hud.Big("탕!", .4f, Gold); talk.Hint("WASD", "뛰기", "E", "쪽지 줍기");
-        StartCoroutine(After(1.4f, () => SamAt(new Vector2(.15f, 1.15f), new Vector2(0, -1))));
-        while (!Us.done && clock < 90 && !(ranks >= 3 && clock > all.Where(r => r.done).Max(r => r.time) + 7)) { float dt = Time.deltaTime; clock += dt; sayIn -= dt; stroke = Pad.Stroke(); foreach (var r in all) { r.t += dt; r.wait -= dt; r.yank -= dt; if (r.done) { r.k.want = Vector2.zero; continue; } if (r == Us) Mine(dt); else Other(r, dt); } Step_(dt); See_(dt); yield return null; }
-        live = false; int rank = Us.done ? Us.rank : 4; bool win = rank == 1; var dk = all.First(r => r.k == Deok); score[dk.done && (!Us.done || dk.rank < rank) ? 1 : 0] = 1; hard = Mathf.Clamp(hard + (win ? .12f : rank == 2 ? -.04f : -.12f), .05f, .95f); last = $"{bouts + 1}판 {(win ? "이김" : "짐")} {rank}등 {clock:0.0}초, 쪽지 {(Us.n?.g?.word ?? "아무나")} 틀림 {wrong} 놓침 {slips} 당김 {yanks}, 덕배 {(dk.done ? dk.time.ToString("0.0") : dk.step + "칸")}"; phase = "들어옴"; talk.Hint(); hud.Big(rank == 1 ? "일등" : rank + "등", 1.3f, rank == 1 ? Gold : rank < 4 ? Cream : Pale); gwan.Up(0, 1, 2); Play(Whistle, .4f);
-        for (float t = 0; t < 1.7f; t += Time.deltaTime) { stroke = Vector2.zero; foreach (var r in all) r.k.want = Vector2.zero; Step_(Time.deltaTime); View(Time.deltaTime, 0); yield return null; }
-        var mine = Us.n?.g?.word ?? ""; foreach (var r in all) { r.k.a.Off(); r.k.a.reachW = r.k.a.reachW2 = 0; } kid[2].set = false; foreach (var g in men) { g.f.speed = g.f.dash = 0; g.f.grip[0].w = g.f.grip[1].w = 0; g.f.hop = 0; if (g.k == null) { g.p = new Vector2(3.4f + men.IndexOf(g) * .9f, 2.2f); g.yaw = -Mathf.PI / 2; Show(g, .1f); } } foreach (var n in notes) n.t.gameObject.SetActive(false);
-        if (rank < 4) yield return Stamp(rank); else place_ = 4; var first = all.FirstOrDefault(r => r.rank == 1) ?? Us; yield return Finale(win, rank == 1 ? "일등 도장!" : rank < 4 ? rank + "등 도장" : "꼴찌", k => k == first.k || rank < 3 && k == My, win ? new[] { "네 거 쉬운 거잖아.", "나 같은 데만 세 바퀴 돌았어.", "우리 아빠 쪽지는 왜 없냐고." } : new[] { "금방 찾았어.", "너 손님 놓치고 혼자 뛰더라? 다 봤어.", "내가 이겼다." });
-    }
-    protected override void Wipe() { foreach (var g in men) { g.f.hop = 0; g.f.grip[0].w = g.f.grip[1].w = 0; if (g.k != null) g.k.set = false; } men.Clear(); all.Clear(); notes.Clear(); base.Wipe(); }
-
-    // ── 쪽지 ── 반으로 접혀 있다가 펴짐
-    void Paper_(Note n)
-    {
-        n.m = new Mesh(); n.m.MarkDynamic(); n.t = Put("쪽지", n.m, paperMat, V3(n.p, .012f)); set_.Add(n.t.gameObject); n.t.localRotation = Quaternion.Euler(0, R(-50, 50), 0); var x = new GameObject("글씨").AddComponent<TextMeshPro>(); x.transform.SetParent(n.t, false); x.font = talk.font; x.text = n.word; x.fontSize = .34f; x.renderer.sortingOrder = 3; x.color = new Color(.12f, .13f, .20f); x.alignment = TextAlignmentOptions.Center; x.textWrappingMode = TextWrappingModes.NoWrap; x.rectTransform.sizeDelta = new Vector2(.26f, .17f); x.transform.localPosition = new Vector3(-.018f, .0016f, .012f); x.transform.localRotation = Quaternion.Euler(90, 0, 0); n.txt = x; Fold_(n, 0);
-    }
-    void Fold_(Note n, float u) { n.open = u; const float w = .128f, h = .085f; float a = Mathf.Lerp(12, 178, u) * Mathf.Deg2Rad * .5f, c = Mathf.Sin(a) * h, y = Mathf.Cos(a) * h; var v = new[] { new Vector3(-w, 0, -c), new Vector3(w, 0, -c), new Vector3(-w, y, 0), new Vector3(w, y, 0), new Vector3(-w, 0, c), new Vector3(w, 0, c) }; if (u > .02f) for (int i = 0; i < 6; i++) v[i].y -= y; const float U = .3535f, V0 = .1504f, V1 = .3848f, M = (V0 + V1) / 2; var q = new[] { new Vector2(.004f, V0), new Vector2(U, V0), new Vector2(.004f, M), new Vector2(U, M), new Vector2(.004f, V1), new Vector2(U, V1) }; n.m.Clear(); n.m.vertices = v.Concat(v).ToArray(); n.m.uv = q.Concat(q).ToArray(); n.m.triangles = new[] { 0, 2, 1, 1, 2, 3, 2, 4, 3, 3, 4, 5, 7, 8, 6, 9, 8, 7, 9, 10, 8, 11, 10, 9 }; n.m.RecalculateNormals(); n.m.RecalculateBounds(); n.txt.enabled = u > .8f; }
-    IEnumerator Grab_(Run r, Note n)
-    {
-        if (r == Us && eom != null && eom.by == null) { n.g = eom; n.word = n.txt.text = "엄마"; n.txt.fontSize = .52f; } n.by = r; r.n = n; r.step = Read_; r.t = 0; r.k.m.v *= .3f; r.k.want = Vector2.zero; var a = r.k.a; a.Go(Acting.Squat, 5, .7f); for (float t = 0; t < .26f; t += Time.deltaTime) { a.reach = n.t.position + Vector3.up * .02f; a.reachW = Mathf.Clamp01(t / .16f); yield return null; if (n.t == null) yield break; } Sfx.Play(ear, Rustle, .7f * Near(r.k)); n.t.gameObject.SetActive(r == Us || Near(r.k) > .2f); var p0 = n.t.position; var q0 = n.t.rotation; a.Go(Peek, 4.5f, .75f); a.Face(0); if (r == Us) { phase = "쪽지"; talk.Hint(); }
-        for (float t = 0; ; t += Time.deltaTime)
-        {
-            if (n.t == null || r.n != n) yield break; float u = Mathf.SmoothStep(0, 1, t / .24f); var b = a.transform; var hold = b.position + b.forward * .27f + b.right * (r == Us ? .17f : 0) + Vector3.up * (.86f * r.k.scale); var face = b.rotation * Quaternion.Euler(-54, r == Us ? 6 : 0, 0); n.t.SetPositionAndRotation(Vector3.Lerp(p0, hold, u), Quaternion.Slerp(q0, face, u)); Fold_(n, Mathf.SmoothStep(0, 1, (t - .14f) / .30f)); a.reach = n.t.position + b.right * .115f; a.reach2 = n.t.position - b.right * .115f; a.reachW = a.reachW2 = Mathf.Max(a.reachW2, Mathf.Clamp01(t / .15f)); a.See(n.t.position);
-            if (t > (r == Us ? .95f : Mathf.Lerp(2.0f, .75f, r.k.skill))) break; yield return null;
-        }
-        Sfx.Play(ear, Rustle, .4f * Near(r.k), 1.3f); n.t.gameObject.SetActive(false); a.Off(); a.reachW = a.reachW2 = 0; a.lookW = 0; r.step = 2; r.t = 0; r.last = r.k.m.p; r.plan = 0; r.lost = r != Us && Random.value > Mathf.Lerp(.25f, .95f, r.k.skill); if (r == Us) { phase = "찾기"; pointed = false; talk.Hint("WASD", "뛰기", "E", "그 사람 앞에서"); Tell(My, n.g == null ? "어른 아무나? 아싸." : n.g == eom ? "엄마? 엄마 어디 앉아 있더라." : n.g.k != null ? "안경? 안경 쓴 애가 누구지?" : n.g == men[0] ? "빨간 모자?" : n.g == men[1] ? "파마머리가 어디 있어!" : "할머니! 할머니 어디 계세요!"); } else if (r.k == Deok) Tell(Deok, n.g == null ? "아무나? 이거 완전 쉽잖아!" : "이게 누구야! 글씨 누가 썼어!", "아 이거 어려운 거잖아!");
+        yield return Charigi(); yield return Jjokji(); yield return Chatgi(); yield return Kkeulgo(); yield return Kkeut();
     }
 
-    // ── 뛰기 ──
-    bool Fits(Run r, Who_ g) => r.n.g == g || r.n.g == null && g.k == null;
-    void Ask(Run r, Who_ g)
+    // ── 차리기 ──
+    IEnumerator Charigi()
     {
-        if (g.by != null) { if (r == Us && sayIn < 0) { sayIn = 1.5f; Tell(g.by.k, g.by.k == Deok ? "내가 먼저 잡았거든!" : "안 돼, 내가 먼저 왔어!"); } return; } r.k.m.v *= .2f; Tell(r.k, r.n.g == null ? new[] { "저랑 가요! 아무나 된대요!" } : g.ask); if (!Fits(r, g)) { if (r == Us) wrong++; r.wait = .8f; StartCoroutine(After(.55f, () => Talk_(g, g.no))); r.k.a.Face(3); StartCoroutine(After(.8f, () => r.k.a.Face(6))); return; }
-        g.by = r; r.g = g; g.left = g.need; r.step = 3; r.t = 0; r.wait = .35f; r.over = 0; r.side = Mathf.Sign(Vector2.Dot(Turn90(g.p.normalized), g.p - r.k.m.p) + .001f); StartCoroutine(After(.5f, () => { if (g.by == r) Talk_(g, g.yes); })); if (r == Us) { phase = "일으키기"; hw.Clear(); talk.Hint("마우스 휙", "손 잡아끌기"); Rumble(.3f, .05f); }
+        phase = "모임"; score[0] = score[1] = 0; hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); hud.Tag(); talk.Hint(); Fresh_(); all.Clear(); hubo.Clear(); dwi.Clear(); haen.Clear(); clock = 0; ranks = teul = 0; live = wave_ = warn = false; bo = null; sayIn = 2; sel = null; Buri.quiet = true; Eye(false); son.Hide(); left.Hide(); first = Sibeom.Cheoeum("엄마 찾기") || cheot > 1; cheo = warn = first && story && cheot > 0; malKk = 0;
+        if (mom && mom.TryGetComponent(out eomBaeu)) eomBaeu.frozen = true;
+        for (int i = 0; i < 4; i++) { var k = kid[Who[i]]; var s = Sa(k.f, k); s.p = new Vector2(9.2f + .75f * i, -3.3f - .12f * (i % 2)); s.yaw = Yw(Vector2.down); s.v = Vector2.down * 3; all.Add(new Jjak { a = s, i = i, jong = i == 2 ? 1 : i == 3 ? 2 : 0, lane = Jul_[i], v = 0 }); Noh(s); } Na = all[0]; Me = Na.a;
+        Eoreundeul(); float[] X = { -12.1f, -12.75f, -13.4f, -14.05f, -14.7f, -15.35f }; for (int q = 0; q < 6; q++) { var k = kid[Dwi[q]]; var s = Sa(k.f, k); s.p = new Vector2(X[q], -11.15f - .25f * (q % 2)); s.yaw = Yw(new Vector2(.9f, 1)); Noh(s); s.m.Gidarim(q * 1.7f); s.jse = "구경"; dwi.Add(s); }
+        Mulgeon(); Balgge(Me.f, balgi); foreach (var h in hubo) Balgge(h.f, balgi); foreach (var j in all) { if (j != Na) Balgge(j.a.f, balgi); if (j.b != null) Balgge(j.b.f, balgi); } SamAt(new Vector2(-16.4f, -8.35f), new Vector2(1, .30f)); sam.lookW = 0; ShotJ(0, true); yield return null; yield return null; foreach (var j in all) { var s = j.a; Jse(s, "뛰기", true, (q, dt) => { }); } ShotJ(0, true); yield return null;
     }
-    void Talk_(Who_ g, string[] s) { if (Near_(g) < .15f) return; var t = Fresh(s); talk.Tell(g.head, t, false, true); Voice.Say(mouth1, t, g.pitch, .30f * Near_(g)); } float Near_(Who_ g) => Mathf.Clamp01(1.25f - (g.p - My.m.p).magnitude / 11);
-    // 휙 당김. 팔이 팽팽해졌다가 한 발 끌려옴
-    void Yank(Run r, float pw) { var g = r.g; if (r.yank > 0 || g == null) return; r.yank = .34f; var d = (r.k.m.p - g.p).normalized; if (r == Us) { yanks++; Thud(.03f); Rumble(.35f + .4f * pw, .06f); } Sfx.Play(ear, Ppodeuk, (.3f + .4f * pw) * Near(r.k), R(.9f, 1.15f)); if (r.step == 3) { g.left -= .65f + .75f * pw; g.v = d * (1.0f + 1.6f * pw); g.heave = 1; r.k.a.Kick(3, -90); if (g.left <= 0) Go_(r); } else { g.pace = Mathf.Min(g.top, g.pace + .25f + .5f * pw); g.v += d * (.5f + .7f * pw); g.heave = .6f; r.over += .10f * pw; } }
-    void Go_(Run r) { var g = r.g; r.step = 4; r.t = 0; r.over = 0; g.pace = 1.7f; g.tired = R(3, 6); puffs.Dust(g.p, .6f, 6); Snd("step", .5f * Near(r.k)); r.k.a.Off(); if (r == Us) { phase = "손잡고"; hud.Big("", .5f, Gold); gwan.Up(0, .7f, 1.5f); talk.Hint("W", "뛰기", "떼기", "맞춰 주기", "마우스 휙", "당겨서 재촉"); } }
-    void Slip(Run r) { var g = r.g; r.step = 2; r.wait = .55f; g.by = null; r.g = null; g.v *= .3f; g.pace = 0; g.need = 1; r.k.a.reachW = r.k.a.reachW2 = 0; g.f.grip[0].w = g.f.grip[1].w = 0; Sfx.Play(ear, Clap(2), .5f * Near(r.k), .8f); if (r == Us) { slips++; phase = "찾기"; hud.Big("", .7f, Pale); cam.Shake(.2f); Rumble(.6f, .08f); talk.Hint("WASD", "뛰기", "E", "다시 손잡기"); } StartCoroutine(After(.2f, () => Talk_(g, g.slip))); }
-    void Mine(float dt)
+    Saram Sa(FolkAnim f, Kid k = null) { if (k != null) { k.set = true; } var s = new Saram { f = f, k = k, n = f.name, m = NolMom.On(f), by = k != null ? k.y : 0, pal = k != null ? .30f : .49f }; return s; }
+    // 자리를 몸에 적음
+    void Noh(Saram s) { s.m.transform.SetPositionAndRotation(W(new Vector3(s.p.x, s.by + s.y, s.p.y)), Quaternion.Euler(0, s.yaw, 0)); if (s.m.t) s.m.t.vel = Wd(s.v); }
+    // 자세 바꾸기. over면 뛰는 동작 위에 얹음. 앞 자세에서 쓰던 손발은 놓고 시작함
+    void Jse(Saram s, string n, bool over, System.Action<Ttwigi.TamNol, float> jja, System.Action<Ttwigi.TamNol, float> mat = null, float ieo = .18f) { if (s.jse == n) return; s.jse = n; s.t = 0; s.m.Jja(jja, mat, ieo); var q = s.m.nol; q.over = over; q.Nwa(); q.Tte(0); q.Tte(1); }
+    // 거기로 뛰어가기. 다 왔으면 참
+    bool Gagi(Saram s, Vector2 to, float top, float dt, float? yaw = null, float him = 13)
     {
-        var r = Us; var k = My; Turn_(.55f * (r.step == 3 ? .3f : 1)); if (r.step == Read_) { k.want = Vector2.zero; return; } k.want = r.wait > 0 || r.step == 3 ? Vector2.zero : Keys(3.55f); bool e = Down(Key.E);
-        if (r.step == 0) { var n = notes.Where(q => q.by == null && !q.used).OrderBy(q => (q.p - k.m.p).sqrMagnitude).FirstOrDefault(); if (n != null) { float d = (n.p - k.m.p).magnitude; if (d < 2.6f) talk.Mark(n.t.position + Vector3.up * .2f, "E", "쪽지"); if (e && d < 1.0f) StartCoroutine(Grab_(r, n)); } return; }
-        if (r.step == 2 && r.wait <= 0) { var g = men.OrderBy(q => (q.p - k.m.p).sqrMagnitude).First(); float d = (g.p - k.m.p).magnitude; if (d < 2.4f) talk.Mark(g.head.position + Vector3.up * .26f, "E", r.n.g == g && g.need == 1 && g.pace == 0 && slips > 0 ? "손잡기" : "저랑 가요"); if (e && d < 1.35f) Ask(r, g); return; }
-        if (r.g != null && (stroke.sqrMagnitude > 1e-8f || hw.Going)) { var way = hw.Going ? dirW : stroke.normalized; if (!hw.Going) dirW = way; if (hw.Step(stroke, way, Real.Dt) && r.wait <= 0) Yank(r, hw.power); }
+        var d = to - s.p; float r = d.magnitude; var want = r < .015f ? Vector2.zero : d / r * Mathf.Min(top, Mathf.Sqrt(2 * him * .8f * r)); s.v = Vector2.MoveTowards(s.v, want, him * dt); var st_ = s.v * dt; if (st_.magnitude > r) st_ = d; s.p += st_; float y = r > .25f && s.v.magnitude > .3f ? Yw(s.v) : yaw ?? s.yaw; s.yaw = Mathf.MoveTowardsAngle(s.yaw, y, 760 * dt); Noh(s); return r < .03f;
     }
-    void Step_(float dt)
+    protected override void Wipe()
     {
-        foreach (var k in kid) if (k != kid[2]) { if (!all.Any(r => r.k == k)) { k.want = Vector2.zero; Aim(k.m, My.m.p - k.m.p, dt, 4); if (live && Random.value < dt * .25f) StartCoroutine(Hop(k.a, 2)); } Drive(k, dt, 10); if (k.want.sqrMagnitude > .3f) Aim(k.m, k.want, dt, 12); }
-        foreach (var g in men) Guest(g, dt); Bump(.18f); foreach (var r in all) { foreach (var g in men) { if (g.by == r) continue; var d = r.k.m.p - g.p; float l = d.magnitude; if (l < .42f && l > 1e-3f) r.k.m.p += d / l * (.42f - l); } if (r.step != Read_ && r.g == null && !r.done && live) r.k.a.Face(6); Hold_(r, dt); Pose(r.k, dt); if (live && r.step == 4 && !r.done && r.k.m.p.magnitude < Hub && r.g.p.magnitude < Hub + .15f) { r.done = true; r.rank = ++ranks; r.time = clock; Play(Clap(0), .5f); Confetti(V3(r.k.m.p, 1.4f), 12, .8f); if (r == Us) Rumble(.4f, .1f); else if (r.k == Deok) Tell(Deok, "일등! 우리가 일등!", "들어왔다! 손 안 놓쳤다!"); } }
-        foreach (var k in kid) if (k != kid[2] && !all.Any(r => r.k == k)) Pose(k, dt);
-        // 오래 헤매면 그 옆에 있는 사람이 부름
-        if (live && Us.step == 2 && Us.t > 4.5f && !pointed && Us.n.g != null && Us.n.g.by == null && (Us.n.g.p - My.m.p).magnitude > 4) { pointed = true; var g = Us.n.g; StartCoroutine(Wave_(g)); talk.Tell(g.head, g.k != null ? "여기! 나 여기 있거든!" : g == eom ? "야! 엄마 여기 있어!" : g == men[0] ? "여기여, 여기! 빨간 모자!" : g == men[1] ? "얘! 아줌마 여기 있다!" : "아가, 할미 여기 있다!", false, true); Voice.Say(mouth1, "여기 여기 있다", g.pitch, .25f); }
-        if (live && Us.step == 2 && Us.n.g != null && Us.n.g.by != null && Us.n.g.by != Us) { Us.n.used = true; Us.n = null; Us.step = 0; Us.t = 0; hud.Tag("먼저 데려갔다", "다른 쪽지 줍기"); talk.Hint("WASD", "뛰기", "E", "다른 쪽지 줍기"); Tell(My, "어! 내가 찾던 사람인데!"); }
+        if (card) card.Chiwo(); foreach (var j in all) { if (j.a != null) Kkeum(j.a); if (j.b != null) Kkeum(j.b); } foreach (var h in hubo) Kkeum(h); foreach (var s in dwi) Kkeum(s); foreach (var k in kid) k.set = false; Boyeo(null); if (eomBaeu) { eomBaeu.frozen = false; eomBaeu = null; } all.Clear(); hubo.Clear(); dwi.Clear(); notes.Clear(); SinBeot(); Balg0(); sel = null; Buri.quiet = false; hud.low = false; hud.bigX = 0; cam.keep.Clear(); base.Wipe();
     }
-    IEnumerator Wave_(Who_ g) { for (float t = 0; t < 2.2f; t += Time.deltaTime) { float u = Mathf.Clamp01(Mathf.Min(t * 4, (2.2f - t) * 4)); var at = W(V3(g.p, 0)) + Vector3.up * (g.k != null ? 1.24f : 1.72f) + stage.TransformDirection(F3(Turn90(Dir(g.yaw)))) * (-.26f - .10f * Mathf.Sin(t * 11)); if (g.by != null) break; if (g.k != null) { g.k.a.reach = at; g.k.a.reachW = u; } else { g.f.grip[0].at = at; g.f.grip[0].w = u; } yield return null; } if (g.by == null) { if (g.k != null) g.k.a.reachW = 0; else g.f.grip[0].w = 0; } }
-    // 따라오는 사람. 손이 닿는 데까지는 자기 빠르기로, 팽팽하면 끌려서 빨라짐
-    void Guest(Who_ g, float dt)
+    static void Kkeum(Saram s) { if (s.m) s.m.Off(); }
+
+    // ── 말 ── 한 말은 그 판에서 또 안 함
+    readonly HashSet<string> haen = new HashSet<string>(); bool Mal(Saram s, bool now, params string[] l)
     {
-        var r = g.by; g.heave = Mathf.MoveTowards(g.heave, 0, dt * 2.4f); if (r == null) { g.v = Vector2.MoveTowards(g.v, Vector2.zero, dt * 5); var to = My.m.p - g.p; if (to.magnitude < 6) Face2(g, to, dt * 2.5f); }
-        else if (r.step == 3) { g.v = Vector2.MoveTowards(g.v, Vector2.zero, dt * 5.5f); Face2(g, r.k.m.p - g.p, dt * 5); float d = (r.k.m.p - g.p).magnitude; var n = (r.k.m.p - g.p) / Mathf.Max(.1f, d); if (d < .62f) r.k.m.p = g.p + n * .62f; if (d > .80f) r.k.m.p = Vector2.Lerp(r.k.m.p, g.p + n * .80f, dt * 6); Aim(r.k.m, -n, dt, 9); }
-        else
+        if (!now && (sayIn > 0 || Time.time < malKk)) return false; l = l.Where(x => !haen.Contains(x)).ToArray(); if (l.Length == 0) return false; var w = l[Random.Range(0, l.Length)]; haen.Add(w); sayIn = R(2.6f, 4.0f); if (now && phase == "끌기") talk.Hush(); if (s == Me) malKk = Time.time + 1.6f + w.Length * .085f; if (s.k != null) Tell(s.k, w); else { talk.Tell(s.Head, w, false, true); Voice.Say(mouth1, w, s.high, .30f * Mathf.Clamp(1.2f - (s.p - Me.p).magnitude / 9, .3f, 1)); } return true;
+    }
+
+    // ── 쪽지 ── 넷이 뛰어나와 바닥에서 하나씩 집음. 나는 펴서 읽고 화면 쪽으로 보여 줌
+    IEnumerator Jjokji()
+    {
+        phase = "쪽지"; Play(Whistle, .45f); gwan.Up(0, .5f, 1.6f); gwan.Up(1, .5f, 1.6f); var N = notes; bool[] jip = new bool[4]; float[] jt = new float[4]; for (int i = 0; i < 4; i++) jt[i] = -1; float t = 0, mt = -1; bool heard = false, said = false, flip = false;
+        while (mt < 2.45f)
         {
-            var dir = r.k.m.Speed > .4f ? r.k.m.v.normalized : r.done ? Dir(r.k.m.yaw) : (Vector2.zero - r.k.m.p).normalized; var want = r.k.m.p - dir * .16f + Turn90(dir) * r.side * .50f; var d = want - g.p; float gap = (g.p - r.k.m.p).magnitude; r.stretch = Mathf.Max(0, gap - .52f); bool taut = r.stretch > .10f; g.pace = Mathf.Clamp(g.pace + dt * (taut ? .55f + 1.5f * Mathf.Min(.45f, r.stretch) : r.k.m.Speed < 1 ? -1.0f : -.10f), 1.2f, g.top);
-            g.tired -= dt; if (g.tired < 0 && live) { g.tired = R(4, 7); g.pace *= g == men[2] ? .62f : .78f; if (Random.value < .7f && sayIn < 0) { sayIn = 2.5f; Talk_(g, g.run); } } float sp = Mathf.Min(g.pace, d.magnitude * 6); g.v = Vector2.Lerp(g.v, d.normalized * sp, 1 - Mathf.Exp(-9 * dt)); if (g.v.sqrMagnitude > .3f) Face2(g, g.v, dt * 9); if (!live || r.done) return_(g, dt); else
+            float dt = Time.deltaTime; t += dt; _ = Sonnol.Gan; for (int i = 0; i < 4; i++)
             {
-                // 팔 길이까지만. 더 가면 서로 끌림
-                float lim = .62f; if (r.stretch > .16f) { var n = (g.p - r.k.m.p) / gap; float pull = (r.stretch - .16f) * 22; r.k.m.v += n * pull * dt * (g == men[2] ? .8f : 1); g.v -= n * pull * .55f * dt; } r.over = r.stretch > .44f ? r.over + dt * (1 + (r.stretch - .44f) * 5) : Mathf.Max(0, r.over - dt * 2); if (r.stretch > .3f && Random.value < dt * 9) Sfx.Play(ear, Ppodeuk, .28f * Near(r.k), 1 + r.stretch); if (r.over > .42f || r.stretch > lim) Slip(r);
+                var s = all[i].a; var n = N[i]; if (jt[i] < 0) { var to = new Vector2(n.p.x + .02f, n.p.y + .21f); if (Gagi(s, to, 3.5f - .13f * i, dt, Yw(Vector2.down), 11) || (to - s.p).magnitude < .10f) { jt[i] = 0; s.v = Vector2.zero; Noh(s); var q_ = n; Jse(s, "줍기", false, (q, d) => JubJa(s, q_, q), (q, d) => JubSon(s, q_, q), .14f); } }
+                else { jt[i] += dt; s.t = jt[i]; if (!jip[i] && jt[i] > .17f) { jip[i] = true; n.by = s; Sfx.Play(s.m.Ear, Baseurak, .5f); } if (jt[i] > .34f && n.open < 1) { if (n.open == 0) Sfx.Play(s.m.Ear, Baseurak, .35f, 1.25f); n.open = Mathf.Min(1, n.open + dt / .22f); Jeop(n, S(n.open)); } }
             }
+            if (jt[0] >= 0) mt = jt[0]; Me.m.t.bogi = mt > .3f && mt < 1.05f ? N[0].t.position : mt >= 1.05f ? cam.transform.position : (Vector3?)null; if (mt > .62f && !heard) { heard = true; Me.k.a.Face(3); } if (mt > 1.05f && !flip) { flip = true; Snd("flap", .4f, 1.5f); Me.k.a.Face(2); Me.m.Pyo(null); }
+            if (mt > 1.25f && !said) { said = true; Mal(all[1].a, true, all[1].mal); } if (mt > 1.9f && haen.Add("읽음")) { sayIn = 0; Mal(Me, true, Dap_ == 0 ? "우리 엄마 하얀 모자 썼는데." : Dap_ == 1 ? "안경 쓴 아저씨가 어디 있지?" : Dap_ == 2 ? "할머니다. 할머니 어디 계시지?" : "빨간 모자 쓴 사람."); }
+            Boneun(dt); foreach (var h in hubo) HuboGada(h, dt); ShotJ(mt); yield return null;
         }
-        g.p += g.v * dt; Show(g, dt); void return_(Who_ x, float q) { x.v = Vector2.MoveTowards(x.v, Vector2.zero, q * 6); }
-    }
-    void Face2(Who_ g, Vector2 d, float step) { if (d.sqrMagnitude < 1e-4f) return; g.yaw += Mathf.Clamp(Mathf.DeltaAngle(g.yaw * Mathf.Rad2Deg, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg) * Mathf.Deg2Rad, -step, step); }
-    void Show(Who_ g, float dt)
-    {
-        float s = g.v.magnitude; if (g.k != null) { g.k.m.p = g.p; g.k.m.v = g.v; g.k.m.yaw = g.yaw; if (g.by != null && g.by.step == 3) g.k.a.Go(Lean_, 4, .6f); else g.k.a.Off(); g.k.a.Face(g.by != null ? g.by.step == 3 ? 3 : 6 : 0); Pose(g.k, dt); return; }
-        g.f.transform.SetPositionAndRotation(W(new Vector3(g.p.x, g.y, g.p.y)), stage.rotation * Quaternion.Euler(0, 90 - g.yaw * Mathf.Rad2Deg, 0)); g.f.speed = s; g.f.dash = g == men[2] ? 0 : Mathf.InverseLerp(2.3f, 3.0f, s); g.f.lean = Mathf.Lerp(g.f.lean, g.by != null && g.by.step == 3 ? -9 + 15 * g.heave : g.by != null ? 5 : 0, dt * 8);
-    }
-    // 맞잡은 손
-    void Hold_(Run r, float dt)
-    {
-        var a = r.k.a; var g = r.g; if (g == null) { if (r.step != Read_ && r.step != 0) { a.reachW = Mathf.MoveTowards(a.reachW, 0, dt * 6); a.reachW2 = Mathf.MoveTowards(a.reachW2, 0, dt * 6); } return; } var fo = Dir(r.k.m.yaw); bool left_ = Vector2.Dot(Turn90(fo), g.p - r.k.m.p) > 0; float h = g.k != null ? .60f : g == men[2] ? .66f : .70f; var m = Vector2.Lerp(r.k.m.p, g.p, .47f); var at = W(new Vector3(m.x, h + .05f * r.stretch + .02f * Mathf.Sin(clock * 9), m.y)); if (g == men[2] && g.handL) at = Vector3.Lerp(at, (g.handL.position + g.handR.position) / 2, .6f);
-        float up = dt * 7; if (r.step == 3) { a.reach = at; a.reach2 = at + Vector3.down * .05f; a.reachW = Mathf.MoveTowards(a.reachW, 1, up); a.reachW2 = Mathf.MoveTowards(a.reachW2, 1, up); a.Go(Lean_, 4, .6f); a.Face(6); } else { if (left_) { a.reach2 = at; a.reachW2 = Mathf.MoveTowards(a.reachW2, 1, up); a.reachW = Mathf.MoveTowards(a.reachW, 0, up); } else { a.reach = at; a.reachW = Mathf.MoveTowards(a.reachW, 1, up); a.reachW2 = Mathf.MoveTowards(a.reachW2, 0, up); } }
-        bool gl = Vector2.Dot(Turn90(Dir(g.yaw)), r.k.m.p - g.p) > 0; if (g.k != null) { var b = g.k.a; if (gl) { b.reach2 = at; b.reachW2 = Mathf.MoveTowards(b.reachW2, 1, up); b.reachW = Mathf.MoveTowards(b.reachW, 0, up); } else { b.reach = at; b.reachW = Mathf.MoveTowards(b.reachW, 1, up); b.reachW2 = Mathf.MoveTowards(b.reachW2, 0, up); } } else if (g != men[2]) { int i = gl ? 1 : 0; g.f.grip[i].at = at; g.f.grip[i].w = Mathf.MoveTowards(g.f.grip[i].w, 1, up); g.f.grip[1 - i].w = Mathf.MoveTowards(g.f.grip[1 - i].w, 0, up); }
-    }
-    bool peek; void See_(float dt)
-    {
-        var r = Us; if (r.step == Read_ && r.n != null && r.t > .28f) { var b = My.a.transform; var f = L(b.position); var fw = Dir(My.m.yaw); var rt = -Turn90(fw); var at = L(r.n.t.position); Glide(f + F3(-fw * .16f + rt * .47f) + Vector3.up * 1.30f, at + F3(rt * -.01f), 34, .16f, !peek); peek = true; hud.Tag(); cam.clear = true; return; } peek = false; cam.clear = false; if (r.step == 3) { var mid = (r.g.p + My.m.p) / 2; var d = (My.m.p - r.g.p).normalized; var s = Turn90(d); if (Vector2.Dot(Right_, s) < 0) s = -s; Glide(V3(mid - Ahead * 1.9f + s * .5f, 1.25f), V3(mid, .92f), 46, .35f); } else View(dt, r.step == 4 ? 1.4f : .6f);
-        string w = r.n == null ? "" : r.n.word.Replace("\n", " "); int pl = 1 + all.Count(q => q != r && (q.done || q.step > r.step || q.step == r.step && q.step == 4 && q.k.m.p.magnitude < My.m.p.magnitude)); if (r.step == 0 && r.n == null && r.t < 60 && notes.All(n => !n.used)) hud.Tag("쪽지 줍기", "아무거나 하나"); else if (r.step == 2) hud.Tag(w, r.t < 6 || pl == 1 ? "어디 있나 둘러보기" : $"{pl}등"); else if (r.step == 3) hud.Tag(w, "휙 당겨서 데려가기"); else if (r.step == 4) hud.Tag($"{pl}등, {Mathf.Max(0, Mathf.CeilToInt(My.m.p.magnitude - Hub))}걸음 남음", r.stretch > .40f ? "손 놓칠 듯" : r.stretch > .12f ? "" : "더 빨리");
+        foreach (var n in N) n.t.gameObject.SetActive(false); for (int i = 1; i < 4; i++) { var j = all[i]; j.st = 0; Jse(j.a, "뛰기", true, (q, d) => { }); } Me.m.t.bogi = null; Me.k.a.Face(0);
     }
 
-    // ── 다른 애들 ──
-    void Other(Run r, float dt)
+    static Sibeom Kadeu(Sibeom c) { c.transform.GetChild(0).localScale = Vector3.one * .86f; return c; }      // 하는 법 두 줄이 들어가서 커진 카드를 조금 줄임. 안 줄이면 내 몸이 가림
+    // 다 쓴 카드를 뗌. 동그라미가 다 쳐지면(.26초) 바로 걷음. 다음 카드랑 같이 떠 있지 않게
+    static IEnumerator Tteda(Sibeom c) { c.Jal(); var g = c.GetComponent<CanvasGroup>(); for (float t = 0; t < .46f; t += Real.Dt) { if (!c) yield break; if (t > .28f) g.alpha = 1 - (t - .28f) / .18f; yield return null; } if (c) Destroy(c.gameObject); }
+    // ── 덕배 먼저 ── 이야기에서 처음 한 번. 덕배가 할아버지 손을 덥석 잡고 끌고 나가는 동안 카드 속 마우스가 그 손이랑 같이 움직임
+    Jjak bo; IEnumerator Meonjeo()
     {
-        var k = r.k; float s = k.skill, fast = Mathf.Lerp(2.7f, 3.55f, s); if (r.step == Read_ || r.wait > 0) { k.want = Vector2.zero; return; } if (r.step == 0) { var n = notes.Where(q => q.by == null && !q.used).OrderBy(q => (q.p - k.m.p).sqrMagnitude).FirstOrDefault(); if (n == null) { k.want = Vector2.zero; return; } k.want = (n.p - k.m.p).normalized * fast; if ((n.p - k.m.p).magnitude < .55f) StartCoroutine(Grab_(r, n)); return; }
-        if (r.step == 2)
+        var j = all[1]; bo = j; phase = "덕배 먼저"; var K = new Vector2(Kx, Kz); card.Nugu(j.a.k.name + " 먼저"); bool wa = false; camT = 0; Jse(Me, "뛰기", true, (q, d) => { }); foreach (var e in all) if (e.jong > 0) { e.a.p = e.b.p + (e.jong == 1 ? new Vector2(.34f, -.40f) : new Vector2(.30f, -.42f)); e.a.yaw = Yw(new Vector2(-.6f, .8f)); e.a.v = Vector2.zero; e.hi = false; Noh(e.a); } Me.p = K + new Vector2(.25f, 1.5f); Me.v = new Vector2(-.5f, -3.4f);
+        void Jang(float dt) { camT += dt; if (!wa && Gagi(Me, K, 3.6f, dt, Yw(j.b.p - K))) { wa = true; Me.v = Vector2.zero; Noh(Me); Jse(Me, "봄", false, (q, d) => BomJa(q, j), null, .2f); } Hana(dt); ShotB(j); }
+        var A = j.b.p + new Vector2(-.50f, .18f); j.a.p = A + new Vector2(-.55f, 2.3f); j.a.v = new Vector2(.9f, -4); j.a.yaw = Yw(A - j.a.p); for (float t = 0; t < 1.7f; t += Time.deltaTime) { float dt = Time.deltaTime; card.Mat(.03f); bool w = Gagi(j.a, A, 4.4f, dt, Yw(j.b.p - A)); Jang(dt); if (w) break; yield return null; }
+        j.a.v = Vector2.zero; j.st = 1; j.p = j.b.p; j.dir = new Vector2(-.90f, .44f).normalized; j.D = .55f; j.v = .5f; j.raw = j.T = j.slip = 0; Dwim(j); Snd("chak", .30f, 1.1f); for (float t = 0; t < 1.45f; t += Time.deltaTime) { float dt = Time.deltaTime; Gada(j, Mathf.Clamp(((t < .16f ? 0 : Dang) - j.raw) * 9, -1, .95f) * dt, true, dt); card.Mat(Mathf.Lerp(.24f, .59f, j.T)); Jang(dt); yield return null; }
+        // 할아버지는 허리가 아파서 서고, 나머지는 내가 나설 때까지 기다림
+        Swim(j); j.gida = true; j.slip = 0; bo = null; foreach (var e in all) if (e.jong > 0) { e.a.p = Gyeot(e); e.a.yaw = Yw(e.b.p - e.a.p); Noh(e.a); } card.Nugu("내 차례", true); Me.m.t.bogi = null;
+    }
+
+    // ── 찾기 ── 마우스가 가리키는 손. 가까운 사람이 나를 돌아봄. 누르면 뛰어가 손을 잡고, 끌면 일으켜 세움
+    public static float Kx = 9.85f, Kz = -9.0f;
+    IEnumerator Chatgi()
+    {
+        phase = "찾기"; jom = new Vector2(-.12f, .02f); chat = 0; var K = new Vector2(Kx, Kz); if (!first || !story) Jse(Me, "뛰기", true, (q, dt) => { }); live = !first; bool dda = false; camT = 0; if (first) { card = Kadeu(Sibeom.Pyeo(hud, "엄마 찾기", Dap_ == 0 ? "엄마 찾아서" : "그 사람 찾아서", "누른 채 끌기", OreunGil, 2.1f, true)); if (story) { yield return Meonjeo(); phase = "찾기"; chat = camT = 0; } }
+        while (true)
         {
-            var g = r.n.g; if (g == null) { g = men.Where(q => q.k == null && q.by == null && q != eom).OrderBy(q => (q.p - k.m.p).magnitude + (Us.n != null && Us.n.g == q && hard < .5f ? 14 : 0)).FirstOrDefault(); if (g == null) { r.n = null; r.step = 0; return; } } else if (g.by != null && g.by != r) { r.n.used = true; r.n = null; r.step = 0; return; }
-            Vector2 to = g.p; if (r.lost) { if (r.plan <= 0) { r.plan = 1; r.off = Spot[Random.Range(0, 6)]; } to = r.off; if (r.t > Mathf.Lerp(3.2f, 1.2f, s) || (to - k.m.p).magnitude < 2) { r.lost = false; if (k == Deok && sayIn < 0) { sayIn = 3; Tell(Deok, "없잖아! 어디 간 거야!", "아 저기 있네!"); } } } k.want = (Route(k.m.p, to) * fast); if ((g.p - k.m.p).magnitude < .95f) Ask(r, g); return;
+            float dt = Time.deltaTime; chat += dt; camT += dt; if (!dda) { if (Gagi(Me, K, 4.2f, dt, Me.yaw)) dda = true; if (dda || (K - Me.p).magnitude < .25f) { dda = true; Me.v = Vector2.zero; Jse(Me, "가리킴", false, (q, d) => GarikJa(q, d), (q, d) => GarikSon(q), .16f); } }
+            jom += Sonnol.Gan; float as_ = Lens.aspect * .5f; jom = new Vector2(Mathf.Clamp(jom.x, -as_ * .98f, as_ * .22f), Mathf.Clamp(jom.y, -.30f, .36f)); Goreugi(dt); if (dda) { Me.yaw = Mathf.LerpAngle(Me.yaw, Yw(new Vector2(2.7f, -2.0f)), 1 - Mathf.Exp(-dt * 10)); Me.p = Vector2.Lerp(Me.p, K, dt * 6); Noh(Me); }
+            if (chat > 6.5f && !wave_) { wave_ = true; Dap.wave = .001f; sayIn = 0; Mal(Dap, true, Dap_ == 0 ? "엄마 여기 있어!" : Dap_ == 2 ? "나 찾는 거 아니여?" : "저요? 저 여기 있는데요."); }
+            Hana(dt); ShotC(dt); bool neut = chat > 24 || ranks >= 3; if (neut) sel = Dap; if ((Click || neut) && sel != null && (dda || teul > 0 && camT > .30f)) { bool ok = false; var c = sel; yield return Japgi(c, r => ok = r); if (ok) break; phase = "찾기"; dda = false; camT = 0; Jse(Me, "뛰기", true, (q, d) => { }); }
+            yield return null;
         }
-        if (r.step == 3) { k.want = Vector2.zero; if (r.yank <= -Mathf.Lerp(.55f, .12f, s)) Yank(r, R(.1f, .4f + .5f * s)); return; } if (r.step == 4) { float lim = Mathf.Lerp(.18f, .34f, s) + .10f * Mathf.Sin(clock * 2 + r.lane); bool go = r.stretch < lim || Random.value < .004f * (1 - s); k.want = Route(k.m.p, Vector2.zero) * (go ? fast : Mathf.Min(fast, r.g.v.magnitude * .8f)); if (r.yank < -Mathf.Lerp(2.2f, .9f, s)) Yank(r, R(.1f, .3f + .4f * s)); }
     }
-    float bt; public override void Brain(float skill, float t, ref Vector2 mv, ref bool press, ref float wheel)
+    static readonly System.Func<float, Vector3> OreunGil = u => u < .22f ? new Vector3(-58, 0, 0) : u < .62f ? new Vector3(Mathf.Lerp(-58, 58, S(.28f, .58f, u)), 0, 1) : new Vector3(Mathf.Lerp(58, -58, S(.72f, .98f, u)), 0, 0), NeutGil = u => u < .08f ? new Vector3(-58, 0, 0) : u < .32f ? new Vector3(Mathf.Lerp(-58, 60, S(.12f, .30f, u)), 0, 1) : u < .52f ? new Vector3(60, 0, 1) : u < .68f ? new Vector3(Mathf.Lerp(60, 2, S(.52f, .62f, u)), 0, 1) : u < .88f ? new Vector3(Mathf.Lerp(2, 60, S(.68f, .80f, u)), 0, 1) : new Vector3(Mathf.Lerp(60, -58, S(.89f, 1, u)), 0, 0);
+    Vector3 JomAt { get { var r = Lens.ViewportPointToRay(new Vector3(.5f + jom.x / Lens.aspect, .5f + jom.y, 0)); var o = L(r.origin); var d = stage.InverseTransformDirection(r.direction); float k = d.z < -.05f ? (-11.2f - o.z) / d.z : 5; return W(o + d * Mathf.Clamp(k, 2, 9)); } }
+    Vector2 Hwa(Vector3 w) { var v = Lens.WorldToViewportPoint(w); return new Vector2((v.x - .5f) * Lens.aspect, v.y - .5f); }
+    // 가리키는 데서 제일 가까운 어른. 고른 사람은 조금 더 붙어 있음
+    void Goreugi(float dt)
     {
-        kW = kA = kS = kD = kE = false; if (!live || Us == null) return; var r = Us; var k = My; float dt = Mathf.Max(.004f, Time.deltaTime); bt -= dt; Vector2 to = Vector2.zero; if (r.step == 0) { var n = notes.Where(q => q.by == null && !q.used).OrderBy(q => (q.p - k.m.p).sqrMagnitude).FirstOrDefault(); if (n == null) return; to = n.p - k.m.p; if (to.magnitude < .8f && bt < 0) { kE = true; bt = .3f; } } else if (r.step == 2) { var g = r.n.g ?? men.Where(q => q.k == null && q.by == null).OrderBy(q => (q.p - k.m.p).magnitude).FirstOrDefault(); if (g == null) return; to = r.t < Mathf.Lerp(3, .6f, skill) && slips == 0 ? Dir(clock * 2.4f) : g.p - k.m.p; if ((g.p - k.m.p).magnitude < 1.2f && bt < 0) { kE = true; bt = .4f; } } else if (r.step == 3) { float cyc = Mathf.Lerp(.8f, .45f, skill), u = Mathf.Repeat(clock, cyc); if (u < .09f) mv.y = -Mathf.Lerp(1.4f, 3.0f, skill) * dt / .0004f; return; } else if (r.step == 4) { to = -k.m.p; float u = Mathf.Repeat(clock, 1.6f); if (u < .08f && skill > .5f) { mv.x = 2.2f * dt / .0004f; } if (r.stretch > Mathf.Lerp(.52f, .32f, skill)) return; mv = u < .4f ? mv : LookTo(to) * .4f; }
-        if (to.sqrMagnitude > .01f) { Press(Route(k.m.p, k.m.p + to)); if (r.step != 4) mv = LookTo(to) * .5f; }
+        Hubo best = null; float bd = .155f; foreach (var h in hubo) { Vector2 a = Hwa(h.m.Head + Vector3.up * .06f), b = Hwa(W(V3(h.p, .25f))), d = b - a, q = jom - a; float u = Mathf.Clamp01(Vector2.Dot(q, d) / Mathf.Max(1e-5f, d.sqrMagnitude)), r = (q - d * u).magnitude - (h == sel ? .035f : 0); if (r < bd) { bd = r; best = h; } }
+        if (best == null && chat > 12) best = Dap; if (best != sel) { sel = best; if (sel != null) { sel.seeT = 0; Snd("tok", .10f, 1.5f); } Boyeo(sel); }
     }
+    // 누른 사람한테 뛰어가 손을 잡음. 버티다 쑥. 맞으면 ok(true)
+    IEnumerator Japgi(Hubo c, System.Action<bool> ok)
+    {
+        phase = "일으키기"; float raw = 0; var side = new Vector2(-.50f, .866f); var A = c.p + side * .70f; float sy = Yw(side) + yoB, no = 0; Snd("sabak", .3f, 1.2f); Na.G = W(V3(c.p + side * .36f, .72f)); var gu = W(V3(c.p, c.an ? .62f : .92f)); Jse(Me, "뻗고 감", true, (q, d) => PpeodeoJa(q, gu), null, .10f); for (float t = 0; t < 1.0f; t += Time.deltaTime) { float dt = Time.deltaTime; raw = Mathf.Max(0, raw + (Pad.Hit ? Kkeun(Sonnol.Gan) : 0)); c.seeT = Mathf.Min(c.seeT, .3f); bool w = Gagi(Me, A, 5.6f, dt, sy, 26); Hana(dt); ShotI(c, dt, 0); if (w || (A - Me.p).magnitude < .10f) break; yield return null; }
+        Me.p = A; Me.v = Vector2.zero; Me.yaw = sy; Noh(Me); Na.tb.Put(0); Jse(Me, "당김", false, (q, d) => DangJa(q, d), (q, d) => DangSon(q), .12f); c.jse = ""; HuboJse(c, "잡힘", .14f); Boyeo(null); Thud(.045f); Snd("chak", .35f, 1.1f); Rumble(.4f, .06f); Me.m.Pyo(null); cam.Shake(.06f); float T = 0, tt = 0; bool ppok = false; raw = Mathf.Min(raw, .10f);
+        while (!ppok)
+        {
+            float dt = Time.deltaTime; tt += dt; raw = Pad.Hit ? Mathf.Max(0, raw + Kkeun(Sonnol.Gan)) : Mathf.MoveTowards(raw, 0, dt * .5f); if (tt > 9 && no > 2 || ranks >= 3) raw = T * .26f + dt * .4f; float was = T; T = Mathf.Clamp01(raw / .26f); Na.T = T; c.dg = T; Me.m.Pyo(T > .35f ? "him" : null); if (T > was + .001f && Random.value < dt * 16) Sfx.Play(ear, Ppodeuk, .18f + .22f * T, .9f + .5f * T); if (T >= .97f) ppok = true; no = Pad.Hit ? 0 : no + dt; if (no > 1.1f && !c.dap || tt > 5 && !c.dap) break; Me.p = A + side * .10f * T; Noh(Me); SonGu(c, T); Hana(dt); ShotI(c, dt, T); yield return null;
+        }
+        // 쑥
+        if (ppok) { Thud(.06f); Snd("pop", .5f, .8f); Snd("flap", .35f, .9f); Rumble(.8f, .09f); cam.Shake(.14f); cam.Punch(.22f); puffs.Dust(c.p, .5f, 8); } bool right = c.dap && ppok; ok(right); if (right) { if (card) { StartCoroutine(Tteda(card)); card = null; } live = true; yield break; }
+        // 딴 사람
+        teul++; c.ppok = true; c.wrong = true; c.see = 1; c.seeT = 0; Eol(c, 3); sayIn = 0; Mal(c, true, Dap_ == 0 ? new[] { "어? 나 말이야? 난 너네 엄마 아닌데.", "나? 나 아닌데. 엄마 저기 있을걸?", "얘, 나는 민재 엄마야." } : new[] { "나 말이야? 나 아닌 거 같은데.", "쪽지 다시 봐 봐.", "나 아니야. 딴 사람 찾아봐." }); Me.m.Pyo("eo", .7f); for (float t = 0; t < 1.05f; t += Time.deltaTime) { float dt = Time.deltaTime; T = Mathf.MoveTowards(T, 0, dt * 5); Na.T = T; c.dg = T; if (t > .30f) Jse(Me, "꾸벅", false, (q, d) => KkubeokJa(q), null, .14f); if (t > .30f && c.jse == "잡힘") { c.jse = ""; HuboJse(c, "도로", .22f); } SonGu(c, T); if (t > .42f && haen.Add("죄송" + teul)) { if (teul == 1) Shout(My, "죄송합니다!"); } Hana(dt); ShotI(c, dt, 0); yield return null; }
+        c.jse = ""; HuboJse(c, "원래", .3f); jom = Vector2.Lerp(jom, Hwa(c.m.Head), .3f);
+    }
+    // 끈 만큼. 찾을 때는 내 쪽(화면 오른쪽 아래)이면 다 됨
+    static float Kkeun(Vector2 d) => Mathf.Abs(d.x) > Mathf.Abs(d.y) ? d.x : d.x * .4f - d.y;
+
+    // ── 끌고 뛰기 ──
+    IEnumerator Kkeulgo()
+    {
+        phase = "끌기"; var c = Dap; Na.b = c; Na.p = c.p; Na.dir = (Me.p - c.p).normalized; Na.D = (Me.p - c.p).magnitude; Na.T = .5f; Na.raw = Pad.Hit ? .5f * Dang : 0; Na.v = 1.2f; Na.start = clock; Na.ma = cheo ? 1.7f : 1; hubo.Remove(c); Dwim(Na); c.m.Eol(2); bool pyeo = !first; sayIn = 0; Mal(Me, true, Dap_ == 0 ? new[] { "엄마 빨리!", "엄마! 뛰어!" } : Dap_ == 2 ? new[] { "할머니, 저랑 가요!" } : new[] { "아저씨, 저랑 뛰어요!" }); sayIn = 1.3f; int tag = 0; bool pull = false; camT = 0;
+        while (true)
+        {
+            float dt = Time.deltaTime; camT += dt; if (!pyeo && camT > .50f) { pyeo = true; card = Kadeu(Sibeom.Pyeo(hud, "엄마 끌기", "누른 채 끌고", "덜렁대면 늦추기", NeutGil, 2.4f)); } bool jwi = Pad.Hit; Gada(Na, Kkeun2(Sonnol.Gan), jwi, dt); Hana(dt); ShotK(dt, false); if (Na.st == 2) pull = false; else if (Na.T > .75f) pull = true; if (card && pull && Na.st == 1 && Na.T < .4f && Na.slip < .1f) { card.Jal(); card = null; }
+            if (Na.st == 1) { if (Na.slip > .58f && !warn) { warn = true; sayIn = 0; Mal(Na.b, true, Dap_ == 0 ? "야야, 신발 벗겨져!" : "신발 벗겨진다!"); } MomMal(); } int r = 1 + all.Count(j => j != Na && (j.done || j.st > 0 && Ap(j) < Ap(Na))); if (r != tag && camT > .8f) { tag = r; hud.Tag(r + "등"); } if (Na.done) break; if (ranks >= 3 && Ap(Na) > Kkeut_ + 3.5f) break; if (camT > 70) break; yield return null;
+        }
+    }
+    static float Kkeun2(Vector2 d) => d.x * .97f - d.y * .22f;      // 뛸 때는 가는 쪽(오른쪽)이 당김, 되돌리면 늦춤
+    static float Ap(Jjak j) => Mathf.Min(j.a.p.x, j.b != null ? j.b.p.x : 99);
+    // 엄마가 하는 말. 갈수록 숨참
+    void MomMal()
+    {
+        if (sayIn > 0) return; float far = Mathf.InverseLerp(12, Kkeut_, Na.p.x); if (Dap_ != 0) { Mal(Na.b, false, far < .5f ? new[] { "야, 천천히 좀 가자.", "너 몇 반이냐?" } : new[] { "다 왔어?", "아이고 숨차." }); sayIn = R(3, 4.5f); return; }
+        if (Na.T > .8f && far < .45f) Mal(Na.b, false, "야, 엄마 구두 신었어.", "좀 천천히 가.", "너 언제 이렇게 힘이 세졌어?"); else if (Na.T > .75f) Mal(Na.b, false, "앞에 보고 뛰어!", "엄마 숨차.", "손 아파."); else if (Na.T < .3f && Na.v < 1.5f) Mal(Me, false, "엄마, 좀 뛰어!", "빨리 가야 돼."); else if (far > .6f) Mal(Na.b, false, "다 왔어?", "엄마 숨차."); else return; sayIn = R(2.6f, 4.2f);
+    }
+
+    // ── 규칙 ── gan은 이번에 끈 만큼(화면 높이가 1), jwi는 쥐고 있나. 애들도 같은 걸로 감
+    void Gada(Jjak j, float gan, bool jwi, float dt)
+    {
+        if (dt <= 0) return; j.tt += dt; if (j.st == 2) { Sinneun(j, dt); return; } if (j.st == 3) { Meomchum_(j, dt); return; } if (j.st != 1) return; j.jwi = jwi;
+        float was = j.T; j.raw = j.done ? Mathf.MoveTowards(j.raw, 0, dt * .6f) : jwi ? Mathf.Clamp(j.raw + gan, 0, Dang * 1.18f) : Mathf.MoveTowards(j.raw, 0, dt * .8f); j.T = Mathf.Clamp01(j.raw / Dang); float up = Mathf.Max(0, j.T - was), rate = up / dt;
+        // 당기는 순간 앞으로 딸려 옴. 확 잡아채면 신발도 그만큼 빠짐. 뒤로 갈수록 신발이 헐거워짐
+        j.v += up * .75f; j.slip += up * .5f * Mathf.Clamp01((rate - 5) / 5); float top = Mathf.Lerp(Neurin, Ppareun, Mathf.Pow(j.T, .85f)) * j.nop; if (j.done) top = 0; j.v = Mathf.MoveTowards(j.v, top, (top > j.v ? Kasok : j.done ? j == Na ? 2.3f : 3.2f : 2.6f) * dt);
+        if (j.T > .60f) { j.low = 0; j.slip += Mathf.Pow((j.T - .60f) / .40f, 1.25f) / Ppaji * j.ma * (1 + .35f * Mathf.Clamp01(-j.p.x / 14)) * dt; } else if (j.T < .44f && !(j == Na && cheo && j.beot == 0)) { j.low += dt; if (j.slip > .02f && j.low > .20f) { j.kong -= dt; if (j.kong <= 0) { j.kong = .12f; j.slip = Mathf.Max(0, j.slip - .55f); j.ppok = 1; Kongkong(j); } } } float han = 1; if (j == Na && cheo && j.beot == 0) { han = j.tt < 1.3f ? 9 : .62f; if (j.tt > 3) j.slip += dt * .9f; } if (j.slip >= han && !j.done) { Beotgyeo(j); return; }
+        // 자기 줄로 들어서면서 감
+        var to = new Vector2(j.p.x - 2.3f, j.lane) - j.p; float a0 = Mathf.Atan2(j.dir.y, j.dir.x) * Mathf.Rad2Deg, a1 = Mathf.Atan2(to.y, to.x) * Mathf.Rad2Deg; a0 = Mathf.MoveTowardsAngle(a0, a1, 130 * dt) * Mathf.Deg2Rad; j.dir = new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)); j.p += j.dir * j.v * dt; if (!j.done && Ap(j) < Kkeut_) Deureo(j); if (j.done && j.v < .45f) { j.st = 3; j.g = 0; } Jjakjari(j, dt);
+    }
+    // 신발이 벗겨짐. 어른이 끄는 짝은 숨이 차서 섬
+    void Beotgyeo(Jjak j)
+    {
+        j.st = 2; j.g = j.g1 = 0; j.beot++; j.dan = 0; j.slip = 1; if (j == Na && cheo && j.beot == 1) { j.ma = 1; warn = false; } if (j.jong == 2 || j.b.sin == null) { Swim(j); Mal(j.b, false, "아이고, 잠깐만.", "야, 나 숨 좀."); return; }
+        Sinnal(j); Jse(j.b, "깽깽", false, (q, d) => KkaengJa(j, q, d), (q, d) => KkaengSon(j, q), .10f); Jse(j.a, "기다림", false, (q, d) => GidarJa(j, q, d), (q, d) => GidarSon(j, q), .16f); float k = Near(j.a.k); Sfx.Play(ear, "pop", .5f * k, 1.35f); Sfx.Play(ear, "hwik", .4f * k, 1.1f); Eol(j.b, 3); if (j == Na) { Thud(.075f); Rumble(.8f, .1f); cam.Shake(.12f); Me.m.Pyo("eo", .5f); sayIn = 0; if (Dap_ == 0) Mal(j.b, true, j.beot == 1 ? new[] { "엄마 신발! 신발!" } : j.beot == 2 ? new[] { "또 벗겨졌잖아!" } : new[] { "아우, 맨발로 뛸까 보다.", "너 때문에 못 살아 진짜." }); else Mal(j.b, true, j.beot == 1 ? new[] { "내 신발! 신발!" } : new[] { "아이고, 또 벗겨졌네.", "신발 좀 신고 가자." }); }
+        else if (j.jong == 0) Mal(j.b, false, "어이구, 내 신발!", "야 이놈아, 신발!");
+    }
+    // 숨차고 허리 아파서 잠깐 섬
+    void Swim(Jjak j) { j.st = 2; j.g = 0; j.swim = true; Jse(j.b, "숨", false, (q, d) => SumJa(j.b, q), (q, d) => SumSon(j.b, q), .22f); if (j.jong == 0) Jse(j.a, "기다림", false, (q, d) => GidarJa(j, q, d), (q, d) => GidarSon(j, q), .2f); else Jse(j.a, "멀뚱", false, (q, d) => MeolJa(j, q), null, .2f); Eol(j.b, 3); }
+    void Deureo(Jjak j)
+    {
+        j.done = true; j.rank = ++ranks; j.time = clock; if (j == Na) { } gwan.Up(Blue(j.a.k) ? 0 : 1, j.rank == 1 ? 1 : .6f, 2); if (j.rank == 1) { cut_ = new Vector2(j.p.x, j.p.y); foreach (var s in dwi) if (Blue(s.k) == Blue(j.a.k)) { s.m.Igim(s.k.id * .23f); s.jse = "만세"; s.k.a.Face(2); } }
+        if (j != Na) { j.a.k.a.Face(j.jong == 2 ? 3 : 2); if (Na.done) return; sayIn = 0; if (j.jong == 0) Mal(j.a, true, "할아버지 짱!", "들어왔다!"); else if (j.jong == 1) Mal(j.a, true, "아줌마 고맙습니다!"); else Mal(j.a, true, "아저씨, 손 좀 놔 주세요."); }
+    }
+    Vector2? cut_;
+
+    // ── 한 장 ── 나 말고 나머지가 하는 일
+    void Hana(float dt)
+    {
+        _ = Sonnol.Gan; if (dt <= 0) return; sayIn -= dt; if (live) clock += dt; foreach (var j in all) if (j != Na && j != bo) Ttara_(j, dt); foreach (var h in hubo) HuboGada(h, dt); Boneun(dt); Ddi(dt, cut_); cut_ = null;
+    }
+    // 구경하는 애들. 가까이 오면 주먹 흔듦
+    void Boneun(float dt) { bool on = all.Any(j => j.st == 1 && j.p.x < -7); foreach (var s in dwi) if (on && s.jse == "구경") { s.jse = "응원"; s.m.Eung(s.k.id * .37f); s.k.a.Face(6); } }
+    static Vector2 Gyeot(Jjak j) => j.b.p + (j.jong == 2 ? new Vector2(.62f, .10f) : j.jong == 1 ? new Vector2(-.12f, .46f) : new Vector2(-.62f, .22f));      // 제 어른 옆에 설 자리
+    // 나설 때가 됐나. 첫 판에는 내가 신발 한 번 신기고 나서야 나섬
+    bool Nasel(Jjak j) => live && (clock > j.start || Na.st > 0 && Na.p.x < j.p.x + j.ap) && (!cheo || Na.beot > 0 && Na.st == 1 || clock > j.start + 7);
+    // 딴 애들. 제 어른한테 뛰어가서, 때가 되면 손잡고 나섬
+    void Ttara_(Jjak j, float dt)
+    {
+        if (j.st == 0)
+        {
+            var A = Gyeot(j); if (!j.hi || Gagi(j.a, A, 3.5f, dt, Yw(j.b.p - A))) j.hi = false; if (!j.hi && j.a.jse == "뛰기") { j.a.v = Vector2.zero; Jse(j.a, "멀뚱", false, (q, d) => MeolJa(j, q), null, .2f); }
+            if (!j.hi && Nasel(j)) { j.st = 1; j.dir = Vector2.left; j.p = j.b.p; j.D = .62f; j.hi = true; j.v = .8f; j.ma = 1; Dwim(j); if (j.jong == 0) { sayIn = Mathf.Min(sayIn, 0); Mal(j.a, false, "할아버지 빨리요!"); } } return;
+        }
+        if (j.gida) { if (Nasel(j)) { j.gida = false; j.g = 9; } else { Gada(j, 0, false, dt); return; } }
+        // 처음엔 조금 천천히. 앞서면 살짝 늦추고, 뒤처지면 어려울수록 따라붙음. 끝에서는 안 봐줌
+        float mine = Na.b != null ? Ap(Na) : 11.5f, gap = Ap(j) - mine; j.nop = j.done ? 1 : Mathf.Lerp(.86f, 1.03f, hard) * (1 + Mathf.Min(Mathf.Lerp(.02f, .10f, hard) * Mathf.Clamp01((j.p.x + 14) / 6), Mathf.Max(-.10f, gap * .05f))); if (Na.st == 1 && Mathf.Abs(gap) < .9f && Mathf.Abs(Na.p.y - j.p.y) < .62f && gap > -.2f) j.nop *= .55f; Meori(j, j.a.k.skill, dt, out var gan, out var jwi); Gada(j, gan, jwi, dt);
+    }
+
+    // ── 딴 애들 머리 ── 시험 손도 같은 머리. 신발 빠진 걸 조금 늦게 보고, 솜씨만큼 늦게 늦춤
+    void Meori(Jjak j, float s, float dt, out float gan, out bool jwi)
+    {
+        jwi = true; gan = 0; if (j.st != 1 || j.done) { j.hi = true; j.wait = Mathf.Lerp(.5f, .05f, s) * R(.6f, 1.4f); j.seen = 0; return; } j.wait -= dt; j.seen = Mathf.Lerp(j.seen, j.slip, 1 - Mathf.Exp(-dt / Mathf.Lerp(.40f, .05f, s))); float hi = Mathf.Lerp(.78f, 1, s), lo = Mathf.Lerp(.02f, .30f, s);
+        if (j.jong == 1) { hi = Mathf.Lerp(.56f, .74f, s); lo = .34f; }
+        if (j.hi) { if (j.seen > j.lim) { j.hi = false; j.wait = Mathf.Lerp(.90f, .05f, s) * R(.5f, 1.5f); } } else if (j.seen < .10f && j.wait < 0) { j.hi = true; j.lim = Mathf.Clamp(Mathf.Lerp(.74f, .80f, s) + Bell() * (.05f + .37f * Mathf.Pow(1 - s, 1.6f)), .3f, 1.6f); j.wait = 0; }
+        float to = (j.hi && j.wait < 0 || j.hi && j.tt > .3f ? hi : lo) * Dang; gan = Mathf.Clamp((to - j.raw) * Mathf.Lerp(6, 14, s), -2.2f, Mathf.Lerp(.7f, 1.0f, s)) * dt;
+    }
+    float bt, bw, bgo; Hubo bh; int bn = -1; Vector2 bv; bool bp;
+    public override void Brain(float skill, float t, ref Vector2 mv, ref bool press, ref float wheel)
+    {
+        kW = kA = kS = kD = kSpace = kE = false; float dt = Mathf.Max(.004f, Time.deltaTime); if (all.Count == 0) return; if (bn != bouts) { bn = bouts; bh = null; bt = 0; } Vector2 go = Vector2.zero;
+        if (mak == 1 || mak == 2 && phase == "끌기") { bt -= dt; if (bt < 0) { bt = R(.05f, .30f); bv = mak == 2 ? new Vector2(1, 0) : new Vector2(R(-1, 1), R(-.6f, .6f)).normalized; bp = mak == 2 || Random.value < .85f; } go = bv * 3; press = bp; mv = go * dt * 1080; return; }
+        if (phase == "찾기")
+        {
+            if (t < Mathf.Lerp(1.7f, .7f, skill)) { bh = null; return; } if (bh == null || bh.wrong) { bh = gol >= 0 && teul == 0 ? hubo[Mathf.Min((int)gol, hubo.Count - 1)] : Random.value < Mathf.Lerp(.55f, .97f, skill) ? Dap : hubo[Random.Range(0, hubo.Count)]; bt = Mathf.Lerp(.5f, .12f, skill); } var to = Hwa(bh.m.Head) - jom; go = Vector2.ClampMagnitude(to * Mathf.Lerp(3, 8, skill), Mathf.Lerp(.5f, 1.5f, skill)); if (sel == bh) bt -= dt; press = bt < 0 && sel == bh;
+        }
+        else if (phase == "일으키기") { press = true; go = new Vector2(.85f, -.35f) * Mathf.Lerp(.5f, 1.1f, skill); }
+        else if (phase == "끌기") { Meori(Na, skill, dt, out var g, out press); go = new Vector2(g / dt / .97f, 0); }
+        mv = go * dt * 1080;
+    }
+
+    // ── 카메라 ──
+    public static float camR = 47, camF = 3.45f, camH = .80f, camL = .72f, camV = 40, cX = 10.15f, cY = 1.14f, cZ = -5.75f, lX = 10.95f, lY = .80f, cV = 46;
+    // 쪽지. 넷을 앞에서 낮게 보다가 내 앞으로
+    void ShotJ(float mt, bool cut = false) { cam.clear = true; var a = new Vector3(Me.p.x, 0, notes[0].p.y + .21f); if (mt < .30f) Glide(new Vector3(10.15f, .52f, -10.35f), new Vector3(10.28f, .66f, -6.4f), 45, .3f, cut); else Glide(a + new Vector3(.34f, .97f, -1.50f), a + new Vector3(-.05f, .96f, 0), 35, .40f); }
+    // 찾기. 내 등 뒤 왼쪽에서 낮게. 가리키는 쪽으로 조금 따라 봄
+    void ShotC(float dt) { cam.clear = true; Glide(new Vector3(cX, cY, cZ), new Vector3(lX - jom.x * .35f, lY + jom.y * .2f, -11.2f), cV, camT < .8f ? .42f : .3f, chat < .05f); }
+    // 덕배 먼저. 덕배랑 할아버지를 앞에서 비스듬히. 카드가 오른쪽을 가리니 둘은 조금 왼쪽에
+    void ShotB(Jjak j) { cam.clear = true; var p = Vector2.Lerp(j.b.p, j.a.p, .45f); if (j.st == 0) p = j.b.p + new Vector2(-.15f, .20f); var m = new Vector3(p.x - .24f, 0, p.y - .22f); Glide(m + new Vector3(-2.30f, .95f, 2.45f), m + new Vector3(0, .80f, 0), 42, .26f, camT < .04f); }
+    // 일으키기. 둘이 옆에서 다 보임
+    void ShotI(Hubo c, float dt, float T) { cam.clear = true; var m = new Vector3(c.p.x - .20f, 0, c.p.y + .32f) + (card ? new Vector3(-.33f, 0, .23f) : Vector3.zero); Glide(m + new Vector3(1.42f, 1.0f, 2.05f), m + new Vector3(-.05f * T, c.an ? .64f : .86f, 0), c.an ? 39 : 43, .30f); }
+    // 끌기. 앞쪽 비스듬히에서 낮게, 둘 얼굴이 다 보이게. 일으키던 자리에서 앞쪽으로 돌아 나옴
+    float cx_, cz_, ca_, cd_, ch_, cl_, cv_; void ShotK(float dt, bool cut)
+    {
+        cam.clear = true; float x = Mathf.Lerp(Na.b.p.x, Me.p.x, .52f), z = Mathf.Lerp(Na.b.p.y, Me.p.y, .5f), far = camF * (1 + .05f * Mathf.InverseLerp(1, 2.5f, Na.v)); if (camT < .03f && !cut) { ck_ = first ? .42f : 0; cx_ = x; cz_ = z; ca_ = 122; cd_ = 2.6f; ch_ = 1.0f; cl_ = .78f; cv_ = 42; } if (cut) { cx_ = x; cz_ = z; ca_ = camR; cd_ = far; ch_ = camH; cl_ = camL; cv_ = camV; }
+        float a = 1 - Mathf.Exp(-dt * Mathf.Lerp(.6f, 3.4f, S(camT / .5f))), b = 1 - Mathf.Exp(-dt * 3.6f); ca_ = Mathf.Lerp(ca_, camR, a); cd_ = Mathf.Lerp(cd_, far, b); ch_ = Mathf.Lerp(ch_, camH, b); cl_ = Mathf.Lerp(cl_, camL, b); cv_ = Mathf.Lerp(cv_, camV, b); cx_ = Mathf.Lerp(cx_, x + (Na.st == 2 ? .30f : -.06f), 1 - Mathf.Exp(-dt * 7)); cz_ = Mathf.Lerp(cz_, z, 1 - Mathf.Exp(-dt * 7)); if (camT > .30f) ck_ = Mathf.MoveTowards(ck_, card && Na.st == 2 ? -.40f : 0, dt * (card && Na.st == 2 ? 1.3f : .65f)); float r = ca_ * Mathf.Deg2Rad, k = cut ? 0 : ck_; var m = new Vector3(cx_ - Mathf.Sin(r) * k, 0, cz_ - Mathf.Cos(r) * k); Glide(m + new Vector3(-Mathf.Cos(r) * cd_, ch_, Mathf.Sin(r) * cd_), m + new Vector3(0, cl_, 0), cv_, .14f, cut);
+    }
+
+    // ── 끝 ── 선생님이 쪽지랑 사람을 번갈아 보고, 등수
+    IEnumerator Kkeut()
+    {
+        phase = "들어옴"; hud.Tag(); if (card) { card.Chiwo(); card = null; } int rank = Na.done ? Na.rank : 4; bool win = rank == 1; var dk = all[1]; score[dk.done && (!Na.done || dk.rank < rank) ? 1 : 0] = 1; hard = Mathf.Clamp(hard + (win ? .10f : rank == 2 ? -.04f : -.12f), .05f, .95f); last = $"{bouts + 1}판 {(win ? "이김" : "짐")} {rank}등 {clock:0.0}초(찾기 {Na.start:0.0}, 뛰기 {clock - Na.start:0.0}), 틀림 {teul} 벗겨짐 {Na.beot}, 딴 애들 {string.Join(" ", all.Skip(1).Select(j => $"{j.a.k.name} {(j.done ? j.time.ToString("0.0") + "초" : "안 옴 " + Ap(j).ToString("0.0"))} {j.beot}번"))}";
+        if (!Na.done) { Na.done = true; Na.rank = 4; Na.p = new Vector2(Kkeut_ + .9f, Na.lane); Na.dir = Vector2.left; if (Na.st == 2) { Na.b.sin.off = false; Na.st = 1; Dwim(Na, true); } Na.v = 1.4f; Na.T = .2f; ShotE(0, true); }
+        var n = notes[0]; bool a = false, b = false, d_ = false; n.t.gameObject.SetActive(true); n.by = null; float mo = 0; for (float t = 0; t < 6 && mo < 3.1f; t += Time.deltaTime)
+        {
+            float dt = Time.deltaTime; Gada(Na, 0, false, dt); Hana(dt); bool seon = Me.jse is "보여줌" or "만세" or "내림"; if (seon) mo += dt; if (rank < 4 && mo > 2.70f && Me.jse != "내림") Naerim(n); if (Na.st == 3 && !seon) { Jse(Me, "걸어감", true, (q, d) => { }); if (Gagi(Me, new Vector2(-15.62f, -8.0f), 2.8f, dt, Yw(new Vector2(-1, -.22f)), 12)) { Me.v = Vector2.zero; Noh(Me); Jse(Me, "보여줌", false, (q, d) => BoyeoJa(q), (q, d) => BoyeoSon(q, n), .22f); } Eol(Na.b, 4); } if (Me.jse != "보여줌" && Me.jse != "내림") n.t.position = Vector3.down * 9; sam.lookW = 1; sam.look = mo < .15f ? Me.m.Head : mo < .55f ? n.t.position : mo < 1.0f ? Na.b.m.Head : n.t.position; if (mo > .12f && !a) { a = true; sayIn = 0; talk.Hush(); Mal(Me, true, Dap_ == 0 ? "우리 엄마요!" : "찾아왔어요!"); }
+            if (mo > .85f && !b) { b = true; Sam("맞네."); sam.Face(2); } if (mo > 1.35f && !d_) { d_ = true; hud.low = false; hud.bigX = -520; hud.Big(rank == 4 ? "꼴찌" : rank + "등", 1.5f, win ? Gold : rank < 4 ? Cream : Pale); Snd(win ? "win" : rank < 4 ? "ting" : "lose", .7f); Me.m.Pyo(rank == 4 ? "ul" : null, 9); Me.k.a.Face(rank == 4 ? 4 : 2); if (win) { Confetti(new Vector3(Me.p.x, 2.3f, Me.p.y + .2f), 60, 1.4f); Jse(Me, "만세", false, null, null, .1f); Me.m.Igim(); n.t.gameObject.SetActive(false); } }
+            if (Me.jse == "만세") { var c = L(cam.transform.position); Me.yaw = Mathf.MoveTowardsAngle(Me.yaw, Yw(new Vector2(c.x, c.z) - Me.p), 420 * dt); Noh(Me); } ShotE(dt); yield return null;
+        }
+        foreach (var j in all) { Kkeum(j.a); j.a.k.set = false; } foreach (var s in dwi) { Kkeum(s); s.k.set = false; } sam.lookW = 0; hud.bigX = 0; if (rank < 4) yield return Stamp(rank); else place_ = 4;
+    }
+    void ShotE(float dt, bool cut = false) { cam.clear = true; float z = Na.lane; Glide(new Vector3(-17.35f, 1.0f, z + 2.45f), new Vector3(-15.35f, .84f, z - .05f), 41, .5f, cut); }
 }

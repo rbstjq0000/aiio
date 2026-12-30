@@ -10,7 +10,7 @@ public partial class Ttwigi
     // 손이나 발 하나
     public class Limb
     {
-        public Vector3 at, from, to, arc, bar, palm, pole, flat; public float u = 1, sec = .3f, w, want, grip, hold = 1, rad = .017f, speed = 11, lay; public Quaternion foot = Quaternion.identity; public bool toe;      // bar는 봉이 뻗은 쪽, palm은 손바닥이 보는 쪽, flat은 봉 위에 얹었을 때 손가락 쪽(lay만큼). toe면 앞꿈치를 거기 댐
+        public Vector3 at, from, to, arc, bar, palm, pole, flat; public float u = 1, sec = .3f, w, want, grip, hold = 1, rad = .017f, speed = 11, lay; public int bb = -1; public Quaternion foot = Quaternion.identity; public bool toe;      // bar는 봉이 뻗은 쪽, palm은 손바닥이 보는 쪽, flat은 봉 위에 얹었을 때 손가락 쪽(lay만큼). toe면 앞꿈치를 거기 댐. bb는 이 뼈에 붙은 자리라는 뜻(배가 눌려 윗몸이 밀리면 손도 같이 감)
         public bool Busy => u < 1;
         public void Go(Vector3 p, float s, Vector3 a) { from = at; to = p; sec = Mathf.Max(.02f, s); u = 0; arc = a; want = 1; }
         public void Put(Vector3 p) { at = from = to = p; u = 1; want = 1; }
@@ -21,11 +21,11 @@ public partial class Ttwigi
 
     public abstract class Tam
     {
-        public Ttwigi t; public float age; public bool over; public float bank = 99;      // over면 걷는 자세 위에 얹음. bank는 그때 옆으로 기우는 각도
+        public Ttwigi t; public float age, nul; public bool over; public float bank = 99;      // over면 걷는 자세 위에 얹음. bank는 그때 옆으로 기우는 각도
         protected Limb H(int i) => t.limb[i]; protected Limb F(int i) => t.limb[2 + i]; protected Transform T => t.transform; protected static float Sd(int i) => i == 0 ? 1 : -1;
         public virtual void Begin() { }
         public abstract void Tick(In i, float dt);
-        public abstract void Pose(Jase p, float dt);
+        public abstract void Pose(Jase p, float dt); public virtual void Mat(float dt) { }
         public virtual void End() { }
         public virtual Vector3 Nun => T.position;      // 카메라가 따라갈 자리(발밑으로 침)
         protected static Vector3 E(float x, float y, float z) => new Vector3(x, y, z); protected static Quaternion Q(float x, float y = 0, float z = 0) => Quaternion.Euler(x, y, z);
@@ -71,16 +71,18 @@ public partial class Ttwigi
     }
     static Quaternion Aim_(Vector3 to, Vector3 pole, Vector3 from, Vector3 was) => Quaternion.LookRotation(to, pole) * Quaternion.Inverse(Quaternion.LookRotation(from, was));
 
+    readonly Vector3[] mureup = new Vector3[2];      // 무릎이 있던 자리(몸 기준)
+    float Ki => transform.lossyScale.y;      // 키가 작게 줄여 놓은 애(덕순이)는 팔다리 길이도 그만큼
     void LegSet(int i, Vector3 an, Quaternion foot, Vector3 pole)
     {
-        var root = legU[i].t.position; var d = an - root; float far = Mathf.Clamp(d.magnitude, Mathf.Abs(thigh - shin) + .03f, L * .998f); var e = d.normalized; pole = Vector3.ProjectOnPlane(pole, e).normalized; float c = Mathf.Clamp((thigh * thigh + far * far - shin * shin) / (2 * thigh * far), -1, 1); var knee = root + e * (thigh * c) + pole * (thigh * Mathf.Sqrt(1 - c * c)); an = root + e * far;
+        float ki = Ki, thigh = this.thigh * ki, shin = this.shin * ki, L = this.L * ki; var root = legU[i].t.position; var d = an - root; float far = Mathf.Clamp(d.magnitude, Mathf.Abs(thigh - shin) + .03f * ki, L * .998f); var e = d.normalized; pole = Vector3.ProjectOnPlane(pole, e).normalized; float c = Mathf.Clamp((thigh * thigh + far * far - shin * shin) / (2 * thigh * far), -1, 1); var knee = root + e * (thigh * c) + pole * (thigh * Mathf.Sqrt(1 - c * c)); an = root + e * far;
         legU[i].t.rotation = Aim_(knee - root, pole, thighDir[i], Vector3.forward) * legU[i].rest; legL[i].t.rotation = Aim_(an - knee, pole, shinDir[i], Vector3.forward) * legL[i].rest; b[Jase.Foot + i].t.rotation = foot * b[Jase.Foot + i].rest;
     }
 
     void TamLate(float dt)
     {
         if (loc == null) Pal0(); idleT += dt; Stand(p); p.hip = Vector3.zero; tam.Pose(p, dt); var R = transform.rotation; for (int i = 4; i < 10; i++) b[i].t.localPosition = loc[i];
-        model.localScale = scale0; b[0].t.SetPositionAndRotation(transform.TransformPoint(hipRest + p.hip * L), R * p.q[0] * b[0].rest); for (int i = 1; i < Jase.Foot; i++) b[i].t.rotation = R * p.q[i] * b[i].rest;
+        model.localScale = tam.nul == 0 ? scale0 : Vector3.Scale(scale0, new Vector3(1 - tam.nul * .5f, 1 + tam.nul, 1 - tam.nul * .5f)); b[0].t.SetPositionAndRotation(transform.TransformPoint(hipRest + p.hip * L), R * p.q[0] * b[0].rest); for (int i = 1; i < Jase.Foot; i++) b[i].t.rotation = R * p.q[i] * b[i].rest; tam.Mat(dt);
         for (int i = 0; i < 2; i++) LegSet(i, transform.TransformPoint(ankleRest[i] + p.ankle[i] * L), R * p.q[Jase.Foot + i], R * p.pole[i]);
         Bogi_(dt); Sonbal(dt); if (tuft != null) tuft.t.rotation = R * p.q[3] * Quaternion.Euler(tuftX.To(0, 3.6f, .18f, dt), 0, 0) * tuft.rest; Blink();
     }
@@ -89,15 +91,15 @@ public partial class Ttwigi
     // 이어 붙인 다음 손발을 잡은 데로. 걷는 자세 위에 얹을 때도 이걸 씀
     void Sonbal(float dt)
     {
-        if (loc == null) Pal0(); IeoApply(dt); Tteo(); for (int i = 0; i < 2; i++) { var f = limb[2 + i]; if (f.w > 0) Bal(i, f); } Bae(dt); for (int i = 0; i < 2; i++) { if (limb[i].w > 0) Pal(i, limb[i]); Gorak(i, limb[i]); } Last();
+        if (loc == null) Pal0(); IeoApply(dt); Tteo(); for (int i = 0; i < 2; i++) { var f = limb[2 + i]; if (f.w > 0) Bal(i, f); } Pose P0(int i) => limb[i].w > 0 && limb[i].bb >= 0 ? new Pose(b[limb[i].bb].t.position, b[limb[i].bb].t.rotation) : default; Pose p0 = P0(0), p1 = P0(1); Bae(dt); for (int i = 0; i < 2; i++) { mureup[i] = transform.InverseTransformPoint(legL[i].t.position); var l = limb[i]; if (l.w > 0) { if (l.bb >= 0) { var o = i == 0 ? p0 : p1; var q = b[l.bb].t; var r = q.rotation * Quaternion.Inverse(o.rotation); l.at = q.position + r * (l.at - o.position); l.palm = r * l.palm; l.flat = r * l.flat; } Pal(i, l); } Gorak(i, l); } Last();
     }
     // 디딘 발이 엉덩이에 너무 붙으면 무릎이 등 뒤로 넘어감. 모자란 만큼 엉덩이를 발에서 뗌
     void Tteo()
     {
-        var mi = Vector3.zero; float s = thigh / .195f, g = .05f * s; for (int i = 0; i < 2; i++) { var f = limb[2 + i]; if (f.w <= 0) continue; var q = legU[i].t.position - Vector3.Lerp(b[Jase.Foot + i].t.position, Bal0(i, f), Ease(f.w)); float l = q.magnitude, x = .235f * s - l; if (l > .01f && x > -g) mi += q / l * (x > g ? x : (x + g) * (x + g) / (4 * g)); }
+        var mi = Vector3.zero; float s = thigh / .195f * Ki, g = .05f * s; for (int i = 0; i < 2; i++) { var f = limb[2 + i]; if (f.w <= 0) continue; var q = legU[i].t.position - Vector3.Lerp(b[Jase.Foot + i].t.position, Bal0(i, f), Ease(f.w)); float l = q.magnitude, x = .235f * s - l; if (l > .01f && x > -g) mi += q / l * (x > g ? x : (x + g) * (x + g) / (4 * g)); }
         if (mi.sqrMagnitude > 1e-7f) b[0].t.position += mi;
     }
-    Vector3 Bal0(int i, Limb l) => l.at - l.foot * new Vector3(0, -ankleRest[i].y, l.toe ? .062f : .02f);
+    Vector3 Bal0(int i, Limb l) => l.at - l.foot * new Vector3(0, -ankleRest[i].y, l.toe ? .062f : .02f) * Ki;
     // 무릎을 가슴까지 들면 허벅지가 배 속으로 들어감. 들어가는 만큼 무릎을 바깥으로 벌림. 발은 디딘 데 그대로
     readonly float[] beol = new float[2];
     void Bae(float dt)
@@ -105,7 +107,7 @@ public partial class Ttwigi
         var C = b[2].t.rotation * Quaternion.Inverse(b[2].rest); var In = Quaternion.Inverse(C); for (int i = 0; i < 2; i++)
         {
             float sd = i == 0 ? 1 : -1, want = 0; Vector3 h = legU[i].t.position, k = legL[i].t.position - h, e = (b[Jase.Foot + i].t.position - h).normalized; float s = Vector3.Dot(Vector3.Cross(e, k), C * Vector3.right) * sd >= 0 ? 1 : -1;
-            float Out(float a) { var d = In * (Quaternion.AngleAxis(a * s, e) * k) / thigh; if (d.y < 0) return 9; float x = (.058f + .195f * d.x * sd) / .182f, z = .195f * d.z / .142f; return x * x + z * z + (1 - Mathf.Clamp01(d.y * 4)); }
+            float Out(float a) { var d = In * (Quaternion.AngleAxis(a * s, e) * k) / (thigh * Ki); if (d.y < 0) return 9; float x = (.058f + .195f * d.x * sd) / .182f, z = .195f * d.z / .142f; return x * x + z * z + (1 - Mathf.Clamp01(d.y * 4)); }
             if (tam != null && Vector3.Cross(e, k).magnitude > .02f) { float best = Out(0); for (float a = 6; best < 1 && a <= 78; a += 6) { float q = Out(a); if (q > best) { best = q; want = a; } else break; } } beol[i] = Mathf.Lerp(beol[i], want, 1 - Mathf.Exp(-13 * dt)); if (beol[i] < .5f) continue;
             var f = b[Jase.Foot + i].t; var fr = f.rotation; legU[i].t.rotation = Quaternion.AngleAxis(beol[i] * s, e) * legU[i].t.rotation; f.rotation = Quaternion.AngleAxis(beol[i] * .4f * sd, Vector3.up) * fr;
         }
@@ -120,14 +122,14 @@ public partial class Ttwigi
     const float Wr = .046f;
     void Pal(int i, Limb l)
     {
-        int o = 4 + 3 * i; float sd = i == 0 ? 1 : -1, w = Ease(l.w); var R = transform.rotation; var up = b[2].t.rotation * Quaternion.Inverse(b[2].rest) * Vector3.up; var S = b[o].t.position; var to = l.at - S; float high = Mathf.Clamp01(Vector3.Dot(to.normalized, up) * 1.3f) * w; S += up * .052f * high - (b[2].t.rotation * Quaternion.Inverse(b[2].rest) * Vector3.right) * sd * .012f * high;
+        int o = 4 + 3 * i; float sd = i == 0 ? 1 : -1, w = Ease(l.w), ki = Ki, armU = this.armU * ki, armF = this.armF * ki, wr = Wr * ki; var R = transform.rotation; var up = b[2].t.rotation * Quaternion.Inverse(b[2].rest) * Vector3.up; var S = b[o].t.position; var to = l.at - S; float high = Mathf.Clamp01(Vector3.Dot(to.normalized, up) * 1.3f) * w; S += (up * .052f * high - (b[2].t.rotation * Quaternion.Inverse(b[2].rest) * Vector3.right) * sd * .012f * high) * ki;
         Quaternion fu = b[o].t.rotation, ff = b[o + 1].t.rotation, fh = b[o + 2].t.rotation; var el = l.pole.sqrMagnitude > .1f ? l.pole : R * Vector3.Lerp(new Vector3(.75f * sd, -.65f, -.35f), Vector3.Lerp(new Vector3(.62f * sd, 0, .78f), new Vector3(1.1f * sd, .05f, .30f), l.u < 1 ? Mathf.Sin(l.u * Mathf.PI) : 0), high); var F = (l.at - S).normalized; Vector3 Z = F, N = l.palm, W = l.at, E = S, pl = el; float A = armU, C = armF, s = 0;
         for (int n = 0; n < 3; n++)
         {
             if (l.bar.sqrMagnitude > .1f) { float along = Mathf.Clamp(Vector3.Dot(F, l.bar), -.62f, .62f); Z = (Vector3.ProjectOnPlane(F, l.bar).normalized * Mathf.Sqrt(1 - along * along) + l.bar * along).normalized; if (l.lay > 0) Z = Vector3.Slerp(Z, l.flat, l.lay); N = Vector3.Cross(l.bar, Z).normalized; if (Vector3.Dot(N, l.palm) < 0) N = -N; } else { Z = l.flat.sqrMagnitude > .1f ? l.flat : F; Z = Vector3.ProjectOnPlane(Z, N).normalized; }
-            W = l.at - N * (l.rad + .013f) - Z * Wr; var d = W - S; float need = d.magnitude / (armU + armF); s = Mathf.Clamp(need / .985f - 1, 0, .34f); A = armU * (1 + s); C = armF * (1 + s); float far = Mathf.Clamp(d.magnitude, Mathf.Abs(A - C) + .02f, (A + C) * .998f); var e = d.normalized; pl = Vector3.ProjectOnPlane(el, e).normalized; float c = Mathf.Clamp((A * A + far * far - C * C) / (2 * A * far), -1, 1); E = S + e * (A * c) + pl * (A * Mathf.Sqrt(1 - c * c)); W = S + e * far; F = (W - E).normalized;
+            W = l.at - N * (l.rad + .013f) - Z * wr; var d = W - S; float need = d.magnitude / (armU + armF); s = Mathf.Clamp(need / .985f - 1, 0, .34f); A = armU * (1 + s); C = armF * (1 + s); float far = Mathf.Clamp(d.magnitude, Mathf.Abs(A - C) + .02f, (A + C) * .998f); var e = d.normalized; pl = Vector3.ProjectOnPlane(el, e).normalized; float c = Mathf.Clamp((A * A + far * far - C * C) / (2 * A * far), -1, 1); E = S + e * (A * c) + pl * (A * Mathf.Sqrt(1 - c * c)); W = S + e * far; F = (W - E).normalized;
         }
-        lack[i] = (l.at - N * (l.rad + .013f) - Z * Wr - W).magnitude; var bend = new Vector3(.2f * sd, 0, -1);
+        lack[i] = (l.at - N * (l.rad + .013f) - Z * wr - W).magnitude; var bend = new Vector3(.2f * sd, 0, -1);
         b[o].t.position = Vector3.Lerp(b[o].t.position, S, w); b[o].t.rotation = Quaternion.Slerp(fu, Aim_(E - S, pl, armD[i], bend) * b[o].rest, w); b[o + 1].t.localPosition = loc[o + 1] * (1 + s * w); b[o + 1].t.rotation = Quaternion.Slerp(ff, Aim_(W - E, pl, foreD[i], bend) * b[o + 1].rest, w); b[o + 2].t.localPosition = loc[o + 2] * (1 + s * w);
         b[o + 2].t.rotation = Quaternion.Slerp(fh, Quaternion.LookRotation(Z, N) * Quaternion.Inverse(Quaternion.LookRotation(hz[i], hp[i])) * b[o + 2].rest, w);
     }

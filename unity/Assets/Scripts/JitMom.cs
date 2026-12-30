@@ -23,8 +23,8 @@ public partial class Jit
     }
     IEnumerator Mom()
     {
-        busy_ = true; yield return Hand(bill.position + Vector3.up * .02f, .35f); Snd("sarak", .6f, 1.2f); t.talk.Tell(memo, new[] { "간식 사 먹고 숙제해라. 엄마.", "오락실 가지 말고 빵 사 먹어. 엄마.", "엄마 늦는다. 배고프면 뭐 사 먹어." }[Random.Range(0, 3)], false, true);
+        busy_ = true; yield return Hand(bill.position + Vector3.up * .02f, .35f); Snd("sarak", .6f, 1.2f); t.talk.Tell(memo, new[] { "빵 사 먹고 숙제부터 해 놔. 엄마가.", "오락실 가지 말고 빵 사 먹어. 엄마가.", "엄마 좀 늦어. 배고프면 뭐 사 먹고 있어." }[Random.Range(0, 3)], false, true);
         bill.SetParent(null, true); var a = me.Palm; var c = t.transform; yield return Over(.45f, u => { me.reach = Vector3.Lerp(a, c.TransformPoint(new Vector3(.06f, 1.02f, .30f)), Ease(u)); bill.SetPositionAndRotation(me.Palm + Vector3.up * .035f, Quaternion.Slerp(bill.rotation, c.rotation * Quaternion.Euler(-68, 0, 0), Ease(u))); }); t.Look(bill.position); yield return W(1.6f);
-        Purse.Took(); Snd("ting", .5f); t.talk.Hush(); yield return W(.2f); Say("앗싸, 천 원.", "천 원이다!"); yield return W(.7f); a = me.reach; yield return Over(.3f, u => { me.reach = Vector3.Lerp(a, c.TransformPoint(new Vector3(.16f, .62f, .04f)), Ease(u)); bill.position = me.Palm + Vector3.up * .02f; }); bill.gameObject.SetActive(false); bill.SetParent(transform, false); bill.SetLocalPositionAndRotation(new Vector3(.03f, .004f, .05f), Quaternion.Euler(0, -17, 0)); bill.localScale = new Vector3(.151f, .0012f, .076f); busy_ = false; yield return Drop();
+        Purse.Took(); Snd("ting", .5f); t.talk.Hush(); yield return W(.2f); Say("앗싸, 천 원!", "천 원이면 오락이 열 판인데."); yield return W(.7f); a = me.reach; yield return Over(.3f, u => { me.reach = Vector3.Lerp(a, c.TransformPoint(new Vector3(.16f, .62f, .04f)), Ease(u)); bill.position = me.Palm + Vector3.up * .02f; }); bill.gameObject.SetActive(false); bill.SetParent(transform, false); bill.SetLocalPositionAndRotation(new Vector3(.03f, .004f, .05f), Quaternion.Euler(0, -17, 0)); bill.localScale = new Vector3(.151f, .0012f, .076f); busy_ = false; yield return Drop();
     }
 }

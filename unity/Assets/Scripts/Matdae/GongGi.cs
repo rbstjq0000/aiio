@@ -29,7 +29,7 @@ public static class GongGi
     // 캐쉬로 사는 나머지
     public static readonly (string name, string art, int cash, string does)[] Shop = { ("부활 물약", "potion", 3, "죽으면 한 번 살아남"), ("날개", "wing", 6, "두 번 뛰기"), ("레벨 카드", "star", 5, "레벨 하나 올림") };
     // 진짜 과자랑 장난감을 덕배한테 주면 받는 캐쉬. 백 원에 하나
-    static readonly int[] worth = { 1, 1, 1, 1, 2, 2, 3, 2, 2, 3, 2, 2, 3, 8, 5, 5, 5, 5, 5, 5, 2, 5, 0, 5, 5, 5, 5 }; public static int Worth(int k) => worth[k];
+    static readonly int[] worth = { 1, 1, 1, 1, 2, 2, 3, 2, 2, 3, 2, 2, 3, 8, 5, 5, 5, 5, 5, 5, 2, 5, 0, 5, 5, 5, 5, 3, 2, 12, 7, 4, 4, 20 }; public static int Worth(int k) => k < worth.Length ? worth[k] : 5;
 
     // ── 연필 면 ── 0은 꽝, 1~9는 숫자, 그 위는 특별한 면
     public const int Twice = 20, Heart = 21, Guard = 22, Fire = 23, Ink = 24; public static string Face(int f) => f == 0 ? "꽝" : f < 20 ? f.ToString() : f == Twice ? "두 배" : f == Heart ? "하트" : f == Guard ? "방패" : f == Fire ? "불" : "잉크";

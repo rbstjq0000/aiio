@@ -18,7 +18,10 @@ public class Nyam : MonoBehaviour
     public static readonly Sik Satang = new Sik { n = 5, beat = .62f, jaw = .14f, hard = .3f, vol = .3f, land = "또각", chew = "또각", roll = 1 };                                                // 사탕. 볼에서 볼로 굴림
     public static readonly Sik Kkae = new Sik { n = 4, beat = .24f, jaw = .6f, hard = 1.5f, vol = .75f, crumb = 4, land = "와작", chew = "오독", after = 8 };                                     // 사탕 깨물기
 
-    static readonly Texture2D[] face = new Texture2D[14]; static Texture2D Face(int i) => face[i] ? face[i] : face[i] = Resources.Load<Texture2D>("Nyam/nyam_F" + i);
+    static readonly Texture2D[] face = new Texture2D[14]; string who; static readonly string[] Nm = { "a", "mul", "oL", "oR", "kkul", "kkul", null, null, "mat" };
+    // 다른 애들은 먹는 얼굴이 따로 있음(faces.py nori). 없는 것은 원래 얼굴
+    Texture2D Face(int i) { if (who != null) return i < Nm.Length && Nm[i] != null ? Geurim.Get("Eolgul/" + who + "_" + Nm[i]) : null; return face[i] ? face[i] : face[i] = Resources.Load<Texture2D>("Nyam/nyam_F" + i); }
+    public int Eol => faced ? shown : -1;      // 지금 붙인 먹는 얼굴. -1이면 없음
     struct Coil { public float x, v; public float To(float want, float hz, float damp, float dt) { float w = hz * 6.2832f; int n = Mathf.Clamp(Mathf.CeilToInt(dt * w / .30f), 1, 40); float h = Mathf.Min(dt, .15f) / n; for (int i = 0; i < n; i++) { v += ((want - x) * w * w - v * 2 * damp * w) * h; x += v * h; } if (!(Mathf.Abs(x) < 1e4f)) { x = 0; v = 0; } return x; } }
 
     FolkAnim b; Acting me; Transform head, jaw; readonly Transform[] cheek = new Transform[2]; Vector3 jaw0; readonly Vector3[] cheek0 = new Vector3[2]; bool faced; AudioSource ear;
@@ -28,7 +31,7 @@ public class Nyam : MonoBehaviour
     public static Nyam Of(FolkAnim f) { if (!f) return null; var n = f.GetComponent<Nyam>(); if (n) return n; n = f.gameObject.AddComponent<Nyam>(); n.Bind(f); return n; }
     void Bind(FolkAnim f)
     {
-        b = f; me = f.GetComponent<Acting>(); head = f.HeadBone; headAt = head ? head.localPosition : Vector3.zero; foreach (var t in f.GetComponentsInChildren<Transform>(true)) { if (t.name == "Jaw") jaw = t; else if (t.name == "CheekL") cheek[0] = t; else if (t.name == "CheekR") cheek[1] = t; } if (jaw) jaw0 = jaw.localPosition; for (int i = 0; i < 2; i++) if (cheek[i]) cheek0[i] = cheek[i].localPosition; faced = f.name == "boy" || jaw && f.GetComponentInParent<Toucher>();
+        b = f; me = f.GetComponent<Acting>(); head = f.HeadBone; headAt = head ? head.localPosition : Vector3.zero; foreach (var t in f.GetComponentsInChildren<Transform>(true)) { if (t.name == "Jaw") jaw = t; else if (t.name == "CheekL") cheek[0] = t; else if (t.name == "CheekR") cheek[1] = t; } if (jaw) jaw0 = jaw.localPosition; for (int i = 0; i < 2; i++) if (cheek[i]) cheek0[i] = cheek[i].localPosition; faced = f.name == "boy" || jaw && f.GetComponentInParent<Toucher>(); if (!faced && Geurim.Get("Eolgul/" + f.name + "_a")) { faced = true; who = f.name; }
         ear = gameObject.AddComponent<AudioSource>(); ear.playOnAwake = false; ear.spatialBlend = 1; ear.minDistance = 2.5f; ear.maxDistance = 14; ear.rolloffMode = AudioRolloffMode.Linear;
     }
 
@@ -126,7 +129,10 @@ public class Ip
         across = across.normalized; way = way.normalized; Put(p, r); for (int i = -1; i <= 1; i++) Put(p + across * r * .62f * i + way * r * (.42f - .16f * Mathf.Abs(i)), r * .56f);
     }
     void Put(Vector3 p, float r) { if (n >= 32) { for (int i = 1; i < 32; i++) at[i - 1] = at[i]; n = 31; } var q = t.InverseTransformPoint(p); at[n++] = new Vector4(q.x, q.y, q.z, r); Push(); }
-    void Push() { foreach (var m in mats) { m.SetVectorArray(At, at); m.SetFloat(Num, n); } }
+    // 먹힌 자리를 통째로 다시 적음. xyz는 물건 안 자리, w는 크기(세상 미터)
+    public void Geuri(IList<Vector4> p) { n = Mathf.Min(32, p.Count); for (int i = 0; i < n; i++) at[i] = p[i]; Push(); }
+    // 재질에 적으면 한꺼번에 그릴 때 딴 음식이랑 자국이 섞여서, 그릴 것마다 따로 적음
+    static MaterialPropertyBlock b; void Push() { b ??= new MaterialPropertyBlock(); foreach (var r in rs) if (r) { r.GetPropertyBlock(b); b.SetVectorArray(At, at); b.SetFloat(Num, n); r.SetPropertyBlock(b); } }
     // 다 먹었으면 원래 재질로
-    public void Back() { for (int i = 0; i < rs.Count; i++) if (rs[i]) rs[i].sharedMaterial = old[i]; foreach (var m in mats) if (m) Object.Destroy(m); }
+    public void Back() { for (int i = 0; i < rs.Count; i++) if (rs[i]) { rs[i].sharedMaterial = old[i]; rs[i].SetPropertyBlock(null); } foreach (var m in mats) if (m) Object.Destroy(m); }
 }

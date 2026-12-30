@@ -32,7 +32,7 @@ public static class BuildIyagi
     // 선 어른. 몸 가운데가 원점이라 발이 바닥에 닿게 올림. 표정이 넷뿐인 사람은 있는 걸로 나눠 씀
     static void Big(string n, string face)
     {
-        var f = BuildSuper.Folk(n, 0, 0, 0); f.name = n; f.seed = n.Sum(c => c) % 13 + .7f; f.wrist = n == "ajeo16" ? new Vector3(.175f, .772f, .026f) : n == "ajeo17" ? new Vector3(.239f, .837f, .028f) : new Vector3(.258f, .885f, .030f); f.transform.GetChild(0).localPosition += Vector3.up * .445f; var c = f.GetComponent<CapsuleCollider>(); if (c) { c.center = new Vector3(0, .86f, 0); c.height = 1.7f; c.radius = .28f; }
+        var f = BuildSuper.Folk(n, 0, 0, 0); f.name = n; f.seed = n.Sum(c => c) % 13 + .7f; f.wrist = n == "ajeo16" ? new Vector3(.175f, .772f, .026f) : n == "ajeo17" ? new Vector3(.239f, .837f, .028f) : n is "ajeo11" or "ajeo12" or "ajeo14" or "ajeo15" or "ajeo18" ? new Vector3(.232f, .885f, .030f) : new Vector3(.258f, .885f, .030f); f.transform.GetChild(0).localPosition += Vector3.up * .445f; var c = f.GetComponent<CapsuleCollider>(); if (c) { c.center = new Vector3(0, .86f, 0); c.height = 1.7f; c.radius = .28f; }
         Texture2D F(string s) => T($"Assets/Art/{face}/{face}_{s}.png"); var a = f.gameObject.AddComponent<Acting>(); a.folk = f; a.tall = 1.45f; a.faces = new[] { "F", "B", "F1", "F2", "F3", "F4", "F5" }.Select(s => F(s) ? F(s) : s == "F5" && F("F4") ? F("F4") : s == "F5" && F("F1") && !F("F3") ? F("F1") : F("F")).ToArray(); if (!a.faces[0]) Debug.LogError("표정 없음 " + n);
         foreach (var r in f.GetComponentsInChildren<Renderer>()) foreach (var m in r.sharedMaterials) if (m && m.HasProperty("_FaceMap")) { m.SetTexture("_FaceMap", a.faces[0]); m.SetTexture("_BlinkMap", a.faces[1]); EditorUtility.SetDirty(m); } f.transform.position = Vector3.zero; Save(f.gameObject, n);
     }

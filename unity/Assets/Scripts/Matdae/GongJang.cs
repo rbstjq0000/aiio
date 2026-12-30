@@ -130,13 +130,15 @@ public partial class Gongchaek
     // 연필로 하나 골라 동그라미 치기
     IEnumerator Choose(string what)
     {
-        now = "고르기"; over_ = -1; bool armed = false; Read_(.4f); talk.Hint("마우스", "연필", "왼쪽 단추", what); while (true)
+        now = "고르기"; over_ = -1; bool armed = false; Read_(.4f); talk.Hint("마우스", "연필 옮기기", "왼쪽 단추", what); while (true)
         {
             Move_(); Nib(false); int best = -1; float bd = 9; for (int i = 0; i < spots.Count; i++) { float d = (spots[i].p - cur).magnitude - spots[i].r; if (d < .004f && d < bd) { bd = d; best = i; } } if (best != over_) { over_ = best; if (best >= 0) { Snd("sagak", .22f, 1.5f); hud.Tag(spots[best].a, spots[best].b); if (spots[best].d != null) spots[best].d.sqV += 3; } else hud.Tag(); } for (int i = 0; i < spots.Count; i++) if (spots[i].d != null) { spots[i].d.leanTo = i == best ? .06f * Mathf.Sin(Time.time * 7) : 0; spots[i].d.walk = i == best ? .7f : 0; }
-            Peek(Time.deltaTime); if (!Held) armed = true; if (armed && Click) { if (best >= 0 && !spots[best].off) { picked = best; break; } if (best >= 0) { Snd("tuk", .3f, .7f); Say(1, "그건 아직 안 돼.", "거긴 못 가.", "안 된다니까."); } } yield return null;
+            Peek(Time.deltaTime); if (!Held) armed = true; if (armed && Click) { if (best >= 0 && !spots[best].off) { picked = best; break; } if (best >= 0) { Snd("tuk", .3f, .7f); Malhae(1, Mot(spots[best].a)); } } yield return null;
         }
         now = ""; var s = spots[picked]; var c = s.p; Snd("sagak", .6f); fading = false; for (float t = 0; t < .26f; t += Time.deltaTime) { float a = t / .26f * 7.2f, a0 = Mathf.Max(0, a - .9f); Vector2 P(float g) => c + new Vector2(Mathf.Cos(g + 1.8f), Mathf.Sin(g + 1.8f)) * (s.r * (1.04f + .02f * g)); over.Line(P(a0), P(a), .0011f, Lead, .85f, true); cur = P(a); Nib(true); yield return null; } hud.Tag(); if (s.d != null) { s.d.punch = 1; s.d.walk = 0; s.d.leanTo = 0; } yield return new WaitForSeconds(.12f);
     }
+    // 못 고르는 데를 눌렀을 때. 까닭마다 딴 말
+    string Mot(string a) => where == "무기점" ? "돈모자람" : where == "캐쉬샵" ? "샀음" : where == "오늘" ? "안그린데" : a == J.boss ? "잠김" : "종치겠다";
     void Clear_() { spots.Clear(); hud.Tag(); }
 
     // 덕배가 볼펜으로 그려 넣음. 선이 먼저 그어지고, 색이 칠해지고, 벌떡 일어남

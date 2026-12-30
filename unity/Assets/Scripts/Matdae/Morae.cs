@@ -8,7 +8,7 @@ using UnityEngine;
 public class Morae : Noli
 {
     public Material sandMat; public Material grainMat; MoraeRule.Tool tool = MoraeRule.Hands; public MoraeRule rule = new MoraeRule(); Sand sand; Mesh pile; Transform mound, twig; Vector3[] v, nm; float acc, hush; int turn; [HideInInspector] public Vector2 hand; [HideInInspector] public float sink, mine, had; float top, low, spill; Vector2 was, from; float miss = .5f; bool near; readonly System.Random rnd = new System.Random();
-    protected override string[] Hello => new[] { "나뭇가지 꽂아 놨다. 모래 뺏기 하자." }; protected override string[] Again => new[] { "또? 이번엔 살살 판다.", "모래 다시 쌓아 놨다." };
+    protected override string[] Hello => new[] { "야, 일로 와 봐. 나 모래 되게 높이 쌓았다.", "나 나뭇가지 좋은 거 주웠다. 이거 꽂고 하자." }; protected override string[] Again => new[] { "아까보다 더 높이 쌓았다. 앉아.", "가지 바꿨다. 아까 거는 너무 짧았잖아." };
     protected override float Big => 1.0f; protected override Vector3 Arm => new Vector3(.15f, -.13f, -.09f); protected override float Elbow => 2.4f; protected override Vector2 Bent => new Vector2(34, 26);
     static readonly Son.Pose Wall_ = new Son.Pose { i = new Vector3(12, 18, 9), m = new Vector3(14, 20, 10), r = new Vector3(16, 20, 11), p = new Vector3(17, 20, 11), t1 = new Vector3(-6, -8, -10), t2 = new Vector3(0, -6, -4), t3 = new Vector3(0, -4, -4) };
 
@@ -51,27 +51,27 @@ public class Morae : Noli
     protected override IEnumerator Match()
     {
         turn = Random.Range(0, 2); while (score[0] < Goal && score[1] < Goal) { yield return Round(); turn = 1 - turn; }
-        yield return Result(score[0] >= Goal ? 0 : 1, null, score[0] >= Goal ? new[] { "아 너무 많이 팠다.", "모래가 너무 말랐어." } : new[] { "많이 파니까 그렇지.", "나 이거 잘해." }); miss = Mathf.Clamp(miss + (score[0] >= Goal ? -.12f : .1f), .15f, .9f);
+        yield return Result(score[0] >= Goal ? 0 : 1, null, null); miss = Mathf.Clamp(miss + (score[0] >= Goal ? -.12f : .1f), .15f, .9f);
     }
     IEnumerator Round()
     {
-        near = false; phase = "쌓기"; sink = 0; Eye(false); me.Go(Acting.Squat); him.Go(Acting.Squat); Side(.6f); Look(W(new Vector3(0, .1f, 0))); New(); twig.gameObject.SetActive(true); StartCoroutine(Reach(him, W(new Vector3(.02f, .20f, 0)), .25f)); Snd("press", .4f, .8f); yield return new WaitForSeconds(.5f); StartCoroutine(Let(him)); Say(1, turn == 0 ? "너부터 긁어." : "내가 먼저 긁는다."); yield return new WaitForSeconds(.8f);
-        if (!met) { met = true; Say(1, "한 줌씩은 꼭 가져가야 된다."); } int w = turn; while (!rule.down) { if (w == 0) yield return Mine(); else yield return His(); w = 1 - w; } w = 1 - w; yield return Topple(w); score[1 - w]++; Count(); yield return new WaitForSeconds(.7f);
+        near = false; phase = "쌓기"; sink = 0; Eye(false); me.Go(Acting.Squat); him.Go(Acting.Squat); Side(.6f); Look(W(new Vector3(0, .1f, 0))); New(); twig.gameObject.SetActive(true); StartCoroutine(Reach(him, W(new Vector3(.02f, .20f, 0)), .25f)); Snd("press", .4f, .8f); yield return new WaitForSeconds(.5f); StartCoroutine(Let(him)); Malhae(1, turn == 0 ? "너먼저" : "나먼저", true); yield return new WaitForSeconds(.8f);
+        met = true; int w = turn; while (!rule.down) { if (w == 0) yield return Mine(); else yield return His(); w = 1 - w; } w = 1 - w; yield return Topple(w); score[1 - w]++; Count(); yield return new WaitForSeconds(.7f);
     }
     void Eyes(float sec) { Eye(true); cam.To(new Vector3(-.44f, .350f, 0), new Vector3(-.10f, .02f, 0), 55, sec, .10f); }
 
     IEnumerator Mine()
     {
-        phase = "0파기"; Eyes(.5f); had = rule.Pile(0); mine = 0; sink = 0; hand = was = new Vector2(-.15f, 0); up_ = .2f; float need = rule.Need; tool = MoraeRule.Hands; talk.Hint("왼쪽 단추", "누르고 내 쪽으로 끌기", "휠", "손가락 하나로"); bool armed = false, told = false, dug = false; float t = 0;
+        phase = "0파기"; Eyes(.5f); had = rule.Pile(0); mine = 0; sink = 0; hand = was = new Vector2(-.15f, 0); up_ = .2f; float need = rule.Need; tool = MoraeRule.Hands; talk.Hint("누른 채 당기기", "모래 긁기", "휠", "손 바꾸기"); bool armed = false, told = false, dug = false, said = false; float t = 0, idle = 0;
         while (!rule.down)
         {
-            float dt = Time.deltaTime; t += dt; if (!Held) armed = true; bool dig = armed && Held; if (!dig && sink <= 0 && Pad.Wheel != 0) { tool = tool.hands ? MoraeRule.Finger : MoraeRule.Hands; Snd("tok", .25f, 1.3f); hud.Tag(tool.hands ? "두 손" : "손가락 하나", tool.hands ? "왕창" : "살살"); StartCoroutine(After(.9f, () => hud.Tag())); } if (dig && sink <= 0) { from = was = hand; top = rule.High(hand); low = MoraeRule.LowAt(top, 0, tool); Snd("press", .35f, 1.5f); sand.Spray(On(hand, .004f), .05f, Vector3.up * .15f, .2f, 18); } if (!dig && sink > .9f) { spill = .35f; dug = true; }
+            float dt = Time.deltaTime; t += dt; if (!Held) armed = true; bool dig = armed && Held; if (!dig && sink <= 0 && Pad.Wheel != 0) { tool = tool.hands ? MoraeRule.Finger : MoraeRule.Hands; Snd("tok", .25f, 1.3f); hud.Tag(tool.hands ? "두 손" : "손가락 하나"); StartCoroutine(After(.9f, () => hud.Tag())); } if (dig && sink <= 0) { from = was = hand; top = rule.High(hand); low = MoraeRule.LowAt(top, 0, tool); Snd("press", .35f, 1.5f); sand.Spray(On(hand, .004f), .05f, Vector3.up * .15f, .2f, 18); } if (!dig && sink > .9f) { spill = .35f; dug = true; }
             var m = Slide2(hand, Mathf.Max(.01f, rule.High(hand)), Pad.Stroke()) * (dig ? Jjon.Heavy(.45f + .35f * Mathf.Max(0, mine)) : 1); hand += Vector2.ClampMagnitude(m, (dig ? .62f : 4) * dt); hand = new Vector2(Mathf.Clamp(hand.x, -.275f, .015f), Mathf.Clamp(hand.y, -.13f, .13f)); if (dig) hand.x = Mathf.Min(hand.x, was.x + .002f);
             sink = Mathf.MoveTowards(sink, dig ? 1 : 0, dt * (dig ? 8 : 5)); Hands(dt); mine = rule.Pile(0) - had; if (rule.Risk > .7f) cam.Shake(.010f);
-            if (!dig && sink <= 0 && dug) { if (mine >= need) break; if (!told) { told = true; hud.Tag("더 가져가야 됨", tool.hands ? "내 앞까지 끌어오기" : "조금만 더"); Snd("tok", .3f, .8f); } } if (mine >= need && told) { told = false; hud.Tag(); } yield return null;
+            if (!dig && sink <= 0 && dug) { if (mine >= need) break; idle += dt; if (!told) { told = true; Snd("tok", .3f, .8f); } if (idle > 1.1f && !said) { said = true; Malhae(1, "덜가져감", true); } } else idle = 0; yield return null;
         }
         hud.Tag(); talk.Hint(); last = $"나 {mine:0.0}줌, 버팀 {rule.Hold:0.00}, 기움 {rule.tilt.magnitude:0.0}"; float wait = 0; while (!rule.down && wait < 1.6f && (wait < .35f || !rule.Quiet)) { wait += Time.deltaTime; sink = Mathf.MoveTowards(sink, 0, Time.deltaTime * 5); hand.x = Mathf.MoveTowards(hand.x, -.27f, Time.deltaTime * .2f); Hands(Time.deltaTime); yield return null; }
-        if (rule.down) yield break; if (mine > 2.4f) Say(1, "야, 많이도 가져가네.", "간 크다."); else if (rule.Risk > .6f) Say(1, "어어, 넘어간다.", "숨 쉬지 마."); hud.Tag(mine > 2.4f ? "왕창" : mine > 1.2f ? "두둑이" : "살짝", $"{mine:0.0}줌"); yield return new WaitForSeconds(.35f); hud.Tag();
+        if (rule.down) yield break; if (mine > 2.4f) Malhae(1, "많이가져감"); else if (rule.Risk > .6f) { int k = Random.value < .4f ? 0 : 1; Malhae(k, k == 0 ? "아슬" : "남아슬"); } yield return new WaitForSeconds(.35f);
     }
     Vector3 On(Vector2 p, float up = 0) => new Vector3(p.x, rule.High(p) + up, p.y);
 
@@ -90,7 +90,7 @@ public class Morae : Noli
             Think(1); float t = 0; while (!Ready || t < (tries == 0 ? .7f : .25f)) { t += Time.deltaTime; yield return null; } hand = was = Best(1 - miss * .8f, 1); if (tries > 0) hand.x = was.x = Mathf.Max(.045f, hand.x - .02f); StartCoroutine(Reach(him, Palm_(1), .28f)); him.reach2 = Palm_(-1); for (float x = 0; x < .3f; x += Time.deltaTime) { him.reachW2 = x / .3f; yield return null; }
             from = hand; top = rule.High(hand); low = MoraeRule.LowAt(top, 0, tool); phase = "1파기"; Snd("press", .3f, 1.4f); float v = 0; while (!rule.down && hand.x < .285f) { float dt = Time.deltaTime; sink = Mathf.MoveTowards(sink, 1, dt * 8); v = Mathf.MoveTowards(v, .34f, dt * 1.2f); if (sink > .9f) hand.x += v * dt; him.reachW = him.reachW2 = 1; him.reach = Palm_(1); him.reach2 = Palm_(-1); mine = rule.Pile(1) - had; if (mine > 2.0f && hand.x > .20f) break; yield return null; } spill = .3f; phase = "1보기"; sink = 0; for (float x = 0; x < .2f; x += Time.deltaTime) { him.reach += Vector3.up * .3f * Time.deltaTime; him.reach2 += Vector3.up * .3f * Time.deltaTime; yield return null; } mine = rule.Pile(1) - had;
         } while (!rule.down && mine < rule.Need && ++tries < 4);
-        last = $"덕배 {mine:0.0}줌, 버팀 {rule.Hold:0.00}, 기움 {rule.tilt.magnitude:0.0}"; StartCoroutine(Let(him)); for (float x = 1; x > 0; x -= Time.deltaTime * 4) { him.reachW2 = x; yield return null; } him.reachW2 = 0; him.Go(Acting.Squat); float wait = 0; while (!rule.down && wait < 1.4f && (wait < .2f || !rule.Quiet)) { wait += Time.deltaTime; yield return null; } if (!rule.down && rule.Risk > .5f) Say(1, "후. 니 차례.", "이제 너 큰일 났다."); him.Face(0); near = false;
+        last = $"덕배 {mine:0.0}줌, 버팀 {rule.Hold:0.00}, 기움 {rule.tilt.magnitude:0.0}"; StartCoroutine(Let(him)); for (float x = 1; x > 0; x -= Time.deltaTime * 4) { him.reachW2 = x; yield return null; } him.reachW2 = 0; him.Go(Acting.Squat); float wait = 0; while (!rule.down && wait < 1.4f && (wait < .2f || !rule.Quiet)) { wait += Time.deltaTime; yield return null; } if (!rule.down && rule.Risk > .5f && Random.value < .7f) Malhae(1, "넘김"); him.Face(0); near = false;
     }
     Vector3 Palm_(int s) { var e = MoraeRule.Edge(hand, s * .5f, 1, MoraeRule.Hands); return W(new Vector3(e.x, Mathf.Max(.02f, (sink > .5f ? low : rule.High(e)) + .028f), e.y)); }
 
@@ -99,7 +99,7 @@ public class Morae : Noli
     {
         phase = "쓰러짐"; talk.Hint(); hud.Tag(); him.reachW2 = 0; Eye(false); near = true; cam.To(new Vector3(-.10f, .30f, -.62f), new Vector3(0, .13f, 0), 36, .12f); pace = .35f; Body(w).Face(3); Snd("whoosh", .5f, .6f); var d = rule.tilt.sqrMagnitude > .01f ? rule.tilt.normalized : Vector2.right; float a = Mathf.Clamp(rule.tilt.magnitude, 4, 20), va = 20; float lie = 90 - Mathf.Atan2(rule.High(d * .20f), .20f) * Mathf.Rad2Deg;
         while (a < lie) { float dt = Time.deltaTime; va += 520 * Mathf.Sin(Mathf.Max(8, a) * Mathf.Deg2Rad) * dt; a = Mathf.Min(lie, a + va * dt); twig.localPosition = Vector3.Lerp(new Vector3(0, .018f, 0), On(d * .02f, .004f), a / lie); twig.localRotation = Quaternion.AngleAxis(a, new Vector3(d.y, 0, -d.x)); yield return null; }
-        for (int i = 0; i < 9; i++) { var p = d * (.04f + i * .033f); sand.Spray(On(p, .004f), .012f, new Vector3(d.x * .1f, .55f, d.y * .1f), .45f, 26); } Snd("tok", .8f, .7f); Snd("rustle", .5f, .8f); puffs.Dust(d * .2f, .5f, 10); cam.Shake(.35f); Rumble(.6f, .15f); pace = 1; hud.Big("", 1.1f, w == 1 ? Gold : Pale); near = false; Say(1, w == 0 ? "니가 했다! 내가 봤어!" : "아, 저절로 무너졌어!"); if (w == 1) him.Face(4); yield return new WaitForSeconds(1.2f);
+        for (int i = 0; i < 9; i++) { var p = d * (.04f + i * .033f); sand.Spray(On(p, .004f), .012f, new Vector3(d.x * .1f, .55f, d.y * .1f), .45f, 26); } Snd("tok", .8f, .7f); Snd("rustle", .5f, .8f); puffs.Dust(d * .2f, .5f, 10); cam.Shake(.35f); Rumble(.6f, .15f); pace = 1; near = false; { int k = Random.value < .35f ? 0 : 1; Malhae(k, k == w ? "쓰러뜨림" : "남쓰러뜨림", true); } if (w == 1) him.Face(4); yield return new WaitForSeconds(1.2f);
     }
     protected override void Wipe() { sink = spill = 0; near = false; think = null; tool = MoraeRule.Hands; hud.Tag(); him.reachW2 = 0; if (sand != null) New(); }
 
