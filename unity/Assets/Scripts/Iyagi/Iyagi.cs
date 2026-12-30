@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 // 이야기 글은 여기에 안 적음. 켜지는 건 IYAGI로 뽑은 파일이거나 -iyagi를 붙였을 때만
 public partial class Iyagi : MonoBehaviour
 {
-    public static Iyagi one; public static bool game; public static Baeu me; public static readonly List<Baeu> All = new List<Baeu>(); public static bool bot, fast; public static float skill = .6f;      // bot은 시험(저절로 넘기고 걷고 둠)
+    public static Iyagi one; public static bool game; public static Baeu me; public static readonly List<Baeu> All = new List<Baeu>(); public static bool bot, fast; public static float skill = .6f; public static bool son; public static bool gil => bot && !son; public static Vector3 aim; public static int aimF; public static void Aim(Vector3 p) { aim = p; aimF = Time.frameCount; } public bool can_; public bool Mine => free; public bool Manjim => free && !gil && boy && boy.walk.busy;      // son은 시험이라도 걷기, E, 고르기를 진짜 자판으로. aim은 지금 갈 데, can_은 눌러서 말을 넘길 수 있을 때. bot은 시험(저절로 넘기고 걷고 둠)
     public IyUi ui; public IyCam eye; public Toucher boy; public string scene = "", file = "", label = ""; public readonly Dictionary<string, string> var = new Dictionary<string, string>(); readonly Dictionary<string, Vector3> voice = new Dictionary<string, Vector3>(); readonly Dictionary<string, int> met = new Dictionary<string, int>();
     string[] lines = new string[0]; readonly Dictionary<string, int> at = new Dictionary<string, int>(); readonly Stack<int> back = new Stack<int>(); int pc; public string Where_ => scene; public string Where => $"{file}:{pc}"; bool free, quiet_, black; AudioSource ear, mouth; readonly List<Baeu> pending = new List<Baeu>(); Baeu last, before;
 
@@ -22,7 +22,7 @@ public partial class Iyagi : MonoBehaviour
         foreach (var a in System.Environment.GetCommandLineArgs()) on |= a == "-iyagi"; if (!on || !Resources.Load<TextAsset>("Iyagi/01")) return; one = new GameObject("이야기").AddComponent<Iyagi>(); DontDestroyOnLoad(one.gameObject); FolkAnim.real = true;
     }
 
-    void Awake() { ui = IyUi.Make(transform); eye = gameObject.AddComponent<IyCam>(); ear = Src(); mouth = Src(); ui.DarkCut(true); black = true; FollowCam.thin = Nunal.Far; }
+    void Awake() { ui = IyUi.Make(transform); eye = gameObject.AddComponent<IyCam>(); ear = Src(); mouth = Src(); ui.DarkCut(true); black = true; FollowCam.thin = Nunal.Far; FollowCam.tight = p => Nunal.Near(p, .26f); }
     AudioSource Src() { var a = gameObject.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 0; return a; }
     IEnumerator Start()
     {
@@ -47,17 +47,24 @@ public partial class Iyagi : MonoBehaviour
         if (!Load(f)) yield break; pc = l != "" && at.TryGetValue(l, out int i) ? i : 0; back.Clear(); over = false; fresh = true;
         while (!over && pc < lines.Length)
         {
-            var s = lines[pc++]; if (s == "" || s[0] == '#' || s[0] == '|') continue; if (s.StartsWith("==")) { label = s.Substring(2).Trim(); if (label == until || file + ":" + label == until) yield break; continue; }
+            var s = lines[pc++]; if (s == "" || s[0] == '#' || s[0] == '|') continue; if (s.StartsWith("==")) { label = s.Substring(2).Trim(); Saw(label); if (label == until || file + ":" + label == until) yield break; continue; }
             if (s[0] == '@') { var c = s.Substring(1); if (!c.StartsWith("걸어") && pending.Count > 0) yield return Arrive(); var e = Do(c); if (e != null) yield return e; } else { if (pending.Count > 0) yield return Arrive(); yield return Speak(s); }
         }
     }
     bool over; IEnumerator Arrive() { for (float t = 0; t < 12; t += Time.deltaTime) { bool go = false; foreach (var b in pending) go |= b && b.isActiveAndEnabled && (b.Going || ins.Contains(b)); if (!go) break; yield return null; } pending.Clear(); }
-    void Jump(string l) { if (at.TryGetValue(l, out int i)) pc = i + 1; else Note("라벨 없음 " + l); }
+    void Jump(string l) { if (at.TryGetValue(l, out int i)) { pc = i + 1; Saw(l); } else Note("라벨 없음 " + l); }
+    // 시험이 지나간 토막을 적어 둠. 한 번도 안 지나간 데를 찾으려고
+    void Saw(string l)
+    {
+#if MAKCHA_TEST
+        if (bot) IyTest.Saw(file + ":" + l);
+#endif
+    }
     // 놀이가 도는 중에 대본 한 토막을 빌려 씀. 다음 "=="나 "@되돌아"에서 끝나고, 보던 자리는 그대로 둠. 단추로 말을 못 넘김(놀이 단추랑 겹쳐서)
     [System.NonSerialized] public bool parting; public bool Lab(string l) => !string.IsNullOrEmpty(l) && at.ContainsKey(l);
     public IEnumerator Part(string l)
     {
-        while (parting) yield return null; if (!Lab(l)) yield break; parting = true; int keep = pc; pc = at[l] + 1; while (pc < lines.Length)
+        while (parting) yield return null; if (!Lab(l)) yield break; parting = true; Saw(l); int keep = pc; pc = at[l] + 1; while (pc < lines.Length)
         {
             var s = lines[pc++]; if (s == "" || s[0] == '#' || s[0] == '|') continue; if (s.StartsWith("==") || s.StartsWith("@되돌아")) break; var e = s[0] == '@' ? Do(s.Substring(1)) : Speak(s); if (e != null) yield return e;
         }
@@ -116,7 +123,7 @@ public partial class Iyagi : MonoBehaviour
         var to = nb && nb != s && nb.isActiveAndEnabled ? nb : before && before != s && before.isActiveAndEnabled ? before : s != me ? me : null; if (to) { s.Look(to); if (!free && !s.Going && !s.follow && s.body == "") { var d = to.transform.position - s.transform.position; d.y = 0; float a = Vector3.SignedAngle(s.transform.forward, d, Vector3.up); if (d.sqrMagnitude > .04f && Mathf.Abs(a) > 66) s.Turn(s.transform.eulerAngles.y + a - Mathf.Sign(a) * 26); } }
     }
     // 다 읽을 때까지. 단추나 E로 넘김
-    IEnumerator Wait(float sec, bool skip) { float t = 0; if (bot && fast) sec = Mathf.Min(sec, .30f); while (t < sec) { t += Real.Dt; if (skip && t > .22f && !Meomchum.On && !(game && parting) && (Pad.Click || Pad.Use)) { ui.Hush(.05f); break; } yield return null; } }
+    IEnumerator Wait(float sec, bool skip) { float t = 0; if (bot && fast) sec = Mathf.Min(sec, .30f); can_ = skip; while (t < sec) { t += Real.Dt; if (skip && t > .22f && !Meomchum.On && !(game && parting) && (Pad.Click || Pad.Use)) { ui.Hush(.05f); break; } yield return null; } can_ = false; }
 
     // ── 명령 ──
     IEnumerator Do(string c)
@@ -145,8 +152,8 @@ public partial class Iyagi : MonoBehaviour
             case "돌아": { var b = Find(A(0)); if (b) { if (Num(A(1))) b.Turn(F(A(1))); else { var o = Find(A(1)); if (o) { var d = o.transform.position - b.transform.position; b.Turn(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); b.Look(o); } } } return null; }
             case "봐": { var b = Find(A(0)); if (b) { if (A(1) == "아래") b.Look(b.transform.position + b.transform.forward * .7f); else if (Num(A(1))) b.Look(new Vector3(F(A(1)), F(A(2)), F(A(3)))); else b.Look(Find(A(1))); b.Pin(); } return null; }
             case "몸": { if (black) momed = Time.time; var b = Find(A(0)); if (b) { if (Num(A(2))) { b.Put(P(2), F(A(4))); } if (A(1) is "의자" or "필기") Anchi(b, A(1) == "필기"); b.Body(A(1) == "서기" ? "" : A(1)); Mom(b, A(1)); } return null; }
-            case "풀어": Free(); return null;
-            case "잡아": Lock(); eye.Hold(); return null;
+            case "풀어": if (r != "") { var u = Find(r); if (u) { u.Halt(); u.Rise(); if (u.act) u.act.Off(); } return null; } Free(); return null;      // 이름을 적으면 그 애만 자세를 풂
+            case "잡아": return Jabeum();
             case "앞장": { var b = Find(A(0)); if (b) { b.Lead(P(1), A(3) == "뜀"); goal = P(1); leader = b; if (free) eye.Toward(goal); } return null; }
             case "따라": for (int n = 0; n < a.Length; n++) { var b = Find(a[n]); if (b) b.Follow(me, n); } return null;
             case "할일": ui.Task(r); return null;
@@ -188,7 +195,7 @@ public partial class Iyagi : MonoBehaviour
     {
         int i = e.IndexOfAny(new[] { '=', '>', '<' }); if (i < 0) { Note("못 읽음 만약 " + e); return; } float v = N(e.Substring(0, i)), w = F(e.Substring(i + 1)); bool y = e[i] == '=' ? Mathf.Abs(v - w) < .001f : e[i] == '>' ? v > w : v < w; if (y) Jump(l);
     }
-    IEnumerator Choose(string[] s) { Set("고름", 0); yield return ui.Pick(s, bot ? () => picks++ % s.Length : (System.Func<int>)null); Set("고름", ui.picked); } public int picks;
+    IEnumerator Choose(string[] s) { Set("고름", 0); yield return ui.Pick(s, gil ? () => picks++ % s.Length : (System.Func<int>)null); Set("고름", ui.picked); } public int picks;
     void Cut(string[] a)
     {
         if (a.Length >= 7 && Num(a[0])) { eye.Fix(new Vector3(F(a[0]), F(a[1]), F(a[2])), new Vector3(F(a[3]), F(a[4]), F(a[5])), F(a[6])); return; } if (a.Length == 0) return; if (a[0] == "뒤") { eye.Back(); return; } if (a.Length == 1 && var.TryGetValue("컷" + a[0], out var cut)) { Cut(cut.Split('/')); return; }      // @둠 컷이름 x/y/z/x/y/z/화각
@@ -206,9 +213,10 @@ public partial class Iyagi : MonoBehaviour
         foreach (var o in FindObjectsByType<Orak>(FindObjectsSortMode.None)) o.Alone(); foreach (var o in FindObjectsByType<Anja>(FindObjectsInactive.Include, FindObjectsSortMode.None)) o.Alone(); if (s == "Jip") Appa(false); if (s == "Mun") ByeongSang(false); if (s == "Gyo") Nalja(); foreach (var r in FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None)) if (r.name == "먼지") r.maxParticleSize = .005f; tong = null;
         Shut(); Lock(); me.Put(new Vector3(x, boy.transform.position.y, z), yaw); boy.body.look = null; eye.Bind(boy.cam); boy.cam.yaw = yaw; boy.cam.pitch = 14; boy.cam.Jump(); gwon = null; his_.Clear(); ui.Gwon(0, false); ui.TongShow(N("통"), var.ContainsKey("통")); Dress(); Dalryeok(); deun = null; deunN = ""; if (var.TryGetValue("든것", out var de) && de != "") Deulgi("나", de); for (int i = 0; i < 3; i++) yield return null; fresh = gat = false; ins.Clear();
     }
-    // 아무나 다 만지면 이야기가 꼬이니 놀이랑 길목, 돈 드는 것은 닫아 둠
-    readonly List<Thing> kept = new List<Thing>(); void Shut() { kept.Clear(); every.Clear(); every.AddRange(boy.things); foreach (var t in boy.things) if (t && !(t is Duel or Road or Ddak or Jari or Orak or Inhyung or Cabinet or IceBox) && Ok_(t.word)) kept.Add(t); boy.things = kept.ToArray(); }
-    static bool Ok_(string w) { foreach (var q in new[] { "달력", "돈", "저금", "전화", "뽑기", "사기", "슬러시", "떡", "비디오", "자판기", "노래", "스티커", "두더지", "콩콩", "주먹", "컵라면", "병아리", "방방", "소독차", "킥보드", "인형", "목마", "말 타기", "돗자리", "풍선", "솜사탕", "번데기", "모금" }) if (w.Contains(q)) return false; return true; }
+    // 아무거나 다 만지면 이야기가 꼬이니, 혼자 잠깐 하고 끝나는 것만 열어 둠. 돈 드는 건 대본의 @열기로만
+    readonly List<Thing> kept = new List<Thing>(); void Shut() { kept.Clear(); every.Clear(); every.AddRange(boy.things); foreach (var t in boy.things) if (t && Ok_(t)) kept.Add(t); boy.things = kept.ToArray(); only = false; }
+    static bool Ok_(Thing t) => t is Bench or Bottle or Baeng or Geune or Mikkeum or Cheol or Gureum or Neul or Tire or Togwan or Mok or Sudo or Pul or Beolle or Seon or BukCh or Bbang or Sseu || t is Jit && System.Array.Exists(Jamkkan, w => t.word.Contains(w));
+    static readonly string[] Jamkkan = { "효자손", "손 씻기", "급식표", "시간표", "상장", "가족사진", "키 재기", "보리차", "초인종", "우편함", "사방치기", "알림 보기", "벽보", "칠판 보기", "포스터", "차림표", "대여료" };
 
     Baeu Enlist(Baeu b) { if (!All.Contains(b)) All.Add(b); return b; }
     public static void Off(Baeu b) { if (!b) return; All.Remove(b); if (b.spawned) Destroy(b.gameObject); else b.gameObject.SetActive(false); }
@@ -254,36 +262,42 @@ public partial class Iyagi : MonoBehaviour
     }
 
     // ── 몸을 맡기고 돌려받기 ──
-    public void Lock() { if (!boy) { free = false; return; } free = false; boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; boy.talk.Hint(); ui.Keys(); }
-    public void Free() { if (!boy) return; bool was = free; free = true; me.Halt(); me.Look((Baeu)null); me.Rise(); var act = me.act; if (act) act.Off(); boy.GetComponent<CharacterController>().enabled = true; boy.walk.busy = false; boy.things = kept.ToArray(); if (!was) eye.Free(me.transform.eulerAngles.y); }
+    // 갈 데나 말 걸 사람이 가까우면 딴 물건은 E로 안 잡히게 함. 물건을 만지는 중이면 아직 아님
+    bool only; static readonly Thing[] Eopseum = new Thing[0]; bool Bin => gil || !boy.walk.busy;
+    bool Ne(bool near, bool around = false) { around |= near; if (around != only && !gil) { only = around; boy.things = around ? Eopseum : kept.ToArray(); } return near && Bin; }
+    public void Lock() { if (!boy) { free = false; return; } if (Meok.one && Meok.one.Busy) Meok.one.Stop(); if (Loose.held) Loose.held.Fall(); free = false; boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; boy.talk.Hint(); ui.Keys(); }
+    public void Free() { if (!boy) return; bool was = free; free = true; me.Halt(); me.Look((Baeu)null); me.Rise(); var act = me.act; if (act) act.Off(); boy.GetComponent<CharacterController>().enabled = true; boy.walk.busy = false; boy.things = kept.ToArray(); only = false; if (!was || eye.Shooting) eye.Free(me.transform.eulerAngles.y); }
 
     // 내가 거기까지 갈 때까지
     IEnumerator Reach(Vector3 to, float r, bool mark)
     {
-        if (!free) Free(); if (mark) eye.Toward(to); goal = to; float t = 0; Set("먼저", 0); if (bot) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(to, null, leader && leader.lead); }
+        if (!free) Free(); if (mark) eye.Toward(to); goal = to; float t = 0; Set("먼저", 0); if (gil) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(to, null, leader && leader.lead); }
         while (true)
         {
-            var d = me.transform.position - to; d.y = 0; if (d.magnitude < r) break; t += Time.deltaTime; if (mark && !bot) boy.talk.Mark(to + Vector3.up * 1.25f, "", "여기"); ui.Way(to + Vector3.up * .9f, t > 6 || mark ? 1 : 0); if (bot && t > 40) { Note($"못 감 {file}:{pc} {to} 지금 {me.transform.position}"); me.Put(to, 0); break; } if (bot && !me.Going) me.Go(to, null, true); yield return null;
+            var d = me.transform.position - to; d.y = 0; if (d.magnitude < r && Bin) break; t += Time.deltaTime; if (mark && !gil) boy.talk.Mark(to + Vector3.up * 1.25f, "", "여기"); ui.Way(to + Vector3.up * .9f, t > 6 || mark ? 1 : 0); if (gil && t > 40) { Note($"못 감 {file}:{pc} {to} 지금 {me.transform.position}"); me.Put(to, 0); break; } if (gil && !me.Going) me.Go(to, null, true); yield return null;
         }
-        ui.Way(default, 0); walkT += t; if (leader && leader.lead && leader.Going) Set("먼저", 1); if (bot) { me.Halt(); } ui.Task("");
+        ui.Way(default, 0); walkT += t; if (leader && leader.lead && leader.Going) Set("먼저", 1); if (gil) { me.Halt(); } ui.Task("");
     }
     [System.NonSerialized] public float walkT;
     IEnumerator Till(Baeu b) { for (float t = 0; t < 14 && b && (b.Going || ins.Contains(b)); t += Time.deltaTime) yield return null; }
     IEnumerator Meet(Baeu b)
     {
-        if (!b) yield break; if (!free) Free(); eye.Toward(b.transform.position); float t = 0; if (bot) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(b.transform.position + b.transform.forward * -.75f, null); }
-        while (true) { var d = b.transform.position - me.transform.position; d.y = 0; t += Time.deltaTime; bool near = d.magnitude < 1.45f; if (near) { boy.talk.Mark(b.Top + Vector3.up * .30f, "E", "말 걸기"); if (Pad.Use || bot && t > 1) break; } ui.Way(b.Top, t > 6 && !near ? 1 : 0); if (bot && t > 25) { Note("못 만남 " + b.who); break; } yield return null; }
+        if (!b) yield break; if (!free) Free(); eye.Toward(b.transform.position); float t = 0; if (gil) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(b.transform.position + b.transform.forward * -.75f, null); }
+        while (true) { var d = b.transform.position - me.transform.position; d.y = 0; t += Time.deltaTime; bool near = Ne(d.magnitude < 1.45f, d.magnitude < 2.4f); if (near) { boy.talk.Mark(b.Top + Vector3.up * .30f, "E", "말 걸기"); if (Pad.Use || gil && t > 1) break; } ui.Way(b.Top, t > 6 && !near ? 1 : 0); if (gil && t > 25) { Note("못 만남 " + b.who); break; } yield return null; }
         ui.Way(default, 0); walkT += t; Lock(); var q = b.transform.position - me.transform.position; me.Halt(); me.Turn(Mathf.Atan2(q.x, q.z) * Mathf.Rad2Deg); me.Look(b); eye.Hold(); ui.Task("");
     }
 
     // ── 저장 ──
     void Save(string l)
     {
-        string f = file; int i = l.IndexOf(':'); if (i > 0) { f = l.Substring(0, i); l = l.Substring(i + 1); } Purse_ = Purse.Won; var s = new System.Text.StringBuilder(); foreach (var q in var) s.Append(q.Key).Append('=').Append(q.Value).Append(';'); if (bot) return; PlayerPrefs.SetString("이야기.자리", f + ":" + l); PlayerPrefs.SetString("이야기.변수", s.ToString()); PlayerPrefs.SetInt("이야기.용돈", Purse_); PlayerPrefs.Save();
+        string f = file; int i = l.IndexOf(':'); if (i > 0) { f = l.Substring(0, i); l = l.Substring(i + 1); } Purse_ = Purse.Won; var s = new System.Text.StringBuilder(); foreach (var q in var) s.Append(q.Key).Append('=').Append(q.Value).Append(';'); PlayerPrefs.SetString(Ki("자리"), f + ":" + l); PlayerPrefs.SetString(Ki("변수"), s.ToString()); PlayerPrefs.SetInt(Ki("용돈"), Purse_); PlayerPrefs.Save();
     }
-    int Purse_; public static bool Saved => PlayerPrefs.GetString("이야기.자리", "") != "";
-    public (string, string) Restore() { var.Clear(); foreach (var q in PlayerPrefs.GetString("이야기.변수", "").Split(';')) { int i = q.IndexOf('='); if (i > 0) var[q.Substring(0, i)] = q.Substring(i + 1); } Purse.Money(PlayerPrefs.GetInt("이야기.용돈", 200) - Purse.Won); var s = PlayerPrefs.GetString("이야기.자리", "01:").Split(':'); return (s[0], s.Length > 1 ? s[1] : ""); }
+    static string Ki(string s) => (bot ? "시험이야기." : "이야기.") + s;      // 시험은 딴 이름으로 저장해서 하던 데를 안 건드림
+    int Purse_; public static bool Saved => PlayerPrefs.GetString(Ki("자리"), "") != "";
+    public (string, string) Restore() { var.Clear(); foreach (var q in PlayerPrefs.GetString(Ki("변수"), "").Split(';')) { int i = q.IndexOf('='); if (i > 0) var[q.Substring(0, i)] = q.Substring(i + 1); } Purse.Money(PlayerPrefs.GetInt(Ki("용돈"), 200) - Purse.Won); var s = PlayerPrefs.GetString(Ki("자리"), "01:").Split(':'); return (s[0], s.Length > 1 ? s[1] : ""); }
     IEnumerator Next(string f) { over = false; Load(f); pc = 0; label = ""; yield break; }
 
-    void Update() { for (int i = All.Count - 1; i >= 0; i--) { var b = All[i]; if (!b) { All.RemoveAt(i); continue; } if (b.gone && !b.Going) { Off(b); } } }
+    // 물건을 만지는 중에 이야기가 이어질 차례면 손을 떼게 하고, 몸이 돌아온 다음에 잡음
+    IEnumerator Jabeum() { for (float t = 0; free && !gil && boy && boy.walk.busy && t < 20; t += Time.deltaTime) { Pad.geuman = t > .15f && (int)(t * 6) % 2 == 0; yield return null; } Pad.geuman = false; Lock(); eye.Hold(); }
+    void Update() { if (boy && !free && !game && !boy.walk.busy) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; } if (gwon && boy) { bool on = !(Manjim && boy.cam.shooting); if (gwon.gameObject.activeSelf != on) gwon.gameObject.SetActive(on); } for (int i = All.Count - 1; i >= 0; i--) { var b = All[i]; if (!b) { All.RemoveAt(i); continue; } if (b.gone && !b.Going) { Off(b); } } }
 }

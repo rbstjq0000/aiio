@@ -28,8 +28,8 @@ public partial class Iyagi
             case "손님": { var b = Find(who); var q = Pcd(who == "큰형" ? .50f : -.44f); if (q) q.Sonnim(b); break; }      // 옆자리에서 게임하는 사람
             case "일어남": foreach (var q in FindObjectsByType<Orak>(FindObjectsSortMode.None)) if (q.sonnim && q.sonnim.who == who) q.Sonnim(null); break;
             case "앉기":
-                if (!free) Free(); eye.Toward(o.Mark); float t = 0; if (bot) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(o.stand, null); }
-                while (true) { t += Time.deltaTime; bool near = o.Far(me.transform.position) < .85f; if (near) { boy.talk.Mark(o.Mark, "E", "앉기"); if (Pad.Use || bot && t > 2 && !me.Going) break; } ui.Way(o.Mark, t > 5 && !near ? 1 : 0); if (bot && t > 25) { Note("컴퓨터까지 못 감"); break; } yield return null; }
+                if (!free) Free(); eye.Toward(o.Mark); float t = 0; if (gil) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(o.stand, null); }
+                while (true) { t += Time.deltaTime; bool near = Ne(o.Far(me.transform.position) < .85f); if (near) { boy.talk.Mark(o.Mark, "E", "앉기"); if (Pad.Use || gil && t > 2 && !me.Going) break; } ui.Way(o.Mark, t > 5 && !near ? 1 : 0); if (gil && t > 25) { Note("컴퓨터까지 못 감"); break; } yield return null; }
                 walkT += t; ui.Way(default, 0); Lock(); me.Halt(); ui.Task(""); yield return Fade(true, .25f); Jarijapgi(o, "나"); Sfx.Play(ear, "creak", .16f, 1.3f); break;
             default: Note("모르는 말 컴퓨터 " + how); break;
         }
@@ -57,13 +57,13 @@ public partial class Iyagi
         {
             yield return null; float dt = Mathf.Min(Time.deltaTime, .05f); t += dt; chat -= dt; bool play = g.mode == Pan.Mode.Play; if (t > (na ? 8 : 10)) ui.Keys();
             // 내 손이나 내 입
-            if (na) { if (!bot) { pend.move = Pad.Move; pend.a = Pad.Hit; pend.ad |= Pad.Click; pend.bd |= Pad.Again; } }
+            if (na) { if (son) { var q_ = play ? g.Mind(skill, dt) : default; Move_(q_.move, q_.a || q_.ad, false, q_.b || q_.bd); } if (!gil) { pend.move = Pad.Move; pend.a = Pad.Hit; pend.ad |= Pad.Click; pend.bd |= Pad.Again; } }
             else if (play)
             {
-                if (bot) { if ((botT -= dt) < 0 && !hyeong) { botT = Random.Range(.5f, .75f); var f = g.Flee(); if (g.Trapped) Oechi(PungAe.Cmd.Pin, default, "바늘!"); else if (f != default) { if (who == "보라") f = -f; Oechi(PungAe.Cmd.Go, f, Jjok_(f)); } else if (who == "동수") { if (g.Good()) Oechi(PungAe.Cmd.Put, default, "놔!"); else if ((f = g.Toward()) != default) Oechi(PungAe.Cmd.Go, f, Jjok_(f)); } } }
-                else { var d = Neat(Pad.Move); if (d != was && d != default) Oechi(PungAe.Cmd.Go, d, Jjok_(d)); was = d; if (Pad.Click) Oechi(PungAe.Cmd.Put, default, "놔!"); if (Pad.Again) Oechi(PungAe.Cmd.Pin, default, "바늘!"); }
+                if (bot) { if ((botT -= dt) < 0 && !hyeong) { botT = Random.Range(.5f, .75f); var f = g.Flee(); void Mal_(PungAe.Cmd c, Vector2 d, string s) { if (son) Move_(d, c == PungAe.Cmd.Put, false, c == PungAe.Cmd.Pin); else Oechi(c, d, s); } if (g.Trapped) Mal_(PungAe.Cmd.Pin, default, "바늘!"); else if (f != default) { if (who == "보라") f = -f; Mal_(PungAe.Cmd.Go, f, Jjok_(f)); } else if (who == "동수") { if (g.Good()) Mal_(PungAe.Cmd.Put, default, "놔!"); else if ((f = g.Toward()) != default) Mal_(PungAe.Cmd.Go, f, Jjok_(f)); } } else if (son && botT < .3f) Key_(); }
+                if (!gil) { var d = Neat(Pad.Move); if (d != was && d != default) Oechi(PungAe.Cmd.Go, d, Jjok_(d)); was = d; if (Pad.Click) Oechi(PungAe.Cmd.Put, default, "놔!"); if (Pad.Again) Oechi(PungAe.Cmd.Pin, default, "바늘!"); }
             }
-            acc += dt; while (acc >= Kan) { acc -= Kan; var i = !na ? ae.Step(Kan) : bot ? g.Mind(skill, Kan) : pend; if (na && !bot && !g.Trapped) { } o.Han(i, Kan); pend.ad = pend.bd = false; } o.Geurim();
+            acc += dt; while (acc >= Kan) { acc -= Kan; var i = !na ? ae.Step(Kan) : gil ? g.Mind(skill, Kan) : pend; o.Han(i, Kan); pend.ad = pend.bd = false; } o.Geurim();
             // 앉은 애 말
             if (ae != null && ae.say != null) { if (!hyeong) Pmal(o, b, $"풍덩 {who} {ae.say}", K("걔말x", -.24f), K("걔말y", -.02f)); if (ae.say is "갇힘" or "너 때문") b.Face(2); ae.say = null; }
             if (feel == "아야") { eye.Bump(.012f); foreach (var q in All) if (q && !q.big && q != b) q.Face(2); } feel = null;
@@ -77,7 +77,7 @@ public partial class Iyagi
                     yell = Random.Range(2.1f, 3.0f); var ok = g.Flee(); if (ok == default) ok = g.Toward(); if (ok == default) ok = Vector2.up; int k = Random.Range(0, 3); var pos = new[] { new Vector2(-.23f, .06f), new Vector2(.23f, .07f), new Vector2(-.23f, -.07f) }; int j = 0; foreach (var w in new[] { "덕배", "보라", "현우" }) { var q = Find(w); Vector2 d; do d = Jjok[Random.Range(0, 4)].d; while (d == ok); if (q && q != mak && j != k) { q.Say(Jjok_(d), .22f); ui.Tell(null, Jjok_(d), 3, 1.1f, w, Yeop(o, pos[j].x, pos[j].y)); } j++; } var ds = Find("동수"); if (ds) { ds.Say(Jjok_(ok), .12f); ui.Tell(null, Jjok_(ok).TrimEnd('!') + "……", 2, 1.4f, "동수", Yeop(o, .23f, -.09f)); }
                 }
                 if (!mak && (gari -= dt) < 0) { mak = Find(var.TryGetValue("방해애", out var ba) && ba != "" ? ba : "덕배") ?? Find("덕배"); if (mak) { home = mak.transform.position; mak.frozen = false; mak.Go(o.Pt(K("막x", .40f), K("막y", -.60f), 0), o.Look_ + K("막돔", -14)); gariT = 0; } }
-                if (mak) { gariT += dt; if (!mak.Going && mak.body == "") { mak.Body("숙임"); mak.Look(o.Hwamyeon); } if (gariT > .7f) { var hp = mak.head ? mak.head.position : mak.Top; boy.talk.Mark(hp + Vector3.up * .12f, "E", "비켜!"); if (Pad.Use || bot && gariT > 2.4f || gariT > 9) { if (gariT <= 9) { me.Say("비켜!", .26f); ui.Tell(null, "비켜!", 3, .7f, "", Yeop(o, 0, -.11f)); } mak.Body(""); mak.Go(home, 90); Pmal(o, mak, "풍덩 비킴", .23f, .06f, 0, mak.who); mak = null; gari = Random.Range(8f, 11f); } } }
+                if (mak) { gariT += dt; if (!mak.Going && mak.body == "") { mak.Body("숙임"); mak.Look(o.Hwamyeon); } if (gariT > .7f) { var hp = mak.head ? mak.head.position : mak.Top; boy.talk.Mark(hp + Vector3.up * .12f, "E", "비켜!"); if (son) E_(gariT > 2.4f && Mathf.Repeat(gariT, .5f) < .1f); if (Pad.Use || gil && gariT > 2.4f || gariT > 9) { if (gariT <= 9) { me.Say("비켜!", .26f); ui.Tell(null, "비켜!", 3, .7f, "", Yeop(o, 0, -.11f)); } mak.Body(""); mak.Go(home, 90); Pmal(o, mak, "풍덩 비킴", .23f, .06f, 0, mak.who); mak = null; gari = Random.Range(8f, 11f); } } }
             }
             if (!play && (out_ += dt) > (hyeong ? 1.9f : 1.4f)) break; if (t > 75) { Note("못 끝냄 물풍선 " + who); break; }
         }
@@ -128,12 +128,12 @@ public partial class Iyagi
     IEnumerator Sodokcha()
     {
         var s = FindAnyObjectByType<Sodok>(); if (!s) { Note("소독차 없음"); yield break; } float real = Time.realtimeSinceStartup; var l = All.FindAll(b => b && b != me && b.folk && !b.big); var st = new int[l.Count]; var sp = new float[l.Count]; var near = new float[l.Count]; s.Oge(K("소독앞", 11)); for (int i = 0; i < l.Count; i++) near[i] = s.Gakka(l[i].transform.position);
-        Free(); eye.Toward(s.Gil(s.S + 3, 0)); ui.Keys("W A S D", "움직이기", "Shift", "뛰기"); if (bot) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.frozen = true; } float t = 0, chat = 1.5f, with_ = 0, sp0 = 0, mine_ = s.Gakka(me.transform.position);
+        Free(); boy.things = Eopseum; eye.Toward(s.Gil(s.S + 3, 0)); ui.Keys("W A S D", "움직이기", "Shift", "뛰기"); if (gil) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.frozen = true; } float t = 0, chat = 1.5f, with_ = 0, sp0 = 0, mine_ = s.Gakka(me.transform.position);
         void Run_(Baeu b, ref float v, float lag, float side, float dt) { var q = b.transform; float u = s.S - lag + .35f * Mathf.Sin(Time.time * 1.1f + lag * 3); var o = s.Gil(u, side + .25f * Mathf.Sin(Time.time * .9f + lag)); if (b != me) { var e = o - me.transform.position; e.y = 0; if (e.magnitude < .62f) o += (e.sqrMagnitude > .001f ? e.normalized : Vector3.right) * (.62f - e.magnitude); } var d = o - q.position; d.y = 0; float w = Mathf.Clamp(d.magnitude * 2.2f + (d.magnitude < 1 ? s.V * .75f : 0), 0, 3.7f); v = Mathf.MoveTowards(v, w, dt * 8); if (d.magnitude > .05f) { q.position += d.normalized * Mathf.Min(v * dt, d.magnitude); q.rotation = Quaternion.RotateTowards(q.rotation, Quaternion.LookRotation(d.magnitude < .5f ? s.Gil(u + .8f, side) - s.Gil(u - .2f, side) : d), 420 * dt); } b.folk.speed = v; b.folk.dash = Mathf.Clamp01(v - 1.6f); }
         while (s.Dala && s.S < s.Out - 1.2f && t < 60)
         {
             yield return null; float dt = Time.deltaTime; t += dt; chat -= dt; for (int i = 0; i < l.Count; i++) { var b = l[i]; if (st[i] == 0) { b.Look(s.transform.position + Vector3.up); b.Look(s.Cha + Vector3.up * 1.2f); if (s.S > near[i] + .8f + i * .5f) { st[i] = 1; b.Halt(); b.frozen = true; if (b.act) b.act.Off(); b.folk.look = null; } continue; } Run_(b, ref sp[i], 3.3f + i * 1.05f, i % 2 == 0 ? .55f : -.60f, dt); }
-            if (bot && s.S > mine_ + .6f) Run_(me, ref sp0, 4.4f, 0, dt); var far = me.transform.position - s.Cha; far.y = 0; if (far.magnitude < 9 && s.S > s.In) with_ += dt; ui.Way(s.Cha + Vector3.up * 1.4f, far.magnitude > 11 ? 1 : 0); if (t > 9) ui.Keys(); if (chat < 0 && s.S > near[0]) { chat = Random.Range(2.2f, 3.4f); Banter(s.S < s.In + 4 ? "소독차 옴" : "소독차 속"); }
+            if (gil && s.S > mine_ + .6f) Run_(me, ref sp0, 4.4f, 0, dt); if (son && s.S > mine_ + .6f) Aim(s.Gil(s.S - 4.4f, 0)); var far = me.transform.position - s.Cha; far.y = 0; if (far.magnitude < 9 && s.S > s.In) with_ += dt; ui.Way(s.Cha + Vector3.up * 1.4f, far.magnitude > 11 ? 1 : 0); if (t > 9) ui.Keys(); if (chat < 0 && s.S > near[0]) { chat = Random.Range(2.2f, 3.4f); Banter(s.S < s.In + 4 ? "소독차 옴" : "소독차 속"); }
         }
         ui.Way(default, 0); ui.Keys(); ui.Huin(true); yield return Fade(true, .7f); foreach (var b in l) { b.frozen = false; b.folk.speed = b.folk.dash = 0; } me.frozen = false; boy.body.speed = boy.body.dash = 0; s.Geotgi(); Lock(); Set("쫓음", with_); walkT += t / 1.3f; Note($"소독차 {t:0}초, 따라간 {with_:0}초"); yield return new WaitForSeconds(.35f);
     }

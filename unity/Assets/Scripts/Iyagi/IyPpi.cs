@@ -26,7 +26,7 @@ public partial class Iyagi
     IEnumerator Mollae()
     {
         var mom = Find("엄마"); Set("들킴", 0); PipDeul(); if (!mom) { Set("들킴", 0); yield break; } var z = mom.transform; float yaw0 = z.eulerAngles.y; var w = boy.walk; float w0 = w.walkSpeed, r0 = w.runSpeed; w.walkSpeed = .60f; w.runSpeed = .95f; var tap = Src(); tap.clip = Mulsori; tap.loop = true; tap.volume = 0; tap.Play();
-        var door = new Vector3(-2.26f, 0, -.39f); var goal = new Vector3(-3.05f, 0, -.35f); Free(); eye.Toward(door); ui.Task("병아리 방에 갖다 놓기"); ui.Keys("왼쪽 단추 누르고 있기", "등 뒤로 숨기기"); if (bot) { w.busy = true; boy.GetComponent<CharacterController>().enabled = false; }
+        var door = new Vector3(-2.26f, 0, -.39f); var goal = new Vector3(-3.05f, 0, -.35f); Free(); boy.things = Eopseum; eye.Toward(door); ui.Task("병아리 방에 갖다 놓기"); ui.Keys("왼쪽 단추 누르고 있기", "등 뒤로 숨기기"); if (gil) { w.busy = true; boy.GetComponent<CharacterController>().enabled = false; }
         int s = 0, looks = 0; float st = 0, len = 2.6f, t = 0, stuffy = 0, calm = 0, clink = 0; bool caught = false, heard = false, said_ = false;
         bool Sees() { var a = mom.head ? mom.head.position + Vector3.up * .08f : z.position + Vector3.up * 1.4f; var b = pipT.position; return !Physics.Linecast(a, b, ~(1 << 2), QueryTriggerInteraction.Ignore) || Blocked(a, b) == false; }
         while (true)
@@ -44,7 +44,7 @@ public partial class Iyagi
             }
             else if (st > .55f) { s = 0; st = 0; len = Random.Range(1.5f, 3.2f); heard = false; }
             if (p.x < -2.72f) break; if (t > 9) ui.Way(p.x > -2.0f ? door + Vector3.up * .8f : goal + Vector3.up * .6f, 1);
-            if (bot) { Hand_(default, s is 1 or 2); if (s is 1 or 2) { if (me.Going) me.Halt(); } else if (!me.Going) { me.Go(goal, null); me.pace = .5f; } if (t > 50) { Note("못 감 몰래"); break; } }
+            if (bot) { Hand_(default, s is 1 or 2); if (son) { if (s is 0 or 3) Aim(p.x > -2.0f ? door : goal); } else if (s is 1 or 2) { if (me.Going) me.Halt(); } else if (!me.Going) { me.Go(goal, null); me.pace = .5f; } if (t > 50) { Note("못 감 몰래"); break; } }
             yield return null;
         }
         Hand_(default); w.walkSpeed = w0; w.runSpeed = r0; tap.Stop(); Destroy(tap); ui.Way(default, 0); ui.Task(""); Lock(); me.Halt(); me.pace = 1; play_ += t; Set("들킴", caught ? 1 : 0); mom.doing = "멈춤"; if (caught) { mom.Face(5); float a0 = pipHide; me.Look(mom); yield return Over_(.16f, u => pipHide = Mathf.Lerp(a0, 1, u)); var d = z.position - me.transform.position; me.Turn(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); Sfx.Play(ear, "hwik", .3f); } else yield return Fade(true, .35f);
@@ -68,7 +68,7 @@ public partial class Iyagi
             q.Tick(dt); if (st == 0 && t > next && n < 6) { st = 1; st0 = t; to = peek[n]; q.To(g.InverseTransformPoint(to), .62f / 1.45f); Sfx.Play(ear, "sabak", .20f, 1.9f); } else if (st == 1 && (!q.Busy || t - st0 > 1.4f)) { st = 2; st0 = t; q.yaw = 100; q.gaze = .55f; q.Flap(.35f); botAt = t + .50f - .14f + (skill > .4f ? 0 : Random.Range(-.6f, .5f)); Sfx.Play(ear, "tick", .12f, 2.1f); }
             else if (st == 2 && t - st0 > .50f) { st = 3; st0 = t; peep = t; judged = false; n++; q.gaze = 0; Sfx.Play(ear, "ppyak", .50f, Random.Range(.98f, 1.06f)); q.Peep(1, 0); q.Flap(.5f); } else if (st == 3 && t - st0 > .75f) { st = 0; q.To(g.InverseTransformPoint(n >= 6 ? peek[5] : hide), .7f / 1.45f); next = t + Random.Range(1.5f, 3.6f); }
             // 기침
-            if ((Pad.Click || Pad.Use || bot && botAt > 0 && t > botAt) && t - cough > .55f) { botAt = -1; cough = t; kick = 1; arm = 1; Sfx.Play(me.ear, Kolrok(kn++ % 2), .75f, Random.Range(.96f, 1.06f)); BapHold(me, .9f); me.act.Kick(6, 170); me.act.Kick(9, 210); me.act.Kick(12, 120); me.Face(1); if (st == 0 && judged && t - peep > .9f) { waste++; if (waste is 3 or 6) { quiet = 1.2f; tk = 1.5f + Banter("기침 괜히"); } } }
+            if (son) Hand_(default, botAt > 0 && t > botAt); if ((Pad.Click || Pad.Use || gil && botAt > 0 && t > botAt) && t - cough > .55f) { botAt = -1; cough = t; kick = 1; arm = 1; Sfx.Play(me.ear, Kolrok(kn++ % 2), .75f, Random.Range(.96f, 1.06f)); BapHold(me, .9f); me.act.Kick(6, 170); me.act.Kick(9, 210); me.act.Kick(12, 120); me.Face(1); if (st == 0 && judged && t - peep > .9f) { waste++; if (waste is 3 or 6) { quiet = 1.2f; tk = 1.5f + Banter("기침 괜히"); } } }
             if (!judged && t - peep > .24f) { judged = true; bool cover = cough > peep - .52f && cough < peep + .22f; if (cover) good++; else { bad++; quiet = .4f; var l = Said("기침 들림 " + Mathf.Min(3, bad)); StartCoroutine(Dul(l)); tk = 1.9f * l.Length; quiet = tk; if (mom) mom.Look(new Vector3(-2.2f, .4f, -.4f)); StartCoroutine(After(1.4f, () => { if (mom) mom.Look(me); })); } }
             // 입 가린 손
             arm = Mathf.MoveTowards(arm, t - cough < .5f ? 1 : 0, dt * (t - cough < .5f ? 12 : 4)); if (kick > 0 && (kick -= dt * 2.4f) <= 0) me.Face(0); if (me.head) { me.act.reach2 = me.head.position + me.folk.HeadTurn * new Vector3(-.018f, .055f, .165f); me.act.reachW2 = arm; }

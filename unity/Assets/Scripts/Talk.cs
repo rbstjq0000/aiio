@@ -65,9 +65,10 @@ public class Talk : MonoBehaviour
     bool On(Vector3 at, out Vector2 p) { if (!cam) cam = Camera.main; var v = cam.WorldToViewportPoint(at); var s = root.rect.size; p = new Vector2((v.x - .5f) * s.x, (v.y - .5f) * s.y); return v.z > .05f; }
 
     // 이번 화면에 물건 위에 표시를 띄움. 안 부르면 사라짐
+    public static int markF; public static string markK = "";      // 마지막으로 띄운 표시. 시험 손이 봄
     public void Mark(Vector3 at, string k, string word)
     {
-        if (!On(at, out var p)) return;
+        markF = Time.frameCount; markK = k; if (!On(at, out var p)) return;
         mark.Set(k, word); mark.r.anchoredPosition = p + Vector2.up * Mathf.Sin(Time.time * 3) * 3; marked = true;
     }
 

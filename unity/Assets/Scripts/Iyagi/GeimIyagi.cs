@@ -43,7 +43,7 @@ public partial class Geim
         {
             yield return null; s += dt; w += dt; float ph = Mathf.Repeat(w, .95f); flash = ph > .64f; if (flash && !was) { cyc++; if (first && healed < 2) { iy.Banter2("지금"); first = false; } } was = flash; if (buzz) buzz.volume = flash ? 0 : .20f; float u = Mathf.Clamp01(s / .22f); me.reach = Vector3.Lerp(h0, up + Vector3.up * .008f * Mathf.Sin(s * 7), Ease(u)); me.reachW = Mathf.Max(me.reachW, u); if (!live && (late -= dt) <= 0) { late = 1 / 40f; Show(); }
             if (tired != null && s > 6.5f) { tired(); tired = null; }
-            bool hit = Robot ? wild ? s > .8f && !flash : flash && ph > .72f && cyc >= need : Pad.Click && s > .15f; if (!hit) continue; wild = false; bool good = flash; var lo = Wit; for (float x = 0; x < .06f; x += dt) { me.reach = Vector3.Lerp(up, lo, x * x / .0036f); yield return null; w += dt; good |= flash = Mathf.Repeat(w, .95f) > .64f; }
+            bool r_ = Robot && (wild ? s > .8f && !flash : flash && ph > .72f && cyc >= need); if (Iyagi.son) Iyagi.Move_(default, r_); bool hit = Robot && !Iyagi.son ? r_ : Pad.Click && s > .15f; if (!hit) continue; wild = false; bool good = flash; var lo = Wit; for (float x = 0; x < .06f; x += dt) { me.reach = Vector3.Lerp(up, lo, x * x / .0036f); yield return null; w += dt; good |= flash = Mathf.Repeat(w, .95f) > .64f; }
             me.reach = lo; Snd("teok", .6f, .8f); Snd("tok", .5f, .6f); me.Kick(1, -.6f); Dust(lo - Vector3.up * .06f, 3); StartCoroutine(Tteum()); if (good) { healed++; Nat(); } else { missed++; how = (how + 1) % 3; w = 0; was = false; iy.Banter2("헛침"); }
             for (float x = 0; x < .18f; x += dt) { me.reach = Vector3.Lerp(lo, up, Ease(x / .18f)); if (broken) { w += dt; if (!live && (late -= dt) <= 0) { late = 1 / 40f; Show(); } } yield return null; } h0 = up; s = Mathf.Max(s, .3f);
         }
@@ -73,10 +73,10 @@ public partial class Geim
         g.Play(); g.Once(); Sfx.Bip(tvs, 880, 1320, .14f, .2f); t.talk.Hint(Keys()); float s = 0, v = 0, jolt = 0, gap = 5;
         while (g.mode == Pan.Mode.Play && s < max)
         {
-            yield return null; s += dt; gap -= dt; var i = Robot ? s < 16 ? g.Robot() : default : Read(); Tick(i); v += (-lift * 420 - v * 26) * dt; lift += v * dt; if (i.ad) { v += .34f; me.Kick(1, .16f); } tilt = Mathf.Lerp(tilt, i.move.x, 1 - Mathf.Exp(-12 * dt)); PadAt(out var p, out var r); pad.SetPositionAndRotation(p, r); Grip(); jolt = Mathf.MoveTowards(jolt, 0, dt * 4); me.hop = Mathf.Sin(jolt * Mathf.PI) * .03f;
+            yield return null; s += dt; gap -= dt; var i = Robot ? s < 16 ? g.Robot() : default : Read(); if (Iyagi.son) { Iyagi.Move_(i.move, i.a || i.ad, i.b || i.bd); i = Read(); } Tick(i); v += (-lift * 420 - v * 26) * dt; lift += v * dt; if (i.ad) { v += .34f; me.Kick(1, .16f); } tilt = Mathf.Lerp(tilt, i.move.x, 1 - Mathf.Exp(-12 * dt)); PadAt(out var p, out var r); pad.SetPositionAndRotation(p, r); Grip(); jolt = Mathf.MoveTowards(jolt, 0, dt * 4); me.hop = Mathf.Sin(jolt * Mathf.PI) * .03f;
             if (say == "아야") { jolt = 1; me.Kick(12, 60); if (gap < 2) { gap = 6; iy.Banter("배우기아야"); } } else if (gap < 0) { gap = 9; iy.Banter("배우기구경"); } say = null;
         }
-        t.talk.Hint(); for (float x = 0; x < .9f; x += dt) { Tick(default); Grip(); yield return null; }
+        if (Iyagi.son) Iyagi.Key_(); t.talk.Hint(); for (float x = 0; x < .9f; x += dt) { Tick(default); Grip(); yield return null; }
     }
 
     // ── 손님 한 판 ──

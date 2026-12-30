@@ -59,7 +59,7 @@ public partial class Iyagi
     IEnumerator Gol(params string[] l) => ui.Pick(l, null, new Vector2(470, 540 - l.Length * 39));
     IEnumerator Cover()
     {
-        ui.DarkCut(true); black = true; game = false; free = false; var g = new GameObject("표지", typeof(RectTransform)).AddComponent<CanvasGroup>(); g.transform.SetParent(ui.root, false); Raw_("책상", Gr("책상"), g.transform, Vector2.zero, new Vector2(2100, 1181)); Raw_("일기장", Gr("표지"), g.transform, new Vector2(-330, 0), new Vector2(740, 1000)); g.alpha = 0; for (float t = 0; t < .6f; t += Real.Dt) { g.alpha = t / .6f; yield return null; } g.alpha = 1; bool can = bot ? N("하던데") > 0 : Saved;
+        ui.DarkCut(true); black = true; game = false; free = false; var g = new GameObject("표지", typeof(RectTransform)).AddComponent<CanvasGroup>(); g.transform.SetParent(ui.root, false); Raw_("책상", Gr("책상"), g.transform, Vector2.zero, new Vector2(2100, 1181)); Raw_("일기장", Gr("표지"), g.transform, new Vector2(-330, 0), new Vector2(740, 1000)); g.alpha = 0; for (float t = 0; t < .6f; t += Real.Dt) { g.alpha = t / .6f; yield return null; } g.alpha = 1; bool can = Saved;
         while (true)
         {
             var l = new List<string>(); if (can) l.Add("이어서"); l.Add("처음부터"); l.Add("날 고르기"); l.Add("설정"); l.Add("그만"); yield return Gol(l.ToArray()); string from = "01", set = ""; var q = l[Mathf.Clamp(ui.picked, 0, l.Count - 1)]; if (q == "설정") { Meomchum.Show(); yield return null; while (Meomchum.On) yield return null; continue; } if (q == "그만") { Application.Quit(); yield break; }
@@ -72,5 +72,5 @@ public partial class Iyagi
             Sfx.Play(ear, "flap", .5f, .8f); for (float t = 0; t < .5f; t += Real.Dt) { g.alpha = 1 - t / .5f; yield return null; } Destroy(g.gameObject); if (q == "이어서") { var (f, a) = Restore(); yield return Run(f, a); } else { var.Clear(); foreach (var x in set.Split(';')) { int i = x.IndexOf('='); if (i > 0) var[x.Substring(0, i)] = x.Substring(i + 1); } Purse.Money(200 - Purse.Won); yield return Run(from, ""); } yield break;
         }
     }
-    IEnumerator End_() { if (!ui.Black) yield return Fade(true, 1.2f); over = true; PlayerPrefs.DeleteKey("이야기.자리"); yield return new RealWait(1); }
+    IEnumerator End_() { if (!ui.Black) yield return Fade(true, 1.2f); over = true; PlayerPrefs.DeleteKey(Ki("자리")); yield return new RealWait(1); }
 }

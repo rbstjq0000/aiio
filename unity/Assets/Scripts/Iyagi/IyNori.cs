@@ -135,8 +135,8 @@ public partial class Iyagi
         var o = Byeoldae(); if (!o) { Note("오락기 없음"); yield break; } var deok = Find("덕배"); float t = 0;
         if (how == "혼자")
         {
-            if (!free) Free(); if (bot) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(o.stand, null); }
-            while (true) { t += Time.deltaTime; bool near = o.Far(me.transform.position) < .85f; if (near) { boy.talk.Mark(o.Mark, "E", "앉기"); if (Pad.Use || bot && (t > 2 && !me.Going)) break; } ui.Way(o.Mark, t > 5 && !near ? 1 : 0); if (bot && t > 25) { Note("오락기까지 못 감"); break; } yield return null; }
+            if (!free) Free(); if (gil) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(o.stand, null); }
+            while (true) { t += Time.deltaTime; bool near = Ne(o.Far(me.transform.position) < .85f); if (near) { boy.talk.Mark(o.Mark, "E", "앉기"); if (Pad.Use || gil && (t > 2 && !me.Going)) break; } ui.Way(o.Mark, t > 5 && !near ? 1 : 0); if (gil && t > 25) { Note("오락기까지 못 감"); break; } yield return null; }
             walkT += t; ui.Way(default, 0); Lock(); me.Halt(); ui.Task("");
         }
         if (how == "기록")

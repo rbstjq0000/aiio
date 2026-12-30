@@ -31,7 +31,7 @@ public partial class Iyagi
     {
         var b = Find("동수"); var deok = Find("덕배"); if (!b) { Jump("실토"); yield break; } var pg = PaengOf(); var z = b.transform; Transform hip = null; foreach (var q in b.GetComponentsInChildren<Transform>(true)) if (q.name == "Hips") { hip = q; break; }
         var tie = Jo_(pg, "cord", hip ? hip : z, Vector3.zero, Quaternion.identity); if (tie) { float h = hip ? hip.position.y : z.position.y + .5f; tie.SetPositionAndRotation(new Vector3(0, h + .075f, 0) + new Vector3(z.position.x, 0, z.position.z) + z.right * .062f - z.forward * .128f, Quaternion.LookRotation(Vector3.down - z.forward * -.30f, -z.forward)); }
-        if (deok) deok.Look(b); b.Halt(); b.frozen = false; foreach (var o in All) if (o && o != me && o != b) o.Look(me); if (!free) Free(); eye.Toward(z.position); ui.Task("줄 끊은 애 찾기"); boy.things = new Thing[0]; if (bot) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; }
+        if (deok) deok.Look(b); b.Halt(); b.frozen = false; foreach (var o in All) if (o && o != me && o != b) o.Look(me); if (!free) Free(); eye.Toward(z.position); ui.Task("줄 끊은 애 찾기"); boy.things = new Thing[0]; if (gil) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; }
         float t = 0, late = 0, spin = 0, dizzy = 0, fool = 0, talkT = 1.2f, foot = 0; int fooled = 0; float y0 = z.eulerAngles.y, w = 0; Vector3 hard = default; string tell = ""; Baeu tellee = null; float tellAt = 0; int st = 0; float stT = 0; var asked = new HashSet<string>();
         while (true)
         {
@@ -43,13 +43,14 @@ public partial class Iyagi
             b.Look(fool > 0 ? hard : null); if (fool <= 0 && dizzy <= 0) b.Look(me);
             if (near && far < 2.2f && talkT < 0 && Mathf.Abs(w) > 60 && fool <= 0 && dizzy <= 0) { talkT = Banter("범인 동수", b) + 1.6f; }
             // 등 뒤로 갔으면 보임
-            float behind = Vector3.Angle(-z.forward, d); bool see = far < 1.30f && behind < 62; if (see && tie) { boy.talk.Mark(tie.position + Vector3.up * .05f, "E", "뒷주머니 보기"); if (Pad.Use || bot && t > 2) break; }
+            float behind = Vector3.Angle(-z.forward, d); bool see = far < 1.30f && behind < 62; if (see && tie) { boy.talk.Mark(tie.position + Vector3.up * .05f, "E", "뒷주머니 보기"); if (Pad.Use || gil && t > 2) break; }
             // 딴 애들한테 묻기
             Baeu who = null; float best = 1.25f; if (!see) foreach (var o in All) { if (!o || o == me || o == b || !o.isActiveAndEnabled) continue; float f = Vector3.Distance(o.transform.position, me.transform.position); if (f < best) { best = f; who = o; } }
-            if (who && tellAt <= t) { boy.talk.Mark(who.Top + Vector3.up * .10f, "E", who == deok ? fooled < 2 ? "부탁하기" : "물어보기" : "물어보기"); if (Pad.Use || bot && tell == who.who) { tell = ""; tellee = who; asked.Add(who.who); var e = me.transform.position - who.transform.position; who.Turn(Mathf.Atan2(e.x, e.z) * Mathf.Rad2Deg);
+            if (who && tellAt <= t) { boy.talk.Mark(who.Top + Vector3.up * .10f, "E", who == deok ? fooled < 2 ? "부탁하기" : "물어보기" : "물어보기"); if (Pad.Use || gil && tell == who.who) { tell = ""; tellee = who; asked.Add(who.who); var e = me.transform.position - who.transform.position; who.Turn(Mathf.Atan2(e.x, e.z) * Mathf.Rad2Deg);
                     if (who == deok && fooled < 2) { tellAt = t + Banter("범인 하드", who) + .4f; who.Do("가리킴", 1.6f); hard = z.position + Quaternion.Euler(0, fooled == 0 ? 70 : -80, 0) * (z.position - who.transform.position).normalized * 5; if (fooled == 0) { StartCoroutine(After(.55f, () => { fool = 2.7f; Banter("범인 속음", b); })); } else StartCoroutine(After(.8f, () => Banter("범인 안속음", b))); fooled++; }
                     else tellAt = t + Banter("범인 " + who.who, who) + .3f; } }
-            if (bot)
+            if (son) { var o = st == 0 ? Find("지혜") : deok; if (st < 2 && (!o || asked.Contains(o.who))) st++; else Aim(st < 2 ? o.transform.position + o.transform.forward * .8f : z.position - z.forward * .85f); if (t > 60) { Note("못 찾음 범인 자판"); break; } }
+            else if (bot)
             {
                 stT += dt; if (st == 0) { var o = Find("지혜"); if (!o || asked.Contains("지혜")) { st = 1; stT = 0; } else if (!me.Going) { if (Vector3.Distance(o.transform.position, me.transform.position) < 1.2f) tell = "지혜"; else me.Go(o.transform.position + o.transform.forward * .8f, null); } }
                 else if (st == 1) { if (!deok || asked.Contains("덕배")) { st = 2; stT = 0; } else if (!me.Going) { if (Vector3.Distance(deok.transform.position, me.transform.position) < 1.2f) tell = "덕배"; else me.Go(deok.transform.position + deok.transform.forward * .8f, null); } }

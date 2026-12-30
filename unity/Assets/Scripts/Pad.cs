@@ -25,7 +25,8 @@ public static class Pad
     static bool G(bool b) { if (b) pad = true; return b; }
 
     public static bool Use => K(Key.E) || P != null && G(P.buttonWest.wasPressedThisFrame);
-    public static bool Back { get { asked = Time.frameCount; return K(Key.Escape) || P != null && G(P.buttonEast.wasPressedThisFrame); } }
+    public static bool geuman;      // 이야기가 이어질 차례라 만지던 걸 그만두게 할 때
+    public static bool Back { get { asked = Time.frameCount; return geuman || K(Key.Escape) || P != null && G(P.buttonEast.wasPressedThisFrame); } }
     public static bool Click { get { var m = M; return m != null && m.leftButton.wasPressedThisFrame || K(Key.Space) || P != null && G(P.buttonSouth.wasPressedThisFrame); } }
     public static bool Bag => K(Key.G) || P != null && G(P.dpad.down.wasPressedThisFrame);
     public static bool Fire { get { var k = B; var g = P; return k != null && k.spaceKey.isPressed || g != null && g.buttonSouth.isPressed; } }

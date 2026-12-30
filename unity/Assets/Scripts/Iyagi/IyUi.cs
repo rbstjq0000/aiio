@@ -121,11 +121,11 @@ public class IyUi : MonoBehaviour
 
     // ── 갈 데 화살표. 화면 안이면 위에서 통통 뛰고 밖이면 가장자리에 붙음 ──
     RectTransform way; float wayA, wayT; Vector3 wayAt; float wayTo;
-    public void Way(Vector3 at, float show) { wayTo = show; if (show > 0) wayAt = at; }
+    public void Way(Vector3 at, float show) { if (at != default) Iyagi.Aim(at); wayTo = show; if (show > 0) wayAt = at; }
     void Ways(float dt)
     {
         if (!way) { if (wayTo <= 0) return; way = Pic("갈 데", art.tail, root); way.pivot = new Vector2(.5f, .5f); way.sizeDelta = new Vector2(58, 50); way.GetComponent<Image>().color = new Color(1, .86f, .36f); way.SetAsFirstSibling(); }
-        wayA = Mathf.MoveTowards(wayA, wayTo, dt * 3); way.gameObject.SetActive(wayA > .01f); if (wayA <= .01f) return; wayT += dt; var half = Half; bool on = On(wayAt, out var p); var q = new Vector2(Mathf.Clamp(p.x, -half.x + 70, half.x - 70), Mathf.Clamp(p.y, -half.y + 90, half.y - 150)); bool inside = on && (q - p).sqrMagnitude < 4; way.anchoredPosition = q + (inside ? Vector2.up * (12 + 9 * Mathf.Abs(Mathf.Sin(wayT * 4))) : Vector2.zero); float a = inside ? 0 : Mathf.Atan2(p.x - q.x * .2f, -(p.y - q.y * .2f)) * Mathf.Rad2Deg; way.localRotation = Quaternion.Euler(0, 0, a); var c = way.GetComponent<Image>().color; c.a = wayA; way.GetComponent<Image>().color = c;
+        wayA = Mathf.MoveTowards(wayA, Iyagi.one && Iyagi.one.Manjim ? 0 : wayTo, dt * 3); way.gameObject.SetActive(wayA > .01f); if (wayA <= .01f) return; wayT += dt; var half = Half; bool on = On(wayAt, out var p); var q = new Vector2(Mathf.Clamp(p.x, -half.x + 70, half.x - 70), Mathf.Clamp(p.y, -half.y + 90, half.y - 150)); bool inside = on && (q - p).sqrMagnitude < 4; way.anchoredPosition = q + (inside ? Vector2.up * (12 + 9 * Mathf.Abs(Mathf.Sin(wayT * 4))) : Vector2.zero); float a = inside ? 0 : Mathf.Atan2(p.x - q.x * .2f, -(p.y - q.y * .2f)) * Mathf.Rad2Deg; way.localRotation = Quaternion.Euler(0, 0, a); var c = way.GetComponent<Image>().color; c.a = wayA; way.GetComponent<Image>().color = c;
     }
 
     // ── 아래쪽 글쇠 안내. 놀이가 장면의 말풍선을 치워도 남음 ──
@@ -152,9 +152,10 @@ public class IyUi : MonoBehaviour
 
     // ── 고르기. 마우스를 움직이거나 W S, 숫자 글쇠 ──
     public int picked; float roll;
+    public int picking;      // 지금 고를 것이 몇 개. 없으면 0
     public IEnumerator Pick(string[] s, System.Func<int> bot = null, Vector2? where = null)
     {
-        picked = -1; int at = 0, n = s.Length; var g = new GameObject("고르기", typeof(RectTransform)).AddComponent<CanvasGroup>(); g.transform.SetParent(root, false); var gr = (RectTransform)g.transform; gr.anchorMin = gr.anchorMax = new Vector2(.5f, 0); gr.anchoredPosition = where ?? new Vector2(0, 96); var row = new RectTransform[n]; float show = 0, wait = 0; roll = 0; if (where == null) low = n * 78 + 40;
+        picked = -1; int at = 0, n = picking = s.Length; var g = new GameObject("고르기", typeof(RectTransform)).AddComponent<CanvasGroup>(); g.transform.SetParent(root, false); var gr = (RectTransform)g.transform; gr.anchorMin = gr.anchorMax = new Vector2(.5f, 0); gr.anchoredPosition = where ?? new Vector2(0, 96); var row = new RectTransform[n]; float show = 0, wait = 0; roll = 0; if (where == null) low = n * 78 + 40;
         for (int i = 0; i < n; i++) { row[i] = Pic("말", art.bubble, gr); var k = Pic("글쇠", art.key, row[i]); k.anchorMin = k.anchorMax = new Vector2(0, .5f); k.sizeDelta = new Vector2(44, 44); k.anchoredPosition = new Vector2(44, 0); Word((i + 1).ToString(), k, 25, Ink).rectTransform.anchoredPosition = new Vector2(0, 3); var w = Word(s[i], row[i], 34, Ink, TextAlignmentOptions.Left); w.rectTransform.anchorMin = w.rectTransform.anchorMax = w.rectTransform.pivot = new Vector2(0, .5f); w.rectTransform.anchoredPosition = new Vector2(80, 0); float x = w.GetPreferredValues(s[i]).x; w.rectTransform.sizeDelta = new Vector2(x + 6, 60); row[i].sizeDelta = new Vector2(x + 124, 70); }
         float wide = 0; foreach (var r in row) wide = Mathf.Max(wide, r.sizeDelta.x); foreach (var r in row) r.sizeDelta = new Vector2(wide, 70);
         while (picked < 0)
@@ -164,13 +165,13 @@ public class IyUi : MonoBehaviour
             for (int i = 0; i < n; i++) { float k = i == at ? 1 : 0; row[i].anchoredPosition = Vector2.Lerp(row[i].anchoredPosition, new Vector2(k * 14, (n - 1 - i) * 78 + 35), 1 - Mathf.Exp(-18 * dt)); row[i].GetComponent<Image>().color = Color.Lerp(new Color(1, 1, 1, .80f), new Color(1, .93f, .72f), k); row[i].localScale = Vector3.one * Mathf.Lerp(row[i].localScale.x, 1 + .04f * k, 1 - Mathf.Exp(-18 * dt)); }
             if (wait > .3f && (Pad.Click || Pad.Use)) picked = at; if (bot != null && wait > .9f) picked = bot(); yield return null;
         }
-        low = 0; Destroy(g.gameObject);
+        low = 0; picking = 0; Destroy(g.gameObject);
     }
     float held; public static bool EolClean;      // 얼음땡은 장면 글씨를 끄려고 Boot.Clean을 켜니 그동안은 그려도 됨
 
     void LateUpdate()
     {
-        float dt = Real.Dt; darkNow = Mathf.MoveTowards(darkNow, darkTo, dt * darkV); darkG.alpha = darkNow; Bubbles(dt); Lines(dt); todo.Tick(dt, hideTodo || darkNow > .5f); box.Tick(dt); gwon.Tick(dt); Ways(dt); if (keysG) { keysG.alpha = Mathf.MoveTowards(keysG.alpha, Boot.Clean && !EolClean ? 0 : keysTo, dt * 6); }
+        float dt = Real.Dt; darkNow = Mathf.MoveTowards(darkNow, darkTo, dt * darkV); darkG.alpha = darkNow; Bubbles(dt); Lines(dt); todo.Tick(dt, hideTodo || darkNow > .5f); box.Tick(dt); gwon.Tick(dt); Ways(dt); if (keysG) { keysG.alpha = Mathf.MoveTowards(keysG.alpha, Boot.Clean && !EolClean || Iyagi.one && Iyagi.one.Manjim ? 0 : keysTo, dt * 6); }
         if (ices != null) { iceA = Mathf.MoveTowards(iceA, iceTo, dt * 5); for (int i = 0; i < ices.Length; i++) { ices[i].color = new Color(1, 1, 1, iceA * (i == 0 || i <= iceAt ? 1 : 0)); ices[i].enabled = iceA > .01f; } }
     }
 }

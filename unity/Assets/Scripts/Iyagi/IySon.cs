@@ -29,16 +29,19 @@ public partial class Iyagi
     static void Empty(Baeu b) { if (b && b.act) { b.act.reachW = b.act.reachW2 = 0; b.act.grip++; } }
 
     // 시험 손. 진짜 마우스랑 자판을 흉내 냄
-    static void Hand_(Vector2 px, bool press = false, float wheel = 0) {
+    public static void Hand_(Vector2 px, bool press = false, float wheel = 0) {
 #if DEVELOPMENT_BUILD || MAKCHA_TEST
         if (bot) IyTest.Mouse_(px, press, wheel);
 #endif
     }
-    static void Key_(params UnityEngine.InputSystem.Key[] k) {
+    public static void Key_(params UnityEngine.InputSystem.Key[] k) {
 #if DEVELOPMENT_BUILD || MAKCHA_TEST
         if (bot) IyTest.Keys(k);
 #endif
     }
+    // 시험 손이 방향 글쇠랑 딴 글쇠를 같이 누름
+    public static void Move_(Vector2 m, bool space = false, bool shift = false, bool q = false) { var l = new List<UnityEngine.InputSystem.Key>(); if (m.x > .3f) l.Add(UnityEngine.InputSystem.Key.D); if (m.x < -.3f) l.Add(UnityEngine.InputSystem.Key.A); if (m.y > .3f) l.Add(UnityEngine.InputSystem.Key.W); if (m.y < -.3f) l.Add(UnityEngine.InputSystem.Key.S); if (space) l.Add(UnityEngine.InputSystem.Key.Space); if (shift) l.Add(UnityEngine.InputSystem.Key.LeftShift); if (q) l.Add(UnityEngine.InputSystem.Key.Q); Key_(l.ToArray()); }
+    static void E_(bool on) { if (on) Key_(UnityEngine.InputSystem.Key.E); else Key_(); }
     static bool Slow => bot && Random.value < .5f;
 
     // ── 뒤지기 ── 여기저기 E로 보고, 마지막 것을 보면 끝
@@ -47,12 +50,12 @@ public partial class Iyagi
     {
         int here = pc - 1; string key = file + here + ":"; if (found.Contains(key + end)) { while (pc < lines.Length && !lines[pc].StartsWith("@끝찾기")) pc++; pc++; ui.Task(""); yield break; }
         var spot = new List<(string l, Vector3 p, string w)>(); for (int i = pc; i < lines.Length && lines[i].StartsWith("|"); i++) { var q = lines[i].Substring(1).Split(new[] { ' ' }, 5, System.StringSplitOptions.RemoveEmptyEntries); if (!found.Contains(key + q[0])) spot.Add((q[0], new Vector3(F(q[1]), F(q[2]), F(q[3])), q[4])); }
-        if (!free) Free(); static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z)); boy.things = kept.FindAll(t => t && !spot.Exists(s => Flat(t.Mark, s.p) < 1.3f)).ToArray(); float t_ = 0; int go = 0; if (bot) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; }
+        if (!free) Free(); static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z)); boy.things = kept.FindAll(t => t && !spot.Exists(s => Flat(t.Mark, s.p) < 1.3f)).ToArray(); float t_ = 0; int go = 0; if (gil) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; }
         while (true)
         {
-            t_ += Time.deltaTime; int n = -1; float best = 1.15f; for (int i = 0; i < spot.Count; i++) { float d = Flat(me.transform.position, spot[i].p); if (d < best) { best = d; n = i; } } bool hit = false;
-            if (n >= 0) { boy.talk.Mark(spot[n].p + Vector3.up * .10f, "E", spot[n].w); hit = Pad.Use || bot && n == go; } if (t_ > 9) { int k = spot.FindIndex(s => s.l == end); if (k >= 0) ui.Way(spot[k].p, n == k ? 0 : 1); }
-            if (bot && !me.Going && n != go) me.Go(spot[go].p + (Flat(spot[go].p, Vector3.zero) > .1f ? new Vector3(-spot[go].p.x, 0, -spot[go].p.z).normalized * .75f : default), null); if (bot && t_ > 14) { Note("못 감 뒤지기 " + spot[go].l); me.Put(new Vector3(spot[go].p.x, Here_, spot[go].p.z), 0); hit = true; n = go; }
+            t_ += Time.deltaTime; if (son) Aim(spot[go].p); int n = -1; float best = 1.15f; for (int i = 0; i < spot.Count; i++) { float d = Flat(me.transform.position, spot[i].p); if (d < best) { best = d; n = i; } } bool hit = false;
+            if (n >= 0 && Bin) { boy.talk.Mark(spot[n].p + Vector3.up * .10f, "E", spot[n].w); hit = Pad.Use || gil && n == go; } if (t_ > 9) { int k = spot.FindIndex(s => s.l == end); if (k >= 0) ui.Way(spot[k].p, n == k ? 0 : 1); }
+            if (gil && !me.Going && n != go) me.Go(spot[go].p + (Flat(spot[go].p, Vector3.zero) > .1f ? new Vector3(-spot[go].p.x, 0, -spot[go].p.z).normalized * .75f : default), null); if (gil && t_ > 14) { Note("못 감 뒤지기 " + spot[go].l); me.Put(new Vector3(spot[go].p.x, Here_, spot[go].p.z), 0); hit = true; n = go; }
             if (hit) { walkT += t_; ui.Way(default, 0); found.Add(key + spot[n].l); back.Push(here); Lock(); me.Halt(); var d = spot[n].p - me.transform.position; me.Turn(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); me.Look(spot[n].p); eye.Hold(); Jump(spot[n].l); yield break; } yield return null;
         }
     }

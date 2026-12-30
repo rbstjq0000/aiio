@@ -87,12 +87,14 @@ public partial class Iyagi
     static readonly Vector3 An = new Vector3(-1.45f, 0, -2.86f), Teok = new Vector3(-1.55f, -.06f, -4.28f), Kkeut = new Vector3(-1.62f, -.08f, -5.05f), Sonj = new Vector3(-1.90f, .98f, -4.36f), Seo = new Vector3(-1.64f, -.06f, -4.06f); static readonly Vector3 Bikyeo = new Vector3(-.98f, 0, -2.62f);
     Vector3 Bal(string n) => Sinj.TryGetValue(n, out var s) ? new Vector3(Mathf.Lerp(s.x, -1.5f, .4f), -.06f, s.z - .08f) : new Vector3(-1.5f, -.06f, -3.8f);
 
+    // 점에서 줄까지. 문 앞에 바짝 붙어도 잡히게 자리 하나 말고 줄로 잼
+    static float Jul_(Vector3 p, Vector3 a, Vector3 b) { p.y = a.y = b.y = 0; var d = b - a; return (p - a - d * Mathf.Clamp01(Vector3.Dot(p - a, d) / Mathf.Max(1e-4f, d.sqrMagnitude))).magnitude; }
     // 현관까지 걸어가서 E. 그다음 문에 붙어 섬
     IEnumerator Munap()
     {
-        var stand = new Vector3(-1.50f, Here_, -2.95f); var mark = new Vector3(-1.57f, 1.30f, -4.2f); if (!free) Free(); eye.Toward(stand); float t = 0; if (bot) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(stand, null); }
-        while (true) { t += Time.deltaTime; bool near = Ground(me.transform.position - stand).magnitude < .78f; if (near) { boy.talk.Mark(mark, "E", "현관문"); if (Pad.Use || bot && t > 1 && !me.Going) break; } ui.Way(mark, t > 4 && !near ? 1 : 0); if (bot && t > 25) { Note("못 감 현관"); me.Put(stand, 180); break; } yield return null; }
-        walkT += t; ui.Way(default, 0); Lock(); me.Halt(); ui.Task(""); eye.Fix(new Vector3(-.66f, 1.50f, -2.42f), new Vector3(-1.56f, .98f, -4.30f), 46); me.frozen = true; yield return Georeo(me, 1.35f, new Vector3(-1.52f, 0, -3.02f), new Vector3(-1.57f, -.06f, -4.02f)); me.folk.speed = 0; me.frozen = false; me.Put(new Vector3(-1.57f, -.06f, -4.02f), 180, true); me.Look(Gumeo + Vector3.forward * .1f); me.Pin(30);
+        var stand = new Vector3(-1.50f, Here_, -2.95f); var mark = new Vector3(-1.57f, 1.30f, -4.2f); if (!free) Free(); eye.Toward(stand); float t = 0; if (gil) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(stand, null); }
+        while (true) { t += Time.deltaTime; bool near = Ne(Jul_(me.transform.position, stand, mark) < .78f); if (near) { boy.talk.Mark(mark, "E", "현관문"); if (Pad.Use || gil && t > 1 && !me.Going) break; } ui.Way(mark, t > 4 && !near ? 1 : 0); if (gil && t > 25) { Note("못 감 현관"); me.Put(stand, 180); break; } yield return null; }
+        walkT += t; ui.Way(default, 0); Lock(); me.Halt(); ui.Task(""); eye.Fix(new Vector3(-.66f, 1.50f, -2.42f), new Vector3(-1.56f, .98f, -4.30f), 46); me.frozen = true; var bu = me.transform.position; yield return Georeo(me, 1.35f, bu.z < -3.10f ? bu : new Vector3(-1.52f, 0, -3.02f), new Vector3(-1.57f, -.06f, -4.02f)); me.folk.speed = 0; me.frozen = false; me.Put(new Vector3(-1.57f, -.06f, -4.02f), 180, true); me.Look(Gumeo + Vector3.forward * .1f); me.Pin(30);
     }
     // 문밖에 세움. 화분이면 앞집 화분을 밟고 섬
     Transform hwabun; void Bakk(string n, string x, string z, string how)
@@ -123,7 +125,7 @@ public partial class Iyagi
     // 구멍에 눈을 딱 대고 있음
     void Kkambak(Baeu b) { if (!b || !b.head) return; var e = Gumeo + Vector3.back * .085f; var nun = b.head.position + b.transform.forward * Nt("눈앞", .105f) + Vector3.up * Nt("눈위", .060f) + b.transform.right * Nt("눈옆", .045f); b.transform.position += e - nun; b.frozen = true; }
     // 아래를 내려다볼 때까지. 오래 안 보면 저절로
-    IEnumerator Araebogi(float sec) { for (float t = 0; gum && !gumLow && t < sec; t += Time.deltaTime) { if (bot && t > 1.4f) gumP += Time.deltaTime * 60; yield return null; } while (gum && gumP < 50) { gumP += Time.deltaTime * 85; yield return null; } }
+    IEnumerator Araebogi(float sec) { for (float t = 0; gum && !gumLow && t < sec; t += Time.deltaTime) { if (gil && t > 1.4f) gumP += Time.deltaTime * 60; if (son && t > 1.4f) Hand_(new Vector2(0, -14)); yield return null; } while (gum && gumP < 50) { gumP += Time.deltaTime * 85; yield return null; } }
 
     // ── 문 열기 ── 비우면 내가, 이름을 주면 그 사람이(어른은 밖에서 열쇠로)
     IEnumerator Munyeolgi(string who)
@@ -155,12 +157,12 @@ public partial class Iyagi
         var z = me.transform; float x = z.position.x, z0 = z.position.z, y0 = Here_, ang = 0, v = 0, turned = 0, bt = 0, thud = 0; var hd = Vector3.forward; me.frozen = true; boy.body.still = true; me.act.Off(); boy.body.look = null; ui.Keys("A D", "뒹굴기");
         while (true)
         {
-            float dt = Time.deltaTime, m = Pad.Move.x; if (bot) { bt += dt; float u = Mathf.Repeat(bt, 6.4f); m = u < 1.7f ? 1 : u is > 3f and < 4.8f ? -1 : 0; } v = Mathf.MoveTowards(v, m * 330, dt * 1100); if (Mathf.Abs(m) < .1f) v += (Mathf.Round(ang / 360) * 360 - ang) * dt * 9; float d = v * dt, n = Mathf.Clamp(x + d * Mathf.Deg2Rad * .125f, -1.30f, .50f); thud -= dt;
+            float dt = Time.deltaTime, m = Pad.Move.x; if (bot) { bt += dt; float u = Mathf.Repeat(bt, 6.4f), k = u < 1.7f ? 1 : u is > 3f and < 4.8f ? -1 : 0; if (son) Move_(new Vector2(k, 0)); else m = k; } v = Mathf.MoveTowards(v, m * 330, dt * 1100); if (Mathf.Abs(m) < .1f) v += (Mathf.Round(ang / 360) * 360 - ang) * dt * 9; float d = v * dt, n = Mathf.Clamp(x + d * Mathf.Deg2Rad * .125f, -1.30f, .50f); thud -= dt;
             if (Mathf.Abs(n - x) < Mathf.Abs(d) * .0004f && Mathf.Abs(d) > .5f) { v *= -.2f; if (thud < 0) { thud = .5f; Sfx.Play(ear, "tok", .35f, .7f); } } else { ang += d; turned += Mathf.Abs(d); } x = n; if (turned > 360) { turned -= 360; Set("뒹군", N("뒹군") + 1); Sfx.Play(ear, "flap", .16f, .6f); }
             float side = Mathf.Abs(Mathf.Sin(ang * Mathf.Deg2Rad)); z.SetPositionAndRotation(new Vector3(x, y0 + .105f + .050f * side, z0 - .62f), Quaternion.AngleAxis(-ang, hd) * Quaternion.LookRotation(Vector3.up, hd)); boy.body.speed = 0; boy.body.say = Mathf.MoveTowards(boy.body.say, me.Saying ? 1 : 0, dt * 6); yield return null;
         }
     }
-    void DwinggulEnd() { if (dwing != null) StopCoroutine(dwing); dwing = null; ui.Keys(); boy.body.still = false; me.frozen = false; me.Put(new Vector3(me.transform.position.x, 0, .30f), 180); }
+    void DwinggulEnd() { if (dwing != null) StopCoroutine(dwing); dwing = null; if (son) Key_(); ui.Keys(); boy.body.still = false; me.frozen = false; me.Put(new Vector3(me.transform.position.x, 0, .30f), 180); }
 
     // ── 냉장고 ── 오렌지 주스병에 보리차
     Transform byeong; Late byeongL; IEnumerator Masigi(bool gulp)
