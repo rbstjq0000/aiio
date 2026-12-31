@@ -38,6 +38,7 @@ public partial class Iyagi
 #if MAKCHA_TEST
         if (geonneo > 0) { Set("이김", Random.Range(0, 2)); if (x.jang == "운동회") Set("등수", Random.Range(1, 5)); yield break; }
 #endif
+        global::Gongchaek.da = x.cls == "Gongchaek" && !pati;      // 파티 말고는 레벨이랑 상점까지 있는 긴 판
         if (x.mul >= 0) { global::Jangnan.only = x.mul; yield return JangN(); global::Jangnan.only = -1; }
         else if (x.cls == "EolPan") { yield return Eol_("놀이터"); Set("이김", N("덕배술래")); }
         else if (x.cls == "Ddak") { yield return Go("Super", -2.6f, 3.7f, 150); if (foe != "" && foe != "덕배") Come(new[] { foe, "-1.4", "3.4", "210" }); yield return Ddakji(foe == "" ? "덕배" : foe); }
@@ -46,7 +47,7 @@ public partial class Iyagi
         else if (x.jang == "운동회") yield return Undong_(x.cls);
         else if (x.jong == 1 && x.cls is not ("Gongchaek" or "Muk")) yield return Gigye(x);
         else { NolTeo.gaman = x.sc == "Nol"; yield return AmuN(x.sc, x.cls, foe == "덕배" ? "" : foe); NolTeo.gaman = false; }
-        if (!ui.Black) yield return Fade(true, .3f); black = true; Undong.series = false;
+        if (!ui.Black) yield return Fade(true, .3f); black = true; Undong.series = global::Gongchaek.da = false;
     }
     // 기계나 탈것. 그 앞에 세워 놓고 바로 시작
     IEnumerator Gigye(Nori1 x)
@@ -68,7 +69,7 @@ public partial class Iyagi
 #if EOL
         DnKkeum();
 #endif
-        Ttaro(false); NolTeo.gaman = Undong.series = false; Sonnim.mom = null; Meomchum.maus = false; Garim.kkeo = false; Meok.robot = false; global::Jangnan.only = -1; }
+        Ttaro(false); NolTeo.gaman = Undong.series = global::Gongchaek.da = false; Sonnim.mom = null; Meomchum.maus = false; Garim.kkeo = false; Meok.robot = false; global::Jangnan.only = -1; }
 
     // ── 카드 ──
     static Texture2D Kageu(Nori1 x) => x.img == "" ? null : Resources.Load<Texture2D>("Pati/" + x.img); readonly List<RenderTexture> kaRt = new List<RenderTexture>();
