@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 골이 들어가면 온 동이 같이 와아 하고 집이 쿵쿵 울림. 윗집, 아랫집, 옆 동이 조금씩 늦게 터지고,
 // 발 구르는 데 맞춰 상 위 그릇이 튀고 저금통이 달그락거리고 벽에 건 게 흔들림. 액자는 삐뚤어진 채로 남음
-// 진짜 사람 소리를 받으면 Audio/Resources/ham/골 로 넣을 것. 있으면 계산한 소리 대신 그걸 틈
+// 와아는 진짜 경기장 녹음(Audio/Resources/ham/골). 파일을 지우면 계산한 소리로 돌아감
 [DefaultExecutionOrder(190)]
 public class Ullim : MonoBehaviour
 {
@@ -36,7 +36,7 @@ public class Ullim : MonoBehaviour
     // k는 세기. 온 동 소리는 여러 데서 조금씩 늦게 옴
     public void Go(float k)
     {
-        at = Time.time; next = 0; strong = k > .8f; var real = Resources.Load<AudioClip>("ham/골"); var wa = real ? real : Iyagi.Hamseong_(); void P(int i, AudioClip c, float v, float pan, float late, float pitch, float cut) { var a = src[i]; a.Stop(); a.clip = c; a.volume = v * k; a.panStereo = pan; a.pitch = pitch; if (i > 2) a.GetComponent<AudioLowPassFilter>().cutoffFrequency = cut; a.PlayDelayed(late); }
+        at = Time.time; next = 0; strong = k > .8f; var real = Sfx.Ham("골"); var wa = real ? real : Iyagi.Hamseong_(); void P(int i, AudioClip c, float v, float pan, float late, float pitch, float cut) { var a = src[i]; a.Stop(); a.clip = c; a.volume = v * k * (real && c == real ? 1.3f : 1); a.panStereo = pan; a.pitch = pitch; if (i > 2) a.GetComponent<AudioLowPassFilter>().cutoffFrequency = cut; a.PlayDelayed(late); }
         P(0, Kung, .80f, 0, 0, 1, 0); P(1, Dal, .42f, -.15f, 0, 1, 0); P(2, Jeo, .30f, -.35f, 0, 1, 0); P(3, Chang, .34f, .5f, 0, 1, 5000);
         P(4, wa, .42f, 0, 0, 1.04f, 9000); P(5, wa, .36f, -.3f, .13f, .93f, 900); P(6, wa, .32f, .35f, .24f, 1.0f, 1100); P(7, wa, .27f, .8f, .46f, .97f, 1900); P(8, wa, .20f, -.8f, .82f, .90f, 1400);
     }

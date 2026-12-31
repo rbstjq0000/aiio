@@ -51,6 +51,10 @@ public static class Sfx
         a.pitch = 1; a.PlayOneShot(c, vol);
     }
 
+    // 진짜로 녹음한 사람들 소리(Audio/Resources/ham). 골, 와아0, 와아1, 짝0~3. 없으면 null이니 계산한 것을 대신 틀 것
+    static readonly Dictionary<string, AudioClip> ham = new Dictionary<string, AudioClip>(); public static AudioClip Ham(string n) { if (Boot.Test && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-hamoff") > 0) return null; if (!ham.TryGetValue(n, out var c) || !c) ham[n] = c = Resources.Load<AudioClip>("ham/" + n); return c; }
+    public static AudioClip Jjak() => Ham("짝" + Random.Range(0, 4));
+
     // 물건마다 제 소리를 그 자리에서 만들 때
     public static AudioClip New(string n, float sec, System.Func<float, System.Random, float> f) { if (!made.TryGetValue(n, out var c) || !c) made[n] = c = Fill(n, sec, f); return c; }
     public static void Play(AudioSource a, AudioClip c, float vol = 1, float pitch = 1) { if (!a) return; a.pitch = pitch; a.PlayOneShot(c, vol); }

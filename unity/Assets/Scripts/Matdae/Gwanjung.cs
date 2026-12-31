@@ -6,7 +6,7 @@ using UnityEngine;
 // 놀이는 Up(벌떡), clap(손뼉), beat(박자), Wave(파도)만 만지면 됨
 public class Gwanjung : MonoBehaviour
 {
-    public TextAsset data; public Material[] mats, tti; public Material gi; public int lay; public static Gwanjung one;      // lay 0 운동장 스탠드, 1 거리응원 찻길. gi는 손에 든 태극기
+    public TextAsset data; public Material[] mats, tti; public Material gi; public int lay; bool jin; public static Gwanjung one;      // lay 0 운동장 스탠드, 1 거리응원 찻길. gi는 손에 든 태극기
     [System.NonSerialized] public readonly float[] clap = new float[2], base_ = new float[2]; [System.NonSerialized] public float beat, rate = 1.9f; [System.NonSerialized] public bool led;      // led면 박자를 놀이가 직접 넣음
     readonly float[] up = new float[2], hold = new float[2], now = new float[2], cl = new float[2]; readonly Vector2[] wave = new Vector2[2]; readonly AudioSource[] roar = new AudioSource[2]; static readonly int[] Gw = { Shader.PropertyToID("_Gw0"), Shader.PropertyToID("_Gw1") }; static readonly int T_ = Shader.PropertyToID("_GwT");
     public int Count { get; private set; }
@@ -17,7 +17,7 @@ public class Gwanjung : MonoBehaviour
     public void Calm() { for (int i = 0; i < 2; i++) { up[i] = hold[i] = clap[i] = base_[i] = 0; wave[i] = Vector2.zero; } led = false; rate = 1.9f; }
     public float Loud(int team) => now[team];
 
-    void Awake() { one = this; Build(); for (int i = 0; i < 2; i++) { var a = roar[i] = gameObject.AddComponent<AudioSource>(); a.loop = true; a.playOnAwake = false; a.spatialBlend = 0; a.volume = 0; a.clip = Roar(i); a.panStereo = i == 0 ? -.35f : .35f; } }
+    void Awake() { one = this; Build(); for (int i = 0; i < 2; i++) { var a = roar[i] = gameObject.AddComponent<AudioSource>(); a.loop = true; a.playOnAwake = false; a.spatialBlend = 0; a.volume = 0; var wa = lay == 1 ? Sfx.Ham("와아" + i) : null; jin |= wa; a.clip = wa ? wa : Roar(i); a.panStereo = i == 0 ? -.35f : .35f; } }
     void OnDestroy() { Shader.SetGlobalVector(Gw[0], Vector4.zero); Shader.SetGlobalVector(Gw[1], Vector4.zero); }
 
     void Update()
@@ -25,11 +25,12 @@ public class Gwanjung : MonoBehaviour
         float dt = Time.deltaTime; if (!led) beat += dt * rate; for (int i = 0; i < 2; i++)
         {
             if ((hold[i] -= dt) < 0) up[i] = 0; float to = Mathf.Max(up[i], base_[i]); now[i] = Mathf.MoveTowards(now[i], to, dt * (to > now[i] ? 3.6f : 1.1f)); cl[i] = Mathf.MoveTowards(cl[i], clap[i], dt * 5);
-            Shader.SetGlobalVector(Gw[i], new Vector4(now[i], cl[i], -wave[i].x, wave[i].y)); float v = Mathf.Clamp01(now[i] * 1.05f + wave[i].y * .4f) * .34f; if (v > .004f && !roar[i].isPlaying) { roar[i].time = Random.value * 3; roar[i].Play(); } roar[i].volume = Mathf.MoveTowards(roar[i].volume, v, dt * .8f); if (roar[i].volume < .003f && v < .004f && roar[i].isPlaying) roar[i].Stop();
+            Shader.SetGlobalVector(Gw[i], new Vector4(now[i], cl[i], -wave[i].x, wave[i].y)); float v = Mathf.Clamp01(now[i] * 1.05f + wave[i].y * .4f) * (jin ? .19f : .34f); if (v > .004f && !roar[i].isPlaying) { roar[i].time = Random.value * (roar[i].clip.length - .5f); roar[i].Play(); } roar[i].volume = Mathf.MoveTowards(roar[i].volume, v, dt * .8f); if (roar[i].volume < .003f && v < .004f && roar[i].isPlaying) roar[i].Stop();
         }
         Shader.SetGlobalFloat(T_, beat);
     }
 
+    // 큰길 어른들은 진짜 녹음(ham/와아). 이건 운동회 애들 몫.
     // 여럿이 와아 하는 소리. 목소리 스물몇 개를 겹치고 입 모양(아)으로 거름. 끝이 처음이랑 이어짐
     static AudioClip Roar(int seed)
     {
