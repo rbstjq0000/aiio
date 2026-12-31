@@ -42,7 +42,7 @@ public partial class Iyagi
     AudioSource Garak(string n, AudioClip c, float v) { var a = new GameObject(n).AddComponent<AudioSource>(); left.Add(a.gameObject); a.clip = c; a.loop = true; a.volume = v; a.spatialBlend = 0; a.Play(); return a; }
     AudioSource bi_; void BiSori(float v)
     {
-        if (bi_) { bi_.volume = v; return; } float a = 0, b = 0, hp = 0; var drop = new List<(float t, float f, float g)>(); var q = new System.Random(4); for (int i = 0; i < 150; i++) drop.Add(((float)q.NextDouble() * 5.8f, 700 + (float)q.NextDouble() * 1900, .02f + .06f * (float)q.NextDouble() * (float)q.NextDouble())); drop.Sort((x, y) => x.t.CompareTo(y.t)); int at_ = 0;
+        if (Sfx.Ham("비") is var jin && jin) v = Mathf.Min(1, v * 1.5f); if (bi_) { bi_.volume = v; return; } if (jin) { bi_ = Garak("빗소리", jin, v); return; } float a = 0, b = 0, hp = 0; var drop = new List<(float t, float f, float g)>(); var q = new System.Random(4); for (int i = 0; i < 150; i++) drop.Add(((float)q.NextDouble() * 5.8f, 700 + (float)q.NextDouble() * 1900, .02f + .06f * (float)q.NextDouble() * (float)q.NextDouble())); drop.Sort((x, y) => x.t.CompareTo(y.t)); int at_ = 0;
         bi_ = Garak("빗소리", Sfx.New("iy비", 6, (t, r) => { float w = (float)r.NextDouble() * 2 - 1; a += (w - a) * .22f; b += (a - b) * .5f; hp += (b - hp) * .02f; float o = (b - hp) * .42f * (1 + .12f * Mathf.Sin(t * 1.0472f * 2)); while (at_ < drop.Count && drop[at_].t < t - .06f) at_++; for (int i = at_; i < drop.Count && drop[i].t <= t; i++) { float x = t - drop[i].t; o += Mathf.Sin(x * 6.2832f * drop[i].f * (1 + x * 6)) * drop[i].g * .25f * Mathf.Exp(-x * 90); } return o * Mathf.Clamp01(t * 40) * Mathf.Clamp01((6 - t) * 40); }), v);
     }
 

@@ -15,8 +15,8 @@ public class Ullim : MonoBehaviour
     // 발 구르는 때. 처음 1초는 여럿이 한꺼번에 뛰어서 촘촘하고 갈수록 성겨짐
     static (float t, float k)[] bal; static (float t, float k)[] Bal { get { if (bal != null) return bal; var r = new System.Random(11); var o = new List<(float, float)>(); for (int who = 0; who < 6; who++) { float t = .10f + .09f * who + .12f * (float)r.NextDouble(), step = .36f + .05f * (float)r.NextDouble(); int n = who < 3 ? 10 : 6; for (int i = 0; i < n && t < 4.6f; i++) { o.Add((t, (who < 2 ? 1 : .62f) * (1 - .10f * i * (.5f + .5f * (float)r.NextDouble())))); t += step * (.92f + .20f * (float)r.NextDouble()) * (1 + .03f * i); } } o.Sort((a, b) => a.Item1.CompareTo(b.Item1)); return bal = o.ToArray(); } }
 
-    static AudioClip Kung => Sfx.New("울림 쿵쿵", Sec, (t, r) => { float s = 0; foreach (var (a, k) in Bal) { float x = t - a; if (x < 0 || x > .5f) continue; s += k * (Mathf.Sin(6.2832f * (47 * x + 38 * (1 - Mathf.Exp(-x * 34)) / 34)) * Mathf.Exp(-x * 11) + .30f * Mathf.Sin(6.2832f * 96 * x) * Mathf.Exp(-x * 26)); } return (float)System.Math.Tanh(s * .85f) * .92f; });
-    // 그릇, 동전, 창문 떠는 소리는 계산한 것이 삑삑거리고 지지직거려서 뺌(2026-12-31 사용자). 진짜 녹음을 받으면 넣을 것
+    float dalT; static AudioClip Kung => Sfx.New("울림 쿵쿵", Sec, (t, r) => { float s = 0; foreach (var (a, k) in Bal) { float x = t - a; if (x < 0 || x > .5f) continue; s += k * (Mathf.Sin(6.2832f * (47 * x + 38 * (1 - Mathf.Exp(-x * 34)) / 34)) * Mathf.Exp(-x * 11) + .30f * Mathf.Sin(6.2832f * 96 * x) * Mathf.Exp(-x * 26)); } return (float)System.Math.Tanh(s * .85f) * .92f; });
+    // 계산한 그릇, 동전, 창문 소리는 삑삑거려서 뺌(2026-12-31 사용자). 그릇은 진짜 녹음(ham/그릇)으로, 상 위에 뭐가 있을 때만. 한꺼번에 여럿 내면 시끄러우니 크게 구를 때만 몇 번
 
     public static Ullim Make(List<GameObject> left, Transform cam)
     {
@@ -32,7 +32,7 @@ public class Ullim : MonoBehaviour
     // k는 세기. 온 동 소리는 여러 데서 조금씩 늦게 옴
     public void Go(float k)
     {
-        at = Time.time; next = 0; strong = k > .8f; var real = Sfx.Ham("집골"); void P(int i, AudioClip c, float v, float pan, float late, float pitch, float cut) { var a = src[i]; a.Stop(); a.clip = c; a.volume = v * k; a.panStereo = pan; a.pitch = pitch; if (i > 2) a.GetComponent<AudioLowPassFilter>().cutoffFrequency = cut; a.PlayDelayed(late); }
+        at = Time.time; next = 0; dalT = -1; strong = k > .8f; var real = Sfx.Ham("집골"); void P(int i, AudioClip c, float v, float pan, float late, float pitch, float cut) { var a = src[i]; a.Stop(); a.clip = c; a.volume = v * k; a.panStereo = pan; a.pitch = pitch; if (i > 2) a.GetComponent<AudioLowPassFilter>().cutoffFrequency = cut; a.PlayDelayed(late); }
         P(0, Kung, real ? .28f : .80f, 0, 0, 1, 0); if (real) { P(1, real, .78f, 0, 0, 1, 0); return; }      // 창밖, 옆 동, 윗집 함성을 미리 섞어 둔 것. 같은 소리를 여러 번 겹쳐 틀면 잡음처럼 뭉개짐
         var wa = Iyagi.Hamseong_(); P(4, wa, .42f, 0, 0, 1.04f, 9000); P(5, wa, .36f, -.3f, .13f, .93f, 900); P(6, wa, .32f, .35f, .24f, 1.0f, 1100); P(7, wa, .27f, .8f, .46f, .97f, 1900); P(8, wa, .20f, -.8f, .82f, .90f, 1400);
     }
@@ -41,6 +41,7 @@ public class Ullim : MonoBehaviour
         float s = Time.time - at, dt = Mathf.Min(Time.deltaTime, .05f); if (s > Sec + 4) return; bool hit = false; float push = 0; while (next < Bal.Length && s >= Bal[next].t) { push += Bal[next].k; next++; hit = true; }
         if (hit) { push = Mathf.Min(push, 1.6f) * (strong ? 1 : .7f); vj -= push; bx = Random.Range(-1f, 1f) * push; }
         for (float h; dt > 0; dt -= h) { h = Mathf.Min(dt, .008f); vj += (-jolt * 2600 - vj * 26) * h; jolt += vj * h; bx *= Mathf.Exp(-h * 9); foreach (var m in l) { if (m.hang) { m.va += (-(m.a - m.now) * 46 - m.va * 1.5f) * h; m.a += m.va * h; } else { m.vy -= 9.8f * h; m.y += m.vy * h; if (m.y < 0) { m.y = 0; m.vy = m.vy < -.25f ? -m.vy * .30f : 0; } } } }
+        if (hit && push > .75f && s > dalT + (dalT < 0 ? 0 : .45f + .5f * s * .3f) && l.Exists(m => !m.hang && m.t)) { dalT = s; var g = Sfx.Geureut(); if (g) { src[2].pitch = Random.Range(.94f, 1.08f); src[2].PlayOneShot(g, Mathf.Min(.20f, .13f * push)); Sfx.nan?.Invoke("그릇", push); } }
         if (hit) foreach (var m in l) { float r = .6f + .8f * Mathf.PerlinNoise(m.seed, s * 7); if (m.hang) { m.va += (Mathf.PerlinNoise(m.seed + 9, s * 5) > .46f ? 1 : -1) * push * m.tilt * 1.5f * r; m.now = Mathf.Lerp(m.now, m.rest, .12f); } else if (m.y < .002f) m.vy = Mathf.Sqrt(2 * 9.8f * m.hop * push * r); }
         foreach (var m in l) { if (!m.t) continue; float a = m.hang ? m.a : m.y / Mathf.Max(.001f, m.hop) * m.tilt * Mathf.Sin(m.seed + Mathf.Floor(s * 3) * 2.1f), y = m.hang ? 0 : m.y; if (Mathf.Abs(a) < .02f && y < .0002f) continue; Keep(m.t); var p = m.t.TransformPoint(m.pivot); m.t.RotateAround(p, m.axis, a); m.t.position += Vector3.up * y; most = Mathf.Max(most, y); }
         if (cam && s < Sec) { Keep(cam); cam.position += Vector3.up * jolt * .30f; cam.rotation *= Quaternion.Euler(-jolt * 16, bx * .06f, bx * .16f); } if (back.Count > 0) StartCoroutine(Undo());

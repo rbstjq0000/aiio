@@ -53,7 +53,9 @@ public static class Sfx
 
     // 진짜로 녹음한 사람들 소리(Audio/Resources/ham). 골, 와아0, 와아1, 짝0~3. 없으면 null이니 계산한 것을 대신 틀 것
     static readonly Dictionary<string, AudioClip> ham = new Dictionary<string, AudioClip>(); public static AudioClip Ham(string n) { if (Boot.Test && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-hamoff") > 0) return null; if (!ham.TryGetValue(n, out var c) || !c) ham[n] = c = Resources.Load<AudioClip>("ham/" + n); return c; }
-    public static AudioClip Jjak() => Ham("짝" + Random.Range(0, 4));
+    public static AudioClip Jjak() => Ham("짝" + Random.Range(0, 6));      // 여럿이 한 번 짝
+    public static AudioClip Nae(int i = -1) => Ham("내짝" + (i < 0 ? Random.Range(0, 5) : i % 5));      // 혼자 한 번 짝. 진짜 녹음
+    public static AudioClip Geureut() => Ham("그릇" + Random.Range(0, 6));
 
     // 물건마다 제 소리를 그 자리에서 만들 때
     public static AudioClip New(string n, float sec, System.Func<float, System.Random, float> f) { if (!made.TryGetValue(n, out var c) || !c) made[n] = c = Fill(n, sec, f); return c; }
@@ -128,7 +130,7 @@ public static class Sfx
             case "clang": return Fill(n, .55f, (t, r) => (Mathf.Sin(t * 2 * Mathf.PI * 2140) * .5f + Mathf.Sin(t * 2 * Mathf.PI * 3370) * .42f + Mathf.Sin(t * 2 * Mathf.PI * 5210) * .3f) * Mathf.Exp(-t * 15) * .7f + Noise(r) * .8f * Mathf.Exp(-t * 170) + Mathf.Sin(t * 2 * Mathf.PI * (260 - 300 * t)) * .55f * Mathf.Exp(-t * 34));   // 팽이끼리
             case "scrape": return Fill(n, .30f, (t, r) => { float x = Noise(r); return (x - Low(x, .3f)) * .7f * Mathf.Sin(Mathf.Clamp01(t / .30f) * Mathf.PI) * (.6f + .4f * Mathf.Sin(t * 420)); });
             case "wob": return Fill(n, .9f, (t, r) => { float f = 9 + 16 * t, k = Mathf.Repeat(t * f, 1); return (Low(Noise(r), .35f) * .9f + Mathf.Sin(t * 2 * Mathf.PI * 1250) * .25f) * Mathf.Exp(-k * 16) * (1 - t / .9f); });      // 넘어져서 달그락
-            case "clap": return Fill(n, .30f, (t, r) => { float x = Noise(r), b = Low(x, .28f); return (x - b) * 1.0f * Mathf.Exp(-t * 85) + b * 1.7f * Mathf.Exp(-t * 48) + (t > .031f ? (x - b) * .22f * Mathf.Exp(-(t - .031f) * 40) : 0); });   // 짝
+            case "clap": if (Ham("내짝1") is var jj && jj) return jj; return Fill(n, .30f, (t, r) => { float x = Noise(r), b = Low(x, .28f); return (x - b) * 1.0f * Mathf.Exp(-t * 85) + b * 1.7f * Mathf.Exp(-t * 48) + (t > .031f ? (x - b) * .22f * Mathf.Exp(-(t - .031f) * 40) : 0); });   // 짝
             case "desk": return Fill(n, .42f, (t, r) => Mathf.Sin(t * 2 * Mathf.PI * (150 - 90 * t)) * .8f * Mathf.Exp(-t * 17) + Mathf.Sin(t * 2 * Mathf.PI * 330) * .30f * Mathf.Exp(-t * 26) + Low(Noise(r), .4f) * 1.1f * Mathf.Exp(-t * 60));     // 책상 탕
             case "blow": return Fill(n, .5f, (t, r) => { float u = t / .5f; float x = Noise(r); return (x - Low(x, .10f)) * .55f * Mathf.Sin(u * Mathf.PI); });
             case "gust": return Fill(n, .40f, (t, r) => { float u = t / .40f; return Low(Noise(r), .05f + .22f * Mathf.Exp(-u * 5)) * 2.0f * Mathf.Exp(-u * 4.2f) * Mathf.Clamp01(t * 90); });
