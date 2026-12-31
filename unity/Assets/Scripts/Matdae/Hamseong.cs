@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // 거리응원. 큰길 전광판 앞에서 지고 있는 경기를 목소리로 뒤집음. 화면 속 축구가 놀이를 끌고 감
-// 우리가 몰고 갈 땐 대~를 길게 끌다가 팔 파도가 우리 줄에 닿을 때 떼고, 손뼉 다섯 번. 슛 하는 순간엔 같이 소리 지름
+// 우리가 몰고 갈 땐 함성을 길게 지르다가 팔 파도가 우리 줄에 닿을 때 떼고, 손뼉 다섯 번. 외치는 구호는 없음(2027-01-01 사용자). 슛 하는 순간엔 같이 소리 지름
 // 저쪽이 몰고 올 땐 내가 보면 꼭 먹힘. 눈을 가리고 덕배 말이랑 사람들 소리만 듣다가, 진짜 찰 때 막아! 하고 한 번만 외침
 public class Hamseong : Ddwi
 {
@@ -24,13 +24,13 @@ public class Hamseong : Ddwi
         Beonjjeok = new Acting.Pose().Hip(0, .02f, 0, -6).Back(-8, 0, 0, -8, 0, 0).Head(-14).Hand(.30f, 1.06f, .08f, -.30f, 1.06f, .08f).Elbow(1.8f, 1.8f, .1f, .1f).Foot(.07f, .10f, -.10f, -.07f, .05f, .06f).Tip(30, 24, 10, -10),
         Deulgi = new Acting.Pose().Hip(0, -.04f, -.03f, -4).Back(-6, 0, 0, -5, 0, 0).Head(-12).Hand(.12f, .80f, .24f, -.12f, .80f, .24f).Elbow(1.1f, 1.1f, .4f, .4f).Foot(.09f, 0, .05f, -.09f, 0, -.03f).Tip(0, 0, 16, -16);
 
-    // 소리. 둥, 여럿 손뼉, 길게 끄는 대, 생수통, 쟁반, 심장, 경적
+    // 소리. 둥, 여럿 손뼉, 길게 지르는 함성, 생수통, 쟁반, 심장, 경적
     static AudioClip Buk => Sfx.New("거리 북", .9f, (t, r) => Mathf.Sin(6.2832f * (62 * t + 26 * (1 - Mathf.Exp(-t * 22)) / 22 * 3)) * Mathf.Exp(-t * 6.5f) * .9f + ((float)r.NextDouble() * 2 - 1) * Mathf.Exp(-t * 120) * .35f);
     static AudioClip Many(int k) => Sfx.Jjak() is var jj && jj ? jj : Sfx.New("거리 손뼉" + k, .34f, (t, r) => { float n = (float)r.NextDouble() * 2 - 1, e = 0; for (int i = 0; i < 16; i++) { float a = .002f + .0085f * i * (1 + .25f * ((i * 7 + k * 3) % 5)); if (t > a) e += Mathf.Exp(-(t - a) * 70) * (i < 5 ? 1 : .55f); } return n * e * .32f; });
     static AudioClip Mine(int k) => Sfx.Nae() is var jj && jj ? jj : Sfx.New("거리 내 손뼉" + k, .12f, (t, r) => ((float)r.NextDouble() * 2 - 1) * Mathf.Exp(-t * 78) * .85f + Mathf.Sin(6.2832f * (900 + 130 * k) * t) * Mathf.Exp(-t * 95) * .3f);
     static AudioClip Tong => Sfx.New("거리 생수통", .5f, (t, r) => (Mathf.Sin(6.2832f * 148 * t) * .7f + Mathf.Sin(6.2832f * 233 * t) * .35f) * Mathf.Exp(-t * 15) + ((float)r.NextDouble() * 2 - 1) * Mathf.Exp(-t * 90) * .4f); static AudioClip Chaeng => Sfx.New("거리 쟁반", .8f, (t, r) => { float y = 0; foreach (float f in new[] { 611f, 1033f, 1571f, 2310f, 3377f }) y += Mathf.Sin(6.2832f * f * t * (1 + .002f * Mathf.Sin(t * 60))) * Mathf.Exp(-t * (5 + f * .002f)); return y * .20f + ((float)r.NextDouble() * 2 - 1) * Mathf.Exp(-t * 140) * .4f; });
     static AudioClip Heart => Sfx.New("거리 두근", .8f, (t, r) => (Mathf.Sin(6.2832f * 54 * t) * Mathf.Exp(-t * 17) + (t > .24f ? Mathf.Sin(6.2832f * 48 * (t - .24f)) * Mathf.Exp(-(t - .24f) * 17) * .7f : 0)) * .95f); static AudioClip Horn(int k) => Sfx.Ham("경적" + k % 3) is var gj && gj ? gj : Sfx.New("거리 경적", .30f, (t, r) => { float e = Mathf.Clamp01(t * 60) * Mathf.Clamp01((.30f - t) * 24), y = 0; for (int h = 1; h < 8; h++) y += (Mathf.Sin(6.2832f * 415 * h * t) + Mathf.Sin(6.2832f * 523 * h * t)) / h; return y * .13f * e; });
-    // 여럿이 대에에. 끝이 이어지게 파동 수를 딱 맞춤
+    // 여럿이 와아아. 진짜 녹음이고, 뒤는 그 파일이 없을 때만. 끝이 이어지게 파동 수를 딱 맞춤
     static AudioClip Dae => Sfx.Ham("와아1") is var wa && wa ? wa : Sfx.New("거리 대", 2, (t, r) => { float y = 0; for (int i = 0; i < 9; i++) { int f = 262 + i * 17 + (i * 5 % 7); float v = 6.2832f * f * t + .10f * Mathf.Sin(6.2832f * (5 + i % 3) * t + i); for (int h = 1; h < 10; h++) { float q = f * h; float a = Mathf.Exp(-Mathf.Pow((q - 620) / 190, 2)) + .75f * Mathf.Exp(-Mathf.Pow((q - 1850) / 260, 2)) + .3f * Mathf.Exp(-Mathf.Pow((q - 2700) / 330, 2)) + .10f / h; y += Mathf.Sin(v * h) * a; } } return y * .055f; });
 
     // ── 지금 ──
@@ -39,7 +39,7 @@ public class Hamseong : Ddwi
 
     protected override IEnumerator Rounds()
     {
-        foreach (var k in kid) if (k.name == "덕순이") k.name = "덕순"; score[0] = score[1] = 0; hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); Fresh_(); us = 0; them = story ? 0 : 1; perfect = good = miss = saved = dalgn = 0; voice = 1; lift = 0; clapping = calling = cover = shooting = false; lookX = lookYy = 0; faceCam = false; hornT = 9; if (hyung) { hyHome = hyung.transform.position; hyTurn = hyung.transform.rotation; }
+        foreach (var k in kid) if (k.name == "덕순이") k.name = "덕순"; score[0] = score[1] = 0; hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); Fresh_(); mal_ ??= Voice.eopsi; Voice.eopsi = true; us = 0; them = story ? 0 : 1; perfect = good = miss = saved = dalgn = 0; voice = 1; lift = 0; clapping = calling = cover = shooting = false; lookX = lookYy = 0; faceCam = false; hornT = 9; if (hyung) { hyHome = hyung.transform.position; hyTurn = hyung.transform.rotation; }
         var P0 = new[] { (-.45f, -1.25f), (.45f, -1.18f), (-1.45f, -1.35f), (1.42f, -1.32f), (2.35f, -1.5f), (-2.4f, -1.45f), (-1.0f, -2.25f), (3.25f, -1.35f), (-3.3f, -1.35f), (4.15f, -1.6f) }; for (int i = 0; i < kid.Count; i++) { kid[i].m.Stand(new Vector2(P0[i].Item1, P0[i].Item2), Mathf.PI / 2); kid[i].want = Vector2.zero; kid[i].set = true; kid[i].a.Go(Bom); }
         jw.half1 = story; jw.Reset_(0, them, story ? 24 : 78 + Random.Range(0, 3)); jw.rate = 5; gwan.Calm(); gwan.base_[0] = gwan.base_[1] = .04f; Eye(true); cam.Cut(); hud.TagUp(true); Tag_(); phase = "고르기"; Watch(.02f, true); yield return Pick_();
         phase = "준비"; yield return Run(tool == 2 ? 1.6f : .6f);
@@ -48,7 +48,8 @@ public class Hamseong : Ddwi
         if (us == them && !story) { phase = "연장"; jw.extra = true; jw.clock = 90 * 60; Many_("한 골만 더!"); yield return Run(.9f); Malhae(kid[2], "연장", true); yield return Run(1.3f); for (int i = 0; i < 4 && us == them; i++) { if (i % 2 == 0) yield return Attack(3 + i); else yield return Danger(3 + i); } }
         bool win = us > them, tie = us == them; if (story && tie) { us++; win = true; tie = false; } if (tie) { win = Random.value < .5f; jw.Say(win ? "ige" : "jyeo", 5); if (win) us++; else them++; } score[win ? 0 : 1] = 1; hard = Mathf.Clamp(hard + (win ? .12f : -.12f), .05f, .95f); last = $"{bouts + 1}판 {(win ? "이김" : "짐")} {us}:{them}, 딱 {perfect} 비슷 {good} 놓침 {miss}, 소리 {dalgn} 막음 {saved}, 연장 {jw.extra}, 도구 {Yeon[tool]}"; yield return End_(win);
     }
-    protected override void Wipe() { foreach (var k in kid) k.set = false; hud.Cards(null); hud.low = false; Drop_(); if (jw) { jw.Free(); jw.rate = 6; } if (gwan) { gwan.Calm(); gwan.base_[0] = gwan.base_[1] = .04f; } if (hyung) { hyung.Off(); hyung.hop = 0; hyung.reachW = hyung.reachW2 = 0; if (hyHome != Vector3.zero) hyung.transform.SetPositionAndRotation(hyHome, hyTurn); } lift = 0; foreach (var k in kid) { k.a.reachW = k.a.reachW2 = 0; k.a.hop = 0; } base.Wipe(); }
+    bool? mal_;      // 여기서는 사람 소리가 진짜 함성뿐. 계산한 목소리는 끄고, 끝나면 되돌림
+    protected override void Wipe() { if (mal_ is bool mm) { Voice.eopsi = mm; mal_ = null; } foreach (var k in kid) k.set = false; hud.Cards(null); hud.low = false; Drop_(); if (jw) { jw.Free(); jw.rate = 6; } if (gwan) { gwan.Calm(); gwan.base_[0] = gwan.base_[1] = .04f; } if (hyung) { hyung.Off(); hyung.hop = 0; hyung.reachW = hyung.reachW2 = 0; if (hyHome != Vector3.zero) hyung.transform.SetPositionAndRotation(hyHome, hyTurn); } lift = 0; foreach (var k in kid) { k.a.reachW = k.a.reachW2 = 0; k.a.hop = 0; } base.Wipe(); }
     void Tag_() => hud.Tag($"우리 {us} : {them} 저쪽");
     void Drop_() { Jwin.No(me); for (int i = 0; i < 2; i++) if (held[i]) { Destroy(held[i].gameObject); held[i] = null; } }
 
@@ -75,14 +76,14 @@ public class Hamseong : Ddwi
         shooting = false; talk.Hint(); float p = Mathf.Clamp01(-.06f + 1.02f * Mathf.Pow(sum, 1.25f) + (yell >= 0 ? .16f * yell : early ? -.10f : -.05f) - .16f * hard + .08f); int how = story ? 1 : Random.value < p ? 1 : Random.value < .35f ? 2 : 0; jw.Fix(how); while (!jw.Done) { Step_(Time.deltaTime); yield return null; } last = $"공격 {n}: 응원 {sum:0.00} 외침 {yell:0.0} 될 몫 {p:0.00} -> {(how == 1 ? "골" : how == 2 ? "골대" : "막힘")}"; gwan.base_[0] = gwan.base_[1] = .04f; if (yell > .5f) dalgn++;
         if (how == 1) { us++; yield return Gol(); } else { foreach (var k in kid) { k.a.Go(Meori); k.a.Face(3); } gwan.Up(0, .5f, .6f); gwan.Up(1, .5f, .6f); Snd("whiff", .5f, .7f); yield return Run(.9f); if (how == 2) Malhae(kid[9], "골대", true); else Malhae(kid[7], "막힘", true); yield return Run(1.0f); Gwaen(); yield return Run(1.4f); } foreach (var k in kid) { k.a.Go(Bom); k.a.Face(0); }
     }
-    // 대~. 저 앞에서 팔 파도가 밀려옴. 우리 줄에 닿을 때 뗌
+    // 함성. 저 앞에서 팔 파도가 밀려옴. 우리 줄에 닿을 때 뗌
     IEnumerator Call(int round, System.Action<float> give)
     {
-        phase = "부르기"; talk.Hint("왼쪽 단추 꾹", "대~"); float L_ = R(1.45f, 2.7f) / (1 + .22f * hard), wait = 0; botErr = Bell(); botT = L_; foreach (var k in kid) k.a.Go(Bom); while (!MouseHit && wait < 5) { wait += Time.deltaTime; stroke = Pad.Stroke(); Step_(Time.deltaTime); yield return null; }
+        phase = "부르기"; talk.Hint("왼쪽 단추 꾹", "함성 지르기"); float L_ = R(1.45f, 2.7f) / (1 + .22f * hard), wait = 0; botErr = Bell(); botT = L_; foreach (var k in kid) k.a.Go(Bom); while (!MouseHit && wait < 5) { wait += Time.deltaTime; stroke = Pad.Stroke(); Step_(Time.deltaTime); yield return null; }
         if (wait >= 5) { miss++; Malhae(kid[4], "안함", true); yield return Run(.8f); give(0); yield break; }
-        calling = true; talk.Hint("왼쪽 단추", "파도 오면 떼기"); foreach (var k in kid) k.a.Go(Bureum, 2.2f); hud.Big("대~~~", L_ + .6f, Cream); me.Face(6); him.Face(6); sec = 0; bool hoarse = false; while (MouseOn) { sec += Time.deltaTime; float u = sec / L_, y = Mathf.LerpUnclamped(27.5f, -1.2f, u); for (int g = 0; g < 2; g++) gwan.Wave(g, y, u < 1.12f ? 1 : 0); Hum(Dae, (.10f + .24f * Mathf.Min(1, sec * 1.4f)) * voice, 1 + .10f * Mathf.Min(1.2f, u)); me.shake = Mathf.Clamp01((sec - .6f) * .5f) * .35f; if (sec > L_ + .42f) { hoarse = true; break; } stroke = Pad.Stroke(); Step_(Time.deltaTime); yield return null; }
-        calling = false; me.shake = 0; float off = Mathf.Abs(sec - L_), q; if (hoarse) { q = .1f; miss++; voice = Mathf.Max(.5f, voice - .15f); Shout(My, "켁, 켁!"); } else if (off < .10f) { q = 1; perfect++; hud.Big("한민국!", .9f, Gold); Thud(.05f); Rumble(.5f, .12f); cam.Punch(.12f); } else if (off < .24f) { q = .62f; good++; hud.Big("한민국!", .8f, Cream); } else { q = .22f; miss++; hud.bigX = sec < L_ ? -240 : 240; hud.Big("한민국!", .7f, Pale); hud.bigX = 0; }
-        for (int g = 0; g < 2; g++) { gwan.Wave(g, 0, 0); gwan.Up(g, .30f + .65f * q, .55f + .3f * q); } foreach (var k in kid) k.a.Go(Ppeot, 4.5f); if (!hoarse) Many_("한민국!", .10f + .22f * q); StartCoroutine(Fade_()); beat = 0; rate = 2.05f + .28f * round + .45f * hard; give(q); Sfx.Play(ear, Buk, .6f);
+        calling = true; talk.Hint("왼쪽 단추", "파도 오면 떼기"); foreach (var k in kid) k.a.Go(Bureum, 2.2f); hud.Big("와아아~", L_ + .6f, Cream); me.Face(6); him.Face(6); sec = 0; bool hoarse = false; while (MouseOn) { sec += Time.deltaTime; float u = sec / L_, y = Mathf.LerpUnclamped(27.5f, -1.2f, u); for (int g = 0; g < 2; g++) gwan.Wave(g, y, u < 1.12f ? 1 : 0); Hum(Dae, (.10f + .24f * Mathf.Min(1, sec * 1.4f)) * voice, 1 + .10f * Mathf.Min(1.2f, u)); me.shake = Mathf.Clamp01((sec - .6f) * .5f) * .35f; if (sec > L_ + .42f) { hoarse = true; break; } stroke = Pad.Stroke(); Step_(Time.deltaTime); yield return null; }
+        calling = false; me.shake = 0; float off = Mathf.Abs(sec - L_), q; if (hoarse) { q = .1f; miss++; voice = Mathf.Max(.5f, voice - .15f); Shout(My, "켁, 켁!"); } else if (off < .10f) { q = 1; perfect++; hud.Big("와아!", .9f, Gold); Thud(.05f); Rumble(.5f, .12f); cam.Punch(.12f); } else if (off < .24f) { q = .62f; good++; hud.Big("와아!", .8f, Cream); } else { q = .22f; miss++; hud.bigX = sec < L_ ? -240 : 240; hud.Big("와아!", .7f, Pale); hud.bigX = 0; }
+        for (int g = 0; g < 2; g++) { gwan.Wave(g, 0, 0); gwan.Up(g, .30f + .65f * q, .55f + .3f * q); } foreach (var k in kid) k.a.Go(Ppeot, 4.5f); StartCoroutine(Fade_()); beat = 0; rate = 2.05f + .28f * round + .45f * hard; give(q); Sfx.Play(ear, Buk, .6f);
     }
     IEnumerator Fade_() { for (int i = 0; i < 14 && !calling; i++) { Hum(Dae, 0); yield return null; } }
     // 손뼉 다섯. 짝짝짝 짝짝
