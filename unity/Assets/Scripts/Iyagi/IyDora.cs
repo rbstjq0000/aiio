@@ -10,17 +10,19 @@ using UnityEngine;
 //   @돌아다녀                  위에 적은 것들로 시작. 라벨 안에서 @나가기 라벨이면 바로 끝
 public partial class Iyagi
 {
-    class Geori { public string who; public string[] l; public int n; } class Gilmok { public Vector3 p; public float r; public string l, w; } class Gyeot { public Vector3 p; public float r; public string l; }
+    class Geori { public string who; public string[] l; public int n; } class Gilmok { public Vector3 p; public float r; public string l, w, n; } class Gyeot { public Vector3 p; public float r; public string l; }
     readonly List<Geori> geori = new List<Geori>(); readonly List<Gilmok> gilmok = new List<Gilmok>(); readonly List<Gyeot> gyeot = new List<Gyeot>(); string naga = ""; bool dora; static readonly HashSet<string> gabon = new HashSet<string>();
     public bool Jik => Jikjeop; public bool Dora => dora; bool Jikjeop => me && me.Tago && me.nol == null;      // 놀이터에서 내 몸을 놀이터 몸놀림으로 움직이는 중
 
+    // "상가로 이동하기"에서 이름만
+    static string Ireum_(string w) => System.Text.RegularExpressions.Regex.Replace(w, "(으로|로) 이동하기$|에? 들어가기$", "");
     void DoraBiu() { geori.Clear(); gilmok.Clear(); gyeot.Clear(); naga = ""; dora = false; jukT = 0; }
     bool DoraDo(string k, string[] a, string r, out IEnumerator e)
     {
         e = null; switch (k)
         {
             case "말거리": { var q = geori.Find(g => g.who == a[0]); if (q == null) geori.Add(q = new Geori { who = a[0] }); q.l = r.Substring(a[0].Length).Trim().Split('|'); q.n = 0; return true; }
-            case "길": { int i = r.IndexOf(a[3], System.StringComparison.Ordinal) + a[3].Length; gilmok.Add(new Gilmok { p = new Vector3(F(a[0]), Here_, F(a[1])), r = F(a[2]), l = a[3], w = r.Substring(i).Trim() }); return true; }
+            case "길": { int i = r.IndexOf(a[3], System.StringComparison.Ordinal) + a[3].Length; var w = r.Substring(i).Trim(); int sl = w.IndexOf('/'); gilmok.Add(new Gilmok { p = new Vector3(F(a[0]), Here_, F(a[1])), r = F(a[2]), l = a[3], w = sl > 0 ? w.Substring(sl + 1) : w, n = sl > 0 ? w.Substring(0, sl) : Ireum_(w) }); return true; }
             case "가까이": gyeot.Add(new Gyeot { p = new Vector3(F(a[0]), Here_, F(a[1])), r = F(a[2]), l = a[3] }); return true;
             case "놀자": foreach (var n in a) { var b = Find(n); if (b) StartCoroutine(Nolja(b)); } return true;
             case "나가기": naga = r; return true;
@@ -46,6 +48,7 @@ public partial class Iyagi
             Geori who = null; float best = 1.5f; foreach (var q in geori) { if (q.n >= q.l.Length) continue; var b = Find(q.who); if (!b || !b.isActiveAndEnabled) continue; var d = b.transform.position - at; float far = Ground(d).magnitude + Mathf.Abs(d.y) * .3f; if (far < best) { best = far; who = q; } }
             Gilmok go = null; foreach (var q in gilmok) if (Ground(at - q.p).magnitude < q.r && (who == null || best > .9f)) { go = q; who = null; }
             if (!nol) Ne(who != null || go != null); if (!bin) continue; if (gabangS >= 0 && nol && Jikjeop) { if (Purse.Have(gabangS) == 0) Purse.Give(gabangS, 1); Pocket.next = gabangS; } if (nol && Jikjeop && (Pad.Bag || gabangS >= 0) && Purse.All > 0) { gabangS = -1; yield return NolJumeoni(); still = 0; continue; }
+            foreach (var q in gilmok) boy.talk.Pyo(q.p + (q.p.z < -9 && nol ? Vector3.back * 1.6f : Vector3.zero) + Vector3.up * 2.6f, q.n);
             if (go != null) { boy.talk.Mark(at + Vector3.up * 1.55f, "E", go.w); if (Pad.Use) naga = go.l; }
             else if (who != null) { var b = Find(who.who); boy.talk.Mark(b.Top + Vector3.up * .30f, "E", "말 걸기"); if (Pad.Use) { if (!nol) Ne(false); yield return Malgeolgi(b, who.l[who.n++]); } }
             // 한참 못 찾고 있으면 이야기 길을 알려 줌

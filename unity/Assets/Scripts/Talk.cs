@@ -8,7 +8,7 @@ public class Talk : MonoBehaviour
 {
     public Sprite bubble, key, tail; public TMP_FontAsset font;
     static readonly Color Ink = new Color32(51, 34, 31, 255);
-    RectTransform root; Camera cam; Row mark, hint; Say[] says; bool marked; public float roof = 24, left, right; public bool low;   // 화면을 봐야 할 때는 혼잣말을 아래로 내림
+    RectTransform root; Camera cam; Row mark, hint; Say[] says; bool marked, marked_; public float roof = 24, left, right; public bool low;   // 화면을 봐야 할 때는 혼잣말을 아래로 내림
 
     // 글쇠 그림이랑 낱말이 한 줄로 늘어선 종이
     class Row
@@ -72,6 +72,16 @@ public class Talk : MonoBehaviour
         mark.Set(k, word); mark.r.anchoredPosition = p + Vector2.up * Mathf.Sin(Time.time * 3) * 3; marked = true;
     }
 
+    // 가는 데 이름표. 멀리서도 저기가 어딘지 보임. 다가가서 E 표시가 뜨면 비켜 줌. 매 장 부르고, 안 부르면 사라짐
+    class Pyo_ { public RectTransform r; public CanvasGroup g; public float want, show, bom; public bool gari; } readonly Dictionary<string, Pyo_> pyos = new Dictionary<string, Pyo_>();
+    public void Pyo(Vector3 at, string name)
+    {
+        if (name == "" || !On(at, out var p)) return; float far = Vector3.Distance(cam.transform.position, at); if (far > 34) return;
+        if (!pyos.TryGetValue(name, out var q)) { q = new Pyo_ { r = Paper("이름표", root) }; q.r.SetAsFirstSibling(); q.g = q.r.gameObject.AddComponent<CanvasGroup>(); q.g.alpha = 0; var w = Word(name, q.r, 28); w.rectTransform.anchorMin = Vector2.zero; w.rectTransform.anchorMax = Vector2.one; w.rectTransform.offsetMin = w.rectTransform.offsetMax = Vector2.zero; q.r.sizeDelta = new Vector2(w.preferredWidth + 46, 52); pyos[name] = q; }
+        if ((q.bom -= Real.Dt) <= 0) { q.bom = .2f; q.gari = Physics.Linecast(cam.transform.position, at, out var h, ~(1 << 4 | 1 << 8), QueryTriggerInteraction.Ignore) && h.distance < far - 1.2f && !h.collider.GetComponentInParent<FolkAnim>(); }
+        q.want = q.gari ? 0 : Mathf.InverseLerp(34, 24, far) * .92f; q.r.anchoredPosition = p; float s = Mathf.Lerp(1, .72f, Mathf.InverseLerp(6, 26, far)); q.r.localScale = new Vector3(s, s, 1);
+    }
+
     // 시험할 때 화면에 뜬 글을 차례대로 로그에 적음(-geul). 말투 볼 때 씀
     public static bool jeok; static readonly Dictionary<string, string> jeokWas = new Dictionary<string, string>();
     [System.Diagnostics.Conditional("MAKCHA_TEST")] public static void Jeok(string k, string s) { if (!jeok || jeokWas.TryGetValue(k, out var w) && w == s) return; jeokWas[k] = s; if (!string.IsNullOrEmpty(s)) Debug.Log($"[글] {Time.time:0.0} {k} {s.Replace("\n", " / ")}"); }
@@ -97,7 +107,8 @@ public class Talk : MonoBehaviour
     void LateUpdate()
     {
         parted = Mathf.MoveTowards(parted, part, Real.Dt * 2600);
-        mark.want = marked ? 1 : 0; marked = false; mark.Tick(Time.deltaTime); hint.Tick(Time.deltaTime); if (Boot.Clean) mark.g.alpha = hint.g.alpha = 0;
+        mark.want = marked ? 1 : 0; marked_ = marked; marked = false; mark.Tick(Time.deltaTime); hint.Tick(Time.deltaTime); if (Boot.Clean) mark.g.alpha = hint.g.alpha = 0;
+        foreach (var q in pyos.Values) { q.show = Mathf.MoveTowards(q.show, marked_ ? q.want * .35f : q.want, Real.Dt * 4); q.want = 0; q.g.alpha = Boot.Clean ? 0 : q.show; } marked_ = false;
         foreach (var q in says)
         {
             q.left -= Time.deltaTime; q.show = Mathf.MoveTowards(q.show, q.left > 0 ? 1 : 0, Time.deltaTime * 6); q.g.alpha = q.show; if (!q.who) continue;

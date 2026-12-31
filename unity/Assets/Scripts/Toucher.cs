@@ -18,6 +18,7 @@ public class Toucher : MonoBehaviour
     void Update()
     {
         quiet -= Time.deltaTime; if (stick) Eat(Time.deltaTime); if (walk.busy) return; if (Loose.held) { Loose.held.Carry(this); return; }
+        foreach (var q in things) if (q is Road g && g && g.isActiveAndEnabled) talk.Pyo(g.Mun, g.place);
         near = null; float best = 1e9f; foreach (var q in things) { if (!q) continue; float d = q.Far(transform.position); if (d >= q.near) continue; var to = q.Mark - transform.position; to.y = 0; d += to.sqrMagnitude < .02f ? 0 : Vector3.Angle(to, transform.forward) * .0022f; if (d < best) { best = d; near = q; } }
         if (!near) return; still = body.speed > .3f ? .7f : still - Time.deltaTime; if (Meok.one && Meok.one.Busy && still <= 0) return;      // 서서 먹는 동안은 표시를 안 띄움
         talk.Mark(near.Mark, "E", near.word); if (Pad.Use) StartCoroutine(Run(near));

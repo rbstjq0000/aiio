@@ -39,6 +39,7 @@ public partial class FolkAnim : MonoBehaviour
     public void Mood(Texture2D face, Texture2D shutEyes) { Bind(); face_ = face; shut_ = shutEyes ? shutEyes : face; if (!over) Paint(face_, shut_); }
     // 먹는 동안처럼 잠깐 딴 얼굴로. null이면 원래 얼굴로
     public void Over(Texture2D f) { Bind(); if (!face_) { face_ = (Texture2D)skin.sharedMaterial.GetTexture(FaceMap); shut_ = (Texture2D)skin.sharedMaterial.GetTexture(BlinkMap); } over = f; if (f) Paint(f, f); else Paint(face_, shut_); }
+    static readonly int Ga_ = Shader.PropertyToID("_Ga"); public void Bichim(float k) { Bind(); block.SetFloat(Ga_, k); skin.SetPropertyBlock(block); }      // 화면을 가릴 때 비쳐 보이는 정도(Garim)
     static readonly int Flush_ = Shader.PropertyToID("_Flush"); static readonly int FaceShade_ = Shader.PropertyToID("_FaceShade"); public void Flush(float k, bool near = false) { Bind(); block.SetFloat(Flush_, k); block.SetColor(FaceShade_, near ? new Color(.94f, .88f, .86f) : skin.sharedMaterial.GetColor(FaceShade_)); skin.SetPropertyBlock(block); }      // 얼굴 빨개짐 0~1. near는 얼굴을 코앞에서 볼 때. 그늘에서도 눈 흰자가 하얗게
     // 옷 갈아입기. 밝은 데 그림이랑 그늘 그림
     static readonly int BaseMap_ = Shader.PropertyToID("_BaseMap"), ShadeMap_ = Shader.PropertyToID("_ShadeMap"); public Texture Lit { get { Bind(); return skin.sharedMaterial.GetTexture(BaseMap_); } } public Texture Dim { get { Bind(); return skin.sharedMaterial.GetTexture(ShadeMap_); } } public void Wear(Texture c, Texture s) { Bind(); block.SetTexture(BaseMap_, c); block.SetTexture(ShadeMap_, s); skin.SetPropertyBlock(block); }

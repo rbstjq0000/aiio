@@ -143,7 +143,7 @@ public class Sugeon : Ddwi
         {
             var o = Dir(A(s.seat)); var p = o * Rs; if (s.grope >= 0) { var r = Turn90(o); Glide(F3(p - o * .30f + r * 1.25f) + Vector3.up * .74f, F3(p + o * .16f) + Vector3.up * .30f, 46, .16f); return; }
             if (chase || phase == "쉼") { Glide(F3(o * (Rs + 1.7f)) + Vector3.up * 1.75f, new Vector3(0, .35f, 0), 56, .45f); return; }
-            var f = Dir(A(s.seat) + Mathf.PI + camOff * .8f); var ri = new Vector2(f.y, -f.x); Glide(F3(p + o * .30f + ri * .30f) + Vector3.up * .98f, F3(p + f * 2.2f) + Vector3.up * .46f, 60, .22f, cut); return;
+            var f = Dir(A(s.seat) + Mathf.PI + camOff * .8f); var ri = new Vector2(f.y, -f.x); Glide(F3(p + o * .92f + ri * .46f) + Vector3.up * 1.22f, F3(p + f * 2.0f) + Vector3.up * .36f, 58, .22f, cut); return;
         }
         var t = Turn90(Dir(s.ang)) * way; var ot = Dir(s.ang); float a = camOff; var bk = -t * Mathf.Cos(a) + ot * Mathf.Sin(a) * way; if (stroke.sqrMagnitude < 1e-6f) camOff = Mathf.Lerp(camOff, 0, 1 - Mathf.Exp(-1.4f * dt)); Glide(F3(My.m.p + bk * 1.95f + ot * .55f) + Vector3.up * (1.42f + My.y), F3(My.m.p + t * 1.05f - ot * .42f) + Vector3.up * .62f, 58 + (chase ? 4 : 0), .20f, cut);
     }

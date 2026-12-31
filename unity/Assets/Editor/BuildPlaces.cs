@@ -26,11 +26,11 @@ public static partial class BuildPlaces
             string path = $"Assets/Scenes/{n}.unity"; bool quick = Shot.Arg("quick", "0") == "1";      // quick이면 구운 빛은 두고 사람이랑 놀이만 다시
             AssetDatabase.Refresh(); Pack(); if (quick)
             {
-                var sc = EditorSceneManager.OpenScene(path); foreach (var o in sc.GetRootGameObjects()) if (o.name != "골목" && o.name != "튕긴 빛" && o.name != "비침") UnityEngine.Object.DestroyImmediate(o); fresh = false; make(); Loosen(); EditorSceneManager.SaveScene(sc);
+                var sc = EditorSceneManager.OpenScene(path); foreach (var o in sc.GetRootGameObjects()) if (o.name != "골목" && o.name != "튕긴 빛" && o.name != "비침") UnityEngine.Object.DestroyImmediate(o); fresh = false; make(); Gilkkeut.Set(n); Loosen(); EditorSceneManager.SaveScene(sc);
             }
             else
             {
-                Pipeline(); var sc = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); fresh = true; make(); Directory.CreateDirectory("Assets/Scenes"); EditorSceneManager.SaveScene(sc, path); if (Shot.Arg("gi", "1") != "0") bounce(); Loosen(); EditorSceneManager.SaveScene(sc, path);
+                Pipeline(); var sc = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); fresh = true; make(); Directory.CreateDirectory("Assets/Scenes"); EditorSceneManager.SaveScene(sc, path); if (Shot.Arg("gi", "1") != "0") bounce(); Gilkkeut.Set(n); Loosen(); EditorSceneManager.SaveScene(sc, path);
             }
             AssetDatabase.SaveAssets(); Debug.Log("[Build] " + n + " 다 짬"); if (Shot.Arg("out", "-") != "-") Shot.TakeAll(Shot.Arg("out", ""), Shot.Arg("only", "all"));
         }

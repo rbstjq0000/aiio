@@ -43,7 +43,7 @@ public static class BuildSuper
             var world = GameObject.Find("막힌 데").transform.parent;
             foreach (var n in new[] { "화면 색", "boy", "lady", "Main Camera", "사진 자리", "막힌 데", "기둥", "icebox", "arcade", "stool", "pyeong", "화면 글", "deok", "gabang", "daeya", "딱지판", "딱지 화면", "crate", "내 손", "알까기 자리", "흐림", "놀이 고르기", "서는 자리", "길목 새싹문구 앞", "길목 은하아파트", "길목 은하 PC방", "길목 은하오락실", "ajeo4", "ajeo2", "상가 물건", "먼지", "가게 불", "해" }) { var o = GameObject.Find(n); if (o) UnityEngine.Object.DestroyImmediate(o); }
             foreach (var p in Put.Where(p => p.n == "icebox" || p.n == "arcade" || p.n == "stool" || p.n == "pyeong" || p.n == "gabang" || p.n == "daeya" || p.n == "crate")) Place(p.n, P(p.x, p.y, p.z), -p.a, p.hit, world);
-            Post(); Light(); Walls(world); Raise(); People(); Dust(); Things(); Shots(); BuildPlaces.Loosen(); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+            Post(); Light(); Walls(world); Raise(); People(); Dust(); Things(); Shots(); Gilkkeut.Set("Super"); BuildPlaces.Loosen(); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
             if (Shot.Arg("nofolk", "0") == "1") foreach (var f in UnityEngine.Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None)) f.gameObject.SetActive(false);
             Shot.TakeAll(Shot.Arg("out", "Shots"), Shot.Arg("only", "all"));
         }
@@ -79,7 +79,7 @@ public static class BuildSuper
         Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, ScenePath);
         if (Shot.Arg("gi", "1") != "0") Bounce();
-        Reflection();
+        Reflection(); Gilkkeut.Set("Super");
         EditorSceneManager.SaveScene(scene, ScenePath);
         AssetDatabase.SaveAssets();
         Debug.Log("[Build] 다 짬. 해 " + sun.name);
@@ -112,7 +112,7 @@ public static class BuildSuper
     {
         string d = "Assets/Art/" + n + "/", path = d + n + ".mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
+        if (!m) { m = new Material(Shader.Find("Makcha/Lit")); AssetDatabase.CreateAsset(m, path); }
         Texture2D T(string s) => AssetDatabase.LoadAssetAtPath<Texture2D>(d + n + s + ".jpg");
         var ms = T("_M"); var nm = T("_N");
         m.SetTexture("_BaseMap", T("_C")); m.SetTexture("_BumpMap", nm); m.SetTexture("_MetallicGlossMap", ms); m.SetTexture("_OcclusionMap", ms);
@@ -167,7 +167,7 @@ public static class BuildSuper
     internal static Material Simple(string path, Color c, float sm)
     {
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
+        if (!m) { m = new Material(Shader.Find("Makcha/Lit")); AssetDatabase.CreateAsset(m, path); }
         m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", sm); EditorUtility.SetDirty(m); return m;
     }
 

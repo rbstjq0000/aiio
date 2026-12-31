@@ -18,7 +18,8 @@ public class FollowCam : MonoBehaviour
     public void Back(Vector3 p, Quaternion r, float f) { eye = shot = new Pose(p, r); shotFov = f; mix = 1; turn = Vector2.zero; shooting = shot_ = false; enabled = true; }
 
     // 옛 장면에 적혀 있는 좁은 범위는 안 씀. 사방이 다 보이고, 올려다보고 내려다보는 것도 됨
-    void Awake() { cam = GetComponent<Camera>(); fov = cam.fieldOfView; yawLimit = new Vector2(-9999, 9999); pitchLimit = new Vector2(-26, 66); }
+    public float Mix => mix;
+    void Awake() { walls &= ~(1 << 4); /* 맵 끝을 막아 둔 안 보이는 벽(Gilkkeut)은 카메라가 지나감 */ cam = GetComponent<Camera>(); fov = cam.fieldOfView; yawLimit = new Vector2(-9999, 9999); pitchLimit = new Vector2(-26, 66); }
     void Start() { cam = GetComponent<Camera>(); fov = cam.fieldOfView; if (target) at = target.position + aim; d = dist; Meomchum.Lock(true); Place(1000); }
 
     // 새 자리로 옮겨졌을 때 미끄러지지 않고 바로 붙음
@@ -69,8 +70,9 @@ public class FollowCam : MonoBehaviour
        
         at = Vector3.Lerp(at, target.position + (tilt ? target.rotation * aim : aim) - Vector3.up * .22f * c, 1 - Mathf.Exp(-9 * dt));
         // 등 뒤가 막혔으면 바짝 붙는 대신 위로 올라가서 내려다봄. 좁은 데서 기계나 벽 속으로 안 들어가게
-        if (thin != null && !ghost && mix < .5f) { float best = -1, e = 0, need = Mathf.Min(far, lift > 4 ? 2.1f : 1.8f); for (int up = 0; up <= 40 && pitch + up <= 66; up += 8) { var b = Quaternion.Euler(pitch + up, yaw, 0) * Vector3.back; float w = Clear(at, b, far); w = Mathf.Min(w, thin(at, b, w)); if (w > best + .12f) { best = w; e = up; } if (w >= need) break; }
-            float side = 0, top = best + .4f; if (best < 1.45f) for (int i = 0; i < (best < .95f ? 24 : 8); i++) { float o = (i / 2 + 1) * 13 * (i % 2 == 0 == swing >= 0 ? 1 : -1); var b = Quaternion.Euler(pitch, yaw + o, 0) * Vector3.back; float w = Mathf.Min(Clear(at, b, far), thin(at, b, far)); if (w >= Mathf.Min(far, 2.1f)) { side = o; e = 0; break; } if (Mathf.Abs(o - swing) < 20) w += .3f; if (best < .95f && w > top) { top = w; side = o; e = 0; } }      // 나무 기둥처럼 좁은 것이면 옆으로 비켜서 봄. 장롱이 바로 등 뒤면 트인 쪽으로 돌아감
+        float Yal(Vector3 a, Vector3 b, float w) => thin != null ? thin(a, b, w) : w;
+        if (!ghost && mix < .5f) { float best = -1, e = 0, need = Mathf.Min(far, lift > 4 ? 2.1f : 1.8f); for (int up = 0; up <= 40 && pitch + up <= 66; up += 8) { var b = Quaternion.Euler(pitch + up, yaw, 0) * Vector3.back; float w = Clear(at, b, far); w = Mathf.Min(w, Yal(at, b, w)); if (w > best + .12f) { best = w; e = up; } if (w >= need) break; }
+            float side = 0, top = best + .4f; if (best < 1.45f) for (int i = 0; i < (best < .95f ? 24 : 8); i++) { float o = (i / 2 + 1) * 13 * (i % 2 == 0 == swing >= 0 ? 1 : -1); var b = Quaternion.Euler(pitch, yaw + o, 0) * Vector3.back; float w = Mathf.Min(Clear(at, b, far), Yal(at, b, far)); if (w >= Mathf.Min(far, 2.1f)) { side = o; e = 0; break; } if (Mathf.Abs(o - swing) < 20) w += .3f; if (best < .95f && w > top) { top = w; side = o; e = 0; } }      // 나무 기둥처럼 좁은 것이면 옆으로 비켜서 봄. 장롱이 바로 등 뒤면 트인 쪽으로 돌아감
             swing = Mathf.Abs(swing - side) < .05f ? side : Mathf.Lerp(swing, side, 1 - Mathf.Exp(-5 * dt)); lift = Mathf.Lerp(lift, e, 1 - Mathf.Exp(-7 * dt)); }
         else { swing = Mathf.Lerp(swing, 0, 1 - Mathf.Exp(-7 * dt)); lift = Mathf.Lerp(lift, 0, 1 - Mathf.Exp(-7 * dt)); }
         var look = Quaternion.Euler(pitch + lift, yaw + swing, 0); var back = look * Vector3.back;

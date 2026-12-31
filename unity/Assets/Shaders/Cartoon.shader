@@ -21,6 +21,7 @@ Shader "Makcha/Cartoon"
         _Blink ("눈 감기", Range(0,1)) = 0
         _Flush ("얼굴 빨개짐", Range(0,1)) = 0
         _Powder ("얼굴에 묻은 밀가루", Range(0,1)) = 0
+        _Ga ("비침", Range(0,1)) = 0
         [Toggle(_CROWD)] _Crowd ("응원석", Float) = 0
         [HideInInspector] _Dari0 ("", Vector) = (0,0,0,0)
         [HideInInspector] _Dari1 ("", Vector) = (0,0,0,0)
@@ -38,7 +39,7 @@ Shader "Makcha/Cartoon"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShadeMap); TEXTURE2D(_FaceMap); SAMPLER(sampler_FaceMap); TEXTURE2D(_BlinkMap); TEXTURE2D(_PaintMap);
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd; float4 _Dari0, _Dari1, _DariD0, _DariD1, _DariN0, _DariN1;      // 허벅지 둘(Otjarak): 엉덩이 자리랑 든 정도, 뻗은 쪽이랑 길이, 윗면이 보는 쪽이랑 사람 크기
+            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd, _Ga; float4 _Dari0, _Dari1, _DariD0, _DariD1, _DariN0, _DariN1;      // 허벅지 둘(Otjarak): 엉덩이 자리랑 든 정도, 뻗은 쪽이랑 길이, 윗면이 보는 쪽이랑 사람 크기
         CBUFFER_END
         // 온 장면에 같이 쓰는 것. ChJip이 넣음. _Wind 머리 한가운데랑 세기, _WindDir 바람 쪽이랑 시간. _Dark 곱하는 색이랑 정도, _Torch 손전등 자리랑 세기, _TorchDir 비추는 쪽이랑 좁은 정도
         float4 _Wind, _WindDir, _Dark, _Torch, _TorchDir; float _Flat;      // _Flat 흐린 날. 해 그늘 대신 위가 밝고 아래가 살짝 어둡게
@@ -54,6 +55,8 @@ Shader "Makcha/Cartoon"
         {
             if (_EolN < .5 || face.x <= 0) return w; float3 o = 0; for (int i = 0; i < (int)_EolN; i++) { float k = 1 - saturate(distance(w, _EolAt[i].xyz) / _EolAt[i].w); o += _EolBy[i].xyz * (k * k * (3 - 2 * k)); } return w + o;
         }
+        // 화면을 가리는 사람은 점점이 비움(Garim.cs)
+        void Bium(float4 p) { if (_Ga > .01) clip(1 - _Ga - frac(52.9829189 * frac(dot(p.xy, float2(.06711056, .00583715)))) * .98 - .01); }
         struct A
         {
             float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float2 face : TEXCOORD1; float2 ol : TEXCOORD2;
@@ -128,7 +131,7 @@ Shader "Makcha/Cartoon"
 
             half4 frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
-                half3 lit = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy).rgb, shade = SAMPLE_TEXTURE2D(_ShadeMap, sampler_BaseMap, i.uv.xy).rgb;
+                Bium(i.p); half3 lit = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy).rgb, shade = SAMPLE_TEXTURE2D(_ShadeMap, sampler_BaseMap, i.uv.xy).rgb;
                 half4 f = lerp(SAMPLE_TEXTURE2D(_FaceMap, sampler_FaceMap, i.uv.zw), SAMPLE_TEXTURE2D(_BlinkMap, sampler_FaceMap, i.uv.zw), step(.5, _Blink));
                 lit = lerp(lit, f.rgb, f.a); shade = lerp(shade, f.rgb * _FaceShade.rgb, f.a);
                 if (_Paint > .5) { half4 q = SAMPLE_TEXTURE2D(_PaintMap, sampler_FaceMap, i.uv.zw); q.a *= step(.001, i.uv.z); lit = lerp(lit, q.rgb, q.a); shade = lerp(shade, q.rgb * _FaceShade.rgb, q.a); }
@@ -164,7 +167,7 @@ Shader "Makcha/Cartoon"
                 w += TransformObjectToWorldNormal(i.n) * i.ol.x * max(_LineWidth, _LinePixels * px); o.p = TransformWorldToHClip(w); o.fog = ComputeFogFactor(o.p.z); return o;
             }
 
-            half4 frag(V i) : SV_Target { return half4(MixFog(_LineColor.rgb * lerp(1, _Dark.rgb, _Dark.w), i.fog), 1); }
+            half4 frag(V i) : SV_Target { Bium(i.p); return half4(MixFog(_LineColor.rgb * lerp(1, _Dark.rgb, _Dark.w), i.fog), 1); }
             ENDHLSL
         }
 
@@ -207,7 +210,7 @@ Shader "Makcha/Cartoon"
             #pragma shader_feature_local_vertex _CROWD
             #pragma fragment frag
             float4 vert(A i) : SV_POSITION { UNITY_SETUP_INSTANCE_ID(i); return TransformWorldToHClip(Seda(i)); }
-            half frag(float4 p : SV_POSITION) : SV_Target { return p.z; }
+            half frag(float4 p : SV_POSITION) : SV_Target { Bium(p); return p.z; }
             ENDHLSL
         }
 
@@ -223,7 +226,7 @@ Shader "Makcha/Cartoon"
             #pragma fragment frag
             struct V { float4 p : SV_POSITION; float3 n : TEXCOORD0; };
             V vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.p = TransformWorldToHClip(Seda(i)); o.n = TransformObjectToWorldNormal(i.n); return o; }
-            half4 frag(V i) : SV_Target { return half4(NormalizeNormalPerPixel(i.n), 0); }
+            half4 frag(V i) : SV_Target { Bium(i.p); return half4(NormalizeNormalPerPixel(i.n), 0); }
             ENDHLSL
         }
     }

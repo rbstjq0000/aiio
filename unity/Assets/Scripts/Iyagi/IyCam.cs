@@ -9,6 +9,8 @@ using UnityEngine.Rendering.Universal;
 public class IyCam : MonoBehaviour
 {
     enum K { Free, Auto, One, Two, Many, Back, Fix } K kind = K.Free; readonly List<Baeu> who = new List<Baeu>(); FollowCam cam; Vector3 pos, look, want; float fov = 36, age, side = 1, push, check; Baeu said; float lost; readonly List<Baeu> spoke = new List<Baeu>();
+    // 지금 화면이 보여 주려는 사람들
+    public void Boryeo(List<Baeu> l) { if (kind == K.Free) return; foreach (var b in who) if (b) l.Add(b); if (l.Count == 0 && said) l.Add(said); }
     public bool Shooting => kind != K.Free; public bool Fixed => kind == K.Fix; public bool Manual => kind is not (K.Free or K.Auto); static readonly RaycastHit[] hits = new RaycastHit[16];
 
     public void Bind(FollowCam c) { cam = c; kind = K.Free; who.Clear(); spoke.Clear(); said = talker = null; }
@@ -38,6 +40,7 @@ public class IyCam : MonoBehaviour
     static bool Wall(Vector3 a, Vector3 b, float fat = .06f) { if (Nunal.Between(a, b)) return true; var d = b - a; float n = d.magnitude; int k = Physics.SphereCastNonAlloc(a, fat, d / n, hits, n - .12f, ~(1 << 2 | 1 << 4 | 1 << 5), QueryTriggerInteraction.Ignore); for (int i = 0; i < k; i++) if (hits[i].distance > .01f && !hits[i].collider.GetComponentInParent<FolkAnim>()) return true; return false; }
     static bool Inside(Vector3 p) { if (Crowd(p, .46f)) return true; if (Iyagi.one.Where_ == "Jip" && (p.z < -4.26f || p.x > 2.10f)) return true;      // 집 창밖으로는 안 나감
         if (Nunal.Near(p)) return true; foreach (var c in Physics.OverlapSphere(p, .16f, ~(1 << 2 | 1 << 4 | 1 << 5), QueryTriggerInteraction.Ignore)) if (!c.GetComponentInParent<FolkAnim>()) return true; return false; }
+    static bool Kkim(Vector3 p) { if (Crowd(p, .40f) || Nunal.Full(p)) return true; foreach (var c in Physics.OverlapSphere(p, .08f, ~(1 << 2 | 1 << 4 | 1 << 5), QueryTriggerInteraction.Ignore)) if (!c.GetComponentInParent<FolkAnim>()) return true; return false; }      // 비집고 들어갈 틈만 되나
     // 누구 머리가 카메라 코앞에 있나
     static bool Crowd(Vector3 p, float r) { foreach (var b in Iyagi.All) if (b && b.isActiveAndEnabled) { var d = Head(b) - p; if (d.sqrMagnitude < r * r) return true; d.y = 0; if (d.magnitude < r * .8f && p.y < Head(b).y + .1f && !b.Flat) return true; } return false; }
     static Vector3 Head(Baeu b) => b.head ? b.head.position + (b.Flat ? Vector3.zero : Vector3.up * .10f) : b.transform.position + Vector3.up;
@@ -68,9 +71,10 @@ public class IyCam : MonoBehaviour
     void Pick(List<Baeu> l, Baeu star)
     {
         l.Remove(star); l.Insert(0, star); var mid = Vector3.zero; foreach (var b in l) mid += Head(b); mid /= l.Count; float r = Size(l, mid); float f = l.Count == 1 ? 32 : 36; var axis = l.Count > 1 ? Head(l[1]) - Head(l[0]) : Fore(l[0]); axis.y = 0; axis.Normalize(); bool first = who.Count == 0, even = kind is K.Two or K.Many; pot.Clear();      // 대본이 둘셋을 같이 잡은 건 한 명 등 뒤 말고 얼굴이 다 보이는 옆자리로
-        foreach (float k in new[] { 1.4f, 1.15f, 1.75f, .95f }) for (int a = 0; a < 24; a++) foreach (float up in new[] { .06f, .42f, .95f })
+        int teun = 0; for (int beon = 0; beon < 2 && teun < 3; beon++, f = 52)      // 둘째 바퀴는 방이 꽉 차서 트인 자리가 없을 때. 바짝 붙어서 넓게 잡음. 안 그러면 벽 밖 자리를 고름
+        foreach (float k in beon == 0 ? new[] { 1.4f, 1.15f, 1.75f, .95f } : new[] { .85f, .70f, .55f }) for (int a = 0; a < 24; a++) foreach (float up in new[] { .06f, .42f, .95f })
         {
-            float d = Mathf.Max(1.25f, r * 1.25f + (l.Count == 1 ? 1.15f : 1.30f)) * k; var dir = Quaternion.Euler(0, a * 15, 0) * Vector3.forward; var p = mid + dir * d + Vector3.up * up; if (Inside(p)) continue; float s = -Mathf.Abs(k - 1.4f) * .9f - (up > .9f ? 1.1f : up * .5f); var q = Quaternion.LookRotation(mid - p); float t = Mathf.Tan(f * .5f * Mathf.Deg2Rad);
+            float d = Mathf.Max(1.25f, r * 1.25f + (l.Count == 1 ? 1.15f : 1.30f)) * k; var dir = Quaternion.Euler(0, a * 15, 0) * Vector3.forward; var p = mid + dir * d + Vector3.up * up; if (beon == 0 ? Inside(p) : Kkim(p)) continue; if (!Wall(p, Head(star))) teun++; else if (beon == 1) continue; float s = -Mathf.Abs(k - 1.4f) * .9f - (up > .9f ? 1.1f : up * .5f); var q = Quaternion.LookRotation(mid - p); float t = Mathf.Tan(f * .5f * Mathf.Deg2Rad);
             foreach (var b in l) { var h = Head(b); var to = p - h; to.y = 0; float face = Vector3.Dot(Fore(b), to.normalized), w = b == star ? 1.9f : 1.0f; s += even ? (b == star ? 1.7f : 1.4f) * (1 - 1.3f * Mathf.Pow(Mathf.Max(0, .35f - face), 1.5f)) : w * Mathf.Clamp(face, -.5f, .82f); if (Wall(p, h)) s -= b == star ? 2.6f : 1.0f; if (Hid(p, b)) s -= b == star ? 2.6f : .8f; var v = Quaternion.Inverse(q) * (h - p); if (v.z < .3f || Mathf.Abs(v.x / v.z / t / 1.78f) > .80f || Mathf.Abs(v.y / v.z / t) > .74f) s -= b == star ? 3 : 1.2f; }
             float zs = (Quaternion.Inverse(q) * (Head(star) - p)).z; foreach (var b in Iyagi.All) { if (b == star || !b || !b.isActiveAndEnabled) continue; var h = Head(b); var v = Quaternion.Inverse(q) * (h - p); if (v.z < .25f || v.z > zs * .82f || v.z > 2.2f) continue; var to = p - h; to.y = 0; float x = Mathf.Abs(v.x / v.z / t / 1.78f); if (x < .74f && Vector3.Dot(Fore(b), to.normalized) < .15f) s -= 1.5f * (1 - x) * Mathf.Clamp01((2.3f - v.z) / 1.1f); }
             float sd = Vector3.Cross(axis, dir).y; if (!first && Mathf.Sign(sd) != side) s -= .8f; if (!first) s -= Mathf.Min(1, (p - pos).magnitude * .22f); pot.Add(new Cand { s = s, p = p, l = mid + Vector3.up * .05f, f = f });
@@ -114,7 +118,7 @@ public class IyCam : MonoBehaviour
     static readonly List<Vector3> tried = new List<Vector3>();
     Cand Choose(List<Baeu> l)
     {
-        if (pot.Count == 0) { var h = Head(l[0]); return new Cand { p = h + Fore(l[0]) * 1.2f, l = h, f = 34 }; } pot.Sort((a, b) => b.s.CompareTo(a.s)); if (!Ready_()) return pot[0]; Dye(l); Cand best = pot[0]; float top = -99, star = 0; tried.Clear();
+        if (pot.Exists(c => !Wall(c.p, Head(l[0])))) pot.RemoveAll(c => Wall(c.p, Head(l[0]))); if (pot.Count == 0) { var h = Head(l[0]); return new Cand { p = h + Fore(l[0]) * 1.2f, l = h, f = 34 }; } pot.Sort((a, b) => b.s.CompareTo(a.s)); if (!Ready_()) return pot[0]; Dye(l); Cand best = pot[0]; float top = -99, star = 0; tried.Clear();
         foreach (var c in pot) { if (tried.Count >= 16) break; bool same = false; foreach (var t in tried) if ((t - c.p).sqrMagnitude < .12f) { same = true; break; } if (same) continue; tried.Add(c.p); float s = c.s + Rate(l, c.p, Quaternion.LookRotation(c.l - c.p), c.f, out float see, out float shut); if (s > top) { top = s; best = c; star = see; } if (see > .80f && shut < .16f) break; }
         Undye(); if (star < .5f) { bad++; Iyagi.Note($"얼굴 가림 {l[0].who} {star:0.00} {Iyagi.one.Where}"); } return best;
     }
