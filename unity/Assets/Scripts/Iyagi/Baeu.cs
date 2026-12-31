@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 이야기에 나오는 사람 하나. 길 따라 걷기, 앞장서기, 따라오기, 말할 때 보기, 정해 둔 자세
 [DefaultExecutionOrder(-5)]
-public class Baeu : MonoBehaviour
+public partial class Baeu : MonoBehaviour
 {
     public static readonly Dictionary<string, string> Model = new Dictionary<string, string> { { "나", "boy" }, { "덕배", "deok" }, { "현우", "hyun" }, { "지혜", "eun" }, { "보라", "bora" }, { "동수", "dong" }, { "덕순", "soon" }, { "민재", "min" }, { "유나", "yun" }, { "철민", "chul" }, { "엄마", "ajeo11" }, { "엄마티", "ajeo12" }, { "아빠", "ajeo13" }, { "할머니", "lady" }, { "선생님", "ajeo5" }, { "병아리아저씨", "ajeo9" }, { "작은형", "ajeo16" }, { "큰형", "ajeo17" }, { "우비", "jun" }, { "아줌마", "ajeo8" } };
     static readonly Dictionary<string, float> High = new Dictionary<string, float> { { "나", 1.10f }, { "덕배", .94f }, { "현우", 1.02f }, { "지혜", 1.22f }, { "보라", 1.16f }, { "동수", .82f }, { "덕순", 1.34f }, { "엄마", .80f }, { "엄마티", .80f }, { "아빠", .45f }, { "할머니", .74f }, { "선생님", .70f }, { "누나", 1.00f }, { "문구점", .48f }, { "오락실", .44f }, { "병아리아저씨", .50f }, { "방송", .55f }, { "보라엄마", .84f }, { "동수엄마", .76f }, { "덕배엄마", .88f }, { "작은형", .66f }, { "큰형", .52f }, { "사장님", .46f }, { "삼촌", .50f }, { "우비", 1.12f }, { "아줌마", .78f } };
@@ -130,15 +130,15 @@ public class Baeu : MonoBehaviour
     {
         float dt = Time.deltaTime; if (sayT > 0) sayT -= dt; if (frozen || !folk) return; faceT += dt; bodyT += dt; if (pinned && (pinT -= dt) <= 0) pinned = false;
         if (doT > 0 && (doT -= dt) <= 0 && act) { doing = ""; if (body != "" && Jase_(body) != Acting.Stand) act.Go(Jase_(body)); else act.Off(); }
-        if (Tago) { Tan(); return; } if (kkeul != null) { v = 0; folk.sit = 0; kkeul(dt); if (kkeul != null) { Eyes(); return; } }
-        folk.say = jit ? 0 : Mathf.MoveTowards(folk.say, sayT > .05f && v < .3f && (!act || act.want < .5f) ? 1 : 0, dt * 5); if (follow) Tail(dt); if (Going) Move(dt); else if (!mine || cc && !cc.enabled) { v = Mathf.MoveTowards(v, 0, dt * 9); folk.speed = v; Turning(dt); Geodit(dt); } if (!Going) backT = 0; folk.backward = backT > 0 || gT > 0 && gBack;
+        if (Tago) { Tan(); BikiTago(dt); return; } if (kkeul != null) { v = 0; folk.sit = 0; kkeul(dt); if (kkeul != null) { Eyes(); return; } }
+        folk.say = jit ? 0 : Mathf.MoveTowards(folk.say, sayT > .05f && v < .3f && (!act || act.want < .5f) ? 1 : 0, dt * 5); if (Bikida(dt)) { Eyes(); return; } if (follow) Tail(dt); if (Going) Move(dt); else if (!mine || cc && !cc.enabled) { v = Mathf.MoveTowards(v, 0, dt * 9); folk.speed = v; Turning(dt); Geodit(dt); } if (!Going) backT = 0; folk.backward = backT > 0 || gT > 0 && gBack;
         folk.sit = Mathf.MoveTowards(folk.sit, body is "의자" or "계단" or "앉기" or "필기" or "뻗고" ? 1 : 0, dt * 2.2f); keep?.Invoke(this, dt); Eyes();
     }
 
     void Tail(float dt)
     {
-        think -= dt; var a = follow.transform; float d = Vector3.Distance(transform.position, a.position), s0 = follow.folk.speed; bool run = s0 > .4f; if (Going) { top = Mathf.Clamp(1.15f + (d - 1.2f) * 1.1f, Mathf.Max(1.2f, s0 * .98f), 3.8f); if (!run && d < 1.05f + slot * .22f) { Halt_(); } }
-        if (think > 0) return; think = run ? .18f : .30f; if (run || d > 1.75f + slot * .25f) { var side = a.right * (slot % 2 == 0 ? .92f : -.92f); var p = a.position - a.forward * (.42f + slot * .30f - s0 * .75f) + side; if (!Gil.Open(p)) p = a.position - a.forward * .7f; if (!Gil.Open(p)) p = a.position; var f = follow; int s = slot; Go(p); follow = f; slot = s; face = null; }
+        think -= dt; var a = follow.transform; float d = Vector3.Distance(transform.position, a.position), s0 = follow.folk.speed; bool run = s0 > .4f; if (Going) { top = Mathf.Clamp(1.15f + (d - 1.2f) * 1.1f, Mathf.Max(1.2f, s0 * .98f), 3.8f); if (!run && d < 1.05f + slot * .22f || !Bikyeo.kkeum && follow.mine && Bikyeo.Guseok && d < 2.0f + slot * .3f) { Halt_(); } }      // 구석까지는 안 따라 들어감
+        if (think > 0 || !Bikyeo.kkeum && follow.mine && Bikyeo.Guseok && d < 2.4f + slot * .3f) return; think = run ? .18f : .30f; if (run || d > 1.75f + slot * .25f) { var side = a.right * (slot % 2 == 0 ? .92f : -.92f); var p = a.position - a.forward * (.42f + slot * .30f - s0 * .75f) + side; if (!Gil.Open(p)) p = a.position - a.forward * .7f; if (!Gil.Open(p)) { if (d < 1.9f) return; p = a.position; } var f = follow; int s = slot; Go(p); follow = f; slot = s; face = null; }
     }
     void Halt_() { way.Clear(); at = 0; }
 

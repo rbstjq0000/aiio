@@ -8,7 +8,13 @@ using UnityEngine.SceneManagement;
 // 이야기 글은 여기에 안 적음. 켜지는 건 IYAGI로 뽑은 파일이거나 -iyagi를 붙였을 때만
 public partial class Iyagi : MonoBehaviour
 {
-    public static Iyagi one; public static bool game; public static Baeu me; public static readonly List<Baeu> All = new List<Baeu>(); public static bool bot, fast; public static float skill = .6f; public static bool son; public static bool gil => bot && !son; public static Vector3 aim; public static int aimF; public static void Aim(Vector3 p) { aim = p; aimF = Time.frameCount; } public bool can_; public bool Mine => free; public bool Manjim => free && !gil && boy && boy.walk.busy && !Jikjeop;      // son은 시험이라도 걷기, E, 고르기를 진짜 자판으로. aim은 지금 갈 데, can_은 눌러서 말을 넘길 수 있을 때. bot은 시험(저절로 넘기고 걷고 둠)
+    public static Iyagi one; public static bool game; public static Baeu me; public static readonly List<Baeu> All = new List<Baeu>(); public static bool bot, fast; public static float skill = .6f; public static bool son; public static bool gil => bot && !son; public static Vector3 aim; public static int aimF; public static void Aim(Vector3 p)
+    {
+#if MAKCHA_TEST
+        p = GutTest.ga ?? p;
+#endif
+        aim = p; aimF = Time.frameCount;
+    } public bool can_; public bool Mine => free; public bool Manjim => free && !gil && boy && boy.walk.busy && !Jikjeop;      // son은 시험이라도 걷기, E, 고르기를 진짜 자판으로. aim은 지금 갈 데, can_은 눌러서 말을 넘길 수 있을 때. bot은 시험(저절로 넘기고 걷고 둠)
     public IyUi ui; public IyCam eye; public Toucher boy; public string scene = "", file = "", label = ""; public readonly Dictionary<string, string> var = new Dictionary<string, string>(); readonly Dictionary<string, Vector3> voice = new Dictionary<string, Vector3>(); readonly Dictionary<string, int> met = new Dictionary<string, int>();
     string[] lines = new string[0]; readonly Dictionary<string, int> at = new Dictionary<string, int>(); readonly Stack<int> back = new Stack<int>(); int pc; public string Where_ => scene; public string Where => $"{file}:{pc}"; bool free, quiet_, black; AudioSource ear, mouth; readonly List<Baeu> pending = new List<Baeu>(); Baeu last, before;
 
