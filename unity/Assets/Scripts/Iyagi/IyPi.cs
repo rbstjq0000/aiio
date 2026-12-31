@@ -96,7 +96,7 @@ public partial class Iyagi
         string bw = scene == "Un" ? "솜사탕" : scene == "Mun" ? "종이 뽑기" : "컵떡볶이"; var one_ = kept.Find(t => t && t.word.Contains(bw)); if (one_) { boy.GetComponent<CharacterController>().enabled = false; boy.walk.busy = true; me.Go(one_.Mark + new Vector3(0, 0, scene == "Un" ? -.9f : .9f), null); yield return Till(me); int had = Purse.Won; yield return boy.Run(one_); Note($"사 먹음 {one_.word} {had - Purse.Won}원"); yield return new WaitForSeconds(3); }
     }
     // 방금 산 데가 장난감 파는 데인지
-    bool Jangnan() { Thing n = null; float d = 9; foreach (var t in kept) { if (!t) continue; float q = Ground(t.Mark - me.transform.position).magnitude; if (q < d) { d = q; n = t; } } if (n) foreach (var w in new[] { "돗자리", "뽑기", "콩알탄", "낙하산", "로보", "말 타기", "축구" }) if (n.word.Contains(w)) return true; return false; }
+    bool Jangnan() { Thing n = null; float d = 9; foreach (var t in kept) { if (!t) continue; float q = Ground(t.Mark - me.transform.position).magnitude; if (q < d) { d = q; n = t; } } if (n) foreach (var w in new[] { "돗자리", "뽑기", "콩알탄", "낙하산", "로보", "요요", "태엽", "말 타기", "축구" }) if (n.word.Contains(w)) return true; return false; }
     // 물건 쓰는 동안 카메라 앞에 선 애는 내 옆으로 비켜서 구경함
     IEnumerator Bikigi(string s)
     {

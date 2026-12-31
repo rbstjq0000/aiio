@@ -25,7 +25,7 @@ public class Meomchum : MonoBehaviour
     readonly List<Jul> jul = new List<Jul>(); readonly List<Texture2D> pics = new List<Texture2D>(); string page = "", gin = "", tab = "화면"; int sure = -1;      // gin 바로 연 쪽(첫 화면에서 설정만 열 때). sure 한 번 더 누르면 되는 칸
     Canvas can; CanvasGroup g; RectTransform pan, body; Image dark; Talk talk; bool open, ask, fresh, gajung; float show, pace = 1, wait; int at, drag = -1; byte[] jjik;
 
-    void OnApplicationFocus(bool on) { if (on && !open && !gajung) Lock(true); }      // 다른 창 갔다 오면 다시 붙잡음
+    void OnApplicationFocus(bool on) { if (on && !open && !gajung && !Pocket.Open) Lock(true); }      // 다른 창 갔다 오면 다시 붙잡음
 
     // ── 그리기 ──
     RectTransform Box(Transform p, Sprite q, Vector2 size, Vector2 at, Color? c = null) { var i = new GameObject("칸").AddComponent<Image>(); i.transform.SetParent(p, false); i.sprite = q; if (q && q.border != Vector4.zero) { i.type = Image.Type.Sliced; i.pixelsPerUnitMultiplier = 1.25f; } if (c != null) i.color = c.Value; i.raycastTarget = false; i.rectTransform.sizeDelta = size; i.rectTransform.anchoredPosition = at; return i.rectTransform; }
@@ -110,7 +110,7 @@ public class Meomchum : MonoBehaviour
         var k = Keyboard.current; var m = Mouse.current; float dt = Time.unscaledDeltaTime; if (ask && (wait += dt) > 9 && !gajung) { ask = false; StartCoroutine(Siheom()); }
         if (gajung) { Pad.mute = true; can.enabled = true; g.alpha = 1; return; }
         if (!open && Pad.mute && !fresh) Pad.mute = false; if (can) { show = Mathf.MoveTowards(show, open ? 1 : 0, dt * 8); g.alpha = show; can.enabled = show > 0; }
-        bool esc = k != null && k.escapeKey.wasPressedThisFrame; if (!open) { fresh = false; if (!Boot.Test && Application.isFocused && Cursor.lockState != CursorLockMode.Locked) Lock(true); if (m != null && m.leftButton.wasPressedThisFrame && Application.isFocused) Lock(true); if (esc && !Pad.Asked && !Trip.Busy && !(Iyagi.one && Iyagi.one.Pyoji)) { gin = ""; Open(true); } return; }
+        bool esc = k != null && k.escapeKey.wasPressedThisFrame; if (!open) { fresh = false; if (!Pocket.Open) { if (!Boot.Test && Application.isFocused && Cursor.lockState != CursorLockMode.Locked) Lock(true); if (m != null && m.leftButton.wasPressedThisFrame && Application.isFocused) Lock(true); } if (esc && !Pad.Asked && !Trip.Busy && !(Iyagi.one && Iyagi.one.Pyoji)) { gin = ""; Open(true); } return; }
         if (fresh) { fresh = false; return; } if (esc) { if (page != "" && gin == "") Page(""); else Open(false); return; }
         if (dogam) { dogam.Dol(k, m, dt); return; }
         // 마우스로 누르고 끌거나, W S로 고르고 A D로 바꿈

@@ -19,7 +19,7 @@ public class Gwanjeol : MonoBehaviour
 
     void LateUpdate()
     {
-        if (t == null || folk.hold || !b) return; var C = t[2].rotation * Quaternion.Inverse(r[2]); var Ci = Quaternion.Inverse(C);
+        if (!Momgwan.kkeo || t == null || folk.hold || !b) return; var C = t[2].rotation * Quaternion.Inverse(r[2]); var Ci = Quaternion.Inverse(C);
         for (int i = 0; i < 2; i++)
         {
             float s = i == 0 ? 1 : -1; Transform U = t[4 + 2 * i], L = t[5 + 2 * i], H = h[i]; var u = Ci * (L.position - U.position).normalized; var f = Ci * (H.position - L.position).normalized; string why = "";

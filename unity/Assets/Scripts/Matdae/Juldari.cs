@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -52,8 +53,10 @@ public class Juldari : Undong
     }
     static Mesh flag_; static Mesh Flag_() { if (flag_) return flag_; var v = new Vector3[32]; var u = new Vector2[32]; var t = new System.Collections.Generic.List<int>(); for (int i = 0; i < 8; i++) for (int j = 0; j < 4; j++) { v[i * 4 + j] = new Vector3((j / 3f - .5f) * (.10f + .06f * i / 7f), -.24f * i / 7f, .012f * Mathf.Sin(j * 2.1f + i * .8f) * i / 7f); u[i * 4 + j] = new Vector2(j / 3f, i / 7f); if (i < 7 && j < 3) { int a = i * 4 + j; t.AddRange(new[] { a, a + 1, a + 4, a + 1, a + 5, a + 4 }); } } int n = t.Count; var w = v.Concat(v).ToArray(); for (int i = 0; i < n; i += 3) { t.Add(t[i] + 32); t.Add(t[i + 2] + 32); t.Add(t[i + 1] + 32); } flag_ = new Mesh { vertices = w, uv = u.Concat(u).ToArray(), triangles = t.ToArray() }; flag_.RecalculateNormals(); return flag_; }
     // i번째로 줄 선 애. side 1이 청군(깃발 왼쪽)
-    void Put_(Kid k, int i, int side, bool face = true) { var p = new Vector2(X - side * (1.18f + .80f * i), (i % 2 == 0 ? 1 : -1) * .155f); k.m.p = p; k.m.v = Vector2.zero; k.m.yaw = side > 0 ? 0 : Mathf.PI; if (!face) k.m.lean = Vector2.zero; }
-    float RopeY(float x) { float d = Mathf.Abs(x - X), a = x < X ? leanA : leanB, h = .605f - .085f * a; float mid = Mathf.Lerp(.60f, h, Mathf.Clamp01(d / 1.0f)), end = d - 4.75f; if (end > 0) return Mathf.Max(.018f, h - end * end * 1.6f - end * .25f); return mid; }
+    // 줄은 어깨 앞 팔이 닿는 데서 잡음. 몸을 뒤로 눕히면 잡는 자리도 같이 옴
+    readonly Dictionary<Kid, (Transform a, Transform b)> eokkae = new Dictionary<Kid, (Transform, Transform)>();
+    void Put_(Kid k, int i, int side, bool face = true) { var p = new Vector2(X - side * (1.18f + .80f * i), (i % 2 == 0 ? 1 : -1) * .130f); k.m.p = p; k.m.v = Vector2.zero; k.m.yaw = side > 0 ? 0 : Mathf.PI; if (!face) k.m.lean = Vector2.zero; }
+    float RopeY(float x) { float d = Mathf.Abs(x - X), a = x < X ? leanA : leanB, h = .515f - .085f * a; float mid = Mathf.Lerp(.55f, h, Mathf.Clamp01(d / 1.0f)), end = d - 4.75f; if (end > 0) return Mathf.Max(.018f, h - end * end * 1.6f - end * .25f); return mid; }
     float leanA, leanB; void Draw(float held)
     {
         float r = .0115f; for (int s = 0; s < 3; s++) { for (int i = 0; i < rp.Length; i++) { float u = i / (float)(rp.Length - 1), x = X + (u - .5f) * 12.4f, d = Mathf.Abs(x - X), y = Mathf.Lerp(.018f + .004f * s, RopeY(x), held), w = d < 1.2f ? Mathf.Cos(d / 1.2f * Mathf.PI / 2) : 0, a = x * 24 + s * 2.0944f; float z = Mathf.Max(0, d - 5.1f) * .35f * Mathf.Sin(d * 1.7f); rp[i] = new Vector3(x, y + Mathf.Sin(a) * r + w * twang * .030f * Mathf.Sin(Time.time * 62), z + Mathf.Cos(a) * r); } rope[s].Draw(rp, _ => .0125f); }
@@ -99,7 +102,7 @@ public class Juldari : Undong
         for (int i = 0; i < 5; i++) for (int s = 0; s < 2; s++)
         {
             var k = kid[(s == 0 ? A : B)[i]]; int side = s == 0 ? 1 : -1; Put_(k, i, side); float want = s == 0 ? k.id == 0 ? Mathf.Clamp01(mine_) : ourLean : hisLean; bool down = s == 1 && slipB > 0; if (!calm && !down) { var p = s == 0 && brace > .3f && (k.id == 0 || brace > .6f) ? Beot : s == 1 && restB ? Gulp : Acting.Pose.Mix(Yeong, Cha_, want); k.a.Go(p, k.id == 0 ? 6.5f : 4.4f + .3f * i, .62f); if (s == 1 && k.a.Mood == 3) k.a.Face(6); }
-            float gx = side * .30f, gy = side * .13f; Vector3 G(float o) { float x = k.m.p.x + o; return W(new Vector3(x, RopeY(x) + .004f, 0)); } float w = held * (down ? 0 : 1); k.a.reach = G(gx); k.a.reach2 = G(gy); k.a.reachW = Mathf.MoveTowards(k.a.reachW, w, dt * 7); k.a.reachW2 = Mathf.MoveTowards(k.a.reachW2, w, dt * 7);
+            if (!eokkae.TryGetValue(k, out var eo)) { Transform a = null, b = null; foreach (var q in k.a.GetComponentsInChildren<Transform>()) if (q.name == "ArmUL") a = q; else if (q.name == "ArmUR") b = q; eokkae[k] = eo = (a, b); } float ex = L((eo.a.position + eo.b.position) / 2).x; Vector3 G(float o) { float x = ex + o; return W(new Vector3(x, RopeY(x) + .004f, 0)); } float w = held * (down ? 0 : 1); k.a.reach = G(side * .155f); k.a.reach2 = G(side * .070f); k.a.reachW = Mathf.MoveTowards(k.a.reachW, w, dt * 7); k.a.reachW2 = Mathf.MoveTowards(k.a.reachW2, w, dt * 7);
             if (!calm) { float red = Mathf.Clamp01(k.id == 0 ? 1.05f - wind + (brace > .5f ? .25f : 0) : .25f + clock * .014f + (want > .8f ? .2f : 0)); k.f.Flush(red * .8f); if (k.a.Mood != 3 && !down) k.a.Face(restB && s == 1 ? 4 : 6); } Pose(k, dt);
         }
         Draw(held); if (!calm) hud.Tag(Mathf.Abs(X) < .05f ? "0.0 m" : $"{(X < 0 ? "청군" : "백군")} {Mathf.Abs(X):0.0} m", clock > Limit - 10 ? $"{Mathf.CeilToInt(Limit - clock)}초" : "");

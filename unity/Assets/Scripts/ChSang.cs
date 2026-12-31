@@ -12,6 +12,8 @@ public static class ChSang
         Ch.Put<Sangja>("콩알탄이랑 비눗방울", Ch.V(.30f, -.66f), Ch.V(.17f, -1.09f), .62f, .80f);
         Ch.Put<Sangja>("낙하산이랑 용수철", Ch.V(3.12f, -.74f), Ch.V(2.99f, -1.17f), .62f, .80f).set = 1;
         Ch.Put<Sangja>("조립 로보", Ch.V(3.92f, -.80f), Ch.V(3.92f, -1.22f), .62f, .80f).set = 2;
+        Ch.Put<Sangja>("요요랑 딱딱이", Ch.V(2.06f, -.74f), Ch.V(1.95f, -1.17f), .60f, .80f).set = 3;
+        Ch.Put<Sangja>("태엽 병아리랑 독수리", Ch.V(-.42f, -.80f), Ch.V(-.50f, -1.23f), .60f, .80f).set = 4;
         Ch.Put<Chukgu>("축구 물건", Ch.V(6.28f, -.40f), Ch.V(6.28f, -.94f), .66f, .72f);
         Ch.Put<Mokma>("말 타기", Ch.V(4.62f, -.84f), Ch.V(4.93f, -1.80f), .75f, 1.15f);
     }
@@ -35,7 +37,7 @@ public abstract class Gage : Ch
     {
         float s = hand == 1 ? -1 : 1; string n = won >= 500 ? "c500" : "c100"; int k = won >= 500 ? won / 500 : won / 100; for (int i = 0; i < k; i++) { var c = Goods(n, null, 1.35f); yield return Over(.20f, u => { c.position = Vector3.Lerp(Me(s * .15f, .62f, .08f), Vector3.Lerp(Me(s * .10f, .80f, .22f), at + Vector3.up * .05f, .72f), Ease(u)); c.rotation = Quaternion.Euler(60, u * 90, 0); Grip(hand, c.position, 40); }); var a = c.position; yield return Over(.10f, u => { c.position = Vector3.Lerp(a, at, u); c.Rotate(500 * dt, 0, 0); }); Snd("coin", .6f, R(1, 1.2f)); Destroy(c.gameObject, .4f); } Purse.Money(-won);
     }
-    protected static string Num(int n) => n == 100 ? "백" : n == 200 ? "이백" : n == 300 ? "삼백" : "오백";
+    protected static string Num(int n) => n == 100 ? "백" : n == 200 ? "이백" : n == 300 ? "삼백" : n == 1000 ? "천" : "오백";
 }
 
 // ── 슈퍼 과자 진열대 ── 앞줄 봉지를 골라 할머니한테 가져가서 냄. 평상에 앉아서도 먹음
@@ -93,14 +95,14 @@ public class Jinyeol : Gage
 // ── 문 앞 종이 상자 ── 콩알탄이랑 비눗방울. 값은 종이에 써 붙임
 public class Sangja : Gage
 {
-    public int set; int K0 => set == 0 ? 11 : set == 1 ? 20 : 23; int Kn => set == 2 ? 4 : 2;      // 0은 콩알탄이랑 비눗방울, 1은 낙하산이랑 용수철, 2는 조립 로봇 네 가지
+    public int set; int[] Ks => set switch { 0 => new[] { 11, 12 }, 1 => new[] { 20, 21 }, 2 => new[] { 23, 24, 25, 26 }, 3 => new[] { 34, 38, 40 }, _ => new[] { 36, 39 } };      // 0은 콩알탄이랑 비눗방울, 1은 낙하산이랑 용수철, 2는 조립 로봇 네 가지, 3은 요요랑 딱딱이랑 물 고리 게임기, 4는 태엽 병아리랑 중심 독수리(뽑기 알에는 안 들어가는 크기)
     static readonly Color32 Card_ = new Color32(190, 150, 100, 255), In_ = new Color32(164, 126, 82, 255); readonly List<(int k, Transform t, Vector3 at)> all = new List<(int, Transform, Vector3)>(); const float Lift = .40f;
     void Start()
     {
         Keeper(); var o = new GameObject("상자").transform; o.SetParent(transform, false); var rnd = new System.Random(7); float Q(float a) => ((float)rnd.NextDouble() * 2 - 1) * a;
         // 받침 상자를 뒤집어 놓고 그 위에 얕은 상자
         Box(new Vector3(0, .195f, 0), new Vector3(.44f, .39f, .30f), Card_, o, Quaternion.Euler(0, 2, 0)); Box(new Vector3(0, .30f, .1512f), new Vector3(.44f, .045f, .001f), new Color32(214, 190, 146, 255), o, Quaternion.Euler(0, 2, 0), .5f); Box(new Vector3(0, Lift + .004f, 0), new Vector3(.50f, .006f, .30f), In_, o, Quaternion.identity); foreach (int s in new[] { -1, 1 }) { Box(new Vector3(s * .25f, Lift + .030f, 0), new Vector3(.006f, .06f, .306f), Card_, o, Quaternion.identity); Box(new Vector3(0, Lift + .030f, s * .150f), new Vector3(.50f, .06f, .006f), Card_, o, Quaternion.identity); } Box(new Vector3(0, Lift + .030f, 0), new Vector3(.005f, .055f, .30f), Card_, o, Quaternion.identity);
-        if (set == 1) { Toys(Q); return; } if (set == 2) { Robos(Q); return; } for (int y = 0; y < 3; y++) for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { if (y == 2 && (i + j) % 3 == 0) continue; var g = Chu("kongb", transform, 1.12f); var p = new Vector3(.030f + .058f * i + .002f, Lift + .009f + y * .0185f, .100f - .064f * j) + new Vector3(Q(.001f), 0, Q(.001f)); g.localPosition = p; g.localRotation = Quaternion.Euler(0, Q(5) + 180 * 0, 0); all.Add((11, g, p)); }
+        if (set == 1) { Toys(Q); return; } if (set == 2) { Robos(Q); return; } if (set >= 3) { Keun(Q); return; } for (int y = 0; y < 3; y++) for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { if (y == 2 && (i + j) % 3 == 0) continue; var g = Chu("kongb", transform, 1.12f); var p = new Vector3(.030f + .058f * i + .002f, Lift + .009f + y * .0185f, .100f - .064f * j) + new Vector3(Q(.001f), 0, Q(.001f)); g.localPosition = p; g.localRotation = Quaternion.Euler(0, Q(5) + 180 * 0, 0); all.Add((11, g, p)); }
         for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++) { var g = Chu("bubj", transform, 1.3f); var p = new Vector3(-.035f - .045f * i, Lift + .008f, .115f - .056f * j); g.localPosition = p; g.localRotation = Quaternion.Euler(0, Q(24), 0); all.Add((12, g, p)); }
         Card(new Vector3(.122f, Lift - .055f, .166f), new Vector2(.185f, .090f), new Rect(1024, 1240, 512, 250), transform, Quaternion.Euler(-6, 0, -2)); Card(new Vector3(-.122f, Lift - .058f, .166f), new Vector2(.185f, .090f), new Rect(1536, 1240, 512, 250), transform, Quaternion.Euler(-6, 0, 2)); Card(new Vector3(.125f, Lift + .125f, -.146f), new Vector2(.19f, .093f), new Rect(1024, 1490, 512, 250), transform, Quaternion.Euler(-4, 0, 3)); Box(new Vector3(.125f, Lift + .06f, -.150f), new Vector3(.010f, .12f, .003f), new Color32(200, 170, 120, 255), transform, Quaternion.identity); Wall(transform.position + Vector3.up * .25f, new Vector3(.50f, .5f, .32f)); cur = new Vector2(-.12f, 0);
     }
@@ -109,6 +111,16 @@ public class Sangja : Gage
     {
         for (int k = 0; k < 4; k++) for (int j = 0; j < (k == 3 ? 2 : 4); j++) { var g = new GameObject("로보 상자").transform; g.SetParent(transform, false); g.gameObject.AddComponent<MeshFilter>().sharedMesh = Jorip.Lid(k); g.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Jorip.Ink_; var p = new Vector3(.183f - .122f * k + Q(.003f), Lift + .042f, .088f - .044f * j); g.localPosition = p; g.localRotation = Quaternion.Euler(-24, Q(3), 0); all.Add((23 + k, g, p)); }
         { var c = Card(new Vector3(0, Lift - .056f, .166f), new Vector2(.205f, .100f), new Rect(0, 0, 512, 250), transform, Quaternion.Euler(-6, 0, 1)); c.GetComponent<MeshRenderer>().sharedMaterial = Jorip.Ink_; c.GetComponent<MeshFilter>().sharedMesh = Stuff.One.basic[2]; Meok.Uv(c, new Rect(800 / 2048f, 1 - 1990 / 2048f, .25f, 250 / 2048f)); } Wall(transform.position + Vector3.up * .25f, new Vector3(.50f, .5f, .32f)); cur = new Vector2(-.12f, 0);
+    }
+    // 칸을 나눈 상자. 요요는 비스듬히 겹쳐 놓고, 딱딱이는 줄째로, 게임기는 뒤로 기대 세워 둠
+    void Keun(System.Func<float, float> Q)
+    {
+        var gap = new Material(Meok.Paper); gap.SetTexture("_BaseMap", Geurim.Get("Dogam/값표")); void Gap(int i, float x, float w, float r) { var c = Card(new Vector3(x, Lift - .056f, .166f), new Vector2(w, w * .488f), new Rect(0, 0, 512, 250), transform, Quaternion.Euler(-6, 0, r)); c.GetComponent<MeshRenderer>().sharedMaterial = gap; c.GetComponent<MeshFilter>().sharedMesh = Stuff.One.basic[2]; Meok.Uv(c, new Rect(i % 2 * .5f, 1 - (i / 2 * 250 + 250) / 768f, .5f, 250 / 768f)); }
+        if (set == 3) { Gap(0, .165f, .150f, -2); Gap(1, .004f, .150f, 1.5f); Gap(2, -.160f, .150f, -1); } else { Gap(3, .122f, .185f, 2); Gap(4, -.122f, .185f, -1.5f); }
+        void Nota(int k, Vector3 p, Quaternion r, float s) { var g = new GameObject(Purse.Names[k]).transform; g.SetParent(transform, false); g.gameObject.AddComponent<MeshFilter>().sharedMesh = Meok.Look_(k, out var ms); g.gameObject.AddComponent<MeshRenderer>().sharedMaterials = ms; g.localScale = Vector3.one * s; p += new Vector3(Q(.002f), 0, Q(.002f)); g.localPosition = p; g.localRotation = r; all.Add((k, g, p)); }
+        if (set == 4) { for (int i = 0; i < 3; i++) for (int j = 0; j < 4; j++) Nota(36, new Vector3(.205f - .066f * i, Lift + .012f, .100f - .064f * j), Quaternion.Euler(0, Q(16), 0), 1); for (int j = 0; j < 3; j++) Nota(39, new Vector3(-.110f, Lift + .050f + .012f * j, .085f - .080f * j), Quaternion.Euler(-10, Q(5), 0), 1); } else {
+        for (int i = 0; i < 2; i++) for (int j = 0; j < 4; j++) Nota(34, new Vector3(.205f - .070f * i, Lift + .026f, .105f - .066f * j), Quaternion.Euler(0, Q(10), 62), 1); for (int j = 0; j < 4; j++) Nota(38, new Vector3(.062f, Lift + .022f, .102f - .064f * j), Quaternion.Euler(0, Q(8), 90), .9f); for (int i = 0; i < 2; i++) for (int j = 0; j < 3; j++) Nota(40, new Vector3(-.075f - .098f * i, Lift + .044f, .072f - .074f * j), Quaternion.Euler(52, 180 + Q(3), 0), 1); }
+        Wall(transform.position + Vector3.up * .25f, new Vector3(.50f, .5f, .32f)); cur = new Vector2(-.12f, 0);
     }
     void Toys(System.Func<float, float> Q)
     {
@@ -119,7 +131,7 @@ public class Sangja : Gage
     }
     protected override IEnumerator Do()
     {
-        Hud(true); if (t.Holding) { Say("먹던 거 마저 먹고 사야지."); yield return W(.8f); Hud(false); yield break; } Shot(transform.position + Vector3.up * (Lift + .10f) + T.right * .02f, .70f, -.80f, .84f, 38); if (set == 0) Boss("콩알탄 새로 들어왔다.", "콩알탄 흔들지 마라. 터지면 니가 사는 거다."); else if (set == 2) Boss("본드 없어도 된다.", "번개는 두 개 남았다.", "뜯지 말고 겉에만 봐라."); else Boss("그거 계단에서도 내려간다.", "늘여 보는 건 사고 나서 해라.", "낙하산은 밖에서 던져라."); int hot = -1, bought = -1, buys = 0; float x = 0; void H() { if (bought >= 0) t.talk.Hint("왼쪽 단추", "사기", "G", "갖고 놀기", "E", "그만"); else t.talk.Hint("마우스", "고르기", "왼쪽 단추", "사기", "E", "그만"); } H(); var up = new float[all.Count]; int wantK = Jeom.order >= K0 && Jeom.order < K0 + Kn ? Jeom.order : K0 + Random.Range(0, Kn); var goal = all.Find(q => q.k == wantK).at;
+        Hud(true); if (t.Holding) { Say("먹던 거 마저 먹고 사야지."); yield return W(.8f); Hud(false); yield break; } Shot(transform.position + Vector3.up * (Lift + .10f) + T.right * .02f, .70f, -.80f, .84f, 38); if (set == 0) Boss("콩알탄 새로 들어왔다.", "콩알탄 흔들지 마라. 터지면 니가 사는 거다."); else if (set == 2) Boss("본드 없어도 된다.", "번개는 두 개 남았다.", "뜯지 말고 겉에만 봐라."); else if (set == 4) Boss("태엽 너무 감으면 끊어진다.", "독수리 날개 잡고 돌리지 마라."); else if (set == 3) Boss("그 게임기 물 새는 거 아니다.", "요요 줄은 백 원에 따로 판다.", "딱딱이 그거 손등 맞으면 아프다."); else Boss("그거 계단에서도 내려간다.", "늘여 보는 건 사고 나서 해라.", "낙하산은 밖에서 던져라."); int hot = -1, bought = -1, buys = 0; float x = 0; void H() { if (bought >= 0) t.talk.Hint("왼쪽 단추", "사기", "G", "갖고 놀기", "E", "그만"); else t.talk.Hint("마우스", "고르기", "왼쪽 단추", "사기", "E", "그만"); } H(); var up = new float[all.Count]; int wantK = System.Array.IndexOf(Ks, Jeom.order) >= 0 ? Jeom.order : Ks[Random.Range(0, Ks.Length)]; var goal = all.Find(q => q.k == wantK).at;
         while (true)
         {
             // cur는 보는 사람 쪽 오른쪽이 +
@@ -128,7 +140,7 @@ public class Sangja : Gage
             if (hot >= 0 && x > .4f && (Robot ? buys < 1 && all[hot].k == wantK && x > 1.3f : Pad.Click))
             {
                 x = 0; int k = all[hot].k, price = Purse.Price[k]; if (Purse.Won < price) { Snd("tok", .4f, .8f); Boss(Purse.Won == 0 ? "돈도 없이 왔냐." : $"{price - Purse.Won}원 더 있어야지.", "돈 갖고 와라."); if (Robot) { yield return W(1.2f); break; } continue; } buys++; var g = all[hot].t; int id = hot; var a = g.position; var q = g.rotation; t.talk.Hint(); Snd(k == 11 || k == 20 ? "tok" : "tagak", .5f, 1.2f); var s0 = g.localScale; yield return Over(.34f, u => { float e = Ease(u); g.position = Vector3.Lerp(a, Me(.10f, .82f, .25f), e) + Vector3.up * .06f * Mathf.Sin(u * 3.1f); g.rotation = Quaternion.Slerp(q, T.rotation * (k == 11 ? Quaternion.Euler(-60, 180, 0) : Quaternion.Euler(-10, 160, 0)), e); g.localScale = s0 * (1 + .25f * e); Grip(0, g.position, 40); b.lean = Mathf.Lerp(32, 12, e); b.crouch = .22f * (1 - e); });
-                Boss($"{Num(price)} 원."); yield return Coins(price, owner ? transform.TransformPoint(new Vector3(0, Lift + .04f, -.06f)) : aim); Purse.Give(k, 1); bought = k; if (set == 2) Boss("확 뜯지 말고 살살 비틀어라.", "스티커 삐뚤면 못 뗀다."); else if (set == 1) Boss(k == 20 ? "지붕에 올리면 못 꺼낸다." : "엉키면 나한테 갖고 오지 마라.", k == 20 ? "살살 감아야 펴진다." : "동생 주지 마라, 다 망가뜨린다."); else Boss(k == 11 ? "사람한테 던지지 말고." : "옷에 흘리지 마라.", k == 11 ? "가게 앞에서 던지면 혼난다." : "먹는 거 아니다."); a = g.position; yield return Over(.28f, u => { g.position = Vector3.Lerp(a, Me(.17f, .58f, .06f), Ease(u)); g.localScale = s0 * 1.25f * (1 - Mathf.Clamp01(u * 4 - 3)); Grip(0, g.position, 40); Loose_(1); }); g.gameObject.SetActive(false); g.localScale = s0; g.localPosition = all[id].at; g.rotation = q; hot = -1; H(); continue;
+                Boss($"{Num(price)} 원."); yield return Coins(price, owner ? transform.TransformPoint(new Vector3(0, Lift + .04f, -.06f)) : aim); Purse.Give(k, 1); bought = k; if (set == 4) Boss(k == 36 ? "물에 넣지 마라. 녹슨다." : "부리만 대면 된다."); else if (set == 3) Boss(k == 40 ? "물 다 마르면 수돗물 넣어라." : k == 38 ? "교실에서 하면 선생님한테 뺏긴다." : "유리창 앞에서 하지 마라."); else if (set == 2) Boss("확 뜯지 말고 살살 비틀어라.", "스티커 삐뚤면 못 뗀다."); else if (set == 1) Boss(k == 20 ? "지붕에 올리면 못 꺼낸다." : "엉키면 나한테 갖고 오지 마라.", k == 20 ? "살살 감아야 펴진다." : "동생 주지 마라, 다 망가뜨린다."); else Boss(k == 11 ? "사람한테 던지지 말고." : "옷에 흘리지 마라.", k == 11 ? "가게 앞에서 던지면 혼난다." : "먹는 거 아니다."); a = g.position; yield return Over(.28f, u => { g.position = Vector3.Lerp(a, Me(.17f, .58f, .06f), Ease(u)); g.localScale = s0 * 1.25f * (1 - Mathf.Clamp01(u * 4 - 3)); Grip(0, g.position, 40); Loose_(1); }); g.gameObject.SetActive(false); g.localScale = s0; g.localPosition = all[id].at; g.rotation = q; hot = -1; H(); continue;
             }
             if (Pad.Use || Pad.Back || Robot && buys > 0 && x > 1) break; if (bought >= 0 && Pad.Bag) { Pocket.next = bought; break; } yield return null;
         }

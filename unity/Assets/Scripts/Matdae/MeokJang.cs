@@ -18,6 +18,8 @@ public partial class Meok
         }
         if (kadeu_) kadeu_.Chiwo(); kadeu_ = null; last = j.last; t.talk.Hint(); j.Off(); Snd("rustle", .3f, 1.3f); step = "넣기"; yield return new WaitForSeconds(.25f);
     }
+    // 새 장난감들. 카드 글이랑 노는 법은 Jangnan.Pyo에 다 있음
+    IEnumerator Sonjit_(int k) { var p = Jangnan.Pyo(k); return Sonjit_(p.n, p.a, p.b, p.gil, p.go()); }
     IEnumerator Nakha() => Sonjit_("낙하산 병정", "위로 휙", "밑에 가서 받기", Jangnan.GilWi, new Jangnan.NolByeong());
     IEnumerator Yong() => Sonjit_("무지개 용수철", "좌우로 기울이기", "다 넘어가면 뒤집기", Sibeom.Jwau, new Jangnan.NolYong());
 }

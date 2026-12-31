@@ -14,7 +14,7 @@ public class NolTeo : MonoBehaviour
     public static void Kkiugi()
     {
         if (IyTest_()) return;
-        foreach (var g in SceneManager.GetActiveScene().GetRootGameObjects()) if (!Nam.Contains(g.name) && !g.GetComponent<Iyagi>() && !g.GetComponent<Canvas>() && !g.GetComponent<Light>()) { g.SetActive(false); Destroy(g); }
+        foreach (var g in SceneManager.GetActiveScene().GetRootGameObjects()) if (!Nam.Contains(g.name) && !g.GetComponent<Iyagi>() && !g.GetComponent<Canvas>() && !g.GetComponent<Light>() && !g.GetComponent<Pocket>() && !g.GetComponent<Meok>() && !g.GetComponent<Stuff>()) { g.SetActive(false); Destroy(g); }
         var m = EolMap.All[1]; m.Raise(Resources.Load<Material>("Eol/box"), Resources.Load<Material>("Eol/see")); m.root.AddComponent<NolTeo>().m = m;
         // 둘레 울타리. 들어오는 데(남쪽 왼편)는 터놓음
         foreach (Transform t in m.root.transform) if (t.name == "막힘") { t.gameObject.layer = Mak; var b = t.GetComponent<BoxCollider>(); if (b && b.size.x > 15 && t.position.z < 0) { b.enabled = false; foreach (var (x0, x1) in new[] { (-m.hx - .2f, -5.7f), (-3.3f, m.hx + .2f) }) { var g = new GameObject("막힘") { layer = Mak }; g.transform.position = new Vector3((x0 + x1) / 2, 2, t.position.z); g.AddComponent<BoxCollider>().size = new Vector3(x1 - x0, 4, .2f); extra.Add(g.transform); } } }

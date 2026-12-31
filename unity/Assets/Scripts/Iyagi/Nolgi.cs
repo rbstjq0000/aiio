@@ -17,6 +17,8 @@ public partial class Iyagi
         ("뽑기 기계", true, i => i.PpopN()),
 #if MAKCHA_TEST
         ("몸짓", false, i => i.MomjitN()),
+        ("주머니", false, i => i.JumeoniN()),
+        ("상자", false, i => i.SangjaN()),
 #endif
     };
     IEnumerator Nolgi(CanvasGroup g)

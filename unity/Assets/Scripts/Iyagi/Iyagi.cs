@@ -25,7 +25,11 @@ public partial class Iyagi : MonoBehaviour
 #if IYAGI
         on = true;
 #endif
-        foreach (var a in System.Environment.GetCommandLineArgs()) on |= a == "-iyagi"; if (!on || !Resources.Load<TextAsset>("Iyagi/01")) return; one = new GameObject("이야기").AddComponent<Iyagi>(); DontDestroyOnLoad(one.gameObject); FolkAnim.real = true;
+        foreach (var a in System.Environment.GetCommandLineArgs()) on |= a == "-iyagi";
+#if MAKCHA_TEST || DEVELOPMENT_BUILD
+        foreach (var a in System.Environment.GetCommandLineArgs()) if (a == "-matdae" || a == "-ddaktest" || a == "-walktest") on = false;      // 장소, 놀이만 시험할 땐 이야기를 안 켬
+#endif
+        if (!on || !Resources.Load<TextAsset>("Iyagi/01")) return; one = new GameObject("이야기").AddComponent<Iyagi>(); DontDestroyOnLoad(one.gameObject); FolkAnim.real = true;
     }
 
     void Awake() { ui = IyUi.Make(transform); eye = gameObject.AddComponent<IyCam>(); gameObject.AddComponent<IyJjik>(); Voice.eopsi = true; ear = Src(); mouth = Src(); ui.DarkCut(true); black = true; FollowCam.thin = Nunal.Far; FollowCam.tight = p => Nunal.Near(p, .26f); }

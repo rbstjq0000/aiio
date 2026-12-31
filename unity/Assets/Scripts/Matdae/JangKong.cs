@@ -33,7 +33,7 @@ public partial class Jangnan
             float a = Mathf.Lerp(-55, 86, u) * Mathf.Deg2Rad; e.Son(0, new Vector3(.245f - .080f * d + e.ux * .5f, Mathf.Lerp(.46f, 1.165f, u) + q.Bak * .008f, -.030f + .210f * d + .130f * Mathf.Sin(Mathf.Clamp01(d) * Mathf.PI)), new Vector3(0, -Mathf.Cos(a), Mathf.Sin(a)), new Vector3(-.10f, Mathf.Sin(a), Mathf.Cos(a)), .62f, .008f, new Vector3(1, .1f - .3f * u, -.42f));
             e.Son(1, new Vector3(-.112f, .715f + .02f * u + q.Bak * .008f, .225f), new Vector3(.30f, .90f, -.15f), new Vector3(.38f, .15f, .92f), .30f, .012f, new Vector3(-.5f, -.85f, -.3f));
         }
-        // ── 딴짓 ── 덕배는 발로 흙 파기, 지혜는 쪼그려 앉아 땅에 그림, 현우는 안경, 동수는 머리 뒤에 깍지
+        // ── 딴짓 ── 덕배는 발로 흙 파기, 지혜는 쪼그려 앉아 땅에 그림, 현우는 안경, 동수는 배에 두 손
         void Ttan(Ae e, Sok s)
         {
             s.dan = 0; if (e.Beon > 1) { e.Seo("콩알 딴짓"); return; } e.Jit("콩알 딴짓", (q, dt) =>

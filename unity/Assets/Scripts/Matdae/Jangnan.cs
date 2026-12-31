@@ -74,12 +74,12 @@ public partial class Jangnan : MonoBehaviour
         }
         // 허리에 손
         public void Heori(int i) { float s = Sd(i); Son(i, new Vector3(s * .150f, .605f, .012f), new Vector3(-s, -.15f, -.05f), new Vector3(-s * .25f, -.45f, .85f), 0, .010f, new Vector3(s, -.05f, -.50f)); }
-        // 저마다 서 있는 버릇. 덕배는 허리에 손, 지혜는 뒷짐, 현우는 안경 올리기, 동수는 머리 뒤에 깍지
+        // 저마다 서 있는 버릇. 덕배는 허리에 손, 지혜는 뒷짐, 현우는 안경 올리기, 동수는 배에 두 손
         public int Beon => who switch { "덕배" => 0, "지혜" => 1, "현우" => 2, _ => 3 };
         public void Seo(string n, float ieo = .32f) => Jit(n, (q, dt) =>
         {
             float x = q.Sec + seed, w = Mathf.Clamp(2.4f * Mathf.Sin(x * .62f), -1, 1); int k = Beon; q.Eong(.030f * w, -.014f, 0); q.Deung((k == 3 ? 0 : 5) + 1.3f * Mathf.Sin(x * 2.3f), 3 * Mathf.Sin(x * .7f), -2 * w); q.Gogae(-4, 0, 3 * Mathf.Sin(x * .9f)); q.Bal(0, .035f, 0, .03f, 0, 11); q.Bal(1, .035f, 0, -.02f, 0, 14);
-            if (k == 0) { Heori(0); Heori(1); } else if (k == 1) q.Dwitjim(); else if (k == 3) { var h = q.Turn(Jase.Head); for (int i = 0; i < 2; i++) { float s = Sd(i); SonW(i, q.Spot(Jase.Head, new Vector3(s * .052f, .050f, -.165f)), h * new Vector3(s * .15f, 0, 1), h * new Vector3(-s, .35f, .1f), 0, .004f, new Vector3(s, .25f, .30f)); } }
+            if (k == 0) { Heori(0); Heori(1); } else if (k == 1) q.Dwitjim(); else if (k == 3) { for (int i = 0; i < 2; i++) { float sg = Sd(i); Son(i, new Vector3(sg * .052f, .545f - .030f * i + .004f * Mathf.Sin(x * 2.3f), .150f), new Vector3(-sg * .12f, 0, -1), new Vector3(-sg, -.12f, .05f), 0, .006f, new Vector3(sg, -.45f, -.30f)); } }
             else { float c = Mathf.Repeat(x, 5.2f), g = S(c / .3f) * (1 - S((c - .75f) / .3f)); q.Pal2(.14f, -1, .04f, .06f, -1, .22f); if (g > .02f) { var h = q.Turn(Jase.Head); SonW(0, Vector3.Lerp(L(.16f, .62f, .10f), q.Spot(Jase.Head, new Vector3(.058f, .070f + .012f * Mathf.Sin(c * 14), .182f)), g), h * new Vector3(-.75f, 0, -.65f), h * new Vector3(-.35f, .92f, .1f), .3f, .004f, new Vector3(.6f, -.8f, 0)); } else b.Nwa(0); }
         }, ieo);
         // 두 손을 머리에 얹음. 놀라서 올려다볼 때

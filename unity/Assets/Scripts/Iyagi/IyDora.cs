@@ -45,13 +45,18 @@ public partial class Iyagi
 #endif
             Geori who = null; float best = 1.5f; foreach (var q in geori) { if (q.n >= q.l.Length) continue; var b = Find(q.who); if (!b || !b.isActiveAndEnabled) continue; var d = b.transform.position - at; float far = Ground(d).magnitude + Mathf.Abs(d.y) * .3f; if (far < best) { best = far; who = q; } }
             Gilmok go = null; foreach (var q in gilmok) if (Ground(at - q.p).magnitude < q.r && (who == null || best > .9f)) { go = q; who = null; }
-            if (!nol) Ne(who != null || go != null); if (!bin) continue;
+            if (!nol) Ne(who != null || go != null); if (!bin) continue; if (gabangS >= 0 && nol && Jikjeop) { if (Purse.Have(gabangS) == 0) Purse.Give(gabangS, 1); Pocket.next = gabangS; } if (nol && Jikjeop && (Pad.Bag || gabangS >= 0) && Purse.All > 0) { gabangS = -1; yield return NolJumeoni(); still = 0; continue; }
             if (go != null) { boy.talk.Mark(at + Vector3.up * 1.55f, "E", go.w); if (Pad.Use) naga = go.l; }
             else if (who != null) { var b = Find(who.who); boy.talk.Mark(b.Top + Vector3.up * .30f, "E", "말 걸기"); if (Pad.Use) { if (!nol) Ne(false); yield return Malgeolgi(b, who.l[who.n++]); } }
             // 한참 못 찾고 있으면 이야기 길을 알려 줌
             if (gilmok.Count > 0) { bool lost = t > 75 || still > 25; ui.Way(gilmok[0].p + Vector3.up * .9f, lost && go == null ? .8f : 0); }
         }
         ui.Way(default, 0); walkT += t; ui.Task(""); ui.Keys(); if (Jikjeop) Jikjeop_(false); if (!nol) Ne(false); Lock(); me.Halt(); var l_ = naga; DoraBiu(); Jump(l_);
+    }
+    // 놀이터에서 주머니 꺼내기. 매달리는 몸을 잠깐 내려놓고 평소 몸으로 돌아와서 꺼냄. 다 놀면 도로 올라탐
+    public static int gabangS = -1; /* 시험할 때 G 대신 꺼낼 번호 */ IEnumerator NolJumeoni()
+    {
+        ui.Keys(); Jikjeop_(false); yield return null; boy.things = Eopseum; boy.GetComponent<CharacterController>().enabled = true; boy.walk.busy = false; Pocket.yeolgi = true; for (float t = 0; t < .5f && !Pocket.Open && !Meok.one.Busy; t += Time.deltaTime) yield return null; Pocket.yeolgi = false; while (me && (Pocket.Open || Meok.one && Meok.one.Busy)) yield return null; if (!me) yield break; yield return null; Jikjeop_(true);
     }
     IEnumerator Malgeolgi(Baeu b, string l)
     {

@@ -22,22 +22,30 @@ public class Pocket : MonoBehaviour
     public static bool Open => one && one.picking; bool Seat => Bench.on && t.cam.still && t.body.sit > .9f;      // 고르는 중, 평상에 앉아 있음
 
     // 돈 표시가 화면마다 불러 줌
+    public static bool yeolgi; public bool Nono => meok && meok.Busy;      // 놀이터에서는 이야기 쪽이 G를 받아서 켬
     public void Poll()
     {
-        bool seat = Seat, idle = (!t.walk.busy || seat) && !picking; if (Wallet.one) Wallet.one.free = idle && !meok.Busy && Purse.All > 0; if (!idle || Trip.Busy || meok.Busy) return; if (next < 0 && !(Pad.Bag && Purse.All > 0)) return; if (t.Holding) { next = -1; t.Me("손에 든 것부터 먹고."); return; }
-        int k = next; next = -1; if (k < 0) { var l = new List<int>(); for (int i = 0; i < Purse.Kinds; i++) if (Purse.Have(i) > 0 && (!seat || Meok.Sit_(i))) l.Add(i); if (l.Count == 0) { t.Me("앉아서 먹을 게 없네.", "먹을 거 없네."); return; } if (l.Count > 1) { StartCoroutine(Choose(l)); return; } k = l[0]; } meok.Begin(k);
+        bool seat = Seat, idle = (!t.walk.busy || seat) && !picking; if (Wallet.one) Wallet.one.free = idle && !meok.Busy && Purse.All > 0; if (!idle || Trip.Busy || meok.Busy) return; if (next < 0 && !((Pad.Bag || yeolgi) && Purse.All > 0)) return; yeolgi = false; if (t.Holding) { next = -1; t.Me("손에 든 것부터 먹고."); return; }
+        int k = next; next = -1; if (k < 0) { if (seat) { bool any = false; for (int i = 0; i < Purse.Kinds; i++) any |= Purse.Have(i) > 0 && Meok.Sit_(i); if (!any) { t.Me("앉아서 먹을 게 없네.", "먹을 거 없네."); return; } } StartCoroutine(Choose()); return; } meok.Begin(k);
     }
-    // 하나씩 꺼내 들고 골라 봄
-    IEnumerator Choose(List<int> l)
+    // 손에 들어 보일 때 크기. 진짜 크기대로면 안 보여서 키움
+    public static float Keugi(int k) => k switch { 30 => .34f, 33 => .62f, 34 => 1.5f, 35 => 1.9f, 36 => 1.8f, 37 => 1.7f, 38 => 1.1f, 39 => 1.2f, 40 => 1.15f, > 28 => .9f, < 8 => 1.6f, 8 or 10 => 2.2f, 9 => 2, 13 => .8f, 20 => 2.4f, 21 => 1.3f, 22 => 1.7f, 27 => 1, 28 => 1.5f, > 22 => 1.25f, > 13 => .85f, _ => 1.7f };
+    // 주머니 화면. 고른 것은 손에 들어 보임
+    IEnumerator Choose()
     {
-        bool seat = Seat; picking = t.walk.busy = true; t.body.speed = 0; t.cam.near = 1; float yaw = seat ? t.transform.eulerAngles.y : t.cam.yaw + 180 - 32; int at = 0; bool moved = false; var g = new GameObject("고르는 것").transform; g.SetParent(t.transform, false); var f = g.gameObject.AddComponent<MeshFilter>(); var fr = g.gameObject.AddComponent<MeshRenderer>(); int put = -1; t.talk.Hint("A D", "고르기", "왼쪽 단추", "꺼내기", "G", "넣기"); float x = 0, pop = 0, slide = 0; int pick = -1; while (true)
+        bool seat = Seat; picking = t.walk.busy = true; t.body.speed = 0; t.cam.near = 1; float yaw = seat ? t.transform.eulerAngles.y : t.cam.yaw + 180 - 32; var g = new GameObject("고르는 것").transform; g.SetParent(t.transform, false); var f = g.gameObject.AddComponent<MeshFilter>(); var fr = g.gameObject.AddComponent<MeshRenderer>(); int put = -1, pick = -1; t.talk.Hint(); Sfx.Play(t.ear, "rustle", .4f, 1.1f); Meomchum.Lock(false); var pan = PocketPan.Yeolgi(t, seat); float x = 0, pop = 0; while (true)
         {
-            x += Time.deltaTime; pop = Mathf.MoveTowards(pop, 1, Time.deltaTime * 6); t.transform.rotation = Quaternion.RotateTowards(t.transform.rotation, Quaternion.Euler(0, yaw, 0), 540 * Time.deltaTime); int k = l[at]; if (put != k) { put = k; f.sharedMesh = Meok.Look_(k, out var fm); fr.sharedMaterials = fm; } g.localScale = Vector3.one * (k == 30 ? .34f : k == 33 ? .62f : k > 28 ? .9f : k < 8 ? 1.6f : k < 11 ? 2 : k == 13 ? .8f : k == 20 ? 2.4f : k == 21 ? 1.3f : k == 22 ? 1.7f : k == 27 ? 1.0f : k == 28 ? 1.5f : k > 22 ? 1.25f : k > 13 ? .85f : 1.7f) * Mathf.SmoothStep(.4f, 1, pop); g.localPosition = new Vector3(.02f, .90f, .29f); g.localRotation = Quaternion.Euler(12, Mathf.Sin(Time.time * 2) * 9, 0) * (k < 11 ? Quaternion.LookRotation(Vector3.up, Vector3.forward) : k == 11 ? Quaternion.LookRotation(Vector3.up, Vector3.forward) * Quaternion.Euler(0, 180, 0) : Quaternion.identity); if (k == 12 || k == 13 || k == 20) g.localPosition -= Vector3.up * .07f; else if (k == 21) g.localPosition -= Vector3.up * .04f; var h = t.body.grip[0]; h.w = Mathf.MoveTowards(h.w, 1, Time.deltaTime * 6); h.ext = .045f; h.spread = .8f; h.at = t.transform.TransformPoint(new Vector3(.07f, .86f, .28f)); t.talk.Mark(g.position + Vector3.up * .17f, k == 11 && Purse.kong > 0 ? Purse.kong + "알" : Purse.Have(k) + "개", Purse.Names[k]);
-            float m = Pad.Move.x; slide += Pad.Aim(Time.deltaTime).x; int s = 0; if (Mathf.Abs(m) < .4f) moved = false; else if (!moved) { moved = true; s = m > 0 ? 1 : -1; } int wh = Pad.Wheel; if (wh != 0) s = wh; if (Mathf.Abs(slide) > .06f) { s = slide > 0 ? 1 : -1; slide = 0; } if (s != 0) { at = (at + s + l.Count) % l.Count; pop = 0; Sfx.Play(t.ear, "rustle", .3f, 1.4f); }
-            if (x > .25f) { if (Pad.Click || Pad.Use || Meok.robot && x > 1.2f) { pick = l[at]; break; } if (Pad.Bag || Pad.Back) break; } yield return null;
+            float d = Time.deltaTime; x += d; pop = Mathf.MoveTowards(pop, 1, d * 6); t.transform.rotation = Quaternion.RotateTowards(t.transform.rotation, Quaternion.Euler(0, yaw, 0), 540 * d); int k = pan.Got; if (put != k) { put = k; pop = 0; fr.enabled = k >= 0; if (k >= 0) { f.sharedMesh = Meok.Look_(k, out var fm); fr.sharedMaterials = fm; } }
+            var h = t.body.grip[0]; h.w = Mathf.MoveTowards(h.w, k >= 0 ? 1 : 0, d * 6); if (k >= 0)
+            {
+                g.localScale = Vector3.one * Keugi(k) * Mathf.SmoothStep(.4f, 1, pop); g.localPosition = new Vector3(.02f, .90f, .29f); g.localRotation = Quaternion.Euler(12, Mathf.Sin(Time.time * 2) * 9, 0) * Sewo(k); if (k == 12 || k == 13 || k == 20 || k == 36 || k == 37) g.localPosition -= Vector3.up * .07f; else if (k == 21) g.localPosition -= Vector3.up * .04f; h.ext = .045f; h.spread = .8f; h.at = t.transform.TransformPoint(new Vector3(.07f, .86f, .28f));
+            }
+            int o = pan.Haru(Real.Dt); if (x > .15f && Meok.robot && x > 1.2f) o = pan.Got; if (o == -2 && x > .15f) break; if (o >= 0) { pick = o; break; } yield return null;
         }
-        Destroy(g.gameObject); t.talk.Hint(); t.cam.near = 0; t.body.grip[0].w = 0; picking = false; t.walk.busy = seat; if (pick >= 0) meok.Begin(pick); else if (seat) { t.cam.near = 1; t.talk.Hint("E", "일어나기", "G", "꺼내 먹기"); }
+        pan.Datgi(); Meomchum.Lock(true); Destroy(g.gameObject); t.talk.Hint(); t.cam.near = 0; t.body.grip[0].w = 0; picking = false; t.walk.busy = seat; if (pick >= 0) meok.Begin(pick); else { Sfx.Play(t.ear, "rustle", .25f, 1.3f); if (seat) { t.cam.near = 1; t.talk.Hint("E", "일어나기", "G", "꺼내 먹기"); } }
     }
+    // 납작하게 누운 모형은 세워서 앞이 보이게
+    static Quaternion Sewo(int k) => k == 11 ? Quaternion.LookRotation(Vector3.up, Vector3.forward) * Quaternion.Euler(0, 180, 0) : k < 8 || k == 9 || k == 35 || k == 39 ? Quaternion.LookRotation(Vector3.up, Vector3.forward) : k == 40 || k == 36 ? Quaternion.Euler(0, 180, 0) : k == 37 || k == 10 ? Quaternion.Euler(0, 140, 0) : k == 34 ? Quaternion.Euler(0, 70, 0) : Quaternion.identity;
 }
 
 // 길에 버려진 빈 병. 주워서 슈퍼 할머니한테 가져가면 소주병 40원, 맥주병 50원
