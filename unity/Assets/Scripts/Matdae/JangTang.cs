@@ -38,7 +38,7 @@ public partial class Jangnan
         }
         bool Joeun(Ae e, Vector3 a) { var d = a - na.P; d.y = 0; if (d.magnitude < .86f || !Teo(a)) return false; foreach (var x in sok) if (x.Key != e && Vector3.ProjectOnPlane(x.Value.jari - a, Vector3.up).magnitude < .60f) return false; return true; }
         // 나랑 그 자리 사이에 막힌 게 없고 설 만한지
-        bool Teo(Vector3 a) { var q = new Vector3(a.x, floor + .40f, a.z); var o = na.P + Vector3.up * .40f; int n = Physics.SphereCastNonAlloc(o, .10f, (q - o).normalized, hb, (q - o).magnitude, Mak, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!hb[i].collider.GetComponentInParent<FolkAnim>()) return false; n = Physics.OverlapSphereNonAlloc(q, .20f, cb, Mak, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!cb[i].GetComponentInParent<FolkAnim>()) return false; return true; } static readonly RaycastHit[] hb = new RaycastHit[16]; static readonly Collider[] cb = new Collider[16];
+        bool Teo(Vector3 a) { var q = new Vector3(a.x, floor + .40f, a.z); var o = na.P + Vector3.up * .40f; int n = Matmap.SphereCastNonAlloc(o, .10f, (q - o).normalized, hb, (q - o).magnitude, Mak, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!hb[i].collider.GetComponentInParent<FolkAnim>()) return false; n = Matmap.OverlapSphereNonAlloc(q, .20f, cb, Mak, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!cb[i].GetComponentInParent<FolkAnim>()) return false; return true; } static readonly RaycastHit[] hb = new RaycastHit[16]; static readonly Collider[] cb = new Collider[16];
         // 카메라랑 나 사이로는 안 지나감. 내 뒤로 돌아가고, 그래도 화면을 막으면 잠깐 안 그림
         void Dolla(Ae e, Sok s)
         {
@@ -105,11 +105,11 @@ public partial class Jangnan
             {
                 if (gul)
                 {
-                    if (!Physics.Raycast(p + Vector3.up * .06f, Vector3.down, out var b, .14f, Mak, QueryTriggerInteraction.Ignore)) gul = false; else { p.y = b.point.y + Rb; if (b.normal.y < .995f) v += Vector3.ProjectOnPlane(Vector3.down * G, b.normal) * (.35f * h); v.y = 0; float far = na.Far(p); v = Vector3.MoveTowards(v, Vector3.zero, h * (.55f + 3 * Mathf.Clamp01((far - 1.7f) * .8f))); }
+                    if (!Matmap.Raycast(p + Vector3.up * .06f, Vector3.down, out var b, .14f, Mak, QueryTriggerInteraction.Ignore)) gul = false; else { p.y = b.point.y + Rb; if (b.normal.y < .995f) v += Vector3.ProjectOnPlane(Vector3.down * G, b.normal) * (.35f * h); v.y = 0; float far = na.Far(p); v = Vector3.MoveTowards(v, Vector3.zero, h * (.55f + 3 * Mathf.Clamp01((far - 1.7f) * .8f))); }
                 }
                 else v.y -= G * h;
                 var m = v * h; float l = m.magnitude; if (l < 1e-6f) continue;
-                if (Physics.Raycast(p, m / l, out var c, l + Rb, Mak, QueryTriggerInteraction.Ignore) && Vector3.Dot(c.normal, m) < 0) { p = c.point + c.normal * (Rb + .0004f); Twim(c.normal); } else p += m; if (nal > .12f) Momdae();
+                if (Matmap.Raycast(p, m / l, out var c, l + Rb, Mak, QueryTriggerInteraction.Ignore) && Vector3.Dot(c.normal, m) < 0) { p = c.point + c.normal * (Rb + .0004f); Twim(c.normal); } else p += m; if (nal > .12f) Momdae();
             }
             if (p.y < floor - 3 || (p - na.P).magnitude > 9) { p = na.P - j.CamF * .8f + Vector3.up * .6f; v = Vector3.zero; gul = false; jul.Clear(); }      // 딴 데로 빠졌을 때
         }

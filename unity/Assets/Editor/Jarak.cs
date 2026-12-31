@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// 윗옷 자락. 다리를 들면 허벅지가 티를 뚫고 나오던 것을 막으려고, 사람을 들여올 때 윗옷 꼭짓점마다 (얼마나 밀릴지, 허벅지 두께, 옆 두께, 0)을 uv3에 적어 둠. 미는 건 Cartoon.shader의 Jarak(), 다리 자리를 알려 주는 건 Otjarak.cs
+// 윗옷 자락. 다리를 들면 허벅지가 티를 뚫고 나오던 것을 막으려고, 사람을 들여올 때 윗옷 꼭짓점마다 (얼마나 밀릴지, 허벅지 두께, 옆 두께, 0)을 uv3에 적어 둠. 소매랑 반바지 끝은 Kkeut, 배에 접히는 줄 자리는 uv4. 미는 건 Cartoon.shader의 Jarak(), 다리 자리를 알려 주는 건 Otjarak.cs
 // 사람 모델을 다시 들여오기: ./shot.sh jarak -
 public static class Jarak
 {
@@ -24,10 +24,12 @@ public static class Jarak
             // 자락 끝. 바깥 둘레가 갑자기 넓어지는 데. 뚜렷하지 않으면(바지에 넣어 입었거나 치마) 건드리지 않음
             int hem = -1; float jump = .011f * sc; for (int h = 4; h < 20; h++) if (ring[h] > 0 && ring[h + 1] - ring[h] > jump) { jump = ring[h + 1] - ring[h]; hem = h + 1; }
             log += $" 허벅지 앞 {R[0]:F3} 옆 {R[1]:F3} 자락 {(hem < 0 ? "없음" : (lo + hem * st).ToString("F3"))}"; bool eo = sc > 1.5f; if (eo) { if ((J[0] - K[0]).normalized.y < .9f) hem = -1; else if (hem < 0) for (int h = 1; h < H - 1 && hem < 0; h++) if (ring[h] > 0 && ring[h - 1] <= 0) hem = h; }      // 어른은 윗옷이 엉덩이를 덮어서 제일 아래가 곧 자락. 앉은 채로 만든 사람은 그대로 둠
-            if (hem < 0 || !write || R[0] < .03f || sc > 1.2f && !eo) continue;
             // 이어진 덩어리마다 제일 낮은 데를 봄. 자락보다 위에서 시작하는 덩어리(티, 밑단, 그림)만 밀림. 바지 허리춤은 더 밑에서 시작함
             var id = new Dictionary<Vector3Int, int>(); var of = new int[v.Length]; for (int i = 0; i < v.Length; i++) { var c = Vector3Int.RoundToInt(v[i] * 10000); if (!id.TryGetValue(c, out of[i])) id[c] = of[i] = id.Count; } var up = Enumerable.Range(0, id.Count).ToArray(); int Top(int a) { while (up[a] != a) a = up[a] = up[up[a]]; return a; } var tr = m.triangles; for (int i = 0; i < tr.Length; i += 3) { int a = Top(of[tr[i]]); up[Top(of[tr[i + 1]])] = a; up[Top(of[tr[i + 2]])] = a; }
             var low = new float[id.Count]; var mom = new bool[id.Count]; System.Array.Fill(low, 9); for (int i = 0; i < v.Length; i++) { int a = Top(of[i]); low[a] = Mathf.Min(low[a], v[i].y); mom[a] |= on[i]; }
+            // 소매 끝이랑 반바지 끝. 옷을 넣어 입은 사람도 해야 해서 자락 찾기보다 먼저
+            var kk = Kkeut(ref log, v, w, W, B, At, of, Top, low, J, K, R[0], sc, eo, out var jj); if (write && kk != null) { m.boneWeights = w; if (hem < 0 || R[0] < .03f || sc > 1.2f && !eo) { m.SetUVs(3, kk); if (jj.Any(q => q != default)) m.SetUVs(4, jj); } }
+            if (hem < 0 || !write || R[0] < .03f || sc > 1.2f && !eo) continue;
             var tta = new float[v.Length]; if (eo) { log += Neo(tta, m, M, v, w, W, of, Top, low, mom, on, lo + hem * st, jy, sc, hi, ul, ur, kl, kr, B("FootL"), B("FootR")); w = m.boneWeights; }
             float y0 = lo + hem * st - .012f * sc, y1 = jy + .25f * sc, y2 = jy + .33f * sc; var uv = new Vector4[v.Length]; int n_ = 0;
             for (int i = 0; i < v.Length; i++)
@@ -36,9 +38,40 @@ public static class Jarak
             }
             // 반바지 밑단이 종아리를 따라가면 무릎을 접을 때 살이 바지를 뜯고 나옴. 무릎 위에서 끝나는 바지는 허벅지만 따라가게
             int nb = 0; for (int i = 0; i < v.Length; i++) { int a = Top(of[i]); if (low[a] < K[0].y - .06f * sc) continue; var b = w[i]; int T(int q) => q == kl ? ul : q == kr ? ur : q; if (W(b, kl, kr) <= 0) continue; b.boneIndex0 = T(b.boneIndex0); b.boneIndex1 = T(b.boneIndex1); b.boneIndex2 = T(b.boneIndex2); b.boneIndex3 = T(b.boneIndex3); w[i] = b; nb++; } if (nb > 0) m.boneWeights = w;
-            m.SetUVs(3, uv); log += $" 바지 {nb}"; log += $" 적은 점 {n_}"; log += Mak(m, M, v, w, W, hi, ul, ur, J, sc, i => low[Top(of[i])] < lo + hem * st - .05f * sc);
+            // 배에 접히는 줄 자리. 배 앞쪽에 가로로 셋, 가운데가 살짝 처짐. 어른은 없음
+            int ch_ = B("Chest"); if (jj != null) for (int i = 0; i < v.Length; i++) if (kk[i].w > 0 && uv[i].x <= 0) uv[i] = kk[i]; jj ??= new Vector3[v.Length]; if (!eo && ch_ >= 0) { float ba = (jy + At(ch_).y) / 2 - .050f * sc; for (int i = 0; i < v.Length; i++) { if (uv[i].x <= 0) continue; float x = v[i].x / sc, y = (v[i].y - ba) / sc - 1.2f * x * x, f = v[i].z / Mathf.Max(1e-4f, new Vector2(v[i].x, v[i].z).magnitude); jj[i].x = y; jj[i].y = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.15f, .75f, f)) * Mathf.Clamp01(y / .008f) * Mathf.Clamp01((.120f - y) / .008f); } }
+            if (jj.Any(q => q != default)) m.SetUVs(4, jj); m.SetUVs(3, uv);      // 어른은 비어 있어서 안 적음. 파일 커지는 것 아낌
+            log += $" 바지 {nb}"; log += $" 적은 점 {n_}"; log += Mak(m, M, v, w, W, hi, ul, ur, J, sc, i => low[Top(of[i])] < lo + hem * st - .05f * sc);
         }
         return log;
+    }
+    // 짧은 소매랑 반바지 끝. uv3의 y는 밀고 들어오는 살(팔뚝, 종아리) 두께, z는 허벅지 살 두께, w는 끝단 번호(1, 2 소매 3, 4 바지. 홀수가 L 뼈)에 끝에 가까운 정도를 더한 것. uv4의 z는 앉을 때 허벅지에 얹힐 정도
+    // 소매가 아래팔을 조금 따라가던 것도 여기서 뗌. 팔을 접으면 소매 끝이 팔꿈치랑 같이 접혀서 구겨졌음. 긴소매랑 어른 바지는 그대로 둠
+    static Vector4[] Kkeut(ref string log, Vector3[] v, BoneWeight[] w, System.Func<BoneWeight, int[], float> W, System.Func<string, int> B, System.Func<int, Vector3> At, int[] of, System.Func<int, int> Top, float[] low, Vector3[] J, Vector3[] K, float tong, float sc, bool eo, out Vector3[] jj)
+    {
+        var uv = new Vector4[v.Length]; jj = new Vector3[v.Length]; var top = new int[v.Length]; for (int i = 0; i < v.Length; i++) top[i] = Top(of[i]); float Off(Vector3 q, Vector3 d) => (q - d * Vector3.Dot(q, d)).magnitude; float Most(List<float> l, float no) { if (l.Count < 8) return no; l.Sort(); return l[(int)(l.Count * .92f)]; }
+        for (int s = 0; s < 2; s++)
+        {
+            string c = s == 0 ? "L" : "R"; int au = B("ArmU" + c), al = B("ArmL" + c), hn = B("Hand" + c); if (au < 0 || al < 0 || hn < 0) continue; var a = new[] { au, al }; Vector3 sh = At(au), el = At(al), wr = At(hn), du = (el - sh).normalized, df = (wr - el).normalized; float lf = (wr - el).magnitude;
+            var far = new Dictionary<int, float>(); for (int i = 0; i < v.Length; i++) { if (W(w[i], a) < .3f) { if (W(w[i], new[] { hn }) > .3f) far[top[i]] = 9; continue; } float t = Vector3.Dot(v[i] - el, du); if (!far.TryGetValue(top[i], out var f) || t > f) far[top[i]] = t; }
+            var fat = new List<float>(); float end = -9; foreach (var f in far.Values) if (f < .012f * sc) end = Mathf.Max(end, f); for (int i = 0; i < v.Length; i++) { if (!far.TryGetValue(top[i], out var f) || f < .012f * sc) continue; float t = Vector3.Dot(v[i] - el, df); if (t > .01f * sc && t < lf * .5f) fat.Add(Off(v[i] - el, df)); }
+            if (end < -(el - sh).magnitude * .55f || fat.Count < 8) { log += $" 소매{c} 없음"; continue; } float r = Mathf.Clamp(Most(fat, .030f * sc), .020f * sc, .040f * sc); int n = 0, nw = 0;
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (!far.TryGetValue(top[i], out var f) || f >= .012f * sc || W(w[i], a) < .3f) continue; var b = w[i]; if (W(b, new[] { al }) > 0) { int T(int q) => q == al ? au : q; b.boneIndex0 = T(b.boneIndex0); b.boneIndex1 = T(b.boneIndex1); b.boneIndex2 = T(b.boneIndex2); b.boneIndex3 = T(b.boneIndex3); w[i] = b; nw++; }
+                float m = Mathf.SmoothStep(0, 1, 1 + (Vector3.Dot(v[i] - el, du) - end) / (.045f * sc)) * .98f; if (m > .002f) { uv[i] = new Vector4(0, r / sc, 0, 1 + s + m); n++; }
+            }
+            log += $" 소매{c} 끝 {end:F3} 팔 {r:F3} 점 {n} 뗀 것 {nw}";
+        }
+        if (eo) return uv; for (int s = 0; s < 2; s++)
+        {
+            string c = s == 0 ? "L" : "R"; int ul = B("LegU" + c), kl = B("LegL" + c), fo = B("Foot" + c); if (fo < 0) continue; var a = new[] { ul, kl }; Vector3 d = (K[s] - J[s]).normalized, ds = (At(fo) - K[s]).normalized; float len = (K[s] - J[s]).magnitude, ls = (At(fo) - K[s]).magnitude; bool Ba(int i) => low[top[i]] >= K[s].y - .06f * sc && low[top[i]] < J[s].y - .05f * sc && W(w[i], a) > .3f; bool Sal(int i) => low[top[i]] < K[s].y - .10f * sc && W(w[i], a) > .5f;
+            var th = new List<float>(); var ca = new List<float>(); float end = -9; for (int i = 0; i < v.Length; i++) { if (Ba(i)) end = Mathf.Max(end, Vector3.Dot(v[i] - J[s], d)); else if (Sal(i)) { float t = Vector3.Dot(v[i] - J[s], d); if (t > len * .4f && t < len * .9f) th.Add(Off(v[i] - J[s], d)); t = Vector3.Dot(v[i] - K[s], ds); if (t > .02f * sc && t < ls * .5f) ca.Add(Off(v[i] - K[s], ds)); } }
+            if (end < len * .45f || ca.Count < 8) { log += $" 반바지{c} 없음"; continue; } float rt = Mathf.Min(Most(th, tong * .8f), tong), rc = Mathf.Clamp(Most(ca, .044f * sc), .030f * sc, .060f * sc); int n = 0;
+            for (int i = 0; i < v.Length; i++) { if (!Ba(i)) continue; float t = Vector3.Dot(v[i] - J[s], d), m = Mathf.SmoothStep(0, 1, 1 + (t - end) / (.045f * sc)) * .98f; uv[i] = new Vector4(0, rc / sc, rt / sc, 3 + s + m); jj[i].z = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.35f, 1, t / end)) * Mathf.InverseLerp(.3f, .9f, W(w[i], a)); n++; }
+            log += $" 반바지{c} 끝 {end:F3}/{len:F3} 허벅지 {rt:F3} 종아리 {rc:F3} 점 {n}";
+        }
+        return uv;
     }
     // 어른 옷. 바지 허리춤이 윗옷보다 넓어서 서 있기만 해도 옆으로 비어져 나와 있던 것. 자락은 살짝 넓히고, 옷 속에 든 바지는 안으로 넣고, 엉덩이를 덮는 자락은 다리를 따라가게
     static string Neo(float[] tta, Mesh m, Matrix4x4 M, Vector3[] v, BoneWeight[] w, System.Func<BoneWeight, int[], float> W, int[] of, System.Func<int, int> Top, float[] low, bool[] mom, bool[] on, float hy, float jy, float sc, int hi, int ul, int ur, int kl, int kr, int fl, int fr)
@@ -76,7 +109,7 @@ public static class Jarak
         for (int j = 0; j <= V; j++) for (int i = 0; i <= U; i++)
         {
             float a = i * Mathf.PI * 2 / U, b = j * Mathf.PI / V; var d = new Vector3(Mathf.Sin(b) * Mathf.Cos(a), Mathf.Cos(b), Mathf.Sin(b) * Mathf.Sin(a)); p.Add(I.MultiplyPoint3x4(c + Vector3.Scale(d, r))); var n = I.MultiplyVector(new Vector3(d.x / r.x, d.y / r.y, d.z / r.z)).normalized; if (nr.Count >= n0) nr.Add(n); if (tg.Count >= n0) { var t = Vector3.Cross(n, Mathf.Abs(n.x) < .8f ? Vector3.right : Vector3.up).normalized; tg.Add(new Vector4(t.x, t.y, t.z, 1)); } if (co.Count >= n0) co.Add(co[src]);
-            bw.Add(new BoneWeight { boneIndex0 = hi, weight0 = 1 }); for (int k = 0; k < 8; k++) if (ch[k] != null) ch[k].Add(k == 3 ? Vector4.zero : ch[k][src]);
+            bw.Add(new BoneWeight { boneIndex0 = hi, weight0 = 1 }); for (int k = 0; k < 8; k++) if (ch[k] != null) ch[k].Add(k is 3 or 4 ? Vector4.zero : ch[k][src]);
         }
         for (int j = 0; j < V; j++) for (int i = 0; i < U; i++)
         {

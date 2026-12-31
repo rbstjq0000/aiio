@@ -24,7 +24,7 @@ public class NolTeo : MonoBehaviour
     static bool IyTest_()
     {
 #if MAKCHA_TEST && IYAGI
-        return global::Jangnan.only < 0 && IyTest.Arg("pan", "") is not ("" or "장난감" or "몸짓");
+        return global::Jangnan.only < 0 && IyTest.Arg("pan", "") is not ("" or "장난감" or "몸짓" or "동네");
 #else
         return false;
 #endif

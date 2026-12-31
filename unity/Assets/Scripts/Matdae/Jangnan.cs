@@ -149,7 +149,7 @@ public partial class Jangnan : MonoBehaviour
     public void Snd(string n, Vector3 at, float v, float p = 1) => Snd(Sfx.Clip(n), at, v, p); public void Snd(AudioClip c, Vector3 at, float v, float p = 1) => Sfx.Play(Gwi, c, v / (1 + .10f * Mathf.Max(0, Vector3.Distance(at, Lens.transform.position) - 2)), p);
     public Transform Mul(string n, Mesh g, Material m, Transform up = null) { var q = new GameObject(n).transform; q.SetParent(up ? up : transform, false); if (g) { q.gameObject.AddComponent<MeshFilter>().sharedMesh = g; q.gameObject.AddComponent<MeshRenderer>().sharedMaterial = m; } return q; } public Transform Mul(string n, Transform up = null) => Mul(n, St.Chu(n, out var m), m, up);
     public static void Geurimja(Transform q, bool on) { foreach (var r in q.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = on ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off; }
-    public static float Badak(Vector3 p, float d) => Physics.Raycast(p, Vector3.down, out var h, 20, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore) ? h.point.y : d;
+    public static float Badak(Vector3 p, float d) => Matmap.Raycast(p, Vector3.down, out var h, 20, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore) ? h.point.y : d;
 
     // 휙. 55밀리초 사이 빠르기로 봄(1초에 화면 높이 몇 개). want 쪽으로 wide도 안이면 휙. 조금 더 지켜보다가 제일 빠른 순간에 세기를 정함
     public class Hwi

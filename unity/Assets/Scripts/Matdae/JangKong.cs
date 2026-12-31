@@ -108,7 +108,7 @@ public partial class Jangnan
             // 손이 상자를 지나 올라오면 한 알 집음
             if (jip < 1 && myT <= 0) { bool was = jip > .5f; jip = sinceT > .10f && na.u > .36f || sinceT > .34f ? 1 : Mathf.Min(jip, .4f); if (!was && jip >= 1) j.Snd("tagak", na.P, .14f, 2.2f); } na.Pyo(myT > 0 ? "aya" : na.u > .80f && usT <= 0 ? "heh" : null, .2f);
             if (myT <= 0 && hwi.Step(j.gan, dt, Vector2.down, 64, 1.5f, 6.5f) && jip >= 1) { jip = 0; sinceT = 0; haem = true; all++; j.sseo?.Invoke(1); Nallim(na, Kkot(hwi.jjok.x, out _)); na.b.Kkuk(-.8f); } if (sinceT < .12f) na.u = Mathf.Max(-.06f, na.u - dt * 7);
-            for (int i = al.Count - 1; i >= 0; i--) { var a = al[i]; a.v += Vector3.down * 9.8f * dt; var m = a.v * dt; bool hit = Physics.Raycast(a.p, m, out var h, m.magnitude + .01f, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore); if (hit || a.p.y < floor - .05f) { Destroy(a.g.gameObject); al.RemoveAt(i); Teojim(hit ? h.point : new Vector3(a.p.x, floor, a.p.z), hit ? h.normal : Vector3.up, a.who); continue; } a.p += m; a.g.position = a.p; a.g.Rotate(700 * dt, 300 * dt, 0); }
+            for (int i = al.Count - 1; i >= 0; i--) { var a = al[i]; a.v += Vector3.down * 9.8f * dt; var m = a.v * dt; bool hit = Matmap.Raycast(a.p, m, out var h, m.magnitude + .01f, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore); if (hit || a.p.y < floor - .05f) { Destroy(a.g.gameObject); al.RemoveAt(i); Teojim(hit ? h.point : new Vector3(a.p.x, floor, a.p.z), hit ? h.normal : Vector3.up, a.who); continue; } a.p += m; a.g.position = a.p; a.g.Rotate(700 * dt, 300 * dt, 0); }
             foreach (var e in ae) if (!e.na) Ae_(e, sok[e]); j.last = $"콩알탄 {all}알, 애들 놀람 {mine}번(크게 {keun}번)";
         }
         void Ae_(Ae e, Sok s)

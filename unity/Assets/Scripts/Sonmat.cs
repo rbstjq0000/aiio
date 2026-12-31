@@ -158,7 +158,7 @@ public class Sonmat : MonoBehaviour
     // 손목을 옮기고 팔을 다시 접음. 손이 보는 쪽은 그대로
     static void Omgim(Son a, Vector3 d)
     {
-        var hr = a.h.rotation; Vector3 S = a.u.position, E = a.l.position, W = a.h.position, C = W + d; float U = (E - S).magnitude, F = (W - E).magnitude; var t = C - S; float m = Mathf.Clamp(t.magnitude, Mathf.Abs(U - F) + .01f, (U + F) * .998f); var td = t.normalized; var pp = Vector3.ProjectOnPlane(E - S, td); if (pp.sqrMagnitude < 1e-8f) return; pp.Normalize(); float c = Mathf.Clamp((U * U + m * m - F * F) / (2 * U * m), -1, 1); var el = S + td * (U * c) + pp * (U * Mathf.Sqrt(1 - c * c));
+        var hr = a.h.rotation; Vector3 S = a.u.position, E = a.l.position, W = a.h.position, C = W + d; float U = (E - S).magnitude, F = (W - E).magnitude; var t = C - S; float m = Mathf.Clamp(t.magnitude, Momgwan.Dmin(U, F), (U + F) * .998f); var td = t.normalized; var pp = Vector3.ProjectOnPlane(E - S, td); if (pp.sqrMagnitude < 1e-8f) return; pp.Normalize(); float c = Mathf.Clamp((U * U + m * m - F * F) / (2 * U * m), -1, 1); var el = S + td * (U * c) + pp * (U * Mathf.Sqrt(1 - c * c));
         a.u.rotation = Quaternion.FromToRotation(E - S, el - S) * a.u.rotation; a.l.rotation = Quaternion.FromToRotation(a.h.position - a.l.position, S + td * m - a.l.position) * a.l.rotation; a.h.rotation = hr;
     }
 

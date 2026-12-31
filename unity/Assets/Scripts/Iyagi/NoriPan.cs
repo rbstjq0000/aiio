@@ -64,7 +64,11 @@ public partial class Iyagi
         if (on == (meokMul != null)) return; if (on) { meokMul = Purse.Mukgi(); meokDon = Purse.Won; meokMemo = Purse.memo; Purse.memo = true; Purse.Biugi(); Purse.Money(1000 - Purse.Won); } else { Purse.Pulgi(meokMul); Purse.Money(meokDon - Purse.Won); Purse.memo = meokMemo; meokMul = null; }
     }
     // 이야기를 새로 켤 때(멈춤 창의 "첫 화면", 불러오기). 하다 만 것 치우기
-    public static void CheotKkeum() { Ttaro(false); NolTeo.gaman = Undong.series = false; Sonnim.mom = null; Meomchum.maus = false; Garim.kkeo = false; Meok.robot = false; global::Jangnan.only = -1; }
+    public static void CheotKkeum() {
+#if EOL
+        DnKkeum();
+#endif
+        Ttaro(false); NolTeo.gaman = Undong.series = false; Sonnim.mom = null; Meomchum.maus = false; Garim.kkeo = false; Meok.robot = false; global::Jangnan.only = -1; }
 
     // ── 카드 ──
     static Texture2D Kageu(Nori1 x) => x.img == "" ? null : Resources.Load<Texture2D>("Pati/" + x.img); readonly List<RenderTexture> kaRt = new List<RenderTexture>();

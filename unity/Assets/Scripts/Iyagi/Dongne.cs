@@ -1,0 +1,125 @@
+#if EOL
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 돌아다니는 동네(2027-01-01 사용자: 골라서 하는 게 아니라 맵을 마음대로 돌아다니고, 장난감도 사고 꺼내 놀고, "여기여기 붙어라"로 모여서 노는 GTA나 마크 서버처럼)
+// 장소는 장면을 오가고, 누가 어디 있고 뭐가 어디 떨어져 있나는 장면 밖(DongSesang)에 적어 둬서 다시 와도 그대로임. 온라인이 붙으면 이 표를 주고받으면 됨
+// 애들은 DongAe, 공이랑 던지고 차는 것은 DongGong, 서로 치고 주고받는 것은 DongJit, 모여서 노는 것은 DongMoim. 말은 Resources/Malssi/놀이/Dongne.txt
+public class DongSesang
+{
+    public class Saram { public string who, jangso, il = ""; public float naga; public bool ttara; public Vector3 p; public bool ilt; }      // naga는 딴 데로 갈 때까지 남은 초, ttara는 나를 따라다님
+    public class Mul { public int id, k; public string jangso, juin = "", deun = ""; public Vector3 p; public Quaternion q = Quaternion.identity; }      // k는 주머니 번호(-1 고무공, -2 우유갑). juin이 "나"면 내 것
+    public readonly List<Saram> saram = new List<Saram>(); public readonly List<Mul> mul = new List<Mul>(); public float si; int id; public int won;
+    public Mul Neoki(int k, string s, Vector3 p, string juin = "") { var m = new Mul { id = ++id, k = k, jangso = s, p = p, juin = juin }; mul.Add(m); return m; }
+    static readonly Dictionary<string, string[]> Gil = new Dictionary<string, string[]> { { "Mun", new[] { "Super", "Nol" } }, { "Super", new[] { "Mun", "Dan" } }, { "Dan", new[] { "Super", "Nol" } }, { "Nol", new[] { "Mun", "Dan" } } };
+    public static string[] Yeop(string s) => Gil.TryGetValue(s, out var l) ? l : new string[0]; public static string Dareun(string s) { var l = Yeop(s); return l.Length == 0 ? "Mun" : l[Random.Range(0, l.Length)]; }
+    public int Myeot(string s) { int n = 0; foreach (var q in saram) if (q.jangso == s) n++; return n; }
+    // 안 보이는 데 있는 애들도 저희끼리 오감. 와서 보면 자리가 바뀌어 있음
+    public void Heureum(float dt, string yeogi) { si += dt; foreach (var q in saram) if (!q.ttara && q.jangso != yeogi && (q.naga -= dt) <= 0) { var to = Dareun(q.jangso); q.naga = Random.Range(50f, 130f); if (to != yeogi || Myeot(yeogi) < 6) { q.jangso = to; q.ilt = false; } } }
+}
+
+public partial class Iyagi
+{
+    static DongSesang se; public static bool dong; static string dongW = "", dongS = "", dongSi = "Mun"; static GongPan gpan; static float bt0; string gaS, onS; float dnT; bool dnGo; Vector3 dnMunAt;
+    class Mun1 { public string sc, w; public Vector3 at, mun, jip; public float r; }      // at 누르는 자리, mun 이름표, jip 걸어 나가는 끝
+    readonly List<Mun1> munDa = new List<Mun1>(); static readonly Dictionary<string, string> Got1 = new Dictionary<string, string> { { "Mun", "새싹문구" }, { "Super", "은하상가" }, { "Dan", "은하아파트" }, { "Nol", "은하 놀이터" }, { "Oh", "은하오락실" }, { "Pc", "은하 PC방" }, { "Gyo", "교실" }, { "Jip", "우리 집" }, { "Un", "운동장" }, { "Geori", "큰길" } };
+
+    IEnumerator DongneGo()
+    {
+        Geuneul(false); yield return DwiNaga(); DnSijak(); string s = dongSi; onS = ""; pyoji = false; Meomchum.maus = false;
+        while (dong) { yield return DnYeolgi(s, onS); if (!boy) break; yield return DnGori(); if (!dong) break; DnDamgi(); onS = s; s = gaS; }
+        yield return Fade(true, .3f); DnDamgi(); DnKkeum(); pyoji = true;
+    }
+    static void DnSijak()
+    {
+        Ttaro(true); var m = PlayerPrefs.GetString(DnKi("물건"), ""); if (m != "") Purse.Pulgi(m); Purse.Money(PlayerPrefs.GetInt(DnKi("돈"), 3000) - Purse.Won); Purse.Changed += DnJeojang; se = new DongSesang(); dong = Pocket.dongne = true; Meok.garo = DnGaro; Pocket.deulgi = DnDeulgi; bt0 = Physics.bounceThreshold; Physics.bounceThreshold = .2f; IyNorae.Kkeum(); NolTeo.gaman = false;
+        foreach (var (who, s) in new[] { ("덕배", "Mun"), ("동수", "Mun"), ("민재", "Mun"), ("철민", "Super"), ("보라", "Nol"), ("현우", "Dan"), ("지혜", "Nol"), ("덕순", "Nol") }) se.saram.Add(new DongSesang.Saram { who = who, jangso = s, naga = Random.Range(60f, 170f) });
+        se.Neoki(-1, "Mun", new Vector3(-3.5f, .3f, 6.2f)); se.Neoki(-2, "Mun", new Vector3(4.6f, .3f, 5.6f)); se.Neoki(33, "Nol", new Vector3(-1.5f, .3f, -3.8f)); se.Neoki(-1, "Dan", new Vector3(-13, .3f, 7)); se.Neoki(-1, "Super", new Vector3(5.5f, .3f, 5.5f)); se.Neoki(-2, "Super", new Vector3(-5, .3f, 6)); se.Neoki(-2, "Nol", new Vector3(3.6f, .3f, -4.6f));
+    }
+    static string DnKi(string s) => (bot ? "시험동네." : "동네.") + s;
+    // 바닥에 두거나 손에 든 내 것도 주머니에 든 것으로 쳐서 적음. 창을 그냥 닫아도 안 없어짐
+    static bool dnJeok; static void DnJeojang() { if (!dong || dnJeok || se == null) return; dnJeok = true; PlayerPrefs.SetInt(DnKi("돈"), Purse.Won); var s = Purse.Mukgi(); int c = s.IndexOf('/'); var l = s.Substring(c + 1).Split(','); foreach (var m in se.mul) if (m.juin == "나" && m.k >= 0 && m.k < l.Length) l[m.k] = (int.Parse(l[m.k]) + 1).ToString(); PlayerPrefs.SetString(DnKi("물건"), s.Substring(0, c + 1) + string.Join(",", l)); dnJeok = false; }
+    static void DnKkeum() { if (!dong) return; DnJeojang(); dong = Pocket.dongne = false; Purse.Changed -= DnJeojang; Meok.garo = null; Pocket.deulgi = null; Physics.bounceThreshold = bt0; if (gpan != null) { gpan.Chiugi(); gpan = null; } se = null; Ttaro(false); }
+
+    // ── 장소 열기 ── from에서 왔으면 그쪽 길목에서 걸어 들어온 데 섬
+    IEnumerator DnYeolgi(string s, string from)
+    {
+        float t0 = Real.Now; if (gpan != null) { gpan.Chiugi(); gpan = null; } ae.Clear(); gongDa.Clear(); dnMoim = null; sonGong = null; dnBo = null; dnHint = dnKeys = ""; dnEokkae = null; dnNolda = false; bool nol = s == "Nol"; GongPan.Miri(nol ? "Nori" : s); yield return Go(s, nol ? -4.5f : 0, nol ? -6.9f : 2, 0); if (!boy) yield break;
+        munDa.Clear(); if (nol) munDa.Add(new Mun1 { sc = "?", w = "나가기", at = new Vector3(-4.5f, Here_, -10.3f), mun = new Vector3(-4.5f, Here_ + 2.5f, -12), jip = new Vector3(-4.5f, Here_, -12.2f), r = 1.5f });
+        else { var seen = new HashSet<string>(); foreach (var q in every) if (q is Road r && r && Got1.ContainsKey(r.scene) && seen.Add(r.scene)) munDa.Add(new Mun1 { sc = r.scene, w = Got1[r.scene] + (r.scene is "Oh" or "Pc" or "Gyo" or "Jip" ? "에 들어가기" : Bat_(Got1[r.scene]) ? "으로 이동하기" : "로 이동하기"), at = r.transform.position, mun = r.Mun, jip = r.walk ? r.walk.position : r.transform.position, r = r.near }); }
+        var on = munDa.Find(q => q.sc == from) ?? (munDa.Count > 0 ? munDa[0] : null); if (dnDora) { dnDora = false; me.Put(Gil.Near(dnMunAt), 0); boy.cam.Jump(); } else if (from == "" && !nol) { me.Put(Gil.Near(new Vector3(0, Here_, 3.4f)), 180); boy.cam.yaw = 0; boy.cam.Jump(); } else if (!nol && on != null) { var d = Ground(on.at - on.jip); if (d.magnitude < .3f) d = Ground(new Vector3(0, 0, 3) - on.at); d.Normalize(); var p = on.at + d * 1.1f; p.y = on.at.y + .1f; p = Gil.Near(p); me.Put(p, Yaw_(d)); boy.cam.yaw = Yaw_(d); boy.cam.Jump(); }
+        // 사는 데, 기계, 탈것은 다 열어 둠. 놀이는 붙어라로만 시작하고, 길목이랑 전화는 여기서 따로 함
+        kept.Clear(); foreach (var t in every) if (t && !(t is Road) && !(t is Duel) && !(t is Ddak) && !(t is Dongmu) && !(t is Jeonhwa) && !(t is Loose)) kept.Add(t); Sodok.hush = false; if (s != "Geori") Jeonyeok(Mathf.Min(.5f, .12f + se.si / 1500));
+        float t1 = Real.Now; while (!GongPan.Miri_(nol ? "Nori" : s)) yield return null; if (!boy) yield break; float t2 = Real.Now; gpan = GongPan.Make(nol ? "Nori" : s); foreach (var y in DongSesang.Yeop(s)) GongPan.Miri(y == "Nol" ? "Nori" : y); Note($"맵 모양 셈 {GongPan.gupT:0.0}초, 기다림 {t2 - t1:0.0}초, 놓기 {Real.Now - t2:0.0}초"); gpan.kung = DnKung; gpan.gal = p => { var q = Gil.Near(p); return Ground(q - p).magnitude < .6f && Mathf.Abs(q.y - p.y) < 1.2f; }; gpan.Saram(me.transform); foreach (var m in se.mul) if (m.jangso == s) DnNoki(m); if (nol) DnGiguJari();
+        int n = 0; foreach (var q in se.saram) if (q.jangso == s) { var p = q.ttara ? me.transform.position + me.transform.right * (n % 2 == 0 ? .8f : -.8f) - me.transform.forward * .3f : q.ilt ? q.p : DnBinJari(9); n++; DnSeum(q, Gil.Near(p), Random.Range(0, 360)); }
+        foreach (var g in every) if (g is Loose l && l) Destroy(l.gameObject); DnMoimJari(); DnNorae(s); ui.Wipe(); black = false; Free(); dnGo = false; gaS = null; dnT = 0; dnGigu = false; yield return Fade(false, .4f); Note($"동네 {s} 여는 데 {Real.Now - t0:0.0}초, 애들 {ae.Count}, 물건 {gongDa.Count}, 놀이 자리 {moimJari.Count}, 길목 {munDa.Count}");
+    }
+    static bool Bat_(string n) { char c = n[n.Length - 1]; int b = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : 0; return b != 0 && b != 8; }
+    void DnNorae(string s) { }
+    // 나가기 전에 자리랑 물건을 적어 둠. 나를 따라다니던 애는 같이 감
+    void DnDamgi() { if (se == null) return; foreach (var a in ae) if (a.b) { a.s.p = a.b.transform.position; a.s.ilt = true; if (a.s.ttara && gaS != null) a.s.jangso = gaS; } foreach (var o in gongDa) { if (o.t) o.m.q = o.t.rotation; o.m.p = o.deun ? o.deun.transform.position + o.deun.transform.forward * .35f + Vector3.up * .3f : o.g != null ? o.g.P : o.m.p; if (o.deun == me && me && gaS != null) o.m.jangso = gaS; o.m.deun = o.deun ? o.deun.who : ""; } }
+    Vector3 DnBinJari(float r) { var c = me.transform.position; for (int i = 0; i < 24; i++) { var q = Random.insideUnitCircle * r; var p = new Vector3(c.x + q.x, Here_, c.z + q.y); if (scene == "Nol") p = new Vector3(Random.Range(-7.5f, 7.5f), Here_, Random.Range(-6.2f, 6.2f)); if (!Gil.Open(p) || (p - c).magnitude < 1.2f) continue; bool full = false; foreach (var b in All) if (b && (b.transform.position - p).sqrMagnitude < .8f) full = true; if (!full) return p; } return Gil.Near(c + me.transform.forward * 2); }
+
+    // ── 한 장소에서 노는 고리 ──
+    IEnumerator DnGori()
+    {
+#if MAKCHA_TEST
+        if (dongS != "") StartCoroutine(DnSiheom());
+#endif
+        while (dong && gaS == null)
+        {
+            yield return null; if (dnGo || dnNolda) continue; if (!me || !boy) yield break; if (game || !free) continue; float dt = Time.deltaTime; dnT += dt; if (scene == "Nol") DnMom(dt); var at = me.transform.position; if (Jikjeop) NolSon(dt);
+            foreach (var q in munDa) boy.talk.Pyo(q.mun, q.sc == "?" ? "밖으로" : Got1[q.sc]);
+            if (Pocket.Open || Meok.one && Meok.one.Busy) { dnKeys = "?"; dnF = -1; continue; }      // 장난감 갖고 노는 중
+            bool bin = Jikjeop ? me.tt.tam == null && me.tt.ground : Bin, wi = false; Mun1 mun = null; foreach (var q in munDa) if (Ground(at - q.at).magnitude < q.r && Mathf.Abs(at.y - q.at.y) < 1.5f) mun = q;
+            var o = bin && sonGong == null ? DnGakka(.75f) : null; var j = bin && sonGong == null && dnMoim == null ? DnMoimGakka(at) : null; wi = o != null || mun != null || j != null || dnMoim != null; if (!Jikjeop) Ne(wi); if (!bin) continue;
+            if (Jikjeop && Pad.Bag && Purse.All > 0) { yield return DnJumeoni(); continue; }
+            if (dnMoim != null) { if (DnMoimE(at)) continue; }
+            else if (mun != null) { boy.talk.Mark(at + Vector3.up * 1.55f, "E", mun.w); if (Pad.Use) { yield return DnNagam(mun); continue; } }
+            else if (o != null) { boy.talk.Mark(o.g.P + Vector3.up * .28f, "E", "줍기"); if (Pad.Use) { StartCoroutine(DnJup(me, o)); continue; } }
+            else if (j != null) { boy.talk.Mark(j.at + Vector3.up * 1.15f, "E", j.w); if (Pad.Use) { StartCoroutine(DnOechim(j)); continue; } }
+            DnSon(dt, o); if (!dnGo) DnJitF(dt);
+        }
+    }
+    void LateUpdate() { if (!dong || gpan == null || se == null) return; float dt = Time.deltaTime; if (!black && !dnNolda) { se.Heureum(dt, scene); DnAe(dt); DnMoimT(dt); } DnGong(dt); }
+    IEnumerator DnNagam(Mun1 q)
+    {
+        dnGo = true; string to = q.sc; if (to == "?") { if (Jikjeop) DnBom(false); Lock(); yield return Gol("새싹문구", "은하아파트", "그만"); if (ui.picked > 1) { Free(); dnGo = false; yield break; } to = ui.picked == 0 ? "Mun" : "Dan"; }
+        if (Jikjeop) DnBom(false); DnMoimPul(); Lock(); me.Go(q.jip, null); foreach (var a in ae) if (a.s.ttara && a.b) { if (a.b.Tago) continue; a.b.Go(q.jip - me.transform.right * .5f, null, true); } Sfx.Play(boy.ear, "step", .2f); yield return new WaitForSeconds(.45f); yield return Fade(true, .3f); me.Halt(); gaS = to; dnGo = false;
+    }
+    // ── 놀이터에서 몸 바꾸기 ── 기구 가까이 가면 매달리는 몸, 공이 옆에 있거나 뭘 들면 평소 몸
+    bool dnGigu; readonly List<Vector3> giguJari = new List<Vector3>(); float dnBomT;
+    void DnGiguJari() { giguJari.Clear(); if (NolAe.All.Count == 0) NolAe.Jja(); var tmp = new NolAe(null, null, null); NolAe.aes.Remove(tmp); foreach (var i in NolAe.All) if (i.n != "구경") try { giguJari.Add(i.at(tmp)); } catch (System.Exception) { } }
+    void DnMom(float dt)
+    {
+        var p = me.transform.position; float d = 99; foreach (var q in giguJari) d = Mathf.Min(d, Ground(q - p).magnitude); bool gong = sonGong != null || DnGakka(1.5f) != null; dnBomT -= dt;
+        if (!Jikjeop) { if (d < 1.5f && !gong && Bin && dnBomT < 0) DnBom(true); } else if (me.tt.tam == null && me.tt.ground && (d > 2.6f || gong) && dnBomT < 0) DnBom(false);
+    }
+    void DnBom(bool on) { if (on == Jikjeop) return; dnBomT = .8f; Jikjeop_(on); ui.Keys(); if (!on) { boy.GetComponent<CharacterController>().enabled = true; boy.walk.busy = false; me.folk.hold = false; only = false; boy.things = kept.ToArray(); if (me.act) me.act.Off(); } }
+    IEnumerator DnJumeoni() { DnBom(false); yield return null; Pocket.yeolgi = true; for (float t = 0; t < .5f && !Pocket.Open && !Meok.one.Busy; t += Time.deltaTime) yield return null; Pocket.yeolgi = false; dnBomT = 2; }
+#if MAKCHA_TEST
+    // 시험: -gpan 동네 -jeong "Iyagi.dongS=gil|ae|gong|jit|moim;Iyagi.dongSi=Nol"
+    IEnumerator DongneN() { DnSijak(); string s = dongSi; onS = ""; int n = 0; while (dong) { yield return DnYeolgi(s, onS); yield return DnGori(); DnDamgi(); onS = s; s = gaS; if (dongS == "gil" && ++n >= 8) break; } DnKkeum(); }
+    IEnumerator DnSiheom()
+    {
+        yield return new WaitForSeconds(1); if (dongS == "gil") { yield return new WaitForSeconds(2.5f); var q = munDa[Random.Range(0, munDa.Count)]; if (q.sc == "?") { gaS = Random.value < .5f ? "Mun" : "Dan"; yield return Fade(true, .3f); } else yield return DnNagam(q); yield break; }
+        if (dongS == "ae") { yield break; }
+        // 물리만 재기. 놀이터면 미끄럼틀 위에 놓아 보고, 그다음 탱탱볼 200개를 사방으로 쏨. 끝으로 장난감을 하나씩 내려놓음
+        if (dongS == "mul" || dongS == "noh")
+        {
+            if (Jikjeop) DnBom(false); boy.walk.busy = true; if (dongS == "mul") { if (scene == "Nol") { boy.cam.yaw = 60; me.Put(new Vector3(-3.6f, Here_, .2f), 60); foreach (int k in new[] { -1, 8, 33, -2, 37 }) { var m = se.Neoki(k, scene, new Vector3(-1.32f, Here_ + 1.95f, 2.1f), ""); var o = DnNoki(m); gpan.Ppaegi(o.g); o.g = gpan.Neoki(m.id, k, new Vector3(-1.6f + .275f * (k == 8 || k == 37 ? -1 : 1), Here_ + 1.98f, 2.06f), new Vector3(0, 0, -.5f), Quaternion.identity, o.t); float hi = 9; for (float t = 0; t < 3.6f; t += Time.deltaTime) { hi = Mathf.Min(hi, o.g.P.y); yield return null; } Note($"미끄럼틀 {o.g.j.n}: 끝 자리 {o.g.P.x:0.00} {o.g.P.y:0.00} {o.g.P.z:0.00}"); se.mul.Remove(m); gpan.Ppaegi(o.g); gongDa.Remove(o); Destroy(o.t.gameObject); } }
+            float r0 = Real.Now; var l = new List<GongPan.Gong>(); for (int i = 0; i < 200; i++) { var v = Quaternion.Euler(Random.Range(-60f, 10f), Random.Range(0, 360f), 0) * Vector3.forward * 14; l.Add(gpan.Neoki(900 + i, 8, me.transform.position + Vector3.up * 1.6f + v * .02f, v, Quaternion.identity, null)); } gpan.tto = gpan.dol = 0; for (int i = 0; i < 90; i++) { gpan.Step(.1f); if (i % 10 == 0) yield return null; } int jam = 0, bak = 0; foreach (var g in l) { if (g.b.IsSleeping()) jam++; if (g.motga) bak++; } Note($"탱탱볼 200개 9초: 뚫을 뻔 {gpan.tto}, 되돌림 {gpan.dol}, 잠듦 {jam}, 못 가는 데 {bak}, 셈하는 데 {Real.Now - r0:0.0}초"); foreach (var g in l) gpan.Ppaegi(g); } boy.walk.busy = false;
+            foreach (int k in dongW != "" ? System.Array.ConvertAll(dongW.Split('_'), int.Parse) : new[] { 37, 36, 10, 20, 34, 40, 8 }) { Purse.Give(k, 1); DnDeulgi(k); yield return new WaitForSeconds(.5f); yield return DnNaeryeo(me, sonGong, me.transform.forward, .8f); yield return new WaitForSeconds(k is 37 or 36 or 10 ? 3 : .8f); if (k == 10 || k == 20) { me.Put(Gil.Near(me.transform.position + me.transform.right * .6f), me.transform.eulerAngles.y); } } yield break;
+        }
+        // 주머니에서 꺼내 혼자 놀기. 놀이터면 미끄럼틀 옆에서
+        if (dongS == "kko") { Lock(); if (scene == "Nol") { boy.cam.yaw = 90; me.Put(new Vector3(-2.35f, Here_, -.6f), 90); } Free(); foreach (var w in dongW.Split('_')) { int k = int.Parse(w); Purse.Give(k, 1); Pocket.next = k; Note("꺼냄 " + Purse.Names[k]); yield return DnJumeoni(); for (float t = 0; t < 14 && Meok.one && Meok.one.Busy; t += Time.deltaTime) yield return null; } yield break; }
+        if (dongS == "gong") { while (dong) { var o = gongDa.Find(q => !q.deun && q.g.Keun) ?? gongDa.Find(q => !q.deun); if (o == null) { yield return null; continue; } if (scene == "Nol" && Jikjeop) DnBom(false); boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; var a = ae.Find(q => q.b && !q.b.Tago); var to = a != null ? a.b.transform.position : Vector3.zero; for (float t = 0; t < 9 && o.g != null && Ground(o.g.P - me.transform.position).magnitude > .55f; t += Time.deltaTime) { if (!me.Going) me.Go(o.g.P - Ground(to - o.g.P).normalized * .4f, null, true); yield return null; if (o.deun) break; } me.Halt(); boy.GetComponent<CharacterController>().enabled = true; boy.walk.busy = false; if (o.deun) { yield return new WaitForSeconds(1); continue; } bool deon = Random.value < .4f; boy.cam.yaw = Yaw_(Ground(to - me.transform.position)); if (deon) { yield return DnJup(me, o); yield return new WaitForSeconds(.6f); yield return DnDeonjim(me, o, DnPo(DnSonjari(me), to + Vector3.up * .8f, 1)); } else yield return DnChaneun(me, o, Quaternion.Euler(0, boy.cam.yaw, 0) * Vector3.forward * Random.Range(4f, 9f) + Vector3.up * Random.Range(.5f, 3)); yield return new WaitForSeconds(Random.Range(2.5f, 5)); } }
+        if (dongS == "jit") { dnBot = 1; foreach (var w in (dongW == "" ? "툭 손뼉 어깨동무 따라와 주기" : dongW).Split('_', ' ')) { var a = ae.Find(q => q.b && !q.b.Tago && !q.bappa); if (a == null) { yield return new WaitForSeconds(1); continue; } if (Jikjeop) DnBom(false); Lock(); yield return DnGakkai(a); if (w == "툭") { yield return DnNaTuk(a); Free(); } else yield return DnHagi(a, w); if (w == "어깨동무") { yield return null; yield return null; var ap = me.transform.forward; if (!Gil.Open(me.transform.position + ap * 2)) ap = -ap; for (float t = 0; t < 7; t += Time.deltaTime) { boy.walk.busy = true; if (!me.Going) me.Go(me.transform.position + ap * 1.5f, null); yield return null; } } yield return new WaitForSeconds(3); } }
+        if (dongS == "moim") { yield return new WaitForSeconds(1); if (moimJari.Count > 0) { var j = moimJari[Random.Range(0, moimJari.Count)]; me.Put(Gil.Near(j.at + Vector3.right * .4f), 0); yield return null; yield return DnOechim(j); } }
+    }
+#endif
+}
+#else
+public partial class Iyagi { System.Collections.IEnumerator DongneGo() { yield break; } static void DnKkeum() { } }
+#endif

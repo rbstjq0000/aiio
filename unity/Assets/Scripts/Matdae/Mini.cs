@@ -108,7 +108,8 @@ public class Mini : Duel
     }
     float late0; void Tip(Vector3 p) { son.bend = 6; son.Put(W(p), Wd(new Vector2(-.2f, -1)), Son.Pinch, -18, 22, Son.Pinch); }
     // 차를 위에서 감아쥔 손
-    void Top(Vector3 p) { son.bend = 10; son.Palm(W(p + new Vector3(.004f, .058f, .018f)), stage.TransformDirection(new Vector3(-.15f, -.28f, -1).normalized), stage.TransformDirection(new Vector3(0, 1, -.25f)), Son.Grab); }
+    static float eom = 1, eomX = .034f, eomY = .022f, eomZ = 0;      // 엄지는 차 옆구리에 붙임. 안 붙이면 혼자 축 늘어져 보임
+    void Top(Vector3 p) { son.bend = 10; son.Palm(W(p + new Vector3(.004f, .058f, .018f)), stage.TransformDirection(new Vector3(-.15f, -.28f, -1).normalized), stage.TransformDirection(new Vector3(0, 1, -.25f)), Son.Grab); if (eom > 0) son.Touch(4, W(p + new Vector3(eomX, eomY, eomZ)), .05f); }
     IEnumerator Fly(Transform t, Vector3 a, Vector3 b, float sec, float high) { for (float x = 0; x < sec; x += Time.deltaTime) { if (!t) yield break; float u = 1 - Mathf.Pow(1 - x / sec, 3); t.localPosition = Vector3.Lerp(a, b, u) + Vector3.up * high * 4 * u * (1 - u); yield return null; } if (t) t.localPosition = b; }
     IEnumerator Gone(Transform o, Vector3 to) { yield return Fly(o, o.localPosition, to, .26f, .05f); if (o) Destroy(o.gameObject); }
 

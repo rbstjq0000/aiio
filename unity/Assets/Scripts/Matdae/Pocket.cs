@@ -7,13 +7,13 @@ using UnityEngine.SceneManagement;
 // 빈 병이랑 따라다니는 병아리, 병 바꾸는 할머니도 여기서 장면에 넣음
 public class Pocket : MonoBehaviour
 {
-    public static Pocket one; public static int next = -1; static readonly Dictionary<string, int> visit = new Dictionary<string, int>(); Toucher t; public Acting me, him; Meok meok; bool picking;
+    public static bool dongne; public static Pocket one; public static int next = -1; static readonly Dictionary<string, int> visit = new Dictionary<string, int>(); Toucher t; public Acting me, him; Meok meok; bool picking;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void First() { SceneManager.sceneLoaded += (s, m) => Set_(); Set_(); }
     static void Set_()
     {
         var t = FindAnyObjectByType<Toucher>(); if (!t || !Stuff.One || one) return; Acting me = t.GetComponentInChildren<Acting>(true), him = null; foreach (var d in FindObjectsByType<Duel>(FindObjectsSortMode.None)) if (d.him && d.him != me) { if (!me) me = d.me; if (!him) him = d.him; }
         one = new GameObject("주머니").AddComponent<Pocket>(); one.t = t; one.me = me; one.him = him; Wallet.Make(t.talk); one.meok = Meok.On(t, me, him);
-        string sc = SceneManager.GetActiveScene().name; visit.TryGetValue(sc, out int n); visit[sc] = n + 1; var l = new List<Thing>(t.things); if (n % 3 == 0) l.AddRange(Bottle.Scatter(sc)); if (t.lady) l.Add(Bottle.Shop(t.lady)); l.AddRange(Chueok.Set(sc, t)); t.things = l.ToArray(); if (Purse.chick >= 0 && !Dungji.Home) Pet.Call(Purse.chick, t);
+        string sc = SceneManager.GetActiveScene().name; visit.TryGetValue(sc, out int n); visit[sc] = n + 1; var l = new List<Thing>(t.things); if (n % 3 == 0 || dongne) l.AddRange(Bottle.Scatter(sc)); if (t.lady) l.Add(Bottle.Shop(t.lady)); l.AddRange(Chueok.Set(sc, t)); t.things = l.ToArray(); if (Purse.chick >= 0 && !Dungji.Home) Pet.Call(Purse.chick, t);
     }
     // 소리는 처음 낼 때 만들어서 잠깐 멈춤. 한 장에 하나씩 미리 만들어 둠
     IEnumerator Start() { yield return new WaitForSeconds(1); foreach (var n in new[] { "rustle", "rip", "jjuk", "jjeok", "bite", "coin", "tagak", "ppi", "soom", "pusi", "pusi2", "ppung", "boom", "pop", "whoosh", "tong", "ppyak", "clack", "crank", "creak", "slap", "ting", "glass", "zip", "sabak", "fold" }) { Sfx.Clip(n); yield return null; yield return null; } }
@@ -31,6 +31,7 @@ public class Pocket : MonoBehaviour
     // 손에 들어 보일 때 크기. 진짜 크기대로면 안 보여서 키움
     public static float Keugi(int k) => k switch { 30 => .34f, 33 => .62f, 34 => 1.5f, 35 => 1.9f, 36 => 1.8f, 37 => 1.7f, 38 => 1.1f, 39 => 1.2f, 40 => 1.15f, > 28 => .9f, < 8 => 1.6f, 8 or 10 => 2.2f, 9 => 2, 13 => .8f, 20 => 2.4f, 21 => 1.3f, 22 => 1.7f, 27 => 1, 28 => 1.5f, > 22 => 1.25f, > 13 => .85f, _ => 1.7f };
     // 주머니 화면. 고른 것은 손에 들어 보임
+    public static System.Func<int, bool> deulgi;      // 동네에서는 진짜로 손에 들고 바닥에 내려놓을 수 있음
     IEnumerator Choose()
     {
         bool seat = Seat; picking = t.walk.busy = true; t.body.speed = 0; t.cam.near = 1; float yaw = seat ? t.transform.eulerAngles.y : t.cam.yaw + 180 - 32; var g = new GameObject("고르는 것").transform; g.SetParent(t.transform, false); var f = g.gameObject.AddComponent<MeshFilter>(); var fr = g.gameObject.AddComponent<MeshRenderer>(); int put = -1, pick = -1; t.talk.Hint(); Sfx.Play(t.ear, "rustle", .4f, 1.1f); Meomchum.Lock(false); var pan = PocketPan.Yeolgi(t, seat); float x = 0, pop = 0; while (true)
@@ -42,7 +43,7 @@ public class Pocket : MonoBehaviour
             }
             int o = pan.Haru(Real.Dt); if (x > .15f && Meok.robot && x > 1.2f) o = pan.Got; if (o == -2 && x > .15f) break; if (o >= 0) { pick = o; break; } yield return null;
         }
-        pan.Datgi(); Meomchum.Lock(true); Destroy(g.gameObject); t.talk.Hint(); t.cam.near = 0; t.body.grip[0].w = 0; picking = false; t.walk.busy = seat; if (pick >= 0) meok.Begin(pick); else { Sfx.Play(t.ear, "rustle", .25f, 1.3f); if (seat) { t.cam.near = 1; t.talk.Hint("E", "일어나기", "G", "꺼내 먹기"); } }
+        pan.Datgi(); Meomchum.Lock(true); Destroy(g.gameObject); t.talk.Hint(); t.cam.near = 0; t.body.grip[0].w = 0; picking = false; t.walk.busy = seat; if (pick >= 0 && pan.deul && deulgi != null) deulgi(pick); else if (pick >= 0) meok.Begin(pick); else { Sfx.Play(t.ear, "rustle", .25f, 1.3f); if (seat) { t.cam.near = 1; t.talk.Hint("E", "일어나기", "G", "꺼내 먹기"); } }
     }
     // 납작하게 누운 모형은 세워서 앞이 보이게
     static Quaternion Sewo(int k) => k == 11 ? Quaternion.LookRotation(Vector3.up, Vector3.forward) * Quaternion.Euler(0, 180, 0) : k < 8 || k == 9 || k == 35 || k == 39 ? Quaternion.LookRotation(Vector3.up, Vector3.forward) : k == 40 || k == 36 ? Quaternion.Euler(0, 180, 0) : k == 37 || k == 10 ? Quaternion.Euler(0, 140, 0) : k == 34 ? Quaternion.Euler(0, 70, 0) : Quaternion.identity;

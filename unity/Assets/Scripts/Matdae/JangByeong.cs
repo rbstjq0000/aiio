@@ -145,7 +145,7 @@ public partial class Jangnan
         // 부딪히는 것. 천장, 지붕, 벽
         void Naagi(Vector3 s)
         {
-            if (s.sqrMagnitude > 0 && Physics.Raycast(b.p, s, out var h, s.magnitude + .03f, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore) && !h.collider.GetComponentInParent<FolkAnim>())
+            if (s.sqrMagnitude > 0 && Matmap.Raycast(b.p, s, out var h, s.magnitude + .03f, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore) && !h.collider.GetComponentInParent<FolkAnim>())
             {
                 if (h.normal.y < -.5f) { j.Snd("tok", b.p, .5f, 1.3f); b.v = new Vector3(b.v.x * .3f, -.2f, b.v.z * .3f); if (k == K.Wi) K_(K.Tte); } else if (h.normal.y > .5f) { if (k == K.Tte && b.v.y < 0) { b.p = h.point; ground = h.point.y; if (ground > floor + 1.6f) { b.v = Vector3.ProjectOnPlane(na.P - b.p, Vector3.up).normalized * .9f + Vector3.up * .1f; b.p += Vector3.up * .05f; b.wd = b.v; } else Tteoreojyeo(); return; } } else { b.v = Vector3.Reflect(b.v, h.normal) * .3f; b.wd = -b.wd; } s = Vector3.zero;
             }

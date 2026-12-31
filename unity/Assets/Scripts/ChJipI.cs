@@ -60,7 +60,7 @@ public class Ibul : Ch
     // 속에서 자리 잡고 앉음. 카메라도 굴 속으로
     IEnumerator Seat()
     {
-        var p0 = T.position; var q0 = T.rotation; var e = In; e.y = p0.y; me.Go(Acting.Squat, 3); yield return Over(.35f, u => T.SetPositionAndRotation(Vector3.Lerp(p0, e, Ease(u)), Quaternion.Slerp(q0, West, Ease(u)))); Snd("teok", .3f, .8f); me.Go(Cross, 3); InEye(); yield return Over(.5f, u => Bam.Set(Ease(u) * .86f, .36f, -1.1f)); mat.SetColor("_EmissionColor", new Color(.030f, .026f, .020f));
+        var p0 = T.position; var q0 = T.rotation; var e = In; e.y = p0.y; me.Go(Acting.Squat, 3); yield return Over(Mathf.Max(.35f, (e - p0).magnitude / .6f), u => T.SetPositionAndRotation(Vector3.Lerp(p0, e, Ease(u)), Quaternion.Slerp(q0, West, Ease(u)))); Snd("teok", .3f, .8f); me.Go(Cross, 3); InEye(); yield return Over(.5f, u => Bam.Set(Ease(u) * .86f, .36f, -1.1f)); mat.SetColor("_EmissionColor", new Color(.030f, .026f, .020f));
     }
     // 속에서는 건조대 쪽을 보고 앉음. 거기 늘어진 이불에 그림자가 비침
     static readonly Quaternion West = Quaternion.Euler(0, 90, 0), Out_ = Quaternion.Euler(0, 180, 0); void InEye() { var p = V(1.43f, -.60f, .52f); var at = V(.76f, -1.48f, .48f); t.cam.shot = new Pose(p, Quaternion.LookRotation(at - p)); t.cam.shotFov = 60; t.cam.shooting = true; t.talk.low = true; }
@@ -68,7 +68,7 @@ public class Ibul : Ch
     // 기어 들어가기, 나오기
     IEnumerator Go_In()
     {
-        t.cam.near = 1; Peek(); me.Go(Crawl, 3); yield return Over(.35f, u => T.rotation = Quaternion.Slerp(T.rotation, Quaternion.Euler(0, 0, 0), u)); yield return Creep(V(1.135f, -.40f), V(1.135f, -1.02f), 1.0f); Snd("sabak", .4f, .7f); InEye(); t.cam.Cut(); Bam.Set(.86f, .36f, -1.1f); mat.SetColor("_EmissionColor", new Color(.030f, .026f, .020f)); me.Go(Acting.Squat, 3); var a = T.position; var e = In; e.y = a.y; yield return Over(.5f, u => T.SetPositionAndRotation(Vector3.Lerp(a, e, Ease(u)), Quaternion.Euler(0, 90 * Ease(u), 0))); me.Go(Cross, 3); yield return W(.3f);
+        t.cam.near = 1; Peek(); me.Go(Crawl, 3); yield return Over(.35f, u => T.rotation = Quaternion.Slerp(T.rotation, Quaternion.Euler(0, 0, 0), u)); yield return Creep(V(1.135f, -.40f), V(1.135f, -1.02f), 1.0f); Snd("sabak", .4f, .7f); InEye(); t.cam.Cut(); Bam.Set(.86f, .36f, -1.1f); mat.SetColor("_EmissionColor", new Color(.030f, .026f, .020f)); me.Go(Acting.Squat, 3); var a = T.position; var e = In; e.y = a.y; yield return Over(Mathf.Max(.5f, (e - a).magnitude / .6f), u => T.SetPositionAndRotation(Vector3.Lerp(a, e, Ease(u)), Quaternion.Euler(0, 90 * Ease(u), 0))); me.Go(Cross, 3); yield return W(.3f);
     }
     void Peek() { var p = V(.74f, .74f, .46f); var at = V(1.10f, -.62f, .43f); t.cam.shot = new Pose(p, Quaternion.LookRotation(at - p)); t.cam.shotFov = 44; t.cam.shooting = true; t.talk.low = true; }
     IEnumerator Creep(Vector3 a, Vector3 z, float sec) { a.y = z.y = stand.y = T.position.y; float n = 0; yield return Over(sec, u => { T.position = Vector3.Lerp(a, z, u); float w = u * sec * 9; me.reach = T.TransformPoint(.13f, .045f + .05f * Mathf.Max(0, Mathf.Sin(w)), .44f + .09f * Mathf.Cos(w)); me.reach2 = T.TransformPoint(-.13f, .045f + .05f * Mathf.Max(0, -Mathf.Sin(w)), .42f - .09f * Mathf.Cos(w)); me.reachW = me.reachW2 = Mathf.Min(1, Mathf.Min(u, 1 - u) * 8); if ((n += dt) > .34f) { n = 0; Snd("sabak", .22f, .8f); } }); me.reachW = me.reachW2 = 0; }

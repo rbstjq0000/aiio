@@ -59,7 +59,7 @@ public partial class Baeu : MonoBehaviour
     public void Rise() { if (body != "") Body(""); }
 
     // 쪼그려 앉아 구경. 접을 때처럼 엎드리지 않고 고개를 들고 있음
-    static readonly Acting.Pose Jjo = new Acting.Pose().Hip(0, -.335f, -.075f, 9).Back(12, 0, 0, 8, 0, 0).Head(-8).Hand(.062f, .385f, .262f, -.062f, .370f, .262f).Elbow(1.5f, 1.5f, .1f, .1f).Foot(.045f, 0, .015f, -.045f, 0, .015f).Tip(0, 0, 16, -16);
+    static readonly Acting.Pose Jjo = new Acting.Pose().Hip(0, -.330f, -.050f, 8).Back(12, 0, 0, 8, 0, 0).Head(-8).Hand(.062f, .385f, .262f, -.062f, .370f, .262f).Elbow(1.5f, 1.5f, .1f, .1f).Foot(.055f, 0, .015f, -.055f, 0, .015f).Tip(0, 0, 24, -24);
     static readonly Acting.Pose Bae = new Acting.Pose().Hip(0, -.030f, 0, 7).Back(12, 0, 0, 10, 0, 0).Head(6).Hand(.045f, .660f, .150f, -.045f, .660f, .150f).Elbow(1.4f, 1.4f, .3f, .3f).Foot(.015f, 0, 0, -.015f, 0, 0).Tip(0, 0, 4, -4),
         Pal = new Acting.Pose().Hip(0, -.012f, 0, -2).Back(-2, 0, 0, -2, 0, 0).Head(2).Hand(-.060f, .800f, .150f, .060f, .765f, .165f).Elbow(1.2f, 1.2f, -.1f, -.1f).Foot(.040f, 0, 0, -.040f, 0, .02f).Tip(0, 0, 12, -12),
         Gwi = new Acting.Pose().Hip(.01f, -.02f, 0, 3).Back(3, 0, 0, 4, 0, 1).Head(7, 0, 5).Hand(.165f, .63f, .05f, -.105f, 1.045f, .040f).Elbow(.8f, 1.5f, .3f, .1f).Foot(.02f, 0, 0, -.03f, 0, .02f).Tip(0, 0, 8, -10),
@@ -139,7 +139,7 @@ public partial class Baeu : MonoBehaviour
         if (doT > 0 && (doT -= dt) <= 0 && act) { doing = ""; if (body != "" && Jase_(body) != Acting.Stand) act.Go(Jase_(body)); else act.Off(); }
         if (Tago) { Tan(); BikiTago(dt); return; } if (kkeul != null) { v = 0; folk.sit = 0; kkeul(dt); if (kkeul != null) { Eyes(); return; } }
         folk.say = jit ? 0 : Mathf.MoveTowards(folk.say, sayT > .05f && v < .3f && (!act || act.want < .5f) ? 1 : 0, dt * 5); if (Bikida(dt)) { Eyes(); return; } if (follow) Tail(dt); if (Going) Move(dt); else if (!mine || cc && !cc.enabled) { v = Mathf.MoveTowards(v, 0, dt * 9); folk.speed = v; Turning(dt); Geodit(dt); } if (!Going) backT = 0; folk.backward = backT > 0 || gT > 0 && gBack;
-        folk.sit = Mathf.MoveTowards(folk.sit, body is "의자" or "계단" or "앉기" or "필기" or "뻗고" ? 1 : 0, dt * 2.2f); Anneun(dt); keep?.Invoke(this, dt); Eyes();
+        folk.sit = Mathf.MoveTowards(folk.sit, body is "의자" or "계단" or "앉기" or "필기" or "뻗고" ? 1 : 0, dt * 1.7f); Anneun(dt); keep?.Invoke(this, dt); Eyes();
     }
 
     void Tail(float dt)
@@ -185,7 +185,7 @@ public partial class Baeu : MonoBehaviour
             float far = Vector3.Distance(p, Iyagi.me.transform.position), mine = (Goal - Iyagi.me.transform.position).magnitude, his = (Goal - p).magnitude; bool behind = mine > his + 1; if (!waits && far > (top > 2 ? 7.5f : 4.2f) && behind) waits = true; else if (waits && (far < 2.6f || !behind)) { waits = false; nag = 6; }
             if (waits) { v = Mathf.MoveTowards(v, 0, dt * 6); folk.speed = v; if (v < .1f) Face_(Iyagi.me.transform.position - p, dt); else transform.position += transform.forward * v * dt; nag -= dt; if (nag < 0 && v < .1f) { nag = 9; Nag?.Invoke(this); } return; }
         }
-        float left = d; for (int i = at + 1; i < way.Count; i++) left += (way[i] - way[i - 1]).magnitude; float want = last || left < 1.2f ? Mathf.Clamp(left * 3.4f, .35f, top) : top; want *= pace; var dir = d > .001f ? to / d : transform.forward; float off = Vector3.Angle(transform.forward, dir); if (off > 60 && v < 1) want = Mathf.Min(want, .45f);
+        float left = d; for (int i = at + 1; i < way.Count; i++) left += (way[i] - way[i - 1]).magnitude; float want = last || left < 1.2f ? Mathf.Clamp(left * 3.4f, .35f, top) : top; want *= pace; if (act && act.w > 0 && act.want <= 0 && act.Now.v[1] < -.22f) want = act.w > .35f ? 0 : Mathf.Min(want, .5f); /* 다 일어난 다음에 걸음 */ var dir = d > .001f ? to / d : transform.forward; float off = Vector3.Angle(transform.forward, dir); if (off > 60 && v < 1) want = Mathf.Min(want, .45f);
         // 다른 사람이 앞에 있으면 옆으로 비낌
         var push = Vector3.zero; foreach (var b in Iyagi.All) { if (b == this || !b.isActiveAndEnabled) continue; var q = p - b.transform.position; q.y = 0; float n = q.magnitude; if (n < .62f && n > .01f && d > .3f) push += (q / n + Vector3.Cross(Vector3.up, q / n) * .8f) * (.62f - n) * 2.2f; }
         if (backT > 0) { backT -= dt; if (d < .9f) backT = 0; want = Mathf.Min(want, .95f); } bool dwi = backT > 0;

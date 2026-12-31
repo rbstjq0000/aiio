@@ -44,7 +44,7 @@ public class Chuk : Chaek
         }
     }
 
-    static readonly Son.Pose Legs_ = new Son.Pose { i = new Vector3(26, 10, 6), m = new Vector3(8, 14, 8), r = new Vector3(66, 90, 48), p = new Vector3(66, 88, 48), t1 = new Vector3(6, 2, 10), t2 = new Vector3(14, -18, -34), t3 = new Vector3(0, -16, -28) };
+    static readonly Son.Pose Legs_ = new Son.Pose { mo = 0, i = new Vector3(26, 10, 6), m = new Vector3(8, 14, 8), r = new Vector3(66, 90, 48), p = new Vector3(66, 88, 48), t1 = new Vector3(6, 2, 10), t2 = new Vector3(14, -18, -34), t3 = new Vector3(0, -16, -28) };
     // ── 골키퍼 ── 나는 마우스 그대로, 덕배는 조금 늦게 읽음
     void Guard(int w, float dt)
     {

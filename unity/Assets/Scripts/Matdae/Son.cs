@@ -5,16 +5,16 @@ using UnityEngine;
 public class Son : MonoBehaviour
 {
     // 굽힌 각도. 앞 넷은 검지, 중지, 약지, 새끼(마디 셋씩), 뒤는 엄지 마디 셋
-    public class Pose { public Vector3 i, m, r, p, t1, t2, t3; public static Pose Mix(Pose a, Pose b, float u) => new Pose { i = Vector3.LerpUnclamped(a.i, b.i, u), m = Vector3.Lerp(a.m, b.m, u), r = Vector3.Lerp(a.r, b.r, u), p = Vector3.Lerp(a.p, b.p, u), t1 = Vector3.Lerp(a.t1, b.t1, u), t2 = Vector3.Lerp(a.t2, b.t2, u), t3 = Vector3.Lerp(a.t3, b.t3, u) }; }
+    public class Pose { public Vector3 i, m, r, p, t1, t2, t3; public float mo = 1; public static Pose Mix(Pose a, Pose b, float u) => new Pose { i = Vector3.LerpUnclamped(a.i, b.i, u), m = Vector3.Lerp(a.m, b.m, u), r = Vector3.Lerp(a.r, b.r, u), p = Vector3.Lerp(a.p, b.p, u), t1 = Vector3.Lerp(a.t1, b.t1, u), t2 = Vector3.Lerp(a.t2, b.t2, u), t3 = Vector3.Lerp(a.t3, b.t3, u), mo = Mathf.Lerp(a.mo, b.mo, u) }; }
     public static readonly Pose
-        Idle = new Pose { i = new Vector3(30, 34, 16), m = new Vector3(42, 48, 26), r = new Vector3(48, 54, 30), p = new Vector3(48, 52, 30), t1 = new Vector3(4, 4, -6), t2 = new Vector3(0, -10, -12), t3 = new Vector3(0, -6, -10) },
-        Hook = new Pose { i = new Vector3(40, 104, 57), m = new Vector3(48, 78, 40), r = new Vector3(56, 84, 44), p = new Vector3(60, 82, 44), t1 = new Vector3(-3, 8, 22), t2 = new Vector3(24, -30, -45), t3 = new Vector3(-3, -30, -44) },
-        Full = new Pose { i = new Vector3(50, 107, 60), m = new Vector3(56, 86, 46), r = new Vector3(64, 90, 48), p = new Vector3(68, 88, 48), t1 = new Vector3(-6, 10, 27), t2 = new Vector3(26, -32, -48), t3 = new Vector3(-3, -34, -52) },
-        Shot = new Pose { i = new Vector3(14, 12, 5), m = new Vector3(46, 70, 36), r = new Vector3(54, 78, 42), p = new Vector3(58, 78, 42), t1 = new Vector3(2, 4, 4), t2 = new Vector3(4, -12, -20), t3 = new Vector3(0, -10, -14) },
-        Press = new Pose { i = new Vector3(44, 30, 20), m = new Vector3(66, 88, 46), r = new Vector3(70, 90, 48), p = new Vector3(70, 88, 48), t1 = new Vector3(6, 2, 10), t2 = new Vector3(10, -16, -30), t3 = new Vector3(0, -14, -24) },
+        Idle = new Pose { i = new Vector3(26, 30, 12), m = new Vector3(40, 46, 20), r = new Vector3(50, 56, 26), p = new Vector3(58, 62, 28), t1 = new Vector3(4, 4, -6), t2 = new Vector3(0, -10, -12), t3 = new Vector3(0, -6, -10) },
+        Hook = new Pose { mo = 0, i = new Vector3(40, 104, 57), m = new Vector3(48, 78, 40), r = new Vector3(56, 84, 44), p = new Vector3(60, 82, 44), t1 = new Vector3(-3, 8, 22), t2 = new Vector3(24, -30, -45), t3 = new Vector3(-3, -30, -44) },
+        Full = new Pose { mo = 0, i = new Vector3(50, 107, 60), m = new Vector3(56, 86, 46), r = new Vector3(64, 90, 48), p = new Vector3(68, 88, 48), t1 = new Vector3(-6, 10, 27), t2 = new Vector3(26, -32, -48), t3 = new Vector3(-3, -34, -52) },
+        Shot = new Pose { mo = 0, i = new Vector3(14, 12, 5), m = new Vector3(46, 70, 36), r = new Vector3(54, 78, 42), p = new Vector3(58, 78, 42), t1 = new Vector3(2, 4, 4), t2 = new Vector3(4, -12, -20), t3 = new Vector3(0, -10, -14) },
+        Press = new Pose { mo = 0, i = new Vector3(44, 30, 20), m = new Vector3(66, 88, 46), r = new Vector3(70, 90, 48), p = new Vector3(70, 88, 48), t1 = new Vector3(6, 2, 10), t2 = new Vector3(10, -16, -30), t3 = new Vector3(0, -14, -24) },
         Flat = new Pose { i = new Vector3(5, 7, 4), m = new Vector3(4, 6, 4), r = new Vector3(6, 7, 5), p = new Vector3(8, 9, 6), t1 = new Vector3(4, 4, 6), t2 = new Vector3(0, -6, -8), t3 = new Vector3(0, -4, -6) },
-        Cup = new Pose { i = new Vector3(14, 18, 10), m = new Vector3(13, 17, 10), r = new Vector3(15, 18, 11), p = new Vector3(18, 20, 12), t1 = new Vector3(4, 4, 10), t2 = new Vector3(4, -8, -12), t3 = new Vector3(0, -6, -8) },
-        Pinch = new Pose { i = new Vector3(34, 30, 16), m = new Vector3(36, 32, 18), r = new Vector3(42, 38, 22), p = new Vector3(48, 44, 26), t1 = new Vector3(18, 6, 20), t2 = new Vector3(22, -14, -20), t3 = new Vector3(0, -10, -14) },
+        Cup = new Pose { i = new Vector3(12, 16, 8), m = new Vector3(16, 20, 10), r = new Vector3(20, 24, 12), p = new Vector3(26, 28, 14), t1 = new Vector3(4, 4, 10), t2 = new Vector3(4, -8, -12), t3 = new Vector3(0, -6, -8) },
+        Pinch = new Pose { i = new Vector3(34, 30, 16), m = new Vector3(42, 40, 16), r = new Vector3(54, 52, 22), p = new Vector3(62, 58, 26), t1 = new Vector3(18, 6, 20), t2 = new Vector3(22, -14, -20), t3 = new Vector3(0, -10, -14) },
         Grab = new Pose { i = new Vector3(48, 46, 26), m = new Vector3(48, 48, 28), r = new Vector3(52, 50, 30), p = new Vector3(56, 52, 30), t1 = new Vector3(26, 4, 26), t2 = new Vector3(24, -12, -18), t3 = new Vector3(0, -10, -14) },
         Fist = new Pose { i = new Vector3(66, 88, 46), m = new Vector3(66, 90, 48), r = new Vector3(68, 90, 48), p = new Vector3(70, 88, 48), t1 = new Vector3(6, 8, 26), t2 = new Vector3(24, -26, -42), t3 = new Vector3(0, -24, -36) },
         Point = new Pose { i = new Vector3(30, 16, 8), m = new Vector3(64, 88, 46), r = new Vector3(68, 90, 48), p = new Vector3(68, 88, 48), t1 = new Vector3(6, 2, 10), t2 = new Vector3(10, -16, -30), t3 = new Vector3(0, -14, -24) };
@@ -24,12 +24,23 @@ public class Son : MonoBehaviour
     [HideInInspector] public float bend;      // 안 씀
     public static Transform eye; Vector3 size0; 
     public void Size(float k) { transform.localScale = size0 * k; if (twin) twin.localScale = Vector3.Scale(transform.localScale, new Vector3(-1, 1, 1)); }
-    // 팔은 어깨, 팔꿈치, 손목 세 마디. 팔뚝이랑 위팔 길이가 정해져 있어서 팔꿈치가 진짜로 접히고, 다 펴도 모자랄 때만 조금 늘어남
+    // 팔은 어깨, 팔꿈치, 손목 세 마디. 팔뚝은 제 길이의 8%까지만 늘어나고(더 늘이면 길쭉해서 기괴함), 모자란 만큼은 어깨가 화면 밖에서 앞으로 나오고 그래도 모자라면 소매가 맡음
     const float Fore = .164f, Upper = .185f; public float elbow = .55f;      // 팔꿈치가 옆으로 벌어지는 만큼. 0이면 아래로 떨어뜨림
-    public Vector3 body = new Vector3(.155f, -.15f, -.07f); Vector3 Shoulder { get { var f = Vector3.ProjectOnPlane(eye.forward + eye.up * .3f, Vector3.up).normalized; var o = eye.right; o.y = 0; o.Normalize(); return M(eye.position + (o * (left ? -body.x : body.x) + Vector3.up * body.y + f * body.z) * transform.lossyScale.y); } } [HideInInspector] public float pull;
+    public Vector3 body = new Vector3(.155f, -.15f, -.07f); [HideInInspector] public float pull, somae; float dang; int dangF = -9; Vector3 dangP; static Camera lens;
+    Vector3 Eokkae0 { get { var f = Vector3.ProjectOnPlane(eye.forward + eye.up * .3f, Vector3.up).normalized; var o = eye.right; o.y = 0; o.Normalize(); return M(eye.position + (o * (left ? -body.x : body.x) + Vector3.up * body.y + f * body.z) * Mathf.Max(transform.lossyScale.y, .70f)); } }
+    float Mojar(Vector3 s) => Mathf.Max(0, (bone[1].position - s).magnitude - (Fore + Upper) * transform.lossyScale.y * .97f);
+    Vector3 Shoulder { get { var s = Eokkae0; return Vector3.MoveTowards(s, bone[1].position, Mathf.Min(dang, Mojar(s))); } }
+    // 소매가 화면에 안 나오는 자리인가
+    bool Bakk(Vector3 p) { if (!lens || lens.transform != eye) lens = eye.GetComponent<Camera>(); if (!lens) return false; var v = eye.InverseTransformPoint(M(p)); float t = Mathf.Tan(lens.fieldOfView * .5f * Mathf.Deg2Rad), r = .05f * transform.lossyScale.y; return v.z < .03f || Mathf.Abs(v.x) > v.z * t * lens.aspect + r || v.y < -(v.z * t + r); }
+    // 어깨를 화면 밖에 있는 데까지만 손 쪽으로 끌어 옴. 고개를 돌려도 안 튀게 천천히
+    void Danggim()
+    {
+        if (dangF == Time.frameCount) return; var s = Eokkae0; float to = Mojar(s); if (to > 0) { var d = (bone[1].position - s).normalized; if (!Bakk(s)) to = 0; else if (!Bakk(s + d * to)) { float lo = 0, hi = to; for (int i = 0; i < 10; i++) { float m = (lo + hi) / 2; if (Bakk(s + d * m)) lo = m; else hi = m; } to = lo; } }
+        dang = dangF < Time.frameCount - 1 || (eye.position - dangP).sqrMagnitude > .04f ? to : Mathf.Lerp(dang, to, 1 - Mathf.Exp(-12 * Time.deltaTime)); dangF = Time.frameCount; dangP = eye.position;
+    }
     Vector3 Elbow()
     {
-        var w = bone[1].position; var s = Shoulder; float k = transform.lossyScale.y, a = Fore * k, b = Upper * k; var d = s - w; float L = Mathf.Max(.02f, d.magnitude); d /= L; pull = Mathf.Max(1, L / ((a + b) * .992f)); a *= pull; b *= pull; L = Mathf.Max(L, Mathf.Abs(a - b) + .01f); float x = Mathf.Clamp((a * a - b * b + L * L) / (2 * L), -a, a), h = Mathf.Sqrt(Mathf.Max(0, a * a - x * x)); var side_ = M(eye.right) * (left ? -1 : 1); side_.y = 0; side_.Normalize();
+        var w = bone[1].position; var s = Shoulder; float k = transform.lossyScale.y, a = Fore * k, b = Upper * k; var d = s - w; float L = Mathf.Max(.02f, d.magnitude); d /= L; pull = Mathf.Clamp(L / ((a + b) * .97f), 1, 1.08f); a *= pull; b = Mathf.Max(b, L * 1.03f - a); somae = b / (Upper * k); L = Mathf.Max(L, Mathf.Abs(a - b) + .01f); float x = Mathf.Clamp((a * a - b * b + L * L) / (2 * L), -a, a), h = Mathf.Sqrt(Mathf.Max(0, a * a - x * x)); var side_ = M(eye.right) * (left ? -1 : 1); side_.y = 0; side_.Normalize();
         // 팔꿈치가 상이나 바닥 밑으로 안 들어가게 옆으로 돌려 올림
         Vector3 At(float u) { var p = Vector3.down * Mathf.Cos(u) + side_ * Mathf.Sin(u); p = Vector3.ProjectOnPlane(p, d); return w + d * x + p.normalized * h; } float lo = Mathf.Atan(elbow), low = w.y + .012f * k; if (At(lo).y < low) { float hi = 2.6f; for (int i = 0; i < 10; i++) { float m = (lo + hi) / 2; if (At(m).y < low) lo = m; else hi = m; } lo = hi; } return At(lo);
     }
@@ -44,19 +55,19 @@ public class Son : MonoBehaviour
     }
     void Limb()
     {
-        if (!eye) return; var e = Elbow(); var s = Shoulder; var back = transform.rotation * Y; var d = e - bone[1].position; if (d.sqrMagnitude < .0001f) return; wrist = Vector3.Angle(back, d);
-        bone[0].rotation = Quaternion.FromToRotation(back, d.normalized) * transform.rotation * rest[0]; bone[0].localScale = Axis(axis0, pull); var u = s - bone[17].position; bone[17].rotation = Quaternion.FromToRotation(d.normalized, u.normalized) * bone[0].rotation * Quaternion.Inverse(rest[0]) * rest[17];
+        if (!eye) return; Danggim(); var e = Elbow(); var s = Shoulder; var back = transform.rotation * Y; var d = e - bone[1].position; if (d.sqrMagnitude < .0001f) return; wrist = Vector3.Angle(back, d);
+        bone[0].rotation = Quaternion.FromToRotation(back, d.normalized) * transform.rotation * rest[0]; bone[0].localScale = Axis(axis0, pull); bone[17].localScale = Axis(axis17, Mathf.Max(1, somae * .185f / .26f) / pull); var u = s - bone[17].position; bone[17].rotation = Quaternion.FromToRotation(d.normalized, u.normalized) * bone[0].rotation * Quaternion.Inverse(rest[0]) * rest[17];
     }
-    static Vector3 Axis(int i, float k) { var v = Vector3.one; v[i] = k; return v; } int axis0;
+    static Vector3 Axis(int i, float k) { var v = Vector3.one; v[i] = k; return v; } int axis0, axis17; static int Chuk_(Vector3 a) => Mathf.Abs(a.x) > .7f ? 0 : Mathf.Abs(a.y) > .7f ? 1 : 2;
 
     // ── 손끝 맞추기 ── 놓은 다음 손가락 배가 at에 닿게 그 손가락만 굽힘. f는 0 검지, 1 중지, 2 약지, 3 새끼, 4 엄지. 원래 모양에서 되도록 덜 벗어남
     readonly float[][] ang = { new float[5], new float[5], new float[5], new float[5], new float[5] }; readonly Vector3[] joint = new Vector3[18], pad = new Vector3[5]; static readonly float[] lo_ = { -12, 0, 0, -14, 0 }, hi_ = { 88, 105, 62, 14, 0 }, lot = { -18, -30, -14, -14, -34 }, hit = { 44, 52, 46, 48, 14 };
-    Vector3 Pad(int f, float[] a) { int b = f < 4 ? 2 + f * 3 : 14; Quaternion q; Vector3 p = joint[b]; if (f < 4) { q = R(Z, a[3]) * R(X, a[0]); p += q * (joint[b + 1] - joint[b]); q *= R(X, a[1]); p += q * (joint[b + 2] - joint[b + 1]); q *= R(X, a[2]); } else { q = R(X, a[0]) * R(Y, a[1]) * R(Z, a[2]); p += q * (joint[b + 1] - joint[b]); q *= R(X, a[3]) * thumbR; p += q * (joint[b + 2] - joint[b + 1]); q *= R(Z, a[4]) * thumbR2; } return p + q * (pad[f] - joint[b + 2]); }
+    Vector3 Pad(int f, float[] a) { int b = f < 4 ? 2 + f * 3 : 14; Quaternion q; Vector3 p = joint[b]; if (f < 4) { var x = Ax(f); q = R(Z, a[3]) * R(x, a[0]); p += q * (joint[b + 1] - joint[b]); q *= R(x, a[1]); p += q * (joint[b + 2] - joint[b + 1]); q *= R(x, a[2]); } else { q = R(X, a[0]) * R(Y, a[1]) * R(Z, a[2]); p += q * (joint[b + 1] - joint[b]); q *= R(X, a[3]) * thumbR; p += q * (joint[b + 2] - joint[b + 1]); q *= R(Z, a[4]) * thumbR2; } return p + q * (pad[f] - joint[b + 2]); }
     Quaternion thumbR, thumbR2; public float Touch(int f, Vector3 at, float keep = .02f)
     {
-        var to = Quaternion.Inverse(transform.rotation) * (M(at) - transform.position) / transform.lossyScale.y; var a = ang[f]; var p = cur; var v = f == 0 ? p.i : f == 1 ? p.m : f == 2 ? p.r : p.p; if (f < 4) { a[0] = v.x; a[1] = v.y; a[2] = v.z; a[3] = 0; a[4] = 0; } else { a[0] = p.t1.x; a[1] = p.t1.y; a[2] = p.t1.z; a[3] = p.t2.x; a[4] = p.t3.z; thumbR = R(Y, p.t2.y) * R(Z, p.t2.z); thumbR2 = R(Y, p.t3.y); }
+        var to = Quaternion.Inverse(transform.rotation) * (M(at) - transform.position) / transform.lossyScale.y; var a = ang[f]; var p = cur; var v = f == 0 ? p.i : f == 1 ? p.m : f == 2 ? p.r : p.p; if (f < 4) { a[0] = v.x; a[1] = v.y; a[2] = v.z; a[3] = Moa(f, v); a[4] = 0; } else { a[0] = p.t1.x; a[1] = p.t1.y; a[2] = p.t1.z; a[3] = p.t2.x; a[4] = p.t3.z; thumbR = R(Y, p.t2.y) * R(Z, p.t2.z); thumbR2 = R(Y, p.t3.y); }
         var a0 = (float[])a.Clone(); float Cost() { float s = (Pad(f, a) - to).sqrMagnitude * 1e6f; for (int i = 0; i < 5; i++) { float o = (a[i] - a0[i]) * keep; s += o * o; } if (f < 4) { float o = (a[2] - a[1] * .58f) * .035f; s += o * o; } return s; } float c = Cost(), st = 16; for (int n = 0; n < 26 && st > .15f; n++) { bool got = false; for (int i = 0; i < (f < 4 ? 4 : 5); i++) foreach (float g in Way2) { float was = a[i]; a[i] = Mathf.Clamp(was + g * st, f < 4 ? lo_[i] : lot[i], f < 4 ? hi_[i] : hit[i]); float d = Cost(); if (d < c - 1e-5f) { c = d; got = true; break; } a[i] = was; } if (!got) st *= .5f; }
-        int b = f < 4 ? 2 + f * 3 : 14; if (f < 4) { turn[b] = R(Z, a[3]) * R(X, a[0]); turn[b + 1] = turn[b] * R(X, a[1]); turn[b + 2] = turn[b + 1] * R(X, a[2]); } else { turn[b] = R(X, a[0]) * R(Y, a[1]) * R(Z, a[2]); turn[b + 1] = turn[b] * R(X, a[3]) * thumbR; turn[b + 2] = turn[b + 1] * R(Z, a[4]) * thumbR2; } for (int i = b; i < b + 3; i++) bone[i].rotation = transform.rotation * turn[i] * rest[i]; Mirror(); return (Pad(f, a) - to).magnitude * transform.lossyScale.y;      // 못 닿은 거리
+        int b = f < 4 ? 2 + f * 3 : 14; if (f < 4) { var x = Ax(f); turn[b] = R(Z, a[3]) * R(x, a[0]); turn[b + 1] = turn[b] * R(x, a[1]); turn[b + 2] = turn[b + 1] * R(x, a[2]); } else { turn[b] = R(X, a[0]) * R(Y, a[1]) * R(Z, a[2]); turn[b + 1] = turn[b] * R(X, a[3]) * thumbR; turn[b + 2] = turn[b + 1] * R(Z, a[4]) * thumbR2; } for (int i = b; i < b + 3; i++) bone[i].rotation = transform.rotation * turn[i] * rest[i]; Mirror(); return (Pad(f, a) - to).magnitude * transform.lossyScale.y;      // 못 닿은 거리
     }
     static readonly float[] Way2 = { 1, -1 }; Pose cur = Idle;
 
@@ -65,14 +76,16 @@ public class Son : MonoBehaviour
     {
         if (left) { left = false; var g = Instantiate(gameObject); left = true; DestroyImmediate(g.GetComponent<Son>()); g.name = name + " 비친 것"; twin = g.transform; twin.localScale = Vector3.Scale(transform.localScale, new Vector3(-1, 1, 1)); }
         var all = GetComponentsInChildren<Transform>(true); for (int i = 0; i < 18; i++) { bone[i] = System.Array.Find(all, t => t.name == names[i]); rest[i] = Quaternion.Inverse(transform.rotation) * bone[i].rotation; }
-        Vector3 At(int i) => transform.InverseTransformPoint(bone[i].position); Y = (At(17) - At(1)).normalized; var ax = Quaternion.Inverse(rest[0]) * Y; axis0 = Mathf.Abs(ax.x) > .7f ? 0 : Mathf.Abs(ax.y) > .7f ? 1 : 2; for (int i = 0; i < 18; i++) joint[i] = At(i); size0 = transform.localScale; X = At(2) - At(11); X = (X - Y * Vector3.Dot(X, Y)).normalized; Z = -Vector3.Cross(X, Y); var d = At(4) - At(3); tip = Quaternion.Inverse(rest[4]) * (d.normalized * .0175f * (d.magnitude / .024f)); for (int f = 0; f < 5; f++) { int b = f < 4 ? 4 + f * 3 : 16; var l = (joint[b] - joint[b - 1]).normalized; pad[f] = joint[b] + l * (f < 4 ? .0110f : .0145f) + (f < 4 ? -Z : (-Z * .55f - X * .83f)) * (f < 4 ? .0058f : .0062f); } skin = (twin ? twin : transform).GetComponentsInChildren<Renderer>(true); if (twin) { foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false; from_ = GetComponentsInChildren<Transform>(true); to_ = twin.GetComponentsInChildren<Transform>(true); } Hide();
+        Vector3 At(int i) => transform.InverseTransformPoint(bone[i].position); Y = (At(17) - At(1)).normalized; axis0 = Chuk_(Quaternion.Inverse(rest[0]) * Y); axis17 = Chuk_(Quaternion.Inverse(rest[17]) * Y); for (int i = 0; i < 18; i++) joint[i] = At(i); size0 = transform.localScale; X = At(2) - At(11); X = (X - Y * Vector3.Dot(X, Y)).normalized; Z = -Vector3.Cross(X, Y); for (int f = 0; f < 4; f++) { var g = joint[3 + f * 3] - joint[2 + f * 3]; ax[f] = Quaternion.FromToRotation(-Y, (g - Z * Vector3.Dot(g, Z)).normalized) * X; } var d = At(4) - At(3); tip = Quaternion.Inverse(rest[4]) * (d.normalized * .0175f * (d.magnitude / .024f)); for (int f = 0; f < 5; f++) { int b = f < 4 ? 4 + f * 3 : 16; var l = (joint[b] - joint[b - 1]).normalized; pad[f] = joint[b] + l * (f < 4 ? .0110f : .0145f) + (f < 4 ? -Z : (-Z * .55f - X * .83f)) * (f < 4 ? .0058f : .0062f); } skin = (twin ? twin : transform).GetComponentsInChildren<Renderer>(true); if (twin) { foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false; from_ = GetComponentsInChildren<Transform>(true); to_ = twin.GetComponentsInChildren<Transform>(true); } Hide();
     }
     Quaternion R(Vector3 axis, float a) => Quaternion.AngleAxis(-a, axis);
-    void Bend(int first, Vector3 a) { for (int k = 0; k < 3; k++) turn[first + k] = R(X, a[k]); }
+    // 손가락은 저마다 뻗은 쪽으로 굽고, 굽을수록 엄지 뿌리 쪽으로 모임. 안 모으면 주먹을 쥐어도 갈퀴처럼 벌어져 있음. mo가 0이면(딱밤) 옛날대로 나란히
+    readonly Vector3[] ax = new Vector3[4]; static readonly float[] moa = { 0, -1.2f, -4.2f, -7.2f }; Vector3 Ax(int f) => Vector3.Lerp(X, ax[f], cur.mo).normalized; float Moa(int f, Vector3 a) => moa[f] * Mathf.Clamp01((a.x + a.y) / 110) * cur.mo;
+    void Bend(int f, Vector3 a) { int b = 2 + f * 3; var x = Ax(f); turn[b] = R(Z, Moa(f, a)) * R(x, a.x); turn[b + 1] = R(x, a.y); turn[b + 2] = R(x, a.z); }
     Quaternion Thumb(Vector3 a) => R(X, a.x) * R(Y, a.y) * R(Z, a.z);
     void Set(Pose p)
     {
-        cur = p; turn[1] = Quaternion.identity; Bend(2, p.i); Bend(5, p.m); Bend(8, p.r); Bend(11, p.p); turn[14] = Thumb(p.t1); turn[15] = Thumb(p.t2); turn[16] = Thumb(p.t3);
+        cur = p; turn[1] = Quaternion.identity; Bend(0, p.i); Bend(1, p.m); Bend(2, p.r); Bend(3, p.p); turn[14] = Thumb(p.t1); turn[15] = Thumb(p.t2); turn[16] = Thumb(p.t3);
         for (int i = 1; i < 17; i++) { if (up[i] >= 0) turn[i] = turn[up[i]] * turn[i]; bone[i].rotation = transform.rotation * turn[i] * rest[i]; }
     }
     Vector3 M(Vector3 v) => left ? new Vector3(-v.x, v.y, v.z) : v;

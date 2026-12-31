@@ -8,7 +8,7 @@ using UnityEngine.UI;
 public class PocketPan : MonoBehaviour
 {
     public static PocketPan one; public static readonly string[] Jjok = { "장난감", "먹을 것", "입는 것" }; static int tab_; static readonly int[] jari = new int[3];
-    const int Yeol = 5; const float Kan = 138; readonly List<int> l = new List<int>(); readonly List<RectTransform> kan = new List<RectTransform>(), pyo = new List<RectTransform>(); readonly List<RenderTexture> rt = new List<RenderTexture>(); RectTransform pan, body, dan; Image danI; TextMeshProUGUI ireum, danG, bin; Material st; TMP_FontAsset font; Sprite key; Toucher t; bool anja, up; int tab, at; float show, pop, nul; DogamPan.Dongeul won; static Vector3 mWas;
+    const int Yeol = 5; const float Kan = 138; readonly List<int> l = new List<int>(); readonly List<RectTransform> kan = new List<RectTransform>(), pyo = new List<RectTransform>(); readonly List<RenderTexture> rt = new List<RenderTexture>(); RectTransform pan, body, dan; Image danI, dan2; public bool deul; bool Dd => Pocket.deulgi != null && Got >= 0 && GongPan.Doe(Got) && Got is not (8 or 33); TextMeshProUGUI ireum, danG, bin; Material st; TMP_FontAsset font; Sprite key; Toucher t; bool anja, up; int tab, at; float show, pop, nul; DogamPan.Dongeul won; static Vector3 mWas;
     static readonly Color Hin = new Color32(255, 248, 232, 255), Meok_ = new Color32(51, 34, 31, 255);
 
     // 어느 쪽에 드나. 0 장난감 1 먹을 것 2 입는 것
@@ -28,7 +28,7 @@ public class PocketPan : MonoBehaviour
         st = new Material(Resources.Load<Shader>("Dogam/Seutikeo")); st.SetFloat("_Te", .020f); pan = new GameObject("주머니", typeof(RectTransform)).GetComponent<RectTransform>(); pan.SetParent(transform, false); pan.anchorMin = pan.anchorMax = new Vector2(1, .5f); pan.localRotation = Quaternion.Euler(0, 0, -1.2f); var cg = gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0;
         Geu("청바지", Geurim.Get("Dogam/주머니"), pan, Vector2.zero, new Vector2(820, 980)); body = new GameObject("속", typeof(RectTransform)).GetComponent<RectTransform>(); body.SetParent(pan, false); var tp = Geurim.Get("Dogam/천표");
         if (!anja) for (int i = 0; i < 3; i++) { var g = Geu("이름표", tp, pan, new Vector2(-236 + i * 236, 442), new Vector2(214, 76), (i - 1) * -1.1f); Wd(Jjok[i], 34, Meok_, g.transform, new Vector2(0, 1), 214); pyo.Add(g.rectTransform); }
-        ireum = Wd("", 44, Hin, pan, new Vector2(0, -312)); danI = Im("단추", key, pan, new Vector2(0, -384), new Vector2(320, 80), Color.white); dan = danI.rectTransform; danG = Wd("", 34, Meok_, dan, new Vector2(0, 5), 320); bin = Wd("", 36, Hin, pan, new Vector2(0, 40)); won = new GameObject("동그라미").AddComponent<DogamPan.Dongeul>(); won.transform.SetParent(pan, false); won.raycastTarget = false; won.color = new Color(1, .84f, .36f, .95f); won.transform.localScale = Vector3.one * .80f;
+        ireum = Wd("", 44, Hin, pan, new Vector2(0, -312)); danI = Im("단추", key, pan, new Vector2(0, -384), new Vector2(320, 80), Color.white); dan = danI.rectTransform; danG = Wd("", 34, Meok_, dan, new Vector2(0, 5), 320); dan2 = Im("단추", key, pan, new Vector2(168, -384), new Vector2(300, 80), Color.white); Wd("손에 들기", 34, Meok_, dan2.transform, new Vector2(0, 5), 300); Wd("R", 26, Hin, dan2.transform, new Vector2(0, -56), 80); bin = Wd("", 36, Hin, pan, new Vector2(0, 40)); won = new GameObject("동그라미").AddComponent<DogamPan.Dongeul>(); won.transform.SetParent(pan, false); won.raycastTarget = false; won.color = new Color(1, .84f, .36f, .95f); won.transform.localScale = Vector3.one * .80f;
         int s = anja ? 1 : tab_; if (!anja && Iss(s) == 0) for (int i = 0; i < 3; i++) if (Iss(i) > 0) { s = i; break; } Pyeo(s); Update_(0);
     }
     int Iss(int g) { int n = 0; for (int k = 0; k < Purse.Kinds; k++) if (Purse.Have(k) > 0 && Gal(k) == g && (!anja || Meok.Sit_(k))) n++; return n; }
@@ -43,7 +43,7 @@ public class PocketPan : MonoBehaviour
         }
         bin.text = l.Count == 0 ? "없음" : ""; at = Mathf.Clamp(jari[g], 0, Mathf.Max(0, l.Count - 1)); Goreum(); for (int i = 0; i < pyo.Count; i++) pyo[i].GetComponent<RawImage>().color = i == g ? Color.white : new Color(.62f, .64f, .72f, 1);
     }
-    void Goreum() { jari[tab] = at; pop = 0; bool ok = l.Count > 0; ireum.text = ok ? Purse.Names[l[at]] : ""; dan.gameObject.SetActive(ok); won.gameObject.SetActive(ok); if (!ok) return; danG.text = Hal(l[at]); won.rectTransform.anchoredPosition = Jari(at); won.Dasi(l[at]); }
+    void Goreum() { jari[tab] = at; pop = 0; bool ok = l.Count > 0; ireum.text = ok ? Purse.Names[l[at]] : ""; dan.gameObject.SetActive(ok); if (!ok) dan2.gameObject.SetActive(false); won.gameObject.SetActive(ok); if (!ok) return; danG.text = Hal(l[at]); dan2.gameObject.SetActive(Dd); dan.anchoredPosition = new Vector2(Dd ? -168 : 0, -384); dan.sizeDelta = new Vector2(Dd ? 300 : 320, 80); won.rectTransform.anchoredPosition = Jari(at); won.Dasi(l[at]); }
 
     // 매 장. 꺼내기로 했으면 그 번호, 그만두면 -2, 아직이면 -1
     public int Haru(float dt)
@@ -53,9 +53,9 @@ public class PocketPan : MonoBehaviour
         int hot = -1, gh = -1; bool hd = false; if (Pad.Ms is { } m)
         {
             var p = m.position.ReadValue(); bool In(RectTransform r, Vector2 half) => r && r.gameObject.activeSelf && RectTransformUtility.ScreenPointToLocalPointInRectangle(r, p, null, out var q) && Mathf.Abs(q.x) < half.x && Mathf.Abs(q.y) < half.y; for (int i = 0; i < kan.Count; i++) if (In(kan[i], Vector2.one * 64)) hot = i; for (int i = 0; i < pyo.Count; i++) if (In(pyo[i], new Vector2(104, 34))) gh = i; hd = In(dan, new Vector2(160, 40));
-            if (m.leftButton.wasPressedThisFrame) { if (gh >= 0) g = gh; else if (hd) o = Got; else if (hot >= 0) { if (hot == at && nul > 0) o = Got; at = hot; nul = .38f; } }
+            if (m.leftButton.wasPressedThisFrame) { if (gh >= 0) g = gh; else if (hd) o = Got; else if (Dd && In(dan2.rectTransform, new Vector2(150, 40))) { o = Got; deul = true; } else if (hot >= 0) { if (hot == at && nul > 0) o = Got; at = hot; nul = .38f; } }
         }
-        nul -= dt; if (Pad.Use || Pad.Tap) o = Got; if (Pad.Bag || Pad.Back) o = -2; if (g != tab) { Sfx.Play(t.ear, "rustle", .3f, 1.2f); Pyeo(g); } else if (at != was) { Sfx.Play(t.ear, "tok", .22f, 1.5f); Goreum(); } hot_ = hot; hd_ = hd; Update_(dt); return o;
+        nul -= dt; if (Pad.Use || Pad.Tap) o = Got; if (Dd && (k != null && k.rKey.wasPressedThisFrame || Pad.Gm is { } p2 && p2.buttonWest.wasPressedThisFrame)) { o = Got; deul = true; } if (Pad.Bag || Pad.Back) o = -2; if (g != tab) { Sfx.Play(t.ear, "rustle", .3f, 1.2f); Pyeo(g); } else if (at != was) { Sfx.Play(t.ear, "tok", .22f, 1.5f); Goreum(); } hot_ = hot; hd_ = hd; Update_(dt); return o;
     }
     int hot_ = -1; bool hd_;
     void Update_(float dt)

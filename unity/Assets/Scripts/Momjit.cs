@@ -25,6 +25,8 @@ public class Momjit : MonoBehaviour
     public static void Crisp(Component who, float v) { var m = who ? who.GetComponentInChildren<Momjit>() : null; if (m) m.crisp = v; }
     // 엄지랑 검지로 집음. 준 자리가 두 손가락 사이에 옴. 손을 거두면 풀림
     public static void Nip(Component who, int i = 0, bool on = true) { var m = who ? who.GetComponentInChildren<Momjit>() : null; if (m) { m.pinch[i] = on; m.poked[i] = 0; if (on) m.Point[i] = false; } }
+    // 주먹 쥐고 엄지만 세움. "여기여기 붙어라" 할 때. 손날이 아래, 엄지가 위로 감
+    [System.NonSerialized] public readonly float[] Eomji = new float[2]; public static void Eomji_(Component who, int i, float v) { var m = who ? who.GetComponentInChildren<Momjit>() : null; if (!m) return; m.Eomji[i] = v; m.Want[i] = v > 0 ? 1 : Auto; }
     readonly bool[] pinch = new bool[2]; readonly float[] poked = new float[2]; readonly Arm[] arms = new Arm[2]; FolkAnim folk; Acting act; float seed;
     public Vector3 Hand(int i) => arms[i].h.position + arms[i].h.rotation * Quaternion.Inverse(arms[i].rh) * arms[i].grip;
 
@@ -52,6 +54,8 @@ public class Momjit : MonoBehaviour
     }
     void Start() { act = GetComponent<Acting>(); if (folk.palm) folk.palm.SetParent(arms[0].h, true); }
 
+    // 팔이 다 펴지기 조금 전부터 천천히 멈춤. 안 하면 끝에서 팔꿈치가 툭 펴져서 막대기 같음. 모자라는 건 많아야 4mm
+    static float Cheoncheon(float d, float len, float b) { float s = b * len, o = d - len + s; if (s <= 0 || o <= 0) return d; float p = Mathf.Min(1, o / (2 * s)) - 1; return len - s * p * p; }
     static float Ss(float x, float a, float b) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
     static void Spring(ref float x, ref float v, float to, float hz, float d, float dt) { float o = hz * 2 * Mathf.PI; int n = Mathf.CeilToInt(dt * o / .25f); float h = dt / Mathf.Max(1, n); for (int k = 0; k < n; k++) { v += ((to - x) * o * o - 2 * d * o * v) * h; x += v * h; } }
     static void Spring(ref Vector3 x, ref Vector3 v, Vector3 to, float hz, float d, float dt) { float o = hz * 2 * Mathf.PI; int n = Mathf.CeilToInt(dt * o / .25f); float h = dt / Mathf.Max(1, n); for (int k = 0; k < n; k++) { v += ((to - x) * o * o - 2 * d * o * v) * h; x += v * h; } }
@@ -81,9 +85,9 @@ public class Momjit : MonoBehaviour
             // 가는 길에 몸통을 안 뚫게 밀어냄
             var sl = inv * (S - root) / sc; float w = Mathf.Clamp01(a.off.magnitude / .05f) * Ss(q.y, sl.y - .40f, sl.y - .34f) * (1 - Ss(q.y, sl.y - .02f, sl.y + .05f)); if (w > 0) { float e = Mathf.Sqrt(q.x * q.x / (.165f * .165f) + q.z * q.z / (.145f * .145f)); if (e < 1 && e > .05f) { q.x = Mathf.Lerp(q.x, q.x / e, w); q.z = Mathf.Lerp(q.z, q.z / e, w); } }
             C = root + body * (q * sc); var go = a.v + a.vo;
-            // ── 어깨 ── 높이 뻗으면 따라 올라가고, 멀리 뻗으면 앞으로 나감
-            float len = U + F, h = (q.y - sl.y) * sc / len; var d = C - S; a.lift = Mathf.Lerp(a.lift, Ss(h, .05f, .9f), 1 - Mathf.Exp(-10 * dt)); a.push = Mathf.Lerp(a.push, Ss(d.magnitude / len, .80f, 1.05f) * Mathf.Clamp01((inv * d).z / d.magnitude), 1 - Mathf.Exp(-10 * dt));
-            S += body * new Vector3(-s * .006f * a.lift, .022f * a.lift, .022f * a.push) * sc; d = C - S;
+            // ── 어깨 ── 위팔이 30도 넘게 벌어지면 따라 올라가고, 멀리 뻗으면 앞으로 나감
+            float len = U + F, h = (q.y - sl.y) * sc / len; var d = C - S; float el_ = Vector3.Angle(ua, body * Vector3.down), oh = .090f * Mathf.Sin(Mathf.Clamp((el_ - 30) / 3, 0, 40) * Mathf.Deg2Rad) * .45f * len / (.274f * sc); a.lift = Mathf.Lerp(a.lift, act && act.shrug > 0 ? .022f * Ss(h, .05f, .9f) : oh, 1 - Mathf.Exp(-10 * dt)); a.push = Mathf.Lerp(a.push, Ss(d.magnitude / len, .80f, 1.05f) * Mathf.Clamp01((inv * d).z / d.magnitude), 1 - Mathf.Exp(-10 * dt));
+            S += body * new Vector3(-s * .3f * a.lift, a.lift, .030f * a.push) * sc; d = C - S;
             // ── 팔꿈치 ── 손이 있는 데에 따라 자연스러운 쪽으로. 높으면 옆으로 벌어지고, 가슴 앞을 가로지르면 들림
             var dir = d.normalized; var had = Vector3.ProjectOnPlane(E - S, dir); had = had.sqrMagnitude > 1e-6f ? had.normalized : a.pole.sqrMagnitude > .1f ? body * a.pole : body * new Vector3(s * .5f, -1, -.4f).normalized;
             float cross = Ss(-s * q.x, -.05f, .10f); var nat = new Vector3(s * (.38f + .60f * Ss(h, -.55f, .55f) + .40f * cross), -1 + .55f * Ss(h, .3f, .9f), -.55f * (1 - Ss(h, -.65f, .1f)) + .30f * Ss(h, .45f, .95f)); var nw = Vector3.ProjectOnPlane(body * nat, dir).normalized;
@@ -98,9 +102,9 @@ public class Momjit : MonoBehaviour
             // 누를 땐 검지 끝, 집을 땐 두 손가락 사이를 자리에 맞춤
             a.toTip = Mathf.MoveTowards(a.toTip, Point[i] && reach > .05f ? 1 : 0, dt * 6); a.toNip = Mathf.MoveTowards(a.toNip, pinch[i] && reach > .05f ? 1 : 0, dt * 6); var grip = Vector3.Lerp(Vector3.Lerp(a.grip, a.nip, Ss(a.toNip, 0, 1)), a.tip, Ss(a.toTip, 0, 1));
             // ── 맞춤 ── 손목이 꺾인 만큼 팔을 다시 접어서 손 가운데가 자리에 닿게
-            var du = a.u.rotation; var el = E; var wr = W; for (int n = 0; n < 2; n++)
+            float bu = act && act.shrug > 0 || crisp > .5f ? 0 : .06f * (1 - .5f * Mathf.Max(a.toTip, a.toNip)); var du = a.u.rotation; var el = E; var wr = W; for (int n = 0; n < 2; n++)
             {
-                var g = bq * Quaternion.FromToRotation(fd, (wr - el).normalized) * dl * grip; var t = C - g - S; float m = Mathf.Clamp(t.magnitude, Mathf.Abs(U - F) + .02f, len * .997f); var td = t.normalized; var pp = Vector3.ProjectOnPlane(pole, td).normalized; float c = Mathf.Clamp((U * U + m * m - F * F) / (2 * U * m), -1, 1); el = S + td * (U * c) + pp * (U * Mathf.Sqrt(1 - c * c)); wr = S + td * m;
+                var g = bq * Quaternion.FromToRotation(fd, (wr - el).normalized) * dl * grip; var t = C - g - S; float m = Mathf.Clamp(Cheoncheon(t.magnitude, len, bu), Mathf.Abs(U - F) + .02f, len * .997f); var td = t.normalized; var pp = Vector3.ProjectOnPlane(pole, td).normalized; float c = Mathf.Clamp((U * U + m * m - F * F) / (2 * U * m), -1, 1); el = S + td * (U * c) + pp * (U * Mathf.Sqrt(1 - c * c)); wr = S + td * m;
             }
             var fn = (wr - el).normalized; a.u.position = S; a.u.rotation = Quaternion.FromToRotation(ua, el - S) * du; var fr = Quaternion.AngleAxis(a.tw * .6f, fn) * Quaternion.FromToRotation(fd, fn); a.l.rotation = fr * ql;
             bq = Quaternion.FromToRotation(fn, Bent(inv * fn)); var hq = Quaternion.AngleAxis(a.tw * .4f, fn) * bq * fr * dl; a.h.rotation = hq * a.rh;
@@ -110,7 +114,7 @@ public class Momjit : MonoBehaviour
             bool poke = Point[i] || Jip[i] || i == 0 && act && act.w > .5f && act.Now == Acting.Point && reach < .5f; if (poke) want = .95f; else if (pinch[i] && reach > .05f) want = near ? .56f : .30f; Spring(ref a.cur, ref a.cv, want, near ? 7 : 5, .68f, dt); Spring(ref a.idx, ref a.iv, poke ? -.03f : want - .07f * (1 - want), near ? 8 : 5.6f, .68f, dt);
             float B(float x) => x < .27f ? Mathf.LerpUnclamped(-22, 0, x / .27f) : Mathf.LerpUnclamped(0, 60, (x - .27f) / .73f); float T(float x) => x < .27f ? Mathf.LerpUnclamped(-34, 0, x / .27f) : Mathf.LerpUnclamped(0, 74, (x - .27f) / .73f); var ax = Vector3.Cross(a.z, a.palm);
             void Fold(Transform x, Quaternion r, float deg) => x.rotation = hq * Quaternion.AngleAxis(deg, ax) * r;
-            Fold(a.fa, a.rfa, B(a.cur)); Fold(a.fb, a.rfb, B(a.cur) + T(a.cur)); Fold(a.ia, a.ria, B(a.idx)); Fold(a.ib, a.rib, B(a.idx) + T(a.idx)); a.th.rotation = hq * Quaternion.AngleAxis(Mathf.LerpUnclamped(-10, 34, a.cur), Vector3.Cross(a.side, a.palm)) * a.rth;
+            Fold(a.fa, a.rfa, B(a.cur)); Fold(a.fb, a.rfb, B(a.cur) + T(a.cur)); Fold(a.ia, a.ria, B(a.idx)); Fold(a.ib, a.rib, B(a.idx) + T(a.idx)); a.th.rotation = hq * Quaternion.AngleAxis(Mathf.LerpUnclamped(-10, 34, a.cur), Vector3.Cross(a.side, a.palm)) * a.rth; if (Eomji[i] > 0) a.th.rotation = Quaternion.Slerp(a.th.rotation, hq * Quaternion.AngleAxis(-38, Vector3.Cross(a.side, a.palm)) * a.rth, Eomji[i]);
         }
     }
 

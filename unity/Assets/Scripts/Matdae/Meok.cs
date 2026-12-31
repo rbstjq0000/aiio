@@ -14,7 +14,7 @@ public partial class Meok : MonoBehaviour
     public static Meok On(Toucher t, Acting me, Acting him) { one = t.gameObject.AddComponent<Meok>(); one.t = t; one.b = t.body; one.me = me; one.him = him; one.Band(); return one; }
 
     static bool Eats(int k) => k < 7 || k > 13 && k < 20; public static bool Sit_(int k) => k >= 0 && k < 5 || k > 13 && k < 20; public bool Sits => Sit_(kind);      // 다 먹으면 없어지는 것, 앉아서도 먹는 것
-    public void Begin(int k) { if (Busy) Stop(); kind = k; pose = false; used = false; me.Off(); now[0] = hand[0] = new Vector3(.17f, .62f, .06f); now[1] = hand[1] = new Vector3(-.17f, .62f, .06f); StartCoroutine(Go(k)); }
+    public static System.Func<int, bool> garo; public void Begin(int k) { if (garo != null && garo(k)) return; if (Busy) Stop(); kind = k; pose = false; used = false; me.Off(); now[0] = hand[0] = new Vector3(.17f, .62f, .06f); now[1] = hand[1] = new Vector3(-.17f, .62f, .06f); StartCoroutine(Go(k)); }
     public void Stop() { StopAllCoroutines(); if (Busy && used && Eats(kind)) Purse.Give(kind, -1); End(); }
     void End() { N.suck = N.tug = 0; Uneye(); gaze = null; foreach (var g in made) if (g) Destroy(g); made.Clear(); kind = -1; step = ""; want[0] = want[1] = 0; b.lean = 0; t.cam.near = 0; t.cam.snug = 3.1f; t.Unlook(); if (t.cam.still && b.sit > .5f) { if (Bench.on && Purse.All > 0) t.talk.Hint("E", "일어나기", "G", "꺼내 먹기"); else t.talk.Hint("E", "일어나기"); } else t.talk.Hint(); if (Bench.on) t.cam.near = 1; pose = false; me.Off(); b.hop = 0; if (loop) loop.Stop(); }
     IEnumerator Go(int k)
@@ -205,7 +205,7 @@ public partial class Meok : MonoBehaviour
             {
                 x = 0; n++; yield return For(.12f, u => { k.rotation = flat * Quaternion.Euler(-14 * u, 0, 0); me.reach = at + Vector3.up * (.07f - .045f * u) - fwd * .035f; }); Snd("click", .7f, 1.3f); float far = Random.Range(.14f, .42f), hi = Random.Range(.10f, .24f), off = Random.Range(-16f, 16); var dir = Quaternion.Euler(0, off, 0) * fwd; if (Physics.Raycast(at + Vector3.up * .05f, dir, far + .7f, ~0, QueryTriggerInteraction.Ignore)) { fwd = -fwd; dir = fwd; far = .2f; } bool flip = Random.value < .25f; var to = G(at + dir * far); yield return For(.30f, u => { k.SetPositionAndRotation(Vector3.Lerp(at, to, u) + Vector3.up * hi * 4 * u * (1 - u), Quaternion.LookRotation(dir) * Quaternion.Euler(-360 * (flip ? u : 0) - 30 * Mathf.Sin(u * 3.1f), 0, 0)); me.See(k.position); }); Snd("tagak", .5f, 1.1f); at = to; flat = Quaternion.LookRotation(dir); fwd = dir; best = Mathf.Max(best, far);
                 // 쪼그린 채로 따라감
-                var a = t.transform.position; var b1 = to - dir * .40f; b1.y = a.y; var ra = t.transform.rotation; yield return For(.35f, u => { t.transform.SetPositionAndRotation(Vector3.Lerp(a, b1, E(u)), Quaternion.Slerp(ra, flat, E(u))); me.reach = Vector3.Lerp(me.reach, at + Vector3.up * .07f, u); });
+                var a = t.transform.position; var b1 = to - dir * .40f; b1.y = a.y; var ra = t.transform.rotation; yield return For(Mathf.Max(.35f, (b1 - a).magnitude / .6f), u => { t.transform.SetPositionAndRotation(Vector3.Lerp(a, b1, E(u)), Quaternion.Slerp(ra, flat, E(u))); me.reach = Vector3.Lerp(me.reach, at + Vector3.up * .07f, u); });
             }
             yield return null;
         }

@@ -167,7 +167,7 @@ public partial class Jangnan
         bool Naagi(float h)
         {
             hd += (hwim + 16 * Mathf.Sin(t * 1.3f + gamN)) * h * v; p += Ap * (Bbar * v * h * (1 - .75f * makW)); bool dat = false; if (sw > .5f && g0.Da) dat |= Mak(hs, Bw, Bh, hv, h); if (jjo > .9f) dat |= Mak(jip1, R0, .018f, Vector3.zero, h); foreach (var c in chin) if (c.Value.mak > .75f) dat |= Mak(c.Value.ms, c.Value.mw, .045f, Vector3.zero, h);
-            var a = p + Vector3.up * .025f; if (Physics.Raycast(a, Ap, out var o, .034f, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore)) { var n = o.normal; n.y = 0; if (n.sqrMagnitude > .1f) { Dol(n.normalized, h, 0); p += n.normalized * (.034f - o.distance); dat = true; } }
+            var a = p + Vector3.up * .025f; if (Matmap.Raycast(a, Ap, out var o, .034f, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore)) { var n = o.normal; n.y = 0; if (n.sqrMagnitude > .1f) { Dol(n.normalized, h, 0); p += n.normalized * (.034f - o.distance); dat = true; } }
             var q = j.Teulan(p); if (Far2(q, p) > .0001f) { var n = q - p; n.y = 0; p.x = q.x; p.z = q.z; Dol(n.normalized, h, 0); dat = true; } float y = Badak(p + Vector3.up * .12f, p.y); if (Mathf.Abs(y - p.y) < .012f) p.y = Mathf.Lerp(p.y, y, .3f); else if (y > p.y) { Dol(-Ap, h, 0); p -= Ap * .004f; } else if (tteo <= 0) { tteo = p.y - y; p.y = y; vy = -.01f; } flo = p.y; return dat;
         }
         // 닿은 데를 따라 미끄러지며 방향이 틀어짐. 정면이면 제자리에서 버둥거리다 천천히 돎

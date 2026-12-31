@@ -27,7 +27,7 @@ public class Acting : MonoBehaviour
     public static readonly Pose
         Stand = new Pose().Hip(0, -.015f, 0, 3).Back(2, 0, 0, 2, 0, 0).Foot(.02f, 0, 0, -.02f, 0, .02f).Tip(0, 0, 8, -8),
         Watch = new Pose().Hip(0, -.085f, -.075f, 27).Back(14, 0, 0, 10, 0, 0).Head(-18).Hand(.090f, .395f, .125f, -.090f, .395f, .125f).Elbow(1.3f, 1.3f).Foot(.035f, 0, .02f, -.035f, 0, .02f).Tip(0, 0, 10, -10),
-        Squat = new Pose().Hip(0, -.325f, -.085f, 16).Back(18, 0, 0, 12, 0, 0).Head(-10).Hand(.055f, .345f, .275f, -.055f, .330f, .275f).Elbow(1.5f, 1.5f, .1f, .1f).Foot(.045f, 0, .015f, -.045f, 0, .015f).Tip(0, 0, 16, -16),
+        Squat = new Pose().Hip(0, -.325f, -.055f, 10).Back(12, 0, 0, 8, 0, 0).Head(-4).Hand(.055f, .345f, .275f, -.055f, .330f, .275f).Elbow(1.5f, 1.5f, .1f, .1f).Foot(.055f, 0, .015f, -.055f, 0, .015f).Tip(0, 0, 24, -24),
         Aim = new Pose().Hip(.01f, -.105f, -.04f, 27, 8).Back(15, 5, 0, 12, 5, 0).Head(-8).Hand(.095f, .500f, .325f, -.095f, .385f, .165f).Elbow(.9f, 1.2f).Foot(.035f, 0, -.09f, -.035f, 0, .10f).Tip(10, 0, 14, -6),
         Wind1 = new Pose().Hip(.02f, -.085f, -.065f, 6, 32).Back(-2, 12, 0, -4, 14, 0).Hand(.250f, .950f, -.120f, -.115f, .700f, .300f).Elbow(1.4f, .7f, .9f, .1f).Foot(.045f, 0, -.13f, -.030f, 0, .11f).Tip(6, 0, 34, -4),
         Wind2 = new Pose().Hip(.03f, -.020f, -.105f, -9, 42, -3).Back(-12, 15, -3, -13, 17, -5).Head(6).Hand(.170f, 1.165f, -.165f, -.105f, .880f, .290f).Elbow(1.2f, .7f, .7f, .1f).Foot(.050f, 0, -.145f, -.020f, .125f, .17f).Tip(4, -14, 40, 0),
@@ -126,8 +126,9 @@ public class Acting : MonoBehaviour
     void LateUpdate() => Step_(Mathf.Min(Time.deltaTime, .05f));
     public void Step_(float dt)
     {
-        w = Mathf.MoveTowards(w, want, dt * 3.2f); if (w <= 0) { fresh = true; if (shrug == 0) for (int i = 0; i < 2; i++) al[i].t.localPosition = al[i].pos; if (reachW > 0 || reachW2 > 0) { Notda(0, dt); Notda(1, dt); Arms(); } return; }
-        foreach (var b in all) b.was = b.t.localRotation; var hipWas = hips.t.localPosition;
+        // 앉고 일어나는 건 천천히. 급하게 부른 자세(hz 4.5부터)는 그대로
+        float na = hz >= 4.5f ? 0 : Mathf.InverseLerp(.12f, .22f, -(fresh ? to.v[1] : x[1])); w = Mathf.MoveTowards(w, want, dt * Mathf.Lerp(3.2f, want > w ? 2.3f : 2.6f, na)); if (w <= 0) { fresh = true; if (shrug == 0) for (int i = 0; i < 2; i++) al[i].t.localPosition = al[i].pos; if (reachW > 0 || reachW2 > 0) { Notda(0, dt); Notda(1, dt); Arms(); } return; }
+        foreach (var b in all) b.was = b.t.localRotation; var hipWas = hips.t.localPosition; if (w < 1) for (int i = 0; i < 2; i++) { fw[i] = ft[i].t.position; fwR[i] = ft[i].t.rotation; }
         if (fresh) { for (int i = 0; i < N; i++) { x[i] = to.v[i]; vel[i] = 0; } fresh = false; foot[0] = Spot(0); foot[1] = Spot(1); bodyWas = transform.position; footT[0] = footT[1] = 1; }
         else if (dt > 0)
             for (int i = 0; i < N; i++)
@@ -137,8 +138,10 @@ public class Acting : MonoBehaviour
             }
         var body = transform.rotation; float t = Time.time, br = Mathf.Sin(t * 2.1f + folk.seed * 9);
         Pull(dt); float calm = hop > .001f ? 0 : 1 - Mathf.Clamp01(Mathf.Abs(x[1]) / .10f), st = folk.Stance * calm;      // 가만히 서 있을 땐 짝다리
-        hips.t.localPosition = hips.pos + hips.t.parent.InverseTransformVector(transform.TransformVector(new Vector3(x[0] * tall + .014f * st, x[1] * tall + hop + br * .002f, x[2] * tall - Mathf.Max(0, pull.x) * .0012f)));
-        Turn(hips, x[3], x[4] + pull.y * .15f, x[5] + 2.2f * st); Turn(spine, x[6] + br * .6f + pull.x * .45f, x[7] + pull.y * .35f, x[8] - 1.9f * st + pull.z * .4f); Turn(chest, x[9] + br * 1.0f + pull.x * .55f, x[10] + pull.y * .50f, x[11] - 1.8f * st + pull.z * .6f); Turn(head, x[12] - br * .8f - pull.x * .5f, x[13] - pull.y * .8f, x[14] + 1.8f * st - pull.z * .6f);
+        // 쪼그린 채 발을 떼면 디딘 발에 몸이 실림. 발이 뜬 만큼에서 바로 뽑아서 따로 안 출렁거림
+        float U(int i) => footT[i] < 1 ? Mathf.Sin(footT[i] * Mathf.PI) : 0; float jo = Najeum, u0 = U(0) * jo, u1 = U(1) * jo;
+        hips.t.localPosition = hips.pos + hips.t.parent.InverseTransformVector(transform.TransformVector(new Vector3(x[0] * tall + .014f * st + .015f * (u1 - u0), x[1] * tall + hop + br * .002f + .008f * Mathf.Max(u0, u1), x[2] * tall - Mathf.Max(0, pull.x) * .0012f)));
+        Turn(hips, x[3], x[4] + pull.y * .15f, x[5] + 2.2f * st + 3 * (u0 - u1)); Turn(spine, x[6] + br * .6f + pull.x * .45f, x[7] + pull.y * .35f, x[8] - 1.9f * st + pull.z * .4f); Turn(chest, x[9] + br * 1.0f + pull.x * .55f, x[10] + pull.y * .50f, x[11] - 1.8f * st + pull.z * .6f); Turn(head, x[12] - br * .8f - pull.x * .5f, x[13] - pull.y * .8f, x[14] + 1.8f * st - pull.z * .6f);
         // 볼 데를 안 정해 줬으면 손 가는 데를 봄. 입에 넣을 때는 빼고
         var eye = look; float lk = lookW; if (lk <= 0 && (reachW > .2f || reachW2 > .2f)) { eye = reachW >= reachW2 ? reachW2 > .5f ? (reach + reach2) / 2 : reach : reach2; lk = .55f * Mathf.Max(reachW, reachW2) * Mathf.Clamp01(((eye - head.t.position).magnitude - .22f) / .12f); }
         seen = lw < .02f ? eye : Vector3.Lerp(seen, eye, 1 - Mathf.Exp(-13 * dt)); lw = Mathf.MoveTowards(lw, lk, dt * 5);
@@ -158,32 +161,53 @@ public class Acting : MonoBehaviour
             Lack[i] = Mathf.Max(0, (at - au[i].t.position).magnitude - aU - aF);
             Two(au[i], al[i], aUp[i], aFore[i], aU * (1 + .28f * shrug), aF, at, body * new Vector3(s * x[21 + i], -1, -x[23 + i]), x[25 + i] * s);
             // 발. 뒤꿈치를 들면 발끝으로 버팀
-            float up = Mathf.Sin(footT[i] * Mathf.PI); float tip = x[33 + i] + 16 * up * (footT[i] < .5f ? 1 : .3f), r = Mathf.Max(0, tip) * Mathf.Deg2Rad, toe = .088f; var a = ankle[i] + new Vector3(x[f], x[f + 1] + hop, x[f + 2]); a.z += toe - toe * Mathf.Cos(r) + ankle[i].y * Mathf.Sin(r) ; a.y += toe * Mathf.Sin(r) + ankle[i].y * (Mathf.Cos(r) - 1);
+            float up = Mathf.Sin(footT[i] * Mathf.PI); float tip = x[33 + i] + 16 * up * (footT[i] < .5f ? 1 : .3f) + 24 * jo * Mathf.Clamp01(Vector3.Dot(Spot(i) - foot[i], transform.forward) / .12f), r = Mathf.Max(0, tip) * Mathf.Deg2Rad, toe = Mathf.Lerp(.088f, .116f, jo); var a = ankle[i] + new Vector3(x[f], x[f + 1] + hop, x[f + 2]); a.z += toe - toe * Mathf.Cos(r) + ankle[i].y * Mathf.Sin(r) ; a.y += toe * Mathf.Sin(r) + ankle[i].y * (Mathf.Cos(r) - 1);
             Two(lu[i], ll[i], lUp[i], lFore[i], lU, lF, transform.TransformPoint(a) + foot[i] - Spot(i) + Vector3.up * footH[i] * up, body * new Vector3(s * .16f + Mathf.Sin(x[35 + i] * Mathf.Deg2Rad) * .7f, .1f, 1), 0);
             ft[i].t.rotation = body * Quaternion.Euler(tip, x[35 + i] + s * 7 * Mathf.Max(0, -s * st), 0) * ft[i].rest;
         }
-        if (w < 1) { float k = Mathf.SmoothStep(0, 1, w); foreach (var b in all) b.t.localRotation = Quaternion.Slerp(b.was, b.t.localRotation, k); hips.t.localPosition = Vector3.Lerp(hipWas, hips.t.localPosition, k); }
+        if (w < 1)
+        {
+            // 앉을 땐 윗몸이 먼저 숙고 엉덩이가 내려감. 일어날 땐 엉덩이가 먼저 뜨고 등이 나중에 펴짐
+            float k = Mathf.SmoothStep(0, 1, w), ku = Mathf.Lerp(k, Mathf.SmoothStep(0, 1, w / .78f), na), kn = Mathf.Lerp(w, Mathf.Clamp01((w - .14f) / .86f), na), kl = Mathf.SmoothStep(0, 1, kn); for (int i = 0; i < 2; i++) { fn[i] = ft[i].t.position; fnR[i] = ft[i].t.rotation; }
+            for (int i = 0; i < all.Length; i++) { var b = all[i]; b.t.localRotation = Quaternion.Slerp(b.was, b.t.localRotation, i > 0 && i < 8 ? ku : kl); } hips.t.localPosition = Vector3.Lerp(hipWas, hips.t.localPosition, kl); Butim(kn, kl);
+        }
+    }
+
+    // 자세를 섞는 동안 발 붙이기. 관절 각도만 섞으면 발목이 앞으로 밀리고 땅에 박혀서, 발 자리를 섞고 다리를 거기 다시 맞춤. 멀리 옮겨 딛는 발은 한 발씩 들어서
+    readonly Vector3[] fw = new Vector3[2], fn = new Vector3[2]; readonly Quaternion[] fwR = new Quaternion[2], fnR = new Quaternion[2];
+    void Butim(float kn, float kl)
+    {
+        var body = transform.rotation; float sc = transform.lossyScale.x, y0 = transform.position.y; float Far(int i) { var d = fn[i] - fw[i]; d.y = 0; return d.magnitude / sc; } float Badak(int i, Vector3 p, Quaternion r) { var q = r * Quaternion.Inverse(ft[i].rest); return p.y - y0 + sc * Mathf.Min((q * new Vector3(0, -ankle[i].y, .125f)).y, (q * new Vector3(0, -ankle[i].y, -.035f)).y); }      // 발바닥 제일 낮은 데
+        int first = Far(0) >= Far(1) ? 0 : 1; for (int i = 0; i < 2; i++)
+        {
+            float a = Badak(i, fw[i], fwR[i]), b = Badak(i, fn[i], fnR[i]), one = hop < .01f && a < .03f && b < .03f ? Mathf.InverseLerp(.012f, .04f, Far(i)) : 0, u = Mathf.Clamp01(i == first ? kn / .58f : (kn - .42f) / .58f), k = Mathf.Lerp(kl, Mathf.SmoothStep(0, 1, u), one);
+            var r = Quaternion.Slerp(fwR[i], fnR[i], k); var p = Vector3.Lerp(fw[i], fn[i], k); p.y += one * Mathf.Min(.035f, .008f + Far(i) * .3f) * sc * Mathf.Sin(u * Mathf.PI); float c = Badak(i, p, r), lo = Mathf.Min(0, Mathf.Lerp(a, b, k)); if (c < lo) p.y += lo - c;
+            Vector3 h = lu[i].t.position, e = (p - h).normalized, pole = Vector3.ProjectOnPlane(ll[i].t.position - h, e) + body * new Vector3((i == 0 ? 1 : -1) * .004f, 0, .02f) * sc; Two(lu[i], ll[i], lUp[i], lFore[i], lU, lF, p, pole, 0); ft[i].t.rotation = r;
+        }
     }
 
     // 발은 디딘 데 붙어 있다가, 몸이 멀어지면 한 발씩 떼서 따라옴. 서서 미끄러지지 않게
     readonly Vector3[] foot = new Vector3[2], footA = new Vector3[2]; readonly float[] footT = { 1, 1 }, footS = { .2f, .2f }, footH = new float[2]; Vector3 bodyWas; public event System.Action Step;
     [HideInInspector] public float quick = 4;      // 든 발이 따라가는 빠르기. 공 찰 때는 마우스를 그대로 따라가야 해서 올림
     public bool Down(int i) => footT[i] >= 1 && x[28 + i * 3] <= .06f && hop < .01f;
+    Vector3 gv; float Najeum => hop > .01f ? 0 : Mathf.InverseLerp(.12f, .22f, -x[1]);      // 몸이 가는 빠르기, 쪼그린 정도
+    // 몸이 가는 중이면 발은 그만큼 앞에 디딤. 지금 자리에 디디면 닿는 순간 벌써 뒤처져서 끌려가는 것처럼 보임
+    Vector3 Ap_(int i) => gv.sqrMagnitude < .0064f || quick > 4 || hop > .01f ? default : Vector3.ClampMagnitude(gv * ((1 - footT[i]) * footS[i] + .10f), .10f) * Mathf.Lerp(.5f, 1, Najeum);
     Vector3 Spot(int i) { var p = transform.TransformPoint(new Vector3(ankle[i].x + x[27 + i * 3], 0, ankle[i].z + x[29 + i * 3])); p.y = transform.position.y; return p; }      // 자세대로면 발이 있을 자리
     void Feet(float dt)
     {
-        float Lag(int i) => (foot[i] - Spot(i)).magnitude; bool Up(int i) => x[28 + i * 3] > .06f;
-        var at = transform.position; var go = at - bodyWas; go.y = 0; bodyWas = at; float speed = dt > 0 ? go.magnitude / dt : 0;
+        float jo = Najeum; float Lag(int i) => (foot[i] - Spot(i) - Ap_(i)).magnitude; bool Up(int i) => x[28 + i * 3] > .06f;
+        var at = transform.position; var go = at - bodyWas; go.y = 0; bodyWas = at; float speed = dt > 0 ? go.magnitude / dt : 0; if (speed > 6) gv = default; else if (dt > 0) gv = Vector3.Lerp(gv, go / dt, 1 - Mathf.Exp(-10 * dt));
         for (int i = 0; i < 2; i++)
         {
             foot[i].y = at.y; var to = Spot(i); if (hop > .01f || Lag(i) > .7f) { foot[i] = to; footT[i] = 1; continue; }
             if (Up(i)) { foot[i] = Vector3.MoveTowards(foot[i], to, dt * quick); footT[i] = 1; continue; }      // 자세가 들고 있는 발은 그냥 따라옴
-            if (footT[i] < 1) { footT[i] = Mathf.Min(1, footT[i] + dt / footS[i]); foot[i] = Vector3.Lerp(footA[i], to, Mathf.SmoothStep(0, 1, footT[i])); if (footT[i] >= 1 && footH[i] > .026f) Step?.Invoke(); }
+            if (footT[i] < 1) { footT[i] = Mathf.Min(1, footT[i] + dt / footS[i]); foot[i] = Vector3.Lerp(footA[i], to + Ap_(i), Mathf.SmoothStep(0, 1, footT[i])); if (footT[i] >= 1 && footH[i] > .026f) Step?.Invoke(); }
         }
         int k; if (footT[0] < 1 && footT[1] < 1) return;
-        if (footT[0] >= 1 && footT[1] >= 1) { float a = Lag(0), b = Lag(1); k = Mathf.Abs(a - b) < .01f ? Vector3.Dot(Spot(0) - foot[0], transform.right) >= 0 ? 0 : 1 : a > b ? 0 : 1; if (Lag(k) < (speed > .10f ? .055f : .03f)) return; }      // 가는 쪽 발부터
-        else { k = footT[0] < 1 ? 1 : 0; if (Lag(k) < .17f || footT[1 - k] < .5f) return; }
-        if (Up(k)) return; footA[k] = foot[k]; footT[k] = 0; footS[k] = Mathf.Clamp(.21f - Lag(k) * .35f, .12f, .20f); footH[k] = Mathf.Clamp(.015f + Lag(k) * .22f, .02f, .055f);
+        if (footT[0] >= 1 && footT[1] >= 1) { float a = Lag(0), b = Lag(1); k = Mathf.Abs(a - b) < .01f ? Vector3.Dot(Spot(0) - foot[0], transform.right) >= 0 ? 0 : 1 : a > b ? 0 : 1; if (Lag(k) < (speed > .10f ? Mathf.Lerp(.055f, .085f, jo) : .03f)) return; }      // 가는 쪽 발부터
+        else { k = footT[0] < 1 ? 1 : 0; if (Lag(k) < .17f || footT[1 - k] < Mathf.Lerp(.5f, .85f, jo)) return; }
+        if (Up(k)) return; footA[k] = foot[k]; footT[k] = 0; footS[k] = Mathf.Lerp(Mathf.Clamp(.21f - Lag(k) * .35f, .12f, .20f), Mathf.Lerp(.24f, .17f, Mathf.InverseLerp(.2f, .8f, speed)), jo); footH[k] = Mathf.Lerp(Mathf.Clamp(.015f + Lag(k) * .22f, .02f, .055f), Mathf.Clamp(.018f + Lag(k) * .12f, .025f, .04f), jo);
     }
 
     // 마디 둘짜리(팔, 다리)를 to에 갖다 댐. pole은 팔꿈치나 무릎이 나갈 쪽

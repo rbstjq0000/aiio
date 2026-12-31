@@ -63,6 +63,11 @@
 - 첫 화면은 `Iyagi/CheotHwamyeon.cs`: 해 지는 놀이터에서 애들이 놀다가 창에 불이 켜지고 하나씩 집에 감. 고르는 도구는 `Gorum`(마우스, WASD, 숫자), 글 차림표는 `Charim`. 카메라 자리 바꿔 보기는 시험에 `-cover -wait 9 -every 3 -jeong "Iyagi.cheotV=8;Iyagi.cheotT=45;Iyagi.keotE=x/y/z/볼x/볼y/볼z/화각"`
 - 놀이 고르기는 `Iyagi/NoriPan.cs`의 `NoriDa` 표. 새 놀이는 여기 한 줄이랑 `Resources/Pati/<그림>.jpg`(360x240). 한 판 켜기는 `Hanpan`, 용돈이랑 물건은 `Ttaro`가 싱글 것이랑 따로 둠. 옛 놀이터에 든 놀이는 `NolTeo.gaman`을 켜고 엶
 - 파티는 `Iyagi/PatiPan.cs`: 나, 덕배, 지혜, 동수. 꼴찌가 카드 석 장에서 고르고 종합장에 바를 정 자로 점수. 마지막 판 두 배. 시험 `-pati 3 -every 2.5`, 놀이는 건너뛰고 점수판만 `-jeong "Iyagi.geonneo=1"`
+- **멀티는 돌아다니는 동네**(2027-01-01 사용자: "골라서하는게 아니라 맵 자유롭게 돌아다닐수있고", "여기여기 붙어라", "GTA5식 멀티서버처럼", "중요한게 캐릭간 상호작용, 장난감들의 물리엔진 맵과의 상호작용"). 첫 화면의 멀티플레이 → 동네. 코드는 `Iyagi/Dongne.cs`(장소 오가기, 저장), `DongAe.cs`(애들 머리), `DongGong.cs`(줍기, 던지기, 차기, 내려놓기), `DongJit.cs`(F 툭 치기, 꾹 누르면 손뼉·어깨동무·주기), `DongMoim.cs`(붙어라로 모여서 놀이). 누가 어디 있고 뭐가 어디 떨어졌나는 `DongSesang` 표에 다 있어서 온라인은 이 표를 주고받으면 됨. 애들 말은 `Malssi/놀이/Dongne.txt`
+- 동네 물건이 부딪히는 판은 `Matdae/GongPan.cs`(장면 물리랑 따로 도는 120Hz). 맵 모양은 `Resources/Buditchim/<장면>`: 장면이나 놀이터 모형을 고쳤으면 `./shot.sh buditchim - Mun,Super,Dan,Nori`로 다시 뜰 것. 튐은 곱하기로 섞으니 새 콜라이더에는 꼭 재질을 줄 것(없으면 공이 뚝 멈춤). 내려놓을 수 있는 장난감은 `Sangja_` 표 한 줄
+- 동네 시험: `-pan 동네 -jeong "Iyagi.dongS=ae|gong|jit|moim|gil|mul|noh|kko;Iyagi.dongSi=Mun|Super|Nol|Dan"`. `mul`은 공 200개를 쏴서 벽을 뚫는지, 미끄럼틀을 타고 내려오는지 잼. `noh`는 내려놓기, `kko`는 주머니에서 꺼내 혼자 놀기(물건 번호는 `Iyagi.dongW=37_36`, `kko`엔 `-son`도)
+- 혼자 노는 장난감이 바닥이랑 벽을 잴 땐 `Physics.` 말고 `Matmap.`(`GongPan.cs` 끝). 동네에서는 맵 진짜 모양에 부딪힘
+- 팔, 옷, 앉기(2027-01-01 사용자: "1인칭시점에서 팔 길쭉해보이는거", "옷같은거접히거나 쭈그려서 이동할때"): 1인칭 팔뚝은 8%까지만 늘고 나머지는 소매가 맡음(`Son.Limb`). 팔꿈치는 135도까지만 접히고 위팔도 반 비틀림(`Momgwan`). 소매랑 바지 끝단은 `Jarak.Kkeut`가 사람을 들여올 때 적고 `Cartoon.shader`가 접음(끄고 견주기 `-jeong "Otjarak.kkeum=1"`). 큰 손 엄지가 축 늘어져 보이면 `Son.Touch(4, 자리)`로 물건 옆구리에 붙일 것
 - 장소마다 깔리는 소리(`jari`)는 진짜 녹음(`sori/jinjari.py`). 계산한 바람이랑 새는 "화이트노이즈", "외계인소리"라고 해서 뺌. 시험 창 소리는 `Joyong`(`Nokeum.cs`)이 스피커로 안 나가게 막음
 
 ### 이야기 모드 앞부분 (2026-12-30)

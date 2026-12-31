@@ -21,7 +21,7 @@ public class Kkeun : Noli
     [HideInInspector] public readonly Side_[] s = new Side_[2]; readonly List<KkeunRule.Item> items = new List<KkeunRule.Item>(); KkeunRule.Item it; Transform see; float landed, lean, leanTo, spin; int took, brainFor, round; bool live, duoWas; Vector3 chase; float chaseT; float duoAt; AudioSource gum;
     public int snags, catches, tugs; readonly List<(Transform t, Vector3 to)> prize = new List<(Transform, Vector3)>(); static readonly Vector3 Hand = new Vector3(KkeunRule.Base.x, KkeunRule.Base.y, -.05f), Grab = new Vector3(-.262f, .120f, 0);
 
-    protected override string[] Hello => new[] { "야, 나 끈끈이 샀다. 이거 천장에도 붙어.", "야, 끈끈이 손 하나 남은 거 내가 샀다. 부럽냐?" }; protected override string[] Again => new[] { "내 거 물에 씻어 왔다. 다시 해.", "야, 니 거 먼지부터 떼고 와." }; protected override Acting.Pose Rest => Hak.Idle_; protected override int Goal => 5; protected override float Big => .66f;
+    protected override string[] Hello => new[] { "야, 나 끈끈이 샀다. 이거 천장에도 붙어.", "야, 끈끈이 손 하나 남은 거 내가 샀다. 부럽냐?" }; protected override string[] Again => new[] { "내 거 물에 씻어 왔다. 다시 해.", "야, 니 거 먼지부터 떼고 와." }; protected override Acting.Pose Rest => Hak.Idle_; protected override int Goal => 5; protected override float Big => .80f;
     protected override Vector3? Via(Vector3 from) => new Vector3(-stand, 0, -.62f); protected override Vector3[] HisWay(Vector3 from) => new[] { new Vector3(stand + .02f, 0, -.55f) };
     static Vector3 S(int w, Vector3 p) => w == 0 ? p : new Vector3(-p.x, p.y, -p.z);
 

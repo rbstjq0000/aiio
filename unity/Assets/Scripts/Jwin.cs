@@ -36,7 +36,7 @@ public class Jwin : MonoBehaviour
     // 손목을 W에 두면 팔꿈치가 올 자리
     static Vector3 Palkkum(Sonmat.Son a, Vector3 W)
     {
-        Vector3 S = a.u.position, E = a.l.position; float U = (E - S).magnitude, F = (a.h.position - E).magnitude; var t = W - S; float m = Mathf.Clamp(t.magnitude, Mathf.Abs(U - F) + .01f, (U + F) * .998f); var td = t.normalized; var pp = Vector3.ProjectOnPlane(E - S, td); pp = pp.sqrMagnitude < 1e-8f ? Vector3.ProjectOnPlane(Vector3.down, td).normalized : pp.normalized; float c = Mathf.Clamp((U * U + m * m - F * F) / (2 * U * m), -1, 1); return S + td * (U * c) + pp * (U * Mathf.Sqrt(1 - c * c));
+        Vector3 S = a.u.position, E = a.l.position; float U = (E - S).magnitude, F = (a.h.position - E).magnitude; var t = W - S; float m = Mathf.Clamp(t.magnitude, Momgwan.Dmin(U, F), (U + F) * .998f); var td = t.normalized; var pp = Vector3.ProjectOnPlane(E - S, td); pp = pp.sqrMagnitude < 1e-8f ? Vector3.ProjectOnPlane(Vector3.down, td).normalized : pp.normalized; float c = Mathf.Clamp((U * U + m * m - F * F) / (2 * U * m), -1, 1); return S + td * (U * c) + pp * (U * Mathf.Sqrt(1 - c * c));
     }
     static void Pyeo(Sonmat.Son a, Vector3 W, Quaternion hr)
     {

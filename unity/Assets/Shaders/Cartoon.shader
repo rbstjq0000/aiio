@@ -29,6 +29,19 @@ Shader "Makcha/Cartoon"
         [HideInInspector] _DariD1 ("", Vector) = (0,0,0,0)
         [HideInInspector] _DariN0 ("", Vector) = (0,0,0,0)
         [HideInInspector] _DariN1 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiA0 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiA1 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiA2 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiA3 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiD0 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiD1 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiD2 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiD3 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiN0 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiN1 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiN2 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _MadiN3 ("", Vector) = (0,0,0,0)
+        [HideInInspector] _Jeop ("", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -39,10 +52,10 @@ Shader "Makcha/Cartoon"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShadeMap); TEXTURE2D(_FaceMap); SAMPLER(sampler_FaceMap); TEXTURE2D(_BlinkMap); TEXTURE2D(_PaintMap);
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd, _Ga; float4 _Dari0, _Dari1, _DariD0, _DariD1, _DariN0, _DariN1;      // 허벅지 둘(Otjarak): 엉덩이 자리랑 든 정도, 뻗은 쪽이랑 길이, 윗면이 보는 쪽이랑 사람 크기
+            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd, _Ga; float4 _Dari0, _Dari1, _DariD0, _DariD1, _DariN0, _DariN1, _MadiA0, _MadiA1, _MadiA2, _MadiA3, _MadiD0, _MadiD1, _MadiD2, _MadiD3, _MadiN0, _MadiN1, _MadiN2, _MadiN3, _Jeop;      // 허벅지 둘(Otjarak): 엉덩이 자리랑 든 정도, 뻗은 쪽이랑 길이, 윗면이 보는 쪽이랑 사람 크기
         CBUFFER_END
         // 온 장면에 같이 쓰는 것. ChJip이 넣음. _Wind 머리 한가운데랑 세기, _WindDir 바람 쪽이랑 시간. _Dark 곱하는 색이랑 정도, _Torch 손전등 자리랑 세기, _TorchDir 비추는 쪽이랑 좁은 정도
-        float4 _Wind, _WindDir, _Dark, _Torch, _TorchDir; float _Flat;      // _Flat 흐린 날. 해 그늘 대신 위가 밝고 아래가 살짝 어둡게
+        float4 _Wind, _WindDir, _Dark, _Torch, _TorchDir; float _Flat, _OtKkeum;      // _Flat 흐린 날. 해 그늘 대신 위가 밝고 아래가 살짝 어둡게
         // 머리카락 끝이 바람 부는 쪽으로 밀리면서 물결침. 얼굴 앞쪽은 안 움직임
         float3 Blow(float3 w)
         {
@@ -63,7 +76,7 @@ Shader "Makcha/Cartoon"
             #if defined(_CROWD)
             float3 up : TEXCOORD3; float3 clap : TEXCOORD4; float4 who : TEXCOORD5;
             #else
-            float4 hem : TEXCOORD3;
+            float4 hem : TEXCOORD3; float3 jeop : TEXCOORD4;
             #endif
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
@@ -79,6 +92,31 @@ Shader "Makcha/Cartoon"
                 float e = a / (Q * 1.16), x = s - R * pow(saturate(1 - e * e * e * e), .25) - .003 * N.w; w += (N.xyz * min(.5 * (sqrt(x * x + 4 * g * g) - x), .17 * N.w) + D.xyz * min(max(-x, 0) * .35, .03 * N.w)) * k;
             }
             return w;
+        }
+        // 옷 밀기 셋. 끄기는 전역 _OtKkeum = 1(Otjarak.kkeum). 끄면 자락만 밀고 결도 옛것
+        // hem.w의 정수 자리가 끝단 번호(1, 2 소매 3, 4 바지. 홀수가 L 뼈), 소수 자리가 끝단에 가까운 정도. 이때 hem.y는 아래 마디 두께, hem.z는 허벅지 살 두께
+        // 팔꿈치랑 무릎을 접으면 끝단이 팔뚝이랑 종아리에 밀려 위로 올라감
+        float3 Soja(float3 w, float4 h)
+        {
+            if (h.w < 1) return w; int id = (int)floor(h.w + .001); float m = saturate(h.w - id); if (m <= .001) return w;
+            float4 J = id == 1 ? _MadiA0 : id == 2 ? _MadiA1 : id == 3 ? _MadiA2 : _MadiA3, D = id == 1 ? _MadiD0 : id == 2 ? _MadiD1 : id == 3 ? _MadiD2 : _MadiD3, N = id == 1 ? _MadiN0 : id == 2 ? _MadiN1 : id == 3 ? _MadiN2 : _MadiN3; if (J.w <= 0) return w;
+            float3 q = w - J.xyz; float t = dot(q, D.xyz), a = dot(q, cross(N.xyz, D.xyz)), s = dot(q, N.xyz), R = h.y * N.w, g = .004 * N.w, e = a / (R * 1.15);
+            float k = m * J.w * smoothstep(-.012 * N.w, .020 * N.w, t) * (1 - smoothstep(D.w * .60, D.w * .90, t)) * (1 - smoothstep(R * 1.15, R * 1.55, abs(a)));
+            float x = s - R * sqrt(saturate(1 - e * e)) - .003 * N.w; return w + N.xyz * min(.5 * (sqrt(x * x + 4 * g * g) - x), .050 * N.w) * k;
+        }
+        // 앉으면 반바지 통이 허벅지 위에 얹히고 밑은 살에 붙고 옆으로 조금 퍼짐. 몫은 jeop.z
+        float3 Eonda(float3 w, float4 h, float3 j)
+        {
+            if (j.z <= 0 || h.w < 3) return w; bool o = h.w >= 4; float4 J = o ? _Dari1 : _Dari0, D = o ? _DariD1 : _DariD0, N = o ? _DariN1 : _DariN0; if (N.w <= 0) return w;
+            float g = j.z * smoothstep(.55, .95, 1 - abs(D.y)) * smoothstep(0, .35, N.y); if (g <= 0) return w;
+            float3 q = w - J.xyz, S = cross(N.xyz, D.xyz); float s = dot(q, N.xyz), a = dot(q, S), R = h.z * N.w, to = s > 0 ? max(s * .68, min(s, R + .006 * N.w)) : max(s, -(R + .010 * N.w)); return w + N.xyz * (to - s) * g + S * a * .10 * g;
+        }
+        float3 Mil(float3 w, float4 h, float3 j) { if (_OtKkeum < .5) w = Soja(Eonda(w, h, j), h); return Jarak(w, h); }
+        // 밀린 다음 결. 둘레 두 점도 똑같이 밀어 보고 다시 셈. 뒤집히면 옛 결
+        float3 Gyeol(float3 w, float3 p, float3 n, float4 h, float3 j)
+        {
+            if (_OtKkeum > .5 || h.x <= 0 && h.w < 1) return n; float e = .004; float3 T = normalize(cross(n, abs(n.y) < .9 ? float3(0, 1, 0) : float3(1, 0, 0))), B = cross(n, T), c = cross(Mil(w + T * e, h, j) - p, Mil(w + B * e, h, j) - p); float l = length(c);
+            return l < e * e * .1 || dot(c, n) <= 0 ? n : normalize(lerp(n, c / l, .8));
         }
         // 응원석(BuildUn). 앉은 모양에 만세랑 손뼉 모양을 얹어 둔 것. up이 일어나서 만세, clap이 손뼉, who는 (사람마다 다른 수, 편, 가로 자리, 엉덩이 높이)
         // _Gw0이 청군, _Gw1이 백군: 신난 정도(0~1), 손뼉(0~1), 파도 자리(x), 파도 세기. _GwT는 손뼉 박자(1마다 한 번 짝)
@@ -97,7 +135,15 @@ Shader "Makcha/Cartoon"
         {
             float3 w = TransformObjectToWorld(Where(i));
             #if !defined(_CROWD)
-            w = Jarak(w, i.hem);
+            w = Mil(w, i.hem, i.jeop);
+            #endif
+            return w;
+        }
+        float3 Seda(A i, out float3 n)
+        {
+            float3 w = TransformObjectToWorld(Where(i)); n = TransformObjectToWorldNormal(i.n);
+            #if !defined(_CROWD)
+            float3 p = Mil(w, i.hem, i.jeop); n = Gyeol(w, p, n, i.hem, i.jeop); w = p;
             #endif
             return w;
         }
@@ -117,12 +163,17 @@ Shader "Makcha/Cartoon"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
-            struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float4 uv : TEXCOORD2; float2 k : TEXCOORD3; UNITY_VERTEX_OUTPUT_STEREO };
+            struct V { float4 p : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float4 uv : TEXCOORD2; float2 k : TEXCOORD3; float2 j : TEXCOORD4; UNITY_VERTEX_OUTPUT_STEREO };
 
             V vert(A i)
             {
                 V o = (V)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                o.w = Stretch(Blow(Seda(i)), i.face); o.p = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(i.n);
+                o.w = Stretch(Blow(Seda(i, o.n)), i.face); o.p = TransformWorldToHClip(o.w);
+                #if !defined(_CROWD)
+                o.j = i.jeop.xy;
+                #else
+                o.j = 0;
+                #endif
                 o.uv = float4(i.uv, i.face); o.k = float2(i.ol.y, ComputeFogFactor(o.p.z)); return o;
             }
 
@@ -140,7 +191,10 @@ Shader "Makcha/Cartoon"
                 float3 n = normalize(i.n); if (!front && i.k.x > .2) n = -n;
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w), i.w, half4(1, 1, 1, 1), true, false);
                 half x = saturate(dot(n, l.direction)) * smoothstep(.25, .75, l.shadowAttenuation), e = max(.012, fwidth(x) * .7);
-                half on = smoothstep(i.k.x - e, i.k.x + e, x); if (_Flat > 0) on = lerp(on, .34 + .56 * smoothstep(-.85, .55, n.y), _Flat); half3 c = Film(lerp(shade * _ShadeTint.rgb, lit * _LitTint.rgb, on));
+                half on = smoothstep(i.k.x - e, i.k.x + e, x); if (_Flat > 0) on = lerp(on, .34 + .56 * smoothstep(-.85, .55, n.y), _Flat);
+                // 숙이거나 쪼그리면 배에 접힌 줄 셋. 가로로 살짝 처지고 옆구리에서 가늘어짐
+                half jul = 0; if (_Jeop.x * i.j.y > .01 && _OtKkeum < .5) { float y = i.j.x, f = max(fwidth(y), 1e-5), d = abs(frac(y / .040) - .5) * .040, r = lerp(.0012, .0034, _Jeop.x) * i.j.y; jul = (1 - smoothstep(r, r + f, d)) * _Jeop.x * saturate(i.j.y * 1.5) * saturate(2 - f / .006); on *= 1 - .9 * jul; }
+                half3 c = Film(lerp(shade * _ShadeTint.rgb * (1 - .10 * jul), lit * _LitTint.rgb, on));
                 if (_Dark.w > 0) { half3 lamp = 0; if (_Torch.w > 0) { float3 q = _Torch.xyz - i.w; float far = length(q); q /= max(far, 1e-3); half s = smoothstep(.02, .10, dot(n, q)) * smoothstep(_TorchDir.w, _TorchDir.w + .12, dot(-q, _TorchDir.xyz)) * _Torch.w / (.35 + far * far * 5); lamp = Film(lit * half3(1, .93, .76)) * min(s, 1.25); } c = lerp(c, c * _Dark.rgb + lamp, _Dark.w); }
                 return half4(MixFog(c, i.k.y), 1);
             }
@@ -163,8 +217,8 @@ Shader "Makcha/Cartoon"
             V vert(A i)
             {
                 V o = (V)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                float3 w = Stretch(Blow(Seda(i)), i.face); float px = 2 * (unity_OrthoParams.w > .5 ? 1 : abs(TransformWorldToView(w).z)) / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
-                w += TransformObjectToWorldNormal(i.n) * i.ol.x * max(_LineWidth, _LinePixels * px); o.p = TransformWorldToHClip(w); o.fog = ComputeFogFactor(o.p.z); return o;
+                float3 n, w = Stretch(Blow(Seda(i, n)), i.face); float px = 2 * (unity_OrthoParams.w > .5 ? 1 : abs(TransformWorldToView(w).z)) / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
+                w += n * i.ol.x * max(_LineWidth, _LinePixels * px); o.p = TransformWorldToHClip(w); o.fog = ComputeFogFactor(o.p.z); return o;
             }
 
             half4 frag(V i) : SV_Target { Bium(i.p); return half4(MixFog(_LineColor.rgb * lerp(1, _Dark.rgb, _Dark.w), i.fog), 1); }
@@ -225,7 +279,7 @@ Shader "Makcha/Cartoon"
             #pragma shader_feature_local_vertex _CROWD
             #pragma fragment frag
             struct V { float4 p : SV_POSITION; float3 n : TEXCOORD0; };
-            V vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.p = TransformWorldToHClip(Seda(i)); o.n = TransformObjectToWorldNormal(i.n); return o; }
+            V vert(A i) { V o; UNITY_SETUP_INSTANCE_ID(i); o.p = TransformWorldToHClip(Seda(i, o.n)); return o; }
             half4 frag(V i) : SV_Target { Bium(i.p); return half4(NormalizeNormalPerPixel(i.n), 0); }
             ENDHLSL
         }

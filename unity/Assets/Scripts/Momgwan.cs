@@ -10,9 +10,9 @@ public class Momgwan : MonoBehaviour
     public struct Han { public float ap, dwi, yeop, bi; public Han(float a, float d, float y, float b) { ap = a; dwi = d; yeop = y; bi = b; } }
     public static readonly string[] Ireum = { "허리", "가슴", "목", "엉덩관절", "엉덩관절", "무릎", "무릎", "발목", "발목" };
     public static readonly Han[] Doen = { new Han(48, 22, 28, 34), new Han(48, 22, 28, 36), new Han(48, 48, 38, 78), new Han(34, 150, 64, 62), new Han(34, 150, 64, 62), new Han(156, 5, 30, 34), new Han(156, 5, 30, 34), new Han(56, 42, 28, 32), new Han(56, 42, 28, 32) };
-    public const float Jeop = 148, Sonmok = 58, Bitul = 88, Dwi = -.80f, An = 108, Bak = 88;      // 팔꿈치 접기, 손목 꺾기, 손 비틀기, 팔을 등 뒤로, 팔꿈치가 안이랑 바깥으로 도는 만큼
+    public const float Jeop = 135, Sonmok = 60, SonmokY = 40, Bitul = 88, Dwi = -.80f, An = 108, Bak = 88;      // 팔꿈치 접기, 손목 꺾기(손바닥이랑 손등 쪽, 엄지랑 새끼 쪽), 손 비틀기, 팔을 등 뒤로, 팔꿈치가 안이랑 바깥으로 도는 만큼
 
-    public Transform[] b = new Transform[10]; public Quaternion[] r = new Quaternion[10]; public readonly Transform[] U = new Transform[2], L = new Transform[2], H = new Transform[2]; public readonly Quaternion[] rU = new Quaternion[2], rL = new Quaternion[2], rH = new Quaternion[2]; Vector3[] t0 = new Vector3[2], s0 = new Vector3[2]; readonly Vector3[] u0 = new Vector3[2], f0 = new Vector3[2], g0 = new Vector3[2]; readonly float[] bak = new float[2];
+    public Transform[] b = new Transform[10]; public Quaternion[] r = new Quaternion[10]; public readonly Transform[] U = new Transform[2], L = new Transform[2], H = new Transform[2]; public readonly Quaternion[] rU = new Quaternion[2], rL = new Quaternion[2], rH = new Quaternion[2]; Vector3[] t0 = new Vector3[2], s0 = new Vector3[2]; readonly Vector3[] u0 = new Vector3[2], f0 = new Vector3[2], g0 = new Vector3[2], pn0 = new Vector3[2]; readonly float[] bak = new float[2];
     static readonly int[] Eomi = { 0, 1, 2, 0, 0, 4, 5, 6, 7 };      // 관절마다 부모
     public FolkAnim folk;
 
@@ -21,7 +21,7 @@ public class Momgwan : MonoBehaviour
     {
         folk = f; var inv = Quaternion.Inverse(transform.rotation); var all = GetComponentsInChildren<Transform>(true); Transform G(string n) { foreach (var x in all) if (x.name == n) return x; return null; } var nm = new[] { "Hips", "Spine", "Chest", "Head", "LegUL", "LegUR", "LegLL", "LegLR", "FootL", "FootR" };
         for (int i = 0; i < 10; i++) { b[i] = G(nm[i]); if (!b[i]) return false; r[i] = inv * b[i].rotation; }
-        for (int i = 0; i < 2; i++) { var q = i == 0 ? "L" : "R"; U[i] = G("ArmU" + q); L[i] = G("ArmL" + q); H[i] = G("Hand" + q); if (!U[i] || !L[i] || !H[i]) return false; rU[i] = inv * U[i].rotation; rL[i] = inv * L[i].rotation; rH[i] = inv * H[i].rotation; u0[i] = (inv * (L[i].position - U[i].position)).normalized; f0[i] = (inv * (H[i].position - L[i].position)).normalized; g0[i] = Vector3.Cross(u0[i], Vector3.ProjectOnPlane(Vector3.forward, u0[i])).normalized; }
+        for (int i = 0; i < 2; i++) { var q = i == 0 ? "L" : "R"; U[i] = G("ArmU" + q); L[i] = G("ArmL" + q); H[i] = G("Hand" + q); if (!U[i] || !L[i] || !H[i]) return false; rU[i] = inv * U[i].rotation; rL[i] = inv * L[i].rotation; rH[i] = inv * H[i].rotation; u0[i] = (inv * (L[i].position - U[i].position)).normalized; f0[i] = (inv * (H[i].position - L[i].position)).normalized; g0[i] = Vector3.Cross(u0[i], Vector3.ProjectOnPlane(Vector3.forward, u0[i])).normalized; Transform ia = G("IdxA" + q), fa = G("FinA" + q); pn0[i] = ia && fa ? Vector3.Cross(inv * (ia.position - fa.position), f0[i]).normalized : g0[i]; }
         for (int i = 0; i < 2; i++) { bak[i] = Mathf.Sign((inv * (b[4 + i].position - b[0].position)).x); t0[i] = (inv * (b[6 + i].position - b[4 + i].position)).normalized; s0[i] = (inv * (b[8 + i].position - b[6 + i].position)).normalized; }
         T = new[] { b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9], U[0], U[1], L[0], L[1], H[0], H[1] }; mj = GetComponent<Momjit>(); return true;
     }
@@ -48,10 +48,16 @@ public class Momgwan : MonoBehaviour
         var C = b[2].rotation * Quaternion.Inverse(r[2]); var Ci = Quaternion.Inverse(C); float s = i == 0 ? 1 : -1; var u = Ci * (E - S).normalized; var f = Ci * (W - E).normalized; dwi = Mathf.Max(0, (Dwi - u.z) * 57); float bend = Vector3.Angle(u, f); jeop = Mathf.Max(0, bend - Jeop); geokku = 0;
         if (bend > 14 && u.y < .80f) { var q = Quaternion.FromToRotation(Vector3.down, u); Vector3 fw = q * Vector3.forward, md = q * new Vector3(-s, 0, 0), p = Vector3.ProjectOnPlane(f, u); float a = Mathf.Atan2(Vector3.Dot(p, md), Vector3.Dot(p, fw)) * Mathf.Rad2Deg; geokku = Mathf.Abs(a - Mathf.Clamp(a, -Bak - 80 * Mathf.Clamp01((u.y + .15f) / .6f), An)) * Mathf.Clamp01((bend - 14) / 20) * Mathf.Clamp01((.80f - u.y) / .15f); }
         // 손: 팔뚝을 따라간 자리에서 손목이 얼마나 꺾이고 비틀렸나. 팔뚝 비틀림은 위팔이 접힌 면을 따라감
-        var fw_ = C * f; var hd = hr * Quaternion.Inverse(rH[i]) * f0[i]; kkeok = Vector3.Angle(fw_, hd) - Sonmok; bi = Mathf.Abs(Biteul(i, S, E, W, hr)) - Bitul;
+        var fw_ = C * f; var hd = hr * Quaternion.Inverse(rH[i]) * f0[i]; kkeok = Vector3.Angle(fw_, hd) - Kkeut_(i, fw_, hd, hr); bi = Mathf.Abs(Biteul(i, S, E, W, hr)) - Bitul;
     }
+    // 손목이 그쪽으로 꺾일 수 있는 끝. 손바닥이랑 손등 쪽은 많이, 엄지랑 새끼 쪽은 조금
+    float Kkeut_(int i, Vector3 f, Vector3 hd, Quaternion hr) { var v = Vector3.ProjectOnPlane(hd, f); if (v.sqrMagnitude < 1e-4f) return Sonmok; float c = Vector3.Dot(v.normalized, Quaternion.FromToRotation(hd, f) * hr * Quaternion.Inverse(rH[i]) * pn0[i]); c *= c; return 1 / Mathf.Sqrt(c / (Sonmok * Sonmok) + Mathf.Max(0, 1 - c) / (SonmokY * SonmokY)); }
+    // 어깨에서 손목까지 제일 가까울 때. 이보다 접으면 팔꿈치가 빨대처럼 꺾여 보임. 손목을 옮기는 데는 다 이걸 같이 씀(다르면 서로 밀어서 떨림)
+    public static float Dmin(float a, float c) => Mathf.Sqrt(Mathf.Max(0, a * a + c * c + 2 * a * c * Mathf.Cos(Jeop * Mathf.Deg2Rad)));
     // 팔꿈치가 접히는 면에 대고 본 손 비틀림. 곧은 팔이면 위팔 기준
-    Vector3 Gyeong(int i, Vector3 u, Vector3 f) { var C = b[2].rotation * Quaternion.Inverse(r[2]); var g = Quaternion.FromToRotation(C * u0[i], u) * (C * g0[i]); float bend = Vector3.Angle(u, f); if (bend < 10) return g; float h = Vector3.SignedAngle(g, Vector3.Cross(u, f), u); return Quaternion.AngleAxis(Se(h, 120) * Mathf.Clamp01((bend - 10) / 25), u) * g; }      // 팔꿈치가 접히는 축
+    Vector3 Gyeong(int i, Vector3 u, Vector3 f) => Quaternion.AngleAxis(Hwe(i, u, f), u) * Gyeong0(i, u); Vector3 Gyeong0(int i, Vector3 u) { var C = b[2].rotation * Quaternion.Inverse(r[2]); return Quaternion.FromToRotation(C * u0[i], u) * (C * g0[i]); }      // 팔꿈치가 접히는 축
+    // 팔꿈치가 접히는 쪽을 맞추느라 위팔이 제 축으로 돌아야 하는 각도
+    float Hwe(int i, Vector3 u, Vector3 f) { float bend = Vector3.Angle(u, f); return bend < 10 ? 0 : Se(Vector3.SignedAngle(Gyeong0(i, u), Vector3.Cross(u, f), u), 120) * Mathf.Clamp01((bend - 10) / 25); }
     static Quaternion Nota2(Vector3 to, Vector3 toAx, Vector3 from, Vector3 fromAx) => Quaternion.LookRotation(to, toAx) * Quaternion.Inverse(Quaternion.LookRotation(from, fromAx));
     float Biteul(int i, Vector3 S, Vector3 E, Vector3 W, Quaternion hr) { var u = (E - S).normalized; var f = (W - E).normalized; return Biteul_(i, f, Nota2(f, Gyeong(i, u, f), f0[i], g0[i]), hr); }
     float Biteul_(int i, Vector3 f, Quaternion F0, Quaternion hr) { var h = hr * Quaternion.Inverse(rH[i]); var h2 = Quaternion.FromToRotation(h * f0[i], f) * h; var q = Quaternion.Inverse(F0) * h2; q.ToAngleAxis(out float a, out var x); if (a > 180) a -= 360; return Vector3.Dot(x, f0[i]) < 0 ? -a : a; }
@@ -95,10 +101,10 @@ public class Momgwan : MonoBehaviour
     }
     // 허벅지랑 정강이를 무릎이 접히는 축에 맞춰 놓음. 자리는 그대로고 헛도는 것만 없앰
     void Dari0(int i, Vector3 S, Vector3 k, Vector3 f, Quaternion C) { Vector3 td = (k - S).normalized, sd = (f - k).normalized; var ax = Vector3.ProjectOnPlane(C * Vector3.right, td).normalized; if (ax.sqrMagnitude < .5f) ax = C * Vector3.up; float bd = Vector3.Angle(td, sd); if (bd > 10) ax = Vector3.Slerp(ax, Vector3.Cross(td, sd).normalized, Mathf.Clamp01((bd - 10) / 25)); b[4 + i].rotation = Nota2(td, ax, t0[i], Vector3.right) * r[4 + i]; b[6 + i].rotation = Nota2(sd, ax, s0[i], Vector3.right) * r[6 + i]; }
-    // 위팔이랑 팔뚝도 같음. 손 비틀림의 반은 팔뚝이 같이 돎(안 하면 손목이 사탕 봉지처럼 꼬임)
+    // 위팔이랑 팔뚝도 같음. 손 비틀림의 반은 팔뚝이 같이 돎(안 하면 손목이 사탕 봉지처럼 꼬임). 위팔도 접히는 쪽으로 반은 돎(안 하면 팔꿈치 살이 다 꼬임)
     void Pal0(int i)
     {
-        Vector3 S = U[i].position, E = L[i].position, W = H[i].position; var hr = H[i].rotation; var C = b[2].rotation * Quaternion.Inverse(r[2]); Vector3 u = (E - S).normalized, f = (W - E).normalized; var g = Gyeong(i, u, f); U[i].rotation = Quaternion.FromToRotation(C * u0[i], u) * C * rU[i]; var F0 = Nota2(f, g, f0[i], g0[i]); float bi = Biteul_(i, f, F0, hr); L[i].rotation = Quaternion.AngleAxis(Se(bi, 110) * .5f, f) * F0 * rL[i]; H[i].rotation = hr;
+        Vector3 S = U[i].position, E = L[i].position, W = H[i].position; var hr = H[i].rotation; var C = b[2].rotation * Quaternion.Inverse(r[2]); Vector3 u = (E - S).normalized, f = (W - E).normalized; var g = Gyeong(i, u, f); U[i].rotation = Quaternion.AngleAxis(Hwe(i, u, f) * ((E - S).magnitude > .17f ? .35f : .5f), u) * Quaternion.FromToRotation(C * u0[i], u) * C * rU[i]; var F0 = Nota2(f, g, f0[i], g0[i]); float bi = Biteul_(i, f, F0, hr); L[i].rotation = Quaternion.AngleAxis(Se(bi, 110) * .5f, f) * F0 * rL[i]; H[i].rotation = hr;
     }
     static float Se(float a, float m) { float x = Mathf.Abs(a); return Mathf.Sign(a) * (x < m ? x : m * Mathf.Clamp01((180 - x) / (180 - m))); }      // 반 바퀴 근처에서 확 뒤집히지 않게
     void Balmok(int i) { int j = 7 + i; if (Neom(j, Gak(j)) > .5f) Mak(j); }
@@ -106,7 +112,7 @@ public class Momgwan : MonoBehaviour
     // 손목을 w 자리로. 손이 보는 쪽은 hr
     void Ppeot(int i, Vector3 w, Quaternion hr)
     {
-        Vector3 S = U[i].position, E = L[i].position, W = H[i].position; float a = (E - S).magnitude, c = (W - E).magnitude; var t = w - S; float m = Mathf.Clamp(t.magnitude, Mathf.Abs(a - c) + .01f, (a + c) * .998f); var td = t.normalized; var pp = Vector3.ProjectOnPlane(E - S, td); if (pp.sqrMagnitude < 1e-8f) pp = Vector3.ProjectOnPlane(-transform.forward - transform.up, td); Nota(i, S, S + td * m, pp.normalized, hr);
+        Vector3 S = U[i].position, E = L[i].position, W = H[i].position; float a = (E - S).magnitude, c = (W - E).magnitude; var t = w - S; float m = Mathf.Clamp(t.magnitude, Dmin(a, c), (a + c) * .998f); var td = t.normalized; var pp = Vector3.ProjectOnPlane(E - S, td); if (pp.sqrMagnitude < 1e-8f) pp = Vector3.ProjectOnPlane(-transform.forward - transform.up, td); Nota(i, S, S + td * m, pp.normalized, hr);
     }
     void Nota(int i, Vector3 S, Vector3 W, Vector3 pp, Quaternion hr) { var E = Kkum(i, S, W, pp); U[i].rotation = Quaternion.FromToRotation(L[i].position - S, E - S) * U[i].rotation; L[i].rotation = Quaternion.FromToRotation(H[i].position - L[i].position, W - L[i].position) * L[i].rotation; H[i].rotation = hr; }
     Vector3 Kkum(int i, Vector3 S, Vector3 W, Vector3 pp) { float a = (L[i].position - S).magnitude, c = (H[i].position - L[i].position).magnitude, m = (W - S).magnitude, k = Mathf.Clamp((a * a + m * m - c * c) / (2 * a * m), -1, 1); return S + (W - S) / m * (a * k) + pp * (a * Mathf.Sqrt(1 - k * k)); }
@@ -118,6 +124,7 @@ public class Momgwan : MonoBehaviour
     Vector3[] at;
     public void Palkkum(int i, float dt)
     {
+        if ((H[i].position - U[i].position).magnitude < Dmin((L[i].position - U[i].position).magnitude, (H[i].position - L[i].position).magnitude) - .001f) Ppeot(i, H[i].position, H[i].rotation);
         Vector3 S = U[i].position, E = L[i].position, W = H[i].position; var hr = H[i].rotation; var ld = (W - S).normalized; var p = Vector3.ProjectOnPlane(E - S, ld); float to = 0; if (p.magnitude > .012f)
         {
             float c0 = Gap(i, S, E, W, hr); if (c0 > 4) { p.Normalize(); float best = c0; for (int k = 1; k <= 11; k++) foreach (int g in new[] { 1, -1 }) { float a = k * 15 * g; float c = Mathf.Abs(a) * .16f + Mathf.Abs(a - ph[i]) * .10f; if (c >= best) continue; c += Gap(i, S, Kkum(i, S, W, Quaternion.AngleAxis(a, ld) * p), W, hr); if (c < best - .5f) { best = c; to = a; } } for (float st = 7; st > 1.5f; st *= .5f) foreach (int g in new[] { 1, -1 }) { float a = to + st * g; float c = Mathf.Abs(a) * .16f + Mathf.Abs(a - ph[i]) * .10f + Gap(i, S, Kkum(i, S, W, Quaternion.AngleAxis(a, ld) * p), W, hr); if (c < best) { best = c; to = a; } } }
@@ -132,7 +139,7 @@ public class Momgwan : MonoBehaviour
     readonly Quaternion[] ko = { Quaternion.identity, Quaternion.identity, Quaternion.identity, Quaternion.identity };
     public void Sonmok_(int i, float bom, int beon)
     {
-        Vector3 S = U[i].position, E = L[i].position, W = H[i].position; var hr = H[i].rotation; var piv = W + hr * Quaternion.Inverse(rH[i]) * f0[i] * .06f; var q = hr; for (int n = 0; n < 2; n++) { var hd0 = q * Quaternion.Inverse(rH[i]) * f0[i]; var w = piv - hd0 * .06f; var f = (w - E).normalized; float k = Vector3.Angle(f, hd0) - Sonmok - bom, bi = Biteul(i, S, E, w, q), t; if (Mathf.Abs(bi) > 130 && jjok[i] != 0 && Mathf.Sign(bi) != jjok[i]) bi += 360 * jjok[i]; if (n == 0) jjok[i] = Mathf.Abs(bi) > 60 ? Mathf.Sign(bi) : 0; t = Mathf.Abs(bi) - Bitul - bom - 8; if (k > 0) q = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(hd0, f), k) * q; if (t > 0) q = Quaternion.AngleAxis(-Mathf.Sign(bi) * Mathf.Min(t, 230), f) * q; }
+        Vector3 S = U[i].position, E = L[i].position, W = H[i].position; var hr = H[i].rotation; var piv = W + hr * Quaternion.Inverse(rH[i]) * f0[i] * .06f; var q = hr; for (int n = 0; n < 2; n++) { var hd0 = q * Quaternion.Inverse(rH[i]) * f0[i]; var w = piv - hd0 * .06f; var f = (w - E).normalized; float k = Vector3.Angle(f, hd0) - Kkeut_(i, f, hd0, q) - bom, bi = Biteul(i, S, E, w, q), t; if (Mathf.Abs(bi) > 130 && jjok[i] != 0 && Mathf.Sign(bi) != jjok[i]) bi += 360 * jjok[i]; if (n == 0) jjok[i] = Mathf.Abs(bi) > 60 ? Mathf.Sign(bi) : 0; t = Mathf.Abs(bi) - Bitul - bom - 8; if (k > 0) q = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(hd0, f), k) * q; if (t > 0) q = Quaternion.AngleAxis(-Mathf.Sign(bi) * Mathf.Min(t, 230), f) * q; }
         int o = i + beon * 2; var to = q * Quaternion.Inverse(hr); ko[o] = wasF < Time.frameCount - 1 || keok ? to : Quaternion.RotateTowards(ko[o], Quaternion.Slerp(ko[o], to, 1 - Mathf.Exp(-20 * Time.deltaTime)), 500 * Time.deltaTime); if (Quaternion.Angle(ko[o], Quaternion.identity) < .4f) return; q = ko[o] * hr; Ppeot(i, piv - q * Quaternion.Inverse(rH[i]) * f0[i] * .06f, q);
     }
     // 손에 든 것이 매달린 자리(팔뚝에 붙어 있음)를 손에 맞춰 도로 놓음
