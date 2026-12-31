@@ -2,14 +2,14 @@ using System;
 using System.IO;
 using UnityEngine;
 
-// 시험할 때 게임에서 나는 소리를 통째로 wav로 받아 적음. 켤 때 -nokeum 파일자리. 소리 크기랑 찌그러지는지 볼 때 씀
+// 시험할 때 게임에서 나는 소리를 통째로 wav로 받아 적음. 몇 초에 무슨 소리가 났는지는 옆에 .txt로. 켤 때 -nokeum 파일자리. 소리 크기랑 찌그러지는지 볼 때 씀
 // 스피커로는 거의 안 들리게 줄여 놓고 받은 것을 도로 키움. -hamoff면 진짜 녹음 대신 계산한 소리로 돎(견줄 때)
 public class Nokeum : MonoBehaviour
 {
     static string path; FileStream f; byte[] buf = new byte[0]; long n; int rate, ch;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Go() { if (!Boot.Test) return; var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-nokeum"); if (i < 0 || i + 1 >= a.Length) return; path = a[i + 1]; var g = new GameObject("녹음"); DontDestroyOnLoad(g); g.AddComponent<Nokeum>(); }
-    void Awake() { rate = AudioSettings.outputSampleRate; f = File.Create(path); f.Write(new byte[44], 0, 44); }
+    void Awake() { Sfx.nan = (w, v) => { lock (this) if (rate > 0 && ch > 0) File.AppendAllText(path + ".txt", $"{n / 2f / ch / rate:0.00} {w} {v:0.00}\n"); }; rate = AudioSettings.outputSampleRate; f = File.Create(path); f.Write(new byte[44], 0, 44); }
     void LateUpdate() { AudioListener.volume = Boot.Low; foreach (var l in FindObjectsByType<AudioListener>(FindObjectsSortMode.None)) if (l.isActiveAndEnabled && !l.GetComponent<Gwi>()) l.gameObject.AddComponent<Gwi>().to = this; }
     public void Take(float[] d, int c) { lock (this) { if (f == null) return; ch = c; if (buf.Length != d.Length * 2) buf = new byte[d.Length * 2]; for (int i = 0; i < d.Length; i++) { short s = (short)(Mathf.Clamp(d[i] / Boot.Low * .5f, -1, 1) * 32767); buf[i * 2] = (byte)s; buf[i * 2 + 1] = (byte)(s >> 8); } f.Write(buf, 0, buf.Length); n += buf.Length; } }      // 반으로 줄여 적음. 1을 넘어 찌그러지는 데도 보이게
     void OnDestroy() => Stop(); void OnApplicationQuit() => Stop();

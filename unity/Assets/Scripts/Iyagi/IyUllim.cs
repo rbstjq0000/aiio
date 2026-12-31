@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 골이 들어가면 온 동이 같이 와아 하고 집이 쿵쿵 울림. 윗집, 아랫집, 옆 동이 조금씩 늦게 터지고,
 // 발 구르는 데 맞춰 상 위 그릇이 튀고 저금통이 달그락거리고 벽에 건 게 흔들림. 액자는 삐뚤어진 채로 남음
-// 와아는 진짜 경기장 녹음(Audio/Resources/ham/골). 파일을 지우면 계산한 소리로 돌아감
+// 와아는 진짜 경기장 녹음(Audio/Resources/ham/집골). 파일을 지우면 계산한 소리로 돌아감
 [DefaultExecutionOrder(190)]
 public class Ullim : MonoBehaviour
 {
@@ -15,12 +15,8 @@ public class Ullim : MonoBehaviour
     // 발 구르는 때. 처음 1초는 여럿이 한꺼번에 뛰어서 촘촘하고 갈수록 성겨짐
     static (float t, float k)[] bal; static (float t, float k)[] Bal { get { if (bal != null) return bal; var r = new System.Random(11); var o = new List<(float, float)>(); for (int who = 0; who < 6; who++) { float t = .10f + .09f * who + .12f * (float)r.NextDouble(), step = .36f + .05f * (float)r.NextDouble(); int n = who < 3 ? 10 : 6; for (int i = 0; i < n && t < 4.6f; i++) { o.Add((t, (who < 2 ? 1 : .62f) * (1 - .10f * i * (.5f + .5f * (float)r.NextDouble())))); t += step * (.92f + .20f * (float)r.NextDouble()) * (1 + .03f * i); } } o.Sort((a, b) => a.Item1.CompareTo(b.Item1)); return bal = o.ToArray(); } }
 
-    static AudioClip Kung => Sfx.New("울림 쿵쿵", Sec, (t, r) => { float s = 0; foreach (var (a, k) in Bal) { float x = t - a; if (x < 0 || x > .5f) continue; s += k * (Mathf.Sin(6.2832f * (47 * x + 38 * (1 - Mathf.Exp(-x * 34)) / 34)) * Mathf.Exp(-x * 11) + .30f * Mathf.Sin(6.2832f * 96 * x) * Mathf.Exp(-x * 26) + ((float)r.NextDouble() * 2 - 1) * Mathf.Exp(-x * 150) * .16f); } return (float)System.Math.Tanh(s * .85f) * .92f; });
-    // 그릇이 상을 치는 소리랑 저금통 동전
-    static AudioClip Dal => Sfx.New("울림 달그락", Sec, (t, r) => Ping(t, 3, 1700, 3300, 46, .085f, 5) * .55f);
-    static AudioClip Jeo => Sfx.New("울림 동전", Sec, (t, r) => Ping(t, 4, 5200, 3600, 62, .11f, 9) * .34f);
-    static float Ping(float t, int n, float lo, float wide, float fall, float late, int seed) { float s = 0; for (int e = 0; e < Bal.Length; e++) { var (a, k) = Bal[e]; if (k < .5f || t < a || t > a + .32f) continue; for (int i = 0; i < n; i++) { float h = Mathf.Repeat(Mathf.Sin((e * 13.7f + i * 7.3f + seed) * 91.17f) * 4375.5f, 1), g = Mathf.Repeat(h * 57.31f, 1), x = t - a - .012f - late * g; if (x < 0) continue; float f = lo + wide * h; s += k * (.4f + .6f * g) * (Mathf.Sin(6.2832f * f * x) + .45f * Mathf.Sin(6.2832f * f * 1.53f * x)) * Mathf.Exp(-x * fall); } } return s * .5f; }
-    static float low; static AudioClip Chang => Sfx.New("울림 창문", Sec, (t, r) => { float e = 0; foreach (var (a, k) in Bal) { float x = t - a - .02f; if (x > 0 && x < .3f) e += k * Mathf.Exp(-x * 17); } low += ((float)r.NextDouble() * 2 - 1 - low) * .5f; float w = Mathf.Repeat(t * 118, 1) < .35f ? 1 : .25f; return low * w * Mathf.Min(1, e) * .42f; });
+    static AudioClip Kung => Sfx.New("울림 쿵쿵", Sec, (t, r) => { float s = 0; foreach (var (a, k) in Bal) { float x = t - a; if (x < 0 || x > .5f) continue; s += k * (Mathf.Sin(6.2832f * (47 * x + 38 * (1 - Mathf.Exp(-x * 34)) / 34)) * Mathf.Exp(-x * 11) + .30f * Mathf.Sin(6.2832f * 96 * x) * Mathf.Exp(-x * 26)); } return (float)System.Math.Tanh(s * .85f) * .92f; });
+    // 그릇, 동전, 창문 떠는 소리는 계산한 것이 삑삑거리고 지지직거려서 뺌(2026-12-31 사용자). 진짜 녹음을 받으면 넣을 것
 
     public static Ullim Make(List<GameObject> left, Transform cam)
     {
@@ -36,9 +32,9 @@ public class Ullim : MonoBehaviour
     // k는 세기. 온 동 소리는 여러 데서 조금씩 늦게 옴
     public void Go(float k)
     {
-        at = Time.time; next = 0; strong = k > .8f; var real = Sfx.Ham("골"); var wa = real ? real : Iyagi.Hamseong_(); void P(int i, AudioClip c, float v, float pan, float late, float pitch, float cut) { var a = src[i]; a.Stop(); a.clip = c; a.volume = v * k * (real && c == real ? 1.3f : 1); a.panStereo = pan; a.pitch = pitch; if (i > 2) a.GetComponent<AudioLowPassFilter>().cutoffFrequency = cut; a.PlayDelayed(late); }
-        P(0, Kung, .80f, 0, 0, 1, 0); P(1, Dal, .42f, -.15f, 0, 1, 0); P(2, Jeo, .30f, -.35f, 0, 1, 0); P(3, Chang, .34f, .5f, 0, 1, 5000);
-        P(4, wa, .42f, 0, 0, 1.04f, 9000); P(5, wa, .36f, -.3f, .13f, .93f, 900); P(6, wa, .32f, .35f, .24f, 1.0f, 1100); P(7, wa, .27f, .8f, .46f, .97f, 1900); P(8, wa, .20f, -.8f, .82f, .90f, 1400);
+        at = Time.time; next = 0; strong = k > .8f; var real = Sfx.Ham("집골"); void P(int i, AudioClip c, float v, float pan, float late, float pitch, float cut) { var a = src[i]; a.Stop(); a.clip = c; a.volume = v * k; a.panStereo = pan; a.pitch = pitch; if (i > 2) a.GetComponent<AudioLowPassFilter>().cutoffFrequency = cut; a.PlayDelayed(late); }
+        P(0, Kung, real ? .28f : .80f, 0, 0, 1, 0); if (real) { P(1, real, .78f, 0, 0, 1, 0); return; }      // 창밖, 옆 동, 윗집 함성을 미리 섞어 둔 것. 같은 소리를 여러 번 겹쳐 틀면 잡음처럼 뭉개짐
+        var wa = Iyagi.Hamseong_(); P(4, wa, .42f, 0, 0, 1.04f, 9000); P(5, wa, .36f, -.3f, .13f, .93f, 900); P(6, wa, .32f, .35f, .24f, 1.0f, 1100); P(7, wa, .27f, .8f, .46f, .97f, 1900); P(8, wa, .20f, -.8f, .82f, .90f, 1400);
     }
     void LateUpdate()
     {

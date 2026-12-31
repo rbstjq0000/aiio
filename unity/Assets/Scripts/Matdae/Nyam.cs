@@ -49,7 +49,9 @@ public class Nyam : MonoBehaviour
     public void Stop() { load = tug = suck = 0; swallow = -1; moodFace = -1; came = -9; }
 
     void Crumb(Sik k, int n, float v) { var p = Lips + Vector3.down * .012f; Ch.Spray(p, Way * .35f + Vector3.up * .25f * v, .38f * v, n, .0065f, .5f, k.tone, true); }
-    void Snd(string n, float vol, float pitch) { ear.pitch = pitch; ear.PlayOneShot(Sound(n), vol); }
+    // 여럿이 같이 먹으면 씹는 소리가 겹쳐서 지지직거림(2026-12-31 사용자). 이야기에서는 내 소리만 제대로 내고, 남들 것은 작게, 드문드문
+    static float namT; bool Nam => Iyagi.one && Iyagi.me && Iyagi.me.act != me;
+    void Snd(string n, float vol, float pitch) { if (Nam) { if (Mathf.Abs(Time.time - namT) < .55f) return; namT = Time.time; vol *= .30f; } else if (Iyagi.one) vol *= .55f; Sfx.nan?.Invoke("냠 " + n, vol); ear.pitch = pitch; ear.PlayOneShot(Sound(n), vol); }
 
     Vector3 headAt; bool odd;
     void LateUpdate()

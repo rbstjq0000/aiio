@@ -11,7 +11,7 @@ public static class Sfx
     {
         if (!a) return;
         var c = Take(Who(a), name); if (!c && (!made.TryGetValue(name, out c) || !c)) made[name] = c = Make(name);
-        heard?.Invoke(Who(a), name, c.name); a.pitch = pitch; a.PlayOneShot(c, vol);
+        heard?.Invoke(Who(a), name, c.name); nan?.Invoke(name, vol); a.pitch = pitch; a.PlayOneShot(c, vol);
     }
     public static System.Action<string, string, string> heard;      // 시험 때만. 놀이, 부른 이름, 진짜로 난 소리
 
@@ -57,7 +57,8 @@ public static class Sfx
 
     // 물건마다 제 소리를 그 자리에서 만들 때
     public static AudioClip New(string n, float sec, System.Func<float, System.Random, float> f) { if (!made.TryGetValue(n, out var c) || !c) made[n] = c = Fill(n, sec, f); return c; }
-    public static void Play(AudioSource a, AudioClip c, float vol = 1, float pitch = 1) { if (!a) return; a.pitch = pitch; a.PlayOneShot(c, vol); }
+    public static System.Action<string, float> nan;      // 시험 때만. 난 소리 이름이랑 크기
+    public static void Play(AudioSource a, AudioClip c, float vol = 1, float pitch = 1) { if (!a) return; nan?.Invoke(c ? c.name : "없음", vol); a.pitch = pitch; a.PlayOneShot(c, vol); }
 
     static AudioClip Fill(string n, float sec, System.Func<float, System.Random, float> f)
     {
