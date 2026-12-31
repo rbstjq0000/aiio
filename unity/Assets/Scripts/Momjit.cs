@@ -57,10 +57,11 @@ public class Momjit : MonoBehaviour
     static void Spring(ref Vector3 x, ref Vector3 v, Vector3 to, float hz, float d, float dt) { float o = hz * 2 * Mathf.PI; int n = Mathf.CeilToInt(dt * o / .25f); float h = dt / Mathf.Max(1, n); for (int k = 0; k < n; k++) { v += ((to - x) * o * o - 2 * d * o * v) * h; x += v * h; } }
 
     void LateUpdate() => Step(Mathf.Min(Time.deltaTime, .07f));
-    public void Step(float dt)
+    float yaw0; int yawF = -9; public void Step(float dt)
     {
         if (dt <= 0 || folk.hold) { foreach (var a in arms) a.fresh = true; if (folk.hold) return; }
         if (!act) act = GetComponent<Acting>(); var body = transform.rotation; var inv = Quaternion.Inverse(body); var root = transform.position; float sc = transform.lossyScale.x, now = Time.time + seed;
+        float dy = yawF == Time.frameCount - 1 ? Mathf.DeltaAngle(yaw0, transform.eulerAngles.y) : 0; yaw0 = transform.eulerAngles.y; yawF = Time.frameCount; if (Mathf.Abs(dy) > 40) dy = 0;      // 몸이 돈 만큼
         bool both = R(0) > .5f && R(1) > .5f && (Aim(0) - Aim(1)).magnitude < .30f * sc;
         for (int i = 0; i < 2; i++)
         {
@@ -72,7 +73,8 @@ public class Momjit : MonoBehaviour
             {
                 var v = (p - a.p) / dt; if ((p - a.p - a.v * dt).magnitude > .022f + 1.5f * dt && v.magnitude > a.v.magnitude * 1.8f + .5f) { a.off += a.p - p; a.vo += a.v; v = Vector3.zero; a.far = a.off.magnitude; }
                 else { var dv = v - a.v; if (dv.magnitude > .30f) a.vo -= dv * (reach > .9f && v.magnitude < a.v.magnitude ? .40f : .80f); }
-                a.p = p; a.v = v; a.vo = Vector3.ClampMagnitude(a.vo, 4); Spring(ref a.off, ref a.vo, Vector3.zero, 3.2f, .70f, dt); a.off = Vector3.ClampMagnitude(a.off, .75f) * (1 - crisp); if (a.off.magnitude < .008f && a.vo.magnitude < .05f) a.far = 0;
+                a.p = p; a.v = v; if (dy != 0 && reach < 1) a.off += Quaternion.Euler(0, -dy * .32f * (1 - reach), 0) * p - p;      // 몸이 돌면 팔은 한 박자 늦게 따라와서 살짝 지나침
+                a.vo = Vector3.ClampMagnitude(a.vo, 4); Spring(ref a.off, ref a.vo, Vector3.zero, 3.2f, .70f, dt); a.off = Vector3.ClampMagnitude(a.off, .75f) * (1 - crisp); if (a.off.magnitude < .008f && a.vo.magnitude < .05f) a.far = 0;
             }
             var q = p + a.off; float gone = a.far > .05f ? Mathf.Clamp01(a.off.magnitude / a.far) : 0;
             if (gone > 0) { var o_ = new Vector3(q.x, 0, q.z * .6f + .04f); o_ = (o_.magnitude < .03f ? new Vector3(s, 0, .5f) : o_).normalized; q += (o_ * .8f + Vector3.up * .30f) * (a.far * .17f * 4 * gone * (1 - gone)); }

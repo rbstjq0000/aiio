@@ -102,6 +102,16 @@ public class Acting : MonoBehaviour
          if (a.x + b.x > 0) { a.x *= down; b.x *= down; } var go = (a + b) * (reachW > .1f && reachW2 > .1f ? .42f : .9f); go.x = Mathf.Min(go.x, 15); float o = 2.9f * 2 * Mathf.PI; int n = Mathf.CeilToInt(dt * o / .25f); float h = dt / Mathf.Max(1, n);
         for (int k = 0; k < n; k++) { pullV += ((go - pull) * o * o - 2 * .62f * o * pullV) * h; pull += pullV * h; }
     }
+    // ── 등 뒤로는 손이 안 감 ── 손 자리는 세상의 한 점이라 몸이 돌거나 지나쳐 가면 등 뒤에 남음. 그러면 붙잡고 있지 않고 놓음. o는 어깨에서 손 자리까지(몸 기준, x는 바깥쪽이 +)
+    readonly float[] dwi = { 1, 1 }; public static float Ap(Vector3 o)
+    {
+        float h = new Vector2(o.x, o.z).magnitude, a = Mathf.Atan2(o.x, o.z) * Mathf.Rad2Deg, over = a >= 0 ? Mathf.InverseLerp(108, 140, a) : Mathf.InverseLerp(78, 108, -a); return 1 - over * Mathf.InverseLerp(.10f, .17f, h);
+    }
+    void Notda(int i, float dt)
+    {
+        float r = i == 0 ? reachW : reachW2; if (r <= 0) { dwi[i] = 1; return; } var q = Quaternion.Inverse(transform.rotation) * ((i == 0 ? reach : reach2) - au[i].t.position); q.x *= i == 0 ? 1 : -1; float k = Ap(q); dwi[i] = Mathf.MoveTowards(dwi[i], k, dt * 5); if (dwi[i] > .995f) return;
+        if (i == 0) { reachW = r * dwi[i]; float now = reachW; SonmatAp.Dwitda(() => { if (this && reachW == now) reachW = r; }); } else { reachW2 = r * dwi[i]; float now = reachW2; SonmatAp.Dwitda(() => { if (this && reachW2 == now) reachW2 = r; }); }
+    }
     static float Top(int i) => i < 3 ? .9f : i < 15 ? 150 : 1.5f;
     public void Snap(Pose p) { to = p; want = w = 1; fresh = true; }
     public void Off() { want = 0; reachW = reachW2 = 0; lookW = 0; }
@@ -116,7 +126,7 @@ public class Acting : MonoBehaviour
     void LateUpdate() => Step_(Mathf.Min(Time.deltaTime, .05f));
     public void Step_(float dt)
     {
-        w = Mathf.MoveTowards(w, want, dt * 3.2f); if (w <= 0) { fresh = true; if (shrug == 0) for (int i = 0; i < 2; i++) al[i].t.localPosition = al[i].pos; if (reachW > 0 || reachW2 > 0) Arms(); return; }
+        w = Mathf.MoveTowards(w, want, dt * 3.2f); if (w <= 0) { fresh = true; if (shrug == 0) for (int i = 0; i < 2; i++) al[i].t.localPosition = al[i].pos; if (reachW > 0 || reachW2 > 0) { Notda(0, dt); Notda(1, dt); Arms(); } return; }
         foreach (var b in all) b.was = b.t.localRotation; var hipWas = hips.t.localPosition;
         if (fresh) { for (int i = 0; i < N; i++) { x[i] = to.v[i]; vel[i] = 0; } fresh = false; foot[0] = Spot(0); foot[1] = Spot(1); bodyWas = transform.position; footT[0] = footT[1] = 1; }
         else if (dt > 0)
@@ -143,7 +153,8 @@ public class Acting : MonoBehaviour
         {
             if (shrug > 0) au[i].t.position += body * new Vector3(0, .045f * shrug, 0); al[i].t.localPosition = al[i].pos * (1 + .28f * shrug);
             float s = i == 0 ? 1 : -1; int h = 15 + i * 3, f = 27 + i * 3;
-            var at = transform.TransformPoint(new Vector3(x[h] * tall, x[h + 1] * tall + hop, x[h + 2] * tall)); if (i == 0) { if (shake > 0) at += body * new Vector3(Mathf.PerlinNoise(t * 21, 0) - .5f, Mathf.PerlinNoise(0, t * 24) - .5f, Mathf.PerlinNoise(t * 19, 7) - .5f) * shake; at = Vector3.Lerp(at, reach, reachW); } else at = Vector3.Lerp(at, reach2, reachW2);
+            Notda(i, dt); var at = transform.TransformPoint(Quaternion.Euler(0, pull.y * (1 - (i == 0 ? reachW : reachW2)), 0) * new Vector3(x[h] * tall, x[h + 1] * tall + hop, x[h + 2] * tall));      // 어깨가 비틀리면 노는 손도 같이 감
+            if (i == 0) { if (shake > 0) at += body * new Vector3(Mathf.PerlinNoise(t * 21, 0) - .5f, Mathf.PerlinNoise(0, t * 24) - .5f, Mathf.PerlinNoise(t * 19, 7) - .5f) * shake; at = Vector3.Lerp(at, reach, reachW); } else at = Vector3.Lerp(at, reach2, reachW2);
             Lack[i] = Mathf.Max(0, (at - au[i].t.position).magnitude - aU - aF);
             Two(au[i], al[i], aUp[i], aFore[i], aU * (1 + .28f * shrug), aF, at, body * new Vector3(s * x[21 + i], -1, -x[23 + i]), x[25 + i] * s);
             // 발. 뒤꿈치를 들면 발끝으로 버팀

@@ -78,8 +78,8 @@ public class NolMom : MonoBehaviour
     }
     public void Off() { if (!on) return; on = false; Pyo(null); if (shown) { f.Over(null); shown = null; } nyam.Stop(); if (t) { t.bogi = null; t.Kkeugi(); } if (cc) cc.enabled = ccWas; f.hold = false; enabled = false; nol = null; }
 
-    // 자세를 장마다 짬. ieo는 앞 자세에서 이어지는 시간
-    public void Jja(System.Action<Ttwigi.TamNol, float> jja, System.Action<Ttwigi.TamNol, float> mat = null, float ieo = .26f) { if (nol != null && t.tam == nol) { t.Ieo(ieo); nol.jja = jja; nol.mat = mat; nol.age = 0; } else { nol = new Ttwigi.TamNol { jja = jja, mat = mat }; t.Ta(nol); t.Ieo(ieo); } }
+    // 자세를 장마다 짬. 앞 자세가 붙잡고 있던 손발은 놓음(안 놓으면 몸만 돌고 주먹은 허공에 남음). ieo는 앞 자세에서 이어지는 시간
+    public void Jja(System.Action<Ttwigi.TamNol, float> jja, System.Action<Ttwigi.TamNol, float> mat = null, float ieo = .26f) { if (nol != null && t.tam == nol) { t.Ieo(ieo); nol.jja = jja; nol.mat = mat; nol.age = 0; t.Notja(); } else { nol = new Ttwigi.TamNol { jja = jja, mat = mat }; t.Ta(nol); t.Ieo(ieo); } }
     // 그냥 서 있기
     public void Seo(float ieo = .26f) => Jja((q, dt) => { }, null, ieo);
     // 뛰거나 걷기. 어디로(세상 x, z), 질주, 걷기, 점프를 장마다 돌려줌

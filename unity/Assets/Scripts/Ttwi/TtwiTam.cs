@@ -19,6 +19,7 @@ public partial class Ttwigi
         public void Tick(float dt) { if (u < 1) { u = Mathf.Min(1, u + dt / sec); float k = u * u * (3 - 2 * u); at = Vector3.Lerp(from, to, k) + arc * Mathf.Sin(u * Mathf.PI); } else at = to; w = Mathf.MoveTowards(w, want, dt * speed); grip = Mathf.MoveTowards(grip, want > 0 && u > .82f ? hold : 0, dt * (u < .8f ? 22 : 12)); }
     }
 
+    public void Notja() { foreach (var l in limb) l?.Off(); }
     public abstract class Tam
     {
         public Ttwigi t; public float age, nul; public bool over; public float bank = 99;      // over면 걷는 자세 위에 얹음. bank는 그때 옆으로 기우는 각도

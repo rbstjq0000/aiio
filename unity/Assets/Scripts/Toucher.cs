@@ -36,7 +36,7 @@ public class Toucher : MonoBehaviour
     public IEnumerator Go(Vector3 to, float yaw, Vector3? via = null) => Go(to, yaw, via is Vector3 m ? new[] { m } : new Vector3[0]);
     public IEnumerator Go(Vector3 to, float yaw, Vector3[] via)
     {
-        cc.enabled = false; to.y = transform.position.y; float v = 0;
+        cc.enabled = false; to.y = transform.position.y; float v = 0; if (via.Length == 0 && !Gil.Line(transform.position, to)) { var g = Gil.Find(transform.position, to); if (g.Count > 1) { g.RemoveAt(g.Count - 1); via = g.ToArray(); } }      // 상이나 의자를 뚫지 않고 돌아서 감
         foreach (var q in via) { var m = q; m.y = to.y; while ((m - transform.position).magnitude > .12f) { v = Mathf.MoveTowards(v, walk.walkSpeed, 7 * Time.deltaTime); Step(m, v); yield return null; } }
         for (float t = 0; t < 4 && (to - transform.position).magnitude > .012f; t += Time.deltaTime)
         {

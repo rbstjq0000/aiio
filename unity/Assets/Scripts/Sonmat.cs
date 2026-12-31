@@ -190,6 +190,7 @@ public class SonmatAp : MonoBehaviour
     public static void Jaseh(Transform[] l, Transform palm) { Itda(); foreach (var t in l) one.J(t); if (palm) one.pa.Add((palm, palm.localPosition, palm.localRotation)); } readonly List<(Transform t, Vector3 p, Quaternion q)> pa = new List<(Transform, Vector3, Quaternion)>();
     static void Itda() { if (!one) { one = new GameObject("손맞춤 제자리").AddComponent<SonmatAp>(); DontDestroyOnLoad(one.gameObject); } }
     void J(Transform t) => j.Add((t, t.localRotation));
+    static readonly List<System.Action> dw = new List<System.Action>(); public static void Dwitda(System.Action a) { Itda(); dw.Add(a); }      // 이번 장에만 바꿔 둔 값을 다음 장 처음에 되돌림
     void Doro() { for (int i = j.Count - 1; i >= 0; i--) if (j[i].t) j[i].t.localRotation = j[i].was; j.Clear(); foreach (var q in pa) if (q.t) { q.t.localPosition = q.p; q.t.localRotation = q.q; } pa.Clear(); }
-    void Update() { Doro(); for (int i = l.Count - 1; i >= 0; i--) { var q = l[i]; if (q.t && q.t.localPosition == q.put) q.t.localPosition = q.was; } l.Clear(); }
+    void Update() { Doro(); foreach (var a in dw) a(); dw.Clear(); for (int i = l.Count - 1; i >= 0; i--) { var q = l[i]; if (q.t && q.t.localPosition == q.put) q.t.localPosition = q.was; } l.Clear(); }
 }

@@ -44,6 +44,7 @@ public partial class Iyagi
     const float MatW = 1.9f, MatH = 1.35f; readonly List<Transform> mats = new List<Transform>();
     Transform Mat_(int i, Vector3 p, float yaw, float open = 1)
     {
+        float by = Gil.Floor(p, p.y); if (by > -50) p.y = by;      // 내가 스탠드에 올라서 있을 때 깔면 돗자리가 공중에 떴음
         var t = new GameObject("돗자리").transform; left.Add(t.gameObject); t.SetPositionAndRotation(p + Vector3.up * (.012f + .002f * i), Quaternion.Euler(0, yaw, 0)); float k = open; int seed = i * 7; var l = Leaf.Make("자리", Pm("돗자리" + (i % 4 + 1), .35f), Pm("돗자리" + (i % 4 + 1), .35f), 14, 44, (u, v) => { float o = opens.TryGetValue(t, out var q) ? q : 1, len = MatH * o, y = v * MatH, roll = .055f; float wave = .006f * Mathf.PerlinNoise(u * 5 + seed, v * 6) ; if (y <= len) return new Vector3((u - .5f) * MatW, wave, MatH * .5f - y); float a = (y - len) / roll; float r = roll * Mathf.Lerp(1, .45f, Mathf.Clamp01(a / 14)); return new Vector3((u - .5f) * MatW, roll - Mathf.Cos(a) * r, MatH * .5f - len - Mathf.Sin(a) * r); });
         l.transform.SetParent(t, false); opens[t] = k; l.Draw(); mats.Add(t); return t;
     }

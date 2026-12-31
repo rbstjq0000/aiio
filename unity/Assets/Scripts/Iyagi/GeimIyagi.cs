@@ -32,7 +32,7 @@ public partial class Geim
         if (dol != null) StopCoroutine(dol); dol = null; live = true; var a = pad.position; var ra = pad.rotation; Rest(); var e = pad.position; var re = pad.rotation; for (float x = 0; x < .35f; x += dt) { float u = Ease(x / .35f); pad.SetPositionAndRotation(Vector3.Lerp(a, e, u), Quaternion.Slerp(ra, re, u)); Jwi(son, pad, 1 - u * .3f); yield return null; }
         pad.SetPositionAndRotation(e, re); Snd("tok", .3f, .8f); if (son && son.act) son.act.reachW = son.act.reachW2 = 0; live = false; Cord_();
     }
-    IEnumerator Oemgi(Vector3 to, float yaw, float s = .42f) { var a = T.position; var q = T.rotation; to.y = a.y; me.Go(Knee, 3); yield return Over(s, u => T.SetPositionAndRotation(Vector3.Lerp(a, to, Ease(u)), Quaternion.Slerp(q, Quaternion.Euler(0, yaw, 0), Ease(u)))); }
+    IEnumerator Oemgi(Vector3 to, float yaw, float s = .42f) { var a = T.position; var q = T.rotation; to.y = a.y; me.Go(Knee, 3); if (Meolda(to)) { yield return Georeo_(to, yaw); yield break; } yield return Over(s, u => T.SetPositionAndRotation(Vector3.Lerp(a, to, Ease(u)), Quaternion.Slerp(q, Quaternion.Euler(0, yaw, 0), Ease(u)))); }
 
     // ── 화면 깨짐 ── 0.95초마다 잠깐 멀쩡해짐. 그때 때리면 낫고, 딴 때 때리면 딴 모양으로 깨짐
     void Kkae() { broken = true; flash = false; how = (how + 1) % 3; if (!buzz) { float n = 0; buzz = Loop(Sfx.New("화면 지직", .9f, (x, r) => { n += ((float)r.NextDouble() * 2 - 1 - n) * .5f; return .45f * n * (.6f + .4f * Mathf.Sign(Mathf.Sin(x * 6.2832f * 60))) + .20f * Mathf.Sign(Mathf.Sin(x * 6.2832f * 120)); })); buzz.minDistance = 2; } buzz.volume = .20f; buzz.Play(); if (tvs) Sfx.Bip(tvs, 90, 88, .22f, .2f); }
@@ -53,12 +53,12 @@ public partial class Geim
     }
     IEnumerator Tteum() { var c0 = con.localPosition; for (float x = 0; x < .22f; x += dt) { float u = x / .22f; con.localPosition = c0 + new Vector3(0, .010f * Mathf.Sin(u * 9.4f) * (1 - u), 0); con.localRotation = Front * Quaternion.Euler(3 * Mathf.Sin(u * 14) * (1 - u), 0, 0); yield return null; } con.localPosition = c0; con.localRotation = Front; }
 
-    // ── 팩 찾아 꽂기 ── want가 -1이면 아무거나(합본만 빼고)
+    // ── 팩 찾아 꽂기 ── want가 -1이면 아무거나
     IEnumerator Chatgi(int want_)
     {
-        if (slot >= 0 && slot == want_ || want_ < 0 && slot >= 0 && slot != 4) yield break; if (power) yield return Switch(false); if (slot >= 0) { yield return Pull(); yield return Back_(); } bool wrong = Robot && want_ >= 0 && Random.value < .5f; Geim.want = Robot ? Mathf.Max(0, want_) : -1;
-        while (true) { if (pick < 0) pick = 0; if (Robot) pick = want_ < 0 ? 1 : wrong ? (want_ + 1) % N : want_; wrong = false; yield return Choose(); if (pick < 0) continue; if (want_ < 0 ? pick != 4 : pick == want_) break; iy.Banter(want_ < 0 ? "팩 합본" : "팩 " + (son ? son.who : ""), want_ < 0 ? null : son); yield return Back_(); }
-        Geim.want = -1; if (want_ < 0 || Dirt(pick) > .12f) yield return Blow(); yield return Push();
+        if (slot >= 0 && slot == want_ || want_ < 0 && slot >= 0) yield break; if (power) yield return Switch(false); if (slot >= 0) { yield return Pull(); yield return Back_(); } bool wrong = Robot && want_ >= 0 && Random.value < .5f; Geim.want = Robot ? Mathf.Max(0, want_) : -1;
+        while (true) { if (pick < 0) pick = 0; if (Robot) pick = want_ < 0 ? 1 : wrong ? (want_ + 1) % N : want_; wrong = false; yield return Choose(); if (pick < 0) continue; if (want_ < 0 || pick == want_) break; iy.Banter("팩 " + (son ? son.who : ""), son); yield return Back_(); }
+        Geim.want = -1; if (want_ < 0) yield return Blow(); yield return Push();
     }
 
     // ── 처음 틀기 ── 덕배가 때리는 때를 가르쳐 주고, 내가 한 판
@@ -85,7 +85,8 @@ public partial class Geim
     public IEnumerator Sonnim(Baeu b_, int want_)
     {
         son = b_; tries = whack = missed = 0; t.cam.near = 1; if ((son.transform.position - Jari).sqrMagnitude > .01f) son.Go(Jari, 56); me.Go(Knee, 3); yield return Near_(C, .40f, .4f); yield return Chatgi(want_); force = 0; if (!power) yield return Switch(true); else { g.Demo(); Got(); } force = -1; yield return Anchigi(); yield return Oemgi(Yeop, 29);
-        dol = StartCoroutine(Dol(false)); hand = null; yield return W(.75f); if (g is PanHap) yield return Hap_(); else yield return Han(want_ == 3 ? 15 : 14, 3); yield return W(.5f); yield return Nwa(); son.Look((Baeu)null);
+        dol = StartCoroutine(Dol(false)); hand = null; yield return W(.75f); yield return Han(want_ == 1 ? 11 : 9, want_ == 1 ? 1 : 0);      // 깨지는 건 첫 손님 때 한 번만
+        yield return W(.5f); yield return Nwa(); son.Look((Baeu)null);
     }
     // 손님이 자리에 앉음
     IEnumerator Anchigi() { for (float x = 0; x < 4 && son.Going; x += dt) yield return null; if ((son.transform.position - Jari).sqrMagnitude > .02f) son.Put(Jari, 56, true); son.Turn(56); son.Body("밥"); son.Look(Tv); son.Pin(200); }
@@ -99,16 +100,6 @@ public partial class Geim
             if (breaks > 0 && s > next && s < end - 1) { breaks--; yield return Gochi(() => { if (again) return; again = true; iy.Banter("무효 " + son.who, son); s = 0; }); if (again && s == 0) { g.Play(); g.Once(); s = .01f; } next = s + R(2.6f, 3.8f); mal = Mathf.Max(mal, 1.6f); } if (s > end + 6) g.Quit();
         }
         hand = null;
-    }
-    // 합본. 목록을 내려 가며 열어 보는데 자꾸 본 게 나옴
-    IEnumerator Hap_()
-    {
-        var list = (PanHap)g; list.Play(); int first = -1, n = 0; bool ad = false; foreach (var (roll, play) in new[] { (1.3f, 3.6f), (1.2f, 3.0f), (2.6f, 2.8f) })
-        {
-            g = list; now = "합본"; list.open = null; float s = 0; hand = () => { var i = new Pan.In { ad = ad }; if (!ad && (s < roll || (n == 2) != (list.At % 4 == first))) i.move = new Vector2(0, -1); return i; }; while (s < roll + .4f || (n == 2) != (list.At % 4 == first) && n > 0 && s < roll + 2) { yield return null; s += dt; }
-            ad = true; for (float x = 0; x < .5f && list.open == null; x += dt) yield return null; ad = false; string k = list.open ?? "콩콩"; int mod = list.openMod; if (n == 0) first = list.At % 4; now = k; var p = Pan.New(k, 40 + n * 7); p.mod = mod; g = p; Wire(); p.Play(); hand = () => p.Robot(); s = 0; bool broke = n != 1; while (s < play) { yield return null; if (!broken) s += dt; if (broke && s > 1.4f) { broke = false; yield return Gochi(); } } if (n == 2) iy.Banter("합본또"); n++;
-        }
-        for (float x = 0; x < 1.2f; x += dt) yield return null; g = list; now = "합본"; list.Play(); hand = null;
     }
 
     // ── 덕순이 ── 진짜 패드면 그냥 한 판. 안 꽂은 패드면 하는 척만 하고, 내가 뒤에서 외치는 대로 눌러 줌

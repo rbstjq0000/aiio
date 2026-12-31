@@ -68,11 +68,18 @@ public partial class Baeu : MonoBehaviour
     static readonly Acting.Pose Ne = new Acting.Pose().Hip(0, -.315f, -.10f, 76).Back(4, 0, 0, 2, 0, 0).Head(-34).Hand(.13f, .02f, .30f, -.13f, .02f, .30f).Elbow(.3f, .3f, .1f, .1f).Foot(.02f, .035f, -.40f, -.02f, .035f, -.40f).Tip(78, 78);
     public static Acting.Pose Jase_(string s) => s switch { "네발" => Ne, "가리킴" => Acting.Point, "허리손" => Acting.Hips, "숙임" => Acting.Watch, "쪼그림" => Acting.Squat, "만세" => Acting.Cheer, "놀람" => Acting.Shock, "삐짐" => Pal, "보여줌" => Acting.Show, "줍기" => Acting.Pick, "배" => Bae, "전화" => Gwi, "훔쳐봄" => Kkiu, "만짐" => Acting.Pick, "구경" => Jjo, _ => Acting.Stand };
 
+    // 앉으라고 했으면 밑에 진짜 앉을 데가 있나 한 번 재서 맞춤(Anjal). 없으면 바닥에 앉음
+    bool anJ; Vector3 anP, anD; float anS = -1; int anN; void Anneun(float dt)
+    {
+        if (!anJ) { anS = -1; return; } if (anD != default) { var d = Vector3.MoveTowards(default, anD, dt * 1.1f); anD -= d; transform.position += d; anP = transform.position; } if (anS >= 0) folk.seat = folk.sit < .3f ? anS : Mathf.MoveTowards(folk.seat, anS, dt * .5f); var p = transform.position; if ((p - anP).sqrMagnitude < .0036f) return; anP = p; int n = ++anN; string bo = body;
+        anD = default; Anjal.Jae(p, p.y, transform.forward, (h, om) => { if (!this || !folk || n != anN || body != bo || h < -1) return; float sc = transform.lossyScale.x; if (h > .16f) { anD = om; if (om != default) Iyagi.Note($"옮겨 앉음 {who} {bo} {p.x:0.00} {p.z:0.00} {om.x:0.00} {om.z:0.00}"); } if (h > .16f) anS = Mathf.Clamp((h + .075f * folk.HipRest * sc / .58f) / sc, folk.HipRest * .45f, folk.HipRest * 1.0f); else if (bo != "필기") { anS = folk.HipRest * .195f; folk.flat = 1; Iyagi.Note($"앉을 데 없음 {who} {bo} {p.x:0.00} {p.z:0.00} → 바닥"); } });
+    }
+
     // 하고 있는 일. 비우면 그냥 섬
     public System.Action<Baeu, float> keep; float bodyT;
     public void Body(string s)
     {
-        if (body == s) return; bool was = body != ""; if (body is "눕기" or "엎드림") Lay(false); body = s; bodyT = 0; if (folk) { folk.sit = 0; folk.flat = 0; folk.grip[0].w = folk.grip[1].w = 0; } keep = null; if (act && was) act.Off(); if (s == "" || !folk) return;
+        if (body == s) return; bool was = body != ""; if (body is "눕기" or "엎드림") Lay(false); body = s; bodyT = 0; if (folk) { folk.sit = 0; folk.flat = 0; folk.grip[0].w = folk.grip[1].w = 0; } keep = null; anJ = false; if (act && was) act.Off(); if (s == "" || !folk) return; anJ = s is "의자" or "앉기" or "계단" or "필기"; anP = Vector3.one * 999;
         switch (s)
         {
             case "쪼그림": case "숙임": case "전화": case "만짐": case "삐짐": case "허리손": case "구경": case "네발": act?.Go(Jase_(s)); break;
@@ -132,7 +139,7 @@ public partial class Baeu : MonoBehaviour
         if (doT > 0 && (doT -= dt) <= 0 && act) { doing = ""; if (body != "" && Jase_(body) != Acting.Stand) act.Go(Jase_(body)); else act.Off(); }
         if (Tago) { Tan(); BikiTago(dt); return; } if (kkeul != null) { v = 0; folk.sit = 0; kkeul(dt); if (kkeul != null) { Eyes(); return; } }
         folk.say = jit ? 0 : Mathf.MoveTowards(folk.say, sayT > .05f && v < .3f && (!act || act.want < .5f) ? 1 : 0, dt * 5); if (Bikida(dt)) { Eyes(); return; } if (follow) Tail(dt); if (Going) Move(dt); else if (!mine || cc && !cc.enabled) { v = Mathf.MoveTowards(v, 0, dt * 9); folk.speed = v; Turning(dt); Geodit(dt); } if (!Going) backT = 0; folk.backward = backT > 0 || gT > 0 && gBack;
-        folk.sit = Mathf.MoveTowards(folk.sit, body is "의자" or "계단" or "앉기" or "필기" or "뻗고" ? 1 : 0, dt * 2.2f); keep?.Invoke(this, dt); Eyes();
+        folk.sit = Mathf.MoveTowards(folk.sit, body is "의자" or "계단" or "앉기" or "필기" or "뻗고" ? 1 : 0, dt * 2.2f); Anneun(dt); keep?.Invoke(this, dt); Eyes();
     }
 
     void Tail(float dt)
@@ -187,10 +194,10 @@ public partial class Baeu : MonoBehaviour
     }
     float Height(Vector3 p) { float y = Gil.Floor(p, p.y); return y > -50 ? y : p.y; }
 
-    void Turning(float dt)
+    float yv; void Turning(float dt)
     {
-        if (turnTo is not float y) return; float d = Mathf.DeltaAngle(transform.eulerAngles.y, y); if (Mathf.Abs(d) < 1) { turnTo = null; return; } if (folk.sit > .5f || body is "눕기" or "엎드림") { turnTo = null; return; }
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0, y, 0), Mathf.Min(330, 60 + Mathf.Abs(d) * 5) * dt); if (Mathf.Abs(d) > 14 && (!act || act.w < .2f)) folk.speed = .55f;      // 제자리에서 발을 떼며 돌아섬
+        if (turnTo is not float y) { yv = 0; return; } float d = Mathf.DeltaAngle(transform.eulerAngles.y, y); if (Mathf.Abs(d) < 1) { turnTo = null; return; } if (folk.sit > .5f || body is "눕기" or "엎드림") { turnTo = null; return; }
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0, y, 0), (yv = Mathf.Min(Mathf.MoveTowards(yv, 330, dt * 1300), 45 + Mathf.Abs(d) * 5)) * dt); if (Mathf.Abs(d) > 14 && (!act || act.w < .2f)) folk.speed = .55f;      // 제자리에서 발을 떼며 돌아섬
     }
     void Face_(Vector3 d, float dt) { d.y = 0; if (d.sqrMagnitude < .01f) return; float y = Quaternion.LookRotation(d).eulerAngles.y; turnTo = y; Turning(dt); turnTo = null; }
 

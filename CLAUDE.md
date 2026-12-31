@@ -112,6 +112,10 @@
 - 물건을 손에 들렸으면 멀리서 본 사진으로 넘기지 말고 코앞 사진을 볼 것
 - 새로 쥐는 자세를 짤 때 쓰는 것: 자루 쥐기 `Jwin.cs`, 양손 겹칠 때 비키기 `Kkida.cs`, 집 물건 잡기 `JipSon.cs`(`Daegi`는 손바닥 자리랑 방향까지), 손에 든 물건이 늦게 따라가기 `DwiTtara.cs`, 책상 놀이 `Chaeksang.cs`
 - 냉장고랑 보리차 유리병(2026-12-31)은 `Naengjang.cs`, 유리는 `Resources/Baeu/Yuribyeong.shader`(병 속을 지나는 빛을 따라가서 뒤가 휘어 보임). 병 옆모습은 두 파일에 똑같이 적혀 있으니 같이 고칠 것. 병만 사진으로 보기 `./shot.sh byeong <나갈파일.png>`. 처음 것은 "걍 플라스틱병같애"라고 퇴짜: 추억 물건은 그때 진짜 사진을 크게 띄워 비율부터 재고 나란히 놓고 볼 것
+- 몸으로 안 되는 동작은 바탕에서 막음(2026-12-31 사용자: "몸만돌아가고 팔은 그대로", "투명의자", "상을 뚫고 지나가거나"). 손 자리가 등 뒤로 가면 놓음(`Acting.Ap`, 순서대로 `Acting`이랑 `FolkAnim.grip` 둘 다), 몸이 돌면 팔이 한 박자 늦게 따라옴(`Momjit`), 앉으라고 하면 밑에 진짜 앉을 데가 있나 재서 높이를 맞추거나 옮겨 앉거나 바닥에 앉음(`Iyagi/Anjal.cs`), 걸어가는 자리에 상이 있으면 돌아서 감(`Toucher.Go`)
+- **사람 몸을 `Lerp`로 미끄러뜨려 옮기지 말 것.** 60cm가 넘거나 사이에 뭐가 있으면 `t.Go`로 걷게 하기(`ChJip`의 `Meolda`, `Georeo_`를 볼 것)
+- 이상한 자세 찾기는 시험에 `-gwanjae 폴더`: 손 남음, 팔 굳음, 허공 앉기, 엉덩이 파묻힘, 물건 속이 초랑 사진으로 남음(`Gwanjae.cs`, `Jarijae.cs`. 물건 속 .95m 넘는 건 자기 몸이라 무시). `-ppalli 24`를 붙이면 네 배쯤 빨리 돎
+- 팩 불기랑 게임기 때리기는 처음 두 번만 나오고 그다음엔 바로 켜짐(사용자: "계속 나오니까 별로임"). 팩은 넷
 
 ### 놀이터 몸놀림 (2026-12-30 사용자: "파크루같은 액션", "부드럽고 실제같은 액션으로")
 - 매달려 건너기, 구름사다리 위로 올라가기, 정글짐, 철봉, 목봉, 넘기, 뺑뺑이, 그네. 코드는 `Ttwi/TtwiTam.cs`(바탕)랑 `Tam*.cs`, 기구에서 손발이 닿는 자리는 `Gigu.cs`, 애들이 알아서 노는 것은 `NolAe.cs`. 얼음땡 놀이터에서도 됨
@@ -140,7 +144,7 @@
 - 작은 상호작용은 `Jit.cs`(초인종, 냉장고, TV 같은 것)랑 `JitSang.cs`(컵떡볶이, 떡꼬치, 슬러시, 비디오). 놓는 건 `BuildPlaces.Do(kind, word, 자리, 설 자리, ...)`. 문방구 물건 사기는 `Jeom.cs`, 까먹기는 `Meok.cs`, 병아리 `Byeong.cs`, 뽑기 `Ppop.cs`, 주머니 `Pocket.cs`(G), 빈 병도 여기
 - 놀이터 기구는 `ChNol.cs`, `ChNol2.cs`, 풀이랑 벌레는 `ChPul.cs`. 바탕은 `Ch.cs`: `Ride`(앉기), `Astride`(걸터앉기), `Shot`(옆에서 보기), `Goal`이랑 `Beat`(동네 애들 기록), `Tumble`(넘어지기). 모델은 `chu.py`의 `chua`, `chub`, `chuc`. 다른 장소 것은 `ChStub.cs`에 빈 자리만 있음
 - 몸이 닿는 물건은 시험에 `-clip`을 붙여 뚫는지 잼(`Tulko.cs`). `뚫음 물건: 부위 깊이(시간%)`이 적히고 뚫는 순간 사진이 남음. 움직이는 물건은 `LateUpdate`에서 돌려야 몸이랑 한 프레임씩 안 어긋남. 움직이는 그림은 `-cap 장`
-- 집 게임팩 게임기는 `ChJip.cs`의 `Geim`(팩 고르기, 불기, 꽂기, 깨진 화면, 앉아서 하기). 게임은 `Scripts/Orak/`의 `PanKong`(콩콩이), `PanSeo`(서커스), `PanTaeng`(탱크), `PanOri`(오리), `PanHap`(999 합본. 네 게임을 `mod`로 이름만 바꾼 것). 글자판은 `labels9.py`(pan.png), 팩 그림은 `labels12.py`(packs.png). 달리기 단추는 `Pad.Dash`. 시험은 `-which jit -in Jip -at 게임기 -pack 0~4 -sec 초`
+- 집 게임팩 게임기는 `ChJip.cs`의 `Geim`(팩 고르기, 불기, 꽂기, 깨진 화면, 앉아서 하기). 게임은 `Scripts/Orak/`의 `PanKong`(콩콩이), `PanSeo`(서커스), `PanTaeng`(탱크), `PanOri`(오리). 글자판은 `labels9.py`(pan.png), 팩 그림은 `labels12.py`(packs.png). 달리기 단추는 `Pad.Dash`. 시험은 `-which jit -in Jip -at 게임기 -pack 0~3 -sec 초`
 - 문방구랑 상가에 새로 넣은 것은 `ChSang.cs`(사는 자리: 과자 진열대 `Jinyeol`, 종이 뽑기판 `Ppopgi`, 콩알탄이랑 비눗방울 상자 `Sangja`. 바탕 `Gage`가 동전 내기랑 주인 말). 사서 노는 건 `Meok`의 나머지 반쪽: `MeokMun.cs`(콩알탄, 비눗방울 `Bubbles`, 왕로봇, 뿡뿡탄 냄새 반응), `MeokGwa.cs`(과자 봉지 `Bong`, 스티커 열두 장, 과자마다 하는 짓). 물건 번호랑 값은 `Purse`(11 콩알탄, 12 비눗방울, 13 왕로봇, 14~19 과자). 그림은 `labels13.py`(jang.png)
 - 뽑기판은 백 장이 미리 섞여 있고 뜯은 자리가 저장됨(`뽑기씨앗`, `뽑기뜯음`). 과자에서 나온 스티커는 `Purse.stick`에 모임. 집에 붙일 데 만들 때 이걸 쓸 것
 - 주머니 물건 시험: `-which bag -item 번호 -in 장면 [-sit 평상에 앉아서] [-cap 장 -only 단계 -dist 거리 -yaw 각도]`. 뽑기 등수 정하기는 `-which jit -in Mun -at "종이 뽑기" -prize 0~4`. 길목 뒤쪽만은 `-which tour -from 99 -start Mun -road 13`

@@ -4,7 +4,7 @@ using UnityEngine;
 // 뼈 축이 어디를 보든 상관없게, 전부 몸 기준(앞 z, 위 y, 옆 x)으로 돌리고 뼈에 맞춰 넣음
 public partial class FolkAnim : MonoBehaviour
 {
-    public float speed;            // 지금 걷는 빠르기. Walker가 넣어 줌
+    readonly float[] dwi = { 1, 1 }; public float speed;            // 지금 걷는 빠르기. Walker가 넣어 줌
     public float seed;
     public float stoop;            // 등 굽은 정도
     public bool hold;              // 앞에 두 손을 포갬. 모델이 이미 그 자세라 팔을 안 흔듦
@@ -221,7 +221,7 @@ public partial class FolkAnim : MonoBehaviour
             if (Mathf.Abs(y - lastY) < .3f) climb += lastY - y; climb *= Mathf.Exp(-11 * dt);
         }
         lastSpeed = speed; lastYaw = yawNow; lastY = y;
-        float surgeX = surge.To(push * 1.5f, 1.7f, .42f, dt), bankX = bank.To(Mathf.Clamp(-rate * .035f, -12, 12), 2, .5f, dt), twistX = twist.To(Mathf.Clamp(-rate * .05f, -20, 20), 2.2f, .5f, dt);
+        float surgeX = surge.To(push * 1.5f, 1.7f, .42f, dt), bankX = bank.To(Mathf.Clamp(-rate * .035f, -12, 12), 2, .5f, dt), twistX = twist.To(Mathf.Clamp(rate * Mathf.Lerp(.055f, -.05f, Mathf.InverseLerp(.6f, 1.1f, speed)), -20, 20), 2.6f, .6f, dt);      // 제자리에서 돌 땐 어깨가 먼저, 걸을 땐 엉덩이가 먼저
 
         // 투스텝에서 몸 높이. 뒤로 갈수록 한 박자씩 늦은 값
         float Rise(float late) => HopBody.Evaluate(Mathf.Repeat(turn * 2 - late, 1));
@@ -244,7 +244,8 @@ public partial class FolkAnim : MonoBehaviour
         float rollA = -sway * 1.4f * idle + Mathf.Lerp(-over * 2.6f, Swing(late1) * 6, skip) * walk + bankX * .5f, rollB = -sway * 1.2f * idle + Mathf.Lerp(-Mathf.Cos(phase - .70f * Mathf.PI) * 2.6f, Swing(late2) * 6, skip) * walk + bankX * .5f;
         if (run > 0) { bendA = Mathf.Lerp(bendA, 9 + lean * .5f, run * walk); bendB = Mathf.Lerp(bendB, 8 + lean * .5f, run * walk); yawA = Mathf.Lerp(yawA, s * 9, run * walk); yawB = Mathf.Lerp(yawB, s * 15, run * walk); }
         bendA += crouch * 60; bendB += crouch * 40;
-        // 손을 뻗으면 몸도 따라감
+        // 손을 뻗으면 몸도 따라감. 등 뒤에 남은 자리는 놓음(Acting.Ap)
+        for (int i = 0; i < 2; i++) { var g = grip[i]; if (g.w <= 0) { dwi[i] = 1; continue; } var o = Quaternion.Inverse(transform.rotation) * (g.at - armU[i].t.position); o.x *= i == 0 ? 1 : -1; dwi[i] = Mathf.MoveTowards(dwi[i], Acting.Ap(o), dt * 5); if (dwi[i] > .995f) continue; float r = g.w, put = g.w = r * dwi[i]; SonmatAp.Dwitda(() => { if (g.w == put) g.w = r; }); }
         var pl = Vector3.zero; for (int i = 0; i < 2; i++) if (grip[i].w > 0) pl += Acting.Follow(transform.InverseTransformPoint(grip[i].at), i == 0 ? 1 : -1) * grip[i].w * .7f; pl *= 1 - .9f * sit; pl.x *= 1 - Mathf.Clamp01((stoop + lean) / 34f); pull = dt > 0 ? Vector3.Lerp(pull, pl, 1 - Mathf.Exp(-9 * dt)) : pl; bendA += pull.x * .45f; bendB += pull.x * .55f; yawA += pull.y * .45f; yawB += pull.y * .55f; rollA += pull.z * .4f; rollB += pull.z * .6f;
         Turn(spine, bendA, yawA, rollA);
         Turn(chest, bendB, yawB, rollB);
