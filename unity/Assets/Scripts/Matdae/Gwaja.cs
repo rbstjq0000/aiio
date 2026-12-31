@@ -14,7 +14,7 @@ public class Gwaja : Undong
     static readonly Nyam.Sik Gwa = new Nyam.Sik { n = 3, beat = .21f, jaw = .75f, hard = .8f, vol = .5f, land = "와작", chew = "바삭", after = -1, crumb = 7, tone = new Color(.88f, .64f, .32f) };
     const float Z0 = 3.1f, Kan = .64f, Ap = .178f, Kkeun_ = .130f, Deol = .22f;      // 선 줄, 애들 사이, 과자까지 앞으로, 뜯기는 만큼, 이만큼 남으면 마저 다 들어감
     static readonly int[] Who = { 0, 1, 3, 5 }, Dwi = { 2, 6, 7, 4, 8, 9 };      // 화면 왼쪽부터 나, 덕배, 지혜, 동수. 뒤에서 구경하는 애들
-    static AudioClip Ting => Sfx.New("줄 팅", .4f, (t, r) => Mathf.Sin(6.2832f * (150 + 40 * Mathf.Exp(-t * 20)) * t) * .35f * Mathf.Exp(-t * 11)); static AudioClip Kkik => Sfx.New("줄 끼익", .16f, (t, r) => (Mathf.Sin(6.2832f * (310 + 90 * t) * t) * .12f + ((float)r.NextDouble() - .5f) * .16f) * Mathf.Sin(Mathf.Clamp01(t / .16f) * 3.1416f));
+    static AudioClip Ting => Sfx.New("줄 팅", .4f, (t, r) => Mathf.Sin(6.2832f * (150 + 40 * Mathf.Exp(-t * 20)) * t) * .35f * Mathf.Exp(-t * 11)); static float kkT; static AudioClip Kkik => Sfx.Jin("creak") is var gc && gc ? gc : Sfx.New("줄 끼익", .16f, (t, r) => (Mathf.Sin(6.2832f * (310 + 90 * t) * t) * .12f + ((float)r.NextDouble() - .5f) * .16f) * Mathf.Sin(Mathf.Clamp01(t / .16f) * 3.1416f));
 
     // 과자 모양. 점으로 나눠 두고 점마다 먹었나를 앎. p는 매단 데서 본 자리(미터), dda는 이만큼 가까우면 이어진 것, tu는 두께 반, mu는 이만큼 가까우면 물림, han은 한입, top은 실 묶인 데
     class Mo { public string n; public float keu, dda, tu, mu, han, top, low, base_; public Vector2[] p; public Vector3 at; public Quaternion turn = Quaternion.identity; }
@@ -122,7 +122,7 @@ public class Gwaja : Undong
         {
             // 물고 당기기. 갈수록 뻑뻑함
             e.mulT += dt; e.raw = Mathf.Max(-.04f, e.raw - d.y + dt * .02f); e.sok = Mathf.Lerp(e.sok, Mathf.Max(0, -d.y / dt), 1 - Mathf.Exp(-dt / .045f)); e.w.x = Mathf.Clamp(e.w.x + d.x * .3f, -.20f, .20f); e.dang = e.raw < 0 ? e.raw * .4f : .178f * (1 - Mathf.Exp(-e.raw / .37f)); e.h = new Vector2(e.w.x, e.h0 - e.dang);
-            if (e.dang > .02f && e.dang < Kkeun_ && Random.value < dt * (6 + 26 * e.sok)) Sfx.Play(e.m.Ear, Kkik, .16f, R(1.0f, 1.2f) + e.dang * 3); if (!jwi && e.mulT > .12f) Noa(e, .4f); else if (e.dang > Kkeun_) Tteut(e); else if (e.mulT > 2.6f) { Noa(e, 1); e.si = .35f; if (e == Na) Snd("creak", .2f, 1.8f); }
+            if (e.dang > .02f && e.dang < Kkeun_ && Mathf.Abs(Time.time - kkT) > .7f && Random.value < dt * (6 + 26 * e.sok)) { kkT = Time.time; Sfx.Play(e.m.Ear, Kkik, .16f, R(1.0f, 1.2f) + e.dang * 3); } if (!jwi && e.mulT > .12f) Noa(e, .4f); else if (e.dang > Kkeun_) Tteut(e); else if (e.mulT > 2.6f) { Noa(e, 1); e.si = .35f; if (e == Na) Snd("creak", .2f, 1.8f); }
         }
         else
         {

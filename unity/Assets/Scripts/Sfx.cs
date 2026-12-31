@@ -10,7 +10,7 @@ public static class Sfx
     public static void Play(AudioSource a, string name, float vol = 1, float pitch = 1)
     {
         if (!a) return;
-        var c = Take(Who(a), name); if (!c && (!made.TryGetValue(name, out c) || !c)) made[name] = c = Make(name);
+        var c = name == "clap" ? Nae() : name == "coin" ? Jin(name) : null; if (!c) c = Take(Who(a), name); if (!c) c = Jin(name); if (!c && (!made.TryGetValue(name, out c) || !c)) made[name] = c = Make(name);
         heard?.Invoke(Who(a), name, c.name); nan?.Invoke(name, vol); a.pitch = pitch; a.PlayOneShot(c, vol);
     }
     public static System.Action<string, string, string> heard;      // 시험 때만. 놀이, 부른 이름, 진짜로 난 소리
@@ -33,6 +33,9 @@ public static class Sfx
         if (!who.TryGetValue(a, out var g)) { g = ""; foreach (var m in a.GetComponents<MonoBehaviour>()) if (m && Kits(m.GetType().Name).Count > 0) { g = m.GetType().Name; break; } who[a] = g; }
         return g == "Ddak" && a.TryGetComponent<Ddak>(out var d) && d.rubber ? "Gomu" : g;
     }
+    // 진짜로 녹음한 것(sori/jin). 놀이마다 따로 만든 소리가 없으면 계산한 것보다 이걸 먼저 씀. 받은 데는 docs/소리출처.md
+    static readonly Dictionary<string, string> gat = new Dictionary<string, string> { { "hwik", "whoosh" }, { "chal", "slap" }, { "flap", "sarak" }, { "tagak", "tok" } };
+    public static AudioClip Jin(string n) { if (Boot.Test && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-hamoff") > 0) return null; return Take("jin", gat.TryGetValue(n, out var g) ? g : n); }
     static AudioClip Take(string game, string name)      // 바로 앞에 난 것은 빼고 고름
     {
         if (game == "" || !Kits(game).TryGetValue(name, out var k)) return null;
