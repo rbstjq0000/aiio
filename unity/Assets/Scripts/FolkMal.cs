@@ -17,6 +17,7 @@ public partial class FolkAnim
 
     // 뼈 여덟 개(골반, 허리, 가슴, 머리, 오른팔 위아래, 왼팔 위아래)랑 처음 각도
     Vector3[] jAt; public void Ppyeo(out Transform[] t, out Quaternion[] r, out Vector3[] at) { Bind(); at = jAt; var b = new[] { hips, spine, chest, head, armU[0], armL[0], armU[1], armL[1] }; t = System.Array.ConvertAll(b, x => x.t); r = System.Array.ConvertAll(b, x => x.rest); }
+    public void Palbang(int i, out Vector3 u, out Vector3 f) { Bind(); u = upDir[i]; f = foreDir[i]; }      // 처음 자세에서 위팔이랑 아래팔이 보는 쪽
     // 사람이 만든 동작에서 한쪽 팔이 가는 쪽만 꺼냄(몸 기준). flip이면 반대쪽 팔 것을 뒤집어서
     Jase rj; public void Clip(string n, float sec, int i, bool flip, out Vector3 u, out Vector3 f)
     {

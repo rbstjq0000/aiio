@@ -22,13 +22,20 @@ public class Jase
 
 public class Dongjak
 {
-    public float time, pace; Jase[] f;      // 한 번 도는 시간, 제자리에서 뛰는 원래 빠르기(다리 길이/초)
+    public float time, pace; Jase[] f; public int Jang => f.Length - 1;      // 한 번 도는 시간, 제자리에서 뛰는 원래 빠르기(다리 길이/초)
     static Dictionary<string, Dongjak> all;
+    static string Geul()
+    {
+#if DEVELOPMENT_BUILD || MAKCHA_TEST
+        var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-dongjak"); if (i > 0) return System.IO.File.ReadAllText(a[i + 1]);      // 다시 안 뽑고 새 동작을 볼 때
+#endif
+        return Resources.Load<TextAsset>("dongjak").text;
+    }
     public static Dongjak Get(string n)
     {
         if (all == null)
         {
-            all = new Dictionary<string, Dongjak>(); var L = Resources.Load<TextAsset>("dongjak").text.Split('\n'); int i = 0; float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
+            all = new Dictionary<string, Dongjak>(); var L = Geul().Split('\n'); int i = 0; float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
             while (i < L.Length && L[i].Length > 1)
             {
                 var h = L[i++].Split(' '); int k = int.Parse(h[1]); var d = new Dongjak { time = F(h[2]), pace = F(h[3]), f = new Jase[k] };
@@ -40,7 +47,7 @@ public class Dongjak
                 all[h[0]] = d;
             }
         }
-        return all[n];
+        return all.TryGetValue(n, out var q) ? q : null;
     }
     public Jase Loop(float u, Jase to) => At(Mathf.Repeat(u, 1) * (f.Length - 1), to);
     // n번째 장. 사이는 이어 줌

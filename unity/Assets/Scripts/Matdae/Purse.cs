@@ -14,8 +14,12 @@ public static class Purse
     // 여태 넣은 골. 새 공은 열 골 넣은 애한테만 팜
     static int goals = -1; public static int Goals { get { if (goals < 0) goals = memo ? 0 : PlayerPrefs.GetInt("골", 0); return goals; } } public static void Goal_() { goals = Goals + 1; if (!memo) { PlayerPrefs.SetInt("골", goals); PlayerPrefs.Save(); } }
     public static void Unstick(int k) { Load(); stick[k] = Mathf.Max(0, stick[k] - 1); Save(); }
-    public static bool Stick(int k) { Load(); bool fresh = stick[k]++ == 0; Save(); return fresh; }
+    public static bool Stick(int k) { Load(); bool fresh = stick[k]++ == 0; Dogam.Jeok("스티커", k.ToString()); Save(); return fresh; }
     static int won = -1; static readonly int[] have = new int[Kinds]; public static readonly int[] bottle = new int[2]; public static int chick = -1, tape = -1; public static bool wound = true, seen; public static bool ring; public static bool memo; public static event System.Action Changed;
+    // 저장 칸에 넣을 글 한 줄로 묶고, 다시 풂. 돈은 따로 적음
+    public static string Mukgi() { Load(); var l = new List<int>(have); l.AddRange(bottle); l.AddRange(stick); l.AddRange(new[] { chick, ring ? 1 : 0, tape, wound ? 1 : 0, seen ? 1 : 0, kong, soap }); return Kinds + "/" + string.Join(",", l); }
+    public static void Pulgi(string s) { if (s == "") return; Load(); int c = s.IndexOf('/'); if (c < 0 || !int.TryParse(s.Substring(0, c), out int kinds)) return; var q = System.Array.ConvertAll(s.Substring(c + 1).Split(','), int.Parse); if (q.Length < kinds + 21) return; for (int i = 0; i < Kinds; i++) have[i] = i < kinds ? q[i] : 0; int k = kinds; for (int i = 0; i < 2; i++) bottle[i] = q[k++]; for (int i = 0; i < 12; i++) stick[i] = q[k++]; chick = q[k++]; ring = q[k++] == 1; tape = q[k++]; wound = q[k++] == 1; seen = q[k++] == 1; kong = q[k++]; soap = q[k++]; Save(); }
+    public static void Biugi() => Pulgi("0/" + string.Join(",", new int[14]) + ",-1,0,-1,1,0,0,0");      // 처음부터 할 때
     public static void Changed_() => Changed?.Invoke();
     static void Load() { if (won >= 0) return; won = memo ? 3000 : PlayerPrefs.GetInt("용돈", 1000); if (memo) return; for (int i = 0; i < Kinds; i++) have[i] = PlayerPrefs.GetInt("물건" + i, 0); for (int i = 0; i < 2; i++) bottle[i] = PlayerPrefs.GetInt("병" + i, 0); chick = PlayerPrefs.GetInt("병아리", -1); ring = PlayerPrefs.GetInt("반지낌", 0) == 1; tape = PlayerPrefs.GetInt("비디오", -1); wound = PlayerPrefs.GetInt("감음", 1) == 1; seen = PlayerPrefs.GetInt("봤음", 0) == 1; kong = PlayerPrefs.GetInt("콩알", 0); soap = PlayerPrefs.GetInt("비눗물", 0); for (int i = 0; i < 12; i++) stick[i] = PlayerPrefs.GetInt("스티커" + i, 0); }
     static void Save() { Changed?.Invoke(); if (memo) return; PlayerPrefs.SetInt("용돈", won); for (int i = 0; i < Kinds; i++) PlayerPrefs.SetInt("물건" + i, have[i]); for (int i = 0; i < 2; i++) PlayerPrefs.SetInt("병" + i, bottle[i]); PlayerPrefs.SetInt("병아리", chick); PlayerPrefs.SetInt("반지낌", ring ? 1 : 0); PlayerPrefs.SetInt("비디오", tape); PlayerPrefs.SetInt("감음", wound ? 1 : 0); PlayerPrefs.SetInt("봤음", seen ? 1 : 0); PlayerPrefs.SetInt("콩알", kong); PlayerPrefs.SetInt("비눗물", soap); for (int i = 0; i < 12; i++) PlayerPrefs.SetInt("스티커" + i, stick[i]); PlayerPrefs.Save(); }
@@ -26,7 +30,7 @@ public static class Purse
     // 빌린 비디오. -1이면 없음. 되감았는지도 적어 둠
     public static void Tape(int k, bool w) { Load(); if (k != tape) seen = false; tape = k; wound = w; Save(); }
     public static int Won { get { Load(); return won; } } public static void Money(int d) { Load(); won = Mathf.Max(0, won + d); Save(); }
-    public static int Have(int k) { Load(); return have[k]; } public static void Give(int k, int d) { Load(); have[k] = Mathf.Max(0, have[k] + d); Save(); }
+    public static int Have(int k) { Load(); return have[k]; } public static void Give(int k, int d) { Load(); have[k] = Mathf.Max(0, have[k] + d); if (d > 0) Dogam.Jeok("물건", Names[k]); Save(); }
     public static int All { get { Load(); int n = 0; foreach (int h in have) n += h; return n; } }
     public static int Bottles { get { Load(); return bottle[0] + bottle[1]; } } public static int Worth => bottle[0] * 40 + bottle[1] * 50; public static void Bottle(int k) { Load(); bottle[k]++; Save(); } public static int Sell() { Load(); int w = Worth; bottle[0] = bottle[1] = 0; won += w; Save(); return w; }
     public static void Chick(int c) { Load(); chick = c; Save(); } public static void Ring(bool on) { Load(); ring = on; Save(); } public static string Write(int n) => n.ToString("#,0") + "원";

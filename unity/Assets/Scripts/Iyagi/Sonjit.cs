@@ -142,9 +142,25 @@ public class Sonjit : MonoBehaviour
         if (!ready) return; if (hanson) { side = 0; q = q switch { "으쓱" => "한손으쓱", "두손설명" => "설명", "팔짱" or "뒷짐" or "허리손" => "한손허리", "귀막" or "휘저음" => "한숨", _ => q }; }      // 왼손에 뭘 들고 있음
         int s = side >= 0 ? side : Random.value < .72f ? 0 : 1; if (to is Vector3 w && side < 0) { var d = transform.InverseTransformPoint(w); if (Mathf.Abs(d.x) > .15f) s = d.x > 0 ? 0 : 1; }
         if (q is "끄덕" or "도리" or "갸웃") { n = q; nt = 0; ns = s; nT = q == "끄덕" ? .36f * (Random.value < .55f ? 2 : 1) : q == "도리" ? 1.0f : Mathf.Max(.9f, sec); return; }
+        if (q is "팔짱" or "허리손") { folk.Dong("Idle_FoldArms_Loop", sec > 0 ? sec : Random.Range(4f, 7f), Random.value); return; }
         if (Beo.TryGetValue(q, out var l)) { p = q; pt = 0; ps = s; pT = sec > 0 ? sec : Random.Range(l.x, l.y); return; }
-        if (!Len.TryGetValue(q, out float T)) return; g = q; gt = 0; gs = s; aim = to; gT = q is "설명" or "두손설명" && sec > 0 ? Mathf.Clamp(sec, 1.1f, 3.2f) : T * Random.Range(.92f, 1.10f); if (!NoArm.Contains(q) && Two.Contains(p)) p = "";
+        if (Bada(q, sec)) return; if (!Len.TryGetValue(q, out float T)) return; g = q; gt = 0; gs = s; aim = to; gT = q is "설명" or "두손설명" && sec > 0 ? Mathf.Clamp(sec, 1.1f, 3.2f) : T * Random.Range(.92f, 1.10f); if (!NoArm.Contains(q) && Two.Contains(p)) p = "";
     }
+    // 팔을 계산해서 드는 손짓은 팔꿈치가 꺾여 보여서(2026-12-31 사용자) 사람이 만든 동작으로 바꿔 침. 손이 얼굴이나 배에 닿는 것만 그대로 둠
+    bool Bada(string q, float sec)
+    {
+        switch (q)
+        {
+            case "설명": case "두손설명": case "세기": case "크게": case "으쓱": case "한손으쓱": case "나": case "주먹": case "콩콩": case "움찔": Mal(sec > 0 ? sec : 1.6f, .95f); return true;
+            case "너": Mal(sec > 0 ? sec : 1.3f, .7f); return true;
+            case "가리킴": case "내밀기": case "이리와": case "가자": folk.Dong("Interact", 1.15f, .06f, .95f, false, 1.15f); return true;
+            case "손사래": case "휘저음": case "귀찮": Play("도리"); return true;
+            case "이마": Play("한숨"); return true; case "코": Play("머리긁"); return true; case "비밀": Play("갸웃"); return true;      // 손끝이 허공에 떠 보여서 뺌
+        }
+        return false;
+    }
+    void Mal(float sec, float w) { if (!hanson && !(b && (b.Holds(0) || b.Holds(1)))) folk.Dong("Idle_Talking_Loop", Mathf.Clamp(sec, 1.1f, 6), Random.value, w, false, b && b.big ? .9f : Random.Range(1.0f, 1.2f)); }
+
     // 누구한테 말하나
     public void To(Vector3? w) { toP = w; if (g is "너" or "이리와") aim = w; }
     // 누가 툭 치거나 밀었음. d는 밀린 쪽
@@ -157,15 +173,15 @@ public class Sonjit : MonoBehaviour
         (@"^(응|어|그래|맞아|알았어|네|예)[.,!~ ]", "끄덕,끄덕,"), (@"(히히|하하|ㅋㅋ|키키|낄낄)", "웃음"), (@"(가자|가!|튀어|뛰어|나가자|출발|따라와|빨리 와|얼른)", "가자"), (@"(이리 ?와|일루|일로|와 봐|와봐|이리 줘)", "이리와"), (@"(내놔|줘 봐|줘!|주세요|돈 줘|이리 줘)", "내밀기"),
         (@"(저기|저거|저것|쟤|저쪽|저게|봐 봐|봐봐|봐라)", "가리킴,턱짓"), (@"(안 ?돼|안 ?해|싫어|아니야|아니거든|아냐|됐어|하지 ?마|없어[.!]|안 했어|몰라)", "손사래,도리,휘저음,도리,귀찮"), (@"(왜|뭐가|뭐야|어디|누가|누구|언제|어떻게|뭔데|무슨)", "으쓱,한손으쓱,갸웃,턱짓,"),
         (@"(^너|너 |니가|네가|너도|너네|넌 |너는|니 )", "너,턱짓,,"), (@"(내가|나는|난 |나도|내 거|나 )", "나,,,설명"), (@"(엄청|진짜|제일|완전|대박|이만|다 가|전부)", "크게,주먹,,"), (@"(하나|둘|셋|넷|다섯|열 |[0-9]|백 원|천 원|만 원|오십 원|몇 )", "세기,,,설명"), (@"(에이|휴|하아|아휴|어휴|망했|아깝)", "한숨,이마,휘저음") }.Select(x => (new Regex(x.Item1), x.Item2.Split(','))).ToArray();
-    static readonly Dictionary<string, string[]> Mine = new Dictionary<string, string[]> { { "덕배", new[] { "발장난", "배배", "팔흔들", "한손허리", "두리번" } }, { "현우", new[] { "뒷짐", "땅보기", "팔잡기", "발장난", "안경" } }, { "지혜", new[] { "머리넘김", "뒷짐", "팔흔들", "배배", "까닥" } }, { "보라", new[] { "팔짱", "한손허리", "머리넘김", "까닥", "허리손" } }, { "동수", new[] { "배문질", "하품", "머리긁", "두리번", "다리긁" } }, { "덕순", new[] { "배배", "까닥", "팔흔들", "옷자락" } }, { "나", new[] { "발장난", "팔흔들", "두리번", "머리긁", "배배" } }, { "우비", new[] { "배배", "옷자락", "까닥" } }, { "민재", new[] { "목긁", "한손허리", "팔짱", "두리번" } }, { "유나", new[] { "배배", "까닥", "머리넘김", "옷자락" } }, { "철민", new[] { "발장난", "다리긁", "팔흔들", "두리번" } }, { "할머니", new[] { "뒷짐", "한손허리" } }, { "엄마", new[] { "한손허리", "팔짱", "허리손" } }, { "엄마티", new[] { "한손허리", "팔짱", "허리손" } }, { "아빠", new[] { "뒷짐", "배문질", "목긁", "한손허리" } }, { "선생님", new[] { "한손허리", "두리번" } }, { "아줌마", new[] { "팔짱", "한손허리" } }, { "작은형", new[] { "한손허리", "목긁", "두리번" } }, { "큰형", new[] { "팔짱", "목긁", "한손허리" } } };
+    static readonly Dictionary<string, string[]> Mine = new Dictionary<string, string[]> { { "덕배", new[] { "발장난", "두리번", "까닥" } }, { "현우", new[] { "땅보기", "안경", "두리번" } }, { "지혜", new[] { "까닥", "두리번" } }, { "보라", new[] { "팔짱", "까닥", "두리번" } }, { "동수", new[] { "하품", "머리긁", "두리번" } }, { "덕순", new[] { "까닥", "발장난" } }, { "나", new[] { "발장난", "두리번", "머리긁" } }, { "우비", new[] { "까닥", "두리번" } }, { "민재", new[] { "팔짱", "두리번" } }, { "유나", new[] { "까닥", "두리번" } }, { "철민", new[] { "발장난", "두리번" } }, { "할머니", new[] { "두리번" } }, { "엄마", new[] { "팔짱", "두리번" } }, { "엄마티", new[] { "팔짱", "두리번" } }, { "아빠", new[] { "두리번", "머리긁" } } };
 
     public void Talk(string s, float sec, Vector3? to)
     {
         if (!ready) return; talk = sec; st = 0; toP = to; beat.Clear(); int c = 0; foreach (char x in s) if (x >= '가' && x <= '힣') c++; float d = sec / Mathf.Max(1, c); bool loud = s.EndsWith("!"); for (int i = Random.Range(0, 2); i < c; i += Random.Range(3, 6)) beat.Add((i * d, Random.Range(.55f, 1f) * (loud ? 1.5f : 1)));
         if (p is "하품" or "두리번" or "땅보기" or "발장난" && Random.value < .5f) p = ""; if (g != "") { tired = .6f; return; }      // 대본에 적힌 손짓이 먼저
-        string q = ""; foreach (var (re, gs_) in Rule) if (re.IsMatch(s)) { q = gs_[Random.Range(0, gs_.Length)]; break; }
-        if (q == "" && mood == 2 && Random.value < .35f) q = c < 8 ? "콩콩" : "웃음"; if (q == "" && mood == 5 && Random.value < .5f) q = loud ? "발구르기" : "주먹"; if (q == "" && mood == 3 && Random.value < .5f) q = "움찔"; if (q == "" && mood == 4 && Random.value < .4f) q = "한숨"; if (q == "" && mood == 6 && Random.value < .5f) q = "주먹"; if (q == "" && c > 13 && Random.value < .5f) q = Random.value < .8f ? "설명" : "두손설명";
-        if (soft && q is not ("" or "끄덕" or "도리" or "갸웃" or "비밀")) q = ""; if (b && b.big && q is "콩콩" or "발구르기" or "움찔") q = ""; if (q is not ("" or "끄덕" or "도리" or "갸웃" or "턱짓") && (q == was || Random.value < tired)) q = ""; bool arm = q is not ("" or "끄덕" or "도리" or "갸웃" or "턱짓" or "한숨"); tired = arm ? .55f : Mathf.Max(0, tired - .35f); if (q != "") { was = arm ? q : was; Play(q, sec, -1, q == "가리킴" ? null : to); }
+        // 말 절반은 고개만. 길거나 힘준 말에만 손이 나감. 같은 애가 연달아 하지 않음
+        string q = ""; foreach (var (re, gs_) in Rule) if (re.IsMatch(s)) { q = gs_[Random.Range(0, gs_.Length)]; break; } if (q is "끄덕" or "도리" or "갸웃" or "턱짓" or "손사래" or "휘저음" or "귀찮") { Play(q is "턱짓" ? "끄덕" : q, sec, -1, to); tired = Mathf.Max(0, tired - .35f); return; }
+        if (soft || folk.Donging) return; float want = Mathf.InverseLerp(5, 20, c) * .75f + (loud ? .25f : 0) - tired; if (Random.value < want) { Mal(sec * Random.Range(.8f, 1.05f), Random.Range(.7f, 1f)); tired = .5f; } else tired = Mathf.Max(0, tired - .3f);
     }
     // 듣기. 조금 있다가 끄덕이거나 갸웃함
     public void Hear(string s, float sec, Vector3 from) { if (!ready) return; hear = s.EndsWith("?") ? Random.value < .25f ? "갸웃" : "" : s.EndsWith("!") && (from - transform.position).sqrMagnitude < 1.4f && Random.value < .25f ? "움찔" : Random.value < .30f ? "끄덕" : Random.value < .12f ? "갸웃" : ""; hearT = hear == "움찔" ? Random.Range(.1f, .3f) : Mathf.Max(.2f, sec - Random.Range(0f, .5f)); }
@@ -178,12 +194,13 @@ public class Sonjit : MonoBehaviour
         for (int i = 0; i < 2; i++) { var m = a[i]; m.want = 0; m.cur = -1; m.pw = m.lift = 0; m.point = false; an[i] = tp[i] = Vector3.zero; } bo = hd = hp = ti = Vector3.zero; dig = 0; float hop0 = hop; hop = 0; C = Fr(2); Ci = Quaternion.Inverse(C);
         bool walk = folk.speed > .3f, sat = folk.sit > .3f || act && act.want > .5f, free = !walk && !sat && !(b && (b.Going || b.doing != "" || b.body != "")); if (!free && p != "") p = "";
         // 가만히 있으면 제 버릇
-        if (free && p == "" && g == "" && talk <= 0 && !gone) { rest -= dt; if (rest < 0) { rest = Random.Range(.8f, 4.5f); var l = Mine.TryGetValue(b ? b.who : "", out var x) ? x : new[] { "뒷짐", "두리번", "한손허리" }; string q; int tries = 0; do q = l[Random.Range(0, l.Length)]; while (q == wasP && ++tries < 6); wasP = q; Play(q); } }
+        if (free && p == "" && g == "" && !folk.Donging && talk <= 0 && !gone) { rest -= dt; if (rest < 0) { rest = Random.Range(2.5f, 8f); var l = Mine.TryGetValue(b ? b.who : "", out var x) ? x : new[] { "두리번", "땅보기" }; string q; int tries = 0; do q = l[Random.Range(0, l.Length)]; while (q == wasP && ++tries < 6); wasP = q; Play(q); } }
         if ((hearT -= dt) < 0 && hear != "") { if (talk <= 0 && !gone) Play(hear); hear = ""; }
         if (p != "") { pt += dt; if (pt > pT) p = ""; else Beoreut(p, pt, pT, ps); } if (g != "") { gt += dt; if (gt > gT) g = ""; else Jit(g, gt, gT, gs); } if (n != "") { nt += dt; if (nt > nT) n = ""; else Gogae(n, nt, nT, ns); }
         // 말 장단. 힘주는 글자마다 고개랑 가슴이 조금씩 나갔다 옴
         if (talk > 0) { talk -= dt; st += dt; while (beat.Count > 0 && beat[0].at < st) { float w = beat[0].k; beat.RemoveAt(0); vh += V(95 * w, Random.Range(-60f, 60f) * w, Random.Range(-42f, 42f) * w); vb += V(26 * w, Random.Range(-16f, 16f) * w, 0); } float c = Mathf.Clamp01(st * 3) * Mathf.Clamp01(talk * 3); hd += V(-1.5f, 7 * (Mathf.PerlinNoise(Time.time * .8f + seed, seed) - .5f), 8 * (Mathf.PerlinNoise(seed, Time.time * .7f) - .5f)) * c; bo.x += 2.5f * c; }
 
+        if (!walk) { if (mood == 4) { bo.x += 7; hd.x += 9; } else if (mood == 5) { bo.x += 3; hd.x += 3; } }      // 시무룩하면 어깨가 처지고, 째려볼 땐 고개를 조금 숙임
         // 용수철
         Sp(ref bo_, ref vb, bo, 2.2f, .62f, dt); Sp(ref hd_, ref vh, hd, 3.3f, .56f, dt); bool stand = !walk && !sat; Sp(ref hp_, ref vp, stand ? hp : Vector3.zero, 2.4f, .70f, dt); Sp(ref ti_, ref vt, stand ? ti : Vector3.zero, 2.3f, .66f, dt); folk.jHip = hp_; folk.jTilt = ti_; folk.jDig = Mathf.MoveTowards(folk.jDig, stand ? dig : 0, dt * 5);
         for (int i = 0; i < 2; i++) { Sp(ref an_[i], ref va[i], stand ? an[i] : Vector3.zero, 7, .8f, dt); Sp(ref tp_[i], ref vq[i], stand ? tp[i] : Vector3.zero, 4.5f, .8f, dt); folk.jAnk[i] = an_[i]; folk.jTip[i] = tp_[i]; } if (hop > 0 || hop0 > 0) folk.hop = hop * k;

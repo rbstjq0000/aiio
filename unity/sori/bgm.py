@@ -14,6 +14,8 @@ T = {
     'mouse':     (r'080|ねずみ|nezumi', -17.5, 0),
     'haebaragi': (r'acoustic32|haebaragi', -17.5, 0),
     'gita':      (r'you ?and ?me', -18, 0),
+    'yetnal':    (r'BGM-059|古き', -19, 0),
+    'gati':      (r'BGM-054|ガーティ', -17.5, 0),
     'toys':      (r'toys_march2_loop.*\.ogg$', -16, -1),
     'frog':      (r'frog|かえる', -17, 96.0),
 }

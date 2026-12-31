@@ -10,6 +10,9 @@ public class SongLoop : MonoBehaviour
     public float first = 2, gapMin = 6, gapMax = 14;
     AudioSource a; float wait;
 
+    public static bool iyagi;      // 이야기에서는 노래를 대본이 고름(IyNorae). 여기선 장소 소리만
+    public static float Keugi => (one ? one.a.volume : .5f) * Seoljeong.Norae;
+    float Vol => a.volume * Seoljeong.Norae;
     public static bool maemi;      // 7월부터 켜면 바깥 장면에 매미가 겹침
     AudioSource jari, bug;
 
@@ -34,12 +37,12 @@ public class SongLoop : MonoBehaviour
         var c = Resources.Load<AudioClip>("jari/" + n); if (!c) return null;
         var s = gameObject.AddComponent<AudioSource>(); s.clip = c; s.loop = true; s.spatialBlend = 0; s.priority = 200; s.volume = 0; s.Play(); return s;
     }
-    AudioSource Pipe(bool loop) { var s = gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.loop = loop; s.spatialBlend = 0; s.priority = 0; s.volume = 0; return s; }
+    AudioSource Pipe(bool loop) { var s = gameObject.AddComponent<AudioSource>(); s.ignoreListenerVolume = true; s.playOnAwake = false; s.loop = loop; s.spatialBlend = 0; s.priority = 0; s.volume = 0; return s; }
 
     // 옛 물건을 찾았을 때 부름. 오르골이 한 번 나오고 하던 노래로 돌아감
     public static void Orgel()
     {
-        if (!one) return; var c = Resources.Load<AudioClip>("bgm/orgel"); if (!c) return; if (!one.box) one.box = one.Pipe(false); one.box.clip = c; one.box.volume = one.a.volume; one.box.Play();
+        if (!one) return; var c = Resources.Load<AudioClip>("bgm/orgel"); if (!c) return; if (!one.box) one.box = one.Pipe(false); one.box.clip = c; one.box.volume = one.Vol; one.box.Play();
     }
 
     // 지금 붙은 놀이 곡. 자리로 걸어가는 동안은 아직
@@ -52,13 +55,14 @@ public class SongLoop : MonoBehaviour
     void Update()
     {
         // 곡이 나오는 동안은 장소 소리를 줄임. 안 줄이면 노래만큼 커서 묻힘(재 보니 상가에서 노래 .036, 장소 소리 .034)
-        float bed = Plays(song) || Plays(game) || Plays(box) ? .45f : 1;
+        float bed = iyagi || Plays(song) || Plays(game) || Plays(box) ? .45f : 1;
         if (jari) jari.volume = Mathf.MoveTowards(jari.volume, bed, Time.deltaTime * .5f); if (bug) bug.volume = Mathf.MoveTowards(bug.volume, bed, Time.deltaTime * .3f);
+        if (iyagi && here != "") { foreach (var q in new[] { song, game }) if (q && q.isPlaying) q.Stop(); if (box && box.isPlaying) box.volume = Vol; held = false; return; }
         bool busy = here != "" && Mix();
         var s = song ? song : a; if (busy || s.isPlaying) return;
         wait -= Time.deltaTime;
         if (wait > 0) return;
-        if (song) { if (list.Count == 0) return; turn.TryGetValue(here, out int i); song.clip = list[i % list.Count]; turn[here] = i + 1; songK = 1; song.volume = a.volume; }
+        if (song) { if (list.Count == 0) return; turn.TryGetValue(here, out int i); song.clip = list[i % list.Count]; turn[here] = i + 1; songK = 1; song.volume = Vol; }
         s.Play(); wait = Random.Range(gapMin, gapMax);
     }
 
@@ -70,10 +74,10 @@ public class SongLoop : MonoBehaviour
         float dt = Time.unscaledDeltaTime; var want = Now();
         if (want != "" && !(game && game.isPlaying)) { var c = Resources.Load<AudioClip>("bgm/" + want); if (c) { if (!game) game = Pipe(true); game.clip = c; gameK = 0; game.volume = 0; game.Play(); } }
         idle = want != "" ? 0 : idle + dt; bool play = game && game.isPlaying, ring = box && box.isPlaying;
-        if (play) { gameK = Mathf.MoveTowards(gameK, idle > .5f || ring ? 0 : 1, dt / (idle > .5f ? 1.4f : .7f)); game.volume = a.volume * gameK; if (idle > .5f && gameK <= 0) { game.Stop(); play = false; } }
-        if (ring) box.volume = a.volume;
+        if (play) { gameK = Mathf.MoveTowards(gameK, idle > .5f || ring ? 0 : 1, dt / (idle > .5f ? 1.4f : .7f)); game.volume = Vol * gameK; if (idle > .5f && gameK <= 0) { game.Stop(); play = false; } }
+        if (ring) box.volume = Vol;
         bool hush = play && idle <= .5f || ring;
-        songK = Mathf.MoveTowards(songK, hush ? 0 : 1, dt / (hush ? .7f : 1.6f)); song.volume = a.volume * songK;
+        songK = Mathf.MoveTowards(songK, hush ? 0 : 1, dt / (hush ? .7f : 1.6f)); song.volume = Vol * songK;
         if (hush && songK <= 0 && song.isPlaying) { song.Pause(); held = true; } else if (!hush && held) { song.UnPause(); held = false; }
         return hush || play;
     }

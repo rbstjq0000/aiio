@@ -6,7 +6,7 @@ public static class Pad
 {
     static bool pad;
     // 멈춤 창이 떠 있으면 아무것도 안 눌린 것처럼. look은 둘러보는 속도, hand는 손 속도(멈춤 창에서 맞춤)
-    public static bool mute; public static float look = 1, hand = 1; static Mouse M => Ms; static Keyboard B => Kb; static Gamepad P => Gm;
+    public static bool mute, flip; public static float look = 1, hand = 1; static Mouse M => Ms; static Keyboard B => Kb; static Gamepad P => Gm;
     // 글쇠를 직접 봐야 할 때도 Keyboard.current 말고 이걸로. 멈춤 창이 떠 있으면 비어 있음
     public static Mouse Ms => mute ? null : Mouse.current; public static Keyboard Kb => mute ? null : Keyboard.current; public static Gamepad Gm => mute ? null : Gamepad.current;
     // 누가 지금 마우스로 손을 움직이는 중인지, 누가 Esc를 기다리는 중인지. 물어볼 때마다 적어 둠
@@ -18,7 +18,7 @@ public static class Pad
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SystemParametersInfo(uint a, uint b, ref int c, uint d);
     static Vector2 Slide() { used = Time.frameCount; var m = M; return m == null || Peek ? Vector2.zero : m.delta.ReadValue() * (.00040f * .8f * Win * hand); }
     // 둘러본 만큼(도). x는 오른쪽, y는 아래
-    public static Vector2 Look(float dt) { var m = M; var v = LookStick(dt); if (m != null && (Cursor.lockState == CursorLockMode.Locked || Boot.Test)) { var q = m.delta.ReadValue(); v += new Vector2(q.x, -q.y * .85f) * (.052f * Win * look); } return v; }
+    public static Vector2 Look(float dt) { var m = M; var v = LookStick(dt); if (m != null && (Cursor.lockState == CursorLockMode.Locked || Boot.Test)) { var q = m.delta.ReadValue(); v += new Vector2(q.x, -q.y * .85f) * (.052f * Win * look); } if (flip) v.y = -v.y; return v; }
     public static Vector2 LookStick(float dt) { var g = P; if (g == null) return Vector2.zero; var v = g.rightStick.ReadValue(); return new Vector2(v.x * 150, -v.y * 95) * (dt * look); }
     public static float Zoom { get { var m = M; return m == null || Busy ? 0 : Mathf.Clamp(m.scroll.ReadValue().y, -1, 1); } }
     static bool K(params Key[] ks) { var k = B; if (k == null) return false; foreach (var q in ks) if (k[q].wasPressedThisFrame) { pad = false; return true; } return false; }

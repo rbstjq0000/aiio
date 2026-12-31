@@ -35,6 +35,18 @@ public partial class FolkAnim
         for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1 : -1; if (big) { a.q[4 + 3 * i] = Quaternion.Euler(-1 + 1.5f * Mathf.Sin(rId * 1.1f + i), 0, 1.5f * sd); a.q[5 + 3 * i] = Quaternion.Euler(-9, 0, 1.5f * sd); } else Pal(a, i, new Vector3(.17f * sd, -1, -.04f + .02f * Mathf.Sin(rId * 1.1f + i)).normalized, new Vector3(.07f * sd, -1, .17f).normalized, 1, 1); }
     }
 
+    // 사람이 만든 동작 하나를 윗몸에 얹음. 도는 것(Loop)은 sec만큼, 아니면 한 번. 끝나면 스르르 풀림
+    string dong = ""; float dgT, dgL, dgK, dgW, dgM; bool dgF; Dongjak dg; public bool Donging => dong != ""; public string DongN => dong;
+    public void Dong(string n, float sec = 0, float from = 0, float w = 1, bool flip = false, float pace = 1) { var d = Dongjak.Get(n); if (d == null) return; if (dong == n) { dgL = Mathf.Max(dgL, dgK + sec); return; } dg = d; dong = n; dgT = from * d.time; dgK = 0; dgL = sec > 0 ? sec : d.time * (1 - from) / pace; dgM = w; dgF = flip; dgP = pace; } float dgP = 1;
+    public void DongEnd() { if (dong != "") dgL = Mathf.Min(dgL, dgK + .25f); }
+    void Dong_(Jase a, float dt)
+    {
+        bool on = dong != "" && dgK < dgL - .25f; dgW = Mathf.MoveTowards(dgW, on ? 1 : 0, dt * (on ? 4.2f : 3.2f)); if (dg == null) return; dgK += dt; dgT += dt * dgP; if (!on && dgW <= 0) { dong = ""; dg = null; return; }
+        float u = dgT / dg.time; if (dong.EndsWith("Loop")) dg.Loop(u, ra); else dg.At(Mathf.Clamp01(u) * dg.Jang, ra); if (dgF) { rq.Flip(ra); ra.Set(rq); } Pyeo(ra, .2f, .72f); float q = E01(dgW) * dgM;
+        for (int i = 1; i < Jase.Foot; i++) a.q[i] = Quaternion.Slerp(a.q[i], ra.q[i], i < 4 ? q * .7f : q); a.hip.y += (ra.hip.y - dIdle0) * q * .6f; dgHead = q; dgTurn = ra.q[3];
+    }
+    float dIdle0 = -.055f, dgHead; Quaternion dgTurn = Quaternion.identity;
+
     void Real_(float dt, float surgeX, float bankX)
     {
         bool can = real && !hold && beat < 0 && arms <= 0 && fold[0] <= 0 && fold[1] <= 0 && crouch <= 0; rOn = dt > 0 ? Mathf.MoveTowards(rOn, can ? 1 : 0, dt * 5) : can ? 1 : 0; float k = E01(rOn) * (1 - E01(sit)) * (1 - Mathf.Clamp01(tiptoe)); if (k <= .001f) return;
@@ -46,6 +58,7 @@ public partial class FolkAnim
         dIdle.Loop(rId / dIdle.time, rp); Seo(rp);
         Jit_(rp, 1);
         if (rSay > 0) { float q = E01(rSay) * .80f; dTalk.Loop((rId + seed * 3) / dTalk.time, ra); Pyeo(ra, 0, .75f); for (int i = 1; i < Jase.Foot; i++) rp.q[i] = Quaternion.Slerp(rp.q[i], ra.q[i], i < 4 ? q * .6f : q); if (big) for (int i = 0; i < 2; i++) for (int j = 0; j < 3; j++) rp.q[4 + 3 * i + j] = Quaternion.Euler(0, 0, (i == 0 ? 6 : -6) * q) * rp.q[4 + 3 * i + j]; }
+        dgHead = 0; Dong_(rp, step);
         if (kw > 0)
         {
             dWalk.Loop(rPh, ra); Bopok(ra, StepW, 1); Pyeo(ra, 0, .6f); for (int i = 0; i < 2; i++) { var u = ra.q[4 + 3 * i] * upDir[i]; Pal(ra, i, u, (u + new Vector3(0, -.12f, .22f)).normalized, 0, .7f); }

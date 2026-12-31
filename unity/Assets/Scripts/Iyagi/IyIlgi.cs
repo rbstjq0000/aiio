@@ -95,19 +95,19 @@ public partial class Iyagi
     IEnumerator Gol(params string[] l) => ui.Pick(l, null, new Vector2(470, 540 - l.Length * 39));
     IEnumerator Cover()
     {
-        ui.DarkCut(true); black = true; game = false; free = false; var g = new GameObject("표지", typeof(RectTransform)).AddComponent<CanvasGroup>(); g.transform.SetParent(ui.root, false); Raw_("책상", Gr("책상"), g.transform, Vector2.zero, new Vector2(2100, 1181)); Raw_("일기장", Gr("표지"), g.transform, new Vector2(-330, 0), new Vector2(740, 1000)); g.alpha = 0; for (float t = 0; t < .6f; t += Real.Dt) { g.alpha = t / .6f; yield return null; } g.alpha = 1; bool can = Saved;
+        pyoji = true; IyNorae.Kkeum(); ui.DarkCut(true); black = true; game = false; free = false; var g = new GameObject("표지", typeof(RectTransform)).AddComponent<CanvasGroup>(); g.transform.SetParent(ui.root, false); Raw_("책상", Gr("책상"), g.transform, Vector2.zero, new Vector2(2100, 1181)); Raw_("일기장", Gr("표지"), g.transform, new Vector2(-330, 0), new Vector2(740, 1000)); g.alpha = 0; for (float t = 0; t < .6f; t += Real.Dt) { g.alpha = t / .6f; yield return null; } g.alpha = 1; bool can = Saved;
         while (true)
         {
-            var l = new List<string>(); if (can) l.Add("이어서"); l.Add("처음부터"); l.Add("날 고르기"); l.Add("놀이만 하기"); l.Add("설정"); l.Add("그만"); yield return Gol(l.ToArray()); string from = "01", set = ""; var q = l[Mathf.Clamp(ui.picked, 0, l.Count - 1)]; if (q == "설정") { Meomchum.Show(); yield return null; while (Meomchum.On) yield return null; continue; } if (q == "그만") { Application.Quit(); yield break; }
-            if (q == "놀이만 하기") { yield return Nolgi(g); continue; }
+            var l = new List<string>(); if (can) l.Add("이어서"); if (Jeojang.Isseum) l.Add("불러오기"); l.Add("처음부터"); l.Add("날 고르기"); l.Add("놀이만 하기"); l.Add("설정"); l.Add("그만"); yield return Gol(l.ToArray()); string from = "01", set = ""; var q = l[Mathf.Clamp(ui.picked, 0, l.Count - 1)]; if (q is "설정" or "불러오기") { Meomchum.Show(q); yield return null; while (Meomchum.On) yield return null; continue; } if (q == "그만") { Application.Quit(); yield break; }
+            if (q == "놀이만 하기") { pyoji = false; yield return Nolgi(g); pyoji = true; continue; }
             if (q == "날 고르기")
             {
                 var d = Nal_(); l.Clear(); foreach (var x in d) { var m = x.day.Split(' ')[0]; if (!l.Contains(m)) l.Add(m); } l.Add("뒤로"); yield return Gol(l.ToArray()); if (ui.picked >= l.Count - 1) continue;
                 var dal = l[ui.picked] + " "; d = d.FindAll(x => x.day.StartsWith(dal)); l = d.ConvertAll(x => x.day); l.Add("뒤로"); yield return Gol(l.ToArray()); if (ui.picked >= d.Count) continue; from = d[ui.picked].f; set = d[ui.picked].set;
             }
             if (q != "이어서" && can) { yield return Gol("아니", "하던 데 지우고 시작"); if (ui.picked != 1) continue; }
-            Sfx.Play(ear, "flap", .5f, .8f); for (float t = 0; t < .5f; t += Real.Dt) { g.alpha = 1 - t / .5f; yield return null; } Destroy(g.gameObject); if (q == "이어서") { var (f, a) = Restore(); yield return Run(f, a); } else { var.Clear(); foreach (var x in set.Split(';')) { int i = x.IndexOf('='); if (i > 0) var[x.Substring(0, i)] = x.Substring(i + 1); } Purse.Money(200 - Purse.Won); yield return Run(from, ""); } yield break;
+            pyoji = false; Sfx.Play(ear, "flap", .5f, .8f); for (float t = 0; t < .5f; t += Real.Dt) { g.alpha = 1 - t / .5f; yield return null; } Destroy(g.gameObject); if (q == "이어서") { var (f, a) = Restore(); yield return Run(f, a); } else { var.Clear(); foreach (var x in set.Split(';')) { int i = x.IndexOf('='); if (i > 0) var[x.Substring(0, i)] = x.Substring(i + 1); } Purse.Biugi(); Purse.Money(200 - Purse.Won); yield return Run(from, ""); } yield break;
         }
     }
-    IEnumerator End_() { if (!ui.Black) yield return Fade(true, 1.2f); over = true; PlayerPrefs.DeleteKey(Ki("자리")); yield return new RealWait(1); }
+    IEnumerator End_() { IyNorae.Teul("끔"); if (!ui.Black) yield return Fade(true, 1.2f); over = true; PlayerPrefs.DeleteKey(Ki("자리")); yield return new RealWait(1); }
 }

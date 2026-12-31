@@ -116,7 +116,7 @@ public class Baeu : MonoBehaviour
     {
         var b = g.GetComponent<Baeu>(); if (!b) b = g.AddComponent<Baeu>(); b.who = who; b.folk = g.GetComponent<FolkAnim>(); b.act = g.GetComponent<Acting>(); b.man = g.GetComponent<Ajeossi>(); b.mine = who == "나"; b.cc = g.GetComponent<CharacterController>(); b.big = who is "엄마" or "엄마티" or "아빠" or "선생님" or "할머니" or "병아리아저씨" or "작은형" or "큰형" or "아줌마";
         if (!b.ear) { b.ear = g.AddComponent<AudioSource>(); b.ear.playOnAwake = false; b.ear.spatialBlend = .35f; b.ear.minDistance = 4; b.ear.maxDistance = 40; b.ear.dopplerLevel = 0; }
-        foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t.name == "Head") { b.head = t; break; } if (b.head) b.tall = b.head.position.y - g.transform.position.y + .3f; if (!b.eye) b.eye = new GameObject(who + " 눈길").transform; if (b.act && b.big) b.act.tall = who == "작은형" ? 1.28f : who == "큰형" ? 1.38f : 1.45f; if (Application.isPlaying && b.folk) b.jit = Sonjit.On(b); return b;
+        foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t.name == "Head") { b.head = t; break; } if (b.head) b.tall = b.head.position.y - g.transform.position.y + .3f; if (!b.eye) b.eye = new GameObject(who + " 눈길").transform; if (b.act && b.big) b.act.tall = who == "작은형" ? 1.28f : who == "큰형" ? 1.38f : 1.45f; if (Application.isPlaying && b.folk) { b.jit = Sonjit.On(b); Gwanjeol.On(b); } return b;
     }
     void OnDestroy() { if (eye) Destroy(eye.gameObject); }
 

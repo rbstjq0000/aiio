@@ -10,11 +10,12 @@ public static class Voice
     // 첫소리. 0 없음, 1 콧소리, 2 터지는 소리, 3 쓸리는 소리
     static readonly int[] C = { 2, 2, 1, 2, 2, 1, 1, 2, 2, 3, 3, 0, 2, 2, 2, 2, 2, 2, 3 };
 
+    public static bool eopsi;      // 켜면 소리 없이 길이만. 이야기에서 웅얼거리는 소리가 싫다고 해서 뺌(2026-12-31 사용자)
     public static float Say(AudioSource a, string s, float high, float vol = .32f)
     {
         var syl = new System.Collections.Generic.List<int>(); foreach (var c in s) if (c >= '가' && c <= '힣') syl.Add(c - '가'); else if (c == ' ' || c == ',' || c == '.') syl.Add(-1); if (syl.Count == 0) return 0;
         bool ask = s.EndsWith("?"), yell = s.Contains("!"); float beat = yell ? .088f : .080f, total = 0; foreach (var c in syl) total += c < 0 ? .045f : beat; total += .09f;
-        var d = new float[(int)(total * Rate)]; var r = new System.Random(s.GetHashCode()); float at = 0, ph = 0; var y = new float[3, 2]; float loud = 1e-4f;
+        if (eopsi) return total; var d = new float[(int)(total * Rate)]; var r = new System.Random(s.GetHashCode()); float at = 0, ph = 0; var y = new float[3, 2]; float loud = 1e-4f;
         for (int n = 0; n < syl.Count; n++)
         {
             if (syl[n] < 0) { at += .045f; continue; }
