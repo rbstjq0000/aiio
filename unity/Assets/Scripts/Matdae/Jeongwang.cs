@@ -14,6 +14,7 @@ public class Jeongwang : MonoBehaviour
 
     void Awake()
     {
+        if (Iyagi.one && Iyagi.game) { score[0] = score[1] = 0; clock = rate = 0; half1 = true; }      // 이야기에서는 아직 경기 전
         one = this; tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp }; var b = new MaterialPropertyBlock(); b.SetTexture("_MainTex", tex); face.SetPropertyBlock(b); if (sheet) { ink = sheet.GetPixels32(); iw = sheet.width; ih = sheet.height; foreach (var l in rects.text.Split('\n')) { var q = l.Trim().Split(' '); if (q.Length == 5) at[q[0]] = new RectInt(int.Parse(q[1]), int.Parse(q[2]), int.Parse(q[3]), int.Parse(q[4])); } }
         var F = new[] { new Vector2(-50, 0), new Vector2(-34, -20), new Vector2(-37, -7), new Vector2(-37, 7), new Vector2(-34, 20), new Vector2(-12, -22), new Vector2(-16, -6), new Vector2(-16, 7), new Vector2(-10, 22), new Vector2(8, -8), new Vector2(9, 9) }; for (int s = 0; s < 2; s++) for (int i = 0; i < 11; i++) men.Add(new Man { us = s == 0, gk = i == 0, at = s == 0 ? F[i] : -F[i], p = (s == 0 ? F[i] : -F[i]) * .8f, ph = R(0, 6), num = i + 1 }); ball = new Vector3(-10, 0, 0); Draw(); tex.SetPixels32(px); tex.Apply(false);
     }

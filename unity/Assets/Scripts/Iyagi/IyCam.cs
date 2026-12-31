@@ -81,9 +81,10 @@ public class IyCam : MonoBehaviour
     static readonly List<Renderer> gone = new List<Renderer>(); static void Shown() { foreach (var r in gone) if (r) r.forceRenderingOff = false; gone.Clear(); }
     public void Garim(Baeu b) { if (!b) return; foreach (var r in b.GetComponentsInChildren<Renderer>()) if (r.enabled && !r.forceRenderingOff) { r.forceRenderingOff = true; gone.Add(r); } }
     Vector3 gP; Quaternion gQ; float gF, gT; const float Mikk = 1.15f;
+    public bool ttak;      // 이번만 안 미끄러지고 딱 바꿈. 대본의 @컷 끝에 "딱"
     void Set(Vector3 p, Vector3 l, float f, bool cut)
     {
-        Shown(); var q = Quaternion.LookRotation(l - p); bool shot = cam && cam.shooting; var from = cam ? cam.transform : null; bool slide = cut && from && !Iyagi.one.ui.Black && Teuim(from.position, p) && Quaternion.Angle(from.rotation, q) < 75; gT = 0; if (slide) { gP = from.position; gQ = from.rotation; gF = cam.GetComponent<Camera>().fieldOfView; gT = Mikk; }
+        Shown(); var q = Quaternion.LookRotation(l - p); bool shot = cam && cam.shooting; var from = cam ? cam.transform : null; bool slide = cut && !ttak && from && !Iyagi.one.ui.Black && Teuim(from.position, p) && Quaternion.Angle(from.rotation, q) < 75; gT = 0; ttak = false; if (slide) { gP = from.position; gQ = from.rotation; gF = cam.GetComponent<Camera>().fieldOfView; gT = Mikk; }
         bakkwim++; pos = p; look = want = l; fov = f; age = 0; check = .5f; if (cam) { Send(); if (cut) cam.Cut(); }
     }
 
