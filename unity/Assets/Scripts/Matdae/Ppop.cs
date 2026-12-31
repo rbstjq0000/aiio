@@ -177,7 +177,7 @@ public class Ppop : Jari, ISiheom
     Transform dong; float ds; IEnumerator Dongjeon(bool cheot)
     {
         step = "동전"; hs = 2; ds = 0; gs = 0; dong = Part("c100"); dong.localScale = Vector3.one * 1.4f; float T = cheot ? .50f : .66f; for (float s = 0; s < T; s += Time.deltaTime) { ds = s / T; Hana(); yield return null; }
-        Destroy(dong.gameObject); dong = null; Purse.Money(-100); Snd("coin", .6f, 1.1f); Heun(.25f); hs = 1; for (float s = 0; s < .12f; s += Time.deltaTime) { Hana(); yield return null; } Snd("tagak", .3f, .8f);
+        Destroy(dong.gameObject); dong = null; Purse.Money(-100); Dogam.Norida("뽑기 기계", () => t && t.walk.busy); Snd("coin", .6f, 1.1f); Heun(.25f); hs = 1; for (float s = 0; s < .12f; s += Time.deltaTime) { Hana(); yield return null; } Snd("tagak", .3f, .8f);
     }
 
     // ── 나옴 ── 통 속에서 쏙 빠져 턱으로 또르르

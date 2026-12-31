@@ -79,7 +79,7 @@ public partial class Iyagi
     {
         if (on) { me.Rise(); if (me.jit) me.jit.Clear(); if (me.act) { me.act.Off(); me.act.reachW = me.act.reachW2 = 0; } foreach (var g in me.folk.grip) g.w = 0; Olla(me); boy.walk.busy = true; me.tt.bot = null; me.tt.hold = false; me.tt.cam = boy.cam.transform; if (boy.walk.steps.Length > 0) me.tt.step = boy.walk.steps[0]; me.tt.Kyeogi(); aim0 = boy.cam.aim;
 #if MAKCHA_TEST
-            { var ar = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(ar, "-mae"); if (i > 0) { if (NolAe.All.Count == 0) NolAe.Jja(); var ae = new NolAe(me.tt, (p, q) => q, null) { pin = ar[i + 1] }; me.tt.bot = () => { if (jukT > 22 && me.tt.tam == null) { ae.Drop(99); NolAe.aes.Remove(ae); me.tt.bot = null; return default; } return ae.Bot(); }; } }      // 시험: 앞 22초는 그 기구만 탐
+            { var ar = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(ar, "-mae"); if (i > 0) { if (NolAe.All.Count == 0) NolAe.Jja(); var ae = new NolAe(me.tt, (p, q) => q, null) { pin = ar[i + 1] }; me.tt.bot = () => { if (jukT > 22 && me.tt.tam == null) { ae.Drop(99); NolAe.aes.Remove(ae); me.tt.bot = null; return default; } var q = ae.Bot(); if (me.tt.cam) { var c = Vector3.ProjectOnPlane(me.tt.cam.forward, Vector3.up).normalized; q.Item1 = new Vector2(q.Item1.x * c.z - q.Item1.y * c.x, q.Item1.x * c.x + q.Item1.y * c.z); } return q; }; } }      // 시험: 앞 22초는 그 기구만 탐
 #endif
         }
         else { boy.cam.aim = aim0; boy.cam.roll = 0; me.tt.Kkeugi(); me.folk.hold = false; var p = me.transform.position; float y = Gil.Floor(p, Here_); if (y > -50) p.y = y; me.transform.position = p; }

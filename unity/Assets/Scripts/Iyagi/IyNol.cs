@@ -22,7 +22,7 @@ public partial class Iyagi
     // 어두운 동안 시작하고, 자리를 다 잡으면 밝힘. 끝나면 끝 자세가 남아 있을 때 어둡게
     IEnumerator Play_(Thing d, System.Func<string> phase, System.Func<int> win)
     {
-        nori = d; Dogam.Jeok("놀이", d.GetType().Name); eye.Free(); game = true; Duel.story = true; boy.walk.busy = boy.cam.still = true; ui.TongShow(0, false); float t0 = Real.Now; bool done = false; IEnumerator Go_() { yield return d.Use(boy); done = true; } var c = StartCoroutine(Go_());
+        nori = d; Dogam.Norida(d.GetType().Name, () => nori == d); eye.Free(); game = true; Duel.story = true; boy.walk.busy = boy.cam.still = true; ui.TongShow(0, false); float t0 = Real.Now; bool done = false; IEnumerator Go_() { yield return d.Use(boy); done = true; } var c = StartCoroutine(Go_());
         for (float t = 0; t < 3 && phase() is "걸어감" or ""; t += Time.deltaTime) yield return null; yield return null; yield return null; ui.Wipe(); black = false; yield return ui.Dark(false, .3f); string ph = phase(); float gt = 2, mt = Random.Range(5f, 9f);
         while (!done) { if (gugyeong.Count > 0) { var now = phase(); if (now != ph) { ph = now; if (now is "점수" or "끝남") Hwanho(); } else if ((gt -= Time.deltaTime) < 0) { gt = Random.Range(1.6f, 4f); var b = gugyeong[Random.Range(0, gugyeong.Count)]; if (b && b.body == "") b.Do(Jit_(b, 0), 0); } if ((mt -= Time.deltaTime) < 0) { mt = 1; if (now is not ("쏘기" or "필살기" or "끝남") && !boy.talk.Telling(true) && !boy.talk.Telling(false)) { mt = Random.Range(8f, 14f); Hunsu(); } } } if (win() != -2 && !ui.Black) { yield return ui.Dark(true, .3f); black = true; } yield return null; } if (!ui.Black) yield return ui.Dark(true, .2f); black = true; int w = win(); Duel.story = false; game = false; nori = null; gugyeong.Clear(); d.enabled = false; Time.timeScale = 1; Set("이김", w == 0 ? 1 : 0); play_ += Real.Now - t0; Note($"놀이 {d.GetType().Name} {Real.Now - t0:0}초, {(w == 0 ? "이김" : w == 1 ? "짐" : w == -1 ? "비김" : "그만둠")}");
     }
@@ -43,7 +43,7 @@ public partial class Iyagi
     // 혼자 하는 것. 그 자리에서 바로 이어짐
     IEnumerator Run_(Thing d, System.Action ready = null)
     {
-        if (!d) { Note("놀이 없음 " + file + ":" + pc); yield break; } me.Halt(); me.Look((Baeu)null); me.frozen = true; if (me.act) me.act.Off(); eye.Free(); game = true; nori = d; float t0 = Real.Now; d.enabled = true; ready?.Invoke(); yield return boy.Run(d);
+        if (!d) { Note("놀이 없음 " + file + ":" + pc); yield break; } me.Halt(); me.Look((Baeu)null); me.frozen = true; if (me.act) me.act.Off(); eye.Free(); game = true; nori = d; float t0 = Real.Now; d.enabled = true; ready?.Invoke(); Dogam.Norida(d.GetType().Name, () => nori == d); yield return boy.Run(d);
         me.frozen = false; nori = null; game = false; play_ += Real.Now - t0; Note($"놀이 {d.GetType().Name} {Real.Now - t0:0}초"); Lock(); boy.cam.shooting = boy.cam.still = false; yield return null; eye.Hold();
     }
     IEnumerator Deung_() { Deung.story = true; yield return Run_(FindAnyObjectByType<Deung>(FindObjectsInactive.Include)); Deung.story = false; Set("등값", Mathf.Clamp(Deung.got, 1, 4) * 100); }

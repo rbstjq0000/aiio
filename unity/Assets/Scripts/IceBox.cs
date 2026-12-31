@@ -66,7 +66,7 @@ public class IceBox : Thing
         // 봉지 뜯기
         t.Unlook(); var me = bars[sel]; int which = sel; Sfx.Play(t.ear, "rustle", .9f); var c = t.transform;
         yield return Over(.5f, u => { g.at = c.TransformPoint(new Vector3(.06f, .84f, .23f + .012f * Mathf.Sin(u * 40))); h.w = Ease(Mathf.Clamp01(u * 4)) * (1 - Ease(Mathf.Clamp01(u * 4 - 3))); h.ext = .05f; h.at = c.TransformPoint(new Vector3(-.02f - .05f * u, .86f + .05f * u, .24f)); });
-        if (gift) gift = false; else { Purse.Money(-Won_); Sfx.Play(t.ear, "coin", .6f); } me.gameObject.SetActive(false); me.SetParent(home, false); Put(); eaten++;
+        Dogam.Jeok("물건", Names[which]); if (gift) gift = false; else { Purse.Money(-Won_); Sfx.Play(t.ear, "coin", .6f); } me.gameObject.SetActive(false); me.SetParent(home, false); Put(); eaten++;
         t.Take(stick, pops[which], Taste[which], () => { stick.SetParent(home, false); pops[which].SetParent(home, false); me.gameObject.SetActive(true); });
         if (eaten % 3 == 0) t.Lady(false, "그러다 배탈 난다, 얘.", "오늘 벌써 몇 개째니."); else if (Random.value < .5f) t.Lady(false, "막대기 버리지 마라. 하나 더 나올지 아니.", "흘리지 말고 먹어라, 얘.");
     }

@@ -78,6 +78,7 @@ public partial class IyTest : MonoBehaviour
 
     // ── 가짜 손 ──
     public static void Mouse_(Vector2 d, bool press, float wheel = 0, bool right = false) { var m = new MouseState { delta = d, scroll = new Vector2(0, wheel) }; if (press) m = m.WithButton(MouseButton.Left); if (right) m = m.WithButton(MouseButton.Right); InputSystem.QueueStateEvent(mouse, m); }
+    public static void Mouse_At(Vector2 p, Vector2 d, bool press) { var m = new MouseState { position = p, delta = d }; if (press) m = m.WithButton(MouseButton.Left); InputSystem.QueueStateEvent(mouse, m); }      // 멈춤 창 단추를 눌러 볼 때
     public static void Keys(params Key[] k) => InputSystem.QueueStateEvent(key, new KeyboardState(k));
     public static IEnumerator Tap(Key k) { Keys(k); yield return null; yield return null; Keys(); yield return null; }
     static float Bell() => (Random.value + Random.value + Random.value - 1.5f) / .87f;

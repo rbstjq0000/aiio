@@ -21,7 +21,7 @@ public class Meomchum : MonoBehaviour
     public static void Lock(bool on) { if (Boot.Test) return; Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None; Cursor.visible = !on; }      // 시험으로 켠 창은 마우스를 안 붙잡음
 
     // 한 줄. 막대, 고르기, 단추, 저장 칸
-    class Jul { public RectTransform r, bar, fill, knob, left, right; public Image back; public TextMeshProUGUI val; public Seoljeong.Kan kan; public System.Action press; public bool but; public int kan_ = -1; public TextMeshProUGUI sub; }
+    DogamPan dogam; class Jul { public RectTransform r, bar, fill, knob, left, right; public Image back; public TextMeshProUGUI val; public Seoljeong.Kan kan; public System.Action press; public bool but; public int kan_ = -1; public TextMeshProUGUI sub; }
     readonly List<Jul> jul = new List<Jul>(); readonly List<Texture2D> pics = new List<Texture2D>(); string page = "", gin = "", tab = "화면"; int sure = -1;      // gin 바로 연 쪽(첫 화면에서 설정만 열 때). sure 한 번 더 누르면 되는 칸
     Canvas can; CanvasGroup g; RectTransform pan, body; Image dark; Talk talk; bool open, ask, fresh, gajung; float show, pace = 1, wait; int at, drag = -1; byte[] jjik;
 
@@ -39,8 +39,8 @@ public class Meomchum : MonoBehaviour
     static bool Iya => Iyagi.one && Iyagi.one.Haneun;
     void Page(string p)
     {
-        page = p; sure = -1; drag = -1; at = 0; jul.Clear(); if (pan) Destroy(pan.gameObject); foreach (var t in pics) Destroy(t); pics.Clear(); dark.color = new Color32(30, 20, 22, 150);
-        if (p == "") MainPage(); else if (p == "설정") SetPage(); else KanPage(p == "저장");
+        page = p; sure = -1; drag = -1; at = 0; jul.Clear(); dogam = null; if (pan) Destroy(pan.gameObject); foreach (var t in pics) Destroy(t); pics.Clear(); dark.color = new Color32(30, 20, 22, 150);
+        if (p == "") MainPage(); else if (p == "설정") SetPage(); else if (p == "도감") { pan = Box(transform, null, Vector2.zero, Vector2.zero, Color.clear); dogam = pan.gameObject.AddComponent<DogamPan>(); dogam.Yeolgi(font, Dwiro); } else KanPage(p == "저장");
         for (int i = 0; i < jul.Count; i++) Geuri(jul[i], i == at, 1);
     }
     void Panel(float w, float h, string title) { pan = Box(transform, bubble, new Vector2(w, h), Vector2.zero); Word(pan, title, 46, Ink, new Vector2(0, h / 2 - 66)); }
@@ -48,7 +48,7 @@ public class Meomchum : MonoBehaviour
 
     void MainPage()
     {
-        var l = new List<(string, System.Action)> { ("계속하기", () => Open(false)) }; if (Iya) { l.Add(("저장", () => Page("저장"))); l.Add(("불러오기", () => Page("불러오기"))); } l.Add(("설정", () => Page("설정"))); if (Iyagi.one && !Iyagi.one.Pyoji) l.Add(("첫 화면", () => Sure("첫 화면", () => StartCoroutine(Ganda(-1))))); l.Add(("게임 끄기", Application.Quit));
+        var l = new List<(string, System.Action)> { ("계속하기", () => Open(false)) }; if (Iya) { l.Add(("저장", () => Page("저장"))); l.Add(("불러오기", () => Page("불러오기"))); } if (Iyagi.one) l.Add(("도감", () => Page("도감"))); l.Add(("설정", () => Page("설정"))); if (Iyagi.one && !Iyagi.one.Pyoji) l.Add(("첫 화면", () => Sure("첫 화면", () => StartCoroutine(Ganda(-1))))); l.Add(("게임 끄기", Application.Quit));
         var gy = Sibeom.Pyo(Sibeom.jigeum); float h = 170 + l.Count * 92 + (gy != null ? 130 : 0); Panel(620, h, "잠깐 멈춤"); float y = h / 2 - 158;
         if (gy != null) { var t = Word(pan, gy[0] + "\n" + System.Text.RegularExpressions.Regex.Replace(gy[1], @"(\S+!)$", "<color=#D9402A>$1</color>"), 32, Ink, new Vector2(0, y - 12), TextAlignmentOptions.Center, 580); t.rectTransform.sizeDelta = new Vector2(580, 110); y -= 130; }      // 놀이 하다 멈추면 하는 법 두 줄을 다시 보여 줌
         foreach (var (s, a) in l) { Button(s, new Vector2(0, y), new Vector2(400, 78), a); y -= 92; }
@@ -112,6 +112,7 @@ public class Meomchum : MonoBehaviour
         if (!open && Pad.mute && !fresh) Pad.mute = false; if (can) { show = Mathf.MoveTowards(show, open ? 1 : 0, dt * 8); g.alpha = show; can.enabled = show > 0; }
         bool esc = k != null && k.escapeKey.wasPressedThisFrame; if (!open) { fresh = false; if (!Boot.Test && Application.isFocused && Cursor.lockState != CursorLockMode.Locked) Lock(true); if (m != null && m.leftButton.wasPressedThisFrame && Application.isFocused) Lock(true); if (esc && !Pad.Asked && !Trip.Busy && !(Iyagi.one && Iyagi.one.Pyoji)) { gin = ""; Open(true); } return; }
         if (fresh) { fresh = false; return; } if (esc) { if (page != "" && gin == "") Page(""); else Open(false); return; }
+        if (dogam) { dogam.Dol(k, m, dt); return; }
         // 마우스로 누르고 끌거나, W S로 고르고 A D로 바꿈
         if (k != null && jul.Count > 0)
         {
@@ -138,6 +139,10 @@ public class Meomchum : MonoBehaviour
     {
         var a = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(a, "-panel"); var f = ai + 1 < a.Length ? a[ai + 1].Replace(".png", "") : "panel"; IEnumerator Pic(string n) { yield return new WaitForSecondsRealtime(.5f); ScreenCapture.CaptureScreenshot(f + n + ".png"); yield return new WaitForSecondsRealtime(.3f); }
         ask = true; wait = -999; gin = ""; Open(true); ask = false; yield return Pic("0"); foreach (var t in Seoljeong.Tabs) { tab = t; Page("설정"); yield return Pic("1" + t); }
-        if (Iya) { int won = Purse.Won; var lab = Iyagi.one.label; Page("저장"); jul[1].press(); if (sure >= 0) jul[1].press(); yield return Pic("2저장"); Purse.Money(777); Page("불러오기"); at = 2; jul[2].press(); yield return Pic("3불러오기"); jul[2].press(); while (gajung) yield return null; yield return new WaitForSecondsRealtime(6); Iyagi.Note($"불러옴 {lab} {won}원 → {Iyagi.one.file} {Iyagi.one.label} {Iyagi.one.scene} {Purse.Won}원"); yield return Pic("4다음"); } else Open(false);
+        if (Iyagi.one) { Page("도감"); var dg = dogam; foreach (var n in dg.Siheom()) yield return Pic(n);
+#if DEVELOPMENT_BUILD || MAKCHA_TEST
+            yield return dg.Nulleo(); yield return null; yield return null; Iyagi.Note($"도감 덮음 {!dogam}, 쪽 '{page}'"); if (dogam) Page("");
+#endif
+        } if (Iya) { int won = Purse.Won; var lab = Iyagi.one.label; Page("저장"); jul[1].press(); if (sure >= 0) jul[1].press(); yield return Pic("2저장"); Purse.Money(777); Page("불러오기"); at = 2; jul[2].press(); yield return Pic("3불러오기"); jul[2].press(); while (gajung) yield return null; yield return new WaitForSecondsRealtime(6); Iyagi.Note($"불러옴 {lab} {won}원 → {Iyagi.one.file} {Iyagi.one.label} {Iyagi.one.scene} {Purse.Won}원"); yield return Pic("4다음"); } else Open(false);
     }
 }

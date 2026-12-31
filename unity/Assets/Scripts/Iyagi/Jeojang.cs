@@ -23,9 +23,9 @@ public static class Jeojang
         try { h.ttae = DateTime.Now.ToString("M월 d일 H:mm"); Sseo(F(i, ".json"), System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(h))); if (jpg != null) Sseo(F(i, ".jpg"), jpg); else if (File.Exists(F(i, ".jpg"))) File.Delete(F(i, ".jpg")); return true; } catch (Exception e) { Debug.LogWarning("저장 못 함: " + e.Message); return false; }
     }
     // 지금 화면을 작게
-    public static byte[] Jjik()
+    public static byte[] Jjik(int w = 320, int h = 180)
     {
-        var c = Camera.main; if (!c) return null; var rt = RenderTexture.GetTemporary(320, 180, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var was = c.targetTexture; var act = RenderTexture.active; try { c.targetTexture = rt; c.Render(); RenderTexture.active = rt; var t = new Texture2D(320, 180, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 320, 180), 0, 0); t.Apply(); var b = t.EncodeToJPG(82); UnityEngine.Object.Destroy(t); return b; } catch { return null; } finally { c.targetTexture = was; RenderTexture.active = act; RenderTexture.ReleaseTemporary(rt); }
+        var c = Camera.main; if (!c) return null; var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var was = c.targetTexture; var act = RenderTexture.active; try { c.targetTexture = rt; c.Render(); RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); var b = t.EncodeToJPG(82); UnityEngine.Object.Destroy(t); return b; } catch { return null; } finally { c.targetTexture = was; RenderTexture.active = act; RenderTexture.ReleaseTemporary(rt); }
     }
 }
 
@@ -42,6 +42,7 @@ public partial class Iyagi
         var q = jari.Split(':'); string nal = "", got = ""; var t = Daebon(q[0]); if (t == null) return ("", ""); bool on = q.Length < 2 || q[1] == ""; foreach (var r in t.Replace("\r", "").Split('\n')) { var s = r.Trim(); if (nal == "" && (s.StartsWith("@날 ") || s.StartsWith("# 날: "))) { var w = s.Substring(s[0] == '@' ? 3 : 5).Trim().Split(' '); nal = w.Length > 2 ? $"{w[0]} {w[1]} {w[2]}" : string.Join(" ", w); } if (s.StartsWith("==") && q.Length > 1 && s.Substring(2).Trim() == q[1]) on = true; if (on && got == "" && s.StartsWith("@장면 ")) got = Got.TryGetValue(s.Split(' ')[1], out var g) ? g : ""; if (nal != "" && got != "") break; }
         return (nal, got);
     }
+    public static (string nal, string got) Nalja(string f) => Eodi(f);      // 대본 번호가 며칠인지
     static Jeojang.Han Jigeum() { var h = new Jeojang.Han { jari = PlayerPrefs.GetString(Ki("자리"), ""), byeonsu = PlayerPrefs.GetString(Ki("변수"), ""), mulgeon = PlayerPrefs.GetString(Ki("물건"), ""), don = PlayerPrefs.GetInt(Ki("용돈"), 0) }; (h.nal, h.got) = Eodi(h.jari); return h; }
     // 고른 칸에 적음
     public static bool Jeogeo(int i, byte[] jpg) => Saved && Jeojang.Sseugi(i, Jigeum(), jpg);
@@ -61,20 +62,5 @@ public partial class Iyagi
 #if EOL
         EolPan.story = EolPan.done = false;
 #endif
-    }
-}
-
-// 도감에 쓸 기록. 처음 얻거나 해 본 날이랑 여태 몇 번인지. 보는 화면은 나중에. 저장 칸이랑 상관없이 하나로 쌓임
-public static class Dogam
-{
-    public class Jul { public string gal, name, nal; public int n; }
-    static Dictionary<string, Jul> all; static string Fl => Path.Combine(Application.persistentDataPath, Iyagi.bot ? "시험도감.txt" : "도감.txt");
-    public static IEnumerable<Jul> All { get { Load(); return all.Values; } }
-    static void Load() { if (all != null) return; all = new Dictionary<string, Jul>(); try { if (File.Exists(Fl)) foreach (var s in File.ReadAllLines(Fl)) { var q = s.Split('\t'); if (q.Length == 4 && int.TryParse(q[3], out int n)) all[q[0] + "\t" + q[1]] = new Jul { gal = q[0], name = q[1], nal = q[2], n = n }; } } catch (Exception e) { Debug.LogWarning("도감 못 읽음: " + e.Message); } }
-    // 갈래: 물건, 스티커, 놀이, 장소, 사람
-    public static void Jeok(string gal, string name)
-    {
-        if (string.IsNullOrEmpty(name) || !Iyagi.one || !Iyagi.one.Haneun) return; Load(); var k = gal + "\t" + name; if (all.TryGetValue(k, out var j)) { if (gal is "장소" or "사람") return; j.n++; } else all[k] = new Jul { gal = gal, name = name, nal = Iyagi.one.file, n = 1 };
-        try { var s = new List<string>(); foreach (var q in all.Values) s.Add($"{q.gal}\t{q.name}\t{q.nal}\t{q.n}"); File.WriteAllLines(Fl, s); } catch (Exception e) { Debug.LogWarning("도감 못 적음: " + e.Message); }
     }
 }

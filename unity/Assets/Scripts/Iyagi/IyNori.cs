@@ -123,7 +123,7 @@ public partial class Iyagi
     IEnumerator Eol_(string where)
     {
 #if EOL
-        EolPan.second = where == "상가"; EolPan.first = N("권수") > 0 ? "덕배" : "나"; if (ice_) ui.Task(""); else yield return Fade(true, .4f); foreach (var b in All) if (b && b.spawned) Destroy(b.gameObject); All.Clear(); me = null; Trip.at = ""; EolPan.story = true; EolPan.done = false; game = true; IyUi.EolClean = true; if (early != null && !EolPan.second) { early.allowSceneActivation = true; yield return early; } else yield return SceneManager.LoadSceneAsync("Nol"); early = null; scene = "Nol"; black = false; ui.Wipe(); float t = Time.realtimeSinceStartup; while (!EolPan.done) yield return null; play_ += Time.realtimeSinceStartup - t; Note($"얼음땡 {Time.realtimeSinceStartup - t:0}초"); yield return Fade(true, .5f); foreach (var e in FindObjectsByType<EolPan>(FindObjectsSortMode.None)) e.enabled = false; game = false; boy = null; if (EolPan.second) Suldae(EolPan.last, EolPan.all_); EolPan.second = false; Leave();
+        EolPan.second = where == "상가"; EolPan.first = N("권수") > 0 ? "덕배" : "나"; if (ice_) ui.Task(""); else yield return Fade(true, .4f); foreach (var b in All) if (b && b.spawned) Destroy(b.gameObject); All.Clear(); me = null; Trip.at = ""; EolPan.story = true; EolPan.done = false; game = true; IyUi.EolClean = true; if (early != null && !EolPan.second) { early.allowSceneActivation = true; yield return early; } else yield return SceneManager.LoadSceneAsync("Nol"); early = null; scene = "Nol"; black = false; ui.Wipe(); float t = Time.realtimeSinceStartup; Dogam.Norida("EolPan", () => EolPan.story && !EolPan.done); while (!EolPan.done) yield return null; play_ += Time.realtimeSinceStartup - t; Note($"얼음땡 {Time.realtimeSinceStartup - t:0}초"); yield return Fade(true, .5f); foreach (var e in FindObjectsByType<EolPan>(FindObjectsSortMode.None)) e.enabled = false; game = false; boy = null; if (EolPan.second) Suldae(EolPan.last, EolPan.all_); EolPan.second = false; Leave();
 #else
         yield break;
 #endif
@@ -133,7 +133,7 @@ public partial class Iyagi
     // 오락실. 혼자는 내가 걸어가서 앉음
     IEnumerator Orak_(string how)
     {
-        var o = Byeoldae(); if (!o) { Note("오락기 없음"); yield break; } var deok = Find("덕배"); float t = 0;
+        var o = Byeoldae(); if (!o) { Note("오락기 없음"); yield break; } bool nam = true; Dogam.Norida("별똥대", () => game || nam); nam = false; var deok = Find("덕배"); float t = 0;
         if (how == "혼자")
         {
             if (!free) Free(); if (gil) { boy.walk.busy = true; boy.GetComponent<CharacterController>().enabled = false; me.Go(o.stand, null); }

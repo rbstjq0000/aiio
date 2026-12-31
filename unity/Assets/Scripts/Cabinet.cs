@@ -45,7 +45,7 @@ public class Cabinet : Thing
         // 앞에 있는 의자를 비켜서 옆으로 돌아 들어감
         var p = transform.InverseTransformPoint(t.transform.position); Vector3? via = null; if (p.z > .78f && p.x > -.05f) via = At(.30f, -.80f, 0);
         yield return t.Go(At(0, -.545f, 0), Yaw(0, 1), via); t.cam.shot = Shot; t.cam.shotFov = 37; t.cam.shooting = t.talk.low = true; t.Look(screen.bounds.center);
-        yield return Over(.35f, u => Hands(t, Ease(u))); Sfx.Play(t.ear, "coin", .7f); Purse.Money(-100); yield return new WaitForSeconds(.45f);
+        yield return Over(.35f, u => Hands(t, Ease(u))); Sfx.Play(t.ear, "coin", .7f); Purse.Money(-100); Dogam.Norida("방구차", () => t && t.walk.busy); yield return new WaitForSeconds(.45f);
         game.Play(); if (song) StartCoroutine(Duck(.18f)); float time = 0, hurt = 0; bool nag = false; int score = 0; t.talk.Hint("A D", "운전", "Space", "연기", "Esc", "그만"); if (Random.value < .4f) t.Lady(false, "백 원에 한 판이다, 얘.", "발로 차지 마라. 그거 비싼 거다.");
         while (true)
         {
@@ -58,7 +58,7 @@ public class Cabinet : Thing
                 t.talk.Hint("E", "한 판 더", "Esc", "그만"); if (game.record) { PlayerPrefs.SetInt(Best, game.best); PlayerPrefs.Save(); }
                 if (game.top) IceBox.gift = true; if (game.top) t.Lady(true, "어머, 일 등이 바뀌었네. 하드 하나 먹어라."); else if (game.record && score > 0) t.Me("이거 덕배한테 자랑해야지."); else if (Random.value < .5f) t.Me("거기서 연기를 왜 아꼈지.", "한 판이면 백 원인데.");
             }
-            if (game.mode == Banggu.Mode.Over && Pad.Use && Purse.Won < 100) { Sfx.Play(t.ear, "tok", .4f, .8f); t.Me("어, 백 원도 안 남았네."); } else if (game.mode == Banggu.Mode.Over && Pad.Use) { Purse.Money(-100); Sfx.Play(t.ear, "coin", .7f); game.Play(); time = 0; t.talk.Hint("A D", "운전", "Space", "연기", "Esc", "그만"); }
+            if (game.mode == Banggu.Mode.Over && Pad.Use && Purse.Won < 100) { Sfx.Play(t.ear, "tok", .4f, .8f); t.Me("어, 백 원도 안 남았네."); } else if (game.mode == Banggu.Mode.Over && Pad.Use) { Purse.Money(-100); Dogam.Norida("방구차", () => t && t.walk.busy); Sfx.Play(t.ear, "coin", .7f); game.Play(); time = 0; t.talk.Hint("A D", "운전", "Space", "연기", "Esc", "그만"); }
             if (Pad.Back) break;
         }
         if (game.record) { PlayerPrefs.SetInt(Best, game.best); PlayerPrefs.Save(); }

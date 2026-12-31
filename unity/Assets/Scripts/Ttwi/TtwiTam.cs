@@ -39,10 +39,11 @@ public partial class Ttwigi
     public Tam tam; readonly Limb[] limb = { new Limb(), new Limb(), new Limb(), new Limb() }; Vector3 nunAt; public Vector3 Nun => tam != null ? tam.Nun : transform.position; AudioSource Ear => ear;
     public bool Tada => tam != null && !tam.over;      // 발이 땅에서 떨어져 있음
 
+    static string Gireum(Tam n) => n switch { TamMilgi or TamTagi => "뺑뺑이", TamBong or TamDol => "목봉", TamGeune or TamDul or TamEop or TamDeung or TamKkok => "그네", TamGureum or TamBakk => "구름사다리", TamByeok => "정글짐", TamBar => "철봉", _ => null };      // 도감에 적을 이름
     // 붙기. 떨어질 땐 Naeri
     public void Ta(Tam n)
     {
-        Ieo(); tam?.End(); tam = n; n.t = this; n.age = 0; cc.enabled = false; braking = turning = rising = false; stop = airK = 0; low = false; ground = true; vy = 0; n.Begin();
+        Ieo(); tam?.End(); tam = n; n.t = this; n.age = 0; cc.enabled = false; braking = turning = rising = false; stop = airK = 0; low = false; ground = true; vy = 0; n.Begin(); if (Iyagi.me && Iyagi.me.tt == this && Gireum(n) is string g) Dogam.Norida(g, () => tam != null, 25);
     }
     public void Naeri(Vector3 v, bool feet = false)
     {
