@@ -9,11 +9,11 @@ using UnityEngine.SceneManagement;
 [DefaultExecutionOrder(5)]
 public class NolTeo : MonoBehaviour
 {
-    public const int Mak = 4; EolMap m;
+    public const int Mak = 4; EolMap m; public static bool gaman;      // gaman은 옛 놀이터에 든 놀이를 할 때. 갈아 끼우면 그 놀이도 지워짐
     static readonly HashSet<string> Nam = new HashSet<string> { "boy", "deok", "hyun", "eun", "bora", "dong", "soon", "Main Camera", "해", "화면 색", "흐림", "튕긴 빛", "비침", "노래", "바람", "새", "화면 글", "놀이 화면", "놀이 고르기", "내 손", "내 왼손" };
     public static void Kkiugi()
     {
-        if (IyTest_()) return;
+        if (gaman || IyTest_()) return;
         foreach (var g in SceneManager.GetActiveScene().GetRootGameObjects()) if (!Nam.Contains(g.name) && !g.GetComponent<Iyagi>() && !g.GetComponent<Canvas>() && !g.GetComponent<Light>() && !g.GetComponent<Pocket>() && !g.GetComponent<Meok>() && !g.GetComponent<Stuff>()) { g.SetActive(false); Destroy(g); }
         var m = EolMap.All[1]; m.Raise(Resources.Load<Material>("Eol/box"), Resources.Load<Material>("Eol/see")); m.root.AddComponent<NolTeo>().m = m;
         // 둘레 울타리. 들어오는 데(남쪽 왼편)는 터놓음
@@ -24,7 +24,7 @@ public class NolTeo : MonoBehaviour
     static bool IyTest_()
     {
 #if MAKCHA_TEST && IYAGI
-        return IyTest.Arg("pan", "") is not ("" or "장난감" or "몸짓");
+        return global::Jangnan.only < 0 && IyTest.Arg("pan", "") is not ("" or "장난감" or "몸짓");
 #else
         return false;
 #endif
@@ -34,5 +34,5 @@ public class NolTeo : MonoBehaviour
     void OnDestroy() { Gigu.Clear(); NolAe.All.Clear(); NolAe.aes.Clear(); }
 }
 #else
-public static class NolTeo { public static void Kkiugi() { } }
+public static class NolTeo { public static bool gaman; public static void Kkiugi() { } }
 #endif

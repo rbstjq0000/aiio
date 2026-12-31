@@ -29,7 +29,7 @@ def book():
 
 def letters():
     t = [q for q in open(os.path.join(OUT, '..', 'Malssi', '도감.txt'), encoding='utf-8-sig').read().splitlines() if q and q[0] != '#']
-    al = set(''.join(''.join(q.split('\t')[0:1] + q.split('\t')[2:]) for q in t)) | set('0123456789월화수목금토일요개번처음해 먹음함여태아직없다안봤/.,?!장난감스티커놀이붙일데사진덮기')
+    al = set(''.join(''.join(q.split('\t')[0:1] + q.split('\t')[2:]) for q in t)) | set('0123456789월화수목금토일요개번처음해 먹음함여태아직없다안봤/.,?!장난감스티커놀이붙일데사진덮기람막체플현혜차례점판마지두배한더그만등고르나덕지동수보라')
     al -= set(' \t'); al = sorted(al); V, C, S = 3, 80, 55; W = 2048; cols = W // C; rows = math.ceil(len(al) * V / cols); HH = rows * C; k0 = ilgi.K; ilgi.K = 1; im = Image.new('RGBA', (W, HH), (255, 255, 255, 0)); out = [f'{C} {S} {cols} {V} {W} {HH}']
     for v in range(V):
         h = Ai((40, 38, 46), S, .60, 0, 4.3, 60 + v)

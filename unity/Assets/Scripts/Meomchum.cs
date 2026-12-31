@@ -10,6 +10,7 @@ using UnityEngine.UI;
 [DefaultExecutionOrder(200)]
 public class Meomchum : MonoBehaviour
 {
+    public static bool maus;      // 첫 화면이랑 놀이 고르기에서는 마우스를 안 붙잡음
     static Meomchum one; public static bool On => one && (one.open || one.gajung); public static void Show(string page = "") { if (one) { one.gin = page; one.Open(true); } }
     static readonly Color Ink = new Color32(51, 34, 31, 255), Soft = new Color32(134, 92, 70, 255), Fill = new Color32(226, 116, 58, 255), Line = new Color32(214, 190, 160, 255), Red = new Color32(217, 64, 42, 255);
 
@@ -110,7 +111,7 @@ public class Meomchum : MonoBehaviour
         var k = Keyboard.current; var m = Mouse.current; float dt = Time.unscaledDeltaTime; if (ask && (wait += dt) > 9 && !gajung) { ask = false; StartCoroutine(Siheom()); }
         if (gajung) { Pad.mute = true; can.enabled = true; g.alpha = 1; return; }
         if (!open && Pad.mute && !fresh) Pad.mute = false; if (can) { show = Mathf.MoveTowards(show, open ? 1 : 0, dt * 8); g.alpha = show; can.enabled = show > 0; }
-        bool esc = k != null && k.escapeKey.wasPressedThisFrame; if (!open) { fresh = false; if (!Pocket.Open) { if (!Boot.Test && Application.isFocused && Cursor.lockState != CursorLockMode.Locked) Lock(true); if (m != null && m.leftButton.wasPressedThisFrame && Application.isFocused) Lock(true); } if (esc && !Pad.Asked && !Trip.Busy && !(Iyagi.one && Iyagi.one.Pyoji)) { gin = ""; Open(true); } return; }
+        bool esc = k != null && k.escapeKey.wasPressedThisFrame; if (!open) { fresh = false; if (maus) { if (Cursor.lockState != CursorLockMode.None && !Boot.Test) Lock(false); } else if (!Pocket.Open) { if (!Boot.Test && Application.isFocused && Cursor.lockState != CursorLockMode.Locked) Lock(true); if (m != null && m.leftButton.wasPressedThisFrame && Application.isFocused) Lock(true); } if (esc && !Pad.Asked && !Trip.Busy && !(Iyagi.one && Iyagi.one.Pyoji)) { gin = ""; Open(true); } return; }
         if (fresh) { fresh = false; return; } if (esc) { if (page != "" && gin == "") Page(""); else Open(false); return; }
         if (dogam) { dogam.Dol(k, m, dt); return; }
         // 마우스로 누르고 끌거나, W S로 고르고 A D로 바꿈

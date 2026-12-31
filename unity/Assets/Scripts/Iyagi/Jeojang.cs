@@ -54,7 +54,7 @@ public partial class Iyagi
         if (i > 0) { var h = Jeojang.Bogi(i); if (h == null) yield break; PlayerPrefs.SetString(Ki("자리"), h.jari); PlayerPrefs.SetString(Ki("변수"), h.byeonsu); PlayerPrefs.SetString(Ki("물건"), h.mulgeon); PlayerPrefs.SetInt(Ki("용돈"), h.don); PlayerPrefs.Save(); }
         Bulleoneun = true; ieo = i >= 0; var o = one; var pre = o ? o.early : null; if (pre != null) { pre.allowSceneActivation = true; while (!pre.isDone) yield return null; }
         while (Trip.Busy) yield return null; if (o) { o.StopAllCoroutines(); o.eye.StopAllCoroutines(); foreach (var r in o.gameObject.scene.GetRootGameObjects()) if (r.name is "오가는 길" or "재는 카메라" or "이야기 노래") Destroy(r); o.gameObject.SetActive(false); Destroy(o.gameObject); }
-        IyNorae.Kkeum(); game = false; me = null; nori = null; All.Clear(); aimF = 0; Duel.story = Deung.story = Deung.hush = false; Geim.story = null; EolKkeum(); IyUi.EolClean = false; Boot.Clean = false; Buri.quiet = false; Pad.geuman = false; Trip.at = ""; Sibeom.Da(); Real.Cap(0); Time.timeScale = 1;
+        CheotKkeum(); IyNorae.Kkeum(); game = false; me = null; nori = null; All.Clear(); aimF = 0; Duel.story = Deung.story = Deung.hush = false; Geim.story = null; EolKkeum(); IyUi.EolClean = false; Boot.Clean = false; Buri.quiet = false; Pad.geuman = false; Trip.at = ""; Sibeom.Da(); Real.Cap(0); Time.timeScale = 1;
         yield return SceneManager.LoadSceneAsync("Super"); yield return null; one = new GameObject("이야기").AddComponent<Iyagi>(); DontDestroyOnLoad(one.gameObject); for (int k = 0; k < 4; k++) yield return null; Bulleoneun = false;
     }
     static void EolKkeum()

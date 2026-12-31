@@ -20,6 +20,7 @@ public partial class Iyagi
 #if EOL
         if (EolPan.story) more = .75f;      // 뛰어다니는 판은 누가 어디 있는지 보여야 해서 조금 밝게
 #endif
+        if (cheot) more = Mathf.Lerp(.30f, .55f, k);
         nCa.postExposure.Override((inside ? L3(0, .08f, Nt("밤노출", .12f), k) : L3(0, .06f, Nt("밤노출", scene == "Dan" ? .88f : .42f), k)) + more);
         foreach (var (l, i) in nLamp) if (l) l.intensity = i * Mathf.Lerp(1, inside ? scene == "Jip" ? Nt("밤등", 2.4f) : 1.2f : 1.5f, on); foreach (var (l, i) in nNew) if (l) l.intensity = i * on; if (nBul) nBul.SetColor("_BaseColor", new Color(1.75f, 1.22f, .62f) * on);
         // 사람은 그린 색이라 따로 물들임. 집 안은 형광등이 있으니 조금만

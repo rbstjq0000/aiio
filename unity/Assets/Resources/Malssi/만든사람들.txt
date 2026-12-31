@@ -1,0 +1,15 @@
+# 첫 화면의 "만든 사람들". = 로 시작하면 작은 노란 제목. 곡을 바꾸면 여기도 고칠 것(sori/읽기.md). 일본 글자는 글꼴에 없음. 곡 이름까지 다 적은 것은 StreamingAssets/음악.txt
+= 음악
+MusMus   https://musmus.main.jp
+Toys March2   PeriTune   https://peritune.com   CC BY 4.0
+Maou Damashii   https://maou.audio
+OpenTracks   https://opentracks.com
+
+= 소리
+freesound.org   CC0
+
+= 동작
+Quaternius   Universal Animation Library   CC0
+
+= 글꼴
+나눔 글꼴   네이버   OFL

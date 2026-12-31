@@ -7,7 +7,7 @@ using UnityEngine;
 [DefaultExecutionOrder(155)]
 public partial class Gwanjae : MonoBehaviour
 {
-    static bool han; public static void Cheot() { if (han) return; han = true; var ar = System.Environment.GetCommandLineArgs(); int j = System.Array.IndexOf(ar, "-momgwan"); if (j > 0) Momgwan.kkeo = ar[j + 1] == "0"; int pp = System.Array.IndexOf(ar, "-ppalli"); if (pp > 0) Real.Cap(1f / int.Parse(ar[pp + 1])); int i = System.Array.IndexOf(ar, "-gwanjae"); if (i < 0) return; var o = new GameObject("관절재기").AddComponent<Gwanjae>(); DontDestroyOnLoad(o.gameObject); o.dir = ar[i + 1]; Directory.CreateDirectory(o.dir); }
+    static bool han; public static void Cheot() { if (han) return; han = true; var ar = System.Environment.GetCommandLineArgs(); int j = System.Array.IndexOf(ar, "-momgwan"); if (j > 0) Momgwan.kkeo = ar[j + 1] == "0"; int pp = System.Array.IndexOf(ar, "-ppalli"); if (pp > 0 && pp + 1 < ar.Length && int.TryParse(ar[pp + 1], out int pv)) Real.Cap(1f / pv); int i = System.Array.IndexOf(ar, "-gwanjae"); if (i < 0) return; var o = new GameObject("관절재기").AddComponent<Gwanjae>(); DontDestroyOnLoad(o.gameObject); o.dir = ar[i + 1]; Directory.CreateDirectory(o.dir); }
     class Gi { public float cho, mx; public int n; public string pic = ""; public Vector3 g; }
     // ── 몸만 돌고 팔은 그대로 ── .4초 사이를 봄. 손 남음: 가슴이 돌았는데 손은 세상 그 자리. 팔 굳음: 온몸이 돌았는데 팔이 몸에 붙은 채 하나도 안 움직임. 허리만: 가슴만 비틀리고 손은 그대로
     class Dol { public readonly List<(float t, float c, float r, Vector3 a, Vector3 b, Vector3 wa, Vector3 wb)> l = new List<(float, float, float, Vector3, Vector3, Vector3, Vector3)>(); public Acting act; public Momjit mj; }

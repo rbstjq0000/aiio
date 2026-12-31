@@ -25,7 +25,9 @@ public class SongLoop : MonoBehaviour
 
     void Start()
     {
-        a = GetComponent<AudioSource>(); wait = first; if (name != "노래") return;
+        a = GetComponent<AudioSource>(); wait = first; if (name == "새") { Destroy(gameObject); return; } if (name != "노래") return;
+        // 장면에 들어 있던 옛 바람(쉬이이 하는 잡음)이랑 새(삐이 하는 소리)는 컴퓨터로 만든 것이라 치움(2027-01-01 사용자: "화이트노이즈랑 이상한 외계인소리"). 장소 소리는 진짜 녹음(jari)만
+        foreach (var r in gameObject.scene.GetRootGameObjects()) if (r.name == "바람" && r.TryGetComponent<AudioSource>(out _)) Destroy(r);
         one = this; here = gameObject.scene.name.ToLowerInvariant(); jari = Bed(here); if (maemi && (here == "super" || here == "mun" || here == "nol" || here == "dan")) bug = Bed("maemi");
         if (Songs.TryGetValue(here, out var names)) foreach (var n in names) { var c = Resources.Load<AudioClip>("bgm/" + n); if (c) list.Add(c); }
         if (list.Count == 0 && a.clip) list.Add(a.clip); a.Stop(); song = Pipe(false);

@@ -7,9 +7,10 @@ public static class Sfx
 {
     const int Rate = 32000; static readonly Dictionary<string, AudioClip> made = new Dictionary<string, AudioClip>();
 
+    static float ppigeok = -1;
     public static void Play(AudioSource a, string name, float vol = 1, float pitch = 1)
     {
-        if (!a) return;
+        if (!a) return; if (name == "creak") { if (Time.unscaledTime - ppigeok < .15f) return; ppigeok = Time.unscaledTime; }      // 그네를 미리 흔들어 놓을 때 삐걱 소리가 한꺼번에 나던 것
         var c = name == "clap" ? Nae() : name == "coin" ? Jin(name) : null; if (!c) c = Take(Who(a), name); if (!c) c = Jin(name); if (!c && (!made.TryGetValue(name, out c) || !c)) made[name] = c = Make(name);
         heard?.Invoke(Who(a), name, c.name); nan?.Invoke(name, vol); a.pitch = pitch; a.PlayOneShot(c, vol);
     }

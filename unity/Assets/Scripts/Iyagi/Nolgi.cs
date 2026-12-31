@@ -21,29 +21,19 @@ public partial class Iyagi
         ("상자", false, i => i.SangjaN()),
 #endif
     };
-    IEnumerator Nolgi(CanvasGroup g)
-    {
-        while (true)
-        {
-            var p = new List<(string n, bool da, System.Func<Iyagi, IEnumerator> go)>(); var l = new List<string>(); foreach (var x in Noldeul) if (x.da) { p.Add(x); l.Add(x.n); } l.Add("뒤로"); yield return Gol(l.ToArray()); int k = ui.picked; if (k < 0 || k >= p.Count) yield break; do
-            {
-                Sfx.Play(ear, "flap", .5f, .8f); for (float t = 0; t < .35f; t += Real.Dt) { g.alpha = 1 - t / .35f; yield return null; } g.alpha = 0; var.Clear(); yield return p[k].go(this); ui.DarkCut(true); black = true; ui.Hush();
-                for (float t = 0; t < .35f; t += Real.Dt) { g.alpha = t / .35f; yield return null; } g.alpha = 1; yield return Gol("또 하기", "다른 놀이");
-            } while (ui.picked == 0);
-        }
-    }
-#if MAKCHA_TEST
-    // 표에 없는 놀이는 클래스 이름으로 켬(-pan Alkka [-foe 지혜]). 장면마다 들어 있는 놀이
-    static readonly (string s, string n)[] Eodi_ = { ("Un", "Juldari Keungong Igak Jangae Gima Eungwon"), ("Nol", "Bi Cha Dak Eoreum Gyeong Jeong Jiok Jul Kkeut Malttuk Morae Mugunghwa Multong Myeong Ojing Pigu Sugeon Yoyo"), ("Geori", "Bolgrim Gicha Hamseong"), ("Gyo", "Chuk Gong Gongchaek Hak Jiu Kadeu Kkeun Milchi Omok Ssal Uteum"), ("Mun", "Byeong Dalgo Mini Muk Paeng"), ("Super", "Alkka") };
+    // 장면마다 들어 있는 놀이. foe를 비우면 원래 짝(덕배나 떼)이랑
     IEnumerator AmuN(string s, string n, string foe)
     {
         if (foe == "") { yield return Tte_(s, q => q.GetType().Name == n); yield break; } yield return Go(s, 0, s == "Un" ? -11 : 2, 180); var d = Nol<Duel>(q => q.GetType().Name == n); if (!d) { Note("놀이 없음 " + n); yield break; } var b = Spawn(Baeu.Model[foe], foe); Enlist(b); b.Put(d.stage.position + d.stage.right * .8f, 0); left.Add(b.gameObject); yield return null; yield return Nol_(d, foe);
     }
+#if MAKCHA_TEST
+    // 표에 없는 놀이는 클래스 이름으로 켬(-pan Alkka [-foe 지혜]). 장면마다 들어 있는 놀이
+    static readonly (string s, string n)[] Eodi_ = { ("Un", "Juldari Keungong Igak Jangae Gima Eungwon"), ("Nol", "Bi Cha Dak Eoreum Gyeong Jeong Jiok Jul Kkeut Malttuk Morae Mugunghwa Multong Myeong Ojing Pigu Sugeon Yoyo"), ("Geori", "Bolgrim Gicha Hamseong"), ("Gyo", "Chuk Gong Gongchaek Hak Jiu Kadeu Kkeun Milchi Omok Ssal Uteum"), ("Mun", "Byeong Dalgo Mini Muk Paeng"), ("Super", "Alkka") };
     // 애들 몸짓 한 줄로 세워 보기(NolSeong)
     IEnumerator MomjitN() { yield return Go("Un", 0, -11, 0); var b = new GameObject("몸짓 보기").AddComponent<NolSeong.Bogi>(); black = false; ui.Wipe(); StartCoroutine(ui.Dark(false, .2f)); yield return Run_(b); Destroy(b.gameObject); yield return Fade(true, .2f); }
 #endif
 #if DEVELOPMENT_BUILD || MAKCHA_TEST
     // 시험. 이름이 들어 있는 놀이를 여러 판
-    public IEnumerator Nolgi_(string n, int beon) { ui.DarkCut(true); black = true; bool itda = false; foreach (var (s, l) in Eodi_) if ((" " + l + " ").Contains(" " + n + " ")) { itda = true; for (int i = 0; i < beon; i++) { yield return AmuN(s, n, IyTest.Arg("foe", "")); foreach (var d in FindObjectsByType<Duel>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (d.GetType().Name == n) Note($"{n} {d.GetType().GetField("last")?.GetValue(d)}"); } } if (!itda) foreach (var x in Noldeul) if (x.n.Contains(n)) for (int i = 0; i < beon; i++) { yield return x.go(this); foreach (var d in FindObjectsByType<Noli>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (d.last != "") Note($"{x.n} {d.last}"); } }
+    public IEnumerator Nolgi_(string n, int beon) { ui.DarkCut(true); black = true; bool itda = false; foreach (var (s, l) in Eodi_) if ((" " + l + " ").Contains(" " + n + " ")) { itda = true; for (int i = 0; i < beon; i++) { yield return AmuN(s, n, IyTest.Arg("foe", "")); foreach (var d in FindObjectsByType<Duel>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (d.GetType().Name == n) Note($"{n} {d.GetType().GetField("last")?.GetValue(d)}"); } } if (!itda) { var y_ = NoriDa.Find(q => q.cls == n || q.name == n); if (y_ != null) { itda = true; for (int i = 0; i < beon; i++) { yield return Hanpan(y_, IyTest.Arg("foe", "")); Note($"한 판 {y_.name} 이김 {N("이김")} 비김 {N("비김")} 등수 {N("등수")}"); } } } if (!itda) foreach (var x in Noldeul) if (x.n.Contains(n)) for (int i = 0; i < beon; i++) { yield return x.go(this); foreach (var d in FindObjectsByType<Noli>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (d.last != "") Note($"{x.n} {d.last}"); } }
 #endif
 }

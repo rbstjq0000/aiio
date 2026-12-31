@@ -472,8 +472,7 @@ public static class BuildSuper
     internal static void Sound()
     {
         AudioSource A(string n, string clip, float v, bool loop) { var a = new GameObject(n).AddComponent<AudioSource>(); a.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/" + clip); a.volume = v; a.loop = loop; a.playOnAwake = loop; a.spatialBlend = 0; return a; }
-        A("바람", "wind.wav", .10f, true); A("노래", "dusk.ogg", .55f, false).gameObject.AddComponent<SongLoop>();
-        var b = A("새", "bird1.wav", .16f, false).gameObject.AddComponent<SongLoop>(); b.first = 5; b.gapMin = 7; b.gapMax = 19;
+        A("노래", "dusk.ogg", .55f, false).gameObject.AddComponent<SongLoop>();
     }
 
     // ── 사진 찍는 자리 ──

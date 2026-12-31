@@ -30,14 +30,15 @@ public class DogamPan : MonoBehaviour
     void OnDestroy() { Chiwo(); if (keun) { keun.Release(); Destroy(keun); } Destroy(st); Destroy(eop); if (stB_) Destroy(stB_); if (sajin) Destroy(sajin); }
     void Chiwo() { foreach (var o in sseun) { if (o is RenderTexture r) r.Release(); Destroy(o); } sseun.Clear(); }
 
-    static Vector2 Jari(int i) => new Vector2(LX + (i % 4 - 1.5f) * 174, 288 - i / 4 * 190); static float Gi(int i) => Mathf.Sin(i * 12.9f + 1) * 3.2f;      // 붙인 게 조금씩 삐뚤어짐
+    Vector2 Jari(int i) => new Vector2(LX + (i % 4 - 1.5f) * 174, kan5 ? 296 - i / 4 * 157 : 288 - i / 4 * 190); bool kan5;      // 다섯 줄이면 조금 작게 촘촘히
+    static float Gi(int i) => Mathf.Sin(i * 12.9f + 1) * 3.2f;      // 붙인 게 조금씩 삐뚤어짐
     // ── 왼쪽 쪽 ──
     void Pyeo(int t)
     {
-        tab = t; majimak = jjok[t]; foreach (Transform c in left) Destroy(c.gameObject); Chiwo(); kan.Clear(); han = moa.FindAll(h => h.jjok == jjok[t]); int got = han.FindAll(h => h.got != null).Count; var g = Sonssi.New(left); g.Sseo(jjok[t], new Vector2(-748, 404), 64, Yeon); g.Sseo($"{got} / {han.Count}", new Vector2(-62, 408), 42, got == han.Count ? Ppal : Heu, 1);
+        tab = t; majimak = jjok[t]; foreach (Transform c in left) Destroy(c.gameObject); Chiwo(); kan.Clear(); han = moa.FindAll(h => h.jjok == jjok[t]); kan5 = han.Count > 16; int got = han.FindAll(h => h.got != null).Count; var g = Sonssi.New(left); g.Sseo(jjok[t], new Vector2(-748, 404), 64, Yeon); g.Sseo($"{got} / {han.Count}", new Vector2(-62, 408), 42, got == han.Count ? Ppal : Heu, 1);
         for (int i = 0; i < han.Count; i++)
         {
-            var h = han[i]; var r = Bin(h.name, left, Jari(i)); kan.Add(r); bool ok = h.got != null; r.localRotation = Quaternion.Euler(0, 0, Gi(i)); if (h.Nolda) Sajin(r, h, new Vector2(150, 94), false); else { var rt = new RenderTexture(256, 256, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; sseun.Add(rt); var m = DogamMul.Of(h.key); m.Jjik(rt, m.yaw0, m.pit0, true); var q = Geurim("그림", rt, r, Vector2.zero, new Vector2(158, 158)); q.material = ok ? st : eop; }
+            var h = han[i]; var r = Bin(h.name, left, Jari(i)); kan.Add(r); if (kan5) r.localScale = Vector3.one * .82f; bool ok = h.got != null; r.localRotation = Quaternion.Euler(0, 0, Gi(i)); if (h.Nolda) Sajin(r, h, new Vector2(150, 94), false); else { var rt = new RenderTexture(256, 256, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; sseun.Add(rt); var m = DogamMul.Of(h.key); m.Jjik(rt, m.yaw0, m.pit0, true); var q = Geurim("그림", rt, r, Vector2.zero, new Vector2(158, 158)); q.material = ok ? st : eop; }
             var w = Sonssi.New(r); w.transform.localRotation = Quaternion.Euler(0, 0, -Gi(i) * .6f); float size = Mathf.Min(29, 29 * 168 / Mathf.Max(1, Sonssi.Neolbi(h.name, 29))); w.Sseo(ok ? h.name : "?", new Vector2(0, -94), size, ok ? Yeon : Heu, .5f);
         }
         if (got == han.Count) Geurim("도장", T("도장"), left, new Vector2(-330, 418), new Vector2(150, 150), -9, new Color(1, 1, 1, .92f)); for (int i = 0; i < gyeon.Count; i++) gyeon[i].anchoredPosition = new Vector2(i == tab ? 884 : 858, gyeon[i].anchoredPosition.y);

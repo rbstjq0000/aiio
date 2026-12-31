@@ -9,9 +9,9 @@ public partial class IyTest
     string was = "", hint = ""; float inp, err, hold, slant; Vector2 miss, errD; bool pressed, down, aimed; AlkkaRule.Shot plan; int lap = -1;
     void Play(Thing d)
     {
-        float skill = Iyagi.skill, dt = Mathf.Max(.001f, Time.unscaledDeltaTime); string p = d is ISiheom ih ? ih.Dan : d is Duel u ? u.phase : d is Ddak k0 ? k0.phase : ""; if (p != was) { was = p; inp = 0; pressed = down = false; lap = -1; hold = 0; err = Bell() * Mathf.Lerp(.22f, .03f, skill); miss = new Vector2(Bell(), Bell()) * Mathf.Lerp(.035f, .006f, skill); errD = new Vector2(Bell(), Bell()) * Mathf.Lerp(.05f, .006f, skill); }
+        float skill = Iyagi.skill, dt = Mathf.Max(.001f, Time.unscaledDeltaTime); string p = d is ISiheom ih && !(d is Ddak { rubber: true }) ? ih.Dan : d is Duel u ? u.phase : d is Ddak k0 ? k0.phase : ""; if (p != was) { was = p; inp = 0; pressed = down = false; lap = -1; hold = 0; err = Bell() * Mathf.Lerp(.22f, .03f, skill); miss = new Vector2(Bell(), Bell()) * Mathf.Lerp(.035f, .006f, skill); errD = new Vector2(Bell(), Bell()) * Mathf.Lerp(.05f, .006f, skill); }
         inp += Mathf.Min(.04f, Real.Dt); var mv = Vector2.zero; bool press = false; float wheel = 0;
-        if (d is ISiheom si) si.Siheom(skill, inp, ref mv, ref press);
+        if (d is ISiheom si && !(d is Ddak { rubber: true })) si.Siheom(skill, inp, ref mv, ref press);
         else if (d is Noli o)
         {
             o.Brain(skill, inp, ref mv, ref press, ref wheel); if (o is Gong gg && gg.His) press = gg.ScareNow(skill); if (!Pad.Busy && !(o is Tte)) mv = Vector2.zero; var ks = new List<Key>(); if (o.botR) { o.botR = false; ks.Add(Key.R); } if (o.botK != null) ks.AddRange(o.botK); if (o is Tte te) { if (te.kW) ks.Add(Key.W); if (te.kA) ks.Add(Key.A); if (te.kS) ks.Add(Key.S); if (te.kD) ks.Add(Key.D); if (te.kSpace) ks.Add(Key.Space); if (te.kR) ks.Add(Key.R); if (te.kQ) ks.Add(Key.Q); if (te.kE) ks.Add(Key.E); } Keys(ks.ToArray());
