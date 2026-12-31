@@ -31,7 +31,7 @@ public class IceBox : Thing
     {
         if (t.Holding) { t.Me("하나 먹고 있는데."); yield break; }
         var b = t.body; Rest(); yield return t.Go(At(X, Y, 0), Yaw(0, 1)); t.cam.shot = Shot; t.cam.shotFov = 36; t.cam.shooting = true; t.Look(At(X, .0f, .75f));
-        var g = b.grip[0]; g.ext = .05f; g.spread = .9f; g.roll = 0;
+        var g = b.grip[0]; g.ext = .05f; g.spread = .9f; g.roll = 0; Momjit.Crisp(b, 1);      // 손이 늦으면 뚜껑이 혼자 열림
         yield return Over(.32f, u => { g.at = Handle; g.w = Ease(u); b.lean = 12 * Ease(u); b.tiptoe = .35f * Ease(u); });
         Sfx.Play(t.ear, "seal", .8f); mist.Play();
         yield return Over(.62f, u =>
@@ -39,7 +39,7 @@ public class IceBox : Thing
             // 처음엔 고무가 붙어서 안 열리다가 확 젖혀짐. 손은 닿는 데까지만 밀고 뗌
             Lid(Mathf.Pow(Ease(u), 1.5f)); if (u < .5f) g.at = Handle; g.w = 1 - Ease(Mathf.Clamp01((u - .45f) / .4f)); b.tiptoe = .35f + .65f * Mathf.Sin(u * Mathf.PI);
         });
-        if (gift) t.Lady(false, "하나만 꺼내라.", "맨 밑에 게 제일 시원하다, 얘.", "휘젓지 마라. 다 녹는다."); else t.Lady(false, "하나만 꺼내라.", "맨 밑에 게 제일 시원하다, 얘.", "휘젓지 마라. 다 녹는다.", "이백 원이다, 얘. 이백 원."); float at = b.tiptoe;
+        Momjit.Crisp(b, 0); if (gift) t.Lady(false, "하나만 꺼내라.", "맨 밑에 게 제일 시원하다, 얘.", "휘젓지 마라. 다 녹는다."); else t.Lady(false, "하나만 꺼내라.", "맨 밑에 게 제일 시원하다, 얘.", "휘젓지 마라. 다 녹는다.", "이백 원이다, 얘. 이백 원."); float at = b.tiptoe;
         yield return Over(.26f, u => { Rim(t, Ease(u)); b.lean = Mathf.Lerp(12, 27, Ease(u)); b.tiptoe = Mathf.Lerp(at, .75f, Ease(u)); });
         t.talk.Hint("A D", "고르기", "E", "꺼내기", "Esc", "닫기"); float time = 0; bool took = false, moved = false, nag = false;
         while (true)

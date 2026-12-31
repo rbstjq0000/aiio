@@ -58,7 +58,7 @@ public class Jeonhwa : Ch
     void Jwi_(Acting a, float w)
     {
         if (w <= 0) return; JipSon.Jwi(a, 1, w > .5f ? .66f : .10f); var r = a.transform.rotation; Vector3 fw = r * Vector3.forward, rt = r * Vector3.right; float e = Mathf.Clamp01(Vector3.Dot(-hs.forward, rt)), low = Mathf.Clamp01(hs.forward.y);      // e는 귀에 간 만큼, low는 상에 누운 만큼
-        var z = Vector3.Slerp(Vector3.Lerp(Vector3.up * .8f + rt * .5f, fw + rt * .3f, low).normalized, (fw * .80f + hs.up * .55f).normalized, e); JipSon.Daegi(a, 1, hs.TransformPoint(0, -.004f, .022f), z, -hs.forward, .014f, Mathf.SmoothStep(0, 1, w), r * new Vector3(-.9f, -1, .25f));
+        var z = Vector3.Slerp(Vector3.Lerp(Vector3.up * .8f + rt * .5f, fw + rt * .3f, low).normalized, (fw * .75f + hs.up * .55f).normalized, e); JipSon.Daegi(a, 1, hs.TransformPoint(0, Mathf.Lerp(-.004f, .012f, e), Mathf.Lerp(.022f, -.014f, e)), z, -hs.forward, .014f, Mathf.SmoothStep(0, 1, w), r * new Vector3(-.35f, -1, .7f));
     }
 
     // 이야기에서 다른 사람이 받을 때. 왼손이 가서 집고, 귀로 가져가고, 줄이 따라감. 비우면 도로 내려놓음

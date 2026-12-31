@@ -43,8 +43,8 @@ public class Pigu : Ddwi
     void Give_(Kid k) { held = k; heldT = 0; live = -1; passTo = null; thrower = null; hurt = null; bv = Vector3.zero; aimed = false; var r = Of(k); r.wait = R(.45f, 1.0f) - .25f * k.skill; r.arm = r.fake = 0; hw.Clear(); if (k == My) Rumble(.3f, .06f); }
     Vector3 Shoulder(Kid k) { var f = k.m.Fore; var s = new Vector2(f.y, -f.x); var r = Of(k); float w = r.arm; var a = k.m.p + f * .27f; var b = k.m.p - f * .16f + s * .19f; var q = Vector2.Lerp(a, b, w); return new Vector3(q.x, Mathf.Lerp(.74f, 1.16f, w) * k.scale - k.f.crouch * .5f + k.f.hop, q.y); }
     // 그리는 자리. 규칙 자리(Shoulder)는 그대로 두고 공이 얼굴이랑 가슴을 안 뚫게 어깨에서 재서 놓음. 젖힐 때는 얼굴 옆으로 돌아감
-    Vector3 bo; Vector3 Deun(Kid k) { var T = k.a.transform; float w = Of(k).arm; var e = DwiTtara.Eokkae(k.a); return L(T.TransformPoint(e) + T.rotation * new Vector3(.33f * w + .64f * w * (1 - w), Mathf.Lerp(-.13f, .23f, w), Mathf.Lerp(.285f, -.03f, w))); }
-    static readonly Vector3 AnR = new Vector3(.85f, -.28f, -.44f).normalized, AnL = new Vector3(-.85f, -.28f, -.44f).normalized, Batchim = new Vector3(-.25f, -.84f, -.48f).normalized; const float Gyeot = BR + .020f; readonly Momjit[] mj = new Momjit[7];
+    Vector3 bo; Vector3 Deun(Kid k) { var T = k.a.transform; float w = Of(k).arm; var e = DwiTtara.Eokkae(k.a); return L(T.TransformPoint(e) + T.rotation * new Vector3(.320f * w + .66f * w * (1 - w), Mathf.Lerp(-.13f, .05f, w), Mathf.Lerp(.285f, .05f, w))); }
+    static readonly Vector3 AnR = new Vector3(.85f, -.28f, -.44f).normalized, AnL = new Vector3(-.85f, -.28f, -.44f).normalized, Batchim = new Vector3(-.35f, -.60f, -.72f).normalized; const float Gyeot = BR + .020f; readonly Momjit[] mj = new Momjit[7];
     // 손바닥이 공을 보게. w가 0이면 풀림
     void Badak(Kid k, int i, Vector3 n, float w) { var m = mj[k.id] ? mj[k.id] : mj[k.id] = k.f.GetComponentInChildren<Momjit>(); if (!m) return; m.Son[i] = n; m.SonW[i] = w; m.Want[i] = w > .3f ? .20f : Momjit.Auto; }
     // 겨눈 데로 v로 던지면 거기 높이에 오게 위로 얼마나 줘야 하는지
@@ -146,7 +146,7 @@ public class Pigu : Ddwi
         // 떨어진 공
         if (held == null && live < 0 && hurt == null && passTo == null && Mine_(k, b)) { var o = kid.Where(q => Mine_(q, b)).OrderBy(q => (q.m.p - b).sqrMagnitude).First(); if (o == k) { k.want = Go_(k, b + new Vector2(bv.x, bv.z) * .25f, 3.6f); return; } }
         if (r.kkak) { var to = new Vector2(Mathf.Clamp(b.x * .4f, -2, 2), HZ + .75f); k.want = Go_(k, to, 2); return; }
-        if (r.ext) { var to = new Vector2(-s * (HX + .7f), Mathf.Clamp(b.y * .6f + (k.id % 2 == 0 ? .5f : -.5f), -HZ, HZ)); k.want = Go_(k, to, 2.8f); return; }
+        if (r.ext) { var to = new Vector2(-s * (HX + .7f), Mathf.Clamp(b.y * .6f, -HZ + .6f, HZ - .6f) + (kid.Any(q => q.id < k.id && Of(q).ext && Of(q).side == r.side) ? .55f : -.55f)); k.want = Go_(k, to, 2.8f); return; }
         // 안에 있을 땐 공 든 애한테서 멀리, 가만있지 말고 좌우로
         if (r.tick <= 0 || r.goal == Vector2.zero) { r.tick = R(.35f, .9f); var foe = held != null && Of(held).side != r.side ? held.m.p : live >= 0 || held == null ? b : Vector2.zero; bool mineBall = held != null && Of(held).side == r.side; float x = mineBall ? s * R(1.0f, 2.2f) : foe.x * s > HX - .2f ? s * R(.5f, 1.3f) : s * R(HX - 1.3f, HX - .35f); r.goal = new Vector2(x, Mathf.Clamp(k.m.p.y + R(-1.1f, 1.1f) - foe.y * .12f, -HZ + .4f, HZ - .4f)); for (int n = 0; n < 6 && Inner(r.side).Any(q => q != k && ((q.m.p - r.goal).magnitude < 1.15f || q != My && (Of(q).goal - r.goal).magnitude < 1.15f)); n++) r.goal = new Vector2(Mathf.Clamp(r.goal.x + R(-.8f, .8f), s < 0 ? -HX + .3f : .4f, s < 0 ? -.4f : HX - .3f), R(-HZ + .35f, HZ - .35f)); }
         k.want = Go_(k, r.goal, held != null && Of(held).side != r.side ? 2.9f : 1.9f);

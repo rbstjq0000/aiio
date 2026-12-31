@@ -104,13 +104,16 @@ public class Gwaja : Undong
     // ── 한 장 ──
     void Hana(float dt, bool go, bool na = false)
     {
-        if (dt <= 0) return; sayIn -= dt; foreach (var e in all) { Vector2 d = Vector2.zero; bool jwi = false; if (e == bo) { d = boD; jwi = boJ; } else if (e == Na) { if (go || na) { d = Sonnol.Gan * gain; jwi = Pad.Hit; } } else if (go) { Meori(e, e.k.skill, dt, out d, out jwi); d *= dt; } Umjik(e, d, jwi, dt); } Jul(dt); foreach (var e in all) { Geuri(e); Omul(e, dt); } Rope(); Shot(dt);
+        if (dt <= 0) return; sayIn -= dt; foreach (var e in all) { Vector2 d = Vector2.zero; bool jwi = false; if (e == bo) { d = boD; jwi = boJ; } else if (e == Na) { if (go || na) { d = Sonnol.Gan * gain; jwi = Pad.Hit; } } else if (go) { Meori(e, e.k.skill, dt, out d, out jwi); d *= dt; } Umjik(e, d, jwi, dt); } Bikyeo(); Jul(dt); foreach (var e in all) { Geuri(e); Omul(e, dt); } Rope(); Shot(dt);
     }
     // 입이 있는 자리
     Vector2 Ip_(Meok e) => new Vector2(e.x0 + e.h.x, e.ip + e.h.y); static Vector2 Gau(Meok e) => e.p + new Vector2(0, e.g.low * .5f); static Vector2 Jom(Meok e, int j) => e.p + e.g.p[j];
     static bool Kkok(Meok e, int j) => e.left > e.ate.Length * .42f && e.g.p[j].magnitude < e.g.top;      // 실 묶인 데는 웬만큼 먹은 다음에
     float Gakka(Meok e, out int best) { float q = 9; best = -1; if (e.slide > 0) return q; var m = Ip_(e); for (int j = 0; j < e.ate.Length; j++) { if (e.ate[j] || Kkok(e, j)) continue; float d = (Jom(e, j) - m).magnitude; if (d < q) { q = d; best = j; } } return q; }
     const float Max_ = .158f; static float Wi(float y) => y < .10f ? y : .10f + (Max_ - .10f) * (1 - Mathf.Exp(-(y - .10f) / (Max_ - .10f)));      // 까치발은 갈수록 안 올라감
+
+    // 옆 애랑 머리가 박히지 않게 비켜 줌. 나는 안 밀리고 애들이 비킴
+    void Bikyeo() { for (int i = 0; i + 1 < all.Count; i++) { var a = all[i]; var b = all[i + 1]; float o = .375f - (b.x0 + b.w.x - a.x0 - a.w.x); if (o <= 0) continue; float u = a == Na ? 0 : b == Na ? 1 : .5f; a.w.x -= o * u; b.w.x += o * (1 - u); a.h.x = a.w.x; b.h.x = b.w.x; } }
 
     void Umjik(Meok e, Vector2 d, bool jwi, float dt)
     {

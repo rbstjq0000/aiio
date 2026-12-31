@@ -82,7 +82,7 @@ public class Sonjit : MonoBehaviour
             case "턱짓": { hd.x -= 13 * En(t, T, .14f, .3f); hd.y += 6 * sd * e; bo.x += 3 * e; break; }
             // 이만큼. 모았다가 크게 벌림
             case "크게": { for (int i = 0; i < 2; i++) { if (t < .22f) A(i, V(.30f, -.84f, .45f), V(-.38f, .30f, .87f), .1f, 4.4f); else if (left > .28f) A(i, V(.78f, -.44f, .44f), V(.56f, .52f, .64f), .02f, 3.8f); P(i, V(-.6f, 0, .8f), .8f); } bo.x -= 5 * e; hd.x -= 5 * e; break; }
-            case "머리긁": { if (left > .32f) R(s, Meori(s, .075f + .008f * Sin(t * 4.6f), .235f + .012f * Sin(t * 4.6f + .2f), -.045f), V(1, .15f, .1f), .36f, 3.2f); hd.z -= 7 * sd * e; hd.x += 5 * e; break; }
+            case "머리긁": { if (left > .32f) R(s, Meori(s, .158f, .165f + .013f * Sin(t * 4.6f), -.030f + .008f * Sin(t * 4.6f + .2f)), V(1, -.05f, .1f), .36f, 3.2f); P(s, V(-1, 0, 0), .8f); hd.z -= 7 * sd * e; hd.x += 5 * e; break; }
             case "코": { if (left > .24f) R(s, Ip(s, .016f + .030f * Sin(t * 2.4f), .004f, .020f), V(1, -.55f, .1f), .75f, 4); hd.x += 3 * e; hd.y -= 5 * sd * Sin(t * 2.4f) * e; break; }
             case "안경": { if (left > .26f) R(s, Ip(s, .012f, .014f + (t > .42f ? .012f : 0), .034f), V(.55f, -1, .1f), .95f, 3.8f); P(s, V(-.4f, 0, -1), .8f); a[s].point = true; hd.x += 3 * e; break; }
             case "내밀기": { if (left > .26f) { A(s, V(.22f, -.80f, .56f), V(.02f, .10f, .99f), .06f, 3.4f); P(s, V(0, 1, 0)); } bo.x += 4 * e; break; }
@@ -120,7 +120,7 @@ public class Sonjit : MonoBehaviour
             case "팔잡기": { if (on) { A(o, V(.10f, -.99f, .06f), V(-.10f, -.98f, .16f), .35f, 2.4f); R(s, Pal(o) + C * V(-.012f * sd, -.004f, .040f) * k, V(1, -.7f, -.1f), .6f, 2.6f); } hp.x += .03f * sd * e; ti.z += 2.5f * sd * e; break; }
             case "두리번": hd.y += 26 * Sin(t / T) * e; hd.x -= 2 * e; break;
             case "땅보기": hd.x += 18 * e; hd.y += 9 * sd * e; break;
-            case "목긁": { if (on) R(s, Meori(s, .070f + .010f * Sin(t * 4), .015f + .012f * Sin(t * 4), -.040f), V(1, -.1f, .1f), .35f, 3); hd.z -= 5 * sd * e; hd.x += 5 * e; break; }
+            case "목긁": { if (on) R(s, Meori(s, .118f, .040f + .012f * Sin(t * 4), -.030f + .008f * Sin(t * 4)), V(1, -.1f, .1f), .35f, 3); P(s, V(-1, 0, 0), .7f); hd.z -= 5 * sd * e; hd.x += 5 * e; break; }
             case "다리긁": { if (on) R(s, On_(0, s, .125f, .400f + .020f * Sin(t * 3.6f), .060f), V(.8f, -.2f, -1), .4f, 3); bo.x += 15 * e; bo.z -= 9 * sd * e; hp.y -= .03f * e; hd.x += 8 * e; break; }
         }
     }

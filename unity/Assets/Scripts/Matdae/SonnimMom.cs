@@ -83,6 +83,17 @@ public partial class Sonnim
         if (g > .01f) { float ra = y * Mathf.Deg2Rad; var f = V(Sn(ra), 0, Cs(ra)); var ax = Vector3.Cross(Vector3.up, f); float[] k = { .45f, .75f, 1 }; for (int i = 0; i < 3; i++) a.q[i] = Quaternion.AngleAxis(27 * g * k[i], ax) * E(0, 20 * g * k[i]) * a.q[i]; a.hip += (f * (h.an ? .07f : .10f) * g + Vector3.up * (h.an ? 0 : -.03f) * g) / q.Dari0; }
         for (int i = 0; i < 2; i++) { float s = Sd(i); if (h.an) q.Pal(i, V(.34f * s, -.82f, .40f), V(-.10f * s, -.42f, .88f), Mathf.Clamp01(sit)); else q.Pal(i, V(.17f * s, -1, 0), V(.06f * s, -1, .18f), 1); }
     }
+    // 부채 자루. 손목이 덜 돌아가면 자루가 손등에 얹히니, 다 움직인 손의 손바닥 한가운데로 옮김
+    DwiTtara bcD; int bcF; Hubo bcH; Transform bcA;
+    void Buchae(Hubo h, Transform A)
+    {
+        bcH = h; bcA = A; bcF = Time.frameCount; if (bcD) return; void Dae()
+        {
+            if (bcF != Time.frameCount || !bcA) return; var sm = bcH.f.GetComponentInChildren<Sonmat>(); var o = sm ? sm.son[0] : null; if (o == null || !o.h) return; var R = o.h.rotation * Quaternion.Inverse(o.rh); float s = o.s * sm.transform.lossyScale.x;
+            bcA.position = o.h.position + R * o.palm * (.0205f * s + .008f) + R * o.z * (.040f * s);
+        }
+        DwiTtara.On(this, Dae); bcD = DwiTtara.Kkeut(this, Dae);      // 손가락 쥐기 전에 한 번, 다 끝나고 한 번
+    }
     void HuboSon(Hubo h, Q q, float dt)
     {
         float t = h.t, u; bool busy = h.see < .5f && h.wave <= 0; var hd = q.Turn(Jase.Head); var A = h.mul[0]; var B = h.mul[1];
@@ -95,7 +106,7 @@ public partial class Sonnim
         {
             case 0:
                 {
-                    float w = Sn(t * 8.2f) * (busy ? 1 : .15f); var at = q.Spot(Jase.Chest, V(.125f, -.02f, .265f)); var up = q.To(-.42f + .34f * w, .86f, .16f).normalized; q.Bong(0, at, up, q.To(-1, 0, .1f), .008f, q.To(.8f, -.7f, .1f)); if (A) A.SetPositionAndRotation(at, Quaternion.LookRotation(Vector3.ProjectOnPlane(q.To(.35f, .1f, 1), up), up)); break;
+                    float w = Sn(t * 8.2f) * (busy ? 1 : .15f); var at = q.Spot(Jase.Chest, V(.125f, -.02f, .265f)); var up = q.To(-.42f + .34f * w, .86f, .16f).normalized; q.Bong(0, at, up, q.To(-1, 0, .1f), .008f, q.To(.8f, -.7f, .1f)); if (A) A.SetPositionAndRotation(at, Quaternion.LookRotation(Vector3.ProjectOnPlane(q.To(.35f, .1f, 1), up), up)); Buchae(h, A); break;
                 }
             case 1: { float w = Mathf.Abs(Sn(t * 9.5f)) * (busy ? 1 : .4f); var c = q.Spot(Jase.Chest, V(0, .03f, .285f)); for (int i = 0; i < 2; i++) { float s = Sd(i); if (i == 1 && !busy) continue; q.Son(i, c + q.To(s * (.006f + .13f * w), .01f * i, 0), q.To(-s, 0, .06f), q.To(-.10f * s, .72f, .69f), 0, q.To(.75f * s, -.65f, -.2f)); } break; }
             case 2:
@@ -172,7 +183,7 @@ public partial class Sonnim
     {
         var a = j.a; var b = j.b; float T = j.T; var d = j.dir; Vector2 was = a.p; if (j.jong == 1)
         {
-            b.p = j.p; b.v = d * j.v; b.yaw = Yw(d); a.p = b.p + Oreun(d) * .44f + d * .06f; a.v = Vector2.Lerp(a.v, b.v, 1 - Mathf.Exp(-dt * 12)); a.yaw = Yw(d); Noh(b); Noh(a); var A = b.m.nol.Spot(Jase.ArmU, Vector3.zero); var B = a.m.nol.Spot(Jase.ArmU + 3, Vector3.zero); j.G = Vector3.Lerp(A, B, .56f) + Wd(d) * (.03f + .05f * Sn(j.tt * 7.5f)) + Vector3.down * .30f; j.u = Vector3.down; return;
+            b.p = j.p; b.v = d * j.v; b.yaw = Yw(d); a.p = b.p + Oreun(d) * .44f + d * .06f; a.v = Vector2.Lerp(a.v, b.v, 1 - Mathf.Exp(-dt * 12)); a.yaw = Yw(d); Noh(b); Noh(a); var A = b.m.nol.Spot(Jase.ArmU, Vector3.zero); var B = a.m.nol.Spot(Jase.ArmU + 3, Vector3.zero); j.G = Vector3.Lerp(A, B, .56f) + Wd(d) * (.09f + .04f * Sn(j.tt * 7.5f)) + Vector3.down * .30f; j.u = Vector3.down; return;
         }
         if (j.jong == 2)
         {
@@ -191,7 +202,7 @@ public partial class Sonnim
     void Dwim(Jjak j, bool gijun = false)
     {
         if (j.st == 0) { j.st = 1; if (j == Na) j.st = 1; } j.tb.Put(j.T); j.gyo = 0; j.low = 0; j.kong = 0; if (j == Na) j.st = 1; if (j.b is Hubo h) { Nae(h); h.see = 0; } j.b.m.t.bogi = null; float ie = .30f;
-        if (j.jong == 1) { Jse(j.a, "나란히", true, (q, d) => { Nup(q, 0, Mathf.Lerp(2, 9, j.T), 0, 0, -.01f, 0); q.Son(1, j.G + q.To(.012f, 0, 0), q.To(-1, 0, 0), q.To(-.1f, .35f, .55f) + Vector3.down * .2f, .6f, q.To(-.5f, -.8f, -.4f)); j.a.m.t.bogi = Bol(j, .35f); }, null, ie); Jse(j.b, "나란히", true, (q, d) => { Nup(q, 0, Mathf.Lerp(1, 7, j.T), 0, 0, 0, 0); q.Son(0, j.G - q.To(.012f, 0, 0) * -1, q.To(1, 0, 0) * -1, q.To(.1f, -1, .25f), .6f, q.To(.5f, -.6f, -.6f)); j.b.m.t.bogi = Bol(j, .5f); }, null, ie); }
+        if (j.jong == 1) { Jse(j.a, "나란히", true, (q, d) => { Nup(q, 0, Mathf.Lerp(2, 9, j.T), 0, 0, -.01f, 0); var pk = Ja(j.a, Jase.ArmU + 3, Vector3.zero) + q.To(0, -.10f, -.02f); var pu = (j.G - pk).normalized; q.Son(1, j.G + q.To(.012f, 0, 0), Vector3.ProjectOnPlane(q.To(-1, 0, .3f), pu), pu + q.To(0, .1f, .25f), .6f, q.To(-.35f, -1, -.35f)); /* 손가락은 팔뚝이 간 쪽으로. 앞만 보게 했더니 손목이 직각으로 접혔음 */ j.a.m.t.bogi = Bol(j, .35f); }, null, ie); Jse(j.b, "나란히", true, (q, d) => { Nup(q, 0, Mathf.Lerp(1, 7, j.T), 0, 0, 0, 0); q.Son(0, j.G - q.To(.012f, 0, 0) * -1, q.To(1, 0, 0) * -1, q.To(.1f, -1, .25f), .6f, q.To(.5f, -.6f, -.6f)); j.b.m.t.bogi = Bol(j, .5f); }, null, ie); }
         else if (j.jong == 2) { Jse(j.a, "끌려감", true, (q, d) => { float w = Sn(j.tt * 9); Nup(q, 0, 24 + 5 * w, 0, .10f, -.06f, 0); KkeulSon(q, j.G, j.u, 1); j.a.m.t.bogi = Bol(j, .8f); }, null, ie); Jse(j.b, "끎", true, (q, d) => { float k = j.tb.To(j.T, 3, .5f, d); Nup(q, 6, Mathf.Lerp(4, 15, k), Mathf.Lerp(20, 34, k), .02f, -.02f, 1); q.Son(0, j.G, q.To(-.3f, -1, 0), j.u, .6f, q.To(.4f, -.9f, 0)); j.b.m.t.bogi = Bol(j, .4f); }, null, ie); }
         else { Jse(j.a, "끎", true, (q, d) => KkeulJa(j, q, d), null, .24f); Jse(j.b, "끌림", true, (q, d) => KkeullimJa(j, q, d), null, ie); }
         Jjakjari(j, .001f);

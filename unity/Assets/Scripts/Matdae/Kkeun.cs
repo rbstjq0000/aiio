@@ -158,7 +158,7 @@ public class Kkeun : Noli
         me.Go(Hak.Idle_); him.Go(Hak.Idle_); foreach (var q in prize) Destroy(q.t.gameObject); prize.Clear(); round = 0; foreach (var e in s) { e.clean = 1; e.lick = 0; e.rule = new KkeunRule { sg = e.w == 0 ? 1 : -1 }; e.g = e.g0 = Hand; e.rule.Hang(e.g); To(e, Do.Ready); } rule = s[0].rule; it = null; took = -1; duoWas = live = false; Eye(true); leanTo = lean = 0; Look(.5f);
         Malhae(1, "준비", true); met = true; for (float x = 0; x < 1.3f; x += Time.deltaTime) { Tick(); yield return null; }
         while (score[0] < Goal && score[1] < Goal) yield return Round();
-        int w = score[0] >= Goal ? 0 : 1; Off(); yield return Result(w, null, null); hard = Mathf.Clamp(hard + (w == 0 ? .15f : -.20f), 0, 1);
+        int w = score[0] >= Goal ? 0 : 1; Off(); StartCoroutine(Let(him)); yield return Result(w, null, null); hard = Mathf.Clamp(hard + (w == 0 ? .15f : -.20f), 0, 1);
     }
     // 하나 따고 나서 하는 말. 딴 애가 자랑하거나 뺏긴 애가 억울해함. 물건마다 할 말이 있으면 그것부터
     void Ttam(int w, int kind)

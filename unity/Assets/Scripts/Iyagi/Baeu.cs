@@ -137,10 +137,20 @@ public partial class Baeu : MonoBehaviour
 
     void Tail(float dt)
     {
-        think -= dt; var a = follow.transform; float d = Vector3.Distance(transform.position, a.position), s0 = follow.folk.speed; bool run = s0 > .4f; if (Going) { top = Mathf.Clamp(1.15f + (d - 1.2f) * 1.1f, Mathf.Max(1.2f, s0 * .98f), 3.8f); if (!run && d < 1.05f + slot * .22f || !Bikyeo.kkeum && follow.mine && Bikyeo.Guseok && d < 2.0f + slot * .3f) { Halt_(); } }      // 구석까지는 안 따라 들어감
+        think -= dt; if ((teumT -= dt) < 0) { teumT = .3f; if (!Going) Tteum(); } var a = follow.transform; float d = Vector3.Distance(transform.position, a.position), s0 = follow.folk.speed; bool run = s0 > .4f; if (Going) { top = Mathf.Clamp(1.15f + (d - 1.2f) * 1.1f, Mathf.Max(1.2f, s0 * .98f), 3.8f); if (!run && d < 1.05f + slot * .22f || !Bikyeo.kkeum && follow.mine && Bikyeo.Guseok && d < 2.0f + slot * .3f) { Halt_(); } }      // 구석까지는 안 따라 들어감
         if (think > 0 || !Bikyeo.kkeum && follow.mine && Bikyeo.Guseok && d < 2.4f + slot * .3f) return; think = run ? .18f : .30f; if (run || d > 1.75f + slot * .25f) { var side = a.right * (slot % 2 == 0 ? .92f : -.92f); var p = a.position - a.forward * (.42f + slot * .30f - s0 * .75f) + side; if (!Gil.Open(p)) p = a.position - a.forward * .7f; if (!Gil.Open(p)) { if (d < 1.9f) return; p = a.position; } var f = follow; int s = slot; Go(p); follow = f; slot = s; face = null; }
     }
     void Halt_() { way.Clear(); at = 0; }
+    // 따라와서 섰는데 옆 애랑 몸이 겹치면 한 발 비켜섬
+    float teumT; float Garim(Vector3 p) { var c = Iyagi.one && Iyagi.one.boy ? Iyagi.one.boy.cam : null; if (!c || !follow) return 9; var o = c.transform.position; var m = follow.transform.position - o; var r = p - o; m.y = r.y = 0; float u = Mathf.Clamp01(Vector3.Dot(r, m) / Mathf.Max(.01f, m.sqrMagnitude)); return u >= 1 ? 9 : (r - m * u).magnitude; }      // 카메라에서 나를 보는 길에서 얼마나 떨어졌나. 비키다가 나를 가리지 않게
+    void Tteum()
+    {
+        if (gT > 0 || v > .05f || body != "" || doing != "") return; foreach (var b in Iyagi.All)
+        {
+            if (!b || b == this || b.mine || !b.isActiveAndEnabled || b.kkeul != null || b.Going) continue; var r = transform.position - b.transform.position; if (Mathf.Abs(r.y) > .6f) continue; r.y = 0; float n = r.magnitude; if (n > .50f) continue; var d = n > .03f ? r / n : transform.right * (slot % 2 == 0 ? 1 : -1);
+            foreach (float a in new[] { 0f, 40, -40, 80, -80, 115, -115 }) { var q = transform.position + Quaternion.Euler(0, a, 0) * d * (.58f - n); bool full = false; foreach (var c in Iyagi.All) if (c && c != this && c.isActiveAndEnabled) { var w = c.transform.position - q; w.y = 0; if (w.magnitude < .50f) { full = true; break; } } if (full || !Gil.Open(q) || Garim(q) < .42f && Garim(q) < Garim(transform.position) + .01f) continue; Millim(q - transform.position, .58f - n, .42f); if (gT > 0) return; }
+        }
+    }
 
     // ── 가만히 못 있기 ── 서서 얘기할 때 가끔 반 발짝 다가가거나 물러섬. 처음 선 자리에서 안 멀어짐
     float gT, gL = .42f, gNext = 4, gGo; bool gBack; Vector3 gHome, gD; public void Millim(Vector3 d, float far, float sec) { d.y = 0; if (Going || body != "" || d.sqrMagnitude < .0001f || !Gil.Free(transform.position + d.normalized * far, .15f)) return; gD = d.normalized; gL = gT = sec; gGo = far / (sec * .6366f); gBack = Vector3.Dot(gD, transform.forward) < -.1f; }      // 밀리거나 내디딤

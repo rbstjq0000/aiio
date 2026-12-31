@@ -23,7 +23,9 @@ public partial class Geim
         }
         live = false;
     }
-    void Jwi(Baeu o, Transform p, float w) { if (!o || !o.act) return; o.act.reach = p.TransformPoint(-.060f, 0, -.008f); o.act.reach2 = p.TransformPoint(.060f, 0, -.008f); o.act.reachW = o.act.reachW2 = w; o.act.grip++; }
+    void Jwi(Baeu o, Transform p, float w) { if (!o || !o.act) return; o.act.reach = p.TransformPoint(-.060f, 0, -.008f); o.act.reach2 = p.TransformPoint(.060f, 0, -.008f); o.act.reachW = o.act.reachW2 = w; o.act.grip++; Kkida.Dwi(o.act, () => Pae(o, p, w)); }
+    // 양쪽에서 받쳐 쥐고 엄지는 단추 위(ChJip의 Jwi_랑 같음)
+    static void Pae(Baeu o, Transform p, float w) { if (!o || !p) return; var r = o.transform.rotation; for (int i = 0; i < 2; i++) { float s = i == 0 ? 1 : -1; JipSon.Daegi(o.act, i, p.TransformPoint(-s * .042f, .001f, .004f), r * new Vector3(-s * .50f, .42f, .75f), p.up + r * Vector3.right * (-s * .15f), .001f, w, r * new Vector3(s, -1, 0)); } }
     // 패드를 바닥에 내려놓음
     IEnumerator Nwa()
     {

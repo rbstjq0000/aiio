@@ -57,7 +57,7 @@ public partial class Jangnan
     public class NolTtak : Nol
     {
         class Sok { public int dan; public float t, next, gil; public Vector3 jari; public Chul go; public bool gwi, bi; }
-        readonly Dictionary<Ae, Sok> sok = new Dictionary<Ae, Sok>(); readonly Transform[] gong = new Transform[2]; readonly LineRenderer[] jul = new LineRenderer[2]; readonly Vector3[] was = new Vector3[2], wiD = new Vector3[2]; readonly Vector3[] pt = new Vector3[JN]; const int JN = 14; Transform mul, sonjabi; Ttakgong g; float hx, hy, vx, heun, gaT, floor, aya, ayaS = -9, geotT, kkoT, gwiT, utT, sik, dT = 7, ttakT; int son, best, eongN; bool wiHaen, orae; Vector3 ga, A; Chul mok, neo; AudioClip[] so; bool kam = true;
+        readonly Dictionary<Ae, Sok> sok = new Dictionary<Ae, Sok>(); readonly Transform[] gong = new Transform[2]; readonly LineRenderer[] jul = new LineRenderer[2]; readonly Vector3[] was = new Vector3[2], wiD = new Vector3[2]; readonly Vector3[] pt = new Vector3[JN]; const int JN = 14; Transform mul, sonjabi; Ttakgong g; float hx, hy, vx, heun, gaT, floor, aya, ayaS = -9, geotT, kkoT, gwiT, utT, pulT = 9, sik, dT = 7, ttakT; int son, best, eongN; bool wiHaen, orae; Vector3 ga, A; Chul mok, neo; AudioClip[] so; bool kam = true;
         static readonly Vector2[] ja = { new Vector2(-.86f, .42f), new Vector2(.68f, .44f), new Vector2(.36f, 1.12f), new Vector2(-.52f, 1.14f) }; Vector3 Jari(Ae e) => j.Teulan(ga + j.CamR * ja[e.Beon].x + j.CamF * ja[e.Beon].y); bool Sotgu => sok.Count > 0;
         public override string Dan => aya > 0 ? "딱딱이맞음" : g != null && g.tang > 0 ? "딱딱이꼬임" : g != null && g.yeon > 1 ? "딱딱이위아래" : "딱딱이아래"; public override bool Swim => aya <= 0 && (g == null || g.tang <= 0);
 
@@ -80,7 +80,9 @@ public partial class Jangnan
             if (k > 0) { float s = Mathf.Sin(aya * 44); at = Vector3.Lerp(at, new Vector3(.070f, .715f + .010f * s, .212f), k); so_ = Vector3.Lerp(so_, new Vector3(-.30f + .12f * s, -.05f + .30f * s, 1), k); }
             e.Son(0, at, na_.normalized, so_.normalized, .90f, .006f, new Vector3(.62f, -.80f, -.25f));
             // 왼손. 맞으면 오른쪽 손목을 감싸고, 아니면 허리에. 신나면 주먹 쥐고 같이 까딱
+            pulT = k > .3f ? 0 : pulT + dt;      // 감싼 손을 풀 땐 배 앞으로 돌아 나옴. 허리로 바로 보내면 배를 뚫음
             if (k > .3f) e.Son(1, at + new Vector3(-.030f, .020f, -.004f), new Vector3(.90f, -.42f, .05f), new Vector3(.34f, .22f, .90f), .45f, .010f, new Vector3(-.75f, -.65f, -.2f));
+            else if (pulT < .34f) e.Son(1, Vector3.Lerp(new Vector3(-.13f, .70f, .25f), new Vector3(-.245f, .640f, .150f), S(pulT / .26f)), new Vector3(.95f, -.25f, -.1f), new Vector3(.15f, .05f, 1), .3f, .008f, new Vector3(-.80f, -.55f, -.3f));
             else if (he > .30f || q.geot > .3f) e.Son(1, new Vector3(-.185f, .590f + .045f * he - hy * .35f * he, .135f), new Vector3(1, -.15f, .1f), new Vector3(.18f, .15f, 1), .85f, .008f, new Vector3(-.55f, -.75f, -.4f)); else e.Heori(1);
         }
 

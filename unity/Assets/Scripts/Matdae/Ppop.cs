@@ -15,7 +15,7 @@ public class Ppop : Jari, ISiheom
     const float R = .0275f, X0 = -.088f, X1 = .168f, Z0 = .012f, Z1 = .170f, Y0 = 1.128f, Kan = 30; const int N = 24; static readonly Vector3 Gumeong = new Vector3(.112f, Y0, .052f), Pan = new Vector3(.04f, Y0, .091f);      // 유리통 속, 톱니 사이, 톱니 수, 알이 빠지는 구멍, 바닥에서 도는 판
     static readonly Color32[] Saek = { new Color32(255, 84, 110, 255), new Color32(255, 150, 40, 255), new Color32(60, 160, 240, 255), new Color32(70, 200, 110, 255), new Color32(170, 100, 230, 255), new Color32(255, 214, 40, 255) }; const int Geum = 5;
     public static float keu = 1.30f, sx = -.19f, sz = -.38f, sy = 34, ex = -.010f, ey = 1.135f, ez = -.110f, ehy = 63, up_ = .095f, dz_ = .040f, jwm = .28f, pn_ = .016f;      // 손잡이 크기, 선 자리랑 방향, 입 자리랑 고개, 까치발, 손바닥 자리랑 쥔 정도
-    public static float cx = .78f, cy = 1.09f, cz = -.60f, tx = -.075f, ty = 1.140f, tz = -.12f, fv = 35, ox = .80f, oy = 1.08f, oz = -.70f, ux = -.12f, uy = 1.02f, uz = -.38f, fo = 38, gux = -.46f, guz = -.48f, guy = 52, gkx = -.42f, gkz = -.67f, gky = 66;      // 돌릴 때 화면, 깔 때 화면, 구경하는 애
+    public static float cx = .78f, cy = 1.09f, cz = -.60f, tx = -.075f, ty = 1.140f, tz = -.12f, fv = 35, ox = .80f, oy = 1.08f, oz = -.70f, ux = -.12f, uy = 1.02f, uz = -.38f, fo = 38, gux = -.46f, guz = -.48f, guy = 52, gkx = -.475f, gkz = -.695f, gky = 66;      // 돌릴 때 화면, 깔 때 화면, 구경하는 애
     public static int han, aim = -1; public static FolkAnim gu; public static bool mak; public static string nawa = "";      // 이만큼 뽑으면 저절로 끝(0이면 그만할 때까지). gu는 옆에서 구경하는 애. aim은 시험 때 알에 든 것. mak은 시험 때 막 흔드는 손
     public static bool jeok; static float S(float x) { x = Mathf.Clamp01(x); return x * x * (3 - 2 * x); } static float Sn(float f, float x) => Mathf.Sin(6.2832f * f * x); static float Rn(System.Random r) => (float)r.NextDouble() * 2 - 1; static float Ex(float k, float x) => Mathf.Exp(-k * x); static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
@@ -268,7 +268,7 @@ public class Ppop : Jari, ISiheom
         for (int i = 0; i < 2; i++)
         {
             float s = i == 0 ? 1 : -1, a = (tw * s - 38) * Mathf.Deg2Rad; Vector3 at, n, z; if (hs == 5) { at = i == 0 ? Vector3.Lerp(c + x * R, q.Me.TransformPoint(.19f, nak ? sae_ ? .76f : .66f : .90f, nak && !sae_ ? .10f : .14f), op) : Vector3.Lerp(c - x * R, Keop() - q.To(.02f, .03f, 0), op); n = i == 0 ? -x : Vector3.Slerp(x, Vector3.up, op * .9f); z = i == 0 ? q.To(0, nak ? -.1f : .8f, .7f) : q.To(.5f, 0, .85f); } else { at = c + x * s * R; n = -x * s; z = q.To(0, -Mathf.Sin(a), Mathf.Cos(a)); if (i == 1) at = Vector3.Lerp(q.Me.TransformPoint(-.15f, .80f, .15f), at, e1); }
-            Dae(q, i, at, n, z, i == 1 && hs == 5 ? .25f : .50f, q.To(.95f * s, -.35f + .2f * Mathf.Sin(a) * s, -.15f), dt);
+            Dae(q, i, at, n, z, i == 1 && hs == 5 ? .25f : .34f, q.To(.95f * s, -.35f + .2f * Mathf.Sin(a) * s, -.15f), dt);
         }
         if (!na) return; if (hs == 4) { float gap = (.002f + .004f * bi) / na.localScale.x; na.position = hp[0] + hn[0] * R; na.rotation = Quaternion.Slerp(naQ, q.Me.rotation * Quaternion.Euler(0, 0, -90), e); a_.localPosition = Vector3.up * gap; b_.localPosition = -Vector3.up * gap; a_.localRotation = Quaternion.Euler(0, bi * 260 + ph * 40, 0); }
         else { a_.position = hp[0] + hn[0] * R; a_.rotation = q.Me.rotation * Quaternion.Euler(0, 0, -90 - 20 * op); b_.position = hp[1] + hn[1] * R * .8f; b_.rotation = Quaternion.FromToRotation(Vector3.up, -hn[1]) * q.Me.rotation; }
