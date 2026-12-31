@@ -5,7 +5,7 @@ using UnityEngine;
 public static class GongGi
 {
     public const int Days = 7, Items = 3;
-    [System.Serializable] public class Data { public int day, level = 1, exp, gold = 1, cash, armor, job, debt, clear = -1, quest, loop, own = 1, wp, key; public int[] face = { 0, 1, 1, 2, 2, 3 }; public int[] item = new int[Items]; public int[] stamp = new int[Days]; public bool drawn, met; }
+    [System.Serializable] public class Data { public int day, level = 1, exp, gold = 1, cash, armor, job, debt, clear = -1, quest, loop, own = 1, wp, key; public int[] face = { 0, 2, 1, 3, 1, 2 }; public int[] item = new int[Items]; public int[] stamp = new int[Days]; public bool drawn, met; }
     static Data d; public static Data D { get { if (d == null) { var s = Purse.memo ? "" : PlayerPrefs.GetString("공책RPG", ""); d = s == "" ? new Data() : JsonUtility.FromJson<Data>(s); } return d; } }
     // 이야기에서 하는 건 따로. 하던 것도, 그려 둔 것도 안 건드림
     static bool guest; static Data kept; static Texture2D line0, col0; public static void Guest(bool on) { if (on == guest) return; if (on) { kept = D; line0 = line; col0 = col; d = new Data { met = true }; line = col = null; } else { d = kept; line = line0; col = col0; } guest = on; }

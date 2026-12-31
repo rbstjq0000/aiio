@@ -48,17 +48,17 @@ public partial class Gongchaek
     IEnumerator Rage() { if (foe.angry || foe.hp > foe.max / 2 || foe.max < 18) yield break; foe.angry = true; foe.n = 0; foe.d.flash = 1; foe.d.tone = new Color(.95f, .2f, .15f); foe.d.punch = 1.4f; foe.d.sqV += 12; cam.Shake(.4f); Snd("roar", .5f, 1.3f); Malhae(1, "화남 " + foe.name, true); yield return new WaitForSeconds(.75f); }
 
     // ── 덕배가 그때그때 정하는 규칙 ── 싫으면 우기기. 반은 통하고 반은 괴물 피가 늘어남
-    int law; IEnumerator Law()
+    int law; static int beop; IEnumerator Law()
     {
-        law = 0; if (G.day == 0 && !G.met) yield break; if (Random.value < .35f) yield break; law = Random.Range(1, 5); for (float w = 0; w < 1.3f && Talking(1); w += Time.deltaTime) yield return null; Malhae(1, "규칙" + law, true); hud.Tag("규칙", new[] { "", "꽝이면 하트 하나 깎임", "홀수는 반만", "같은 거 또 나오면 세 배", "제일 큰 거 나오면 한 번 더" }[law]); if (law > 2) { yield return new WaitForSeconds(1.5f); yield break; }
+        law = 0; lastFace = -1; if (beop == 0) { if (G.day == 0 && !G.met) yield break; if (Random.value < .35f) yield break; } law = beop > 0 ? beop : Random.Range(1, 5); for (float w = 0; w < 1.3f && Talking(1); w += Time.deltaTime) yield return null; Malhae(1, "규칙" + law, true); hud.Tag("규칙", new[] { "", "꽝이면 하트 하나 깎임", "홀수는 반만", "연달아 같은 숫자면 세 배", "제일 큰 거 나오면 한 번 더" }[law]); if (law > 2) { yield return new WaitForSeconds(1.5f); yield break; }
         talk.Hint("R", "우기기", "왼쪽 단추", "그냥 하기"); now = "규칙"; bool armed = false; for (float t = 0; t < 4; t += Time.deltaTime) { if (!Held) armed = true; if (armed && Click) break; if (Pad.Sneak) { Malhae(0, "우기기", true); Snd("tuk", .4f); yield return new WaitForSeconds(.9f); if (Random.value < .5f) { law = 0; hud.Tag(); Malhae(1, "우기기통함", true); } else { foe.hp += 4; foe.max += 4; Hp_(); foe.d.punch = 1; Malhae(1, "우기기안통함", true); } yield return new WaitForSeconds(1); break; } yield return null; }
         now = ""; talk.Hint();
     }
 
     // ── 내 차례 ──
-    const float DR = .0078f, Step_ = 60 * Mathf.Deg2Rad * .00745f; float ang, px_; int face_; int lastFace = -1;
+    const float DR = .0106f, RR = .0101f; float ang, px_; int face_; int lastFace = -1;
     void Dice_(float x, float u) { float m = Mathf.Repeat(ang + 30, 60) - 30; dice.localPosition = At(new Vector2(u, x), DR * Mathf.Cos((30 - Mathf.Abs(m)) * Mathf.Deg2Rad)); dice.localRotation = Quaternion.Euler(0, 0, -ang); }
-    void Label() { for (int k = 0; k < 6; k++) { var s = GongGi.Face(G.face[k]); Text(diceTxt[k].GetComponent<TextMeshPro>(), s.Length > 1 ? s + "   " + s : s + "    " + s + "    " + s); } }
+    void Label() { for (int k = 0; k < 6; k++) { var s = GongGi.Face(G.face[k]); var x = diceTxt[k].GetComponent<TextMeshPro>(); Text(x, s); x.alpha = 1; } }      // 한 면에 하나만. 세 번씩 적었더니 늘 같은 숫자만 나오는 연필로 보였음
     IEnumerator Roll_()
     {
         // 누르면 손가락 밑에 연필이 붙음. 민 만큼 구르고, 놓을 때 빠르기 그대로 굴러감. 멎기 전에 한 번 불 수 있음
@@ -68,19 +68,19 @@ public partial class Gongchaek
             while (true)
             {
                 float dt = Time.deltaTime; var m = Slide2(new Vector2(x, -u), Top, Pad.Stroke()); if (!Held) armed = true; bool on = armed && Held; if (Peek(dt)) { } if (!on && !held) { u = Mathf.Clamp(u - m.y, -.06f, .06f); x = Mathf.Clamp(x + m.x * .15f, -.096f, -.080f); int w = Pad.Wheel; if (w != 0) Swap(w); if (ink >= InkMax && Pad.Use) { special = true; son.Hide(); yield break; } }
-                else if (on) { held = true; float d = m.x; x += d; ang += d / .00745f * Mathf.Rad2Deg; path.Enqueue((Real.Now, d)); while (Real.Now - path.Peek().t > .05f) path.Dequeue(); Tick_(); x = Mathf.Max(-.105f, x); }
+                else if (on) { held = true; float d = m.x; x += d; ang += d / RR * Mathf.Rad2Deg; path.Enqueue((Real.Now, d)); while (Real.Now - path.Peek().t > .05f) path.Dequeue(); Tick_(); x = Mathf.Max(-.105f, x); }
                 Dice_(x, u); son0 = Mathf.MoveTowards(son0, 0, dt * 5); var tip = At(new Vector2(u, x), DR * 1.95f) + new Vector3(-.10f, .05f, 0) * son0; son.Put(W(tip + (on ? Vector3.zero : new Vector3(-.004f, .006f, 0))), stage.TransformDirection(new Vector3(1, 0, .16f)), Son.Flat, 0, 16, Son.Flat);
                 if (held && (!on || x > .015f)) { float s = 0, T = Mathf.Max(.02f, Real.Now - path.Peek().t); foreach (var p in path) s += p.d; v = s / T; break; } yield return null;
             }
             // 손을 떠남
             now = "구르는 중"; talk.Hint("왼쪽 단추", "후 불기"); float a0 = ang, calm = 0; Snd("jjuk", .2f, 1.4f); bool hitEdge = false; v = Mathf.Clamp(v, -.4f, 2.6f); float hand = 1; while (true)
             {
-                float dt = Time.deltaTime; int n = Mathf.Max(1, Mathf.CeilToInt(dt / .002f)); float h = dt / n; for (int i = 0; i < n; i++) { float wob = -.60f * Mathf.Sin(ang * 6 * Mathf.Deg2Rad); float drag = Mathf.Abs(v) < .10f ? 5.5f * v : Mathf.Sign(v) * 1.55f; v += (wob - drag) * h; x += v * h; ang += v * h / .00745f * Mathf.Rad2Deg; if (x > .104f && v > 0) { v *= -.42f; x = .104f; hitEdge = true; Snd("tak", .7f, 1.3f); cam.Shake(.08f); } if (x < -.108f && v < 0) { v *= -.35f; x = -.108f; Snd("tok", .4f); } } Tick_(); Dice_(x, u); hand += dt * 5; if (hand < 2) son.Put(W(At(new Vector2(u, Mathf.Min(x, -.02f)), DR * 2 + .03f * (hand - 1)) + Vector3.left * .10f * (hand - 1)), stage.TransformDirection(new Vector3(1, 0, .16f)), Son.Flat, 0, 16, Son.Flat); else son.Hide();
-                bool still = Mathf.Abs(v) < .008f && Mathf.Abs(Mathf.Sin(ang * 3 * Mathf.Deg2Rad)) < .12f; calm = still ? calm + dt : 0; if (!blown && (Mathf.Abs(v) < .16f) && (now = "불기") != "" && Click) { blown = true; v += .135f; Snd("soom", .5f, 1.5f); Snd("blow", .25f, 1.7f); cam.Punch(.2f); calm = 0; if (Random.value < .35f) Malhae(1, "불지마"); talk.Hint(); } if (calm > (blown ? .22f : .62f)) break; yield return null;
+                float dt = Time.deltaTime; int n = Mathf.Max(1, Mathf.CeilToInt(dt / .002f)); float h = dt / n; for (int i = 0; i < n; i++) { float wob = -.60f * Mathf.Sin(ang * 6 * Mathf.Deg2Rad); float drag = Mathf.Abs(v) < .10f ? 5.5f * v : Mathf.Sign(v) * 1.55f; v += (wob - drag) * h; x += v * h; ang += v * h / RR * Mathf.Rad2Deg; if (x > .104f && v > 0) { v *= -.42f; x = .104f; hitEdge = true; Snd("tak", .7f, 1.3f); cam.Shake(.08f); } if (x < -.108f && v < 0) { v *= -.35f; x = -.108f; Snd("tok", .4f); } } Tick_(); Dice_(x, u); hand += dt * 5; if (hand < 2) son.Put(W(At(new Vector2(u, Mathf.Min(x, -.02f)), DR * 2 + .03f * (hand - 1)) + Vector3.left * .10f * (hand - 1)), stage.TransformDirection(new Vector3(1, 0, .16f)), Son.Flat, 0, 16, Son.Flat); else son.Hide();
+                bool still = Mathf.Abs(v) < .008f && Mathf.Abs(Mathf.Sin(ang * 3 * Mathf.Deg2Rad)) < .12f; calm = still ? calm + dt : 0; if (!blown && (Mathf.Abs(v) < .185f) && (now = "불기") != "" && Click) { blown = true; v += .156f; Snd("soom", .5f, 1.5f); Snd("blow", .25f, 1.7f); cam.Punch(.2f); calm = 0; if (Random.value < .35f) Malhae(1, "불지마"); talk.Hint(); } if (calm > (blown ? .22f : .62f)) break; yield return null;
             }
             now = ""; talk.Hint(); float turned = Mathf.Abs(ang - a0); ang = Mathf.Round(ang / 60) * 60; Dice_(x, u); if (turned < 300 && !hitEdge) { Snd("aww", .3f); Malhae(1, "무효굴림", true); yield return new WaitForSeconds(.7f); continue; } break;
         }
-        face_ = G.face[((Mathf.RoundToInt(ang / 60) % 6) + 6) % 6]; var top = At(new Vector2(u, x)); hud.Big(GongGi.Face(face_), .75f, face_ == 0 ? Pale : Gold); Snd(face_ == 0 ? "aww" : "ting", .5f, face_ == 0 ? 1 : 1 + .06f * Mathf.Min(9, face_)); cam.Punch(.4f); yield return new WaitForSeconds(.42f); StartCoroutine(Away(x, u));
+        int up_ = ((Mathf.RoundToInt(ang / 60) % 6) + 6) % 6; face_ = G.face[up_]; for (int k = 0; k < 6; k++) if (k != up_) diceTxt[k].GetComponent<TextMeshPro>().alpha = .22f; var top = At(new Vector2(u, x)); Snd(face_ == 0 ? "aww" : "ting", .5f, face_ == 0 ? 1 : 1 + .06f * Mathf.Min(9, face_)); cam.Punch(.4f); { var p0 = dice.localPosition; var p1 = At(new Vector2(u, Mathf.Min(x, -.030f))) + Vector3.up * .060f; for (float t = 0; t < .62f; t += Time.deltaTime) { float k = Mathf.SmoothStep(0, 1, t / .20f); dice.localPosition = Vector3.Lerp(p0, p1, k); dice.localRotation = Quaternion.Euler(0, 0, -ang + 46 * k); yield return null; } } StartCoroutine(Away(x, u));      // 나온 면이 보이게 눈앞으로 듦
     }
     int ticked; void Tick_() { int k = Mathf.RoundToInt(ang / 60); if (k != ticked) { ticked = k; Snd("tak", .16f, Random.Range(1.5f, 1.8f)); } }
     IEnumerator Away(float x, float u) { var p0 = dice.localPosition; var r0 = dice.localRotation; for (float t = 0; t < .25f; t += Time.deltaTime) { float k = Mathf.SmoothStep(0, 1, t / .25f); dice.localPosition = Vector3.Lerp(p0, new Vector3(.045f, DR, .235f), k) + Vector3.up * .03f * Mathf.Sin(k * Mathf.PI); dice.localRotation = Quaternion.Slerp(r0, Quaternion.Euler(0, 74, 0), k); yield return null; } dice.localPosition = new Vector3(.045f, DR, .235f); dice.localRotation = Quaternion.Euler(0, 74, 0); }
@@ -88,7 +88,7 @@ public partial class Gongchaek
 
     bool special; IEnumerator Mine()
     {
-        special = false; if (hero.arm == null) Hold(hero, GongGi.Now.art, .82f).roll = -24; yield return Roll_(); hud.Tag(); if (special) { yield return Color_(); yield break; }
+        special = false; if (hero.arm == null) Hold(hero, GongGi.Now.art, .82f).roll = -24; if (law == 3 && lastFace > 0) hud.Tag("방금 " + GongGi.Face(lastFace), "또 나오면 세 배"); yield return Roll_(); hud.Tag(); if (special) { yield return Color_(); yield break; }
         int f = face_; bool same = f == lastFace && f > 0; lastFace = f; int mul = 1; if (f == GongGi.Twice) { yield return Roll_(); if (special) { yield return Color_(); yield break; } f = face_; mul = 2; if (f == GongGi.Twice) f = 6; }
         if (f == GongGi.Heart) { hp = Mathf.Min(Cap, hp + 1); Lives(); } if (f == GongGi.Guard) { guard++; Lives(); } if (f == GongGi.Ink) Ink_(2); int n = GongGi.Hits(f); if (law == 2 && f < 20 && f % 2 == 1) n /= 2; if (law == 3 && same) { mul *= 3; hud.Big("세 배", .7f, Gold); } if (n > 0) n += Atk; n *= mul;
         if (n <= 0) { Low(.35f); yield return new WaitForSeconds(.3f); hero.leanTo = .5f; yield return Dash(hero, q, q + new Vector2(.01f, .035f), .2f); hero.standTo = .25f; Snd("teok", .5f, 1.3f); if (law != 1) Malhae(1, "꽝"); yield return new WaitForSeconds(.4f); hero.standTo = 1; hero.leanTo = 0; yield return Dash(hero, hero.p, q, .2f); if (law == 1) { Malhae(1, "규칙벌", true); yield return new WaitForSeconds(.3f); Ouch(1, foe.at); yield return new WaitForSeconds(.4f); } yield break; }
