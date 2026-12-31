@@ -26,7 +26,7 @@ public partial class Jit : Thing
     public override IEnumerator Use(Toucher t)
     {
         this.t = t; me = Pocket.one ? Pocket.one.me : t.GetComponent<Acting>(); var back = me.Keep(); if (t.Holding && !Meok.robot && (kind == "cup" || kind == "kko" || kind == "slush" || kind == "som" || kind == "bun" || kind == "oji" || kind == "water" || kind == "gimbap" || kind == "tape")) { Say("이거부터 먹고."); yield break; } yield return t.Go(stand, yaw, via); t.Look(transform.position); if (eye != Vector3.zero) { t.cam.shot = new Pose(eye, Quaternion.LookRotation(aim - eye)); t.cam.shotFov = fov; t.cam.shooting = true; }
-        yield return kind switch { "see" => See(), "tv" => Tv(), "pig" => Pig(), "itch" => Scratch(), "meal" => Meal(), "fridge" => Fridge(), "wash" => Wash(), "tall" => Height(), "call" => Call(), "diary" => Diary(), "roll" => Roll(), "toys" => Toys(), "lamp" => Lamp(), "sofa" => Sofa(), "hop" => Hop(), "bell" => Bell(), "mom" => Mom(), "cup" => CupTok(), "kko" => Kko(), "slush" => Slush(), "som" => Som(), "bun" => Bun(), "sale" => Sale(), "oji" => Oji(), "water" => Water(), "gimbap" => Gimbap(), "tape" => Tape(), "ret" => Return_(), _ => Touch() };
+        yield return kind switch { "see" => See(), "tv" => Tv(), "pig" => Pig(), "itch" => Scratch(), "meal" => Meal(), "fridge" => Boricha(), "wash" => Wash(), "tall" => Height(), "call" => Call(), "diary" => Diary(), "roll" => Roll(), "toys" => Toys(), "lamp" => Lamp(), "sofa" => Sofa(), "hop" => Hop(), "bell" => Bell(), "mom" => Mom(), "cup" => CupTok(), "kko" => Kko(), "slush" => Slush(), "som" => Som(), "bun" => Bun(), "sale" => Sale(), "oji" => Oji(), "water" => Water(), "gimbap" => Gimbap(), "tape" => Tape(), "ret" => Return_(), _ => Touch() };
         if (prop) Destroy(prop.gameObject); back(); turn++; t.cam.shooting = false; t.talk.low = false; if (t.body.sit > 0) t.body.sit = 0;
     }
 
@@ -106,16 +106,6 @@ public partial class Jit : Thing
             yield return Over(.34f, u => { me.reach = Vector3.Lerp(a, t.body.Mouth + t.transform.rotation * new Vector3(.05f, -.05f, .06f), Ease(u)) + Vector3.up * .05f * Mathf.Sin(u * Mathf.PI); Spoon(); }); bit.localScale = Vector3.zero; Snd("bite", .35f, Random.Range(1.1f, 1.35f)); if (Dish[k].s[0] != "" && Random.value < .55f) t.MeHan(Dish[k].s); for (int i = 0; i < 3; i++) { me.Kick(12, 60); yield return Over(.17f, _ => Spoon()); }
         }
         t.talk.Hint(); if (ate > 0) Say("잘 먹었습니다."); yield return Drop(.2f); Destroy(prop.gameObject); Destroy(dwi.gameObject); me.Off(); from = t.transform.position; t.cam.near = 0; yield return Over(.45f, u => t.transform.position = Vector3.Lerp(from, stand, Ease(u)));
-    }
-
-    // 냉장고에서 보리차
-    IEnumerator Fridge()
-    {
-        yield return Hand(transform.position, .3f); Snd("pusi", .4f, .7f); yield return W(.25f); var b = Rod(new Color32(120, 66, 24, 255), new Vector3(.075f, .105f, .075f)); prop = b; float tip = 0, w = 0; b.SetParent(me.folk.palm, true); var q0 = t.transform.rotation; var bp = transform.position; var br = q0; void Hold() { bp = me.reach + t.transform.rotation * new Vector3(-.03f, .04f, .01f); br = t.transform.rotation * Quaternion.Euler(-tip, 0, 0); w = Mathf.MoveTowards(w, 1, dt * 5); }
-        // 두 손으로 옆을 감싸 쥠
-        var dwi = JipSon.Dwi(() => { if (!b) return; var r = t.transform.rotation; b.SetPositionAndRotation(bp, br); for (int i = 0; i < 2; i++) { float s = i == 0 ? 1 : -1; JipSon.Daegi(me, i, bp + br * new Vector3(s * .024f, .025f, -.012f), r * new Vector3(-s * .25f, .45f, .85f), r * new Vector3(-s, 0, .25f), .024f, w, r * new Vector3(s * .9f, -1, 0)); } });
-        var a = me.reach; yield return Over(.45f, u => { me.reach = Vector3.Lerp(a, t.body.Mouth + t.transform.rotation * new Vector3(.03f, -.12f, .11f), Ease(u)); Hold(); }); for (int i = 0; i < 4; i++) { Snd("dip", .4f, 1.5f + i * .05f); yield return Over(.28f, u => { tip = Mathf.Lerp(tip, 68, dt * 8); me.reach = t.body.Mouth + t.transform.rotation * new Vector3(.03f, -.05f, .10f); Hold(); }); }
-        t.MeHan("엄마가 컵에 따라 마시랬는데."); a = me.reach; yield return Over(.5f, u => { tip = 68 * (1 - u); me.reach = Vector3.Lerp(a, transform.position, Ease(u)); Hold(); }); Destroy(b.gameObject); Destroy(dwi.gameObject); Snd("teok", .5f, .7f); yield return Drop();
     }
 
     IEnumerator Wash()
