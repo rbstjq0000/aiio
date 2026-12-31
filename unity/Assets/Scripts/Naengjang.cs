@@ -110,6 +110,7 @@ public partial class Jit
     IEnumerator Boricha()
     {
         var na = Naengjang.Get(); if (!na) { yield return Hand(transform.position); yield return Drop(); yield break; } var T = t.transform; t.cam.near = 1; t.cam.shot = new Pose(new Vector3(-.10f, 1.22f, -3.93f), Quaternion.LookRotation(new Vector3(1.12f, .74f, -3.40f) - new Vector3(-.10f, 1.22f, -3.93f))); t.cam.shotFov = 44; t.cam.shooting = true;
+        yield return Bikyeo();
         yield return Omgim(NaA, .3f, 90); t.Look(na.Sonjabi); var a = me.Palm; yield return Over(.26f, u => { me.reach = Vector3.Lerp(a, na.Sonjabi, Ease(u)); me.reachW = Ease(u); }); Snd("pusi", .45f, .7f);
         yield return Omgim(NaB, .55f, 82, u => { na.Yeol(48 * Ease(u)); me.reach = na.Sonjabi; }); t.Look(na.Kan); StartCoroutine(Over(.34f, u => na.Yeol(48 + 42 * Mathf.Sin(u * Mathf.PI / 2)))); yield return Drop(.18f);
         // 두 손으로 옆을 잡음. g는 병에서 잡은 높이, w0 w1은 오른손 왼손
@@ -137,4 +138,15 @@ public partial class Jit
         // 문은 손으로 밀어 닫음
         yield return Omgim(new Vector3(.86f, 0, -3.62f), .34f, 45); t.Look(na.Sonjabi); Vector3 Mil() => na.mun.TransformPoint(new Vector3(-.03f, .80f, -.52f)); a = me.Palm; yield return Over(.18f, u => { me.reach = Vector3.Lerp(a, Mil(), Ease(u)); me.reachW = Ease(u); }); yield return Omgim(new Vector3(1.02f, 0, -3.56f), .42f, 86, u => { na.Yeol(90 * (1 - u * u)); me.reach = Mil(); me.reachW = u < .7f ? 1 : 1 - (u - .7f) / .3f; }); na.Yeol(0); Snd("teok", .55f, .7f); me.Kick(3, 30); me.reachW = 0; yield return W(.25f);
     }
+
+    // 냉장고 앞에서 설거지하던 어른은 문 여는 동안 한 걸음 비켜 섰다가, 내가 자리를 뜨면 도로 와서 하던 걸 함
+    IEnumerator Bikyeo()
+    {
+        float gida = 0; int n = 0; foreach (var b in FindObjectsByType<Baeu>(FindObjectsSortMode.None))
+        {
+            var p = b.transform.position; if (b.mine || b.Flat || p.x < .30f || p.x > 1.55f || p.z > -2.70f) continue; b.StartCoroutine(Dora(b, p, b.transform.eulerAngles.y, b.body)); b.Body(""); b.Go(new Vector3(.02f - .45f * n++, p.y, -2.98f), 100); gida = 1.6f;
+        }
+        for (float s = 0; s < gida; s += dt) { bool ga = false; foreach (var b in FindObjectsByType<Baeu>(FindObjectsSortMode.None)) if (!b.mine && b.Going && b.transform.position.x > .30f) ga = true; if (s > .2f && !ga) break; yield return null; }
+    }
+    IEnumerator Dora(Baeu b, Vector3 p, float yaw, string body) { int beon = turn; float Meolli() { var d = t.transform.position - p; d.y = 0; return d.magnitude; } while (t && (turn == beon || Meolli() < .85f)) yield return null; yield return W(.3f); if (!b || b.Going || b.body != "") yield break; b.Go(p, yaw); for (float s = 0; s < 6 && b && b.Going; s += dt) yield return null; if (b && b.body == "") b.Body(body); }
 }

@@ -43,7 +43,7 @@ public partial class IyTest : MonoBehaviour
     static bool Mul_(Iyagi iy, float dt, out Vector3 to)
     {
         to = default; if (!Has("mul") || !iy.Mine || !iy.boy) { mul = null; return false; } mulT += dt; if (mulIn) { if (iy.boy.walk.busy) { if (mul is Bench && mulT > 5 && (int)mulT % 2 == 0 && up_ <= 0) { Keys(Key.E); up_ = 2; } if (mulT > 50) { mulT = 44; Iyagi.Note("안 끝남 물건 " + (mul ? mul.word : "")); Pic("안끝남"); Pad.geuman = true; geuT = 2; } return false; } Iyagi.Note($"물건 {(mul ? mul.word : "")} {mulT:0}초"); mulIn = false; mul = null; }
-        var p = iy.boy.transform.position; if (mul && mulT > 14) { Iyagi.Note("못 만짐 물건 " + mul.word); mul = null; } if (!mul) { float best = 14; foreach (var t in iy.boy.things) if (t && !tried.Contains(t) && t.Far(p) is var d && d < best) { best = d; mul = t; } if (!mul) return false; tried.Add(mul); mulT = 0; }
+        var p = iy.boy.transform.position; if (mul && mulT > 14) { Iyagi.Note("못 만짐 물건 " + mul.word); mul = null; } if (!mul) { float best = 14; foreach (var t in iy.boy.things) if (t && !tried.Contains(t) && t.word.Contains(Arg("mulman", "")) && t.Far(p) is var d && d < best) { best = d; mul = t; } if (!mul) return false; tried.Add(mul); mulT = 0; }
         to = mul is Ch c ? c.stand : mul is Jit j ? j.stand : mul.Mark; return true;
     }
     static float swing0, swingN, swingT, sitT, sideT, sideC; static int swingK, swingS, side = 1; static Vector3 sideAt;

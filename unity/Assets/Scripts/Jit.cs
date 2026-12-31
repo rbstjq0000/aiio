@@ -8,7 +8,7 @@ public partial class Jit : Thing
     public string kind; public Vector3 stand; public Vector3[] via = new Vector3[0]; public float yaw, high = .22f, shot = .9f, fov = 40; public Material screen; public Vector3 eye, aim; public Light[] lamps; public string[] says = new string[0];
     Toucher t; Acting me; static float dt => Time.deltaTime; static int coins; int turn; bool on = true; Transform prop;
     public override Vector3 Mark => transform.position + Vector3.up * high;
-    public override float Far(Vector3 who) { if (kind == "mom" && !Purse.Due) return 99; var d = who - stand; d.y = 0; return d.magnitude; }
+    public override float Far(Vector3 who) { if (kind == "mom" && !Purse.Due) return 99; var d = who - stand; d.y = 0; return kind == "fridge" ? d.magnitude * .72f - .14f : d.magnitude; }      // 냉장고는 문에 붙은 급식표보다 넓게 잡힘
     static readonly Acting.Pose Kneel = new Acting.Pose().Hip(0, -.315f, -.05f, 6).Back(8, 0, 0, 6, 0, 0).Head(2).Hand(.10f, .40f, .16f, -.10f, .40f, .16f).Elbow(1.2f, 1.2f, .3f, .3f).Foot(.02f, .035f, -.25f, -.02f, .035f, -.25f).Tip(78, 78),
         Tall = new Acting.Pose().Hip(0, 0, 0, -2).Back(-3, 0, 0, -3, 0, 0).Head(-3).Hand(.05f, 1.10f, .03f, -.17f, .61f, .02f).Elbow(1.6f, .4f, .2f, .3f),
         Itch = new Acting.Pose().Hip(0, -.03f, 0, 12).Back(12, 6, 4, 10, 6, 4).Head(-4, 10).Hand(.12f, .98f, -.13f, -.16f, .60f, .06f).Elbow(1.8f, .6f, -.6f, .4f),
