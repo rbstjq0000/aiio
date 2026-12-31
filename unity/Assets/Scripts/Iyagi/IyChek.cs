@@ -103,7 +103,7 @@ public partial class Iyagi
     static bool In(Nom q, Vector2 c) { var o = (Vector2)(Quaternion.Euler(0, 0, -q.a) * (c - q.p)); return Mathf.Abs(o.x) < q.size.x / 2 - Edge && Mathf.Abs(o.y) < q.size.y / 2 - Edge; }
 
     const float BookK = .90f, LeafW = 792; static readonly int[] Sunseo = { 1, 2, 3, 4, 5, 13, 11, 6, 10, 7, 12, 8 }; const int Stuck = 3;      // 쪽 차례. Stuck번째 장은 다음 장이랑 붙어 있음
-    static readonly string[] Heu = { "상자", "햇빛", "시래기", "상자흐림", "옛표지", "먼지", "옛공책", "옛빈", "손끝", "점", "테두리", "잎앞", "잎뒤", "깨끗1", "깨끗장1", "되감1", "되감장1", "얼음칸", "색칠" };
+    static readonly string[] Heu = { "상자", "햇빛", "가지그늘", "상자흐림", "옛표지", "먼지", "옛공책", "옛빈", "손끝", "점", "테두리", "잎앞", "잎뒤", "깨끗1", "깨끗장1", "되감1", "되감장1", "얼음칸", "색칠" };
 
     // how: 비우면 상자부터 끝까지(말은 대본에서 같이 흐름), "끝"은 다 될 때까지 기다림, "뒤"는 마지막 쪽을 펼친 데서, "덮기"는 까맣게 하고 치움
     IEnumerator Sangja(string how)
@@ -111,19 +111,19 @@ public partial class Iyagi
         if (how != "끝") how_ = how;
         if (how == "끝") { while (duji) yield return null; yield break; }
         if (how == "덮기") { yield return Fade(true, .7f); PanOff(); yield break; }
-        if (how == "뒤") { yield return Load_(new[] { "상자흐림", "옛공책", "옛9", "옛장9", "시래기", "테두리", "손끝", "점" }); Open_(); black = false; Bg("상자흐림"); book = Book(); book.r.anchoredPosition = new Vector2(0, 8); book.Show("옛9", "옛장9"); Over(); Ring(new Vector2(300, -120)); ui.DarkCut(true); yield return ui.Dark(false, .9f); StartCoroutine(Dwijang()); yield break; }
+        if (how == "뒤") { yield return Load_(new[] { "상자흐림", "옛공책", "옛9", "옛장9", "가지그늘", "테두리", "손끝", "점" }); Open_(); black = false; Bg("상자흐림"); book = Book(); book.r.anchoredPosition = new Vector2(0, 8); book.Show("옛9", "옛장9"); Over(); Ring(new Vector2(300, -120)); ui.DarkCut(true); yield return ui.Dark(false, .9f); StartCoroutine(Dwijang()); yield break; }
         var l = new List<string>(Heu); foreach (var d in Noms) l.Insert(3, "상_" + d.n); StartCoroutine(Load_(l)); duji = true; ready = false; while (!pics.ContainsKey("상자흐림")) yield return null; StartCoroutine(Duji());
     }
     void Open_() { PanMake(); desk = true; gust = gustTo = 0; }
     RawImage Bg(string n) { var h = ui.Half; float w = Mathf.Max(1920, h.x * 2) * 1.03f; return Img(n, Vector2.zero, new Vector2(w, w * 9 / 16)); }
     // 책 위로 지나가는 그림자랑 화면 가장자리 그늘
-    void Over() { var h = ui.Half; dimM = Jm(); dimM.SetTexture("_Mask", Pi("시래기")); dimM.SetFloat("_MaskA", 1); dimM.SetFloat("_Dim", 1); dimM.SetVector("_By", new Vector4(.95f, .85f, .02f, .10f)); var d = Raw_("그림자", Texture2D.whiteTexture, pan, Vector2.zero, h * 2.06f); d.material = dimM; d.color = new Color(.16f, .09f, .05f, .30f); Img("테두리", Vector2.zero, h * 2.04f); }
+    void Over() { var h = ui.Half; dimM = Jm(); dimM.SetTexture("_Mask", Pi("가지그늘")); dimM.SetFloat("_MaskA", 1); dimM.SetFloat("_Dim", 1); dimM.SetVector("_By", new Vector4(.95f, .85f, .02f, .10f)); var d = Raw_("그림자", Texture2D.whiteTexture, pan, Vector2.zero, h * 2.06f); d.material = dimM; d.color = new Color(.16f, .09f, .05f, .30f); Img("테두리", Vector2.zero, h * 2.04f); }
 
     IEnumerator Duji()
     {
         bool did = bom = PlayerPrefs.GetInt(Ki("상자봄"), 0) == 1; Open_(); black = false; var view = new GameObject("상자 속", typeof(RectTransform)).GetComponent<RectTransform>(); view.SetParent(pan, false); view.localScale = Vector3.one * 1.015f; Img("상자", Vector2.zero, new Vector2(1920, 1080), view); if (ui.Half.x > 975) view.localScale = Vector3.one * (ui.Half.x * 1.015f / 960);
         var l = new List<Nom>(); foreach (var d in Noms) { var t = Pi("상_" + d.n); if (!t) continue; var size = new Vector2(t.width, t.height) * (CmPx / 30); var q = new Nom { n = d.n, snd = d.snd, p = new Vector2(d.x, d.y), a = d.a, light = d.light, size = size, r = Img("상_" + d.n, new Vector2(d.x, d.y), size, view) }; float w = size.x / 2 - Edge, h = size.y / 2 - Edge; q.rad = Mathf.Min(w, h); q.half = Mathf.Max(0, h - q.rad); if (w > h) q.half = 0; l.Add(q); }
-        var sun = Img("햇빛", Vector2.zero, new Vector2(1920, 1080), view); sunM = Jm(); sunM.SetTexture("_Mask", Pi("시래기")); sunM.SetFloat("_MaskA", 1); sunM.SetFloat("_Add", 1); sunM.SetFloat("_Src", 1); sunM.SetFloat("_Dst", 1); sunM.SetVector("_By", new Vector4(.91f, .91f, .02f, .06f)); sun.material = sunM; Img("테두리", Vector2.zero, ui.Half * 2.04f); for (int i = 0; i < 22; i++) Puff(new Vector2(Random.Range(-900, 900), Random.Range(-500, 500)), Vector2.zero, Random.Range(4, 10), Random.Range(5, 11), Random.Range(.25f, .6f), true); foreach (var m in motes) m.t = Random.value * m.life;
+        var sun = Img("햇빛", Vector2.zero, new Vector2(1920, 1080), view); sunM = Jm(); sunM.SetTexture("_Mask", Pi("가지그늘")); sunM.SetFloat("_MaskA", 1); sunM.SetFloat("_Add", 1); sunM.SetFloat("_Src", 1); sunM.SetFloat("_Dst", 1); sunM.SetVector("_By", new Vector4(.91f, .91f, .02f, .06f)); sun.material = sunM; Img("테두리", Vector2.zero, ui.Half * 2.04f); for (int i = 0; i < 22; i++) Puff(new Vector2(Random.Range(-900, 900), Random.Range(-500, 500)), Vector2.zero, Random.Range(4, 10), Random.Range(5, 11), Random.Range(.25f, .6f), true); foreach (var m in motes) m.t = Random.value * m.life;
         Ring(new Vector2(-380, -330)); amb = new GameObject("방 소리").AddComponent<AudioSource>(); amb.clip = Resources.Load<AudioClip>("jari/jip"); amb.loop = true; amb.volume = 0; amb.Play(); ui.keysAt = new Vector2(did ? 560 : 640, 34); ui.Keys(did ? new[] { "마우스", "뒤지기", "Q", "건너뛰기" } : new[] { "마우스", "뒤지기" }); ui.Melt(); StartCoroutine(ui.Dark(false, bot && fast ? .1f : 1.5f));
         // 뒤지기. 드러난 걸 누르거나 E
         float t0 = 0, see = 0, hot = 0, bt = 0; bool told = false; int bi = 0; var way = new[] { new Vector2(-60, 200), new Vector2(380, 150), new Vector2(-240, -40), new Vector2(330, -200), new Vector2(-80, -120), new Vector2(300, 60), new Vector2(60, -260), new Vector2(140, -40) }; quit = false;
