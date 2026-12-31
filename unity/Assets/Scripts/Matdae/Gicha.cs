@@ -21,7 +21,7 @@ public class Gicha : Ddwi
     // 붙은 사람 말. 이름 있는 애는 제 말로, 구경 나온 형이랑 누나는 놀이 파일의 형누나 말로
     bool Mal_(Car c, string when, bool sure = false) { if (c.k != null) return Malhae(c.k, when, sure); if (!sure && talk.Telling(false)) return false; var s = Malssi.Get("형누나", when, Nori_); if (s == "") return false; talk.Tell(c.a.Head, s); Voice.Say(c.mouth, s, c.high, .26f); return true; }
     static AudioClip Ppaang => Sfx.New("기차 빠앙", .7f, (t, r) => { float e = Mathf.Clamp01(t * 26) * Mathf.Clamp01((.7f - t) * 7), y = 0; foreach (float f in new[] { 311f, 392f, 466f }) for (int h = 1; h < 6; h++) y += Mathf.Sin(6.2832f * f * h * t + .02f * Mathf.Sin(40 * t)) / h; return y * .12f * e; }); static AudioClip Tung => Sfx.New("기차 퉁", .16f, (t, r) => Mathf.Sin(6.2832f * (150 - 260 * t) * t) * Mathf.Exp(-t * 26) * .8f); static AudioClip Chik => Sfx.New("기차 칙", .16f, (t, r) => ((float)r.NextDouble() * 2 - 1) * Mathf.Exp(-t * 30) * .5f); static AudioClip Ttuk => Sfx.New("기차 뚝", .20f, (t, r) => Mathf.Sin(6.2832f * (420 - 900 * t) * t) * Mathf.Exp(-t * 26) * .8f + ((float)r.NextDouble() * 2 - 1) * Mathf.Exp(-t * 90) * .5f);
-    static readonly Acting.Pose Mael = new Acting.Pose().Hip(0, -.03f, .02f, 7).Back(5, 0, 0, 4, 0, 0).Head(-8).Hand(.12f, .84f, .34f, -.12f, .84f, .34f).Elbow(.8f, .8f, .5f, .5f).Foot(.03f, 0, .02f, -.03f, 0, 0).Tip(0, 0, 8, -8), Aptja = new Acting.Pose().Hip(0, -.03f, .02f, 6).Back(4, 0, 0, 3, 0, 0).Head(-8).Hand(.20f, .66f, .20f, -.20f, .66f, .20f).Elbow(1.3f, 1.3f, .4f, .4f).Foot(.03f, 0, .02f, -.03f, 0, 0).Tip(0, 0, 8, -8);
+    static readonly Acting.Pose Mael = new Acting.Pose().Hip(0, -.03f, .01f, 4).Back(3, 0, 0, 2, 0, 0).Head(-6).Hand(.12f, .84f, .34f, -.12f, .84f, .34f).Elbow(.8f, .8f, .5f, .5f).Foot(.03f, 0, .02f, -.03f, 0, 0).Tip(0, 0, 8, -8), Aptja = new Acting.Pose().Hip(0, -.03f, .02f, 6).Back(4, 0, 0, 3, 0, 0).Head(-8).Hand(.20f, .66f, .20f, -.20f, .66f, .20f).Elbow(1.3f, 1.3f, .4f, .4f).Foot(.03f, 0, .02f, -.03f, 0, 0).Tip(0, 0, 8, -8);
 
     protected override IEnumerator Rounds()
     {
@@ -37,14 +37,15 @@ public class Gicha : Ddwi
         int w = win ? 0 : top; yield return Finale(win, win ? "1등" : tr[1].cars.Count > mine && tr[2].cars.Count > mine ? "3등" : "2등", k => k.id == w || car.Any(c => c.k == k && c.tr == w), null);
     }
     protected override void Wipe() { foreach (var k in kid) { k.set = false; k.f.hop = 0; } foreach (var c in car) { c.a.reachW = c.a.reachW2 = 0; c.f.speed = c.f.hop = 0; if (c.k == null) Back_(c); } car.Clear(); tr.Clear(); hud.low = false; base.Wipe(); }
-    void Back_(Car c) { c.a.Off(); c.a.Face(0); c.f.speed = c.f.dash = c.f.hop = 0; c.t.SetPositionAndRotation(c.home, c.turn); }
+    void Back_(Car c) { Pul(c); c.a.Off(); c.a.Face(0); c.f.speed = c.f.dash = c.f.hop = 0; c.t.SetPositionAndRotation(c.home, c.turn); }
     void Play_(AudioClip c, float v) => Sfx.Play(ear, c, v); IEnumerator Run(float s) { for (float t = 0; t < s; t += Time.deltaTime) { stroke = Pad.Stroke(); Body_(Time.deltaTime); yield return null; } }
 
     // ── 줄 ── 뒷사람은 앞사람이 간 길을 그대로 밟음
     static Vector2 On_(List<Vector2> P, float d, out Vector2 dir) { dir = Vector2.right; for (int i = P.Count - 1; i > 0; i--) { var e = P[i] - P[i - 1]; float l = e.magnitude; if (l < 1e-5f) continue; dir = e / l; if (d <= l) return P[i] - dir * d; d -= l; } return P[0] - dir * d; }
     static float Gap_(float a, float b) => .235f * (a + b) + .02f; float Back(Train T, int i) { float d = 0, s = T.head.scale; for (int j = 0; j <= i; j++) { d += Gap_(s, T.cars[j].s); s = T.cars[j].s; } return d; }
     void Attach(Train T, Car c, bool now = false) { c.tr = tr.IndexOf(T); c.gate = -1; c.from = c.p; c.join = now ? 1 : 0; T.cars.Add(c); var at = On_(T.path, Back(T, T.cars.Count - 1), out _); c.need = .22f + Mathf.Min(1.1f, (at - c.p).magnitude / 4.6f); c.a.Go(Mael); c.a.Face(2); c.f.look = null; T.most = Mathf.Max(T.most, T.cars.Count); }
-    void Let_(Car c, float cool) { c.tr = -1; c.cool = cool; c.join = 1; c.sp = 0; c.a.Off(); c.a.Face(3); c.a.reachW = c.a.reachW2 = 0; }
+    static void Pul(Car c) { var m = c.a.GetComponentInChildren<Momjit>(); if (m) for (int i = 0; i < 2; i++) m.Want[i] = Momjit.Auto; }
+    void Let_(Car c, float cool) { Pul(c); c.tr = -1; c.cool = cool; c.join = 1; c.sp = 0; c.a.Off(); c.a.Face(3); c.a.reachW = c.a.reachW2 = 0; }
     void Cut(Train B, int j, Train A)
     {
         var part = B.cars.Skip(j).ToList(); B.cars.RemoveRange(j, part.Count); B.lost += part.Count; A.cuts++; A.cool = .7f; B.cool = .5f; if (A != tr[0] && B != tr[0]) { A.cool = B.cool = 2.4f; A.truce = B.truce = 7; } else if (B == tr[0]) A.spare = Mathf.Lerp(9, 4, hard); B.safe = 3.2f; A.safe = Mathf.Max(A.safe, 1.4f); bool my = A == tr[0], mine = B == tr[0]; int all = part.Count, take = Mathf.Min(4, all); for (int q = 0; q < all; q++) { if (q < take) Attach(A, part[q]); else { Let_(part[q], .5f + .12f * (q - take)); StartCoroutine(Scat(part[q])); } } float near = my || mine ? 1 : Near(A.head); Sfx.Play(ear, Ttuk, .8f * near); Snd("press", .5f * near, .8f); puffs.Dust(A.head.m.p, .6f, 9); if (my) { Thud(.07f); Rumble(.7f, .15f); cam.Punch(.3f); } else if (mine) { Thud(.05f); Rumble(.5f, .2f); cam.Shake(.25f); } if ((my || mine) && Time.time > cutT && Malhae(my ? B.head : A.head, my ? "끊김" : "끊음", true)) cutT = Time.time + 6;
@@ -62,7 +63,7 @@ public class Gicha : Ddwi
             float d = 0, ps = T.head.scale; Transform pt = T.head.a.transform; for (int j = 0; j < T.cars.Count; j++)
             {
                 var c = T.cars[j]; d += Gap_(ps, c.s); var to = On_(T.path, d, out var dir); if (c.join < 1) { c.join = Mathf.Min(1, c.join + dt / c.need); var was = c.p; float u = Mathf.SmoothStep(0, 1, c.join); c.p = Vector2.Lerp(c.from, to, u); var mv = c.p - was; if (mv.magnitude > .002f) dir = c.join < .8f ? mv.normalized : dir; c.sp = Mathf.Min(3.4f, mv.magnitude / Mathf.Max(dt, 1e-4f)); } else { c.p = to; c.sp = T.v; } Turn_(c, Mathf.Atan2(dir.y, dir.x), dt, 14); c.hop = live ? Mathf.Abs(Mathf.Sin(Time.time * 6.4f - j * .8f)) * .035f * Mathf.InverseLerp(.5f, 2.4f, T.v) : 0; Set_(c, dt);
-                float w = Mathf.Clamp01((c.join - .72f) * 4); var up = Vector3.up * .775f * ps; c.a.reach = pt.position + up + pt.right * .115f * ps - pt.forward * .045f * ps; c.a.reach2 = pt.position + up - pt.right * .115f * ps - pt.forward * .045f * ps; c.a.reachW = c.a.reachW2 = Mathf.MoveTowards(c.a.reachW, w, dt * 6); pt = c.t; ps = c.s;
+                float w = Mathf.Clamp01((c.join - .72f) * 4); Eokkae(c, pt, ps, w); c.a.reachW = c.a.reachW2 = Mathf.MoveTowards(c.a.reachW, w, dt * 6); pt = c.t; ps = c.s;
             }
             float max = d + 2.5f; int cut = T.path.Count - Mathf.CeilToInt(max / .045f); if (cut > 40) T.path.RemoveRange(0, cut);
         }
@@ -71,6 +72,13 @@ public class Gicha : Ddwi
         Arch(dt); var me_ = tr[0]; My.m.v = Dir(me_.yaw) * me_.v; View(dt, 0);
     }
     static readonly Acting.Pose Hold_ = new Acting.Pose().Hip(0, -.03f, 0, 2).Back(0, 0, 0, 0, 0, 0).Head(-6).Hand(.014f, .74f, .25f, -.014f, .74f, .25f).Elbow(1.5f, 1.5f, .4f, .4f).Foot(.04f, 0, .02f, -.04f, 0, 0).Tip(0, 0, 10, -10);
+    // 앞사람 어깨에 손 얹기. 앞이 훨씬 크면 등에, 훨씬 작으면 머리 뒤에 얹음. 손목이 갈 자리라 손 길이만큼 뺌
+    void Eokkae(Car c, Transform pt, float ps, float w)
+    {
+        float s = c.s, h = .905f * ps, z = .035f * ps + .065f * s, x = .105f * ps; if (h > .97f * s) { h = .97f * s; z = .115f * ps + .050f * s; } else if (h < .70f * s) { h = 1.17f * ps; z = .15f * ps + .060f * s; x = .085f * ps; }
+        var p = pt.position + Vector3.up * h - pt.forward * z; // 줄이 휘어 앞사람이 옆으로 가 있어도 손은 제 가슴 앞을 안 벗어남
+        Vector3 Ap(Vector3 q, float d) { var l = c.t.InverseTransformPoint(q); l.x = d * Mathf.Clamp(l.x * d, .035f, .20f); l.z = Mathf.Clamp(l.z, .17f, .34f); l.y = Mathf.Clamp(l.y, .62f, 1.02f); return c.t.TransformPoint(l); } c.a.reach = Ap(p + pt.right * x, 1); c.a.reach2 = Ap(p - pt.right * x, -1); var m = c.a.GetComponentInChildren<Momjit>(); if (m) for (int i = 0; i < 2; i++) m.Want[i] = w > .5f ? .16f : Momjit.Auto;
+    }
     void Turn_(Car c, float a, float dt, float rate) => c.yaw += Mathf.Clamp(Mathf.DeltaAngle(c.yaw * Mathf.Rad2Deg, a * Mathf.Rad2Deg) * Mathf.Deg2Rad, -rate * dt, rate * dt);
     void Set_(Car c, float dt) { c.t.SetPositionAndRotation(W(new Vector3(c.p.x, c.y, c.p.y)), stage.rotation * Quaternion.Euler(0, 90 - c.yaw * Mathf.Rad2Deg, 0)); c.f.speed = c.sp; c.f.dash = Mathf.InverseLerp(2.2f, 3.2f, c.sp); c.f.hop = c.hop; if (c.k != null) { c.k.m.p = c.p; c.k.m.yaw = c.yaw; } }
 
@@ -105,8 +113,8 @@ public class Gicha : Ddwi
     // 둘이 손 맞잡고 만든 굴. 밑으로 지나가면 둘 다 붙음
     void Arch(float dt)
     {
-        if (!live) return; if (pair[0] >= 0) { var a = car[pair[0]]; var b = car[pair[1]]; if (a.gate < 0 || b.gate < 0) { foreach (var c in new[] { a, b }) if (c.gate >= 0) { c.gate = -1; Let_(c, .2f); } pair[0] = -1; gateT = R(4, 7); return; } var mid = (a.p + b.p) / 2; foreach (var (c, o) in new[] { (a, b), (b, a) }) { var n = o.p - c.p; Turn_(c, Mathf.Atan2(n.y, n.x), dt, 6); var top = (a.a.Head.position + b.a.Head.position) / 2 + Vector3.up * .42f; var sd = c.t.right * .07f; c.a.reach = top + sd; c.a.reach2 = top - sd; c.a.reachW = c.a.reachW2 = Mathf.MoveTowards(c.a.reachW, 1, dt * 4); } foreach (var T in tr) if (Seg(T.head.m.p, a.p, b.p) < .26f && (T.head.m.p - mid).magnitude < .42f) { Attach(T, a); Attach(T, b); pair[0] = -1; gateT = R(5, 9); if (T == tr[0]) { Snd("win", .3f, 1.3f); Rumble(.4f, .1f); Sfx.Play(ear, Ppaang, .35f, 1.1f); } else if (T.head.id == 1 && Near(T.head) > .4f) Shout(Deok, "굴이다!"); break; } return; }
-        if ((gateT -= dt) > 0) return; for (int i = 0; i < car.Count; i++) { var a = car[i]; if (a.k != null || a.tr >= 0 || a.cool > 0) continue; for (int j = i + 1; j < car.Count; j++) { var b = car[j]; if (b.k != null || b.tr >= 0 || b.cool > 0 || (a.p - b.p).magnitude > 4.5f) continue; var mid = (a.p + b.p) / 2; var d = (b.p - a.p).normalized * .50f; if (Inside(mid + d, .4f) || Inside(mid - d, .4f)) continue; pair[0] = i; pair[1] = j; foreach (var (c, q) in new[] { (a, mid - d), (b, mid + d) }) { c.gate = 1; c.a.Go(Acting.Stand); c.a.Face(2); StartCoroutine(Go_(c, q)); } return; } } gateT = 2;
+        if (!live) return; if (pair[0] >= 0) { var a = car[pair[0]]; var b = car[pair[1]]; if (a.gate < 0 || b.gate < 0) { foreach (var c in new[] { a, b }) if (c.gate >= 0) { c.gate = -1; Let_(c, .2f); } pair[0] = -1; gateT = R(4, 7); return; } var mid = (a.p + b.p) / 2; foreach (var (c, o) in new[] { (a, b), (b, a) }) { var n = o.p - c.p; Turn_(c, Mathf.Atan2(n.y, n.x), dt, 6); var top = (a.a.Head.position + b.a.Head.position) / 2 + Vector3.up * .07f; var sd = c.t.right * .07f - c.t.forward * .075f * c.s; c.a.reach = top + sd; c.a.reach2 = top - sd; c.a.reachW = c.a.reachW2 = Mathf.MoveTowards(c.a.reachW, 1, dt * 4); } foreach (var T in tr) if (Seg(T.head.m.p, a.p, b.p) < .26f && (T.head.m.p - mid).magnitude < .42f) { Attach(T, a); Attach(T, b); pair[0] = -1; gateT = R(5, 9); if (T == tr[0]) { Snd("win", .3f, 1.3f); Rumble(.4f, .1f); Sfx.Play(ear, Ppaang, .35f, 1.1f); } else if (T.head.id == 1 && Near(T.head) > .4f) Shout(Deok, "굴이다!"); break; } return; }
+        if ((gateT -= dt) > 0) return; for (int i = 0; i < car.Count; i++) { var a = car[i]; if (a.k != null || a.tr >= 0 || a.cool > 0) continue; for (int j = i + 1; j < car.Count; j++) { var b = car[j]; if (b.k != null || b.tr >= 0 || b.cool > 0 || (a.p - b.p).magnitude > 4.5f) continue; var mid = (a.p + b.p) / 2; var d = (b.p - a.p).normalized * .50f; if (Inside(mid + d, .4f) || Inside(mid - d, .4f)) continue; pair[0] = i; pair[1] = j; foreach (var (c, q) in new[] { (a, mid - d), (b, mid + d) }) { c.gate = 1; c.a.Go(Mael); c.a.Face(2); StartCoroutine(Go_(c, q)); } return; } } gateT = 2;
     }
     IEnumerator Go_(Car c, Vector2 to) { var a = c.p; float s = (to - a).magnitude / 2.6f + .1f; for (float t = 0; t < s && c.gate >= 0; t += Time.deltaTime) { c.p = Vector2.Lerp(a, to, t / s); c.sp = 2.6f; yield return null; } }
 

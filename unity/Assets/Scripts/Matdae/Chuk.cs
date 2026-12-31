@@ -15,7 +15,7 @@ public class Chuk : Chaek
 
     protected override void Set()
     {
-        base.Set(); ring = new Ring(stage, ringMat, (x, z) => .0020f, 1); for (int i = 0; i < dot.Length; i++) dot[i] = new Ring(stage, ringMat, (x, z) => .0016f, 2); for (int i = 0; i < 3; i++) { coin[i] = Part("coin", Vector3.zero); coin[i].gameObject.SetActive(false); }
+        base.Set(); Chaeksang.On(this); ring = new Ring(stage, ringMat, (x, z) => .0020f, 1); for (int i = 0; i < dot.Length; i++) dot[i] = new Ring(stage, ringMat, (x, z) => .0016f, 2); for (int i = 0; i < 3; i++) { coin[i] = Part("coin", Vector3.zero); coin[i].gameObject.SetActive(false); }
         for (int k = 0; k < 4; k++) { var m = gum[(k * 2 + k / 2) % gum.Length]; var b = m.bounds; var o = Put("골대" + k, m, rubberMat, Vector3.zero); int up = b.size.x > b.size.y && b.size.x > b.size.z ? 0 : b.size.z > b.size.y ? 2 : 1; o.localRotation = up == 0 ? Quaternion.Euler(0, k % 2 * 180, 90) : up == 2 ? Quaternion.Euler(90, k * 90, 0) : Quaternion.identity; o.localScale = Vector3.one * .86f; float len = up == 0 ? b.size.x : up == 2 ? b.size.z : b.size.y; o.localPosition = On(ChukRule.Post(k), len * .43f) - o.localRotation * b.center * .86f; o.gameObject.SetActive(false); posts.Add(o); }
     }
     readonly List<Transform> posts = new List<Transform>();

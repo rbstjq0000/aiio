@@ -35,7 +35,8 @@ public class Ppop : Jari, ISiheom
     class Al { public Vector3 p, q, v; public Transform t; public int saek; }
     readonly List<Al> al = new List<Al>(); Transform tong, knob, pan; Vector3 mok; float panA, panTo; Chul rx, rz; float tagak, sodong; Vector3 G(float x, float y, float z) => W(Jul + V(x, y, z));
 
-    void Awake() { knob = Part("knob"); knob.localPosition = Jul + V(0, .985f, -.030f); Knob(0); }
+    void Awake() { knob = Part("knob"); knob.name += " 손금";      // 손금이 붙은 이름은 Sonmat이 안 건드림. 납작한 물건을 쥔 줄 알고 손바닥을 판 쪽으로 돌려서 손이 손잡이에서 떨어졌음
+        knob.localPosition = Jul + V(0, .985f, -.030f); Knob(0); }
     void Knob(float d) => knob.localRotation = Quaternion.LookRotation(Vector3.up, Vector3.back) * Quaternion.Euler(0, d, 0);
     protected override Vector3 Feet => new Vector3(.02f, 0, -.42f); public override Vector3 Mark => W(.15f, 1.62f, -.05f);
     static GameObject Jogak(Vector3 p, Vector3 s, float a, Mesh g, Material q, Transform up) { var o = new GameObject("조각"); o.transform.SetParent(up, false); o.transform.localPosition = p; o.transform.localRotation = Quaternion.Euler(0, a, 0); o.transform.localScale = s; o.AddComponent<MeshFilter>().sharedMesh = g; o.AddComponent<MeshRenderer>().sharedMaterial = q; return o; }

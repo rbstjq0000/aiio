@@ -167,7 +167,7 @@ public partial class FolkAnim : MonoBehaviour
         float r = tip * Mathf.Deg2Rad, toe = .2f * leg;
         if (r > 0) { z += toe * (1 - Mathf.Cos(r)) + ankle * Mathf.Sin(r); y += toe * Mathf.Sin(r) + ankle * (Mathf.Cos(r) - 1); }   // 뒤꿈치 들 땐 발끝으로 버팀
         else y -= .07f * leg * Mathf.Sin(r);
-        z = z * walk + back; y = leg - drop - y * walk; tip *= walk; float ease = Mathf.Max(0, stance * (i == 0 ? -1 : 1)) * (1 - sit), toes = (7 * (1 - walk) + 9 * ease) * (i == 0 ? 1 : -1) * (1 - sit); z += .16f * leg * ease; y -= .020f * leg * ease;      // 힘 뺀 발은 조금 앞에, 무릎을 굽히고 발끝을 벌림
+        z = z * walk + back; y = leg - drop - y * walk * Mathf.Clamp01((.64f * leg - drop) / (.5f * leg)); tip *= walk; float ease = Mathf.Max(0, stance * (i == 0 ? -1 : 1)) * (1 - sit), toes = (7 * (1 - walk) + 9 * ease) * (i == 0 ? 1 : -1) * (1 - sit); z += .16f * leg * ease; y -= .020f * leg * ease;      // 힘 뺀 발은 조금 앞에, 무릎을 굽히고 발끝을 벌림
         float own = fold[i], other = fold[1 - i]; if (own > 0 || other > 0) { z = Mathf.Lerp(z, back - .30f * leg, own); y = Mathf.Lerp(y, leg * .60f, own); tip = Mathf.Lerp(tip, 62, own); z = Mathf.Lerp(z, back, other); y = Mathf.Lerp(y, leg - drop, other); tip = Mathf.Lerp(tip, 0, other); slip = Mathf.Lerp(slip, (i == 0 ? 1 : -1) * .055f * leg, other); }
         if (tiptoe > 0) { float t = tiptoe * 32 * Mathf.Deg2Rad; z += toe * (1 - Mathf.Cos(t)) + ankle * Mathf.Sin(t); y += Heel(tiptoe) - (toe * Mathf.Sin(t) + ankle * (Mathf.Cos(t) - 1)); tip += tiptoe * 32; }
         float d = Mathf.Min(Mathf.Sqrt(z * z + y * y), (thigh + shin) * .9995f);

@@ -124,7 +124,8 @@ public partial class Sonnim : Undong
     // 누른 사람한테 뛰어가 손을 잡음. 버티다 쑥. 맞으면 ok(true)
     IEnumerator Japgi(Hubo c, System.Action<bool> ok)
     {
-        phase = "일으키기"; float raw = 0; var side = new Vector2(-.50f, .866f); var A = c.p + side * .70f; float sy = Yw(side) + yoB, no = 0; Snd("sabak", .3f, 1.2f); Na.G = W(V3(c.p + side * .36f, .72f)); var gu = W(V3(c.p, c.an ? .62f : .92f)); Jse(Me, "뻗고 감", true, (q, d) => PpeodeoJa(q, gu), null, .10f); for (float t = 0; t < 1.0f; t += Time.deltaTime) { float dt = Time.deltaTime; raw = Mathf.Max(0, raw + (Pad.Hit ? Kkeun(Sonnol.Gan) : 0)); c.seeT = Mathf.Min(c.seeT, .3f); bool w = Gagi(Me, A, 5.6f, dt, sy, 26); Hana(dt); ShotI(c, dt, 0); if (w || (A - Me.p).magnitude < .10f) break; yield return null; }
+        phase = "일으키기"; float raw = 0; var side = new Vector2(-.50f, .866f); var A = c.p + side * .70f; foreach (var h in hubo) if (h != c && (h.p - A).magnitude < .50f) { side = new Vector2(-.12f, .993f); A = c.p + side * .70f; break; }      // 옆에 앉은 사람이랑 안 겹치게 비켜 섬
+        float sy = Yw(side) + yoB, no = 0; Snd("sabak", .3f, 1.2f); Na.G = W(V3(c.p + side * .36f, .72f)); var gu = W(V3(c.p, c.an ? .62f : .92f)); Jse(Me, "뻗고 감", true, (q, d) => PpeodeoJa(q, gu), null, .10f); for (float t = 0; t < 1.0f; t += Time.deltaTime) { float dt = Time.deltaTime; raw = Mathf.Max(0, raw + (Pad.Hit ? Kkeun(Sonnol.Gan) : 0)); c.seeT = Mathf.Min(c.seeT, .3f); bool w = Gagi(Me, A, 5.6f, dt, sy, 26); Hana(dt); ShotI(c, dt, 0); if (w || (A - Me.p).magnitude < .10f) break; yield return null; }
         Me.p = A; Me.v = Vector2.zero; Me.yaw = sy; Noh(Me); Na.tb.Put(0); Jse(Me, "당김", false, (q, d) => DangJa(q, d), (q, d) => DangSon(q), .12f); c.jse = ""; HuboJse(c, "잡힘", .14f); Boyeo(null); Thud(.045f); Snd("chak", .35f, 1.1f); Rumble(.4f, .06f); Me.m.Pyo(null); cam.Shake(.06f); float T = 0, tt = 0; bool ppok = false; raw = Mathf.Min(raw, .10f);
         while (!ppok)
         {

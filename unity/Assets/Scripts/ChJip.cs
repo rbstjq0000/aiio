@@ -55,7 +55,7 @@ public partial class Geim : Ch      // 이야기에서 쓰는 나머지 반쪽�
         var m = new Material(labels); m.SetTextureScale("_BaseMap", new Vector2(1 / 3f, .484375f)); m.SetTextureOffset("_BaseMap", new Vector2(k % 3 / 3f, 1 - (k / 3 + 1) * .484375f)); r.sharedMaterial = m;
     }
     void Home(int k, float up) { pack[k].SetParent(box, false); pack[k].localPosition = new Vector3(0, .046f + up, .054f - k * .027f); pack[k].localRotation = Quaternion.Euler(-16 + up * 200, 0, 0); }
-    void Rest() { pad.SetParent(transform, false); pad.position = C + new Vector3(-.24f, 0, -.10f); pad.rotation = Quaternion.Euler(0, 72, 0); }
+    void Rest() { padJ = false; pad.SetParent(transform, false); pad.position = C + new Vector3(-.24f, 0, -.10f); pad.rotation = Quaternion.Euler(0, 72, 0); }
     void Cord_()
     {
         var a = con.TransformPoint(.09f, .012f, .098f); var b_ = pad.TransformPoint(0, .008f, -.026f); float len = 1.05f, d = Vector3.Distance(a, b_); var side = Vector3.Cross(Vector3.up, (b_ - a).normalized) * Mathf.Max(0, len - d) * .35f; for (int i = 0; i < 20; i++) { float u = i / 19f; var p = Vector3.Lerp(a, b_, u) + side * Mathf.Sin(u * Mathf.PI) * Mathf.Cos(u * 5); float y = Mathf.Lerp(a.y, b_.y, u * u * u * u); p.y = Mathf.Max(.004f, y); cord.SetPosition(i, p); }
@@ -84,7 +84,21 @@ public partial class Geim : Ch      // 이야기에서 쓰는 나머지 반쪽�
                 if (go == 3) break; if (go == 2) { yield return Pull(); yield return Back_(); step = 0; continue; } yield return Switch(true); int r = broken ? 0 : 1; while (r == 0) { yield return Fix(); r = fix; } if (r == 2) { step = 1; continue; } if (r == 3) break; yield return Sit_(); yield return Play_(); if (next == 2) { yield return Switch(false); yield return Pull(); yield return Back_(); step = 0; } else { yield return Switch(false); break; }
             }
         }
-        t.talk.Hint(); Unshot(); yield return Drop(.2f); me.Go(Acting.Stand, 3); yield return W(.25f); var a = T.position; var e = stand; e.y = a.y; yield return Over(.3f, u => T.position = Vector3.Lerp(a, e, Ease(u))); me.Off();
+        t.talk.Hint(); Unshot(); yield return Drop(.2f); jwin = padJ = false; if (jip) Destroy(jip.gameObject); me.Go(Acting.Stand, 3); yield return W(.25f); var a = T.position; var e = stand; e.y = a.y; yield return Over(.3f, u => T.position = Vector3.Lerp(a, e, Ease(u))); me.Off();
+    }
+
+    // 팩이랑 패드를 진짜로 쥔 손. jb가 0이면 팩 위를 손바닥으로 덮고, 1이면 옆을 밑에서 받치고 엄지로 누름
+    Late jip; bool jwin, padJ; float jb;
+    void Jwigo() { jwin = true; if (!jip) jip = JipSon.Dwi(Jwi_); }
+    void Jwi_()
+    {
+        if (!me) return; if (padJ && pad) { for (int i = 0; i < 2; i++) { float s = i == 0 ? 1 : -1; JipSon.Daegi(me, i, pad.TransformPoint(-s * .042f, .001f, .004f), T.rotation * new Vector3(-s * .50f, .42f, .75f), pad.up + T.right * (-s * .15f), .001f, i == 0 ? me.reachW : me.reachW2, T.rotation * new Vector3(s, -1, 0)); } return; }
+        if (!jwin || pick < 0 || !pack[pick]) return; var p = pack[pick]; var f = T.forward; var top = p.TransformPoint(0, .034f, 0);
+        for (int i = 0; i < 2; i++)
+        {
+            float s = i == 0 ? 1 : -1, k = i == 0 ? jb : 1; var c = Vector3.Lerp(top, p.TransformPoint(-s * .036f, .004f, 0), k); var z = Vector3.Slerp(Vector3.ProjectOnPlane(f, p.up).normalized, (f * .94f - T.right * (s * .35f)).normalized, k); var n = Vector3.Slerp(-p.up, p.forward, k);
+            JipSon.Daegi(me, i, c, z, n, Mathf.Lerp(.001f, .0085f, k), Mathf.Clamp01(i == 0 ? me.reachW : me.reachW2), T.rotation * new Vector3(s, -1, 0));
+        }
     }
 
     // ① 상자에서 고르기. 고른 팩이 살짝 올라옴
@@ -97,13 +111,13 @@ public partial class Geim : Ch      // 이야기에서 쓰는 나머지 반쪽�
             if (pick != was) { was = pick; Snd("tok", .22f, 1.5f + pick * .08f); t.talk.Hint("E", Name[pick], "A D", "고르기", "Esc", "그만"); } for (int k = 0; k < N; k++) { float y = pack[k].localPosition.y - .046f; Home(k, Mathf.Lerp(y, k == pick ? .034f : 0, 1 - Mathf.Exp(-16 * dt))); }
             me.reach = Vector3.Lerp(me.reachW < .05f ? pack[pick].TransformPoint(-.05f, .05f, 0) : me.reach, pack[pick].TransformPoint(-.040f, .058f, .004f), 1 - Mathf.Exp(-14 * dt)); me.reachW = Mathf.MoveTowards(me.reachW, 1, dt * 5); if (Pad.Back) { yield return Over(.15f, u => { for (int k = 0; k < N; k++) Home(k, (pack[k].localPosition.y - .046f) * (1 - u)); }); pick = -1; yield return Drop(.15f); yield break; } if (Pad.Use || Pad.Click || Robot && s > (want < 0 ? 1.7f : .8f)) break;
         }
-        for (int i = 0; i < N; i++) if (i != pick) Home(i, 0); Snd("sabak", .35f, 1.3f); var p = pack[pick]; Vector3 a = p.position, b_ = a + new Vector3(-.10f, .20f, 0); p.SetParent(null, true); yield return Over(.26f, u => { p.position = Vector3.Lerp(a, b_, Ease(u)); me.reach = p.TransformPoint(-.052f, .010f, 0); }); if (R(0, 1) < .35f && tries == 0 && story == null) t.MeHan(new[] { "이거 누나보다 잘해야 되는데.", "이거 불고리에서 맨날 죽는데.", "이거 덕배한테 언제 돌려주지.", "이거 하다가 엄마한테 뺏겼었는데.", "이거 진짜 구백구십구 개 다 있나." }[pick]);
+        for (int i = 0; i < N; i++) if (i != pick) Home(i, 0); Snd("sabak", .35f, 1.3f); var p = pack[pick]; Vector3 a = p.position, b_ = a + new Vector3(-.10f, .20f, 0); p.SetParent(null, true); jb = 0; Jwigo(); yield return Over(.26f, u => { p.position = Vector3.Lerp(a, b_, Ease(u)); me.reach = p.TransformPoint(-.02f, .052f, .006f); }); if (R(0, 1) < .35f && tries == 0 && story == null) t.MeHan(new[] { "이거 누나보다 잘해야 되는데.", "이거 불고리에서 맨날 죽는데.", "이거 덕배한테 언제 돌려주지.", "이거 하다가 엄마한테 뺏겼었는데.", "이거 진짜 구백구십구 개 다 있나." }[pick]);
     }
 
     // ② 불기. 팩을 입 앞에서 좌우로 움직여 핀에 낀 먼지를 날림. 숨이 차면 뗐다가 다시
     IEnumerator Blow()
     {
-        var p = pack[pick]; me.Go(Huff, 3.2f); t.talk.Hint(); { var hd = Quaternion.Euler(0, 180, 0); var m1 = T.position + Vector3.up * .665f + hd * Vector3.forward * .16f; Eye0(m1 + hd * new Vector3(.46f, .30f, .30f), m1 + hd * new Vector3(0, -.012f, .035f), 24); var from = p.position; var fr = p.rotation; float u0 = 0; yield return Turn_(180, () => { u0 = Mathf.Min(1, u0 + dt / .32f); p.SetPositionAndRotation(Vector3.Lerp(from, T.position + T.rotation * new Vector3(.03f, .56f, .30f), Ease(u0)), Quaternion.Slerp(fr, Quaternion.LookRotation(Vector3.up, T.forward), Ease(u0))); me.reach = p.TransformPoint(-.062f, .010f, -.008f); }); } var m0 = b.Mouth; Vector3 f = T.forward, r = T.right; m0.y = T.position.y + .665f; void Eye_() => Eye0(m0 + f * .30f + r * .46f + Vector3.up * .30f, m0 + f * .035f - Vector3.up * .012f, 24); Eye_(); Vector3 pa = p.position; var ra = p.rotation; var rb = Quaternion.LookRotation(Vector3.up + f * -.25f, f); float off = 0, air = 1, s = 0, spat = 0; bool on = false; int blows = 0;
+        var p = pack[pick]; Jwigo(); me.Go(Huff, 3.2f); t.talk.Hint(); { var hd = Quaternion.Euler(0, 180, 0); var m1 = T.position + Vector3.up * .665f + hd * Vector3.forward * .16f; Eye0(m1 + hd * new Vector3(.46f, .30f, .30f), m1 + hd * new Vector3(0, -.012f, .035f), 24); var from = p.position; var fr = p.rotation; float u0 = 0; yield return Turn_(180, () => { u0 = Mathf.Min(1, u0 + dt / .32f); p.SetPositionAndRotation(Vector3.Lerp(from, T.position + T.rotation * new Vector3(.03f, .56f, .30f), Ease(u0)), Quaternion.Slerp(fr, Quaternion.LookRotation(Vector3.up, T.forward), Ease(u0))); jb = Ease(u0); me.reach = p.TransformPoint(-.062f, .010f, -.008f); }); } var m0 = b.Mouth; Vector3 f = T.forward, r = T.right; m0.y = T.position.y + .665f; void Eye_() => Eye0(m0 + f * .30f + r * .46f + Vector3.up * .30f, m0 + f * .035f - Vector3.up * .012f, 24); Eye_(); Vector3 pa = p.position; var ra = p.rotation; var rb = Quaternion.LookRotation(Vector3.up + f * -.25f, f); float off = 0, air = 1, s = 0, spat = 0; bool on = false; int blows = 0;
         Vector3 At() => b.Mouth + f * .084f + r * off - Vector3.up * .004f; void Hands() { me.reach = p.TransformPoint(-.076f, .012f, -.014f); me.reach2 = p.TransformPoint(.076f, .012f, -.014f); } for (int i = 0; i < 5; i++) { fluff[i].SetParent(p, false); fluff[i].gameObject.SetActive(true); fluff[i].localPosition = new Vector3(-.042f + i * .021f, -.0360f, .0045f); Fluff(i); }
         yield return Over(.42f, u => { p.SetPositionAndRotation(Vector3.Lerp(pa, At(), Ease(u)), Quaternion.Slerp(ra, rb, Ease(u))); Hands(); me.reachW = 1; me.reachW2 = Ease(u); }); puff.volume = 0; puff.Play(); t.talk.Hint("왼쪽 단추", "불기", "마우스", "옮기기", "E", "꽂기");
         while (true)
@@ -113,7 +127,7 @@ public partial class Geim : Ch      // 이야기에서 쓰는 나머지 반쪽�
             for (int i = 0; i < 5; i++) { float d = Mathf.Abs(-(-.042f + i * .021f) - off); if (k <= 0 || dust[pick, i] <= 0 || d > .017f) continue; float w = dt * 2.6f * k * (1 - d / .022f); dust[pick, i] = Mathf.Max(0, dust[pick, i] - w); Fluff(i); if (Random.value < dt * 26) Spray(fluff[i].position, f * .5f + Vector3.up * .35f, .28f, 2, .012f, .7f, new Color(.62f, .59f, .53f, .8f), false); if (dust[pick, i] <= 0) { Snd("tok", .10f, 2.4f); Spray(fluff[i].position, f * .4f + Vector3.up * .4f, .4f, 7, .013f, .9f, new Color(.62f, .59f, .53f, .8f), false); if (spat == 0 && R(0, 1) < .3f) { spat = 1; if (story == null) t.MeHan("퉤, 입에 먼지 들어갔어."); } } }
             if (s > .4f && Pad.Use || Pad.Back || Robot && (Dirt(pick) < .02f || s > 9 || tries == 0 && s > 2.2f)) break;
         }
-        puff.Stop(); foreach (var q in fluff) { q.gameObject.SetActive(false); q.SetParent(transform, false); } me.reachW2 = 0; me.shake = 0; pa = p.position; ra = p.rotation; yield return Turn_(90, () => { p.position = T.position + T.rotation * new Vector3(.06f, .52f, .34f); me.reach = p.TransformPoint(-.052f, .010f, 0); });
+        puff.Stop(); foreach (var q in fluff) { q.gameObject.SetActive(false); q.SetParent(transform, false); } me.shake = 0; pa = p.position; ra = p.rotation; yield return Turn_(90, () => { p.position = T.position + T.rotation * new Vector3(.06f, .52f, .34f); me.reach = p.TransformPoint(-.052f, .010f, 0); me.reachW2 = Mathf.MoveTowards(me.reachW2, 0, dt * 5); }); me.reachW2 = 0;
     }
     void Eye0(Vector3 p, Vector3 at, float fov) { t.cam.shot = new Pose(p, Quaternion.LookRotation(at - p)); t.cam.shotFov = fov; t.cam.shooting = true; t.talk.low = true; }
     void Fluff(int i) { float k = dust[pick, i]; fluff[i].localScale = Vector3.one * (k > 0 ? .35f + .85f * Mathf.Sqrt(k) : 0); }
@@ -123,13 +137,13 @@ public partial class Geim : Ch      // 이야기에서 쓰는 나머지 반쪽�
     // ③ 꽂기. 마우스를 아래로 밀면 손이 내려가고, 끝에서 뻑뻑함
     IEnumerator Push()
     {
-        var p = pack[pick]; Eye(-1.06f, .10f, .62f, C + Vector3.up * .06f, 27); me.Go(Bow, 3.2f); Vector3 pa = p.position; var ra = p.rotation; p.SetParent(null, true); var rb = con.rotation; Vector3 At(float d) => Slot + Vector3.up * (.085f * (1 - d)); void Hold_() { me.reach = p.TransformPoint(-.02f, .052f, .006f); me.reachW = 1; } var t0_ = T.position; var t1_ = C - Quaternion.LookRotation(Vector3.right) * new Vector3(.13f, 0, .40f); t1_.y = t0_.y;
-        yield return Over(.38f, u => { T.position = Vector3.Lerp(t0_, t1_, Ease(u)); p.SetPositionAndRotation(Vector3.Lerp(pa, At(0), Ease(u)), Quaternion.Slerp(ra, rb, Ease(u))); Hold_(); }); float d = 0, s = 0; t.talk.Hint("마우스", "아래로 꾹"); bool hitch = false;
+        var p = pack[pick]; Jwigo(); Eye(-1.06f, .10f, .62f, C + Vector3.up * .06f, 27); me.Go(Bow, 3.2f); Vector3 pa = p.position; var ra = p.rotation; p.SetParent(null, true); var rb = con.rotation; Vector3 At(float d) => Slot + Vector3.up * (.085f * (1 - d)); void Hold_() { me.reach = p.TransformPoint(-.02f, .052f, .006f); me.reachW = 1; } var t0_ = T.position; var t1_ = C - Quaternion.LookRotation(Vector3.right) * new Vector3(.13f, 0, .40f); t1_.y = t0_.y;
+        yield return Over(.38f, u => { T.position = Vector3.Lerp(t0_, t1_, Ease(u)); p.SetPositionAndRotation(Vector3.Lerp(pa, At(0), Ease(u)), Quaternion.Slerp(ra, rb, Ease(u))); jb = 1 - Ease(Mathf.Min(1, u * 1.3f)); Hold_(); }); float d = 0, s = 0; t.talk.Hint("마우스", "아래로 꾹"); bool hitch = false;
         while (d < 1) { yield return null; s += dt; float v = -Pad.Stroke().y * 9 - Pad.Move.y * dt * 1.6f; if (Robot) v = dt * 1.4f; if (d > .55f && v > 0) { v *= .42f; if (!hitch) { hitch = true; Snd("sabak", .3f, .9f); } } d = Mathf.Clamp(d + v, 0, 1); p.position = At(d) + con.right * (d > .55f && v > 0 ? .0012f * Mathf.Sin(s * 60) : 0); Hold_(); if (d > .7f && Pad.Use) break; }
-        seat = d; if (d >= 1) { Snd("tagak", .7f, .8f); Snd("teok", .35f, 1.5f); me.Kick(1, -.5f); } p.SetParent(con, true); slot = pick; whack = 0; yield return W(.15f); yield return Drop(.2f);
+        seat = d; if (d >= 1) { Snd("tagak", .7f, .8f); Snd("teok", .35f, 1.5f); me.Kick(1, -.5f); } p.SetParent(con, true); slot = pick; whack = 0; yield return W(.15f); yield return Drop(.2f); jwin = false;
     }
-    IEnumerator Pull() { var p = pack[slot]; pick = slot; Eye(-1.06f, .10f, .62f, C + Vector3.up * .06f, 27); if (Vector3.Distance(T.position, C) > .60f) yield return Near_(C, .42f); me.Go(Bow, 3.4f); yield return Hand(p.TransformPoint(-.02f, .052f, .006f), .28f); p.SetParent(null, true); Snd("tagak", .4f, 1.3f); var a = p.position; yield return Over(.22f, u => { p.position = a + Vector3.up * .16f * Ease(u) - Vector3.right * .06f * u; me.reach = p.TransformPoint(-.02f, .052f, .006f); }); slot = -1; }
-    IEnumerator Back_() { var p = pack[pick]; yield return Near_(B, .40f); var a = p.position; var ra = p.rotation; Home(pick, .05f); var e = p.position; var re = p.rotation; p.SetParent(null, true); yield return Over(.25f, u => { p.SetPositionAndRotation(Vector3.Lerp(a, e, Ease(u)), Quaternion.Slerp(ra, re, u)); me.reach = p.TransformPoint(-.040f, .058f, .004f); }); Home(pick, 0); Snd("tok", .3f, 1.2f); }
+    IEnumerator Pull() { var p = pack[slot]; pick = slot; Eye(-1.06f, .10f, .62f, C + Vector3.up * .06f, 27); if (Vector3.Distance(T.position, C) > .60f) yield return Near_(C, .42f); me.Go(Bow, 3.4f); yield return Hand(p.TransformPoint(-.02f, .052f, .006f), .28f); p.SetParent(null, true); jb = 0; Jwigo(); Snd("tagak", .4f, 1.3f); var a = p.position; yield return Over(.22f, u => { p.position = a + Vector3.up * .16f * Ease(u) - Vector3.right * .06f * u; me.reach = p.TransformPoint(-.02f, .052f, .006f); }); slot = -1; }
+    IEnumerator Back_() { var p = pack[pick]; yield return Near_(B, .40f); var a = p.position; var ra = p.rotation; Home(pick, .05f); var e = p.position; var re = p.rotation; p.SetParent(null, true); yield return Over(.25f, u => { p.SetPositionAndRotation(Vector3.Lerp(a, e, Ease(u)), Quaternion.Slerp(ra, re, u)); me.reach = p.TransformPoint(-.040f, .058f, .004f); }); jwin = false; Home(pick, 0); Snd("tok", .3f, 1.2f); }
 
     // ④ 켜기. 먼지가 남았거나 덜 꽂혔으면 깨진 화면
     IEnumerator Switch(bool on)
@@ -162,8 +176,8 @@ public partial class Geim : Ch      // 이야기에서 쓰는 나머지 반쪽�
         t.talk.Hint(); me.Go(Bow, 3.4f); yield return Hand(pad.position + Vector3.up * .02f, .26f); pad.SetParent(null, true); Vector3 p0 = T.position, p1 = V(-.92f, -.02f); p1.y = p0.y; var q0 = T.rotation; var q1 = Quaternion.LookRotation(V(-1.7f, -.36f) - V(-.92f, -.02f)); Vector3 a = pad.position; var ra = pad.rotation; me.Go(Cross, 2.4f, .85f); Eye(.80f, -.44f, 1.02f, V(-1.68f, -.47f, .775f), 20); lift = tilt = press = 0;
         yield return Over(.6f, u => { T.SetPositionAndRotation(Vector3.Lerp(p0, p1, Ease(u)), Quaternion.Slerp(q0, q1, Ease(u))); PadAt(out var p, out var r); pad.SetPositionAndRotation(Vector3.Lerp(a, p, Ease(u)), Quaternion.Slerp(ra, r, Ease(u))); Grip(Ease(u)); Tick(default); }); Snd("teok", .22f, .9f);
     }
-    void PadAt(out Vector3 p, out Quaternion r) { r = T.rotation * Quaternion.Euler(-34 - lift * 260, 0, -tilt * 16); p = T.position + T.rotation * new Vector3(tilt * .012f, .30f + lift, .27f); }
-    void Grip(float l = 1) { me.reach = pad.TransformPoint(-.060f, .000f, -.008f); me.reach2 = pad.TransformPoint(.060f, .000f, -.008f); me.reachW = 1; me.reachW2 = l; }
+    void PadAt(out Vector3 p, out Quaternion r) { r = T.rotation * Quaternion.Euler(-34 - lift * 260, 0, -tilt * 16) * Quaternion.Euler(0, 180, 0); p = T.position + T.rotation * new Vector3(tilt * .012f, .30f + lift, .27f); }
+    void Grip(float l = 1) { me.reach = pad.TransformPoint(-.060f, .000f, -.008f); me.reach2 = pad.TransformPoint(.060f, .000f, -.008f); me.reachW = 1; me.reachW2 = l; Jwigo(); jwin = false; padJ = true; }
     static readonly string[] Ouch = { "아, 나 분명히 눌렀는데.", "이거 패드가 이상한 거야.", "누나가 여기다 뭐 흘렸나 봐." }, Yes = { "이런 건 누가 좀 봐야 되는데.", "어, 방금 어떻게 했지?", "이거 덕배도 못 하던 건데." }, Lost = { "숙제는 이거 깨고 하면 되잖아.", "아, 거기서 왜 죽냐고.", "한 번만 더 하고 끈다." };
     string Key_ => (Debug.isDebugBuild ? "orak_test_" : "orak_") + now + (g != null && g.mod > 0 ? g.mod.ToString() : "");
     void Wire() { g.bip = (a, c, d, v) => Sfx.Bip(tvs, a, c, d, v * 1.25f); g.feel = q => say = q; }

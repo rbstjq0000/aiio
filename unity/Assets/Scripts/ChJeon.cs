@@ -48,10 +48,17 @@ public class Jeonhwa : Ch
         if (!mine && lcd) lcd.text = rest[spot] > 0 ? $"{rest[spot]:0}" : "";
         var c = home ? transform.position + new Vector3(.07f, .02f, 0) : L(-.115f, -.1150f, .070f); var cr = home ? Quaternion.LookRotation(Vector3.up, Vector3.forward) : body.rotation; if (top) { c = L(-.01f, -.02f, .278f); cr = Quaternion.LookRotation(Vector3.up, Rt); }
         if (ear > 0 && me) { var h = me.Head; var r = T.rotation; var e = Quaternion.LookRotation(r * new Vector3(-1, -.02f, .16f), r * new Vector3(-.10f, .90f, -.40f)); var p = h.position + r * new Vector3(-.150f, .098f, .040f); float u = Ease(ear); c = Vector3.Lerp(c, p, u) + (home ? Vector3.up : Fr) * .16f * Mathf.Sin(u * Mathf.PI); cr = Quaternion.Slerp(cr, e, u); }
-        hs.SetPositionAndRotation(c + UnityEngine.Random.insideUnitSphere * shake * .004f, cr); if (held) { me.reach2 = hs.TransformPoint(0, 0, .026f); }
+        hs.SetPositionAndRotation(c + UnityEngine.Random.insideUnitSphere * shake * .004f, cr); if (held) { me.reach2 = hs.TransformPoint(-.030f, -.010f, .046f); Jwi_(me, me.reachW2); }
         if (home && !mine) { cord.Hide(); return; }
         var a = home ? transform.position + new Vector3(.02f, -.035f, .03f) : L(-.115f, -.106f, -.098f); var b_ = hs.TransformPoint(0, -.126f, 0); float d = Vector3.Distance(a, b_), sag = Mathf.Lerp(.15f, .05f, Mathf.Clamp01(d / .6f)); var o = (home ? T.forward * -.05f : Fr * .07f) + Vector3.down * sag; if (home) o = Vector3.up * .03f; var q1 = a + o; var q2 = b_ + (hs.up * -.07f + Vector3.down * sag * .8f); if (twist > 0) { q2 = Vector3.Lerp(q2, mid.position * 1.5f - (a + b_) * .25f, twist); }
         for (int i = 0; i < line.Length; i++) { float u = i / (line.Length - 1f), w = 1 - u; line[i] = a * (w * w * w) + q1 * (3 * w * w * u) + q2 * (3 * w * u * u) + b_ * (u * u * u); } cord.Draw(line, _ => home ? .0042f : .0052f);
+    }
+
+    // 왼손바닥이 손잡이 바깥에 붙고 손가락이 앞으로 돌아 감쌈. hs의 x가 얼굴 앞쪽, z가 바깥
+    void Jwi_(Acting a, float w)
+    {
+        if (w <= 0) return; JipSon.Jwi(a, 1, w > .5f ? .66f : .10f); var r = a.transform.rotation; Vector3 fw = r * Vector3.forward, rt = r * Vector3.right; float e = Mathf.Clamp01(Vector3.Dot(-hs.forward, rt)), low = Mathf.Clamp01(hs.forward.y);      // e는 귀에 간 만큼, low는 상에 누운 만큼
+        var z = Vector3.Slerp(Vector3.Lerp(Vector3.up * .8f + rt * .5f, fw + rt * .3f, low).normalized, (fw * .80f + hs.up * .55f).normalized, e); JipSon.Daegi(a, 1, hs.TransformPoint(0, -.004f, .022f), z, -hs.forward, .014f, Mathf.SmoothStep(0, 1, w), r * new Vector3(-.9f, -1, .25f));
     }
 
     // 이야기에서 다른 사람이 받을 때. 왼손이 가서 집고, 귀로 가져가고, 줄이 따라감. 비우면 도로 내려놓음
@@ -60,9 +67,9 @@ public class Jeonhwa : Ch
     {
         lentW = Mathf.MoveTowards(lentW, lent ? 1 : 0, dt * 1.35f); float go = Ease(Mathf.Clamp01(lentW / .34f)), u = Ease(Mathf.Clamp01((lentW - .34f) / .66f)); bool up = u > 0 || lent && go >= 1; if (hs.gameObject.activeSelf != up) { hs.gameObject.SetActive(up); if (cradle) cradle.SetActive(!up); if (!t) t = FindAnyObjectByType<Toucher>(); if (t) Snd("click", .5f, up ? .8f : .7f); }
         var r = had.folk ? had.folk.HeadTurn : had.transform.rotation; var off = had.tall > 1.2f ? new Vector3(-.166f, .116f, .044f) : new Vector3(-.150f, .098f, .040f); var e = Quaternion.LookRotation(r * new Vector3(-1, -.02f, .16f), r * new Vector3(-.10f, .90f, -.40f)); var p = had.Head.position + r * off; var c0 = transform.position + new Vector3(.07f, .02f, 0);
-        hs.SetPositionAndRotation(Vector3.Lerp(c0, p, u) + Vector3.up * .16f * Mathf.Sin(u * Mathf.PI), Quaternion.Slerp(Quaternion.LookRotation(Vector3.up, Vector3.forward), e, u)); had.reach2 = hs.TransformPoint(0, 0, .026f); had.reachW2 = go;
+        hs.SetPositionAndRotation(Vector3.Lerp(c0, p, u) + Vector3.up * .16f * Mathf.Sin(u * Mathf.PI), Quaternion.Slerp(Quaternion.LookRotation(Vector3.up, Vector3.forward), e, u)); had.reach2 = hs.TransformPoint(-.030f, -.010f, .046f); had.reachW2 = go; Jwi_(had, go);
         if (up) { var a = transform.position + new Vector3(.02f, -.035f, .03f); var b_ = hs.TransformPoint(0, -.126f, 0); float sag = Mathf.Lerp(.15f, .05f, Mathf.Clamp01(Vector3.Distance(a, b_) / .6f)); var q1 = a + Vector3.up * .03f; var q2 = b_ + hs.up * -.07f + Vector3.down * sag * .8f; for (int i = 0; i < line.Length; i++) { float s = i / (line.Length - 1f), w = 1 - s; line[i] = a * (w * w * w) + q1 * (3 * w * w * s) + q2 * (3 * w * s * s) + b_ * (s * s * s); } cord.Draw(line, _ => .0042f); } else cord.Hide();
-        if (!lent && lentW <= 0) { had.reachW2 = 0; Momjit.Crisp(had, 0); had = null; }
+        if (!lent && lentW <= 0) { had.reachW2 = 0; Momjit.Crisp(had, 0); JipSon.Jwi(had, 1, Momjit.Auto); had = null; }
     }
 
     // ── 뭐 할지 ──
@@ -75,7 +82,7 @@ public class Jeonhwa : Ch
     }
     void Front_() { if (home) Shot(transform.position + Vector3.up * .16f, 1.05f, -.62f, .42f, 40); else Shot(L(.02f, -.10f, .05f), .46f, -.92f, .32f, 38); }
     void Wall_(bool on) { if (Wallet.one) Wallet.one.open = on; }
-    void End() { hud.Lines(null); hud.Cards(null); hud.Show(false); Wall_(false); t.talk.Hint(); held = false; ear = 0; twist = 0; me.reachW = me.reachW2 = 0; Momjit.Crisp(me, 0); if (home) { hs.gameObject.SetActive(false); if (cradle) cradle.SetActive(true); } b.Flush(0); me.Face(0); }
+    void End() { hud.Lines(null); hud.Cards(null); hud.Show(false); Wall_(false); t.talk.Hint(); held = false; JipSon.Jwi(me, 1, Momjit.Auto); ear = 0; twist = 0; me.reachW = me.reachW2 = 0; Momjit.Crisp(me, 0); if (home) { hs.gameObject.SetActive(false); if (cradle) cradle.SetActive(true); } b.Flush(0); me.Face(0); }
 
     // ── 반환구 ── 마우스 좌우로 손가락이 옆으로, 위로 밀면 안으로. 걸리는 게 있으면 그대로 끌어냄
     IEnumerator Pick_()
@@ -243,7 +250,7 @@ public class Jeonhwa : Ch
         Slack(); hud.Lines(null); hud.Cards(null); float yaw = T.eulerAngles.y; bool up = keep; float left = home ? 0 : rest[spot]; if (lcd) lcd.text = left > 0 ? $"{left:0}" : "";
         me.reachW = 0; Momjit.Crisp(me, 1); yield return Over(.45f, u => T.rotation = Quaternion.Euler(0, yaw + Mathf.DeltaAngle(yaw, Face) * Ease(u), 0)); Front_(); Momjit.Crisp(me, 0);
         if (left > 0 && !keep) { t.talk.Hint("E", "끊기", "왼쪽 단추", $"{left:0}원 남겨 두기"); for (float s = 0; ; s += dt) { yield return null; if (s > .15f && Pad.Click || Robot && s > 1) { up = true; break; } if (s > .15f && (Pad.Use || Pad.Back)) break; } t.talk.Hint(); }
-        top = up; b.tiptoe = up ? .8f : 0; yield return Over(.45f, u => ear = 1 - u); Snd("clack", up ? .3f : .55f, up ? 1.2f : .8f); if (!up && !home) { rest[spot] = 0; lcd.text = ""; } since[spot] = Real.Now; held = false; if (home) { hs.gameObject.SetActive(false); if (cradle) cradle.SetActive(true); } yield return Over(.25f, u => { me.reachW2 = 1 - Ease(u); b.tiptoe *= 1 - u; }); me.Off(); b.Flush(0);
+        top = up; b.tiptoe = up ? .8f : 0; yield return Over(.45f, u => ear = 1 - u); Snd("clack", up ? .3f : .55f, up ? 1.2f : .8f); if (!up && !home) { rest[spot] = 0; lcd.text = ""; } since[spot] = Real.Now; held = false; JipSon.Jwi(me, 1, Momjit.Auto); if (home) { hs.gameObject.SetActive(false); if (cradle) cradle.SetActive(true); } yield return Over(.25f, u => { me.reachW2 = 1 - Ease(u); b.tiptoe *= 1 - u; }); me.Off(); b.Flush(0);
         if (end != "") { me.Face(4); Say(end); end = ""; yield return W(1.3f); } else if (up && !keep && left > 0) { Say("다음 사람 써라."); yield return W(.8f); } me.Face(0);
     }
 }

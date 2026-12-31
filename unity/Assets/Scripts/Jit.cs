@@ -83,9 +83,12 @@ public partial class Jit : Thing
     // 효자손
     IEnumerator Scratch()
     {
-        yield return Hand(transform.position, .3f); Snd("tok", .4f); prop = Rod(new Color32(199, 154, 90, 255), new Vector3(.014f, .20f, .014f)); me.Go(Itch, 3.4f, .8f); yield return Drop(.2f); float s = 0; Snd("sabak", .35f);
-        for (int i = 0; i < 6; i++) { yield return Over(.26f, u => { s += dt; prop.SetPositionAndRotation(me.Palm + t.transform.rotation * new Vector3(-.03f, -.10f + .035f * Mathf.Sin(s * 15), -.03f), t.transform.rotation * Quaternion.Euler(-10, 0, 16)); me.Kick(9, Mathf.Sin(s * 15) * 9); }); if (i % 2 == 1) Snd("sabak", .3f, 1.1f); if (i == 3) Say("아니, 거기 말고 위에.", "왜 맨날 손 안 닿는 데만 가려워."); }
-        me.Off(); yield return Hand(transform.position, .4f); Snd("tok", .3f); Destroy(prop.gameObject); yield return Drop();
+        yield return Hand(transform.position, .3f); Snd("tok", .4f); prop = Rod(new Color32(199, 154, 90, 255), new Vector3(.014f, .19f, .014f)); prop.SetParent(me.folk.palm, true); me.Go(Itch, 3.4f, .8f); float s = 0, w = 0;
+        // 손은 어깨 너머, 자루는 주먹에서 등 가운데로 내려감
+        var dwi = JipSon.Dwi(() => { if (!prop) return; JipSon.Gaseum(me, out var o, out var A); Vector3 V(float x, float y, float z) => A * new Vector3(x, y, z); var d = V(-.52f, -.76f, -.30f).normalized; float m = .030f * Mathf.Sin(s * 15); var c = o + V(.205f, .11f, -.045f) + d * m; var z = Vector3.ProjectOnPlane(V(.05f, .30f, -1), d); JipSon.Daegi(me, 0, c, z, V(-.8f, .55f, 0), .007f, w, V(1, .25f, .55f)); JipSon.Chuk(me, 0, out var z1, out var n1); var ax = Vector3.Slerp(Vector3.Cross(z1, n1).normalized, d, w); if (Vector3.Dot(ax, Vector3.down) < 0) ax = -ax; prop.SetPositionAndRotation(JipSon.Jung(me, 0, .007f) + ax * .13f, Quaternion.FromToRotation(Vector3.up, -ax)); });
+        yield return Over(.34f, u => { w = Ease(u); me.reachW = 1 - w; }); Snd("sabak", .35f);
+        for (int i = 0; i < 6; i++) { yield return Over(.26f, u => { s += dt; me.Kick(9, Mathf.Sin(s * 15) * 5); }); if (i % 2 == 1) Snd("sabak", .3f, 1.1f); if (i == 3) Say("아니, 거기 말고 위에.", "왜 맨날 손 안 닿는 데만 가려워."); }
+        me.Off(); yield return Over(.4f, u => { w = 1 - Ease(u); me.reach = Vector3.Lerp(me.Palm, transform.position, Ease(u)); me.reachW = Ease(u); }); Snd("tok", .3f); Destroy(prop.gameObject); Destroy(dwi.gameObject); yield return Drop();
     }
 
     // ── 밥상 ── 마우스를 좌우로 밀어 반찬을 고르고 E로 먹음. 자리는 밥상 가운데가 기준
@@ -93,7 +96,7 @@ public partial class Jit : Thing
     IEnumerator Meal()
     {
         var seat = transform.position - transform.forward * 0 + transform.TransformVector(new Vector3(-.12f, 0, .56f)); seat.y = t.transform.position.y; var from = t.transform.position; me.Go(Kneel, 2.4f, .85f); t.cam.near = 1; yield return Over(.5f, u => t.transform.position = Vector3.Lerp(from, seat, Ease(u))); Snd("teok", .25f); Say("잘 먹겠습니다."); int k = 2, ate = 0; float slide = 0, wait = 0; prop = Rod(new Color32(200, 204, 206, 255), new Vector3(.010f, .075f, .010f)); var bit = GameObject.CreatePrimitive(PrimitiveType.Sphere).transform; Destroy(bit.GetComponent<Collider>()); bit.SetParent(prop, true); bit.localScale = Vector3.zero;
-        Vector3 Food(int i) => transform.TransformPoint(Dish[i].p) + Vector3.up * .055f; void Spoon() => prop.SetPositionAndRotation(me.Palm + t.transform.rotation * new Vector3(-.03f, -.01f, .06f), t.transform.rotation * Quaternion.Euler(76, -24, 0)); void Mark_() => t.talk.Hint("E", Dish[k].n + " 먹기", Pad.Name("Q"), "그만"); Mark_(); float hold = 0;
+        Vector3 Food(int i) => transform.TransformPoint(Dish[i].p) + Vector3.up * .055f; void Spoon() { } var sut = prop; sut.SetParent(me.folk.palm, true); var dwi = JipSon.Dwi(() => { if (!sut) return; var q = t.transform.rotation * Quaternion.Euler(76, -24, 0); sut.SetPositionAndRotation(JipSon.Jung(me, 0, .005f) + q * Vector3.up * .030f, q); }); void Mark_() => t.talk.Hint("E", Dish[k].n + " 먹기", Pad.Name("Q"), "그만"); Mark_(); float hold = 0;
         while (ate < 24)
         {
             yield return null; wait += dt; var want = Food(k) + new Vector3(0, .06f, 0) - t.transform.forward * .05f; me.reach = Vector3.Lerp(hold == 0 ? me.Palm : me.reach, want, 1 - Mathf.Exp(-9 * dt)); hold = me.reachW = Mathf.MoveTowards(me.reachW, 1, dt * 4); Spoon(); slide += Pad.Aim(dt).x * 6 + Pad.Move.x * dt * 4; int d = slide > 1 ? 1 : slide < -1 ? -1 : 0; if (d != 0) { slide = 0; int n = Mathf.Clamp(k + d, 0, Dish.Length - 1); if (n != k) { k = n; Snd("tok", .15f, 1.4f); Mark_(); } }
@@ -102,15 +105,17 @@ public partial class Jit : Thing
             wait = 0; ate++; var a = me.reach; yield return Over(.16f, u => { me.reach = Vector3.Lerp(a, Food(k) - t.transform.forward * .05f, Ease(u)); Spoon(); }); Snd("glass", .12f, 1.8f); bit.GetComponent<Renderer>().sharedMaterial = Stuff.One.Plain(Dish[k].c, .5f); bit.localScale = new Vector3(3.0f, .40f, 3.0f); bit.localPosition = new Vector3(0, 1.05f, 0); a = me.reach;
             yield return Over(.34f, u => { me.reach = Vector3.Lerp(a, t.body.Mouth + t.transform.rotation * new Vector3(.05f, -.05f, .06f), Ease(u)) + Vector3.up * .05f * Mathf.Sin(u * Mathf.PI); Spoon(); }); bit.localScale = Vector3.zero; Snd("bite", .35f, Random.Range(1.1f, 1.35f)); if (Dish[k].s[0] != "" && Random.value < .55f) t.MeHan(Dish[k].s); for (int i = 0; i < 3; i++) { me.Kick(12, 60); yield return Over(.17f, _ => Spoon()); }
         }
-        t.talk.Hint(); if (ate > 0) Say("잘 먹었습니다."); yield return Drop(.2f); Destroy(prop.gameObject); me.Off(); from = t.transform.position; t.cam.near = 0; yield return Over(.45f, u => t.transform.position = Vector3.Lerp(from, stand, Ease(u)));
+        t.talk.Hint(); if (ate > 0) Say("잘 먹었습니다."); yield return Drop(.2f); Destroy(prop.gameObject); Destroy(dwi.gameObject); me.Off(); from = t.transform.position; t.cam.near = 0; yield return Over(.45f, u => t.transform.position = Vector3.Lerp(from, stand, Ease(u)));
     }
 
     // 냉장고에서 보리차
     IEnumerator Fridge()
     {
-        yield return Hand(transform.position, .3f); Snd("pusi", .4f, .7f); yield return W(.25f); var b = Rod(new Color32(120, 66, 24, 255), new Vector3(.075f, .105f, .075f)); prop = b; float tip = 0; void Hold() { b.SetPositionAndRotation(me.Palm + t.transform.rotation * new Vector3(-.03f, .04f, .03f), t.transform.rotation * Quaternion.Euler(-tip, 0, 0)); }
+        yield return Hand(transform.position, .3f); Snd("pusi", .4f, .7f); yield return W(.25f); var b = Rod(new Color32(120, 66, 24, 255), new Vector3(.075f, .105f, .075f)); prop = b; float tip = 0, w = 0; b.SetParent(me.folk.palm, true); var q0 = t.transform.rotation; var bp = transform.position; var br = q0; void Hold() { bp = me.reach + t.transform.rotation * new Vector3(-.03f, .04f, .01f); br = t.transform.rotation * Quaternion.Euler(-tip, 0, 0); w = Mathf.MoveTowards(w, 1, dt * 5); }
+        // 두 손으로 옆을 감싸 쥠
+        var dwi = JipSon.Dwi(() => { if (!b) return; var r = t.transform.rotation; b.SetPositionAndRotation(bp, br); for (int i = 0; i < 2; i++) { float s = i == 0 ? 1 : -1; JipSon.Daegi(me, i, bp + br * new Vector3(s * .024f, .025f, -.012f), r * new Vector3(-s * .25f, .45f, .85f), r * new Vector3(-s, 0, .25f), .024f, w, r * new Vector3(s * .9f, -1, 0)); } });
         var a = me.reach; yield return Over(.45f, u => { me.reach = Vector3.Lerp(a, t.body.Mouth + t.transform.rotation * new Vector3(.03f, -.12f, .11f), Ease(u)); Hold(); }); for (int i = 0; i < 4; i++) { Snd("dip", .4f, 1.5f + i * .05f); yield return Over(.28f, u => { tip = Mathf.Lerp(tip, 68, dt * 8); me.reach = t.body.Mouth + t.transform.rotation * new Vector3(.03f, -.05f, .10f); Hold(); }); }
-        t.MeHan("엄마가 컵에 따라 마시랬는데."); a = me.reach; yield return Over(.5f, u => { tip = 68 * (1 - u); me.reach = Vector3.Lerp(a, transform.position, Ease(u)); Hold(); }); Destroy(b.gameObject); Snd("teok", .5f, .7f); yield return Drop();
+        t.MeHan("엄마가 컵에 따라 마시랬는데."); a = me.reach; yield return Over(.5f, u => { tip = 68 * (1 - u); me.reach = Vector3.Lerp(a, transform.position, Ease(u)); Hold(); }); Destroy(b.gameObject); Destroy(dwi.gameObject); Snd("teok", .5f, .7f); yield return Drop();
     }
 
     IEnumerator Wash()

@@ -9,13 +9,14 @@ public static class ChUn
 }
 
 // ── 헬륨 풍선 ── 줄 끝에서 둥둥 떠 있음. 산 것은 손목에 묶여서 따라다님
+[DefaultExecutionOrder(98)]      // 손이 다 자리 잡은 다음에 줄을 묶음
 public class Pungseon : MonoBehaviour
 {
     class B { public Transform t; public Cord line; public Vector3 p, v; public System.Func<Vector3> at; public float len, seed; public bool gone; } readonly List<B> all = new List<B>(); readonly Vector3[] pts = new Vector3[7]; public static readonly Color32[] Col = { new Color32(222, 48, 48, 255), new Color32(248, 200, 44, 255), new Color32(52, 120, 214, 255), new Color32(240, 122, 166, 255), new Color32(70, 176, 92, 255), new Color32(246, 142, 44, 255) }; static readonly Dictionary<int, Material> mats = new Dictionary<int, Material>(); static Pungseon mine; public static int Have => mine ? mine.all.FindAll(b => !b.gone).Count : 0;
     public static Material Mat(int k) { if (mats.TryGetValue(k, out var m) && m) return m; Stuff.One.Chu("heli", out var s); mats[k] = m = new Material(s); m.SetColor("_BaseColor", Col[k]); m.SetFloat("_Smoothness", .82f); return m; }
     public void Tie(int k, float len, System.Func<Vector3> at) { var g = Stuff.One.Make("heli", transform); g.GetComponent<Renderer>().sharedMaterial = Mat(k); var b = new B { t = g, line = new Cord(transform, Stuff.One.Plain(new Color32(240, 238, 230, 255), .2f), pts.Length, 5), at = at, len = len, seed = all.Count * 7.3f + Random.value * 5 }; b.line.go.GetComponent<MeshFilter>().sharedMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 400); b.p = at() + Vector3.up * len * .9f; all.Add(b); }
     // 손목에 묶기. 셋까지
-    public static void Wear(Toucher t, Acting me, int k) { if (!mine) mine = new GameObject("내 풍선").AddComponent<Pungseon>(); Transform w = null; foreach (var q in me.GetComponentsInChildren<Transform>()) if (q.name == "HandL") w = q; if (!w) w = me.transform; int n = mine.all.Count; mine.Tie(k, .62f + .10f * (n % 3), () => w.position); }
+    public static void Wear(Toucher t, Acting me, int k) { if (!mine) mine = new GameObject("내 풍선").AddComponent<Pungseon>(); Transform w = null; foreach (var q in me.GetComponentsInChildren<Transform>()) if (q.name == "HandL") w = q; if (!w) w = me.transform; int n = mine.all.Count; mine.Tie(k, .62f + .10f * (n % 3), () => me ? me.Palm : w.position); }
     public static void Free() { if (!mine) return; foreach (var b in mine.all) if (!b.gone) { b.gone = true; b.v = Vector3.up * .4f; } }
     void LateUpdate()
     {

@@ -20,7 +20,7 @@ public partial class Ddak : ISiheom
     class Ma { public int dan = -1, beon; public float t, wait, hold, err, ppa, gan, yok = 1.6f, saeng, bo; public Vector2 to; public bool meom, hwi; }
     class Sa
     {
-        public int w, mode; public Acting a; public NolMom m; public readonly Transform[] mu = new Transform[2], ga = new Transform[4]; public readonly Vector3[] mup = new Vector3[2]; public Transform me; public readonly Bal[] bal = { new Bal(), new Bal() }; public Vector2 r, rv, h, hv, uzh, hit, nolp; public float yaw, yv, y0, h0, up, sw, nae, top, ppa, ttae, si, uz; public bool ssak, gal = true; public float natT, galT, wen, tak = 9, nol, cha; public int jeon = -1;
+        public int w, mode; public Acting a; public NolMom m; public readonly Transform[] mu = new Transform[2], ga = new Transform[4]; public readonly Vector3[] mup = new Vector3[2]; public Transform me; public Momgwan gw; public float gwT; public readonly Bal[] bal = { new Bal(), new Bal() }; public Vector2 r, rv, h, hv, uzh, hit, nolp; public float yaw, yv, y0, h0, up, sw, nae, top, ppa, ttae, si, uz; public bool ssak, gal = true; public float natT, galT, wen, tak = 9, nol, cha; public int jeon = -1;
         public Chul hx, hy, hz, le, ly, lr, gp, gy, gr, an, jji, tung; public Card c; public Ttakji t; public readonly Ma q = new Ma(); public Vector3 pp; public Quaternion pq = Quaternion.identity;
         public readonly List<Dj> deomi = new List<Dj>(), mog = new List<Dj>(); public int beon, meot, nal, geu;      // 친 횟수, 넘긴 횟수, 날린 횟수, 그만 먹은 횟수
     }
@@ -62,7 +62,7 @@ public partial class Ddak : ISiheom
     // 끝나거나 도중에 나갈 때
     void Geodu()
     {
-        Sibeom.Da(); pyo = null; foreach (var s in sa) if (s != null && s.m) { s.m.t.bogi = null; s.m.Off(); } Biugi(); if (late) Destroy(late.gameObject); if (mark) Destroy(mark.gameObject); if (markMat) Destroy(markMat); Buri.quiet = false; Pad.Gm?.SetMotorSpeeds(0, 0); cam.clear = false; cam.keep.Clear(); cam.roll = 0; hud.bigX = 0; hud.low = false; stuck = 0; saeng = false;
+        Sibeom.Da(); pyo = null; foreach (var s in sa) if (s != null && s.m) { s.m.t.bogi = null; s.m.Off(); if (s.gw) s.gw.enabled = true; } Biugi(); if (late) Destroy(late.gameObject); if (mark) Destroy(mark.gameObject); if (markMat) Destroy(markMat); Buri.quiet = false; Pad.Gm?.SetMotorSpeeds(0, 0); cam.clear = false; cam.keep.Clear(); cam.roll = 0; hud.bigX = 0; hud.low = false; stuck = 0; saeng = false;
         him.transform.SetPositionAndRotation(new Vector3(HisSpot.x, baseY[1], HisSpot.z), Quaternion.Euler(0, stage.eulerAngles.y - 90, 0)); sa[0] = sa[1] = null; ssu = null;
     }
     void Biugi() { Pan_Chiwo(); nal.Clear(); foreach (var t in jang.Values) if (t) Destroy(t.gameObject); jang.Clear(); foreach (var s in sa) if (s != null) { s.deomi.Clear(); s.mog.Clear(); s.beon = s.meot = s.nal = s.geu = 0; } }
@@ -299,6 +299,8 @@ public partial class Ddak : ISiheom
     {
         if (!saeng) return; foreach (var s in sa) if (s != null && s.me)
         {
+            // 내려치는 건 .06초. 관절 층(Momgwan)이 튄 자세인 줄 알고 .13초 늘려 이어서, 딱지가 터진 뒤에야 손이 내려오고 발이 땅에 묻혔음. 그동안만 끔
+            if (!s.gw) s.gw = s.a.GetComponentInChildren<Momgwan>(); if (s.gw) { s.gwT = s.mode == Deul && s.sw > 0 ? .14f : s.gwT - Time.deltaTime; s.gw.enabled = s.gwT <= 0; }
             var qi = Quaternion.Inverse(s.me.rotation); for (int i = 0; i < 2; i++) if (s.mu[i]) s.mup[i] = qi * (s.mu[i].position - s.me.position);
             if (s.tak < .5f && s.ga[3]) { float v = Mathf.Clamp01(s.tak / .05f) * (1 - Sm((s.tak - .30f) / .15f)); var ax = TakQ(s) * Vector3.right; for (int i = 0; i < 4; i++) s.ga[i].rotation = (i < 2 ? Quaternion.AngleAxis((i == 0 ? 11 : -9) * v, Vector3.up) : Quaternion.identity) * Quaternion.AngleAxis((i < 2 ? -27 : -13) * v, ax) * s.ga[i].rotation; }
         }

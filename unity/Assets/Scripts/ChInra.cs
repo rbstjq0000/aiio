@@ -18,7 +18,7 @@ public class Inra : Gige
 
     static Vector3 Cat(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float t) => .5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
     void Start()
-    {
+    { gameObject.AddComponent<InraSin>().m = this;
         int n = Way.Length, K = 12; path = new Vector3[n * K]; run = new float[n * K + 1]; for (int i = 0; i < n; i++) for (int k = 0; k < K; k++) { Vector3 P_(int j) => V(Way[(j + n) % n].x, Way[(j + n) % n].y); path[i * K + k] = Cat(P_(i - 1), P_(i), P_(i + 1), P_(i + 2), k / (float)K); } for (int i = 0; i < path.Length; i++) run[i + 1] = run[i] + (path[(i + 1) % path.Length] - path[i]).magnitude; total = run[path.Length];
         foreach (var c in Cans) { var o = new Can { t = new GameObject("깡통").transform, home = V(c.x, c.y) }; o.t.SetParent(transform, true); var col = new[] { new Color32(206, 62, 48, 255), new Color32(238, 170, 40, 255), new Color32(60, 128, 190, 255), new Color32(96, 160, 72, 255) }[cans.Count % 4]; void L(Color32 q, float y, float h, float r) { var x = Lump(q, new Vector3(r, h, r), true, .75f, o.t); x.localPosition = Vector3.up * y; } L(col, .058f, .054f, .064f); L(new Color32(200, 204, 208, 255), .004f, .004f, .056f); L(new Color32(200, 204, 208, 255), .114f, .004f, .055f); L(new Color32(244, 240, 226, 255), .070f, .016f, .0650f); cans.Add(o); } Stand_(); roll = Loop(Hum_); roll.spatialBlend = .3f; rollB = Loop(Hum_);
         var ch = Stuff.One.Plain(new Color32(236, 234, 226, 255), .02f); for (int i = 0; i < path.Length; i += 9) { var q = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(q.GetComponent<Collider>()); q.name = "분필 화살표"; q.transform.SetParent(transform, true); var d = path[(i + 1) % path.Length] - path[i]; q.transform.SetPositionAndRotation(path[i] + Vector3.up * .011f, Quaternion.LookRotation(d)); q.transform.localScale = new Vector3(.05f, .002f, .42f); q.GetComponent<Renderer>().sharedMaterial = ch; }
@@ -35,7 +35,7 @@ public class Inra : Gige
     Acting.Pose Pose_(Skater k)
     {
         float p = k.push, e = p < .5f ? Ease(p / .5f) : p < 1.05f ? 1 - Ease((p - .5f) / .55f) : 0, up = p > .4f && p < 1.0f ? Mathf.Sin((p - .4f) / .6f * Mathf.PI) : 0; int s = k.last; float fast = Mathf.Clamp01(k.v / 5), air = k.y > .01f ? 1 : 0; var push = new Vector3(s * (.02f + .19f * e * k.len), .07f * up * k.len, -.05f - .19f * e * k.len); var glide = new Vector3(-s * -.026f, 0, .02f + .03f * e); if (k.brake > .1f) { glide = new Vector3(0, .02f, .13f * k.brake); push = new Vector3(0, 0, -.06f); }
-        var R_ = s > 0 ? push : glide; var L_ = s > 0 ? glide : push; if (air > 0) { R_.y += .05f; L_.y += .06f; } float swing = s * e; float duck = -.06f - .05f * fast - .045f * e - .05f * k.jolt - .05f * air; return new Acting.Pose().Hip(-s * .035f * e, duck, -.04f, 20 + 16 * fast - 14 * k.brake, swing * 8, -k.lean * .6f).Back(10 + 6 * fast, -swing * 12, -k.lean * .3f, 6, -swing * 8, 0).Head(-26 - 14 * fast, swing * 8, k.lean * .5f).Hand(.17f + .05f * e, .58f + .10f * Mathf.Max(0, -swing), .10f - .26f * swing, -.17f - .05f * e, .58f + .10f * Mathf.Max(0, swing), .10f + .26f * swing).Elbow(.75f, .75f).Foot(R_.x, R_.y, R_.z, L_.x, L_.y, L_.z).Tip(s > 0 ? 24 * e : -3, s < 0 ? 24 * e : -3, 6 + (s > 0 ? 26 * e : 0), -6 - (s < 0 ? 26 * e : 0));
+        var R_ = s > 0 ? push : glide; var L_ = s > 0 ? glide : push; if (air > 0) { R_.y += .05f; L_.y += .06f; } float swing = s * e; float duck = -.06f - .05f * fast - .045f * e - .05f * k.jolt - .05f * air; return new Acting.Pose().Hip(-s * .035f * e, duck, -.04f, 20 + 16 * fast - 14 * k.brake, swing * 8, -k.lean * .6f).Back(10 + 6 * fast, -swing * 12, -k.lean * .3f, 6, -swing * 8, 0).Head(-26 - 14 * fast, swing * 8, k.lean * .5f).Hand(.21f + .04f * e, .52f + .07f * Mathf.Max(0, -swing), .20f - .17f * swing, -.21f - .04f * e, .52f + .07f * Mathf.Max(0, swing), .20f + .17f * swing).Elbow(.8f, .8f, .8f, .8f).Foot(R_.x, R_.y, R_.z, L_.x, L_.y, L_.z).Tip(s > 0 ? 24 * e : -3, s < 0 ? 24 * e : -3, 6 + (s > 0 ? 26 * e : 0), -6 - (s < 0 ? 26 * e : 0));
     }
     bool Push_(Skater k, int side, float len) { if (k.push < .52f || k.y > .01f) return false; bool alt = side != k.last || k.push > 2.2f; float beat = k.push > .62f && k.push < 1.35f ? 1.18f : 1; k.last = side; k.push = 0; k.len = Mathf.Lerp(.55f, 1, len); float gain = (alt ? 1 : .25f) * beat * Mathf.Lerp(.45f, 1.08f, len) * Mathf.Clamp01(1.18f - k.v / Cap) * 1.12f; k.off = gain; return alt; }
     void Roll_(Skater k, float drag) { bool was = k.push < .10f; k.push += dt / .62f; if (k.push < .5f) k.v += k.off * dt / .31f; k.v = Mathf.Max(0, k.v - (.12f + .050f * k.v * k.v * drag) * dt); if (k.brake > .1f) k.v = Mathf.MoveTowards(k.v, 0, 5.5f * k.brake * dt); if (k.y > .01f || k.vy > 0) { k.vy -= 9.8f * dt; k.y += k.vy * dt; if (k.y <= 0) { k.y = 0; k.vy = 0; k.jolt = 1; } } k.jolt = Mathf.MoveTowards(k.jolt, 0, dt * 4.5f); }
@@ -78,5 +78,9 @@ public class Inra : Gige
     }
     IEnumerator Back_(Acting a, Vector3 home, float yaw) { yield return ChNol.Stroll(a, home, yaw); ChDan.taken.Remove(a); }
     void Show_(Skater k, Transform q) { var p = k.p; p.y = Lift + k.y; q.SetPositionAndRotation(p, Quaternion.Euler(0, k.yaw, 0) * Quaternion.Euler(0, 0, -k.lean * .5f)); k.a.Go(Pose_(k), 15, .9f); }
-    void LateUpdate() { if (mySk != null && mySk[0] && mySk[0].gameObject.activeSelf) { Wear(me, mySk, .80f); Wear(eun, herSk, .80f); } }
+    // 발은 자세가 다 잡힌 다음에야 제자리라 맨 끝에 신김
+    public void Sin() { if (mySk != null && mySk[0] && mySk[0].gameObject.activeSelf) { Wear(me, mySk, .80f); Wear(eun, herSk, .80f); } }
 }
+
+[DefaultExecutionOrder(98)]
+public class InraSin : MonoBehaviour { [System.NonSerialized] public Inra m; void LateUpdate() { if (m) m.Sin(); } }

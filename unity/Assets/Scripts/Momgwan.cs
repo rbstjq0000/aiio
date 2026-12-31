@@ -71,7 +71,7 @@ public class Momgwan : MonoBehaviour
     {
         bool ok = wasF == Time.frameCount - 1 && !keok && (transform.position - wasP).sqrMagnitude < .09f; float sp = Mathf.Max(dt, 1 / 60f); for (int i = 0; i < 16; i++)
         {
-            var q = T[i].localRotation; if (!ok) { ot[i] = 0; v0[i] = 0; inQ[i] = q; continue; } float a = Quaternion.Angle(q, inQ[i]), v = a / sp; bool cr = mj && i >= 10 && mj.crisp > .5f; if (a > (cr ? 60 : 20) && v > 800 && v0[i] < v * .4f) { off[i] = Quaternion.Inverse(q) * wasQ[i]; ot[i] = Ieo; } v0[i] = v; inQ[i] = q; if (ot[i] > 0) { ot[i] -= dt; float u = Mathf.Clamp01(ot[i] / Ieo); u = u * u * (3 - 2 * u); T[i].localRotation = q * Quaternion.Slerp(Quaternion.identity, off[i], u); }
+            var q = T[i].localRotation; if (!ok) { ot[i] = 0; v0[i] = 0; inQ[i] = q; continue; } float a = Quaternion.Angle(q, inQ[i]), v = a / sp; bool cr = mj && mj.crisp > .5f; if (a > (cr ? 60 : 20) && v > 800 && v0[i] < v * .4f) { off[i] = Quaternion.Inverse(q) * wasQ[i]; ot[i] = Ieo; } v0[i] = v; inQ[i] = q; if (ot[i] > 0) { ot[i] -= dt; float u = Mathf.Clamp01(ot[i] / Ieo); u = u * u * (3 - 2 * u); T[i].localRotation = q * Quaternion.Slerp(Quaternion.identity, off[i], u); }
         }
     }
     readonly Quaternion[] inQ = new Quaternion[16];
@@ -83,9 +83,9 @@ public class Momgwan : MonoBehaviour
     void Dari(int i)
     {
         Transform A = b[4 + i], K = b[6 + i], F = b[8 + i]; var C = b[0].rotation * Quaternion.Inverse(r[0]); var fr = F.rotation; Vector3 S = A.position, k = K.position, f = F.position; var ld = (f - S).normalized; float bend = Vector3.Angle(k - S, f - k); var cl = Quaternion.Inverse(C) * ld;
-        if (bend > 12 && Mathf.Abs(cl.x) < .9f)
+        if (bend > 12 && Mathf.Abs(cl.x) < .96f)
         {
-            var ap = C * Vector3.Cross(cl, Vector3.right).normalized; var out_ = Vector3.Cross(ap, ld) * bak[i]; var p = Vector3.ProjectOnPlane(k - S, ld); float pm = p.magnitude, a = An_(p, ap, out_), so = Mathf.Clamp01((bend - 12) / 16); var Ci = Quaternion.Inverse(C); var on = Vector3.Project(k - S, ld); Vector3 D(float x) => Mathf.Cos(x * Mathf.Deg2Rad) * ap + Mathf.Sin(x * Mathf.Deg2Rad) * out_;
+            var ap = C * Vector3.Cross(cl, Vector3.right).normalized; var out_ = Vector3.Cross(ap, ld) * bak[i]; var p = Vector3.ProjectOnPlane(k - S, ld); float pm = p.magnitude, a = An_(p, ap, out_), so = Mathf.Clamp01((bend - 12) / 16) * Mathf.Clamp01((.96f - Mathf.Abs(cl.x)) / .14f); var Ci = Quaternion.Inverse(C); var on = Vector3.Project(k - S, ld); Vector3 D(float x) => Mathf.Cos(x * Mathf.Deg2Rad) * ap + Mathf.Sin(x * Mathf.Deg2Rad) * out_;
             // 허벅지가 등 뒤로 넘어가거나 가슴을 뚫을 만큼 접히면 무릎을 옆으로 벌림
             float Ko(float x) { var t = Ci * (on + D(x) * pm).normalized; float fl = Mathf.Atan2(t.z, -t.y) * Mathf.Rad2Deg; if (fl < -90) fl += 360; float side = Mathf.Sqrt(Mathf.Max(0, 1 - t.x * t.x)); return (Mathf.Max(0, fl - 138) + Mathf.Max(0, -36 - fl)) * side; }
             float w = Mathf.Clamp(a, -38, 78), c0 = Ko(w); if (c0 > 1) { float best = c0; float w0 = w; for (float x = -38; x <= 88; x += 7) { float c = Ko(x) + Mathf.Abs(x - w0) * .12f + Mathf.Abs(x - w0 - mo[i]) * .06f; if (c < best) { best = c; w = x; } } w = w0 + (mo[i] = wasF < Time.frameCount - 1 || keok ? w - w0 : Mathf.MoveTowards(mo[i], w - w0, 520 * Mathf.Min(Time.deltaTime, .06f))); } else if (Mathf.Abs(mo[i]) > .5f) { mo[i] = Mathf.MoveTowards(mo[i], 0, 520 * Mathf.Min(Time.deltaTime, .06f)); w = Mathf.Clamp(w + mo[i], -38, 88); }

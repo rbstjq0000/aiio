@@ -8,12 +8,16 @@ public class Cheol : Ch
     public float z; public int kind;
     protected override IEnumerator Do() { yield return kind == 0 ? Roll() : kind == 1 ? Flip() : Long(); }
     Vector3 Bar(float s) => transform.position + new Vector3(0, 0, -s);      // 바라보는 쪽(+x)에서 오른쪽이 -z
-    static readonly Acting.Pose Prop = new Acting.Pose().Hip(0, 0, 0, 4).Back(-3, 0, 0, -3, 0, 0).Head(-6).Foot(.01f, 0, -.05f, -.01f, 0, -.05f).Elbow(.7f, .7f, 1.1f, 1.1f).Tip(30, 30), Curl = new Acting.Pose().Hip(0, 0, 0, 34).Back(24, 0, 0, 20, 0, 0).Head(16).Foot(.02f, .10f, -.17f, -.02f, .10f, -.17f).Elbow(.4f, .4f, -3, -3).Tip(40, 40);
+    static readonly Acting.Pose Prop = new Acting.Pose().Hip(0, 0, 0, 8).Back(3, 0, 0, 2, 0, 0).Head(-12).Foot(.01f, 0, -.05f, -.01f, 0, -.05f).Elbow(1.2f, 1.2f, 1.0f, 1.0f).Tip(30, 30), Curl = new Acting.Pose().Hip(0, 0, 0, 34).Back(24, 0, 0, 20, 0, 0).Head(16).Foot(.02f, .10f, -.17f, -.02f, .10f, -.17f).Elbow(1.8f, 1.8f, .8f, .8f).Tip(40, 40);
+    // 손바닥이 봉을 덮어 쥐게. 엄지가 안쪽
+    void Bong(float s) { for (int i = 0; i < 2; i++) Jwin.Jap(me, i, transform, transform.InverseTransformPoint(Bar(i == 0 ? s : -s)), Quaternion.Inverse(transform.rotation) * new Vector3(0, 0, i == 0 ? 1 : -1), .015f, false); }
+    // 봉까지 팔이 닿을 때만 잡음. 어깨에서 멀면 놓음
+    float Dat(float s) { float d = 0; for (int i = 0; i < 2; i++) d = Mathf.Max(d, (Bar(i == 0 ? s : -s) - T.TransformPoint(i == 0 ? .12f : -.12f, .87f, 0)).magnitude); return Mathf.Clamp01((.43f - d) * 11); }
     // 배를 걸치고 앞으로 돎. 머리가 밑을 지나 올라올 때 W로 몸을 말아야 이어짐. 너무 일찍 말면 못 올라옴
     IEnumerator Roll()
     {
         Goal("앞돌기", "바퀴", 2, 4, 7); me.Go(Acting.Coil, 5); yield return W(.2f); Snd("tin", .3f, .6f); var p0 = T.position; me.hop = .012f; float ball = 0;
-        void Set(float a) { var r = Quaternion.AngleAxis(a, new Vector3(0, 0, -1)) * Quaternion.Euler(0, 90, 0); T.SetPositionAndRotation(transform.position - r * new Vector3(0, H + Mathf.Lerp(.045f, .085f, ball), Mathf.Lerp(.128f, .165f, ball)), r); Grab(Bar(.20f), Bar(-.20f)); }
+        void Set(float a) { var r = Quaternion.AngleAxis(a, new Vector3(0, 0, -1)) * Quaternion.Euler(0, 90, 0); T.SetPositionAndRotation(transform.position - r * new Vector3(0, H + Mathf.Lerp(.085f, .10f, ball), Mathf.Lerp(.128f, .165f, ball)), r); Grab(Bar(.20f), Bar(-.20f)); Bong(.20f); }
         me.Go(Prop, 5); yield return Over(.3f, u => { Set(0); var q = T.position; T.position = Vector3.Lerp(p0, q, Ease(u)) - new Vector3(.10f * Mathf.Sin(u * Mathf.PI), 0, 0); }); t.talk.Hint("W", "올라올 때 몸 말기", "E", "내려오기"); float th = 0, om = 0, s = 0, tm = 0; int n = 0; float say = 0, grade = 0; bool was_ = false, spent = false; if (Robot) om = 1.2f;
         while (true)
         {
@@ -24,15 +28,15 @@ public class Cheol : Ch
             float t0 = th; th += Mathf.Clamp(om, -6, 8.5f) * dt; if (Mathf.Floor(th / 6.2832f) > Mathf.Floor(t0 / 6.2832f)) { n++; Snd(Squeak, .2f, .7f + n * .02f); if (say < 0) { say = 1.6f; if (n == 1) t.MeHan("나 이거 체육 시간에는 안 됐는데."); else if (n % 3 == 0) Say($"{n}바퀴!"); } } if (Mathf.Abs(om) > 1) tm = 0; me.Go(Acting.Pose.Mix(Prop, Curl, ball), 7); Set(th * Mathf.Rad2Deg);
             if (Mathf.Abs(Mathf.DeltaAngle(deg, 180)) < 30 && Mathf.Abs(om) < .5f && tm > 1.2f || Out(s, 9) && (Robot || deg < 40 || deg > 320 || Mathf.Abs(om) < 2)) break;
         }
-        float d = Mathf.Repeat(th * Mathf.Rad2Deg, 360); if (d > 40 && d < 320) { var from = d; yield return Over(.4f, u => { ball = 1 - u; Set(Mathf.LerpAngle(from, from > 180 ? 360 : 0, Ease(u))); }); } me.reachW = me.reachW2 = 0; T.rotation = Quaternion.Euler(0, 90, 0); yield return Land(stand, .35f); if (n == 0) Say("아까 밥 먹어서 그런가.", "오늘은 배 아파서 안 되겠다."); else Beat("앞돌기", n, false, "바퀴", 2, 4, 7); if (n >= 3) Dizz.On(t, 1 + n * .35f);
+        float d = Mathf.Repeat(th * Mathf.Rad2Deg, 360); if (d > 40 && d < 320) { var from = d; yield return Over(.4f, u => { ball = 1 - u; Set(Mathf.LerpAngle(from, from > 180 ? 360 : 0, Ease(u))); }); } Jwin.No(me); me.reachW = me.reachW2 = 0; T.rotation = Quaternion.Euler(0, 90, 0); yield return Land(stand, .35f); if (n == 0) Say("아까 밥 먹어서 그런가.", "오늘은 배 아파서 안 되겠다."); else Beat("앞돌기", n, false, "바퀴", 2, 4, 7); if (n >= 3) Dizz.On(t, 1 + n * .35f);
     }
     // 오금을 걸고 거꾸로. 화면도 같이 뒤집힘
     IEnumerator Flip()
     {
         me.Go(Acting.Coil, 4); yield return W(.2f); var p0 = T.position; Snd("hwik", .3f, 1.2f); float knee = .285f; void Set(float a, float k) { var r = Quaternion.AngleAxis(-a, new Vector3(0, 0, -1)) * Quaternion.Euler(0, 90, 0); var q = transform.position - r * new Vector3(0, knee, -.062f); T.SetPositionAndRotation(Vector3.Lerp(p0, q, k), r); }
-        me.Go(Down_, 5); me.hop = .012f; yield return Over(.55f, u => { Set(180 * Ease(u), Ease(Mathf.Min(1, u * 1.6f))); float g = 1 - Mathf.Clamp01((u - .6f) * 3); if (g > 0) Grab(Bar(.17f), Bar(-.17f), g); }); me.reachW = me.reachW2 = 0; Snd(Squeak, .3f, .6f); t.talk.Hint("W S", "흔들기", "E", "내려오기"); float s = 0, th = 0, om = .9f; bool a1 = false, a2 = false;
+        me.Go(Down_, 5); me.hop = .012f; yield return Over(.55f, u => { Set(180 * Ease(u), Ease(Mathf.Min(1, u * 1.6f))); Grab(Bar(.17f), Bar(-.17f), Dat(.17f)); Bong(.17f); }); Jwin.No(me); me.reachW = me.reachW2 = 0; Snd(Squeak, .3f, .6f); t.talk.Hint("W S", "흔들기", "E", "내려오기"); float s = 0, th = 0, om = .9f; bool a1 = false, a2 = false;
         while (true) { yield return null; s += dt; om += (-9 * Mathf.Sin(th) - .35f * om + Pad.Move.y * 1.8f) * dt; th += om * dt; Set(180 + th * Mathf.Rad2Deg, 1); me.Go(Down_, 4); M.Soft(.2f, .7f, 0); t.cam.roll = 180 * Ease(Mathf.Clamp01((s - .3f) / 1.4f)); if (!a1 && s > 1.8f) { a1 = true; t.MeHan("애들이 다 거꾸로 걸어 다녀."); } if (!a2 && s > 6) { a2 = true; t.MeHan("머리에 피 쏠려."); } if (Out(s, 7.5f)) break; }
-        float r0 = t.cam.roll, th1 = th * Mathf.Rad2Deg; M.Stop(); yield return Over(.5f, u => { Grab(Bar(.17f), Bar(-.17f), Mathf.Min(1, u * 3)); Set(Mathf.Lerp(180 + th1, 360, Ease(u)), 1); t.cam.roll = r0 * (1 - Ease(u)); }); me.reachW = me.reachW2 = 0; T.rotation = Quaternion.Euler(0, 90, 0); yield return Land(stand, .5f); if (s > 5) Dizz.On(t, 1.6f);
+        float r0 = t.cam.roll, th1 = th * Mathf.Rad2Deg; M.Stop(); yield return Over(.5f, u => { Set(Mathf.Lerp(180 + th1, 360, Ease(u)), 1); Grab(Bar(.17f), Bar(-.17f), Dat(.17f)); Bong(.17f); t.cam.roll = r0 * (1 - Ease(u)); }); Jwin.No(me); me.reachW = me.reachW2 = 0; T.rotation = Quaternion.Euler(0, 90, 0); yield return Land(stand, .5f); if (s > 5) Dizz.On(t, 1.6f);
     }
     static readonly Acting.Pose Down_ = new Acting.Pose().Hip(0, 0, 0, 0).Back(-4, 0, 0, -6, 0, 0).Head(-12).Hand(.16f, 1.22f, .10f, -.16f, 1.22f, .10f).Elbow(.4f, .4f, 0, 0).Foot(.01f, .26f, -.24f, -.01f, .26f, -.24f).Tip(20, 20);
     // 두 손으로 버티다가 힘 빠진 손을 잠깐씩 쉬게 함. 한 손일 땐 다른 손이 두 배로 힘듦
@@ -63,14 +67,14 @@ public class Cheol : Ch
 public class Gureum : Ch
 {
     protected override bool Wide => true;
-    static Vector3 Rung(float i, int s) => V(7.6f - s * .13f, -.8f + i * .32f, 2.02f);
+    static Vector3 Rung(float i, int s) => V(7.6f + s * .13f, -.8f + i * .32f, 2.02f);
     static readonly Acting.Pose Fore_ = new Acting.Pose().Hip(0, 0, 0, -8).Back(-4, 0, 0, -4, 0, 0).Head(-24).Hand(.13f, 1.2f, .16f, -.13f, 1.2f, .16f).Elbow(1, 1, .2f, .2f).Foot(.01f, .14f, .22f, -.01f, .10f, .17f).Tip(14, 18), Aft = new Acting.Pose().Hip(0, 0, 0, 2).Back(-4, 0, 0, -6, 0, 0).Head(-24).Hand(.13f, 1.2f, .16f, -.13f, 1.2f, .16f).Elbow(1, 1, .2f, .2f).Foot(.01f, .06f, -.15f, -.01f, .10f, -.20f).Tip(44, 48);
     float[] at = new float[2]; float body, lean; int fly = -1; Vector3 flyAt; bool both;
     // 어깨를 손 아래 매닮. body는 칸 단위로 지금 어깨가 있는 데
     void Set(float k, Vector3 from, float roll = 0)
     {
         me.shrug = k; var r = Quaternion.Euler(0, 180, 0) * Quaternion.Euler(-11 - lean, 0, roll); float drop = 99; for (int i = 0; i < 2; i++) { if (i == fly || both) continue; float w = (at[i] - body) * .32f; drop = Mathf.Min(drop, Mathf.Sqrt(Mathf.Max(.02f, .342f * .342f - w * w))); } if (drop > 9) drop = .325f; else hung = drop; if (both) drop = hung + dip;
-        var sh = Rung(body, 0) + Vector3.down * (drop + .012f); T.SetPositionAndRotation(Vector3.Lerp(from, sh - r * new Vector3(0, .917f, .010f), k), r); for (int i = 0; i < 2; i++) { var p = i == fly || both ? flyAt + new Vector3(i == 0 ? -.13f : .13f, 0, 0) : Rung(at[i], i == 0 ? 1 : -1); if (i == 0) me.reach = p; else me.reach2 = p; } me.reachW = me.reachW2 = k;
+        var sh = Rung(body, 0) + Vector3.down * (drop + .012f); T.SetPositionAndRotation(Vector3.Lerp(from, sh - r * new Vector3(0, .917f, .010f), k), r); for (int i = 0; i < 2; i++) { var p = i == fly || both ? flyAt + new Vector3(i == 0 ? -.13f : .13f, 0, 0) : Rung(at[i], i == 0 ? 1 : -1); if (i == 0) me.reach = p; else me.reach2 = p; if (i == fly || both) Jwin.No(me, i); else Jwin.Jap(me, i, T, T.InverseTransformPoint(p), Quaternion.Inverse(r) * new Vector3(i == 0 ? 1 : -1, 0, 0), .015f, false); } me.reachW = me.reachW2 = k;
     }
     float hung = .33f, dip;
     protected override bool Walks => false; protected override IEnumerator Do()
@@ -99,7 +103,7 @@ public class Gureum : Ch
             }
             end = Mathf.Max(at[0], at[1]) >= 10; if (tired > 1) { fell = true; break; } if (Out(s, 30)) break;
         }
-        M.Stop(); me.shrug = 0; me.shake = 0; me.reachW = me.reachW2 = 0; fly = -1; both = false; T.rotation = Quaternion.Euler(0, 180, 0); yield return Fall_(fell);
+        M.Stop(); me.shrug = 0; me.shake = 0; Jwin.No(me); me.reachW = me.reachW2 = 0; fly = -1; both = false; T.rotation = Quaternion.Euler(0, 180, 0); yield return Fall_(fell);
         if (fell) Say(tired > 1.5f ? "아, 손가락은 닿았는데." : "아, 손에 땀 나서."); else if (end) { Beat("구름사다리", s, true, "초", 14, 10, 7); yield return W(.7f); me.Go(Acting.Show, 3); me.See(me.Palm); yield return W(1.0f); t.MeHan("이거 손 씻어도 냄새 안 없어지는데."); me.Off(); }
     }
 }

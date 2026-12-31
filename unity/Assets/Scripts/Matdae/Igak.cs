@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 // 쏠리는 건 마우스로 반대쪽에 몸을 실어서 잡음. W를 누르고 맞추면 확 빨라지는데 그만큼 넘어지기 쉬움. 고깔에서는 천천히
 public class Igak : Undong
 {
-    public static float hard = .3f; const float Xs = -9.4f, Xc = 7.4f, Rt = .50f, Wide = .142f; static float Lane(int i) => -4.9f - 1.8f * i; static float Len => 2 * (Xc - Xs) + Mathf.PI * Rt;
+    public static float hard = .3f; const float Xs = -9.4f, Xc = 7.4f, Rt = .50f, Wide = .172f; static float Lane(int i) => -4.9f - 1.8f * i; static float Len => 2 * (Xc - Xs) + Mathf.PI * Rt;
     protected override string[] Hello => new[] { "야, 발 묶는 끈 하나 남았다. 빨리 와.", "너 현우랑 해라. 나는 보라랑 어제 연습했다." }; protected override string[] Again => new[] { "야, 끈 풀지 마. 한 판 더 해.", "너 아직 다리 안 풀렸지? 또 하자." };
     protected override bool Ttwin(Kid k) => duo.Exists(d => d.a == k || d.b == k); protected override int Goal => 1; protected override Vector3 Behind => new Vector3(2.45f, 1.02f, -.24f); protected override float Shoulder_ => .20f;
     static readonly Acting.Pose Knee_ = new Acting.Pose().Hip(0, -.27f, .02f, 44).Back(14, 0, 0, 8, 0, 0).Head(-24).Hand(.16f, .06f, .44f, -.16f, .08f, .40f).Elbow(.6f, .6f, .5f, .5f).Foot(.03f, .035f, -.28f, -.03f, .035f, -.22f).Tip(80, 80), Reel = new Acting.Pose().Hip(0, -.09f, .05f, 22).Back(10, 0, 0, 8, 0, 0).Head(-14).Hand(.34f, .78f, .10f, -.34f, .78f, .10f).Elbow(.8f, .8f, .8f, .8f).Foot(.04f, 0, .16f, -.04f, .02f, -.14f).Tip(0, 26, 8, -8);
@@ -62,13 +62,21 @@ public class Igak : Undong
     {
         d.fall = 1.55f; d.falls++; d.chain = 0; d.v *= .8f; bool mine = d == Us; foreach (var k in new[] { d.a, d.b }) { k.a.reachW = k.a.reachW2 = 0; k.a.Go(Knee_, 4.2f, .55f); k.a.Face(3); k.a.Kick(3, 90); puffs.Dust(k.m.p + new Vector2(.2f, 0), .8f, 8); } Snd("kung", .7f * Near(d.a), 1.1f); Snd("sabak", .5f * Near(d.a), .8f); if (mine) { cam.Shake(.35f); Thud(.07f); Rumble(.9f, .14f); sayIn = 2.5f; Malhae(Random.value < .7f ? kid[2] : My, "넘어짐", true); } else if (Near(d.a) > .5f && sayIn < 0) { sayIn = 3; Malhae(Random.value < .5f ? d.a : d.b, "넘어짐"); }
     }
+    readonly Dictionary<Kid, Transform[]> bbyeo = new Dictionary<Kid, Transform[]>();
+    // 짝 등에서 손 얹을 자리. 숙인 등을 따라감. 왼쪽 애는 어깨 뒤, 오른쪽 애는 허리께라 두 팔이 안 엇갈림
+    Vector3 Deung(Kid o, bool eokkae)
+    {
+        if (!bbyeo.TryGetValue(o, out var b)) { b = new Transform[3]; foreach (var q in o.a.GetComponentsInChildren<Transform>()) if (q.name == "ArmUL") b[0] = q; else if (q.name == "ArmUR") b[1] = q; else if (q.name == "Hips") b[2] = q; bbyeo[o] = b; }
+        var c = (b[0].position + b[1].position) / 2; var x = (b[0].position - b[1].position).normalized; var u = Vector3.ProjectOnPlane(c - b[2].position, x).normalized; var bak = -Vector3.Cross(x, u);
+        return c + (eokkae ? x * -.022f - u * .015f + bak * .118f : x * .082f - u * .13f + bak * .118f) * o.scale;
+    }
     // 두 몸을 나란히 세우고 발을 맞춤. 묶은 발은 둘이 같이 나감
     void Place(Duo d, float dt)
     {
         var p = Path(d, d.s, out var w); var right = new Vector2(w.y, -w.x); float ph = Mathf.PI * (d.n - 1 + Mathf.SmoothStep(0, 1, d.q)) + 6.2832f * 50; if (d.n == 0) ph = 0; var side = right * d.tip; float yaw = Mathf.Atan2(w.y, w.x); bool walk = d.fall <= .3f; for (int i = 0; i < 2; i++)
         {
             var k = i == 0 ? d.a : d.b; k.m.p = p + right * (i == 0 ? -Wide : Wide) + side * .05f; k.m.yaw = yaw; k.m.v = w * d.v; k.m.lean = side * .17f; k.m.down = false; Pose(k, dt); k.f.beat = d.n > 0 ? ph + (i == 0 ? 0 : Mathf.PI) : -1; k.f.speed = d.n > 0 && walk ? Mathf.Max(.9f, d.v) * Mathf.Clamp01(1.6f - (d.since - Want(d)) * 1.5f) : 0; k.f.dash = Mathf.Clamp01((d.v - 1.25f) / .45f); k.f.lean = 4 + 5 * d.v; k.f.look = null;
-            if (d.fall <= 0) { bool reel = Mathf.Abs(d.tip) > .55f || d.wob > .8f; if (reel) { if (k.a.Now != Reel) { k.a.Go(Reel, 4, .5f); k.a.Face(3); } } else if (k.a.Now == Reel || k.a.want > 0 && live) { k.a.Off(); k.a.Face(live ? 6 : 0); } var o = i == 0 ? d.b : d.a; var T = o.a.transform; var at = T.position + T.rotation * new Vector3(i == 0 ? .055f : -.055f, .885f, -.122f) * o.scale; float rw = reel ? .5f : 1; if (i == 0) { k.a.reach = at; k.a.reachW = Mathf.MoveTowards(k.a.reachW, rw, dt * 5); } else { k.a.reach2 = at; k.a.reachW2 = Mathf.MoveTowards(k.a.reachW2, rw, dt * 5); } }
+            if (d.fall <= 0) { bool reel = Mathf.Abs(d.tip) > .55f || d.wob > .8f; if (reel) { if (k.a.Now != Reel) { k.a.Go(Reel, 4, .5f); k.a.Face(3); } } else if (k.a.Now == Reel || k.a.want > 0 && live) { k.a.Off(); k.a.Face(live ? 6 : 0); } var o = i == 0 ? d.b : d.a; var at = Deung(o, i == 0); float rw = reel ? .5f : 1; if (i == 0) { k.a.reach = at; k.a.reachW = Mathf.MoveTowards(k.a.reachW, rw, dt * 5); } else { k.a.reach2 = at; k.a.reachW2 = Mathf.MoveTowards(k.a.reachW2, rw, dt * 5); } }
         }
         Vector3 A = L(d.fa.position), B = L(d.fb.position); A.y += .045f; B.y += .045f; var c = (A + B) / 2; var al = B - A; float half = al.magnitude / 2; al /= Mathf.Max(1e-4f, half * 2); var pr = Vector3.Cross(Vector3.up, al).normalized; for (int i = 0; i < 17; i++) { float a = i / 16f * 6.2832f; d.pts[i] = c + al * (half + .044f) * Mathf.Cos(a) + pr * .050f * Mathf.Sin(a) + Vector3.up * .008f * Mathf.Sin(a * 2); } d.band.Draw(d.pts, _ => .011f);
     }

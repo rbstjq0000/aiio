@@ -14,7 +14,9 @@ public class Gong : Noli
     protected override int Goal => Years; protected override float Big => .92f; protected override Acting.Pose Rest => Acting.Squat;
     protected override void Set() { ring = new Ring(stage, ringMat, (x, z) => .002f, 1); for (int i = 0; i < 5; i++) st[i] = new Stone { o = Part("gg" + i, Vector3.zero), p = new Vector3(Mathf.Cos(i * 1.3f) * .05f, .0080f, Mathf.Sin(i * 1.3f) * .05f) }; foreach (var s in st) s.o.localScale *= 1.3f; Place(); }
     Vector3 near_;      // 덕배 차례엔 덕배 손이 닿는 데로 알을 당겨 놓음
-    void Place() { near_ = Vector3.MoveTowards(near_, new Vector3(who == 1 && on ? .22f : 0, 0, 0), Time.deltaTime * .5f); foreach (var s in st) { s.o.localPosition = s.p + near_ + (who == 1 && on && (s.at == 1 || s.at == 3) ? Vector3.up * .018f : Vector3.zero); s.o.localRotation = s.q; } }
+    void Place() { near_ = Vector3.MoveTowards(near_, new Vector3(who == 1 && on ? Dang : 0, 0, 0), Time.deltaTime * .5f); bool his = who == 1 && on && near_.x > Dang * .9f; foreach (var s in st) { s.o.localPosition = Bon(s.p); s.o.localRotation = s.q; if (his && s.at is 1 or 3) Mulim.Dam(s.o, him, 0, W(Bon(new Vector3(h.x, .034f + lift, h.y))), s.at == 3 ? -.020f : .018f); } }
+    // 덕배 차례에 보이는 자리. 배 밑으로 안 들어가게 조금 멀리, 대신 흩어진 폭은 팔이 닿게 좁힘(규칙은 그대로)
+    const float Dang = .155f; Vector3 Bon(Vector3 p) { float k = Mathf.Lerp(1, .72f, near_.x / Dang); return new Vector3(p.x * k, p.y, p.z * k) + near_; }
     float Sg => who == 0 ? 1 : -1; Vector3 Home => new Vector3(-.115f * Sg, 0, 0);
     protected override void Side(float sec) => cam.To(new Vector3(-.05f, 1.02f, -.60f), new Vector3(0, .42f, .10f), 66, sec);
     protected override void Keep() { if (fp) return; Dot(W(new Vector3(0, .12f, 0)), .20f, .85f); Who(0); Who(1); }
@@ -33,7 +35,7 @@ public class Gong : Noli
         {
             var f = stage.TransformDirection(Vector3.right); var b = Quaternion.AngleAxis(180 * flip, f) * Vector3.down; bool down = flip > .5f; var pose = back ? Son.Flat : down ? grip ? Son.Grab : Son.Cup : Son.Cup; son.Palm(W(at), f + Vector3.down * (down && !back ? .35f : 0), b, pose);
         }
-        else { him.reachW = Mathf.MoveTowards(him.reachW, 1, dt * 6); him.reach = W(at + near_ + Vector3.up * .01f); }
+        else { him.reachW = Mathf.MoveTowards(him.reachW, 1, dt * 6); him.reach = W(Bon(at) + Vector3.up * .01f); Kkulh(Bon(at).x); var mj = him.GetComponentInChildren<Momjit>(); if (mj) mj.Cup[0] = 1 - flip; }
         int n = 0; foreach (var s in st) { if (s.at == 1) { float a = n++ * 2.4f; var to = at + new Vector3(Mathf.Cos(a) * .011f, flip > .5f ? -.012f : .008f, Mathf.Sin(a) * .011f); s.p = Vector3.Lerp(s.p, to, 1 - Mathf.Exp(-40 * dt)); } else if (s.at == 3) s.p = at + new Vector3(s.off.x, .020f, s.off.y); }
     }
     void Fly(float dt) { foreach (var s in st) if (s.at == 2) { s.v.y -= G * dt; s.p += s.v * dt; s.q = Quaternion.AngleAxis(s.spin * dt, new Vector3(.6f, .3f, .7f)) * s.q; } Place(); }
@@ -42,12 +44,16 @@ public class Gong : Noli
 
     protected override IEnumerator Match()
     {
-        tough = 0; stage_[0] = stage_[1] = 1; me.Go(Acting.Squat); him.Go(Acting.Squat); phase = "준비"; met = true; who = Random.Range(0, 2); Malhae(1, who == 0 ? "너먼저" : "나먼저", true); yield return new WaitForSeconds(.9f);
+        tough = 0; stage_[0] = stage_[1] = 1; me.Go(Acting.Squat); Guk(); phase = "준비"; met = true; who = Random.Range(0, 2); Malhae(1, who == 0 ? "너먼저" : "나먼저", true); yield return new WaitForSeconds(.9f);
         while (score[0] < Years && score[1] < Years) { yield return Turn_(); who = 1 - who; } int w = score[0] >= Years ? 0 : 1; yield return Result(w, null, null); miss = Mathf.Clamp(miss + (w == 0 ? -.10f : .10f), .10f, .85f);
     }
     void Years_() { for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, Years, s, i => new Color(1, 1, 1, i < score[w] ? 1 : .18f), 40); } }
 
     static readonly Acting.Pose Crouch = new Acting.Pose().Hip(0, -.405f, .02f, 20).Back(12, 0, 0, 8, 0, 0).Head(-4).Hand(.08f, .16f, .30f, -.12f, .20f, .16f).Elbow(1.2f, 1.4f, .1f, .1f).Foot(.02f, .04f, -.20f, -.02f, .04f, -.20f).Tip(80, 80, 14, -14);      // 무릎 꿇고 앉아 바닥을 봄. 쪼그리면 손이 바닥에 안 닿음
+    // 먼 알을 집을 땐 몸을 더 숙임. 발은 살짝 든 걸로 둬야 디딘 데 안 남고 바로 따라옴
+    static readonly Acting.Pose Deep = new Acting.Pose().Hip(0, -.405f, .05f, 34).Back(18, 0, 0, 12, 0, 0).Head(-16).Hand(.08f, .16f, .34f, -.13f, .16f, .20f).Elbow(1.2f, 1.4f, .1f, .1f).Tip(80, 80, 14, -14);
+    static readonly Acting.Pose Bogi = new Acting.Pose().Hip(0, -.395f, -.05f, 12).Back(12, 0, 0, 9, 0, 0).Head(-6).Hand(.13f, .27f, .10f, -.13f, .27f, .10f).Elbow(1.3f, 1.3f, .3f, .3f).Tip(80, 80, 26, -26);      // 내 차례엔 무릎 꿇은 채 구경함. 쪼그렸다 꿇었다 하면 바뀔 때마다 다리가 뒤집힘
+    void Kkulh(float x) => him.Go(Acting.Pose.Mix(Crouch, Deep, Mathf.Clamp01((.24f - x) / .20f)).Foot(.02f, .065f, -.20f, -.02f, .065f, -.20f).Tip(80, 80, 26, -26), 2.6f, .85f); void Guk() => him.Go(Acting.Pose.Mix(Bogi, Bogi, 0).Foot(.02f, .065f, -.27f, -.02f, .065f, -.27f), 2.2f, .95f);
     // 구경만 하면 심심하니까. 덕배 차례에 한 번, 알이 꼭대기에 떴을 때 놀래키면 손이 엇나감. 자꾸 하면 안 속음
     bool scared, teased; float tough, gaze, jolt; int fooled;
     void Scare()
@@ -63,13 +69,14 @@ public class Gong : Noli
     IEnumerator Turn_()
     {
         scared = teased = false; dan = stage_[who]; back = false; flipTo = flip = 0; lift = 0; h = F(Home); hw.Clear(); seenT = 0; Years_();
-        hud.low = who == 1; if (who == 0) { Eye(true); him.Go(Acting.Squat); cam.To(new Vector3(-.335f, .365f, 0), new Vector3(.010f, .045f, 0), 54, .5f, .1f); } else { Eye(true); son.Hide(); him.Go(Crouch); talk.Hint("왼쪽 단추", "놀래키기"); cam.To(new Vector3(-.52f, .36f, .31f), new Vector3(.26f, .335f, -.02f), 55, .5f); }
+        hud.low = who == 1; if (who == 0) { Eye(true); Guk(); cam.To(new Vector3(-.335f, .365f, 0), new Vector3(.010f, .045f, 0), 54, .5f, .1f); } else { Eye(true); son.Hide(); Kkulh(.24f); talk.Hint("왼쪽 단추", "놀래키기"); cam.To(new Vector3(-.52f, .36f, .31f), new Vector3(.26f, .335f, -.02f), 55, .5f); }
         while (true)
         {
             foreach (var s in st) s.at = 1; hud.Tag(dan == 5 ? "꺾기" : new[] { "", "한 단", "두 단", "세 단", "네 단" }[dan], who == 0 ? "나" : foe); bool ok; if (dan == 5) { ring.Hide(); yield return Kkeok(); ok = !foul; if (ok) { Years_(); if (score[who] >= Years) break; dan = 1; } } else { yield return Dan(); ok = !foul; if (ok) dan++; } stage_[who] = dan; if (!ok) break;
         }
-        hud.Tag(); ring.Hide(); talk.Hint(); phase = who + "끝"; for (float x = 0; x < 1.1f; x += Time.deltaTime) { Fly(Time.deltaTime); Land(); yield return null; } foreach (var s in st) if (s.at != 0) { s.at = 0; s.p.y = .0080f; } Place(); if (who == 1) StartCoroutine(Let(him)); else son.Hide();
+        hud.Tag(); ring.Hide(); talk.Hint(); phase = who + "끝"; for (float x = 0; x < 1.1f; x += Time.deltaTime) { Fly(Time.deltaTime); Land(); yield return null; } foreach (var s in st) if (s.at != 0) { s.at = 0; s.p.y = .0080f; } Place(); if (who == 1) { StartCoroutine(Let(him)); Son_(0); } else son.Hide();
     }
+    void Son_(float v) { var m = him.GetComponentInChildren<Momjit>(); if (m) m.Cup[0] = v; }
     void Land() { foreach (var s in st) if (s.at == 2 && s.p.y < .0080f && s.v.y < 0) { s.p.y = .0080f; if (s.v.y < -.35f) { s.v = new Vector3(s.v.x * .5f, -s.v.y * .32f, s.v.z * .5f); Snd("tok", .4f, Random.Range(1.5f, 1.9f)); } else { s.v = Vector3.zero; s.at = 0; } } }
     static string Al(int n) => new[] { "", "한 알", "두 알", "세 알", "네 알", "다섯 알" }[Mathf.Clamp(n, 0, 5)];
     void Miss(string why, string when = null, string su = null) { foul = true; last = $"{(who == 0 ? "나" : "덕배")} {dan}단에서 {why}"; hud.Tag(); Snd("aww", .35f, 1.1f); if (who == 0) { int k = when == null && Random.value < .4f ? 0 : 1; Malhae(k, when ?? (k == 0 ? "틀림" : "남틀림"), true, su); } else if (Time.time < jolt) { Malhae(1, "놀람", true); him.Face(6); } else { Malhae(1, "틀림", true); him.Face(4); } }
@@ -117,7 +124,7 @@ public class Gong : Noli
         lift = 0; if (c < n) { Miss(!snap ? "못 챘다!" : c == 0 ? "헛손질!" : (n - c) + "알 흘림!"); yield break; }
         Snd("clap", .7f, 1.3f); cam.Punch(.5f); Rumble(.6f, .1f); score[who] += n; last = $"{(who == 0 ? "나" : "덕배")} 꺾기 {n}살, 이제 {score[who]}살"; hud.Big(n == 5 ? "다섯 살" : "+" + n + "살", 1.0f, who == 0 ? Gold : Pale); if (who == 0 && n >= 4) { int k = Random.value < .4f ? 0 : 1; Malhae(k, k == 0 ? "많이받음" : "남많이받음", true, Al(n)); } else if (who == 1) him.Face(2); for (float x = 0; x < .7f; x += Time.deltaTime) { Hold(Time.deltaTime); Place(); yield return null; } him.Face(0);
     }
-    protected override void Wipe() { hud.low = false; ring.Hide(); hud.Tag(); back = false; lift = 0; for (int i = 0; i < 5; i++) { st[i].at = 0; st[i].p = new Vector3(Mathf.Cos(i * 1.3f) * .05f, .0080f, Mathf.Sin(i * 1.3f) * .05f); } Place(); }
+    protected override void Wipe() { hud.low = false; Son_(0); ring.Hide(); hud.Tag(); back = false; lift = 0; for (int i = 0; i < 5; i++) { st[i].at = 0; st[i].p = new Vector3(Mathf.Cos(i * 1.3f) * .05f, .0080f, Mathf.Sin(i * 1.3f) * .05f); } Place(); }
 
     // 두는 손. 가까운 알끼리 묶어서 쓸고, 떨어지는 데로 돌아옴
     float slip, pow; Vector2 off_; readonly List<Stone> plan = new List<Stone>(); string was = ""; bool pressing;

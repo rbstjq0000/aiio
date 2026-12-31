@@ -14,14 +14,14 @@ public class Jiu : Duel
    
     protected override string[] Hello => new[] { "야, 너 필통에 지우개 몇 개 있냐?", "야, 지우개 갖고 와 봐. 내가 다 따 줄게." }; protected override string[] Again => new[] { "너 지우개 새로 샀냐? 앉아 봐.", "야, 지우개 한 판만 더 하자." };
     protected override Acting.Pose Rest => Hak.Idle_; protected override Vector3? Via(Vector3 from) => new Vector3(-stand, 0, -.62f); protected override Vector3[] HisWay(Vector3 from) => new[] { new Vector3(stand + .02f, 0, -.55f) };
-    protected override void Start() { ring = new Ring(stage, ringMat, (x, z) => .0015f, 1); base.Start(); c0 = chair0.localPosition; for (int k = 0; k < JiuRule.Kinds; k++) { var o = new GameObject("지우개" + k); o.transform.SetParent(stage, false); var m = new GameObject("모양"); m.transform.SetParent(o.transform, false); m.AddComponent<MeshFilter>().sharedMesh = parts.First(p => p.name == "jk" + k); m.AddComponent<MeshRenderer>().sharedMaterial = rubberMat; thing[k] = o.transform; } Deal(); }
+    protected override void Start() { ring = new Ring(stage, ringMat, (x, z) => .0015f, 1); base.Start(); Chaeksang.On(this); c0 = chair0.localPosition; for (int k = 0; k < JiuRule.Kinds; k++) { var o = new GameObject("지우개" + k); o.transform.SetParent(stage, false); var m = new GameObject("모양"); m.transform.SetParent(o.transform, false); m.AddComponent<MeshFilter>().sharedMesh = parts.First(p => p.name == "jk" + k); m.AddComponent<MeshRenderer>().sharedMaterial = rubberMat; thing[k] = o.transform; } Deal(); }
     void Deal() { var q = Enumerable.Range(0, JiuRule.Kinds).OrderBy(_ => Random.value).ToList(); for (int w = 0; w < 2; w++) { own[w].Clear(); won[w].Clear(); own[w].AddRange(q.Skip(w * 3).Take(3)); } Rack(true); }
     // 안 쓰는 지우개는 옆 책상에 늘어놓음
     Vector3 Spot(int w, int i, int k) => new Vector3((w == 0 ? -1 : 1) * (.035f + i / 2 * .056f), JiuRule.Size[k].y / 2 + .001f, .400f + (i % 2) * .080f); static readonly Quaternion Lie = Quaternion.Euler(0, 90, 0);
     void Rack(bool now) { for (int w = 0; w < 2; w++) for (int i = 0; i < own[w].Count; i++) { int k = own[w][i]; if (now) { thing[k].localPosition = Spot(w, i, k); thing[k].localRotation = Lie; } else if (!(rule != null && phase != "점수" && rule.put[w] != null && kind[w] == k)) StartCoroutine(Fly(thing[k], Spot(w, i, k), Lie, .3f, .05f)); } }
     IEnumerator Fly(Transform t, Vector3 b, Quaternion r, float sec, float high) { var a = t.localPosition; var q = t.localRotation; for (float x = 0; x < sec; x += Time.deltaTime) { float u = Mathf.SmoothStep(0, 1, x / sec); t.localPosition = Vector3.Lerp(a, b, u) + Vector3.up * high * 4 * u * (1 - u); t.localRotation = Quaternion.Slerp(q, r, u); yield return null; } t.localPosition = b; t.localRotation = r; }
 
-    static readonly Acting.Pose Lap = Hak.Sit(9, .55f, .13f), Bow = Hak.Sit(20, .55f, .13f);      // 손은 무릎에. 책상 위 지우개를 안 가리게
+    static readonly Acting.Pose Lap = Hak.Sit(9, .55f, .13f), Bow = Hak.Sit(6, .55f, .13f);      // 손은 무릎에. 책상 위 지우개를 안 가리게
     bool near;
     protected override void Keep()
     {
@@ -57,7 +57,7 @@ public class Jiu : Duel
     // ── 치는 차례 ── 0은 꼬리를 눌러 튕기기, 1은 손톱으로 밀어 치기
     static readonly string[] Ways = { "눌러 튕기기", "밀어 치기" };
     void Bare() => ring.Hide();
-    void Thumb(Acting b, int w, Vector2 d, float press, float dt) { var p = rule.put[w]; var tail = p.p + new Vector3(-d.x, 0, -d.y) * JiuRule.Size[kind[w]].x * .42f; var to = W(tail + Vector3.up * (JiuRule.Size[kind[w]].y / 2 + .036f - .012f * press) - new Vector3(d.x, 0, d.y) * .022f); b.grip++; b.reach = Vector3.Lerp(b.reachW < .05f ? b.Palm : b.reach, to, 1 - Mathf.Exp(-14 * dt)); b.reachW = Mathf.MoveTowards(b.reachW, 1, dt * 5); }
+    void Thumb(Acting b, int w, Vector2 d, float press, float dt) { var p = rule.put[w]; var tail = p.p + new Vector3(-d.x, 0, -d.y) * JiuRule.Size[kind[w]].x * .42f; var to = W(tail + (way == 0 ? Vector3.up * (JiuRule.Size[kind[w]].y / 2 + .005f - .004f * press) : new Vector3(-d.x, 0, -d.y) * (JiuRule.Size[kind[w]].x * .08f + .010f + .012f * press))); Momjit.Poke(b); b.grip++; b.reach = Vector3.Lerp(b.reachW < .05f ? b.Palm : b.reach, to, 1 - Mathf.Exp(-14 * dt)); b.reachW = Mathf.MoveTowards(b.reachW, 1, dt * 5); }
     Vector2 F(Vector3 v) => new Vector2(v.x, v.z);
     IEnumerator Turn(int w) => w == 0 ? Mine() : His();
     void Low(Vector2 at, Vector2 d, float lean) => cam.Move(new Vector3(at.x, 0, at.y) - Flat(d) * Mathf.Lerp(.250f, .185f, lean) + Vector3.up * Mathf.Lerp(.215f, .115f, lean), new Vector3(at.x, 0, at.y) + Flat(d) * Mathf.Lerp(.050f, .075f, lean));

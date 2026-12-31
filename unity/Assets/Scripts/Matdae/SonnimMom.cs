@@ -124,7 +124,7 @@ public partial class Sonnim
     }
     void JubSon(Saram s, Note n, Q q)
     {
-        float t = s.t, u = S(.19f, .52f, t), f = s == Me ? S(1.02f, 1.20f, t) : 0; var up0 = q.To(0, 0, 1); var g = W(V3(n.p, .012f)); var hd = q.Spot(Jase.Chest, V(0, -.02f, .245f)); var bo = q.Spot(Jase.Chest, V(.262f, .165f, .135f)); var c = Vector3.Lerp(Vector3.Lerp(g, hd, u) + Vector3.up * .05f * Sn(u * Mathf.PI), bo, f);
+        float t = s.t, u = S(.19f, .52f, t), f = s == Me ? S(1.02f, 1.20f, t) : 0; var up0 = q.To(0, 0, 1); var g = W(V3(n.p, .012f)); var hd = q.Spot(Jase.Chest, V(0, -.01f, .205f)); var bo = q.Spot(Jase.Chest, V(.262f, .165f, .135f)); var c = Vector3.Lerp(Vector3.Lerp(g, hd, u) + Vector3.up * .05f * Sn(u * Mathf.PI), bo, f);
         // 글씨가 보는 쪽. 읽을 땐 나를, 보여 줄 땐 화면을
         float a = f * Mathf.PI; var no = Vector3.Slerp(Vector3.up, q.To(0, .50f, -.86f), u); var up = Vector3.Slerp(up0, q.To(0, .86f, .50f), u); if (f > 0) { var to = cam.transform.position - c; to.y *= .5f; var F = to.normalized; var r = Vector3.Cross(Vector3.up, F).normalized; no = (-F * Cs(a) - r * Sn(a) + Vector3.up * .5f * (1 - f)).normalized; up = Vector3.ProjectOnPlane(Vector3.up, no).normalized; }
         if (n.by == s) n.t.SetPositionAndRotation(c, Quaternion.LookRotation(up, no)); var side = q.To(1, 0, 0); var wr = Vector3.Lerp(side * .118f, -up * .078f - no * .012f, f);

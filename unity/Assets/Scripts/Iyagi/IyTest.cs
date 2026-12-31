@@ -71,7 +71,7 @@ public partial class IyTest : MonoBehaviour
     // 이어 찍기. 놀이가 시작하고(-jjikat 단계면 그 단계부터) 한 장에 60분의 1초씩, -jjik 장마다 하나
     IEnumerator Jjik(int step, string on, int most)
     {
-        string Ph() => Iyagi.nori is ISiheom h ? h.Dan : Iyagi.nori is Duel d ? d.phase : ""; while (!(Iyagi.game && (on == "" ? Ph() != "" && Ph() != "걸어감" : Ph().Contains(on)))) yield return null; Real.Cap(1 / 60f); Application.targetFrameRate = -1; int i = 0, k = 0;
+        string Ph() => Iyagi.nori is ISiheom h ? h.Dan : Iyagi.nori is Duel d ? d.phase : ""; while (!(Iyagi.game && (on == "" ? Ph() != "" && Ph() != "걸어감" : Ph().Contains(on)))) yield return null; Real.Cap(1 / 60f); Application.targetFrameRate = -1; int i = 0, k = 0; step = Mathf.Max(1, step);
         while (k < most && Iyagi.game) { yield return new WaitForEndOfFrame(); if (i++ % step == 0) { var x = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(Path.Combine(dir, $"jj_{k++:0000}_{Ph()}.jpg"), x.EncodeToJPG(86)); Destroy(x); } yield return null; } Real.Cap(0); Application.targetFrameRate = 60;
     }
     bool played; void Update() { if (Iyagi.son && Iyagi.one) Sonsu(Iyagi.one); if (Iyagi.one) Pace(Iyagi.one); if (Iyagi.game && Iyagi.nori) { Play(Iyagi.nori); played = true; } else if (played) { played = false; Mouse_(Vector2.zero, false); Keys(); } if (every > 0 && (shut += Time.unscaledDeltaTime) > every) { shut = 0; var iy = Iyagi.one; Pic($"{iy.file}_{iy.label}"); } }

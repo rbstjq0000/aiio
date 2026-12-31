@@ -42,7 +42,7 @@ public class Hak : Duel
 
     // ── 자세 ── 의자에 앉음
     internal static Acting.Pose Sit(float lean, float r1, float r2) => new Acting.Pose().Hip(0, -.135f, 0, lean * .5f).Back(lean * .3f, 0, 0, lean * .3f, 0, 0).Head(-lean * .4f).Hand(.13f, r1, r2, -.13f, r1, r2).Elbow(1.2f, 1.2f, .2f, .2f).Foot(.02f, 0, .24f, -.02f, 0, .22f).Tip(0, 0, 8, -8);
-    internal static readonly Acting.Pose Idle_ = Sit(10, .735f, .27f), Eager = Sit(24, .74f, .30f), Lift = Sit(4, 1.02f, .30f), Down = Sit(36, .74f, .34f), Back_ = Sit(-10, .95f, .16f), Yay = new Acting.Pose().Hip(0, -.115f, 0, -4).Back(-6, 0, 0, -8, 0, 0).Head(-10).Hand(.20f, 1.18f, .06f, -.20f, 1.18f, .06f).Elbow(2.2f, 2.2f, 0, 0).Foot(.02f, 0, .24f, -.02f, 0, .22f).Tip(0, 0, 8, -8), Droop = new Acting.Pose().Hip(0, -.140f, 0, 14).Back(18, 0, 0, 18, 0, 0).Head(18).Hand(.15f, .72f, .20f, -.15f, .72f, .20f).Elbow(1.3f, 1.3f).Foot(.02f, 0, .24f, -.02f, 0, .22f).Tip(0, 0, 8, -8), Accuse = new Acting.Pose().Hip(0, -.120f, .02f, 12, -10).Back(6, -8, 0, 6, -10, 0).Head(-4).Hand(.04f, .90f, .40f, -.15f, .74f, .22f).Elbow(.8f, 1.2f, .2f, .3f).Foot(.02f, 0, .24f, -.02f, 0, .22f).Tip(0, 0, 8, -8);
+    internal static readonly Acting.Pose Idle_ = Sit(10, .735f, .27f), Eager = Sit(13, .74f, .30f), Lift = Sit(4, 1.02f, .30f), Down = Sit(22, .74f, .34f), Back_ = Sit(-10, .95f, .16f), Yay = new Acting.Pose().Hip(0, -.115f, 0, -4).Back(-6, 0, 0, -8, 0, 0).Head(-10).Hand(.20f, 1.18f, .06f, -.20f, 1.18f, .06f).Elbow(2.2f, 2.2f, 0, 0).Foot(.02f, 0, .24f, -.02f, 0, .22f).Tip(0, 0, 8, -8), Droop = new Acting.Pose().Hip(0, -.140f, -.02f, 4).Back(8, 0, 0, 9, 0, 0).Head(19).Hand(.14f, .55f, .12f, -.14f, .55f, .12f).Elbow(1.3f, 1.3f).Foot(.02f, 0, .24f, -.02f, 0, .22f).Tip(0, 0, 8, -8), Accuse = new Acting.Pose().Hip(0, -.120f, .02f, 12, -10).Back(6, -8, 0, 6, -10, 0).Head(-4).Hand(.04f, .90f, .40f, -.15f, .74f, .22f).Elbow(.8f, 1.2f, .2f, .3f).Foot(.02f, 0, .24f, -.02f, 0, .22f).Tip(0, 0, 8, -8);
     protected override Acting.Pose Rest => Idle_; protected override Vector3 Arm => new Vector3(.175f, -.17f, .03f);
 
     bool near; readonly List<Vector3> eye = new List<Vector3>();
@@ -139,8 +139,8 @@ public class Hak : Duel
     {
         float s = w == 0 ? -1 : 1; var side = new Vector3(0, 0, w == 0 ? -1 : 1); var at = new Vector3(aim.x + s * .02f, 0, aim.y); var j = new Vector3(Random.Range(-jit, jit), Random.Range(-jit, jit), Random.Range(-jit, jit)); b.grip++;
         if (way == 0) { float open = .045f + .15f * p; b.reach = W(at + side * open + Vector3.up * (.075f + .05f * p) + j); b.reach2 = W(at - side * open + Vector3.up * (.075f + .05f * p) + j); }
-        else { float up = .07f + .26f * p; b.reach = W(at + side * .075f + Vector3.up * up + j); b.reach2 = W(at - side * .075f + Vector3.up * up + j); }
-        b.reachW = Mathf.MoveTowards(b.reachW, 1, Time.deltaTime * 5); b.reachW2 = Mathf.MoveTowards(b.reachW2, 1, Time.deltaTime * 5);
+        else { float up = .07f + .26f * p; float ga = .075f + .07f * p; b.reach = W(at + side * ga + Vector3.up * up + j); b.reach2 = W(at - side * ga + Vector3.up * up + j); }
+        b.reachW = Mathf.MoveTowards(b.reachW, 1, Time.deltaTime * 5); b.reachW2 = Mathf.MoveTowards(b.reachW2, 1, Time.deltaTime * 5); for (int i = 0; i < 2; i++) Mulim.Badak(b, i, stage.TransformDirection(way == 1 ? Vector3.down : i == 0 ? -side : side));
     }
 
     IEnumerator Strike(int w)
@@ -148,7 +148,7 @@ public class Hak : Duel
         phase = w + "치기"; var b = Body(w); var o = Body(1 - w); float s = w == 0 ? -1 : 1, power = Rule.Power(hold); var side = new Vector3(0, 0, w == 0 ? -1 : 1); var at = new Vector3(aim.x + s * .02f, 0, aim.y); Vector3 a = b.reach, c = b.reach2; b.Go(Down, 6, .8f); Snd("gust", .45f, 1.3f); if (w == 0) StartCoroutine(Clap());
         float swing = w == 0 ? .045f : .075f; Vector3 e1 = way == 0 ? at + side * .012f + Vector3.up * .055f : at + side * .070f + Vector3.up * .016f, e2 = way == 0 ? at - side * .012f + Vector3.up * .055f : at - side * .070f + Vector3.up * .016f; for (float x = 0; x < swing; x += Time.deltaTime) { float u = x / swing; u *= u; b.reach = Vector3.Lerp(a, W(e1), u); b.reach2 = Vector3.Lerp(c, W(e2), u); yield return null; } b.reach = W(e1); b.reach2 = W(e2);
         var r = rule.Play(way, aim, hold); last = $"{Way[way]} 세기 {r.power:0.00} 겨냥 {r.fit:0.00} 합 {r.q:0.00} 넘긴 장 {r.won} 책상 밖 {r.off}"; if (way == 0) { Snd("clap", .55f + .45f * power, Random.Range(.94f, 1.06f)); } else { Snd("desk", .6f + .4f * power, Random.Range(.94f, 1.05f)); Snd("slap", .4f * power); }
-        cam.Shake((way == 0 ? .25f : .45f) + .35f * power); cam.Punch(1.2f + 1.2f * power); Rumble(power, .08f); puffs.Dust(aim, .16f, 5); StartCoroutine(Shock(aim, power)); o.Kick(3, -30 * power); near = true; eye.Clear(); pace = .05f; yield return new RealWait(.04f + .05f * power); pace = r.won > 0 ? .30f : .8f; StartCoroutine(Let(b, .3f)); b.Go(Back_, 3, .8f);
+        cam.Shake((way == 0 ? .25f : .45f) + .35f * power); cam.Punch(1.2f + 1.2f * power); Rumble(power, .08f); puffs.Dust(aim, .16f, 5); StartCoroutine(Shock(aim, power)); o.Kick(3, -30 * power); near = true; eye.Clear(); pace = .05f; yield return new RealWait(.04f + .05f * power); pace = r.won > 0 ? .30f : .8f; StartCoroutine(Let(b, .3f)); Mulim.Badak(b, 0, Vector3.down, 0); Mulim.Badak(b, 1, Vector3.down, 0); b.Go(Back_, 3, .8f);
         if (r.won > 0) cam.To(new Vector3(-.34f, .30f, 0), new Vector3(.02f, .055f, 0), 50, .3f, .10f); yield return Fly(r); pace = 1; yield return Take(w, r);
     }
     IEnumerator Shock(Vector2 at, float k) { for (float t = 0; t < .22f; t += Real.Dt) { float u = t / .22f, e = 1 - (1 - u) * (1 - u); ring.Set(at, Mathf.Lerp(.02f, .07f + .07f * k, e), new Color(1, 1, 1, .9f * (1 - u))); yield return null; } ring.Hide(); }

@@ -14,7 +14,7 @@ public class Ssal : Chaek
     // 자리는 넣는 쪽에서 본 것. 0이 손 밖, 1이 손바닥 바닥
     static readonly float[] Bowl = { -.075f, .000f }; float FistX(int w) => w == 0 ? Mathf.LerpUnclamped(-.222f, -.010f, fist) : Mathf.LerpUnclamped(.205f, -.065f, fist); int Who_ => turn % 2;      // 0이면 내가 넣음
 
-    protected override void Set() { base.Set(); }
+    protected override void Set() { base.Set(); Chaeksang.On(this); }
     protected override IEnumerator Match()
     {
         Wipe(); score[0] = score[1] = 0; caught = fooled = lost = 0; yield return SitDown(); Eye(true); hud.bigX = -480; for (turn = 0; turn < Turns; turn++) yield return Turn_(); hud.bigX = 0; Fingers(him, -1, -1); him.reachW = him.reachW2 = 0; son.Hide(); left.Hide(); int w = score[0] > score[1] ? 0 : score[1] > score[0] ? 1 : -1; hard = Mathf.Clamp(hard + (w == 0 ? .12f : w == 1 ? -.12f : 0), .05f, .95f); last = $"쌀보리 {score[0]} 대 {score[1]}, 잡음 {caught}, 속음 {fooled}, 놓침 {lost}"; hud.Tag();
@@ -71,7 +71,8 @@ public class Ssal : Chaek
         else
         {
             var c = new Vector3(Bowl[0], Hy - .006f, 0) + shake_; float o = 1 - shut; son.Palm(W(c + new Vector3(-.004f + .014f * shut, 0, -Mathf.Lerp(.046f, .068f, o))), stage.TransformDirection(new Vector3(.92f, .30f + .16f * o, -.62f * o + .30f * shut)), stage.TransformDirection(new Vector3(.62f * o - .12f, -.10f, -1)), Son.Pose.Mix(Son.Cup, Son.Grab, shut)); left.Palm(W(c + new Vector3(-.004f + .014f * shut, 0, Mathf.Lerp(.046f, .068f, o))), stage.TransformDirection(new Vector3(.92f, .30f + .16f * o, .62f * o - .30f * shut)), stage.TransformDirection(new Vector3(.62f * o - .12f, -.10f, 1)), Son.Pose.Mix(Son.Cup, Son.Grab, shut));
-            him.reach = W(new Vector3(fx + .012f, Hy + .004f, 0) + shake_); him.reachW = Mathf.MoveTowards(him.reachW, 1, dt * 5); him.reachW2 = Mathf.MoveTowards(him.reachW2, 0, dt * 5); Fingers(him, 1, -1, 1); him.Go(Hak.Sit(7 + 9 * Mathf.Clamp01(fist), .80f, .28f), 6, .85f); him.See(cam.transform.position);
+            { float back = 1 - Mathf.Clamp01(fist * 2.6f); him.reach = W(new Vector3(fx + .012f - .02f * back, Hy + .004f - .045f * back, .085f * back) + shake_); }      // 뺀 주먹은 자기 오른쪽 가슴 앞에. 가운데로 당기면 팔이 턱 밑에서 접힘
+            him.reachW = Mathf.MoveTowards(him.reachW, 1, dt * 5); him.reachW2 = Mathf.MoveTowards(him.reachW2, 0, dt * 5); Fingers(him, 1, -1, 1); him.Go(Hak.Sit(7 + 9 * Mathf.Clamp01(fist), .80f, .28f), 6, .85f); him.See(cam.transform.position);
         }
     }
 

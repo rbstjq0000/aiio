@@ -22,9 +22,18 @@ public class Yoyo : Noli
     {
         var t = yo[who]; t.gameObject.SetActive(true); bool held = rule.at == YoyoRule.At.Hand; var a = S(g) + Vector3.down * .004f; var b = S(rule.p); t.localPosition = b; float weak = rule.at == YoyoRule.At.Sleep ? Mathf.InverseLerp(1.5f, .2f, rule.spin) : 0; t.localRotation = Quaternion.Euler(weak * 15 * Mathf.Sin(Time.time * 15), weak * 11 * Mathf.Sin(Time.time * 11 + 1), 0) * Quaternion.AngleAxis(rule.turn * -Sg, Vector3.forward) * Quaternion.FromToRotation(Vector3.up, Vector3.forward);
         if (held) cord.Hide(); else { float sag = Mathf.Max(0, rule.L - (a - b).magnitude) * .55f; for (int i = 0; i < line.Length; i++) { float u = i / (line.Length - 1f); line[i] = Vector3.Lerp(a, b, u) + (Vector3.down * sag + Vector3.forward * sag * .3f * Mathf.Sin(u * 9)) * (4 * u * (1 - u)); } cord.Draw(line, i => .0017f); }
-        open = Mathf.MoveTowards(open, held ? 0 : 1, Time.deltaTime * 9); if (who == 0) son.Palm(W(S(g) + Vector3.up * (.044f + .004f * open)), stage.TransformDirection(new Vector3(1, .10f, 0)), stage.TransformDirection(new Vector3(-.10f, 1, 0)), Son.Pose.Mix(Son.Grab, Son.Cup, open)); else { him.reachW = Mathf.MoveTowards(him.reachW, 1, Time.deltaTime * 5); him.reach = W(S(g) + Vector3.up * .035f); }
+        open = Mathf.MoveTowards(open, held ? 0 : 1, Time.deltaTime * 9); if (who == 0) son.Palm(W(S(g) + Vector3.up * (.044f + .004f * open)), stage.TransformDirection(new Vector3(1, .10f, 0)), stage.TransformDirection(new Vector3(-.10f, 1, 0)), Son.Pose.Mix(Son.Grab, Son.Cup, open)); else { him.reachW = Mathf.MoveTowards(him.reachW, 1, Time.deltaTime * 5); Jwigi(1 - open); }
         bool on_ = rule.at == YoyoRule.At.Sleep || rule.at == YoyoRule.At.Up; Hum(Whirr, on_ ? (who == 0 ? .30f : .16f) * Mathf.Clamp01(.35f + rule.spin * .2f) : 0, .55f + .17f * rule.spin);
     }
+
+    // 덕배 손. 들고 있을 땐 요요를 손바닥에 대고 손가락으로 감싸고, 던지면 줄이 손끝에서 나감
+    Momjit mj; Vector3 bn = Vector3.forward; static readonly Vector3 Bon = new Vector3(-.62f, .10f, .78f).normalized;
+    void Jwigi(float w)
+    {
+        if (!mj) mj = him.GetComponentInChildren<Momjit>(); var q = him.transform; var n = him.folk.palm ? -him.folk.palm.right : q.rotation * Bon; bn = Vector3.Slerp(bn, n, 1 - Mathf.Exp(-14 * Time.deltaTime)).normalized; float ax = Mathf.Abs(Vector3.Dot(bn, stage.forward)), r = (.049f * Mathf.Sqrt(1 - ax * ax) + .032f * ax) + .018f;
+        him.reach = W(S(g)) + Vector3.Lerp(Vector3.up * .045f, Vector3.up * .012f - bn * r, w * w * (3 - 2 * w)); if (mj) { mj.Son[0] = Bon; mj.SonW[0] = w; mj.Want[0] = w > .5f ? .55f : Momjit.Auto; }
+    }
+    void Nota() { if (!mj) return; mj.SonW[0] = 0; mj.Want[0] = Momjit.Auto; }
 
     // ── 손 ── 마우스가 간 만큼 그대로. 줄이 팽팽하면 끌려가 있고 위로 갈 때 덜 감
     bool grip, gripWas; float seenT, toss = -1, tossSide;
@@ -59,7 +68,7 @@ public class Yoyo : Noli
     }
     float Aim_(float k) => trick == 0 ? Mathf.Round(Mathf.Lerp(2, 5, k) + Bell() * .6f) : trick == 1 ? Mathf.Lerp(1.4f, 4.4f, k) + Bell() * .3f : trick == 2 ? Mathf.Lerp(.18f, .75f, k) + Bell() * .05f : Mathf.Max(1, Mathf.Round(Mathf.Lerp(1, 4, k) + Bell() * .5f)) + .05f;
     void See(int w, float sec) { if (w == 0 && trick == 3) cam.To(new Vector3(-.74f, .95f, .05f), new Vector3(-.10f, .74f, -.05f), 78, sec, .1f); else if (w == 0) cam.To(new Vector3(-.70f, .97f, .02f), new Vector3(-.37f, .43f, -.05f), 58, sec, .1f); else cam.To(new Vector3(-.62f, .90f, -.36f), new Vector3(.46f, trick == 3 ? .74f : .60f, -.02f), trick == 3 ? 62 : 58, sec); }
-    void Off() { foreach (var t in yo) t.gameObject.SetActive(false); cord.Hide(); son.Hide(); Hush(); }
+    void Off() { Nota(); foreach (var t in yo) t.gameObject.SetActive(false); cord.Hide(); son.Hide(); Hush(); }
     // 한 번 주고받을 때마다 말하면 시끄러우니 가끔만
     void Mal(int w, string when, float p) { if (Random.value < p) Malhae(w, when, true); }
     void Tag_() { string s = leads ? null : Say_(need); hud.Tag(Name_[trick], s); tagWas = s; }
@@ -89,7 +98,7 @@ public class Yoyo : Noli
             }
             pace = 1; if (bad != null) break; if (trick == 0) { done++; Thud(.03f); if (leads || done < need) { hud.Big(done.ToString(), .5f); if (done >= 9) { ok = true; break; } continue; } } ok = true; break;
         }
-        talk.Hint(); now = ""; phase = w + "끝"; if (ok) { if (!leads) { Snd("yay", .45f, 1.1f); if (w == 1) { him.Face(2); Mal(1, "따라함", .5f); } else if (Random.value < .2f) Mal(0, "잘함", 1); else Mal(1, "남잘함", .6f); } } else { Snd("aww", .35f, 1.1f); if (w == 1) { him.Face(4); Mal(1, "아까움", .8f); } else if (Random.value < .2f) Mal(0, "아까움", 1); else if (bad != null) Mal(1, bad, .75f); }
+        talk.Hint(); now = ""; if (w == 1 && rule.at != YoyoRule.At.Hand) Nota(); phase = w + "끝"; if (ok) { if (!leads) { Snd("yay", .45f, 1.1f); if (w == 1) { him.Face(2); Mal(1, "따라함", .5f); } else if (Random.value < .2f) Mal(0, "잘함", 1); else Mal(1, "남잘함", .6f); } } else { Snd("aww", .35f, 1.1f); if (w == 1) { him.Face(4); Mal(1, "아까움", .8f); } else if (Random.value < .2f) Mal(0, "아까움", 1); else if (bad != null) Mal(1, bad, .75f); }
         for (float x = 0; x < .9f; x += Time.deltaTime) { Read(Time.deltaTime, 1); Run(Time.deltaTime); yield return null; } him.Face(0);
     }
     protected override void Wipe() { StopAllCoroutines(); pace = 1; now = ""; Off(); hud.Tag(); him.reachW = 0; }
