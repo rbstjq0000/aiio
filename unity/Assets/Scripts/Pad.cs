@@ -18,7 +18,9 @@ public static class Pad
     // 마우스가 주는 값은 윈도우 포인터 속도를 안 거친 날것이라, 사람마다 바탕화면에서 쓰던 빠르기랑 다르게 느껴짐. 그래서 윈도우 설정을 읽어서 곱함. 손은 그 화살표의 8할
     static float win = -1; static float Win { get { if (win < 0) { win = 1; if (Boot.Test) win = 1.25f; else try { int v = 10; if (SystemParametersInfo(0x70, 0, ref v, 0)) win = v <= 2 ? v / 32f : v <= 10 ? (v - 2) / 8f : 1 + (v - 10) / 4f; } catch { } } return win; } }
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SystemParametersInfo(uint a, uint b, ref int c, uint d);
-    static Vector2 Slide() { used = Time.frameCount; var m = M; if (m != null && m.leftButton.isPressed) { jab = true; jabT = Real.Now + .1f; } return m == null || Peek ? Vector2.zero : m.delta.ReadValue() * (.00040f * .8f * Win * hand); }
+    static Vector2 Slide() { used = Time.frameCount; var m = M; if (m != null && m.leftButton.isPressed) { jab = true; jabT = Real.Now + .1f; } return m == null || Peek ? Vector2.zero : m.delta.ReadValue() * (.00040f * .8f * Win * hand) + Nolram; }
+    // 깜짝 놀라서 손이 튐. 구경꾼이 손뼉으로 놀래켰을 때(DongJang.cs)
+    static float nollaE, nollaS; static int nollaN; public static void Nolla(float sec) { nollaS = sec; nollaE = Real.Now + sec; nollaN = Random.Range(0, 1000); } static Vector2 Nolram { get { float u = (nollaE - Real.Now) / Mathf.Max(.01f, nollaS); if (u <= 0) return Vector2.zero; float t = Real.Now * 34 + nollaN; return new Vector2(Mathf.Sin(t), Mathf.Cos(t * 1.3f)) * (1.7f * u * Mathf.Min(.05f, Real.Dt)); } }
     // 둘러본 만큼(도). x는 오른쪽, y는 아래
     public static Vector2 Look(float dt) { var m = M; var v = LookStick(dt); if (m != null && (Cursor.lockState == CursorLockMode.Locked || Boot.Test)) { var q = m.delta.ReadValue(); v += new Vector2(q.x, -q.y * .85f) * (.052f * Win * look); } if (flip) v.y = -v.y; return v; }
     public static Vector2 LookStick(float dt) { var g = P; if (g == null) return Vector2.zero; var v = g.rightStick.ReadValue(); return new Vector2(v.x * 150, -v.y * 95) * (dt * look); }

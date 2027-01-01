@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 // 편지: 76 지금 보이는 것 다, 77 모양이랑 재질(0 모르는 것 묻기, 1 모양, 2 재질, 3 바뀐 점 자리), 78 소리, 79 튀는 것, 80 그네랑 뺑뺑이(DongGi.cs)
 public static class Bichum
 {
-    const int Maks = 70; public const float Sai = 1 / 15f; static readonly HashSet<string> An = new HashSet<string> { "굴러다니는 것", "남의 물건", "남의 물풍선", "쪽지", "머리띠", "동그라미", "출발선", "순위 칠판", "전선", "그네", "dol", "101호 문" };      // 벌써 따로 보내는 것
+    const int Maks = 70; public const float Sai = 1 / 15f; static readonly HashSet<string> An = new HashSet<string> { "굴러다니는 것", "남의 물건", "남의 물풍선", "쪽지", "머리띠", "동그라미", "출발선", "순위 칠판", "전선", "그네", "dol", "101호 문", "우유 폭탄", "우유 자국", "개평" };      // 벌써 따로 보내는 것
     public static readonly HashSet<Renderer> namGa = new HashSet<Renderer>();      // 친구가 움직이는 중인 맵 물건. 도로 보내지 않게
     class Won { public int key; public Transform t; public Vector3 p, s; public Quaternion q; public bool bo; }
     class Na_ { public int key; public Renderer r; public MeshFilter f; public LineRenderer l; public Transform t; }
@@ -37,6 +37,7 @@ public static class Bichum
         Sfx.nae = (a, s, v, p) => { if (!hane || bateun || !Jeonseon.Itda || Jeonseon.Saram.Count == 0 || !Iyagi.me || v < .02f || (a.transform.position - Iyagi.me.transform.position).sqrMagnitude > 20 && a != Iyagi.one.boy.ear) return; float t = Time.unscaledTime; if (t - soriT > 1) { soriT = t; soriN = 0; } if (++soriN > 14) return; Jeonseon.Bonae(78, w => { w.Write(s); w.Write((byte)Mathf.Clamp(v * 200, 0, 255)); w.Write((byte)Mathf.Clamp(p * 80, 0, 255)); }); };
         Ch.ppurim = (p, v, sp, n, z, l, c, f) => { if (!hane || bateun || !Jeonseon.Itda || Jeonseon.Saram.Count == 0) return; float t = Time.unscaledTime; if (t - ppuT > 1) { ppuT = t; ppuN = 0; } if (++ppuN > 24) return; var q = (Color32)c; Jeonseon.Bonae(79, w => { w.Sseu(p); w.Sseu(v); w.Write(sp); w.Write((byte)Mathf.Min(n, 255)); w.Write(z); w.Write(l); w.Write(q.r); w.Write(q.g); w.Write(q.b); w.Write(q.a); w.Write(f); }); };
     }
+    /* 모든 창에서 저마다 내는 소리랑 튀는 것. 친구한테 또 안 보냄 */ public static void Honja(System.Action f) { bool w = bateun; bateun = true; try { f(); } finally { bateun = w; } }
     static bool bateun; static float soriT, ppuT; static int soriN, ppuN;      // bateun은 남의 것을 틀어 주는 중. 도로 보내지 않게
     static NamGeot Of(int id) { var b = Iyagi.NamB(id); if (!b || b == Iyagi.me) return null; var g = b.GetComponent<NamGeot>(); if (!g) { g = b.gameObject.AddComponent<NamGeot>(); g.Sijak(id, b); } return g; }
 

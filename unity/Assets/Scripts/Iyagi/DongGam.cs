@@ -29,7 +29,7 @@ public partial class Iyagi
             case 3: GamTteu.Tteu(ui.root, b, GamI[beon], GamSaek[beon], 2.6f); Sfx.Play(b.ear, "pop", .22f, 1.25f); if (b.jit && !b.Tago) b.jit.Bump(Vector3.up, .12f); break;
         }
         if (b == me && mu == 0 && beon == (int)Gm.Ssil) StartCoroutine(After(.8f, JjokTeol)); if (b == me && MulBo_ && (mu == 3 || mu == 0 && beon == 7)) Jeonseon.Bonae(33, w => w.Write((byte)beon));
-        StartCoroutine(DnGamBan(b, mu, beon));
+        if (b == me && MulBo_ && mu == 0 && !gamKang) Jeonseon.Bonae(82, w => w.Write((byte)beon));      /* 곁에 있는 애가 따라 할 수 있게 */ StartCoroutine(DnGamBan(b, mu, beon));
     }
 
     // 얼굴. 잠깐 바꿨다가 제 얼굴로. 내 얼굴은 화면에 보이게 돌아섬(옆에 애가 있으면 그쪽으로 조금)

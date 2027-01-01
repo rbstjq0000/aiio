@@ -29,6 +29,9 @@ Shader "Makcha/Cartoon"
         _Flush ("얼굴 빨개짐", Range(0,1)) = 0
         _Powder ("얼굴에 묻은 밀가루", Range(0,1)) = 0
         _Ga ("비침", Range(0,1)) = 0
+        [HideInInspector] _UyuA ("", Vector) = (0,0,0,0)
+        [HideInInspector] _UyuB ("", Vector) = (0,1,0,0)
+        [HideInInspector] _UyuC ("", Vector) = (0,0,1,0)
         [Toggle(_CROWD)] _Crowd ("응원석", Float) = 0
         [HideInInspector] _Dari0 ("", Vector) = (0,0,0,0)
         [HideInInspector] _Dari1 ("", Vector) = (0,0,0,0)
@@ -59,7 +62,7 @@ Shader "Makcha/Cartoon"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShadeMap); TEXTURE2D(_FaceMap); SAMPLER(sampler_FaceMap); TEXTURE2D(_BlinkMap); TEXTURE2D(_PaintMap); TEXTURE2D(_OtM); TEXTURE2D(_OtP); SAMPLER(sampler_OtM);
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd, _Ga; float4 _Dari0, _Dari1, _DariD0, _DariD1, _DariN0, _DariN1, _MadiA0, _MadiA1, _MadiA2, _MadiA3, _MadiD0, _MadiD1, _MadiD2, _MadiD3, _MadiN0, _MadiN1, _MadiN2, _MadiN3, _Jeop; half4 _OtA, _OtB, _OtC, _OtH; float _OtHb;      // 허벅지 둘(Otjarak): 엉덩이 자리랑 든 정도, 뻗은 쪽이랑 길이, 윗면이 보는 쪽이랑 사람 크기
+            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd, _Ga; float4 _Dari0, _Dari1, _DariD0, _DariD1, _DariN0, _DariN1, _MadiA0, _MadiA1, _MadiA2, _MadiA3, _MadiD0, _MadiD1, _MadiD2, _MadiD3, _MadiN0, _MadiN1, _MadiN2, _MadiN3, _Jeop; half4 _OtA, _OtB, _OtC, _OtH; float _OtHb; float4 _UyuA, _UyuB, _UyuC;      // 허벅지 둘(Otjarak): 엉덩이 자리랑 든 정도, 뻗은 쪽이랑 길이, 윗면이 보는 쪽이랑 사람 크기
         CBUFFER_END
         // 온 장면에 같이 쓰는 것. ChJip이 넣음. _Wind 머리 한가운데랑 세기, _WindDir 바람 쪽이랑 시간. _Dark 곱하는 색이랑 정도, _Torch 손전등 자리랑 세기, _TorchDir 비추는 쪽이랑 좁은 정도
         float4 _Wind, _WindDir, _Dark, _Torch, _TorchDir; float _Flat, _OtKkeum;      // _Flat 흐린 날. 해 그늘 대신 위가 밝고 아래가 살짝 어둡게
@@ -187,6 +190,15 @@ Shader "Makcha/Cartoon"
             // 화면에 마지막으로 입히는 밝기(+.5)·대비(14)·필름 색(ACES)을 거꾸로 풀어 둠. 그래야 그린 색이 그대로 나옴. BuildSuper.Post()를 바꾸면 여기도 맞출 것
             float3 Film(float3 y) { y = max(lerp(dot(y, float3(.2126, .7152, .0722)).xxx, y, _Vivid), 0); y = min(pow(max(y, 1e-4), .75), .945); float3 a = 2.51 - 2.43 * y, b = .03 - .59 * y; float3 x = (sqrt(b * b + .56 * a * y) - b) / (2 * a) * _Gain; return .18 * pow(max(x, 1e-5) / .18, 1 / 1.14) / 1.414; }
 
+            // 우유 뒤집어쓴 것(DongUyu.cs). _UyuA 머리뼈 자리랑 얼마나, _UyuB 머리 위쪽, _UyuC 머리 앞쪽. 머리는 정수리부터 줄줄 흐르고 몸은 방울방울. x 우유, y 우유 둘레 그늘
+            half2 Uyu(float3 w, float2 uv)
+            {
+                float k = saturate(_UyuA.w), d; float3 q = w - _UyuA.xyz; float h = dot(q, _UyuB.xyz); float3 f = q - _UyuB.xyz * h;
+                if (h > .015) { float a = atan2(dot(f, cross(_UyuB.xyz, _UyuC.xyz)), dot(f, _UyuC.xyz)) * 1.7507, c = floor(a), u = abs(frac(a) - .5) * 2, s = frac(sin(c * 12.99 + 3.1) * 437.5) * (abs(c + .5) < 1 ? .35 : 1); d = h - (.225 - k * lerp(.050, .165, s) * sqrt(saturate(1 - u * u * 1.25)) - k * .030); }
+                else { float2 g = uv * 21; float2 c = floor(g); d = -1; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { float2 o = c + float2(x, y); float3 s = frac(sin(float3(dot(o, float2(127.1, 311.7)), dot(o, float2(269.5, 183.3)), dot(o, float2(419.2, 371.9)))) * 43758.5); d = max(d, (s.z > .42 ? s.z * .92 : .16) * k * saturate(1.25 + h * .9) - length((o + s.xy - g) * (.85 + .3 * s.yx))); } float e2 = max(fwidth(d), 1e-5); return half2(smoothstep(-e2 * .5, e2 * .5, d), smoothstep(-.09 - e2, -.05, d)); }
+                float e = max(fwidth(d), 1e-5); e = min(e, .006); return half2(smoothstep(-e * .5, e * .5, d), smoothstep(-.007 - e, -.003, d));
+            }
+
             half4 frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
                 Bium(i.p); half3 lit = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy).rgb, shade = SAMPLE_TEXTURE2D(_ShadeMap, sampler_BaseMap, i.uv.xy).rgb;
@@ -202,6 +214,7 @@ Shader "Makcha/Cartoon"
                 if (_Paint > .5) { half4 q = SAMPLE_TEXTURE2D(_PaintMap, sampler_FaceMap, i.uv.zw); q.a *= step(.001, i.uv.z); lit = lerp(lit, q.rgb, q.a); shade = lerp(shade, q.rgb * _FaceShade.rgb, q.a); }
                 { half r = _Flush * step(.001, i.uv.z) * smoothstep(1.02, .45, i.uv.w); lit *= lerp(half3(1, 1, 1), half3(1.02, .66, .60), r); shade *= lerp(half3(1, 1, 1), half3(1.02, .66, .62), r); }
                 if (_Powder > 0) { half2 q = i.uv.zw; half b = frac(sin(dot(floor(q * 46), half2(12.99, 78.23))) * 43758.5), r = step(.001, i.uv.z) * smoothstep(1.02 - .62 * _Powder, .86 - .72 * _Powder, distance(q, half2(.5, .30)) * 1.25 + (b - .5) * .16) * saturate(_Powder * 1.6); lit = lerp(lit, half3(.99, .98, .96), r * .93); shade = lerp(shade, half3(.86, .83, .88), r * .93); }
+                if (_UyuA.w > .01) { half2 u = Uyu(i.w, i.uv.xy); lit = lerp(lerp(lit, half3(.66, .68, .78), u.y), half3(1, .995, .965), u.x); shade = lerp(lerp(shade, half3(.52, .52, .64), u.y), half3(.84, .84, .92), u.x); }
                 float3 n = normalize(i.n); if (!front && i.k.x > .2) n = -n;
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w), i.w, half4(1, 1, 1, 1), true, false);
                 half x = saturate(dot(n, l.direction)) * smoothstep(.25, .75, l.shadowAttenuation), e = max(.012, fwidth(x) * .7);
