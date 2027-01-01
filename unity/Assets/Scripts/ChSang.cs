@@ -5,17 +5,20 @@ using UnityEngine;
 // 상가랑 문방구 앞에 있는 추억. 슈퍼 과자 진열대, 문방구 문 앞 콩알탄 상자, 종이 뽑기판. 사서 노는 건 Meok(MeokMun, MeokGwa)
 public static class ChSang
 {
-    public static void Lay(Toucher t) { Ch.Put<Dolju>("주먹 기계", Ch.V(9.92f, -.50f), Ch.V(9.92f, -1.62f), .72f, 1.5f); Ch.Put<Jinyeol>("과자 고르기", Ch.V(-1.62f, -.42f), Ch.V(-1.62f, -1.03f), .66f, 1.52f); }
+    public static readonly Vector3 MunJari = new Vector3(-33, 0, 2.6f);      // 거리(Sangga)에서 문방구가 옮겨 간 만큼
+    static Vector3 O; static Vector3 V(float x, float y, float z = 0) => Ch.V(x, y, z) + O;
+    public static void Geori(Toucher t) { O = Vector3.zero; Lay(t); O = MunJari; Mun(t); FollowCam.gari.Add(new Bounds(V(.05f, -1.02f, 1.55f), new Vector3(7.3f, 1.35f, .20f))); O = Vector3.zero; }
+    public static void Lay(Toucher t) { Ch.Put<Dolju>("주먹 기계", V(9.92f, -.50f), V(9.92f, -1.62f), .72f, 1.5f); Ch.Put<Jinyeol>("과자 고르기", V(-1.62f, -.42f), V(-1.62f, -1.03f), .66f, 1.52f); }
     public static void Mun(Toucher t)
     {
-        Ch.Put<Ppopgi>("종이 뽑기", Ch.V(-3.80f, -.030f, .93f), Ch.V(-3.80f, -.40f), .62f, .52f);
-        Ch.Put<Sangja>("콩알탄이랑 비눗방울", Ch.V(.30f, -.66f), Ch.V(.17f, -1.09f), .62f, .80f);
-        Ch.Put<Sangja>("낙하산이랑 용수철", Ch.V(3.12f, -.74f), Ch.V(2.99f, -1.17f), .62f, .80f).set = 1;
-        Ch.Put<Sangja>("조립 로보", Ch.V(3.92f, -.80f), Ch.V(3.92f, -1.22f), .62f, .80f).set = 2;
-        Ch.Put<Sangja>("요요랑 딱딱이", Ch.V(2.06f, -.74f), Ch.V(1.95f, -1.17f), .60f, .80f).set = 3;
-        Ch.Put<Sangja>("태엽 병아리랑 독수리", Ch.V(-.42f, -.80f), Ch.V(-.50f, -1.23f), .60f, .80f).set = 4;
-        Ch.Put<Chukgu>("축구 물건", Ch.V(6.28f, -.40f), Ch.V(6.28f, -.94f), .66f, .72f);
-        Ch.Put<Mokma>("말 타기", Ch.V(4.62f, -.84f), Ch.V(4.93f, -1.80f), .75f, 1.15f);
+        Ch.Put<Ppopgi>("종이 뽑기", V(-3.80f, -.030f, .93f), V(-3.80f, -.40f), .62f, .52f);
+        Ch.Put<Sangja>("콩알탄이랑 비눗방울", V(.30f, -.66f), V(.17f, -1.09f), .62f, .80f);
+        Ch.Put<Sangja>("낙하산이랑 용수철", V(3.12f, -.74f), V(2.99f, -1.17f), .62f, .80f).set = 1;
+        Ch.Put<Sangja>("조립 로보", V(3.92f, -.80f), V(3.92f, -1.22f), .62f, .80f).set = 2;
+        Ch.Put<Sangja>("요요랑 딱딱이", V(2.06f, -.74f), V(1.95f, -1.17f), .60f, .80f).set = 3;
+        Ch.Put<Sangja>("태엽 병아리랑 독수리", V(-.42f, -.80f), V(-.50f, -1.23f), .60f, .80f).set = 4;
+        Ch.Put<Chukgu>("축구 물건", V(6.28f, -.40f), V(6.28f, -.94f), .66f, .72f);
+        Ch.Put<Mokma>("말 타기", V(4.62f, -.84f), V(4.93f, -1.80f), .75f, 1.15f);
     }
 }
 

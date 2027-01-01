@@ -21,13 +21,20 @@ public partial class Iyagi
             N(A, "Nol", 4, "Dak", "dak", "닭싸움"); N(A, "Nol", 2, "Cha", "cha", "승부차기"); N(A, "Nol", 4, "Myeong", "myeong", "명장면 따라 하기"); N(A, "Nol", 2, "Bi", "bi", "종이비행기"); N(A, "Nol", 2, "Yoyo", "yoyo", "요요"); N(A, "Nol", 2, "Morae", "morae", "모래 뺏기");
             N(B, "Un", 4, "Gwaja", "gwaja", "과자 따먹기", true, "과자"); N(B, "Un", 4, "Bak", "bak", "박 터뜨리기", true, "박"); N(B, "Un", 4, "Ieo", "ieo", "이어달리기", true, "이어"); N(B, "Un", 4, "Juldari", "juldari", "줄다리기"); N(B, "Un", 4, "Keungong", "keungong", "큰 공 굴리기"); N(B, "Un", 4, "Igak", "igak", "이인삼각"); N(B, "Un", 4, "Jangae", "jangae", "장애물 달리기"); N(B, "Un", 4, "Sonnim", "sonnim", "손님 찾기", true, "엄마 찾기"); N(B, "Un", 4, "Gima", "gima", "기마전"); N(B, "Un", 4, "Eungwon", "eungwon", "응원 겨루기");
             N(C, "Gyo", 2, "Hak", "hak", "학종이 따먹기"); N(C, "Gyo", 2, "Jiu", "jiu", "지우개 따먹기"); N(C, "Gyo", 2, "Gong", "gonggi", "공기놀이"); N(C, "Gyo", 2, "Kkeun", "kkeun", "끈끈이 손"); N(C, "Gyo", 2, "Kadeu", "kadeu", "카드 대결"); N(C, "Gyo", 2, "Omok", "omok", "공책 오목"); N(C, "Gyo", 2, "Chuk", "chuk", "손가락 축구"); N(C, "Gyo", 2, "Ssal", "ssal", "쌀보리"); N(C, "Gyo", 2, "Milchi", "milchi", "손바닥 밀치기"); N(C, "Gyo", 2, "Uteum", "uteum", "웃음 참기"); N(C, "Gyo", 1, "Gongchaek", "gongchaek", "공책 RPG", false);
-            N(D, "Super", 2, "Ddak", "ddak", "딱지치기", true, "딱지"); N(D, "Mun", 2, "Gomu", "gomu", "고무 딱지", true, "고무 딱지"); N(D, "Mun", 2, "Paeng", "paeng", "팽이 싸움"); N(D, "Mun", 2, "Mini", "mini", "미니카 경주"); N(D, "Super", 2, "Alkka", "alkka", "알까기"); N(D, "Mun", 2, "Dalgo", "dalgona", "달고나 떼기"); N(D, "Mun", 1, "Muk", "muk", "묵찌빠 기계", false); N(D, "Mun", 1, "Ppop", "ppop", "뽑기 기계", false, "뽑기"); N(D, "Super", 1, "Dolju", "dolju", "주먹 기계", false);
+            N(D, "Super", 2, "Ddak", "ddak", "딱지치기", true, "딱지"); N(D, "Mun", 2, "Gomu", "gomu", "고무 딱지", true, "고무 딱지"); N(D, "Mun", 2, "Paeng", "paeng", "팽이 싸움"); N(D, "Mun", 2, "Mini", "mini", "미니카 경주"); N(D, "Super", 2, "Alkka", "alkka", "알까기"); N(D, "Mun", 2, "Dalgo", "dalgona", "달고나 떼기"); N(D, "Mun", 1, "Muk", "muk", "묵찌빠 기계", false); N(D, "Mun", 1, "Ppop", "ppop", "뽑기 기계", false, "뽑기"); N(D, "Super", 1, "Dolju", "dolju", "주먹 기계", false); N(D, "Super", 4, "EolSul", "eolsul", "술래잡기"); N(D, "Super", 4, "EolGyeong", "eolgyeong", "경찰과 도둑"); N(D, "Super", 4, "EolGeori", "eolgeori", "얼음땡", false);
             N(E, "Geori", 4, "Hamseong", "hamseong", "거리응원"); N(E, "Geori", 4, "Gicha", "gicha", "기차놀이"); N(E, "Geori", 2, "Bolgrim", "bolgrim", "얼굴에 그림", false);
             N(F, "Oh", 1, "별똥대", "byeol", "별똥대", false, "PanByeol"); N(F, "Oh", 1, "주먹", "jumeok", "무쇠주먹", false, "PanJu"); N(F, "Oh", 1, "방울", "bangul", "통통방울", false, "PanBang"); N(F, "Oh", 1, "질주", "jilju", "번개질주", false, "PanCha"); N(F, "Oh", 1, "Dudeoji", "dudeoji", "두더지 잡기", false); N(F, "Oh", 1, "Balpan", "balpan", "콩콩 스텝", false); N(F, "Oh", 1, "Noraebang", "norae", "노래방", false); N(F, "Oh", 1, "Inhyung", "inhyung", "인형 뽑기", false); N(F, "Jip", 1, "Geim", "geim", "집 게임기", false);
             N(G, "Dan", 1, "Bangbang", "bangbang", "방방", false); N(G, "Dan", 1, "Kikbo", "kikbo", "킥보드", false); N(G, "Dan", 1, "Inra", "inra", "인라인", false); N(G, "Jip", 1, "Deung", "deung", "아빠 등 밟기", false, "등");
             var l = new List<int> { 20, 11, 12, 21 }; l.AddRange(global::Jangnan.Sae_); foreach (int k in l) noriDa.Add(new Nori1 { jang = G, name = Purse.Names[k], img = "", cls = "", sc = "Nol", ka = Purse.Names[k], jong = 1, mul = k });
             return noriDa;
         }
+    }
+
+    static void Geori_()
+    {
+#if EOL
+        if (Application.CanStreamedLevelBeLoaded("Sangga")) { EolPan.goteo = "거리"; EolPan.jangmyeon = "Sangga"; }      // 잡기 놀이 셋은 문방구랑 상가를 이은 거리에서
+#endif
     }
 
     // ── 한 판 ── 장면을 열고 놀고 까맣게. 이긴 것은 변수 이김, 비김, 등수
@@ -41,6 +48,7 @@ public partial class Iyagi
         global::Gongchaek.da = x.cls == "Gongchaek" && !pati;      // 파티 말고는 레벨이랑 상점까지 있는 긴 판
         if (x.mul >= 0) { global::Jangnan.only = x.mul; yield return JangN(); global::Jangnan.only = -1; }
         else if (x.cls == "EolPan") { yield return Eol_("놀이터"); Set("이김", N("덕배술래")); }
+        else if (x.cls is "EolSul" or "EolGyeong" or "EolGeori") { Geori_(); yield return Japgi_(x.cls == "EolSul" ? "술래잡기" : x.cls == "EolGyeong" ? "경도" : ""); if (x.cls == "EolGyeong") Set("등수", 0); }
         else if (x.cls == "Ddak") { yield return Go("Super", -2.6f, 3.7f, 150); if (foe != "" && foe != "덕배") Come(new[] { foe, "-1.4", "3.4", "210" }); yield return Ddakji(foe == "" ? "덕배" : foe); }
         else if (x.cls == "Gomu") { yield return Go("Mun", 0, 2, 180); var d = Nol<Ddak>(q => q.rubber); if (d) { int a = Random.Range(0, 4), b = (a + Random.Range(1, 4)) % 4; int P(int i) => i < 2 ? i + 6 : i + 7; d.mine_ = new Card(P(a), 0) { hue = Random.Range(0, 7) }; d.his_ = new Card(P(b), 0) { hue = Random.Range(0, 7) }; } yield return Nol_(d, foe == "" ? "덕배" : foe); }
         else if (x.cls == "Ppop") yield return PpopN(); else if (x.cls == "Deung") yield return DeungN();
@@ -67,7 +75,7 @@ public partial class Iyagi
     // 이야기를 새로 켤 때(멈춤 창의 "첫 화면", 불러오기). 하다 만 것 치우기
     public static void CheotKkeum() {
 #if EOL
-        DnKkeum();
+        DnKkeum(); EolPan.NoriKkeum();
 #endif
         Ttaro(false); NolTeo.gaman = Undong.series = global::Gongchaek.da = false; Sonnim.mom = null; Meomchum.maus = false; Garim.kkeo = false; Meok.robot = false; global::Jangnan.only = -1; }
 

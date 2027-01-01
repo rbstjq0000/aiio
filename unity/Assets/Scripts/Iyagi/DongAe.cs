@@ -14,7 +14,7 @@ public partial class Iyagi
     // 말. 나랑 가까울 때만, 같은 애가 너무 자주 안 하게. must가 1이면 꼭
     bool DnMal(Ae a, string ttae, float must = 0, string nugu = null, int kind = 0)
     {
-        if (!a.b || Ground(a.b.transform.position - me.transform.position).magnitude > 9 || must < 1 && (a.malT > 0 || dnMalT > 0 || Random.value > Mathf.Max(must, .35f))) return false; var s = Malssi.Neo(Malssi.Get(a.s.who, ttae, "Dongne"), nugu); if (s == "" || s == a.malS && must < 1) return false; a.malS = s; a.malT = Random.Range(9f, 18f); dnMalT = 2.2f; DnMalhae(a.b, s, kind); return true;
+        if (!a.b || !me || Ground(a.b.transform.position - me.transform.position).magnitude > 9 || must < 1 && (a.malT > 0 || dnMalT > 0 || Random.value > Mathf.Max(must, .35f))) return false; var s = Malssi.Neo(Malssi.Get(a.s.who, ttae, "Dongne"), nugu); if (s == "" || s == a.malS && must < 1) return false; a.malS = s; a.malT = Random.Range(9f, 18f); dnMalT = 2.2f; DnMalhae(a.b, s, kind); return true;
     }
     void DnMalhae(Baeu b, string s, int kind = 0) { b.Say(s, .22f); ui.Tell(b.head, s, kind, Read(s) + .5f, ""); }
 

@@ -46,7 +46,7 @@ public class NolAe
         bool c = Mathf.Repeat(tick, .5f) < .12f; switch (t.tam)
         {
             case Ttwigi.TamWi w: { float far = w.w.Edge(At, out _, out var n); return N(-n, false, far < .30f && c); }
-            case Ttwigi.TamKkok k: return N(-k.Fw); case Ttwigi.TamByeok y: return N(y.y.n); case Ttwigi.TamOlla: case Ttwigi.TamGureugi: case Ttwigi.TamNeom: return N(); case Ttwigi.TamTagi: case Ttwigi.TamEop: return N(default, false, false, c); case Ttwigi.TamGeune g: return g.Dol ? N(default, false, false, c) : N(default, false, true); case Ttwigi.TamDeung: case Ttwigi.TamDul: return N(default, false, true); case Ttwigi.TamBong: return N(default, false, true); default: return N(default, false, c);
+            case Ttwigi.TamKkok k: return N(-k.Fw); case Ttwigi.TamByeok y: return N(y.y.n); case Ttwigi.TamOlla: case Ttwigi.TamGureugi: case Ttwigi.TamNeom: case Ttwigi.TamNan: case Ttwigi.TamDam: return N(); case Ttwigi.TamTagi: case Ttwigi.TamEop: return N(default, false, false, c); case Ttwigi.TamGeune g: return g.Dol ? N(default, false, false, c) : N(default, false, true); case Ttwigi.TamDeung: case Ttwigi.TamDul: return N(default, false, true); case Ttwigi.TamBong: return N(default, false, true); default: return N(default, false, c);
         }
     }
 
@@ -115,6 +115,7 @@ public class NolAe
             } });
         }
         foreach (var l in Gigu.lows) if (l.w > l.d && l.h < .46f) foreach (float s in new[] { -1f, 1f }) { if (l.at.z + s * -2.0f is var z0 && Mathf.Abs(z0) > 7.1f || Mathf.Abs(l.at.z + s * 1.4f) > 7.2f) continue; Add(new Il { n = "넘기", w = .6f, at = a => new Vector3(l.at.x + ((a.id & 3) - 1.5f) * l.w * .22f, 0, l.at.z - s * 1.9f), yaw = _ => s > 0 ? 0 : 180, f = (a, c) => { float d = (l.at.z - a.At.z) * s; if (c > 2 || d < -1.3f && a.t.tam == null) return null; return N(Vector3.forward * s, false, false, d < 1.05f && d > .3f); } }); }
+        foreach (var d in Gigu.dams) Add(new Il { n = "담 넘기", w = .7f, at = _ => d.at, yaw = _ => Yaw(d.n), f = (a, c) => { if (a.t.tam != null) return N(d.n); float q = Vector3.Dot(G(a.At - d.at), d.n); return q > 2.3f && a.t.ground || c > 4 ? null : N(d.n, false, false, q > .40f && q < 1.1f && Mathf.Repeat(c, .2f) < .1f); } });
         // 구경. 놀고 있는 애 옆에 서서 봄
         Add(new Il { n = "구경", room = 2, w = .5f, busy = a => a.Yeop() == null, at = a => { var q = a.Yeop(); return q == null ? a.At : Bikyeo(G(q.At) + G(a.At - q.At).normalized * 1.5f); }, yaw = a => { var q = a.Yeop(); return q == null ? 0 : Yaw(G(q.At - a.At)); }, mal = new[] { "나도 하자. 너 아까부터 했잖아.", "언제까지 탈 거야?", "내려와 봐, 나 진짜 한 번만." }, f = (a, c) => c > 3.5f + a.r * 3 ? null : N() });
     }

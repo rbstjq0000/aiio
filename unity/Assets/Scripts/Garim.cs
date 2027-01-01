@@ -45,6 +45,9 @@ public class Garim : MonoBehaviour
 #endif
             if (fc && fc.enabled) { if (fc.Mix < .35f && fc.target) { mode = 2; kot = .5f; var t = fc.target.position; float tall = Mathf.Max(.5f, fc.aim.y); bol.Add((t + Vector3.up * tall, .50f)); bol.Add((t + Vector3.up * tall * .55f, .40f)); foreach (var s in all) if (s.f && s.f.transform == fc.target) s.ju = true; } }
             else if (dc && dc.enabled && dc.keep.Count > 0) { mode = 3; for (int i = 0; i < dc.keep.Count && bol.Count < 8; i++) bol.Add((dc.keep[i], .20f)); }
+#if EOL
+            else if (EolPan.NaT is { } na && na) { mode = 4; kot = .45f; bol.Add((na.position + Vector3.up * 1.12f, .42f)); bol.Add((na.position + Vector3.up * .60f, .36f)); }      // 얼음땡, 술래잡기
+#endif
             // 떼로 뛰는 놀이처럼 따로 안 적어 둔 놀이는 주인공을 잡음
             else if (dc && dc.enabled) foreach (var d in duel) if (d && d.Nollim && d.cam == dc && d.me) { mode = 4; kot = .45f; foreach (var s in all) if (s.f && s.f.gameObject == d.me.gameObject) { s.ju = true; var h = s.f.HeadBone.position + Vector3.up * .06f; bol.Add((h, .30f)); bol.Add((Vector3.Lerp(d.me.transform.position, h, .55f), .24f)); } break; }
         }

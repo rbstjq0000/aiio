@@ -10,13 +10,13 @@ public static class Nun
     static string Out(string s) => $"Assets/Resources/Baeu/nun{s}.bytes";
     public static void Ready(bool force = false)
     {
-        foreach (var s in new[] { "Super", "Mun", "Gyo", "Nol", "Dan", "Jip", "Oh", "Pc", "Un", "Geori" }) { var p = $"Assets/Scenes/{s}.unity"; if (!File.Exists(p) || !force && File.Exists(Out(s)) && File.GetLastWriteTimeUtc(Out(s)) > File.GetLastWriteTimeUtc(p)) continue; One(s, p); } { const string f = "Assets/Resources/Eol/Nori.prefab"; if (force || !File.Exists(Out("Nori")) || File.GetLastWriteTimeUtc(Out("Nori")) < File.GetLastWriteTimeUtc(f)) One("Nori", f); } AssetDatabase.Refresh();
+        foreach (var s in new[] { "Super", "Mun", "Gyo", "Nol", "Dan", "Jip", "Oh", "Pc", "Un", "Geori", "Sangga" }) { var p = $"Assets/Scenes/{s}.unity"; if (!File.Exists(p) || !force && File.Exists(Out(s)) && File.GetLastWriteTimeUtc(Out(s)) > File.GetLastWriteTimeUtc(p)) continue; One(s, p); } { const string f = "Assets/Resources/Eol/Nori.prefab"; if (force || !File.Exists(Out("Nori")) || File.GetLastWriteTimeUtc(Out("Nori")) < File.GetLastWriteTimeUtc(f)) One("Nori", f); } AssetDatabase.Refresh();
     }
     // 이것만 돌리기. ./shot.sh nun -
     public static void Run() { int code = 0; try { Ready(true); } catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code); }
     static void One(string s, string path)
     {
-        var b = new Bounds(); bool any = false; if (path.EndsWith(".prefab")) { EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path)); b = new Bounds(new Vector3(0, 0, -.5f), new Vector3(14, 0, 13)); any = true; } else EditorSceneManager.OpenScene(path, OpenSceneMode.Single); foreach (var t in Object.FindObjectsByType<Thing>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { var q = t.transform.position; if (!any) { b = new Bounds(q, Vector3.zero); any = true; } else b.Encapsulate(q); } b.Expand(14);
+        var b = new Bounds(); bool any = false; if (path.EndsWith(".prefab")) { EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path)); b = new Bounds(new Vector3(0, 0, -.5f), new Vector3(14, 0, 13)); any = true; } else EditorSceneManager.OpenScene(path, OpenSceneMode.Single); foreach (var t in Object.FindObjectsByType<Thing>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { var q = t.transform.position; if (!any) { b = new Bounds(q, Vector3.zero); any = true; } else b.Encapsulate(q); } b.Expand(14); if (s == "Sangga") b = new Bounds(new Vector3(-15.5f, 0, 13.2f), new Vector3(67, 0, 52.6f));
         float x0 = Mathf.Max(b.min.x, b.center.x - 34), z0 = Mathf.Max(b.min.z, b.center.z - 34); int nx = Mathf.Min(340, Mathf.CeilToInt(b.size.x / C)), nz = Mathf.Min(340, Mathf.CeilToInt(b.size.z / C)); var area = new float[nx * NY * nz]; long tri = 0;
         foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
         {

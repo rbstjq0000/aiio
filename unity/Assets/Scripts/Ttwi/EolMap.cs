@@ -16,6 +16,9 @@ public partial class EolMap
         Sang(),      // 넓은 상가. EolSang.cs
         new EolMap { name = "주차장", hx = 9, hz = 7.5f, meet = new Vector2(-.6f, -4.5f), floor = new Color(.40f, .41f, .43f), wall = new Color(.55f, .54f, .50f), obs = new[] { (K.Car, -6.3f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -3.6f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -.9f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 4.5f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 7.2f, 4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -7.0f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, -4.3f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 2.9f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Car, 5.6f, -4.6f, 1.6f, 3.8f, 1.35f), (K.Van, 4.4f, 0, 3.8f, 1.6f, 1.7f), (K.Low, -2.8f, .2f, 3.2f, .34f, .36f) } },
         new EolMap { name = "교실", hx = 5.4f, hz = 4.6f, ease = .97f, meet = new Vector2(-.2f, 3.0f), around = 1.2f, floor = new Color(.58f, .46f, .33f), wall = new Color(.62f, .66f, .58f), obs = new[] { (K.Desk, -3f, -3.1f, 1.2f, .75f, .66f), (K.Desk, 0f, -3.1f, 1.2f, .75f, .66f), (K.Desk, 3f, -3.1f, 1.2f, .75f, .66f), (K.Desk, -3f, -1.2f, 1.2f, .75f, .66f), (K.Desk, 0f, -1.2f, 1.2f, .75f, .66f), (K.Desk, 3f, -1.2f, 1.2f, .75f, .66f), (K.Desk, -3f, 0.7f, 1.2f, .75f, .66f), (K.Desk, 0f, 0.7f, 1.2f, .75f, .66f), (K.Desk, 3f, 0.7f, 1.2f, .75f, .66f), (K.Table, 3.4f, 3.1f, 1.1f, .6f, .9f) } },
+#if IYAGI
+        Geo(),       // 문방구랑 상가를 이은 거리. EolGeori.cs
+#endif
 #if OJ
         new EolMap { name = "운동장", hx = 7.6f, hz = 10.2f, around = 1.6f, floor = new Color(.70f, .60f, .47f), wall = new Color(.50f, .48f, .44f), obs = new (K, float, float, float, float, float)[0] },      // 오징어. 맨 흙바닥
 #endif
@@ -26,7 +29,7 @@ public partial class EolMap
     public readonly List<Thing> things = new List<Thing>(); public GameObject root; Material box, see; static readonly Color[] Paint = { new Color(.74f, .76f, .78f), new Color(.86f, .85f, .80f), new Color(.30f, .38f, .52f), new Color(.56f, .24f, .22f), new Color(.24f, .26f, .28f), new Color(.38f, .48f, .42f) };
     public void Raise(Material box, Material see)
     {
-        this.box = box; this.see = see; things.Clear(); root = new GameObject(name); EolLight.Set(pre != null || name == "운동장"); if (pre != null) { Real_(); return; } var line = Color.Lerp(floor, Color.black, .13f);
+        this.box = box; this.see = see; things.Clear(); root = new GameObject(name); EolLight.Set(jang == "" && (pre != null || name == "운동장")); if (pre != null) { Real_(); return; } var line = Color.Lerp(floor, Color.black, .13f);
         Cube(new Vector3(0, -.54f, 0), new Vector3(120, 1, 120), Color.Lerp(floor, new Color(.30f, .33f, .36f), .62f)); Cube(new Vector3(0, -.5f, 0), new Vector3(hx * 2 + .4f, 1, hz * 2 + .4f), floor, true); if (name != "운동장") for (float x = -Mathf.Floor(hx / 2) * 2; x <= hx; x += 2) Cube(new Vector3(x, .002f, 0), new Vector3(.03f, .004f, hz * 2), line); if (name != "운동장") for (float z = -Mathf.Floor(hz / 2) * 2; z <= hz; z += 2) Cube(new Vector3(0, .002f, z), new Vector3(hx * 2, .004f, .03f), line);
         foreach (var (x, z, w, d) in new[] { (0f, hz + .1f, hx * 2 + .4f, .2f), (0f, -hz - .1f, hx * 2 + .4f, .2f), (hx + .1f, 0f, .2f, hz * 2 + .4f), (-hx - .1f, 0f, .2f, hz * 2 + .4f) }) { Cube(new Vector3(x, .3f, z), new Vector3(w, .6f, d), wall, true); var g = new GameObject("막힘") { layer = 2 }; g.transform.SetParent(root.transform); g.transform.position = new Vector3(x, 2, z); g.AddComponent<BoxCollider>().size = new Vector3(w, 4, d); }
         words.Clear(); if (plats.Length > 0) Yard(); int n = 0; foreach (var o in obs) One(o.k, new Vector3(o.x, Lift(new Vector2(o.x, o.z)), o.z), o.w, o.d, o.h, n++);
@@ -37,21 +40,22 @@ public partial class EolMap
 
     void Real_()
     {
-        var g = Object.Instantiate(Resources.Load<GameObject>(pre), root.transform); g.name = "모양"; Gigu.Clear(); if (name == "놀이터") Gigu.Nori(g.transform);
+        var g = jang != "" ? GameObject.Find("학원 상가") : null; if (!g) { g = Object.Instantiate(Resources.Load<GameObject>(pre), root.transform); g.name = "모양"; } Gigu.Clear(); if (name == "놀이터") Gigu.Nori(g.transform);
         words.Clear(); if (plats.Length > 0) Steps(); Thing Of(List<Renderer> q) { var b = q[0].bounds; foreach (var r in q) b.Encapsulate(r.bounds); var t = new Thing { b = b, r = q.ToArray(), was = q.ConvertAll(r => r.sharedMaterial).ToArray(), low = .16f }; things.Add(t); return t; }
         // 벽은 토막마다(붙은 종이도 같이), 물건은 하나마다, 지붕은 건물마다 따로 비쳐 보임
         if (g.transform.Find("벽") is Transform wl) { var sets = new Dictionary<string, List<Renderer>>(); foreach (var r in wl.GetComponentsInChildren<Renderer>()) { string n = r.name; n = n.StartsWith("p_f_") ? n.Substring(2) : n.StartsWith("p_") ? "w" + n.Substring(1) : n; if (!sets.TryGetValue(n, out var q)) sets[n] = q = new List<Renderer>(); q.Add(r); } foreach (var (n, q) in sets) { var t = Of(q); var b = t.b; b.SetMinMax(b.min, new Vector3(b.max.x, Mathf.Min(b.max.y, 2.7f), b.max.z)); t.b = b; } }
         if (g.transform.Find("물건") is Transform mg) foreach (Transform c in mg) { var q = new List<Renderer>(c.GetComponentsInChildren<Renderer>()); if (q.Count > 0) { var t = Of(q); if (t.b.size.y < .5f) things.Remove(t); } }
-        for (int i = 0; i < 2; i++) if (g.transform.Find("지붕" + i) is Transform rf) { var t = Of(new List<Renderer>(rf.GetComponentsInChildren<Renderer>())); t.roof = i; t.low = .10f; t.b = i == 0 ? new Bounds(new Vector3(-3, 5.7f, 5.85f), new Vector3(14.3f, 7f, 8.7f)) : new Bounds(new Vector3(-11.25f, 3.1f, -8), new Vector3(5.8f, 1f, 5.6f)); }
+        for (int i = 0; i < 2; i++) if (g.transform.Find("지붕" + i) is Transform rf) { var t = Of(new List<Renderer>(rf.GetComponentsInChildren<Renderer>())); t.roof = i; t.low = .10f; t.b = i == 0 ? new Bounds(new Vector3(-3, 5.7f, 5.85f), new Vector3(14.3f, 7f, 8.7f)) : new Bounds(new Vector3(-11.25f, 3.1f, -8), new Vector3(5.8f, 1f, 5.6f)); var tb = t.b; tb.center += new Vector3(mil.x, 0, mil.y); t.b = tb; }
         foreach (Transform t in g.transform.Find("기구")) if (t.name is "미끄럼틀" or "나무")
         {
             var rs = t.GetComponentsInChildren<Renderer>(); var b = rs[0].bounds; foreach (var q in rs) b.Encapsulate(q.bounds); if (t.name == "나무") b = new Bounds(new Vector3(b.center.x, (b.max.y + 2.2f) / 2, b.center.z), new Vector3(b.size.x * .8f, b.max.y - 2.2f, b.size.z * .8f));
             things.Add(new Thing { b = b, r = rs, was = System.Array.ConvertAll(rs, x => x.sharedMaterial), low = t.name == "나무" ? .04f : .26f });
         }
-        foreach (var (x, z, w, d) in new[] { (0f, hz + .1f, hx * 2 + .4f, .2f), (0f, -hz - .1f, hx * 2 + .4f, .2f), (hx + .1f, 0f, .2f, hz * 2 + .4f), (-hx - .1f, 0f, .2f, hz * 2 + .4f) }) Wall(new Vector3(x, 2, z), new Vector3(w, 4, d));
-        foreach (var o in obs) if (o.h > 0) { if (o.k == K.Round) { var c = new GameObject("막힘") { layer = 2 }; c.transform.SetParent(root.transform); c.transform.position = new Vector3(o.x, .5f, o.z); var q = c.AddComponent<CapsuleCollider>(); q.radius = o.w / 2; q.height = 5; } else if (o.k == K.Jungle && Gigu.wis.Count > 0) { foreach (var (w, h) in new[] { (2.44f, .90f), (1.48f, 1.80f), (.52f, 2.25f) }) Wall(new Vector3(o.x, h / 2, o.z), new Vector3(w, h, w)); } else Wall(new Vector3(o.x, o.h / 2, o.z), new Vector3(o.w, o.h, o.d)); }
+        foreach (var (x, z, w, d) in new[] { (0f, hz + .1f, hx * 2 + .4f, .2f), (0f, -hz - .1f, hx * 2 + .4f, .2f), (hx + .1f, 0f, .2f, hz * 2 + .4f), (-hx - .1f, 0f, .2f, hz * 2 + .4f) }) Wall(new Vector3(x + mid.x, 2, z + mid.y), new Vector3(w, 4, d));
+        foreach (var o in obs) if (o.h > 0) { if (o.k == K.Round) { var c = new GameObject("막힘") { layer = 2 }; c.transform.SetParent(root.transform); c.transform.position = new Vector3(o.x, .5f, o.z); var q = c.AddComponent<CapsuleCollider>(); q.radius = o.w / 2; q.height = 5; } else if (o.k == K.Jungle && Gigu.wis.Count > 0) { foreach (var (w, h) in new[] { (2.44f, .90f), (1.48f, 1.80f), (.52f, 2.25f) }) Wall(new Vector3(o.x, h / 2, o.z), new Vector3(w, h, w)); } else Wall(new Vector3(o.x, o.h / 2, o.z), new Vector3(o.w, o.h, o.d), Ireum(o.k, o.h)); } Ttwigi.dam = dam;
     }
-    void Wall(Vector3 at, Vector3 size) { var g = new GameObject("막힘") { layer = 2 }; g.transform.SetParent(root.transform); g.transform.position = at; g.AddComponent<BoxCollider>().size = size; }
+    public bool dam; public static bool Yalba(float w, float d, float h) => h <= 1 && Mathf.Min(w, d) <= .62f; public static string Ireum(K k, float h) => k is K.Car or K.Van ? "차" : k is K.Shelf or K.Table or K.Cart || k == K.Box && h > 1.15f ? "물건" : "막힘";      // dam이면 담 넘고 올라가기가 됨. 이름은 TamDam이 봄
+    void Wall(Vector3 at, Vector3 size, string n = "막힘") { var g = new GameObject(n) { layer = 2 }; g.transform.SetParent(root.transform); g.transform.position = at; g.AddComponent<BoxCollider>().size = size; }
     // 뺑뺑이는 옆을 스치면 돌고, 그네는 지나가면 흔들림. 놀이에는 아무 영향 없음
     public void Live(Vector3 p, Vector3 v, float dt)
     {

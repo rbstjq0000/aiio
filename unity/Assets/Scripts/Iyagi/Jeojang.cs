@@ -31,7 +31,7 @@ public static class Jeojang
 
 public partial class Iyagi
 {
-    static readonly Dictionary<string, string> Got = new Dictionary<string, string> { { "Nol", "놀이터" }, { "Super", "상가" }, { "Mun", "문방구" }, { "Oh", "오락실" }, { "Dan", "단지" }, { "Jip", "우리 집" }, { "Gyo", "교실" }, { "Pc", "피시방" }, { "Un", "운동장" }, { "Geori", "큰길" } };
+    static readonly Dictionary<string, string> Got = new Dictionary<string, string> { { "Nol", "놀이터" }, { "Super", "상가" }, { "Mun", "문방구" }, { "Sangga", "상가" }, { "Oh", "오락실" }, { "Dan", "단지" }, { "Jip", "우리 집" }, { "Gyo", "교실" }, { "Pc", "피시방" }, { "Un", "운동장" }, { "Geori", "큰길" } };
     public bool Haneun => file != "";      // 이야기를 하는 중인지(첫 화면이 아닌지)
     bool pyoji; public bool Pyoji => pyoji;      // 첫 화면이 떠 있는지
     static bool ieo; public static bool Bulleoneun { get; private set; }
@@ -60,7 +60,7 @@ public partial class Iyagi
     static void EolKkeum()
     {
 #if EOL
-        EolPan.story = EolPan.done = false;
+        EolPan.story = EolPan.done = false; EolPan.NoriKkeum();
 #endif
     }
 }

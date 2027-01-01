@@ -14,7 +14,7 @@ public class Walker : MonoBehaviour
     [HideInInspector] public bool busy;   // 물건 만지는 중. 이때는 물건이 몸을 움직임
 
     CharacterController cc;
-    Vector3 vel; float fall, skid; ParticleSystem dust;
+    [System.NonSerialized] public Vector3 vel; float fall, skid; ParticleSystem dust;
 
     // 발밑에 먼지 조금. 집 안에서는 안 남
     void Puff()

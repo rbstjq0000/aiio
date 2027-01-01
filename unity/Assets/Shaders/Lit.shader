@@ -237,7 +237,12 @@ Shader "Makcha/Lit"
 
         Pass
         {
-            // Lightmode matches the Shader
+            // 이름표가 빠지면 비운 자리에 이 그림이 한 번 더 덮임. 지우지 말 것
+            Name "GBuffer"
+            Tags
+            {
+                "LightMode" = "UniversalGBuffer"
+            }
 
             // -------------------------------------
             // Render State Commands

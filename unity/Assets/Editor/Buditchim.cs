@@ -11,14 +11,14 @@ public static class Buditchim
     const float Nopi = 3.4f; static readonly string[] Ppae = { "뺑뺑이", "그네", "시소", "나무", "풀", "neH", "먼 땅", "앞길", "하늘", "비눗방울" };
     public static void Run()
     {
-        int code = 0; try { System.IO.Directory.CreateDirectory("Assets/Resources/Buditchim"); var only = Shot.Arg("only", "all"); foreach (var n in only == "all" ? new[] { "Mun", "Super", "Dan", "Nori" } : only.Split(',')) Gupgi(n); AssetDatabase.SaveAssets(); } catch (System.Exception e) { Debug.LogException(e); code = 1; }
+        int code = 0; try { System.IO.Directory.CreateDirectory("Assets/Resources/Buditchim"); var only = Shot.Arg("only", "all"); foreach (var n in only == "all" ? new[] { "Mun", "Super", "Sangga", "Dan", "Nori" } : only.Split(',')) Gupgi(n); AssetDatabase.SaveAssets(); } catch (System.Exception e) { Debug.LogException(e); code = 1; }
         EditorApplication.Exit(code);
     }
     static void Gupgi(string n)
     {
         bool nori = n == "Nori"; if (nori) { EditorSceneManager.NewScene(NewSceneSetup.EmptyScene); PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Eol/Nori.prefab")); } else EditorSceneManager.OpenScene($"Assets/Scenes/{n}.unity"); Physics.SyncTransforms();
         // 걸어 다니는 데. 길목이랑 사람 자리를 다 담고 조금 넉넉하게
-        var teul = new Bounds(new Vector3(0, 0, nori ? 0 : 3), new Vector3(20, 9, 18)); if (!nori) foreach (var r in Object.FindObjectsByType<Road>(FindObjectsSortMode.None)) if (r.gameObject.activeInHierarchy) teul.Encapsulate(new Bounds(r.transform.position, new Vector3(5, 5, 5))); if (n == "Dan") teul.Encapsulate(new Bounds(new Vector3(-10, 0, 6), new Vector3(16, 6, 14)));
+        var teul = new Bounds(new Vector3(0, 0, nori ? 0 : 3), new Vector3(20, 9, 18)); if (!nori) foreach (var r in Object.FindObjectsByType<Road>(FindObjectsSortMode.None)) if (r.gameObject.activeInHierarchy) teul.Encapsulate(new Bounds(r.transform.position, new Vector3(5, 5, 5))); if (n == "Sangga") { teul.Encapsulate(new Bounds(new Vector3(0, 0, 26.6f), new Vector3(32, 6, 25.5f))); teul.Encapsulate(new Bounds(new Vector3(-15, 0, -5), new Vector3(66, 6, 15))); } if (n == "Dan") teul.Encapsulate(new Bounds(new Vector3(-10, 0, 6), new Vector3(16, 6, 14)));
         var jari = new Dictionary<Vector3Int, int>(); var vs = new List<Vector3>(); var ts = new List<int>(); var seen = new HashSet<(int, int, int)>(); int all = 0, mo = 0; var keun = new List<(string, int)>();
         foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
         {

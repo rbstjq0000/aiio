@@ -48,18 +48,18 @@ public static partial class Gilkkeut
     static Material Muni(string n, string src) { var m = Saek(n, "#ffffff", .08f); m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/{src}/{src}_C.jpg")); var nm = BuildSuper.Mat(src).GetTexture("_BumpMap"); if (nm) { m.SetTexture("_BumpMap", nm); m.EnableKeyword("_NORMALMAP"); } EditorUtility.SetDirty(m); return m; }
     static void Pan(string n, float x0, float x1, float z0, float z1, float top, Material m)
     {
-        if (m.name is "GilBodo" or "GilDol")
+        if (m.name is "GilBodo" or "GilDol" or "GilSem" or "GilUn")
         {
             // 그림이 되풀이되지 않는 재질이라 그림 한 장 크기로 잘라서 깖
-            bool gil = m.name == "GilDol", z_ = z1 - z0 > x1 - x0; float L = gil ? 34 : 17, W = gil ? (z_ ? x1 - x0 : z1 - z0) : 3, l0 = z_ ? z0 : x0, l1 = z_ ? z1 : x1, w0 = z_ ? x0 : z0, w1 = z_ ? x1 : z1; var V = new List<Vector3>(); var U = new List<Vector2>(); var F = new List<int>();
-            for (float a = l0; a < l1 - .01f; a += L) for (float b = w0; b < w1 - .01f; b += W) { float a1 = Mathf.Min(a + L, l1), b1 = Mathf.Min(b + W, w1); int k = V.Count; void C(float u, float v) { V.Add(z_ ? new Vector3(v, top, u) : new Vector3(u, top, v)); U.Add(new Vector2(.002f + .996f * (u - a) / L, .004f + .992f * (v - b) / W)); } C(a, b); C(a, b1); C(a1, b1); C(a1, b); F.AddRange(z_ ? new[] { k, k + 2, k + 1, k, k + 3, k + 2 } : new[] { k, k + 1, k + 2, k, k + 2, k + 3 }); }
+            bool gil = m.name == "GilDol", sem = m.name == "GilSem", z_ = z1 - z0 > x1 - x0; float L = m.name == "GilUn" ? 999 : gil ? 34 : sem ? 8 : 17, W = m.name == "GilUn" ? 999 : sem ? 4.2f : gil ? (z_ ? x1 - x0 : z1 - z0) : 3, l0 = z_ ? z0 : x0, l1 = z_ ? z1 : x1, w0 = z_ ? x0 : z0, w1 = z_ ? x1 : z1; var V = new List<Vector3>(); var U = new List<Vector2>(); var F = new List<int>();
+            for (float a = l0; a < l1 - .01f; a += L) for (float b = w0; b < w1 - .01f; b += W) { float a1 = Mathf.Min(a + L, l1), b1 = Mathf.Min(b + W, w1); int k = V.Count; void C(float u, float v) { V.Add(z_ ? new Vector3(v, top, u) : new Vector3(u, top, v)); U.Add(new Vector2(.002f + .996f * (u - a) / Mathf.Min(L, L > 900 ? l1 - l0 : L), .004f + .992f * (v - b) / (W > 900 ? w1 - w0 : W))); } C(a, b); C(a, b1); C(a1, b1); C(a1, b); F.AddRange(z_ ? new[] { k, k + 2, k + 1, k, k + 3, k + 2 } : new[] { k, k + 1, k + 2, k, k + 2, k + 3 }); }
             var me = new Mesh { name = n }; me.SetVertices(V); me.SetUVs(0, U); me.SetNormals(V.ConvertAll(_ => Vector3.up)); me.SetTriangles(F, 0); me.RecalculateTangents(); me.RecalculateBounds();
             var o = new GameObject(n); o.transform.SetParent(root, false); o.AddComponent<MeshFilter>().sharedMesh = me; var r = o.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; Gabyeop(o); return;
         }
         Pan_(n, x0, x1, z0, z1, top, m);
     }
     static void Pan_(string n, float x0, float x1, float z0, float z1, float top, Material m) { var q = GameObject.CreatePrimitive(PrimitiveType.Cube); q.name = n; q.transform.SetParent(root, false); q.transform.position = new Vector3((x0 + x1) / 2, top - .05f, (z0 + z1) / 2); q.transform.localScale = new Vector3(x1 - x0, .1f, z1 - z0); q.GetComponent<Renderer>().sharedMaterial = m; UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>()); Gabyeop(q); }
-    static Material Bodo => Muni("GilBodo", "sgG0"); static Material Dol => Muni("GilDol", "sgRd");
+    static Material Bodo => Muni("GilBodo", "sgG0"); static Material Dol => Muni("GilDol", "sgRd"); static Material Sem => Muni("GilSem", "cemA"); static Material Un_ => Muni("GilUn", "unG");
     // 길이 끝나는 데를 막아선 동. 찻길이 허허벌판으로 안 빠지게
     static void Makdong(float x, float z, float yaw) { Put(root, "danC", x, z, yaw); } static Material Hin => Saek("GilHin", "#dcd8cc", .15f);
     // 횡단보도. alongX면 x 쪽으로 건넘

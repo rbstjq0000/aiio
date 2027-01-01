@@ -31,6 +31,8 @@ public static class Pad
     public static bool Bag => K(Key.G) || P != null && G(P.dpad.down.wasPressedThisFrame);
     // 옆에 있는 애한테 하는 짓. 톡이랑 꾹
     public static bool Jit => K(Key.F) || P != null && G(P.rightStickButton.wasPressedThisFrame); public static bool JitNul => B != null && B.fKey.isPressed || P != null && P.rightStickButton.isPressed;
+    // 감정표현. 누르고 있는 동안 골라서 떼면 함
+    public static bool Gam => K(Key.T) || P != null && G(P.leftTrigger.wasPressedThisFrame); public static bool GamNul => B != null && B.tKey.isPressed || P != null && P.leftTrigger.isPressed;
     public static bool Fire { get { var k = B; var g = P; return k != null && k.spaceKey.isPressed || g != null && g.buttonSouth.isPressed; } }
 
     public static Vector2 Move
@@ -70,5 +72,5 @@ public static class Pad
     public static bool DashNow => K(Key.LeftShift) || Undo || P != null && G(P.buttonWest.wasPressedThisFrame);
 
     // 화면에 적을 이름. 마지막에 만진 쪽으로
-    public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "Tab" ? "START" : key == "Shift" ? "X" : key == "A D" || key == "W S" || key == "WASD" || key == "마우스" ? "스틱" : key == "왼쪽 단추" ? "A" : key == "오른쪽 단추" ? "LB" : key == "휠" ? "LB RB" : key == "R" || key == "Q" ? "Y" : key == "G" ? "↓" : key;
+    public static string Name(string key) => !pad ? key : key == "E" ? "X" : key == "Esc" ? "B" : key == "Space" ? "A" : key == "Tab" ? "START" : key == "Shift" ? "X" : key == "A D" || key == "W S" || key == "WASD" || key == "마우스" ? "스틱" : key == "왼쪽 단추" ? "A" : key == "오른쪽 단추" ? "LB" : key == "휠" ? "LB RB" : key == "R" || key == "Q" ? "Y" : key == "G" ? "↓" : key == "T" ? "LT" : key;
 }

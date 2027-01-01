@@ -35,7 +35,7 @@ public partial class Iyagi
     IEnumerator DnJup(Baeu b, Gong1 o)
     {
         if (o.deun || o.g == null) yield break; bool na = b == me; if (na) { if (Jikjeop) DnBom(false); dnGo = true; boy.walk.busy = true; b.folk.speed = 0; } var d = Ground(o.g.P - b.transform.position); if (d.magnitude > .05f) b.transform.rotation = Quaternion.LookRotation(d); b.act.Go(Acting.Pick, 3.4f); bool ok = false; var a = b.act.Palm;
-        for (float t = 0; t < .30f; t += Time.deltaTime) { if (o.deun || o.g == null) break; float u = Ease_(t / .30f); DnJapgi(b, o, Vector3.Lerp(a, o.g.P, u), Mathf.Min(1, u * 2)); if (Ground(o.g.P - b.transform.position).magnitude > 1.1f) break; ok = t > .2f; yield return null; }
+        for (float t = 0; t < .30f; t += Time.deltaTime) { if (!b) yield break; if (o.deun || o.g == null) break; float u = Ease_(t / .30f); DnJapgi(b, o, Vector3.Lerp(a, o.g.P, u), Mathf.Min(1, u * 2)); if (Ground(o.g.P - b.transform.position).magnitude > 1.1f) break; ok = t > .2f; yield return null; }
         if (ok && !o.deun && o.g != null) { Sfx.Play(b.ear, "tok", .16f, 1.3f); DnDeum(b, o); o.ws = 1; } else foreach (var g in b.folk.grip) g.w = 0; b.act.Off(); yield return new WaitForSeconds(.12f); if (na) { boy.walk.busy = false; dnGo = false; }
     }
     // from에서 to까지 포물선으로 가는 빠르기. ppa가 크면 낮고 빠르게

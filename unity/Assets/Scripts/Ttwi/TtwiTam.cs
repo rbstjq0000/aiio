@@ -148,9 +148,10 @@ public partial class Ttwigi
     bool Jap(In i) { if (Mwo_(i, out var todo) == null || todo == null) return false; todo(); return todo != nop; } static readonly System.Action nop = () => { };
     // 지금 Space를 누르면 할 수 있는 것. 화면 아래 글에 씀
     public string Mwo { get { if (tam != null || !ground) return null; var v = new Vector3(vel.x, 0, vel.z); float w = japW; var s = Mwo_(new In { dir = v.magnitude > .5f ? v.normalized : Vector3.zero }, out _); japW = w; return s; } }
+    [System.NonSerialized] public float mijjik;      // 켜지는 순간에 벌써 눌려 있던 Space
     string Mwo_(In i, out System.Action todo)
     {
-        System.Action to = null; todo = null; if (!Gigu.Any || ice || low || hold || ejSit > 0) return null; var me = transform.position; bool go = i.dir.sqrMagnitude > .1f; var f = go ? i.dir.normalized : transform.forward; var v = new Vector3(vel.x, 0, vel.z); japW = 0; float best = 9; string name = null; void Try(string n, float s, System.Action a) { if (s < best) { best = s; name = n; to = a; } }
+        System.Action to = null; todo = null; if (!Gigu.Any && !dam || ice || low || hold || ejSit > 0) return null; var me = transform.position; bool go = i.dir.sqrMagnitude > .1f; var f = go ? i.dir.normalized : transform.forward; var v = new Vector3(vel.x, 0, vel.z); japW = 0; float best = 9; string name = null; void Try(string n, float s, System.Action a) { if (s < best) { best = s; name = n; to = a; } }
         foreach (var g in Gigu.geunes)
         {
             if (Mathf.Abs(me.y) > .3f) continue; var d = g.Seat - me; d.y = 0; if (!g.who) { bool dal = v.magnitude > 2.4f && Vector3.Dot(v.normalized, d.normalized) > .7f; if (dal && d.magnitude < 1.25f && Mathf.Abs(d.x) < .34f) Try("배로 타기", d.magnitude * .5f, () => Ta(new TamEop { g = g })); else if (d.magnitude < .66f) Try("그네 타기", d.magnitude * .7f, () => Ta(new TamGeune { g = g })); continue; }
@@ -164,6 +165,7 @@ public partial class Ttwigi
             bool alongX = l.w > l.d; var n = alongX ? Vector3.forward : Vector3.right; float half = (alongX ? l.w : l.d) / 2, c = Vector3.Dot(f, n); if (Mathf.Abs(c) < .5f || Mathf.Abs(me.y) > .2f) continue; float t = -Vector3.Dot(me - l.at, n) / c; var hit = me + f * t; float x = Mathf.Abs(alongX ? hit.x - l.at.x : hit.z - l.at.z); if (t < .30f || t > 1.25f || x > half + .02f) continue;
             var end = hit + f * .95f; if (Physics.CheckCapsule(end + Vector3.up * .35f, end + Vector3.up * 1.0f, .20f, ~0, QueryTriggerInteraction.Ignore)) continue; hit.y = me.y; Try("넘기", t, () => Ta(new TamNeom { dir = f, mid = hit, h = l.h, step = !l.tire }));
         }
+        if (to == null && dam && DamMwo(me, f, go, v.magnitude, out var td) is { } dn) { todo = td; return dn; }
         if (to != null) { todo = to; return name; }
         if (Wi_(me, me.y + Son + Ttwim, out _, out var bar)) { if (bar != null && bar.a.y < me.y + Son + .10f) { todo = () => Ta(new TamBar { b = bar, n = Vector3.Dot(f, bar.N) >= 0 ? bar.N : -bar.N }); return "매달리기"; } japW = .55f; todo = nop; return "뛰어서 매달리기"; }
         return null;

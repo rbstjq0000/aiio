@@ -52,8 +52,15 @@ public static class Gigu
 
     public static readonly List<Sal> sals = new List<Sal>(); public static readonly List<Bar> bars = new List<Bar>(); public static readonly List<Bong> bongs = new List<Bong>(); public static readonly List<Byeok> byeoks = new List<Byeok>(); public static readonly List<Wi> wis = new List<Wi>(); public static readonly List<Baeng> baengs = new List<Baeng>(); public static readonly List<Geune> geunes = new List<Geune>(); public static readonly List<Low> lows = new List<Low>();
     public static bool Any => sals.Count + bongs.Count + bars.Count > 0;
-    public static void Clear() { sals.Clear(); bars.Clear(); bongs.Clear(); byeoks.Clear(); wis.Clear(); baengs.Clear(); geunes.Clear(); lows.Clear(); }
+    public static void Clear() { sals.Clear(); bars.Clear(); bongs.Clear(); byeoks.Clear(); wis.Clear(); baengs.Clear(); geunes.Clear(); lows.Clear(); dams.Clear(); Ttwigi.dam = false; }
+    // 거리에서 애들이 저 혼자 넘고 오를 데. at은 그 앞 땅, n은 가는 쪽
+    public class Dam { public Vector3 at, n; } public static readonly List<Dam> dams = new List<Dam>();
 
+    // 가게 거리에서 애들이 넘고 오를 데. 마당 난간은 양쪽에서
+    public static void Geori()
+    {
+        foreach (float x in new[] { -14.2f, -5.2f, .9f, 5.5f }) foreach (float s in new[] { 1f, -1f }) dams.Add(new Dam { at = new Vector3(x, 0, 14.6f - s * 1.35f), n = Vector3.forward * s });
+    }
     public static void Tick(float dt) { foreach (var b in baengs) b.Tick(dt); foreach (var g in geunes) g.Tick(dt); }
 
     // 얼음땡 놀이터(Resources/Eol/Nori.prefab). root는 세워 둔 모양

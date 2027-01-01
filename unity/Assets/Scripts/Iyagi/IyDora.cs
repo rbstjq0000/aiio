@@ -105,7 +105,7 @@ public partial class Iyagi
     }
     IEnumerator Nolja(Baeu b)
     {
-        if (!Gigu.Any) yield break; if (NolAe.All.Count == 0) NolAe.Jja(); b.follow = null; if (!b.Tago) { b.Halt(); b.Rise(); if (b.jit) b.jit.Clear(); if (b.act) { b.act.Off(); b.act.reachW = b.act.reachW2 = 0; } foreach (var g in b.folk.grip) g.w = 0; yield return null; Olla(b); b.tt.Kyeogi(); }
+        if (!Gigu.Any && Gigu.dams.Count == 0) yield break; if (NolAe.All.Count == 0) NolAe.Jja(); b.follow = null; if (!b.Tago) { b.Halt(); b.Rise(); if (b.jit) b.jit.Clear(); if (b.act) { b.act.Off(); b.act.reachW = b.act.reachW2 = 0; } foreach (var g in b.folk.grip) g.w = 0; yield return null; Olla(b); b.tt.Kyeogi(); }
         if (b.nol == null) { b.nol = new NolAe(b.tt, null, null); b.tt.bot = b.nol.Bot; } var ae = b.nol; float next = 0; Vector2 to = default; ae.gil = (p, q) => { if (Time.time < next && (to - p).sqrMagnitude > .06f) return to; next = Time.time + .35f; var l = Gil.Find(new Vector3(p.x, Here_, p.y), new Vector3(q.x, Here_, q.y)); to = q; if (l != null) foreach (var v in l) { var u = new Vector2(v.x, v.z); if ((u - p).sqrMagnitude > .09f) { to = u; break; } } return to; };
         ae.mal = s => { if (b && !parting && Ground(b.transform.position - me.transform.position).magnitude < 7) b_Mal(b, s); }; ae.sal = false; ae.Drop(Random.Range(1.5f, 4)); ae.len = 0;
     }

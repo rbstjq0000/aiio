@@ -29,7 +29,7 @@ public class Sibeom : MonoBehaviour
     static Dictionary<string, string[]> gyu_; public static Dictionary<string, string[]> Gyu { get { if (gyu_ == null) { gyu_ = new Dictionary<string, string[]>(); foreach (var r in Malssi.Geul("하는법").Split('\n')) { var q = r.Trim('\r').Split('\t'); if (q.Length >= 5 && q[0][0] != '#') gyu_[q[0]] = new[] { q[2], q[3], q[4], q[1] }; } } return gyu_; } }
     public static string jigeum;      // 지금 하는 놀이. 멈춤 창이 하는 법을 다시 보여 줄 때 봄
     // 손짓 그림 없이 두 줄만 적은 쪽지. 아직 카드가 없는 놀이는 처음 할 때 이걸 띄움. 놀이가 제 카드를 펴면 안 뜸
-    public static string foe = "덕배"; public static Sibeom Jjokji(Hud h, string name, float sec = 5.5f, string foe_ = "덕배") { foe = foe_ ?? "덕배"; return Jjok_(h.font, h.paper, name, sec); } public static Sibeom Jjokji(Talk t, string name, float sec = 5.5f) { foe = "덕배"; return Jjok_(t.font, t.bubble, name, sec); }
+    public static string foe = "덕배"; public static Sibeom Jjokji(Hud h, string name, float sec = 5.5f, string foe_ = "덕배") { foe = foe_ ?? "덕배"; return Jjok_(h.font, h.paper, name, sec); } public static Sibeom Jjokji(TMP_FontAsset f, Sprite p, string name, float sec = 5.5f) { foe = "덕배"; return Jjok_(f, p, name, sec); } public static Sibeom Jjokji(Talk t, string name, float sec = 5.5f) { foe = "덕배"; return Jjok_(t.font, t.bubble, name, sec); }
     // 표에는 상대가 다 덕배로 적혀 있음. 지혜나 보라랑 할 땐 그 이름으로 바꿔서 보여 줌
     public static string[] Pyo(string name) { if (name == null || !Gyu.TryGetValue(name, out var r)) return null; if (foe == "덕배" || foe == "나") return r; r = (string[])r.Clone(); for (int i = 0; i < 2; i++) r[i] = r[i].Replace("덕배", Malssi.I(foe)); return r; }
     // 제 카드를 따로 펴는 놀이. 여기 있으면 쪽지는 안 띄우고 멈춤 창에서 볼 이름만 적어 둠

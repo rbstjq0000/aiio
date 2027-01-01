@@ -11,7 +11,7 @@ public partial class EolMap
     public (float x, float z, float w, float d, float h)[] plats = { }; public (float x, float z, float w, float d, float h, int up)[] ramps = { }; public (string s, float x, float y, float z, float w, Color c)[] signs = { }; public (float x, float z, float w, float d, Color c)[] rooms = { }; public float count = 3.2f;
     public float Lift(Vector2 p)
     {
-        float y = 0; foreach (var q in plats) if (Mathf.Abs(p.x - q.x) <= q.w / 2 && Mathf.Abs(p.y - q.z) <= q.d / 2) y = Mathf.Max(y, q.h);
+        float y = 0; foreach (var q in pits) if (p.x > q.x0 && p.x < q.x1 && p.y > q.z0 && p.y < q.z1) y = -q.h; foreach (var q in plats) if (Mathf.Abs(p.x - q.x) <= q.w / 2 && Mathf.Abs(p.y - q.z) <= q.d / 2) y = Mathf.Max(y, q.h);
         foreach (var q in ramps) if (Mathf.Abs(p.x - q.x) <= q.w / 2 && Mathf.Abs(p.y - q.z) <= q.d / 2) { float t = (p.y - q.z) / q.d + .5f; y = Mathf.Max(y, q.h * (q.up == 0 ? t : 1 - t)); } return y;
     }
     static EolMap Sang()
@@ -26,7 +26,7 @@ public partial class EolMap
         o.Add((K.Table, -8.7f, 4.6f, .7f, 1.2f, .72f)); o.Add((K.Table, -5.6f, 4.1f, 1.2f, .7f, .72f)); o.Add((K.Box, -7.4f, 5.6f, 1.8f, .5f, .95f)); o.Add((K.Shelf, -.6f, 4.6f, .45f, 1.5f, 1.5f)); o.Add((K.Shelf, 2.4f, 4.3f, .45f, 1.5f, 1.5f)); o.Add((K.Box, -9.58f, 5.6f, .6f, .6f, 1.8f)); o.Add((K.Box, 1.05f, 5.78f, 2.5f, .28f, 2.1f)); o.Add((K.Box, 3.78f, 4.15f, .28f, 2.0f, 2.1f));
         o.Add((K.Box, -5.0f, 9.0f, .6f, 1.3f, 1.15f)); o.Add((K.Box, -9.4f, 9.4f, .8f, .9f, 1.15f)); o.Add((K.Box, -7.6f, 9.0f, .16f, 1.7f, 1.6f)); o.Add((K.Box, -6.9f, 7.82f, .9f, .28f, .7f)); o.Add((K.Box, -2.5f, 8.8f, .46f, 1.7f, .6f)); o.Add((K.Desk, .2f, 8.9f, 1.2f, .7f, .66f)); o.Add((K.Desk, 2.2f, 9.0f, 1.0f, .7f, .66f));
         // 앞마당. 포장마차, 평상, 화단, 차, 전화 부스
-        o.Add((K.Cart, -6.4f, -1.7f, 2.6f, 1.2f, 1.0f)); o.Add((K.Low, .4f, -1.5f, 1.9f, 1.4f, .38f)); o.Add((K.Tree, 3.5f, -2.6f, .5f, .5f, 2.6f)); o.Add((K.Low, -2.8f, -4.4f, 2.8f, 1.0f, .36f)); o.Add((K.Box, -.9f, 2.55f, .6f, .55f, 1.0f)); o.Add((K.Box, 3.3f, 2.5f, .66f, .7f, 1.36f)); o.Add((K.Booth, 6.0f, -5.4f, .95f, .95f, 2.15f)); o.Add((K.Van, -12.7f, -1.6f, 3.8f, 1.6f, 1.7f)); o.Add((K.Box, -13.9f, 4.6f, .7f, 3.4f, .9f));
+        o.Add((K.Cart, -6.4f, -1.7f, 2.6f, 1.2f, 1.0f)); o.Add((K.Low, .4f, -1.5f, 1.9f, 1.4f, .38f)); o.Add((K.Tree, 3.5f, -2.6f, .5f, .5f, 2.6f)); o.Add((K.Low, -2.8f, -4.4f, 2.8f, 1.0f, .36f)); o.Add((K.Box, -.9f, 2.55f, .6f, .55f, 1.0f)); o.Add((K.Box, 3.3f, 2.5f, .66f, .7f, 1.36f)); o.Add((K.Booth, 6.0f, -5.4f, .95f, .95f, 2.15f)); o.Add((K.Van, -12.7f, -1.6f, 3.8f, 1.6f, 1.7f)); o.Add((K.Cart, -13.9f, 4.6f, .7f, 3.4f, .9f));
         foreach (float x in new[] { -5.4f, -2.7f, 0f, 4.2f }) o.Add((K.Car, x, -8.8f, 1.6f, 3.8f, 1.35f)); o.Add((K.Car, 13.5f, -4.6f, 1.6f, 3.8f, 1.35f)); o.Add((K.Box, 9.8f, -10.1f, 3.6f, .16f, 2.1f)); o.Add((K.Low, 9.8f, -10.7f, 2.8f, .4f, .40f));
         // 비디오 가게
         X(-5.4f, -14, -8.5f, (-11.2f, 1.4f)); X(-10.6f, -14, -8.5f, (-12.6f, -1.3f)); Z(-14, -10.6f, -5.4f); Z(-8.5f, -10.6f, -5.4f, (-9.5f, 1.3f)); o.Add((K.Shelf, -11.45f, -7.2f, 3.0f, .4f, 1.5f)); o.Add((K.Shelf, -11.45f, -8.9f, 3.0f, .4f, 1.5f));
@@ -51,12 +51,12 @@ public partial class EolMap
     }
     // 지붕 있는 데(상가, 비디오 가게). 안에 들어가면 카메라가 바짝 붙고, 그래도 천장 위로 올라가면 지붕이 걷힘
     public static readonly Bounds[] Roofs = { new Bounds(new Vector3(-3, 5, 6.5f), new Vector3(14, 12, 7)), new Bounds(new Vector3(-11.25f, 5, -8), new Vector3(5.5f, 12, 5.2f)) };
-    public int Under(Vector3 p) { if (pre == null || plats.Length == 0) return -1; for (int i = 0; i < Roofs.Length; i++) { var b = Roofs[i]; if (Mathf.Abs(p.x - b.center.x) < b.extents.x && Mathf.Abs(p.z - b.center.z) < b.extents.z) return i; } return -1; }
+    public int Under(Vector3 p) { if (pre == null || plats.Length == 0) return -1; for (int i = 0; i < Roofs.Length; i++) { var b = Roofs[i]; if (Mathf.Abs(p.x - mil.x - b.center.x) < b.extents.x && Mathf.Abs(p.z - mil.y - b.center.z) < b.extents.z) return i; } return -1; }
     // 넓은 데서는 애들이 옥상이랑 가게 안으로도 숨으러 감
     public Vector2 Hide()
     {
         if (plats.Length > 0 && Random.value < .45f) { if (Random.value < .3f) { var r = plats[1]; return new Vector2(r.x + Random.Range(-.4f, .4f) * r.w, r.z + Random.Range(-.4f, .4f) * r.d); } var q = rooms[Random.Range(0, rooms.Length)]; return new Vector2(q.x + Random.Range(-.4f, .4f) * q.w, q.z + Random.Range(-.4f, .4f) * q.d); }
-        return new Vector2(Random.Range(-1f, 1f) * (hx - 1), Random.Range(-1f, 1f) * (hz - .9f));
+        return mid + new Vector2(Random.Range(-1f, 1f) * (hx - 1), Random.Range(-1f, 1f) * (hz - .9f));
     }
     static Font gul; static Material gulM;
     void Yard()      // 상가에만 있는 것: 방바닥, 올라서는 데, 계단, 간판, 바깥 건물

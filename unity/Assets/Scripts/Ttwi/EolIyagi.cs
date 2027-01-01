@@ -14,7 +14,7 @@ public partial class EolPan
 #endif
     public static bool story, done; bool intro, ending; const float IyLen = 66;
 
-    void IySet() { place = second ? 2 : 1; stay = true; best = 0; lv = second ? .15f : .08f; fixed_ = true; done = false; if (Iyagi.bot) { auto = true; skill = Iyagi.skill; me.t.bot = Bot; me.t.cam = null; } foreach (var k in All) { k.head = k.t.GetComponentsInChildren<Transform>().First(q => q.name == "Head"); k.ear = k.t.gameObject.AddComponent<AudioSource>(); k.ear.spatialBlend = .3f; k.ear.minDistance = 4; k.ear.dopplerLevel = 0; } }
+    void IySet() { if (Dora) JSet(); else { place = second ? 2 : 1; best = 0; lv = second ? .15f : .08f; fixed_ = true; } stay = true; done = false; if (Iyagi.bot) { auto = true; skill = Iyagi.skill; me.t.bot = Bot; me.t.cam = null; } foreach (var k in All) { k.head = k.t.GetComponentsInChildren<Transform>().First(q => q.name == "Head"); k.ear = k.t.gameObject.AddComponent<AudioSource>(); k.ear.spatialBlend = .3f; k.ear.minDistance = 4; k.ear.dopplerLevel = 0; } }
     static readonly float[] High = { 1.10f, .94f, 1.02f, 1.22f, 1.16f, .82f };
     void IySay(Kid k, string s, float sec) { bool loud = s.EndsWith("!") && s.Length < 5; Iyagi.one.ui.Tell(k.head, s, loud ? 3 : 0, sec); Voice.Say(k.ear, s, High[k.id], loud ? .30f : .20f); }
 

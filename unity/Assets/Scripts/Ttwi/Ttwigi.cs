@@ -81,7 +81,7 @@ public partial class Ttwigi : MonoBehaviour
             m = Pad.Move; var k = Pad.Kb; var g = Pad.Gm; run = k != null && k.shiftKey.isPressed || g != null && g.rightTrigger.isPressed; slow = k != null && k.ctrlKey.isPressed;
             press = k != null && k.spaceKey.wasPressedThisFrame || g != null && g.buttonSouth.wasPressedThisFrame; held = k != null && k.spaceKey.isPressed || g != null && g.buttonSouth.isPressed;
         }
-        if (ice) { m = Vector2.zero; press = held = false; vel = Vector3.zero; } if (hold) { m = Vector2.zero; press = held = false; } if (tired) run = false;
+        if (mijjik > 0) { mijjik = 0; press = held = true; } if (ice) { m = Vector2.zero; press = held = false; vel = Vector3.zero; } if (hold) { m = Vector2.zero; press = held = false; } if (tired) run = false;
         var f = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward; var dir = f * m.y + Vector3.Cross(Vector3.up, f) * m.x; bool go = m.sqrMagnitude > .04f; var want = dir * (run ? Dash : slow ? Walk : Run) * mud; if (low) want = dir.normalized * (go ? LowV : 0); Eojil(dt, ref want, ref go, ref dir); if (push.sqrMagnitude > .1f) { go = true; want = push; dir = push.normalized; }
         float s = vel.magnitude, face = go ? Vector3.Dot(vel, dir.normalized) : 0;
 
