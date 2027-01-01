@@ -27,7 +27,7 @@ public partial class Iyagi
     {
         if (!boy || !me) return; if (boy.walk.tada == null) boy.walk.tada = InraTada; bool bo = InraBoim; if (bo != inraBo) { inraBo = bo; Jeonseon.Bonae(85, w => w.Write((byte)(bo ? 1 : 0))); if (!bo) InraNaeryeo(); }
         Sin_(me, bo); foreach (var n in nam.Values) if (n.b) Sin_(n.b, inraDa.Contains(n.id)); inKung -= dt;
-        if (inEar) { float v = inTta && inS != null ? inS.v : 0; inSori = Mathf.Lerp(inSori, inFall > -1.5f && inGong > .05f ? 0 : Mathf.Clamp01(v / 5), 1 - Mathf.Exp(-10 * dt)); inEar.volume = inSori * .55f * (Morae ? .5f : 1); inEar.pitch = .75f + v * .07f; }
+        if (inEar) { float v = inTta && inS != null ? inS.v : 0; inSori = Mathf.Lerp(inSori, inFall > -1.5f && inGong > .05f ? 0 : Mathf.Clamp01(v / 5), 1 - Mathf.Exp(-10 * dt)); inEar.volume = inSori * .9f * (Morae ? .5f : 1); inEar.pitch = .75f + v * .07f; }
         if (!bo) return; if (Pad.Kb != null && !Pad.mute && Pad.Kb.rKey.wasPressedThisFrame && InraDoe) StartCoroutine(InraBeot());
     }
     bool Morae => scene is "Un" or "Nol";
