@@ -25,7 +25,8 @@ public class Son : MonoBehaviour
     public static Transform eye; Vector3 size0; 
     public void Size(float k) { transform.localScale = size0 * k; if (twin) twin.localScale = Vector3.Scale(transform.localScale, new Vector3(-1, 1, 1)); }
     // 팔은 어깨, 팔꿈치, 손목 세 마디. 팔뚝은 제 길이의 8%까지만 늘어나고(더 늘이면 길쭉해서 기괴함), 모자란 만큼은 어깨가 화면 밖에서 앞으로 나오고 그래도 모자라면 소매가 맡음
-    const float Fore = .164f, Upper = .185f; public float elbow = .55f;      // 팔꿈치가 옆으로 벌어지는 만큼. 0이면 아래로 떨어뜨림
+    // Jjal은 팔뚝을 짧고 통통하게 하는 몫. 사람처럼 팔 길이는 못 박아 두고, 안 닿으면 몸을 숙임: 모자란 만큼 눈(카메라)이 손 쪽으로 다가감(sukim. DdakCam이 씀)
+    const float Jjal = .84f, Fore = .164f * Jjal, Upper = .165f; public static Vector3 sukim, sukW; public static int sukF; public float elbow = .55f;      // 팔꿈치가 옆으로 벌어지는 만큼. 0이면 아래로 떨어뜨림
     public Vector3 body = new Vector3(.155f, -.15f, -.07f); [HideInInspector] public float pull, somae; float dang; int dangF = -9; Vector3 dangP; static Camera lens;
     Vector3 Eokkae0 { get { var f = Vector3.ProjectOnPlane(eye.forward + eye.up * .3f, Vector3.up).normalized; var o = eye.right; o.y = 0; o.Normalize(); return M(eye.position + (o * (left ? -body.x : body.x) + Vector3.up * body.y + f * body.z) * Mathf.Max(transform.lossyScale.y, .70f)); } }
     float Mojar(Vector3 s) => Mathf.Max(0, (bone[1].position - s).magnitude - (Fore + Upper) * transform.lossyScale.y * .97f);
@@ -35,12 +36,13 @@ public class Son : MonoBehaviour
     // 어깨를 화면 밖에 있는 데까지만 손 쪽으로 끌어 옴. 고개를 돌려도 안 튀게 천천히
     void Danggim()
     {
+        if (sukF != Time.frameCount) { sukF = Time.frameCount; sukW = Vector3.zero; } { var s0 = Eokkae0 - M(sukim); var g = bone[1].position - s0; float mo = g.magnitude - (Fore + Upper) * transform.lossyScale.y * .95f; if (mo > 0) { var w = M(g.normalized * mo); w.y *= .35f; if (w.sqrMagnitude > sukW.sqrMagnitude) sukW = w; } }
         if (dangF == Time.frameCount) return; var s = Eokkae0; float to = Mojar(s); if (to > 0) { var d = (bone[1].position - s).normalized; if (!Bakk(s)) to = 0; else if (!Bakk(s + d * to)) { float lo = 0, hi = to; for (int i = 0; i < 10; i++) { float m = (lo + hi) / 2; if (Bakk(s + d * m)) lo = m; else hi = m; } to = lo; } }
         dang = dangF < Time.frameCount - 1 || (eye.position - dangP).sqrMagnitude > .04f ? to : Mathf.Lerp(dang, to, 1 - Mathf.Exp(-12 * Time.deltaTime)); dangF = Time.frameCount; dangP = eye.position;
     }
     Vector3 Elbow()
     {
-        var w = bone[1].position; var s = Shoulder; float k = transform.lossyScale.y, a = Fore * k, b = Upper * k; var d = s - w; float L = Mathf.Max(.02f, d.magnitude); d /= L; pull = Mathf.Clamp(L / ((a + b) * .97f), 1, 1.08f); a *= pull; b = Mathf.Max(b, L * 1.03f - a); somae = b / (Upper * k); L = Mathf.Max(L, Mathf.Abs(a - b) + .01f); float x = Mathf.Clamp((a * a - b * b + L * L) / (2 * L), -a, a), h = Mathf.Sqrt(Mathf.Max(0, a * a - x * x)); var side_ = M(eye.right) * (left ? -1 : 1); side_.y = 0; side_.Normalize();
+        var w = bone[1].position; var s = Shoulder; float k = transform.lossyScale.y, a = Fore * k, b = Upper * k; var d = s - w; float L = Mathf.Max(.02f, d.magnitude); d /= L; pull = 1; a *= pull; b = Mathf.Max(b, L * 1.03f - a); somae = b / (Upper * k); L = Mathf.Max(L, Mathf.Abs(a - b) + .01f); float x = Mathf.Clamp((a * a - b * b + L * L) / (2 * L), -a, a), h = Mathf.Sqrt(Mathf.Max(0, a * a - x * x)); var side_ = M(eye.right) * (left ? -1 : 1); side_.y = 0; side_.Normalize();
         // 팔꿈치가 상이나 바닥 밑으로 안 들어가게 옆으로 돌려 올림
         Vector3 At(float u) { var p = Vector3.down * Mathf.Cos(u) + side_ * Mathf.Sin(u); p = Vector3.ProjectOnPlane(p, d); return w + d * x + p.normalized * h; } float lo = Mathf.Atan(elbow), low = w.y + .012f * k; if (At(lo).y < low) { float hi = 2.6f; for (int i = 0; i < 10; i++) { float m = (lo + hi) / 2; if (At(m).y < low) lo = m; else hi = m; } lo = hi; } return At(lo);
     }
@@ -56,7 +58,7 @@ public class Son : MonoBehaviour
     void Limb()
     {
         if (!eye) return; Danggim(); var e = Elbow(); var s = Shoulder; var back = transform.rotation * Y; var d = e - bone[1].position; if (d.sqrMagnitude < .0001f) return; wrist = Vector3.Angle(back, d);
-        bone[0].rotation = Quaternion.FromToRotation(back, d.normalized) * transform.rotation * rest[0]; bone[0].localScale = Axis(axis0, pull); bone[17].localScale = Axis(axis17, Mathf.Max(1, somae * .185f / .26f) / pull); var u = s - bone[17].position; bone[17].rotation = Quaternion.FromToRotation(d.normalized, u.normalized) * bone[0].rotation * Quaternion.Inverse(rest[0]) * rest[17];
+        bone[0].rotation = Quaternion.FromToRotation(back, d.normalized) * transform.rotation * rest[0]; bone[0].localScale = Axis(axis0, pull * Jjal); bone[17].localScale = Axis(axis17, Mathf.Max(.8f, somae * Upper / .26f) / (pull * Jjal)); var u = s - bone[17].position; bone[17].rotation = Quaternion.FromToRotation(d.normalized, u.normalized) * bone[0].rotation * Quaternion.Inverse(rest[0]) * rest[17];
     }
     static Vector3 Axis(int i, float k) { var v = Vector3.one; v[i] = k; return v; } int axis0, axis17; static int Chuk_(Vector3 a) => Mathf.Abs(a.x) > .7f ? 0 : Mathf.Abs(a.y) > .7f ? 1 : 2;
 
@@ -103,6 +105,6 @@ public class Son : MonoBehaviour
     // 손바닥 한가운데가 at에 오게. fingers는 손가락이 뻗는 쪽, back은 손등이 보는 쪽
     public void Palm(Vector3 at, Vector3 fingers, Vector3 back, Pose now) { if (ghost != null) { ghost(at); return; } at = M(at); foreach (var r in skin) r.enabled = true; var q = Quaternion.LookRotation(M(fingers), M(back)) * Quaternion.Inverse(Quaternion.LookRotation(-Y, Z)); for (int i = 0; i < 4; i++) { transform.rotation = q; Set(now); transform.position += at - Vector3.Lerp(bone[1].position, bone[5].position, .75f); if (i < 3) q = Ease(q); } Mirror(); }
     // 내 눈 켜기. 내 몸은 안 보이고 큰 손만 보임
-    public static void View(Acting me, DdakCam cam, bool on, params Son[] hands) { eye = cam.transform; if (on) cam.keep.Clear(); foreach (var m in me.GetComponentsInChildren<Renderer>()) if (m is SkinnedMeshRenderer) m.enabled = !on; if (!on) { foreach (var h in hands) if (h) h.Hide(); cam.Cut(); } cam.GetComponent<Camera>().nearClipPlane = on ? .02f : .08f; }
+    public static void View(Acting me, DdakCam cam, bool on, params Son[] hands) { eye = cam.transform; cam.fp1 = on; sukim = sukW = Vector3.zero; if (on) cam.keep.Clear(); foreach (var m in me.GetComponentsInChildren<Renderer>()) if (m is SkinnedMeshRenderer) m.enabled = !on; if (!on) { foreach (var h in hands) if (h) h.Hide(); cam.Cut(); } cam.GetComponent<Camera>().nearClipPlane = on ? .02f : .08f; }
     public void Hide() { foreach (var r in skin) r.enabled = false; }
 }

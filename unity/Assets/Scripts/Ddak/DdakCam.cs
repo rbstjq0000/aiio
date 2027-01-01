@@ -10,7 +10,7 @@ public class DdakCam : MonoBehaviour
 
     void OnEnable() { hard = false; cam = GetComponent<Camera>(); if (blur && blur.profile.TryGet(out dof)) { } p0 = p1 = fp = stage.InverseTransformPoint(transform.position); l0 = l1 = lp = stage.InverseTransformPoint(transform.position + transform.forward * 2.5f); f0 = f1 = cam.fieldOfView; t = 1; shake = push = pushV = back = sx = sy = 0; keep.Clear(); o = off = ov = Vector3.zero; at = l1; focus = 2.5f; }
 
-    [System.NonSerialized] public float roll;      // 몸이 기운 만큼 화면도 기움
+    [System.NonSerialized] public bool fp1; [System.NonSerialized] public float roll;      // 몸이 기운 만큼 화면도 기움
     [System.NonSerialized] public bool clear;      // 뒤 흐림 끄기. 홀로그램은 깊이를 안 남겨서 같이 흐려짐
     bool hard; public void Cut() => hard = true;      // 바로 다음 To는 끊어서 넘어감
     public void To(Vector3 p, Vector3 look, float fov, float sec = .8f, float drift = 1) { if (hard) { hard = false; sec = 0; } p0 = fp; l0 = lp; f0 = Mathf.Lerp(f0, f1, S(t)); p1 = p; l1 = look; f1 = fov; this.sec = Mathf.Max(sec, .001f); t = sec <= 0 ? 1 : 0; if (sec <= 0) { cut = true; p0 = fp = p; l0 = lp = look; f0 = fov; } at = look; this.drift = drift; }
@@ -48,7 +48,7 @@ public class DdakCam : MonoBehaviour
         bool free = !Pad.Busy || Pad.Peek; open_ = free ? open_ + dt : 0; var look = free && (open_ > .55f || Pad.Peek) ? Pad.Look(dt) : Pad.LookStick(dt);      // 치던 손이 덜 멎은 걸로 화면이 휙 돌지 않게 잠깐 뒤에
         idle = look == Vector2.zero ? idle + dt : 0; if (look != Vector2.zero) turn += look; else if (!free || idle > 1.4f) turn = Vector2.Lerp(turn, Vector2.zero, 1 - Mathf.Exp(-(free ? 3 : 9) * dt)); if (Mathf.Abs(turn.x) > 180) turn.x -= 360 * Mathf.Sign(turn.x);
         if (turn.sqrMagnitude > .01f) { var e = q.eulerAngles; float up = Mathf.DeltaAngle(0, e.x); turn.y = Mathf.Clamp(turn.y, -28 - up, 72 - up); q = Quaternion.Euler(up + turn.y, e.y + turn.x, 0); }
-        if (roll != 0) q *= Quaternion.Euler(0, 0, roll); q *= Quaternion.Euler(N(4, 26) * 5.5f * k, N(5, 26) * 5.5f * k, N(6, 22) * 7 * k); transform.SetPositionAndRotation(stage.TransformPoint(p), q); cam.fieldOfView = view;
+        if (roll != 0) q *= Quaternion.Euler(0, 0, roll); q *= Quaternion.Euler(N(4, 26) * 5.5f * k, N(5, 26) * 5.5f * k, N(6, 22) * 7 * k); if (fp1) { var w = Son.sukF >= Time.frameCount - 1 ? Vector3.ClampMagnitude((Son.sukW - transform.right * Vector3.Dot(Son.sukW, transform.right) * .75f) * .7f, .11f) : Vector3.zero; Son.sukim = Vector3.Lerp(Son.sukim, w, 1 - Mathf.Exp(-7 * dt)); var bo = stage.TransformPoint(lp + o) - stage.TransformPoint(p); if (bo.magnitude > .25f && Son.sukim != Vector3.zero) q = Quaternion.LookRotation(bo - Son.sukim) * Quaternion.Inverse(Quaternion.LookRotation(bo)) * q; } transform.SetPositionAndRotation(stage.TransformPoint(p) + (fp1 ? Son.sukim : Vector3.zero), q); cam.fieldOfView = view;
         focus = Mathf.Lerp(focus, Vector3.Dot(stage.TransformPoint(at) - transform.position, transform.forward), 1 - Mathf.Exp(-9 * dt)); if (dof) { dof.focusDistance.Override(Mathf.Max(.2f, focus)); dof.aperture.Override(Mathf.Clamp(30 / (focus * focus), 4, 32)); } if (blur) blur.weight = clear ? 0 : Mathf.MoveTowards(blur.weight, turn.sqrMagnitude > 140 ? 0 : 1, dt * (turn.sqrMagnitude > 140 ? 5 : 2));
     }
 

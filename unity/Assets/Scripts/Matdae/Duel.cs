@@ -6,7 +6,7 @@ using UnityEngine;
 public abstract class Duel : Thing
 {
     public Transform stage; public Acting me, him; public DdakCam cam; public FollowCam walkCam; public Material ringMat, puffMat; public AudioSource ear, mouth0, mouth1, song; public Talk talk; public Hud hud; public float stand = .60f; public bool home = true;      // home이면 처음부터 덕배가 여기 있음
-    [HideInInspector] public string phase = ""; public static bool story; [System.NonSerialized] public int winner = -2; [System.NonSerialized] public float high = .94f;      // 이야기 안이면 한 판만 하고 저절로 끝남. winner는 0 나, 1 상대, -1 비김
+    [HideInInspector] public string phase = ""; public static bool story; public static NamPan nam; /* 사람끼리 할 때만. 나머지는 비어 있음 */ [System.NonSerialized] public int winner = -2; [System.NonSerialized] public float high = .94f;      // 이야기 안이면 한 판만 하고 저절로 끝남. winner는 0 나, 1 상대, -1 비김
     public Pose Seat0 => new Pose(W(Stand_(0)), Quaternion.Euler(0, stage.eulerAngles.y + Turn(0), 0)); public Vector3 Seat1 => W(foot[1]);
     // 덕배 말고 딴 애랑 붙을 때
     [System.NonSerialized] public string foe = "덕배"; public void With(Acting a, string who = "덕배") { foe = who; if (him == a) return; him = a; hisSkin = null; a.Step += () => { if (on && him == a) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; }
@@ -29,7 +29,7 @@ public abstract class Duel : Thing
 
     protected virtual void Start()
     {
-        puffs = new Puffs(stage, puffMat); cam.enabled = false; me.Step += () => { if (on) Snd("step", .30f, Random.Range(.9f, 1.15f)); }; him.Step += () => { if (on) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; foot[1] = L(him.transform.position); if (home) { him.Snap(Rest); him.Face(0); } else { var h = Stand_(1); foot[1] = new Vector3(h.x, foot[1].y, h.z); }
+        puffs = new Puffs(stage, puffMat); cam.enabled = false; me.Step += () => { if (on) Snd("step", .30f, Random.Range(.9f, 1.15f)); }; him.Step += () => { if (on) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; foot[1] = L(him.transform.position); var h1 = Stand_(1); if (new Vector2(foot[1].x - h1.x, foot[1].z - h1.z).magnitude > 3) foot[1] = new Vector3(h1.x, foot[1].y, h1.z); /* 합친 거리에서는 상대가 딴 데 서 있음 */ if (home) { him.Snap(Rest); him.Face(0); } else { var h = Stand_(1); foot[1] = new Vector3(h.x, foot[1].y, h.z); }
     }
 
     protected virtual Acting.Pose Rest => Acting.Squat;      // 놀기 전에 덕배가 하고 있는 자세
@@ -78,7 +78,7 @@ public abstract class Duel : Thing
     {
         phase = "걸어감"; winner = -2; if (!story && !Undong.series) Say(1, met ? Again : Hello); if (!Here) StartCoroutine(Come()); var from = L(t.transform.position); yield return t.Go(W(Stand_(0)), stage.eulerAngles.y + Turn(0), System.Array.ConvertAll(Way(from), W));
         while (coming) yield return null; foot[0] = L(t.transform.position); step[0] = step[1] = stepNow[0] = stepNow[1] = 0; songVol = song ? song.volume : 0; on = true; pace = 1; walkCam.enabled = false; cam.stage = stage; cam.enabled = true; hud.Show(true); while (!Here) yield return null; me.Face(0); me.Go(Acting.Stand); talk.low = false; talk.roof = 170; done = false;
-        StartCoroutine(After(.3f, () => Sibeom.Jjokji(hud, Nori_, 5.5f, foe))); StartCoroutine(Loop()); while (!done) { if (Pad.Back) { StopAllCoroutines(); break; } yield return null; } if (story && done) for (float e = 0; e < .5f; e += Real.Dt) yield return null;
+        StartCoroutine(After(.3f, () => Sibeom.Jjokji(hud, Nori_, 5.5f, foe))); StartCoroutine(Loop()); while (!done) { if (Pad.Back) { StopAllCoroutines(); if (nam != null && winner == -2) nam.nagam = true; break; } if (nam != null && nam.gatda && winner == -2 && phase != "끝남") { StopAllCoroutines(); winner = 0; done = true; break; } yield return null; } if (story && done) for (float e = 0; e < .5f; e += Real.Dt) yield return null;
         phase = ""; on = false; Sibeom.Da(); NolSeong.Geodwo(); Time.timeScale = 1; if (song) song.volume = songVol; me.shake = him.shake = 0; me.Off(); me.Face(0); him.reachW = him.reachW2 = 0; me.hop = him.hop = 0; him.Face(0); him.Go(Rest); him.transform.position = W(foot[1]); talk.Hint(); talk.roof = 24; hud.Show(false); hud.Tag(); hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); hud.Bar(0, -1); hud.Bar(1, -1); stuck = 0; Hush(); Clean(); Eye(false);
         cam.enabled = false; var c = cam.transform; walkCam.Back(c.position, c.rotation, cam.GetComponent<Camera>().fieldOfView); while (me.w > 0) yield return null;
     }
@@ -100,10 +100,10 @@ public abstract class Duel : Thing
     // 이긴 쪽 먼저, 그다음 진 쪽. his는 이 놀이에서만 하는 덕배 말(이겼으면 이긴 말, 졌으면 진 말)
     protected IEnumerator Kkeutmal(int w, string[] his = null, float first = .8f)
     {
-        yield return new WaitForSeconds(first); for (int i = 0; i < 2; i++) { int k = i == 0 ? w : 1 - w; var l = new System.Collections.Generic.List<string>(Malssi.All(k == 0 ? "나" : foe, i == 0 ? "이김" : "짐", Nori_)); if (k == 1 && foe == "덕배" && his != null) l.AddRange(his); if (l.Count == 0 || story && k == 0) continue; Say(k, l.ToArray()); yield return new WaitForSeconds(1.35f); }
+        yield return new WaitForSeconds(first); if (nam != null) yield break; for (int i = 0; i < 2; i++) { int k = i == 0 ? w : 1 - w; var l = new System.Collections.Generic.List<string>(Malssi.All(k == 0 ? "나" : foe, i == 0 ? "이김" : "짐", Nori_)); if (k == 1 && foe == "덕배" && his != null) l.AddRange(his); if (l.Count == 0 || story && k == 0) continue; Say(k, l.ToArray()); yield return new WaitForSeconds(1.35f); }
     }
     // 성격표대로 말함(Malssi). when은 "이김", "짐", "재촉" 같은 때. 할 말이 없거나 방금 누가 말했으면 안 함. sure면 꼭 함
-    protected virtual string Nori_ => GetType().Name; float malT; protected bool Malhae(int w, string when, bool sure = false, string nugu = null) { if (!sure && (Real.Now < malT || Talking(0) || Talking(1))) return false; var t = Malssi.Neo(Malssi.Get(w == 0 ? "나" : foe, when, Nori_), nugu ?? foe); if (t == "") return false; malT = Real.Now + 1.6f + t.Length * .05f; Say(w, t); return true; }
+    protected virtual string Nori_ => GetType().Name; float malT; protected bool Malhae(int w, string when, bool sure = false, string nugu = null) { if (nam != null) return false; /* 사람끼리 할 땐 저절로 말하지 않음 */ if (!sure && (Real.Now < malT || Talking(0) || Talking(1))) return false; var t = Malssi.Neo(Malssi.Get(w == 0 ? "나" : foe, when, Nori_), nugu ?? foe); if (t == "") return false; malT = Real.Now + 1.6f + t.Length * .05f; Say(w, t); return true; }
     protected bool Talking(int w) => talk.Telling(w == 0);
     protected IEnumerator After(float s, System.Action f) { yield return new WaitForSeconds(s); f(); }
     protected IEnumerator Reach(Acting b, Vector3 at, float sec, float arc = .5f)

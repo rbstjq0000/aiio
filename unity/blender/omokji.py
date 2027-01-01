@@ -24,7 +24,7 @@ for i in range(N): x = x0 + i * CELL + R.uniform(-1.6, 1.6); pen((x + R.uniform(
 for j in (0, 12): pen((x0 - 9, y0 + j * CELL), (x0 + 12 * CELL + 8, y0 + j * CELL + 1), 3.4)
 def word(s, x, y, size, c, rot=0):
     t = Image.new('L', (W, T), 0); ImageDraw.Draw(t).text((x, y), s, font=ImageFont.truetype(FONT, size), fill=205, anchor='lm'); im.paste(c, (0, 0), t.rotate(rot, center=(x, y), resample=Image.BICUBIC))
-word('나', 86, 196, 66, (74, 74, 84), 3); word('덕배', 560, 194, 66, (196, 48, 48), -2)
+word('나', 86, 196, 66, (74, 74, 84), 3); word('너', 560, 194, 66, (196, 48, 48), -2)
 # 구석 낙서. 전에 심심해서 그린 것
 def curl(pts, c, w=4):
     L = Image.new('L', (W, T), 0); ImageDraw.Draw(L).line(pts, fill=170, width=w, joint='curve'); im.paste(c, (0, 0), L.filter(ImageFilter.GaussianBlur(.6)))

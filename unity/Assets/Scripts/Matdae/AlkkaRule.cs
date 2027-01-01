@@ -9,7 +9,7 @@ public class AlkkaRule
     public struct Hit { public Vector2 at; public float k, t; public int a, b; }
 
     public const float R = .0109f, Hx = .212f, Hz = .2275f, Step = 1 / 480f, Fast = 2.35f, Gx = .0220f, Gz = .0237f; const float Drag = 2.5f, Bounce = .93f; public const int N = 5;      // 알 지름 2.2cm, 판 42.4 x 45.5cm
-    public readonly List<Stone> all = new List<Stone>(); public readonly List<Hit> hits = new List<Hit>(); public readonly List<int> fell = new List<int>(); public int turn, shots; public float t;
+    public readonly List<Stone> all = new List<Stone>(); public readonly List<Hit> hits = new List<Hit>(); public readonly List<int> fell = new List<int>(); public int turn, shots; public float t; public bool dwi;      // dwi는 사람끼리 할 때 들어온 쪽. 부딪힘을 따지는 차례를 방장이랑 맞춤
 
     // ── 놓는 모양 ── 내 쪽에서 본 바둑판 눈금(가운데에서 몇 줄 뒤, 옆으로 몇 줄)
     public static readonly string[] Shapes = { "한 줄", "학 날개", "앞뒤 두 줄" }, ShapeSay = { "넓게 벌려서 한 번에 둘은 안 맞음", "가운데는 뒤로, 양 끝은 앞으로", "앞줄 셋이 뒷줄 둘을 가려 줌" };
@@ -28,13 +28,13 @@ public class AlkkaRule
         t += Step; foreach (var s in all) { if (s.off || s.v == Vector2.zero) continue; float v = s.v.magnitude, w = v - Drag * Step; s.v = w <= 0 ? Vector2.zero : s.v * (w / v); s.p += s.v * Step; }
         for (int i = 0; i < all.Count; i++) for (int j = i + 1; j < all.Count; j++)
             {
-                var a = all[i]; var b = all[j]; if (a.off || b.off) continue; var d = b.p - a.p; float q = d.sqrMagnitude; if (q >= 4 * R * R || q < 1e-12f) continue; float l = Mathf.Sqrt(q); d /= l; float gap = R - l / 2; a.p -= d * gap; b.p += d * gap; float u = Vector2.Dot(a.v - b.v, d); if (u <= 0) continue; float k = u * (1 + Bounce) / 2; a.v -= d * k; b.v += d * k; hits.Add(new Hit { at = (a.p + b.p) / 2, k = Mathf.Clamp01(u / Fast), t = t, a = a.id, b = b.id });
+                var a = all[dwi ? (i + N) % (2 * N) : i]; var b = all[dwi ? (j + N) % (2 * N) : j]; if (a.off || b.off) continue; var d = b.p - a.p; float q = d.sqrMagnitude; if (q >= 4 * R * R || q < 1e-12f) continue; float l = Mathf.Sqrt(q); d /= l; float gap = R - l / 2; a.p -= d * gap; b.p += d * gap; float u = Vector2.Dot(a.v - b.v, d); if (u <= 0) continue; float k = u * (1 + Bounce) / 2; a.v -= d * k; b.v += d * k; hits.Add(new Hit { at = (a.p + b.p) / 2, k = Mathf.Clamp01(u / Fast), t = t, a = a.id, b = b.id });
             }
         foreach (var s in all) if (!s.off && (Mathf.Abs(s.p.x) > Hx || Mathf.Abs(s.p.y) > Hz)) { s.off = true; fell.Add(s.id); }
     }
     public void Run() { for (int i = 0; i < 480 * 4 && Moving; i++) Tick(); }
     public int Fell(int w) { int n = 0; foreach (int i in fell) if (all[i].side == w) n++; return n; }
-    public AlkkaRule Copy() { var r = new AlkkaRule { turn = turn, shots = shots }; foreach (var s in all) r.all.Add(new Stone { id = s.id, side = s.side, p = s.p, v = s.v, off = s.off }); return r; }
+    public AlkkaRule Copy() { var r = new AlkkaRule { turn = turn, shots = shots, dwi = dwi }; foreach (var s in all) r.all.Add(new Stone { id = s.id, side = s.side, p = s.p, v = s.v, off = s.off }); return r; }
 
     // ── 덕배 머리 ── 칠 만한 걸 하나씩 미리 굴려 보고 제일 나은 것
     public struct Shot { public int id; public Vector2 dir; public float power, score; }

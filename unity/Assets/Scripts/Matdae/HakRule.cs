@@ -50,9 +50,13 @@ public class HakRule
     public Blow Play(Vector2 at, float ddeg, float k = 1) { var b = Bogi(at, ddeg, k); Chigi(b); turn = 1 - turn; return b; }
     // 훅 불기. 제일 벌어진 한 장만 넘어감
     public Blow Bul(int w) { Sheet t = null; foreach (var s in all) if (!s.gone && (t == null || s.gap > t.gap)) t = s; var d = -Dir(t.lift); var b = new Blow { at = t.at - d * .05f, ddeg = Deg(d) }; b.moves.Add(new Move { id = t.id, won = true, from = t.at, to = t.at + d * .05f, lvl0 = t.lvl, yaw0 = t.yaw, yaw1 = t.yaw + 20, lift0 = t.lift, gap0 = t.gap, high = .05f, sec = .5f, ddeg = b.ddeg }); b.won = 1; Chigi(b); turn = 1 - turn; return b; }
-    void Chigi(Blow b) { blows++; foreach (var m in b.moves) { var s = all[m.id]; s.at = m.to; s.yaw = m.yaw1; if (m.won) { s.gone = true; got[turn]++; ender = turn; continue; } s.lift = m.lift1; s.gap = m.gap1; } foreach (var m in b.moves) if (!m.won) { var s = all[m.id]; s.lvl = m.lvl1 = ++lvl; Olla(s); m.lift1 = s.lift; m.gap1 = s.gap; } }
+    void Chigi(Blow b, bool geudaero = false) { blows++; foreach (var m in b.moves) { var s = all[m.id]; s.at = m.to; s.yaw = m.yaw1; if (m.won) { s.gone = true; got[turn]++; ender = turn; continue; } s.lift = m.lift1; s.gap = m.gap1; } foreach (var m in b.moves) if (!m.won) { var s = all[m.id]; s.lvl = m.lvl1 = ++lvl; if (geudaero) continue; Olla(s); m.lift1 = s.lift; m.gap1 = s.gap; } }
     // 벌칙. 딴 것 중에 두 장을 저쪽에
     public int Beol(int w) { int n = Mathf.Min(2, got[w]); got[w] -= n; got[1 - w] += n; return n; }
+
+    // 사람끼리 할 때. 들어온 쪽은 판을 반 바퀴 돌려 놓고 시작하고, 저쪽이 친 것은 보내 준 결과를 그대로 씀
+    public void Dwijip() { foreach (var s in all) { s.at = -s.at; s.yaw += 180; s.lift += 180; } }
+    public void Batgi(Blow b) { Chigi(b, true); turn = 1 - turn; }
 
     // 머리. 솜씨가 좋으면 여러 군데를 견줘 보고, 바로 다음에 저쪽이 먹을 것도 봄
     public (Vector2 at, float ddeg) Goreum(float sol, System.Random r, int w, bool gip = true)

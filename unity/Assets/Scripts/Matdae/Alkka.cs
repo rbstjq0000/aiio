@@ -6,7 +6,7 @@ using UnityEngine;
 // 알까기. 음료 상자 엎어 놓은 위에 바둑판 펴고 다섯 알씩. 번갈아 튕겨서 상대 알을 다 떨어뜨리면 이김
 // 놀 때는 내 눈으로 봄. 알 바로 뒤로 숙이고, 누르면 엄지에 검지가 걸리고 그대로 앞으로 탁 밀면 튕김. 민 빠르기가 세기, 비스듬히 밀면 그쪽으로 쏠림
 // 규칙은 AlkkaRule. 여기는 손, 카메라, 소리. 판(stage)은 바둑판 윗면 한가운데
-public class Alkka : Duel
+public partial class Alkka : Duel
 {
     public Material woodMat; public Mesh[] parts; public Sprite[] marks; Sprite[] icons; public AlkkaRule rule; readonly Dictionary<string, Mesh> mesh = new Dictionary<string, Mesh>(); readonly List<Transform> stone = new List<Transform>(); Ring ring; readonly Ring[] dot = new Ring[7]; int black; public const float Ground = -.312f;
     [HideInInspector] public Vector2 cursor; [HideInInspector] public float yaw, draw; [HideInInspector] public bool down; float miss = 4.6f; int games; [HideInInspector] public int sel = -1; [HideInInspector] public bool held; [HideInInspector] public string last = ""; [HideInInspector] public int sneaks;
@@ -47,16 +47,16 @@ public class Alkka : Duel
 
     IEnumerator Match()
     {
-        Wipe(); if (hud.icons != marks) { icons = hud.icons; hud.icons = marks; } near = false; black = Random.Range(0, 2); rule = new AlkkaRule(); rule.Lay(0, 0); step[0] = step[1] = 0; me.Face(0); him.Face(0); me.Go(An); him.Go(An); foreach (var s in rule.all) { var t = Part(s.side == black ? "al0" : "al1", new Vector3(s.side == 0 ? -.30f : .30f, Ground + .06f, .36f)); t.gameObject.SetActive(false); stone.Add(t); } Count();
+        Wipe(); if (hud.icons != marks) { icons = hud.icons; hud.icons = marks; } near = false; black = nam != null ? nam.sun : Random.Range(0, 2); rule = new AlkkaRule { dwi = nam != null && nam.geoul }; rule.Lay(0, 0); step[0] = step[1] = 0; me.Face(0); him.Face(0); me.Go(An); him.Go(An); foreach (var s in rule.all) { var t = Part(s.side == black ? "al0" : "al1", new Vector3(s.side == 0 ? -.30f : .30f, Ground + .06f, .36f)); t.gameObject.SetActive(false); stone.Add(t); } Count();
         // 놓는 모양 고르기. 고를 때마다 알이 미끄러져 옮겨 감
         phase = "모양"; Look(W(Vector3.zero)); Eye(true); cam.To(new Vector3(-.47f, .33f, 0), new Vector3(-.03f, .01f, 0), 46, .8f, .10f); Malhae(1, "시작", true); met = true; talk.Hint("마우스", "모양 고르기", "왼쪽 단추", "이걸로"); int shape = 0;
         for (int i = 0; i < AlkkaRule.N; i++) { stone[i].gameObject.SetActive(true); StartCoroutine(Fly(stone[i], On(rule.all[i].p), .22f, .07f)); Snd("tok", .35f, 1.7f + .05f * i); yield return new WaitForSeconds(.07f); }
         yield return new WaitForSeconds(.2f); me.grip++; me.reach = me.Palm;
         yield return Pick(3, Random.Range(0, 3), .13f, (at, dt) => { for (int i = 0; i < AlkkaRule.N; i++) stone[i].localPosition = Vector3.Lerp(stone[i].localPosition, On(AlkkaRule.Spot(at, 0, i)), 1 - Mathf.Exp(-13 * dt)); me.reach = Vector3.Lerp(me.reach, W(new Vector3(-.25f, .05f, -.02f)), 1 - Mathf.Exp(-9 * dt)); me.reachW = Mathf.MoveTowards(me.reachW, 1, dt * 3); }, at => { shape = at; hud.Tag(AlkkaRule.Shapes[at]); Snd("tok", .25f, 1.6f); });
-        hud.Tag(); talk.Hint(); StartCoroutine(Let(me)); int his = Random.Range(0, 3); rule.Lay(shape, his); Snd("wood", .3f, 1.5f); Over(.7f, .22f, .10f);
+        hud.Tag(); talk.Hint(); StartCoroutine(Let(me)); int his = Random.Range(0, 3); if (nam != null) yield return NamMoyang(shape, q => his = Mathf.Clamp(q, 0, 2)); rule.Lay(shape, his); if (nam != null) foreach (var q in rule.all) if (q.side == 1) q.p = -AlkkaRule.Spot(his, 0, q.id - AlkkaRule.N); Snd("wood", .3f, 1.5f); Over(.7f, .22f, .10f);
         for (int i = 0; i < AlkkaRule.N; i++) { stone[i].localPosition = On(rule.all[i].p); int k = AlkkaRule.N + i; stone[k].gameObject.SetActive(true); var to = On(rule.all[k].p); StartCoroutine(Reach(him, W(to + Vector3.up * .04f), .09f, .3f)); StartCoroutine(Fly(stone[k], to, .20f, .07f)); Snd("tok", .4f, 1.5f); yield return new WaitForSeconds(.12f); }
         StartCoroutine(Let(him)); rule.turn = black; Malhae(1, black == 0 ? "너먼저" : "나먼저", true); yield return new WaitForSeconds(1.0f);
-        while (!rule.Over && rule.shots < 90) yield return rule.turn == 0 ? Mine() : His(); yield return Finish(rule.Winner);
+        while (!rule.Over && rule.shots < 90) yield return rule.turn == 0 ? Mine() : nam != null ? NamJeo() : His(); yield return Finish(rule.Winner);
     }
     IEnumerator Fly(Transform t, Vector3 b, float sec, float high) { var a = t.localPosition; for (float x = 0; x < sec; x += Time.deltaTime) { if (!t) yield break; float u = Mathf.SmoothStep(0, 1, x / sec); t.localPosition = Vector3.Lerp(a, b, u) + Vector3.up * high * 4 * u * (1 - u); yield return null; } if (t) t.localPosition = b; }
 
@@ -89,10 +89,10 @@ public class Alkka : Duel
             else { hooked = 0; son.bend = 4; float u = Mathf.SmoothStep(0, 1, hand); var tap = at - From(at) * Mathf.Max(0, at.x + .04f); point = Vector2.Lerp(point, tap, 1 - Mathf.Exp(-16 * dt)); if (hand < .05f) point = tap; /* 먼 알은 팔을 다 안 뻗고 가리키기만 */ son.Put(W(On(point, .020f + .004f * Mathf.Sin(Time.time * 3)) + new Vector3(-.16f, .02f, -.05f) * (1 - u)), Wd(From(point)), Son.Point, -26, 10, Son.Point); }
             ring.Set(at, .0165f + .0015f * Mathf.Sin(Time.time * 6), new Color(1, 1, 1, held ? 0 : .9f)); if (games == 0 && down && !held) Dots(at, Dir(yaw), .06f, Color.white); else foreach (var o in dot) o.Hide();
             // 덕배가 딴 데 볼 때 몰래 밀기
-            awayT -= dt; if (awayT < 0) { away = !away; awayT = away ? Random.Range(1.8f, 2.6f) : Random.Range(3.5f, 6); if (away) { him.See(W(new Vector3(1.8f, .6f, 1.5f))); Malhae(1, "딴데봄"); } }
-            if (!away) him.See(down ? W(On(at)) : W(new Vector3(-.40f, .30f, 0))); if (!down && away) talk.Mark(W(new Vector3(.05f, .10f, 0)), "R", "몰래 밀기"); if (Pad.Sneak && !down && t > .3f) { Bare(); talk.Hint(); yield return Nudge(!away); yield break; } yield return null;
+            if (nam != null) { nam.Son(down ? dir : Vector2.zero, held ? draw : 0, NamI(sel), dt); me.Go(Bend(Sit_(0, at)), 3); Finger(me, 0, at, dir, held ? draw : 0, dt); float na = Jehan - t; hud.Tag(na < 6 && na > 0 ? $"{Mathf.CeilToInt(na)}" : ""); if (na < 0) break; } else awayT -= dt; if (awayT < 0) { away = !away; awayT = away ? Random.Range(1.8f, 2.6f) : Random.Range(3.5f, 6); if (away) { him.See(W(new Vector3(1.8f, .6f, 1.5f))); Malhae(1, "딴데봄"); } }
+            if (!away) him.See(down ? W(On(at)) : W(new Vector3(-.40f, .30f, 0))); if (!down && away) talk.Mark(W(new Vector3(.05f, .10f, 0)), "R", "몰래 밀기"); if (Pad.Sneak && !down && t > .3f) { Bare(); talk.Hint(); hud.Tag(); if (nam != null) yield return NamNudge(); else yield return Nudge(!away); yield break; } yield return null;
         }
-        cam.Near(0); Bare(); talk.Hint(); float off = fl.off, pw = fl.Power(); held = down = false; draw = 0; how = $"빠르기 {fl.fast:0.00} 쏠림 {off:0.0}도 떨림 {wob:0.0}도"; yield return Shoot(0, sel, Dir(yaw + wob - off), pw);
+        cam.Near(0); Bare(); talk.Hint(); hud.Tag(); float off = fl.off, pw = fl.Power(); if (nam != null && t > Jehan) { off = 0; pw = .3f; if (!down) { var ne = rule.all.Where(s => s.side == 1 && !s.off).OrderBy(s => (s.p - rule.all[sel].p).sqrMagnitude).First().p - rule.all[sel].p; yaw = Mathf.Atan2(ne.y, ne.x) * Mathf.Rad2Deg; } } held = down = false; draw = 0; how = $"빠르기 {fl.fast:0.00} 쏠림 {off:0.0}도 떨림 {wob:0.0}도"; var nd = Dir(yaw + wob - off).normalized; if (nam != null) NamSsem(sel, nd, pw); yield return Shoot(0, sel, nd, pw);
     }
     static Vector2 From(Vector2 p) => (p - new Vector2(-.62f, -.10f)).normalized;      // 내 어깨에서 그 알 쪽
     float hooked; Vector2 point; string how = "";
@@ -124,7 +124,7 @@ public class Alkka : Duel
             for (int i = 0; i < drop.Count; i++) { var d = drop[i]; if (d.n >= 3) continue; d.v.y -= 9.8f * dt; d.p += d.v * dt; if (d.p.y < Ground + .0045f) { d.p.y = Ground + .0045f; d.v = new Vector3(d.v.x * .5f, -d.v.y * .38f, d.v.z * .5f); if (++d.n == 1) { Snd("clack", .45f, 1.15f); puffs.Dust(new Vector2(d.p.x, d.p.z), .06f, 2); } else Snd("tok", .2f, 1.6f); } drop[i] = d; stone[d.id].localPosition = d.p; stone[d.id].localRotation *= Quaternion.Euler(d.n < 3 ? 500 * dt : 0, 0, 260 * dt); if (d.n >= 3) stone[d.id].localRotation = Quaternion.identity; }
             foreach (var s in rule.all) if (!s.off) stone[s.id].localPosition = On(s.p); pace = Mathf.MoveTowards(pace, 1, Real.Dt * 1.1f); yield return null;
         }
-        pace = 1; near = false; step[0] = step[1] = 0; int own = rule.Fell(w), foe = rule.Fell(1 - w); last = $"{(w == 0 ? "나 " + how : "덕배")} 세기 {pw:0.00}, 떨군 알 {foe}, 제 알 {own}, 남은 알 {rule.Left(0)}:{rule.Left(1)}"; phase = foe > 0 || own > 0 ? "떨어짐" : "안 떨어짐"; Count(); rule.turn = 1 - w;
+        if (nam != null) NamMatchum(); pace = 1; near = false; step[0] = step[1] = 0; int own = rule.Fell(w), foe = rule.Fell(1 - w); last = $"{(w == 0 ? "나 " + how : "덕배")} 세기 {pw:0.00}, 떨군 알 {foe}, 제 알 {own}, 남은 알 {rule.Left(0)}:{rule.Left(1)}"; phase = foe > 0 || own > 0 ? "떨어짐" : "안 떨어짐"; Count(); rule.turn = 1 - w;
         if (foe > 0 && own > 0) hud.Big("논개!", 1.0f, Pale); else if (foe > 1) hud.Big(foe == 2 ? "일타이피!" : "일타" + (foe == 3 ? "삼" : foe == 4 ? "사" : "오") + "피!", 1.1f, Gold);
         if (foe > 0 || own > 0) { cam.To(new Vector3(-.52f, .40f, 0), new Vector3(.30f, .20f, 0), 50, .45f, .10f); bool good = foe > own; b.Face(good ? 2 : 4); o.Face(good ? foe > 1 ? 3 : 4 : 2); b.Go(good ? Up : Acting.Squat, 3, .6f); if (good) Snd(w == 0 ? "win" : "lose", .35f, 1.1f); }
         if (foe > 0 && own > 0) Malhae(w == 0 && Random.value < .5f ? 0 : 1, "같이", true); else if (foe > 1) Malhae(w, "여럿", true);

@@ -6,7 +6,7 @@ using UnityEngine;
 // 학종이 따먹기. 책상에 마주 앉아 여섯 장씩 걸고 흩어 놓은 다음, 손뼉 바람으로 넘김. 흰 면이 나오면 내 것
 // 놀 때는 내 눈으로 봄. 두 손을 종이 옆으로 옮기고 A D로 손목을 돌려 바람 나갈 쪽을 잡음. 누르면 손이 벌어지고 떼면 짝. 넘어갈 종이는 귀가 먼저 떨림
 // 규칙은 HakRule. 판(stage)은 책상 윗면 한가운데라 사람 발은 y가 책상 높이만큼 아래임
-public class Hak : Duel, ISiheom
+public partial class Hak : Duel, ISiheom
 {
     public Material printMat, backMat; public Transform chair0, chair1; public HakRule rule; readonly Dictionary<int, Paper> paper = new Dictionary<int, Paper>(); Ring ring; readonly List<Paper>[] won = { new List<Paper>(), new List<Paper>() }; readonly List<GameObject> props = new List<GameObject>(); public int sneaks; [HideInInspector] public Vector2 aim; [HideInInspector] public float draw, gak; [HideInInspector] public bool held; int games; float skill = 0; [HideInInspector] public string last = ""; Vector3 c0;
 
@@ -26,11 +26,12 @@ public class Hak : Duel, ISiheom
             // 얇은 종이가 제 그림자를 제 몸에 드리워 줄이 가서, 그림자만 조금 작게 따로 둠
             var o = new GameObject("그림자"); o.transform.SetParent(t, false); o.transform.localScale = new Vector3(.9f, 1, .9f); o.AddComponent<MeshFilter>().sharedMesh = m; var ro = o.AddComponent<MeshRenderer>(); ro.sharedMaterials = mr.sharedMaterials; ro.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; shade = o.transform; shade.localPosition = Vector3.zero;
         }
+        public Vector2 Mo { get => new Vector2(shown + (lw ? 10 : 0), Mathf.Atan2(bendDir.x, bendDir.y)); set { bendDir = new Vector2(Mathf.Sin(value.y), Mathf.Cos(value.y)); lop = value.x > 5; Bend(lop ? value.x - 10 : value.x); lop = false; } } bool lw;      // 구경하는 화면으로 보낼 때
         // 한쪽 귀만 들림. lift는 판 기준 각도
         public void Gwi(float lift, float yaw, float k) { float a = (lift - yaw) * Mathf.Deg2Rad; bendDir = new Vector2(Mathf.Sin(a), Mathf.Cos(a)); lop = true; Bend(k); lop = false; }
         public void Bend(float k)
         {
-            if (Mathf.Abs(k - shown) < .0004f && (bendDir - was).sqrMagnitude < 1e-5f) return; shown = k; was = bendDir; bool lp = lop; float h = HakRule.Half; for (int s = 0; s < 2; s++) for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { int q = s * N * N + j * N + i; float x = (i / (N - 1f) * 2 - 1) * h, z = (j / (N - 1f) * 2 - 1) * h, d = (x * bendDir.x + z * bendDir.y) / h, sg = s == 0 ? 1 : -1; float e = lp ? Mathf.Max(0, d + .25f) * .8f : d; v[q] = new Vector3(x, k * h * e * e * .55f + sg * .00016f, z); n[q] = new Vector3(-bendDir.x * k * e * 1.1f, 1, -bendDir.y * k * e * 1.1f).normalized * sg; }
+            if (Mathf.Abs(k - shown) < .0004f && (bendDir - was).sqrMagnitude < 1e-5f) return; shown = k; was = bendDir; bool lp = lw = lop; float h = HakRule.Half; for (int s = 0; s < 2; s++) for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { int q = s * N * N + j * N + i; float x = (i / (N - 1f) * 2 - 1) * h, z = (j / (N - 1f) * 2 - 1) * h, d = (x * bendDir.x + z * bendDir.y) / h, sg = s == 0 ? 1 : -1; float e = lp ? Mathf.Max(0, d + .25f) * .8f : d; v[q] = new Vector3(x, k * h * e * e * .55f + sg * .00016f, z); n[q] = new Vector3(-bendDir.x * k * e * 1.1f, 1, -bendDir.y * k * e * 1.1f).normalized * sg; }
             m.vertices = v; m.normals = n;
         }
         public void Drop() { if (g) Destroy(g); Destroy(m); }
@@ -70,7 +71,7 @@ public class Hak : Duel, ISiheom
 
     IEnumerator Match()
     {
-        Wipe(); rule = new HakRule((uint)Random.Range(1, int.MaxValue)); Count(); phase = "쌓기"; me.Face(0); him.Face(0); me.Go(Idle_); him.Go(Idle_); near = false; Eye(true); var o = Enumerable.Range(0, 16).OrderBy(_ => Random.value).Take(HakRule.Bet * 2).ToList(); rule.Kkalgi(o);
+        Wipe(); int ssi = nam != null ? nam.ssi : Random.Range(1, int.MaxValue); var jeo = new System.Random(ssi); rule = new HakRule((uint)ssi); Count(); phase = "쌓기"; me.Face(0); him.Face(0); me.Go(Idle_); him.Go(Idle_); near = false; Eye(true); var o = Enumerable.Range(0, 16).OrderBy(_ => jeo.Next()).Take(HakRule.Bet * 2).ToList(); rule.Kkalgi(o); if (nam != null && nam.geoul) rule.Dwijip();
         if (!met || Random.value < .5f) Malhae(Random.value < .3f ? 0 : 1, "쌓기"); met = true; cam.To(new Vector3(-.48f, .38f, 0), new Vector3(.12f, .10f, 0), 52, .7f, .10f);
         for (int i = 0; i < o.Count; i++)
         {
@@ -79,8 +80,8 @@ public class Hak : Duel, ISiheom
         // 책상을 탕 쳐서 흩어 놓음
         yield return new WaitForSeconds(.20f); StartCoroutine(Let(me)); him.Go(Lift, 4, .8f); for (float x = 0; x < .34f; x += Time.deltaTime) { float u = Mathf.SmoothStep(0, 1, x / .34f); him.reach = W(new Vector3(.19f, .05f + .20f * u, .10f)); him.reach2 = W(new Vector3(.19f, .05f + .20f * u, -.10f)); him.reachW = him.reachW2 = Mathf.Clamp01(x * 8); yield return null; } him.Go(Down, 7, .8f); for (float x = 0; x < .06f; x += Time.deltaTime) { him.reach = W(new Vector3(.19f, .25f - .235f * x / .06f, .10f)); him.reach2 = W(new Vector3(.19f, .25f - .235f * x / .06f, -.10f)); yield return null; }
         Snd("desk", 1, .9f); Snd("slap", .5f); cam.Shake(.6f); Rumble(.8f, .1f); foreach (var s in rule.all) { var p = paper[s.id]; StartCoroutine(Set(p, At(s), Quaternion.Euler(0, s.yaw, 0), Random.Range(.34f, .52f), Random.Range(.05f, .10f))); } yield return new WaitForSeconds(.56f); StartCoroutine(Let(him)); him.Go(Idle_); Snd("rustle", .4f, 1.3f);
-        rule.turn = Random.Range(0, 2); Malhae(1, rule.turn == 1 ? "나먼저" : "너먼저", true); gwi = true; yield return new WaitForSeconds(.7f);
-        while (!rule.Over) yield return rule.turn == 0 ? Mine() : Jeo();
+        rule.turn = nam != null ? nam.sun : Random.Range(0, 2); if (nam == null) Malhae(1, rule.turn == 1 ? "나먼저" : "너먼저", true); gwi = true; yield return new WaitForSeconds(.7f);
+        while (!rule.Over) yield return rule.turn == 0 ? Mine() : nam != null ? NamJeo() : Jeo();
         gwi = false; yield return Finish(rule.Winner);
     }
     bool gwi; HakRule.Blow yeo; void Update_() { if (!gwi || rule == null) return; foreach (var s in rule.all) { if (s.gone || !paper.TryGetValue(s.id, out var p) || nalgo.Contains(s.id)) continue; float to = 0; if (yeo != null) foreach (var m in yeo.moves) if (m.id == s.id) to = m.won ? 1 : .22f; p.tteol = Mathf.MoveTowards(p.tteol, to, Time.deltaTime * 7); p.Gwi(s.lift, s.yaw, .10f + 1.15f * s.gap * (1 + .35f * p.tteol * Mathf.Sin(Time.time * 46 + s.id)) + .30f * p.tteol); } }
@@ -95,25 +96,28 @@ public class Hak : Duel, ISiheom
         phase = "1겨누기"; near = false; var g = rule.Goreum(Mathf.Lerp(.12f, .9f, skill), jusa, 1); float e = 1 - skill, gg = Mathf.DeltaAngle(HakRule.Ap(1), g.ddeg) + Random.Range(-16f, 16) * e; var goal = g.at + Random.insideUnitCircle * .016f * e; aim = new Vector2(.14f, 0); gak = 0; draw = 0; float think = Random.Range(.7f, 1.2f), open = Random.Range(.35f, .6f); var from = aim; me.Go(Idle_); him.Go(Eager); him.Face(5); me.Face(0); cam.To(new Vector3(-.38f, .40f, 0), new Vector3(.05f, .03f, 0), 52, .5f, .08f);
         for (float t = 0; t < think + open; t += Time.deltaTime)
         {
-            float k = Mathf.SmoothStep(0, 1, t / think); aim = Vector2.Lerp(from, goal, k) + new Vector2(Mathf.Sin(t * 5), Mathf.Cos(t * 4)) * .02f * (1 - k); gak = gg * k; draw = Mathf.Clamp01((t - think) / .28f); yeo = k > .6f ? rule.Bogi(aim, HakRule.Ap(1) + gak) : null; var d = HakRule.Dir(HakRule.Ap(1) + gak); var n = new Vector2(d.y, -d.x); float op = .035f + .11f * draw; Vector3 P(float s) => W(new Vector3(aim.x - d.x * .02f + n.x * op * s, .055f + .05f * draw, aim.y - d.y * .02f + n.y * op * s)); him.grip++; him.reach = P(1); him.reach2 = P(-1); him.reachW = Mathf.MoveTowards(him.reachW, 1, Time.deltaTime * 5); him.reachW2 = Mathf.MoveTowards(him.reachW2, 1, Time.deltaTime * 5); var nn = stage.TransformDirection(new Vector3(n.x, 0, n.y)); Mulim.Badak(him, 0, -nn); Mulim.Badak(him, 1, nn);
+            float k = Mathf.SmoothStep(0, 1, t / think); aim = Vector2.Lerp(from, goal, k) + new Vector2(Mathf.Sin(t * 5), Mathf.Cos(t * 4)) * .02f * (1 - k); gak = gg * k; draw = Mathf.Clamp01((t - think) / .28f); yeo = k > .6f ? rule.Bogi(aim, HakRule.Ap(1) + gak) : null; Son2(1, aim, draw);
             him.See(W(new Vector3(aim.x, .02f, aim.y))); me.See(W(new Vector3(aim.x, .02f, aim.y))); him.Go(draw > .1f ? Lift : Eager, 3.4f, .8f); yield return null;
         }
         yield return Chigi(1, 1);
     }
 
+    // 몸이 두 손을 벌려 대고 있는 자리. 내 눈으로 볼 때 내 몸은 안 보이지만 옆에서 구경하는 사람한테는 보임
+    void Son2(int w, Vector2 c, float open) { var b = Body(w); var d = HakRule.Dir(HakRule.Ap(w) + gak); var n = new Vector2(d.y, -d.x); float op = .035f + .11f * open; Vector3 P(float s) => W(new Vector3(c.x - d.x * .02f + n.x * op * s, .055f + .05f * open, c.y - d.y * .02f + n.y * op * s)); b.grip++; b.reach = P(1); b.reach2 = P(-1); b.reachW = Mathf.MoveTowards(b.reachW, 1, Time.deltaTime * 5); b.reachW2 = Mathf.MoveTowards(b.reachW2, 1, Time.deltaTime * 5); var nn = stage.TransformDirection(new Vector3(n.x, 0, n.y)); Mulim.Badak(b, 0, -nn); Mulim.Badak(b, 1, nn); }
+
     // ── 내 차례 ── 두 손은 마우스, 손목은 A D. 누르면 벌어지고 떼면 짝. 오래 벌리고 있으면 손이 떨림
     IEnumerator Mine()
     {
-        phase = "0겨누기"; Eye(true); near = false; aim = new Vector2(-.13f, 0); gak = 0; held = false; draw = 0; bool armed = false; away = false; awayT = Random.Range(2.2f, 4); float t = 0, old = 0; him.Go(Idle_); him.Face(0); me.Go(Idle_); cam.To(new Vector3(-.40f, .37f, 0), new Vector3(.015f, -.01f, 0), 48, .45f, .05f); talk.Hint("마우스", "옮기기", "A D", "손목 돌리기", "왼쪽 단추", "눌렀다 떼기", "R", "몰래 불기");
+        phase = "0겨누기"; Eye(true); near = false; aim = new Vector2(-.13f, 0); gak = 0; held = false; draw = 0; bool armed = false; away = false; awayT = Random.Range(2.2f, 4); float t = 0, old = 0; him.Go(Idle_); him.Face(0); me.Go(Idle_); cam.To(new Vector3(-.40f, .37f, 0), new Vector3(.015f, -.01f, 0), 48, .45f, .05f); talk.Hint("마우스", "옮기기", "A D", "손목 돌리기", "왼쪽 단추", "눌렀다 떼기", "R", "몰래 불기"); if (nam != null) me.Go(Eager);
         while (true)
         {
             float dt = Time.deltaTime; t += dt; come = Mathf.MoveTowards(come, 1, dt * 3.5f); if (!Held) armed = true; var mv = Pad.Aim(dt) * (held ? .7f : 1); aim += Slide2(aim, .03f, mv); aim = new Vector2(Mathf.Clamp(aim.x, -.24f, .19f), Mathf.Clamp(aim.y, -.16f, .16f)); gak = Mathf.Clamp(gak + (siF >= Time.frameCount - 2 ? siG : Pad.Move.x) * 150 * dt, -HakRule.Gak, HakRule.Gak);
             if (!held) { if (armed && t > .2f && Click) { held = true; old = 0; Snd("rustle", .25f, 1.5f); } } else { old += dt; draw = Mathf.Min(1, draw + dt / .26f); if (!Held && old > .04f) break; }
             float tt = Mathf.Clamp01((old - 1.3f) / 1.5f) * (held ? 1 : 0); var ji = new Vector2(Mathf.PerlinNoise(Time.time * 9, 0) - .5f, Mathf.PerlinNoise(0, Time.time * 9) - .5f) * .05f * tt; var at = aim + ji; Two(at, Mathf.Lerp(.24f, 1, draw), Vector3.zero); yeo = rule.Bogi(at, HakRule.Ap(0) + gak); if (yeo.won > 0 && Time.time > flapT) { flapT = Time.time + .30f; Snd("flap", .10f + .05f * yeo.won, Random.Range(1.5f, 1.8f)); }
-            me.See(W(Vector3.zero)); awayT -= dt; if (awayT < 0) { away = !away; awayT = away ? Random.Range(1.4f, 2.4f) : Random.Range(3, 5.5f); if (away) { him.See(W(new Vector3(.9f, .5f, 1.8f))); if (Random.value < .6f) Malhae(1, "딴데봄"); } }
-            if (!away) him.See(W(new Vector3(aim.x, .02f, aim.y))); if (Pad.Sneak && !held && t > .3f) { yeo = null; son.Hide(); left.Hide(); talk.Hint(); yield return Puff(!away); yield break; } if (held) aim2 = at; yield return null;
+            me.See(W(Vector3.zero)); if (nam != null) { nam.Son(at, gak, held ? draw : 0, dt); Son2(0, at, held ? draw : 0); me.Go(held ? Lift : Eager, 3.4f, .8f); float na = Jehan - t; hud.Tag(na < 6 && na > 0 ? $"{Mathf.CeilToInt(na)}" : ""); if (na < 0) { aim2 = at; draw = 1; break; } } else awayT -= dt; if (awayT < 0) { away = !away; awayT = away ? Random.Range(1.4f, 2.4f) : Random.Range(3, 5.5f); if (away) { him.See(W(new Vector3(.9f, .5f, 1.8f))); if (Random.value < .6f) Malhae(1, "딴데봄"); } }
+            if (!away) him.See(W(new Vector3(aim.x, .02f, aim.y))); if (Pad.Sneak && !held && t > .3f) { yeo = null; son.Hide(); left.Hide(); talk.Hint(); hud.Tag(); if (nam != null) yield return NamPuff(); else yield return Puff(0, !away); yield break; } if (held) aim2 = at; yield return null;
         }
-        talk.Hint(); held = false; aim = aim2; yield return Chigi(0, Mathf.Lerp(.55f, 1, draw));
+        talk.Hint(); hud.Tag(); held = false; aim = aim2; yield return Chigi(0, Mathf.Lerp(.55f, 1, draw));
     }
     float come, flapT; Vector2 aim2;
     // 손끝을 바람 나갈 쪽으로 뻗고 마주 봄
@@ -126,10 +130,10 @@ public class Hak : Duel, ISiheom
     }
     IEnumerator Clap() { var c = aim; float d = Mathf.Lerp(.24f, 1, draw); for (float t = 0; t < .50f; t += Real.Dt) { if (!fp || phase == "0겨누기") break; float u = Mathf.Clamp01(t / .045f), o = Mathf.SmoothStep(0, 1, (t - .11f) / .34f); if (u < 1) Two(c, d * (1 - u * u) - .09f * u * u, Vector3.zero); else { come = 1; Two(c, -.09f * (1 - o) + .7f * o, new Vector3(-.16f, -.01f, 0) * o); } yield return null; } if (phase != "0겨누기") { son.Hide(); left.Hide(); } come = 0; }
 
-    IEnumerator Chigi(int w, float k)
+    IEnumerator Chigi(int w, float k, HakRule.Blow on = null)
     {
         phase = w + "치기"; yeo = null; var b = Body(w); var o = Body(1 - w); float deg = HakRule.Ap(w) + gak; var d = HakRule.Dir(deg); var n = new Vector2(d.y, -d.x); b.Go(Down, 6, .8f); Snd("gust", .45f, 1.3f); if (w == 0) StartCoroutine(Clap()); else { Vector3 a = b.reach, c = b.reach2, e1 = W(new Vector3(aim.x - d.x * .02f + n.x * .012f, .055f, aim.y - d.y * .02f + n.y * .012f)), e2 = W(new Vector3(aim.x - d.x * .02f - n.x * .012f, .055f, aim.y - d.y * .02f - n.y * .012f)); for (float x = 0; x < .07f; x += Time.deltaTime) { float u = x / .07f; u *= u; b.reach = Vector3.Lerp(a, e1, u); b.reach2 = Vector3.Lerp(c, e2, u); yield return null; } b.reach = e1; b.reach2 = e2; }
-        if (w == 0) yield return new WaitForSeconds(.045f); var r = rule.Play(aim, deg, k); last = $"{(w == 0 ? "나" : "상대")} {r.won}장, 밀린 것 {r.moves.Count - r.won} ({rule.got[0]}:{rule.got[1]})"; Snd("clap", .55f + .4f * k, Random.Range(.94f, 1.06f)); cam.Shake(.28f + .22f * k); cam.Punch(1.0f + .5f * r.won); Rumble(.6f, .08f); puffs.Dust(aim, .16f, 5); StartCoroutine(Baram(aim, d)); near = true; eye.Clear(); pace = .05f; yield return new RealWait(.05f + .02f * r.won); pace = r.won > 1 ? .45f : r.won > 0 ? .7f : 1; if (w == 1) { StartCoroutine(Let(b, .3f)); Mulim.Badak(b, 0, Vector3.down, 0); Mulim.Badak(b, 1, Vector3.down, 0); } b.Go(Back_, 3, .8f);
+        if (w == 0) yield return new WaitForSeconds(.045f); HakRule.Blow r = on; if (on != null) rule.Batgi(on); else { r = rule.Play(aim, deg, k); if (nam != null) NamSsem(r, k); } last = $"{(w == 0 ? "나" : "상대")} {r.won}장, 밀린 것 {r.moves.Count - r.won} ({rule.got[0]}:{rule.got[1]})"; Snd("clap", .55f + .4f * k, Random.Range(.94f, 1.06f)); cam.Shake(.28f + .22f * k); cam.Punch(1.0f + .5f * r.won); Rumble(.6f, .08f); puffs.Dust(aim, .16f, 5); StartCoroutine(Baram(aim, d)); near = true; eye.Clear(); pace = .05f; yield return new RealWait(.05f + .02f * r.won); pace = r.won > 1 ? .45f : r.won > 0 ? .7f : 1; if (w == 1) { StartCoroutine(Let(b, .3f)); Mulim.Badak(b, 0, Vector3.down, 0); Mulim.Badak(b, 1, Vector3.down, 0); } b.Go(Back_, 3, .8f);
         yield return Fly(r); pace = 1; yield return Take(w, r);
     }
     // 바람이 훑고 간 자리
@@ -165,12 +169,12 @@ public class Hak : Duel, ISiheom
     }
 
     // 몰래 후 불기. 딴 데 보고 있으면 제일 벌어진 한 장이 넘어감. 걸리면 딴 것 두 장 내놓고 차례도 넘어감
-    IEnumerator Puff(bool seen)
+    IEnumerator Puff(int w, bool seen, bool ija = false)
     {
-        phase = "불기"; sneaks++; me.Go(Down, 3.4f, .8f); me.Face(6); me.See(W(Vector3.zero)); StartCoroutine(Let(me)); cam.To(new Vector3(-.26f, .17f, 0), new Vector3(.02f, .012f, 0), 50, .24f, .05f); yield return new WaitForSeconds(.26f); Snd("blow", .8f);
-        if (!seen) { var r = rule.Bul(0); puffs.Dust(r.at, .1f, 3); last = "몰래 불기"; near = true; yield return Fly(r); near = false; yield return Take(0, r); if (Random.value < .5f) { him.Face(5); Malhae(1, "모름", true); yield return new WaitForSeconds(1.0f); } him.See(W(Vector3.zero)); yield break; }
-        phase = "걸림"; near = false; yield return new WaitForSeconds(.2f); Eye(false); hud.Big("반칙", 1.1f, Gold); Snd("desk", .8f); him.Go(Accuse, 4, .6f); him.Face(6); him.See(me.Head.position); me.Face(3); me.Go(Back_, 4, .6f); cam.To(new Vector3(0, .50f, -1.45f), new Vector3(0, .26f, 0), 38, 0); cam.Shake(.5f); StartCoroutine(After(.5f, () => Malhae(1, "걸림", true))); yield return new WaitForSeconds(1.8f); me.Face(4); Malhae(0, "걸림", true);
-        int n = rule.Beol(0); for (int i = 0; i < n && won[0].Count > 0; i++) { var p = won[0][won[0].Count - 1]; won[0].RemoveAt(won[0].Count - 1); int j = won[1].Count; won[1].Add(p); StartCoroutine(Set(p, Deomi(1, j), Quaternion.Euler(0, j * 37 % 13 - 6, 0), .3f, .05f)); Snd("fold", .5f, 1.1f); yield return new WaitForSeconds(.2f); } Count(); yield return new WaitForSeconds(.8f); Malhae(1, "벌", true); rule.turn = 1; yield return new WaitForSeconds(.6f); him.Face(0); me.Face(0); Eye(true);
+        var me = Body(w); var him = Body(1 - w); phase = "불기"; sneaks++; if (!ija) { me.Go(Down, 3.4f, .8f); me.Face(6); me.See(W(Vector3.zero)); StartCoroutine(Let(me)); } cam.To(new Vector3(-.26f, .17f, 0), new Vector3(.02f, .012f, 0), 50, .24f, .05f); yield return new WaitForSeconds(.26f); Snd("blow", .8f);
+        if (!seen) { var r = rule.Bul(w); puffs.Dust(r.at, .1f, 3); last = "몰래 불기"; near = true; yield return Fly(r); near = false; yield return Take(w, r); if (nam == null && Random.value < .5f) { him.Face(5); Malhae(1, "모름", true); yield return new WaitForSeconds(1.0f); } him.See(W(Vector3.zero)); yield break; }
+        phase = "걸림"; near = false; yield return new WaitForSeconds(.2f); Eye(false); hud.Big("반칙", 1.1f, Gold); Snd("desk", .8f); him.Go(Accuse, 4, .6f); him.Face(6); him.See(me.Head.position); me.Face(3); me.Go(Back_, 4, .6f); cam.To(new Vector3(0, .50f, -1.45f), new Vector3(0, .26f, 0), 38, 0); cam.Shake(.5f); if (nam == null) StartCoroutine(After(.5f, () => Malhae(1, "걸림", true))); yield return new WaitForSeconds(nam == null ? 1.8f : 1); me.Face(4); if (nam == null) Malhae(0, "걸림", true);
+        int n = rule.Beol(w); for (int i = 0; i < n && won[w].Count > 0; i++) { var p = won[w][won[w].Count - 1]; won[w].RemoveAt(won[w].Count - 1); int j = won[1 - w].Count; won[1 - w].Add(p); StartCoroutine(Set(p, Deomi(1 - w, j), Quaternion.Euler(0, j * 37 % 13 - 6, 0), .3f, .05f)); Snd("fold", .5f, 1.1f); yield return new WaitForSeconds(.2f); } Count(); yield return new WaitForSeconds(.8f); if (nam == null) Malhae(1, "벌", true); rule.turn = 1 - w; yield return new WaitForSeconds(.6f); him.Face(0); me.Face(0); Eye(true);
     }
 
     // ── 시험 손 ──
