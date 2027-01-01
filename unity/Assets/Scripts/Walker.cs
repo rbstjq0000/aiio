@@ -12,6 +12,7 @@ public class Walker : MonoBehaviour
     public AudioSource feet;
     [HideInInspector] public Vector2 drift; [HideInInspector] public float slip;      // 어지러울 때 옆으로 쏠리는 만큼, 바닥이 미끄러운 만큼
     [System.NonSerialized] public Vector3 gati; [System.NonSerialized] public float dolM = 560;      // 어깨동무나 기차로 붙은 애들이 끄는 쪽, 도는 빠르기
+    [System.NonSerialized] public System.Func<bool> tada;      // 인라인처럼 다른 것을 타는 중이면 거기서 움직이고 true
     [HideInInspector] public bool busy;   // 물건 만지는 중. 이때는 물건이 몸을 움직임
 
     CharacterController cc; float kkin;
@@ -38,6 +39,7 @@ public class Walker : MonoBehaviour
 
     void Update()
     {
+        if (tada != null && tada()) { fall = 0; return; }
         if (busy) { vel = Vector3.zero; fall = 0; return; }
         var m = Vector2.zero; bool run = false;
         var k = Pad.Kb;
