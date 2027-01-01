@@ -69,6 +69,7 @@
   - `DongNam.cs` 남의 몸(관절을 통째로 받아 따라 함. 새 동작을 만들어도 손댈 것 없음), `DongNamMul.cs` 바닥 물건(마지막에 만진 사람 컴퓨터가 굴림), `DongNamJit.cs` 사람끼리 하는 짓, `DongGeol.cs`랑 `GeolPan.cs` 각자 걸기, `Ddak/DdakNam.cs` 딱지를 사람끼리
   - 사람끼리 되는 놀이는 `NamDoe`에 적은 것만. 들어온 쪽은 판을 좌우로 뒤집어 봐서 둘 다 왼쪽에 앉음. 규칙이 씨앗으로만 굴러야 하고, 어긋나면 시험 로그에 "딱지 어긋남"
   - 두 창 시험은 `unity/duri.sh`(맨 위 줄에 쓰는 법). `dongS=geol`은 걸고 딱지, `dongS=dul`은 던지기·툭·손뼉·주기·장소 옮기기. 셋째 창부터는 그래픽 메모리가 모자라서 그림 없이 켬
+- 동네 돈벌이: `Iyagi/DongDon.cs`. 빈 병 줍기, 땅 파기(`Mudeom`), 슈퍼 할머니 심부름(쟁반에 든 것이 흔들림. 살살 가야 안 쏟음). 병이랑 팔 자리는 모두 같은 것을 봄(편지 49). 바꾸기랑 사고팔기는 옆 사람한테 F 꾹 → 바꾸기, 거는 창을 같이 씀(`DongGeol.cs`의 `Bakku`. 편지 46, 47, 확정은 44랑 39). 시험 `dongS=don;dongW=pa_byeong_sim0_sim1_sim2_simG0`(G는 뛰어서), 두 창으로 `dongS=bakku`. 시험 창 여러 벌을 한꺼번에 켜면 한 동네로 모여 버리니 한 벌씩
 - 공차기(2027-01-01 사용자: "실제 축구게임하는 느낌으로", "독수리 슛 이런 초딩이 할법한 기술 커맨드도"): `Iyagi/DongChuk.cs`. 달리면 공이 발에 붙고, 톡은 패스, 누른 채 휙은 슛, 휘게 그으면 감아차기, 오른쪽 단추 띄우기, 뜬 공에 Space 헤딩. 기술은 방향키 셋 다음 차기(SSW 독수리, AAD나 DDA 바나나, ADA나 DAD 지렁이, WWW 대포). 기술 이름은 내기 전에 확인. 휘고 뜨는 힘은 `GongPan.Gong`의 `hwi`, `ddeu`. 혼자 시험 `dongS=chuk;dongSi=Un;dongW=moldal_chagi_hwim_g1_g2_g3_g4_heading`
 - 학교 운동장도 동네 장소(`Un`. 거리에서 감): `Iyagi/DongUn.cs`가 운동회 물건을 치우고 골대 둘을 세움. 맵 모양을 다시 뜰 땐 `./shot.sh buditchim - Un`
 - 사람끼리 떼 놀이: `Iyagi/DongTte.cs`. 축구 한 판, 얼음땡, 술래잡기, 경찰과 도둑, 무궁화 꽃. 장면을 안 바꾸고 그 자리에서 함. 모은 사람이 셈하고 판을 통째로 보냄(편지 53), 나머지는 부탁만 보냄(54). 새 놀이는 `TteN`이랑 `TtePyo`에 한 줄 더하고 셈을 채움. 시험은 `duri.sh`로 여럿: `dongS=tte;dongSi=Nol;dongW=얼음땡;tteBotN=사람 수;tteSec=초`

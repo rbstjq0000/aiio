@@ -53,6 +53,6 @@ public partial class Iyagi
         }
     }
     // 남이 든 것. 그 사람 화면에서 든 자리 그대로
-    void MulNamDeum(Gong1 o, float dt) { var b = o.deun; var t = b.transform; var to = o.namP.HasValue ? t.TransformPoint(o.namP.Value) : DnSonjari(b, Du(o)); var q = o.namP.HasValue ? t.rotation * o.namQ : t.rotation; float u = 1 - Mathf.Exp(-22 * dt); o.t.position = (o.t.position - to).sqrMagnitude > 1 ? to : Vector3.Lerp(o.t.position, to, u); o.t.rotation = Quaternion.Slerp(o.t.rotation, q, u); }
+    void MulNamDeum(Gong1 o, float dt) { var b = o.deun; var t = b.transform; var to = o.namP.HasValue ? t.TransformPoint(o.namP.Value) : SimDa(o.m.k) ? SimJari(b) : DnSonjari(b, Du(o)); var q = o.namP.HasValue ? t.rotation * o.namQ : t.rotation; float u = 1 - Mathf.Exp(-22 * dt); o.t.position = (o.t.position - to).sqrMagnitude > 1 ? to : Vector3.Lerp(o.t.position, to, u); o.t.rotation = Quaternion.Slerp(o.t.rotation, q, u); }
 }
 #endif

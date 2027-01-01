@@ -12,23 +12,23 @@ public partial class Iyagi
 
     Gong1 DnNoki(DongSesang.Mul m)
     {
-        var jo = GongPan.Of(m.k); Transform t; if (m.k == -1) t = ChNol.Ball(new Color32(214, 64, 52, 255), .17f); else if (m.k == -2) t = Stuff.One.Make("milk"); else { var g = new GameObject(Purse.Names[m.k]); g.AddComponent<MeshFilter>().sharedMesh = Meok.Look_(m.k, out var mt); g.AddComponent<MeshRenderer>().sharedMaterials = mt; t = g.transform; }
+        var jo = GongPan.Of(m.k); Transform t; if (SimDa(m.k)) t = SimMul_(m.k); else if (m.k == -1) t = ChNol.Ball(new Color32(214, 64, 52, 255), .17f); else if (m.k == -2) t = Stuff.One.Make("milk"); else { var g = new GameObject(Purse.Names[m.k]); g.AddComponent<MeshFilter>().sharedMesh = Meok.Look_(m.k, out var mt); g.AddComponent<MeshRenderer>().sharedMaterials = mt; t = g.transform; }
         // 가운데가 공 한가운데에 오게
-        var up = new GameObject("굴러다니는 것").transform; var bb = t.GetComponent<MeshFilter>().sharedMesh.bounds; t.SetParent(up, false); float k = 1; if (jo.r > 0) k = jo.r * 2 / Mathf.Max(.0001f, bb.size.x * t.localScale.x); t.localScale *= k; t.localPosition = -Vector3.Scale(bb.center, t.localScale);
+        var up = new GameObject("굴러다니는 것").transform; var bb = SimDa(m.k) ? default : t.GetComponent<MeshFilter>().sharedMesh.bounds; t.SetParent(up, false); float k = 1; if (jo.r > 0) k = jo.r * 2 / Mathf.Max(.0001f, bb.size.x * t.localScale.x); t.localScale *= k; t.localPosition = -Vector3.Scale(bb.center, t.localScale);
         var o = new Gong1 { m = m, t = up }; o.ear = up.gameObject.AddComponent<AudioSource>(); o.ear.spatialBlend = .75f; o.ear.minDistance = 1.8f; o.ear.maxDistance = 30; gongDa.Add(o); var nb = m.deun == "나" ? me : NamB(NamNum(m.deun)); if (nb) { up.position = m.p; DnDeum(nb, o); } else { if (!m.deun.StartsWith("손님")) m.deun = ""; float y = Gil.Floor(m.p, Here_); var p = m.p; p.y = Mathf.Max(p.y, (y > -50 ? y : Here_) + .15f); o.g = gpan.Neoki(m.id, m.k, p, Vector3.zero, m.q, up); } return o;
     }
     static readonly Dictionary<int, (string s, float p)> DnSori = new Dictionary<int, (string, float)> { { -1, ("tok", .72f) }, { 33, ("teok", .95f) }, { 8, ("tok", 1.7f) }, { -2, ("sabak", 1.5f) } };
     void DnKung(GongPan.Gong g, float v) { var o = gongDa.Find(q => q.g == g); if (o == null) return; var (s, p) = DnSori.TryGetValue(o.m.k, out var so) ? so : ("clack", 1.5f); Sfx.Play(o.ear, s, Mathf.Clamp01(v * .075f) * .7f, p * Random.Range(.94f, 1.07f)); }
-    Gong1 DnGakka(float r) { Gong1 o = null; var p = me.transform.position; foreach (var q in gongDa) { if (q.deun || q.g == null) continue; var d = q.g.P - p; if (d.y > 1.1f || d.y < -.5f || q.g.him > 0 && q.g.gt < .8f) continue; d.y = 0; if (d.magnitude < r) { r = d.magnitude; o = q; } } return o; }
+    Gong1 DnGakka(float r) { Gong1 o = null; var p = me.transform.position; foreach (var q in gongDa) { if (q.deun || q.g == null || SimDa(q.m.k)) continue; var d = q.g.P - p; if (d.y > 1.1f || d.y < -.5f || q.g.him > 0 && q.g.gt < .8f) continue; d.y = 0; if (d.magnitude < r) { r = d.magnitude; o = q; } } return o; }
 
     // ── 손에 들기 ──
-    static bool Du(Gong1 o) => GongPan.Of(o.m.k).r > .05f; static float Ban(Gong1 o) { var j = GongPan.Of(o.m.k); return j.r > 0 ? j.r : Mathf.Clamp(j.box.x / 2, .008f, .05f); }
+    static bool Du(Gong1 o) => SimDa(o.m.k) || GongPan.Of(o.m.k).r > .05f; static float Ban(Gong1 o) { if (SimDa(o.m.k)) return .108f; var j = GongPan.Of(o.m.k); return j.r > 0 ? j.r : Mathf.Clamp(j.box.x / 2, .008f, .05f); }
     Vector3 DnSonjari(Baeu b, bool du = true) => Nae(b, du ? 0 : .11f, du ? .70f : .74f, du ? .27f : .22f);
     void DnDeum(Baeu b, Gong1 o) { if (gpan == null) return; if (o.g != null) { gpan.Ppaegi(o.g); o.g = null; } o.deun = b; o.nal = false; o.ws = 0; if (b == me) { sonGong = o; MulJip(o); Sibeom_("동네던지기"); } else if (sonGong == o) { sonGong = null; foreach (var g in me.folk.grip) g.w = 0; } }
     void DnNoha(Gong1 o, Vector3 p, Vector3 v) { if (gpan == null) return; var b = o.deun; o.deun = null; if (b) { foreach (var g in b.folk.grip) g.w = 0; if (b == me) sonGong = null; o.chan = b; } o.chaT = 0; o.g = gpan.Neoki(o.m.id, o.m.k, p, v, o.t.rotation, o.t); if (b) gpan.Tong(o.g, b.transform); if (b == me) { o.m.deun = ""; MulNota(o); } }
     void DnDeul(Gong1 o, float dt)
     {
-        var b = o.deun; if (b && b != me && NamId(b) >= 0) { MulNamDeum(o, dt); return; } if (!b || !b.isActiveAndEnabled) { o.deun = null; o.m.deun = ""; if (sonGong == o) sonGong = null; if (o.g == null) o.g = gpan.Neoki(o.m.id, o.m.k, o.t.position + Vector3.up * .05f, Vector3.zero, o.t.rotation, o.t); return; } if (o.won > 0) return; bool du = Du(o); o.ws = Mathf.MoveTowards(o.ws, 1, dt * 5); var to = DnSonjari(b, du) + Vector3.up * (Mathf.Sin(Time.time * 9) * .008f * Mathf.Min(1, b.folk.speed)); o.t.position = Vector3.Lerp(o.t.position, to, 1 - Mathf.Exp(-24 * dt)); o.t.rotation = Quaternion.Slerp(o.t.rotation, b.transform.rotation, 1 - Mathf.Exp(-10 * dt)); DnJapgi(b, o, o.t.position, o.ws);
+        var b = o.deun; if (b && b != me && NamId(b) >= 0) { MulNamDeum(o, dt); return; } if (!b || !b.isActiveAndEnabled) { o.deun = null; o.m.deun = ""; if (sonGong == o) sonGong = null; if (o.g == null) o.g = gpan.Neoki(o.m.id, o.m.k, o.t.position + Vector3.up * .05f, Vector3.zero, o.t.rotation, o.t); return; } if (o.won > 0) return; bool du = Du(o); o.ws = Mathf.MoveTowards(o.ws, 1, dt * 5); var to = (SimDa(o.m.k) ? SimJari(b) : DnSonjari(b, du)) + Vector3.up * (Mathf.Sin(Time.time * 9) * .008f * Mathf.Min(1, b.folk.speed)); o.t.position = Vector3.Lerp(o.t.position, to, 1 - Mathf.Exp(-24 * dt)); o.t.rotation = Quaternion.Slerp(o.t.rotation, b.transform.rotation, 1 - Mathf.Exp(-10 * dt)); DnJapgi(b, o, o.t.position, o.ws);
     }
     void DnJapgi(Baeu b, Gong1 o, Vector3 p, float w) { bool du = Du(o); float h = Ban(o); var r = b.folk.grip[0]; r.w = w; r.ext = .04f; r.spread = .9f; r.at = p + b.transform.right * (du ? h * .88f : .012f) - Vector3.up * (du ? h * .1f : h * .4f); if (du) { var l = b.folk.grip[1]; l.w = w; l.ext = .04f; l.spread = .9f; l.at = p - b.transform.right * h * .88f - Vector3.up * h * .1f; } }
 
@@ -74,6 +74,7 @@ public partial class Iyagi
     // ── 내 손 ──
     void DnSon(float dt, Gong1 o)
     {
+        if (SimJung) { if (dnHint != "") { dnHint = ""; boy.talk.Hint(); } return; }
         bool nul = Pad.Ms != null && Pad.Ms.leftButton.isPressed || Pad.Gm != null && Pad.Gm.rightTrigger.isPressed; if (!nul) { if (dnNul && dnNulT < .22f && sonGong != null && dnNulT > 0) StartCoroutine(DnNaeryeo(me, sonGong, me.transform.forward, .2f)); dnNul = false; dnNulT = 0; dnHw.Clear(); }
         // 날아오는 것 받기. 누르고 있으면 손에 들어옴
         if (nul && sonGong == null) foreach (var q in gongDa) if (q.g != null && q.nal && q.chan != me && Ground(q.g.P - me.transform.position).magnitude < .75f && q.g.P.y > Here_ + .3f && q.g.P.y < Here_ + 1.6f) { if (Jikjeop) DnBom(false); DnBatgi(me, q); return; }

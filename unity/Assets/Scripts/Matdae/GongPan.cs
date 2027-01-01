@@ -12,7 +12,7 @@ public class GongPan
     public static readonly Dictionary<int, Jong> Da = new Dictionary<int, Jong>
     {
         { -1, new Jong { n = "고무공", r = .085f, kg = .18f, twim = .74f, neurim = 1.0f } }, { 33, new Jong { n = "축구공", r = .105f, kg = .43f, twim = .62f, neurim = 1.1f } },
-        { 8, new Jong { n = "탱탱볼", r = .0135f, kg = .011f, twim = .88f, neurim = .7f } }, { -2, new Jong { n = "우유갑", box = new Vector3(.057f, .122f, .056f), kg = .06f, twim = .18f } }
+        { 8, new Jong { n = "탱탱볼", r = .0135f, kg = .011f, twim = .88f, neurim = .7f } }, { -3, new Jong { n = "두부", box = new Vector3(.2f, .03f, .2f), kg = .3f, twim = .1f } }, { -4, new Jong { n = "계란", box = new Vector3(.2f, .03f, .2f), kg = .3f, twim = .1f } }, { -5, new Jong { n = "보리차", box = new Vector3(.18f, .07f, .18f), kg = .4f, twim = .1f } }, { -2, new Jong { n = "우유갑", box = new Vector3(.057f, .122f, .056f), kg = .06f, twim = .18f } }
     };
     // 내려놓을 수 있는 장난감. 크기는 모형에서 재고 무게랑 튐은 어림. 너무 얇은 것은 뚫으니 8mm까지만
     static readonly Dictionary<int, (float kg, float twim, int ga)> Sangja_ = new Dictionary<int, (float, float, int)> { { 10, (.004f, .15f, 3) }, { 13, (.05f, .12f, 0) }, { 20, (.006f, .1f, 0) }, { 21, (.10f, .05f, 0) }, { 22, (.04f, .15f, 0) }, { 23, (.05f, .1f, 0) }, { 24, (.05f, .1f, 0) }, { 25, (.05f, .1f, 0) }, { 26, (.05f, .1f, 0) }, { 27, (.06f, .15f, 0) }, { 28, (.01f, .1f, 0) }, { 34, (.05f, .2f, 0) }, { 35, (.006f, 0, 0) }, { 36, (.012f, .1f, 2) }, { 37, (.012f, .25f, 1) }, { 38, (.05f, .4f, 0) }, { 39, (.02f, .1f, 0) }, { 40, (.12f, .1f, 0) } };
