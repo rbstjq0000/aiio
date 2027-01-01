@@ -20,7 +20,7 @@ public partial class Iyagi
     static void PcGeolgi()
     {
         Jeonseon.Wasseo += id => { if (Jeonseon.Bang) PcPyoBonae(id); }; Jeonseon.Gasseo += id => { if (Jeonseon.Bang) { PcNagam(id, "나감"); pcMul.Remove(id); PcPyoBonae(); } };
-        Jeonseon.Kkeunkim += () => PcSaero();
+        Jeonseon.Kkeunkim += () => PcSaero(); Jeonseon.Jangdoem += () => { foreach (var b in pcDa) pcNo = Mathf.Max(pcNo, b.no); PcPyoBonae(); };
         Jeonseon.Deutgi[71] = (from, r) =>
         {
             int k = r.ReadByte(); if (k == 0) PcPyoIlgi(r); else if (k == 1) { int no = r.ReadInt16(); string s = r.ReadString(); int q = r.ReadByte(); if (PcNae?.no == no) PcSseum(s, q); } else if (k == 2) { pcBansa = r.ReadByte(); pcSupe = r.ReadByte(); } else if (k == 3) PcJjot(r.ReadString());
@@ -41,7 +41,7 @@ public partial class Iyagi
     static void PcJjot(string nuga) { if (nuga == "\u0001") { pcAlrim = "강퇴당한 방입니다"; return; } pcAlrim = nuga == "" ? "강퇴당했습니다" : nuga + " 강퇴반사! 내가 강퇴당했습니다"; pcGeul.Clear(); if (one && me) { PcMalhae(Malssi.Get("나", nuga == "" ? "강퇴당함" : "반사당함", "Dongne")); one.NamEol(3, 1.5f); } }
     static void PcMulBonae(int id) { var m = PcM(id); if (id == NaB) { pcBansa = m[0]; pcSupe = m[1]; } else Jeonseon.Bonae(71, w => { w.Write((byte)2); w.Write((byte)m[0]); w.Write((byte)m[1]); }, id); } static int[] PcM(int id) { if (!pcMul.TryGetValue(id, out var m)) pcMul[id] = m = new int[2]; return m; }
     // 부탁. 0 만들기(게임, 제목), 1 들어가기(번호), 2 나가기, 3 준비, 4 시작, 5 강퇴(자리), 6 빈자리 바꾸기(자리), 7 색, 8 내기 돈, 9 제목, 10 사기(무엇), 11 말(무엇), 12 판 끝(이긴 자리)
-    public static void PcButak(int op, int a = 0, int b = 0) { if (!Jeonseon.Itda || Jeonseon.Bang) PcHae(NaB, op, a, b); else Jeonseon.Bonae(72, w => { w.Write((byte)op); w.Write(a); w.Write(b); }, 0); }
+    public static void PcButak(int op, int a = 0, int b = 0) { if (!Jeonseon.Itda || Jeonseon.Bang) PcHae(NaB, op, a, b); else Jeonseon.Bonae(72, w => { w.Write((byte)op); w.Write(a); w.Write(b); }, Jeonseon.Jang); }
     static void PcNagam(int id, string mal)
     {
         foreach (var b in pcDa.ToArray()) { int j = b.Jari(id); if (j < 0) continue; b.ja[j].id = -1; b.ja[j].jun = false; b.ja[j].igim = 0; if (b.Saram == 0) { pcDa.Remove(b); continue; } if (mal != "") PcAllim(b, PcI(id) + " " + mal); if (b.jang == id) { b.jang = b.ja.First(q => q.id >= 0).id; b.ja[b.Jari(b.jang)].jun = false; PcAllim(b, "방장 " + PcI(b.jang), 1); } }

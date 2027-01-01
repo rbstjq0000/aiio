@@ -9,10 +9,10 @@ public partial class Iyagi
     static void PpopBonae(int to = -1) { if (Ppopgi.Gone == null || Ppopgi.Ssiat < 0) return; Jeonseon.Bonae(75, w => { w.Write((byte)0); w.Write(Ppopgi.Ssiat); var g = Ppopgi.Gone; for (int i = 0; i < 100; i++) w.Write(g[i]); }, to); }
     static void PpopGeolgi()
     {
-        Jeonseon.Wasseo += id => { if (Jeonseon.Bang) PpopBonae(id); };
+        Jeonseon.Wasseo += id => { if (Jeonseon.Bang) PpopBonae(id); }; Jeonseon.Jangdoem += () => PpopBonae();
         Jeonseon.Deutgi[75] = (from, r) =>
         {
-            if (r.ReadByte() == 0) { int s = r.ReadInt32(); var g = new bool[100]; for (int i = 0; i < 100; i++) g[i] = r.ReadBoolean(); if (from == 0) Ppopgi.Kkalgi(s, g); return; }
+            if (r.ReadByte() == 0) { int s = r.ReadInt32(); var g = new bool[100]; for (int i = 0; i < 100; i++) g[i] = r.ReadBoolean(); if (from == Jeonseon.Jang) Ppopgi.Kkalgi(s, g); return; }
             int a = r.ReadByte(), d = r.ReadByte(); Ppopgi.Namtteut(a); if (d < 3 && one) one.PpopAl(from, d);
         };
     }

@@ -97,6 +97,7 @@
 - 몸이 물건이나 벽을 뚫는 것, 맵 밖으로 나가는 것은 `Iyagi/DongMak.cs` 한 군데서 막음. 공이 부딪히는 진짜 모양(`Buditchim`)을 몸도 같이 씀. 갈 수 있는 땅은 `MakTeul`에 네모로 적고 나머지는 "맵 밖"으로 통째로 막음. 연석이나 계단은 `Bital` 비탈을 깔아야 걸어 올라감. 장소를 넓히거나 물건을 놓았으면 `buditchim`부터 다시 뜰 것
 - 걸어서 갈 수 있는 자리 훑기: `dongS=ttul;dongSi=장소`를 그림 없이 켠 다음 `python -X utf8 ttul.py 폴더 나갈.png`. 위에서 본 그림에 몸이 박히는 데가 빨갛게 나옴. `dongW=x/z_x/z`면 거기까지 진짜로 걸어가 보고, `dongW=kam`이면 자리마다 사방을 보면서 내 몸이 화면에 나오는지 잼. 맵을 고쳤으면 둘 다 돌릴 것
 - 자리 훑기 `dongS=ttul`의 `dongW`: 빈칸은 몸 박히는 데, `kam`이랑 `kamgong`은 내 몸이 화면에 나오나(뒤의 것은 공 들고), `geot`은 사방으로 걸어 보기, `deul`은 여덟이 한꺼번에 들어와 설 자리, `dam`은 Space로 넘고 오를 수 있는 데랑 넘어가서 못 나오는 데. 눈에만 보이고 부딪히면 안 되는 것(널어 둔 빨래)은 `Editor/Buditchim.cs`의 `cheon`에 적고 다시 뜸
+- **방장이 나가거나 꺼져도 안 끊김**(`Jeonseon.cs`의 `OlT`). 남은 애 가운데 번호가 제일 작은 애가 1초 안에 이어받고 번호는 그대로. 방장만 쥔 표를 새로 만들면 모두한테 같은 표가 있게 하고 `Jeonseon.Jangdoem`에서 한 번 다시 보낼 것. 방장인지는 `Jeonseon.Bang`, 방장한테 보낼 땐 `Jeonseon.Jang`(0이라고 적지 말 것). 편지 1부터 9까지는 전선이 쓰고, 모든 편지에 차례 번호가 붙어서 두 번 온 것은 저절로 버려짐. 시험은 `NamBonaeM.jangT=초;NamBonaeM.jangKkaji=번호;NamBonaeM.jangKill=1`(그 번호 앞까지 방장이 되면 몇 초 뒤에 죽음)
 - 떼 놀이를 모은 사람이 나가거나 꺼지면 남은 애 가운데 번호가 제일 작은 애가 이어서 셈함(`TteDaeum`). 시험은 `dongS=tte`에 `tteJangN=모으는 창;tteNagaN=빠질 창;tteNaga=시작하고 몇 초 뒤;tteKkeo=1`(1이면 아예 끊음)
 - 뛰어오면서 F를 치면 어깨로 밀침. 맞은 애는 밀리고 들고 있던 것을 떨굼(`NamMajeum`, 편지 32에 빠르기). 시험은 두 창으로 `dongS=milchi;dongSi=Un`. 길 막은 애는 .7초쯤 밀고 있으면 지나가짐(`Nam.mil`)
 - 물건을 쓰기 시작하면 손에 든 것부터 치움(`DnSonbiugi`. 내 작은 장난감은 주머니로, 공은 발 뒤에). 장소 물건을 다 켜 볼 때 공을 들고 하기는 `dongS=kki`에 `kkiGong=1`

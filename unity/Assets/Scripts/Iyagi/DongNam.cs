@@ -96,7 +96,17 @@ public partial class Iyagi
     public static System.Func<Pose, Pose> bakkum;      // 둘이 마주 앉는 놀이에서 내 화면 자리를 진짜 자리로(DongGeol)
     static string Eol(Baeu b) { var o = b.folk ? b.folk.Deopin : null; if (!o) return ""; if (b.act) { int i = System.Array.IndexOf(b.act.faces, o); if (i >= 0) return "#" + i; } var n = o.name; return n.Substring(n.LastIndexOf('_') + 1); }
     float t; Baeu na; Transform[] ppyeo; Vector3[] swi; public void Dasi() => na = null; /* 몸을 갈아입으면 관절 차례가 바뀜 */ void Awake() { StartCoroutine(Kkeut()); }
-    void Update() { Jeonseon.Doligi(); Iyagi.MulPulgi(); }
+    void Update() { Jeonseon.Doligi(); Iyagi.MulPulgi(); Siheom(); }
+#if MAKCHA_TEST
+    // 방장 넘기기 시험: 방장이 된 지 jangT초가 지나고 번호가 jangKkaji보다 작으면 나감. jangKill이면 창을 그냥 죽임
+    public static float jangT; public static int jangKkaji, jangKill; float jt; bool was, itneun; int jangWas = -2; void Siheom()
+    {
+        if (jangWas != Jeonseon.Jang || itneun != Jeonseon.Itneun) { jangWas = Jeonseon.Jang; itneun = Jeonseon.Itneun; Iyagi.NoteB($"[전선] 때 {System.DateTime.Now:mm:ss.fff} 방장 {jangWas} 나 {Jeonseon.Na} 잇는 중 {itneun} 사람 {string.Join(",", Jeonseon.Saram)}"); }
+        if (jangT <= 0 || !Jeonseon.Bang || Jeonseon.Na >= jangKkaji || Jeonseon.Saram.Count == 0) return; if ((jt += Time.unscaledDeltaTime) < jangT) return; jangT = 0; Iyagi.NoteB($"[전선] 나감 {System.DateTime.Now:mm:ss.fff}"); if (jangKill > 0) System.Diagnostics.Process.GetCurrentProcess().Kill(); else Iyagi.NagaB();
+    }
+#else
+    void Siheom() { }
+#endif
     System.Collections.IEnumerator Kkeut()
     {
         var w8 = new WaitForEndOfFrame(); while (true)

@@ -19,6 +19,9 @@ public class PanDaegi : Pan
         if (b != null && b.jung && (nori == null || npPan != b.pan)) Sijak(b); if (nori != null && (b == null || !b.jung)) Kkeut(b);
         if (nori == null) { if (b != null && Pad.Kb != null && !Pad.geuman) for (int k = 0; k < Iyagi.PcMal.Length; k++) if (Pad.Kb[(UnityEngine.InputSystem.Key)((int)UnityEngine.InputSystem.Key.Digit1 + k)].wasPressedThisFrame && msT <= 0) { msT = .6f; Iyagi.PcButak(11, k); Sori(1); } msT -= dt; return; }
         np.dori = b.jang == Iyagi.PcNa; for (int k = 0; k < 8; k++) if (np.jong[k] == 1 && b.ja[k].id < 0) { np.jong[k] = 2; nn.Nagam(k); } nori.Step(dt, i); shake = nori.shake;
+#if MAKCHA_TEST
+        if ((sihT -= dt) < 0) { sihT = 4; object F(string f) => nori.GetType().GetField(f, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)?.GetValue(nori); Iyagi.Note($"피시방 판 {System.DateTime.Now:mm:ss} 돌림 {np.dori} 방장 {b.jang} 시계 {F("clock")} 차례 {F("turnN")} 끝 {nn.NamKkeut} 이긴 {nn.NamIgin} 사람 {string.Join("", np.jong)}"); }
+#endif
         if (np.dori && nn.NamKkeut) { if ((kkT += dt) > 3.2f) { kkT = -99; Iyagi.PcButak(12, nn.NamIgin, b.pan); } } if ((bonT -= dt) > 0) return; bonT = np.dori ? .04f : .03f;
         if (np.dori) { byte[] d = null; foreach (var j in b.ja) if (j.id >= 0 && j.id != Iyagi.PcNa) { if (d == null) { var s = new MemoryStream(); nn.PanSseu(new BinaryWriter(s)); d = s.ToArray(); } Iyagi.PcPan(73, b, w => w.Write(d), j.id); } } else Iyagi.PcPan(74, b, nn.NaeSseu, b.jang);
     }
@@ -28,7 +31,7 @@ public class PanDaegi : Pan
         npPan = b.pan; np = new NamPyo { na = b.Jari(Iyagi.PcNa), n = b.Su, dori = b.jang == Iyagi.PcNa, ireum = new string[8], saek = new byte[8], jong = new byte[8] }; for (int k = 0; k < 8; k++) { np.ireum[k] = Iyagi.PcI(b.ja[k].id); np.saek[k] = b.ja[k].saek; np.jong[k] = (byte)(b.ja[k].id >= 0 ? 1 : b.ja[k].id == -2 ? 2 : 0); }
         nori = New(Iyagi.PcGame[b.game], b.ssi); nn = (IPanNam)nori; nn.NamSijak(np); nori.bip = (x, y, z, w) => bip(x, y, z, w); nori.feel = Neukkim; nori.Play(); kkT = 0; bonT = 0; geonDon = b.don; if (b.don > 0) Purse.Money(-b.don); moin = b.Saram * b.don; bip(520, 1040, .3f, .25f); Iyagi.Note($"피시방 판 시작 {b.no} 자리 {np.na} 사람 {b.Saram} 모두 {b.Su} 돌림 {np.dori}");
     }
-    float malT; void Neukkim(string s) { string k = s == "이김" ? "피시방이김" : s == "아야" && nn is PanPung p ? p.Trapped ? "피시방갇힘" : "피시방짐" : s == "죽음" ? "피시방짐" : ""; if (k != "" && (s == "이김" || Time.time > malT && Random.value < .6f)) { malT = Time.time + 4; Iyagi.PcMalhae(Malssi.Get("나", k, "Dongne")); } }
+    float malT, sihT; void Neukkim(string s) { string k = s == "이김" ? "피시방이김" : s == "아야" && nn is PanPung p ? p.Trapped ? "피시방갇힘" : "피시방짐" : s == "죽음" ? "피시방짐" : ""; if (k != "" && (s == "이김" || Time.time > malT && Random.value < .6f)) { malT = Time.time + 4; Iyagi.PcMalhae(Malssi.Get("나", k, "Dongne")); } }
     int geonDon, moin; void Kkeut(PcB b) { if (b != null && moin > 0) { if (b.igin >= 0 && b.ja[b.igin].id == Iyagi.PcNa) Purse.Money(moin); else if (b.igin == -1) Purse.Money(geonDon); } Iyagi.Note($"피시방 판 끝 이긴 자리 {(b != null ? b.igin : -9)} 돈 {Purse.Won}"); nori = null; nn = null; cl = false; }
     void Sori(int k) { if (k == 0) bip(1800, 1600, .015f, .12f); else if (k == 1) bip(900, 1300, .06f, .14f); else bip(300, 260, .1f, .14f); }
 

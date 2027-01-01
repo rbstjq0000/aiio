@@ -24,6 +24,9 @@ public class DongSesang
 public partial class Iyagi
 {
     static DongSesang se; public static bool dong; static string dongW = "", dongS = "", dongSi = "Sangga"; static GongPan gpan; static float bt0; string gaS, onS; float dnT; bool dnGo, dnWi; Vector3 dnMunAt;      /* dnWi는 이번 장에 E 표시를 띄웠나. 그러면 옆 기계는 E를 안 받음 */
+#if MAKCHA_TEST
+    public static int geolJu;      // 시험에서 걸기를 외치는 창
+#endif
     static string DnHap(string s) => s is "Mun" or "Super" ? "Sangga" : s;
     class Mun1 { public string sc, n, w; public Vector3 at, mun, jip; public float r; }      // at 누르는 자리, mun 이름표, jip 걸어 나가는 끝
     readonly List<Mun1> munDa = new List<Mun1>(); static readonly Dictionary<string, string> Got1 = new Dictionary<string, string> { { "Sangga", "은하상가" }, { "Mun", "새싹문구" }, { "Super", "은하상가" }, { "Dan", "은하아파트" }, { "Nol", "은하 놀이터" }, { "Oh", "은하오락실" }, { "Pc", "은하 PC방" }, { "Gyo", "교실" }, { "Jip", "우리 집" }, { "Un", "운동장" }, { "Geori", "큰길" } };
@@ -38,12 +41,15 @@ public partial class Iyagi
     {
         Ttaro(true); if (bot && dongS is not ("haru" or "npc")) { var m = PlayerPrefs.GetString(DnKi("물건"), ""); if (m != "") Purse.Pulgi(m); Purse.Money(PlayerPrefs.GetInt(DnKi("돈"), 3000) - Purse.Won); } else Purse.Money(HaruDon - Purse.Won); HaruSijak(); Purse.Changed += DnJeojang; dong = Pocket.dongne = true; Meok.garo = DnGaro; MulpungGeolgi(); Pocket.deulgi = DnDeulgi; bt0 = Physics.bounceThreshold; Physics.bounceThreshold = .2f; IyNorae.Kkeum(); NolTeo.gaman = false;
         NamSijak(); Note($"전선 번호 {Jeonseon.Na} {Jeonseon.Wae}"); if (dnAedeul) foreach (var (who, s) in new[] { ("덕배", "Sangga"), ("동수", "Sangga"), ("민재", "Sangga"), ("철민", "Sangga"), ("보라", "Sangga"), ("현우", "Dan"), ("지혜", "Nol"), ("덕순", "Nol") }) se.saram.Add(new DongSesang.Saram { who = who, jangso = s, naga = Random.Range(60f, 170f) });
-        if (Jeonseon.Na > 0) return;      // 맨 처음 깔린 것은 방장이 보내 줌
+        if (Jeonseon.Itda && !Jeonseon.Bang) return;      // 맨 처음 깔린 것은 방장이 보내 줌
         se.Neoki(-1, "Sangga", new Vector3(-21.5f, .3f, 5.6f)); se.Neoki(-2, "Sangga", new Vector3(-27.5f, .3f, 5.8f)); se.Neoki(-1, "Sangga", new Vector3(3.2f, .3f, 20.5f)); se.Neoki(33, "Nol", new Vector3(-1.5f, .3f, -3.8f)); se.Neoki(33, "Un", new Vector3(0, .3f, 0)); se.Neoki(-1, "Un", new Vector3(5, .3f, -7.5f)); se.Neoki(-1, "Dan", new Vector3(-13, .3f, 7)); se.Neoki(-1, "Sangga", new Vector3(5.5f, .3f, 5.5f)); se.Neoki(-2, "Sangga", new Vector3(-5, .3f, 6)); se.Neoki(-2, "Nol", new Vector3(3.6f, .3f, -4.6f));
     }
     static string DnKi(string s) => (bot ? "시험동네" : "동네") + (Jeonseon.Na > 0 ? Jeonseon.Na + "." : ".") + s;
     // 바닥에 두거나 손에 든 내 것도 주머니에 든 것으로 쳐서 적음. 창을 그냥 닫아도 안 없어짐
     static bool dnJeok; static void DnJeojang() { if (!dong || dnJeok || se == null) return; dnJeok = true; PlayerPrefs.SetInt(DnKi("돈"), Purse.Won); var s = Purse.Mukgi(); int c = s.IndexOf('/'); var l = s.Substring(c + 1).Split(','); foreach (var m in se.mul) if (m.juin == "나" && m.k >= 0 && m.k < l.Length) l[m.k] = (int.Parse(l[m.k]) + 1).ToString(); PlayerPrefs.SetString(DnKi("물건"), s.Substring(0, c + 1) + string.Join(",", l)); dnJeok = false; }
+#if MAKCHA_TEST
+    public static void NoteB(string s) => Note(s); public static void NagaB() { DnKkeum(); Application.Quit(); }
+#endif
     static void DnKkeum() { Gil.mom = false; if (!dong) return; ChilSaero(); PpopKkeum(); Meok.teojim = null; Meok.deonjim = null; foreach (var h in new List<Han>(hanDa.Values)) if (h.Jang) TteButak(h, NaB, 1, 0); else if (h.Na != null) one?.TteButak_(1); hanDa.Clear(); DnJeojang(); NamKkeum(); dong = Pocket.dongne = false; Purse.Changed -= DnJeojang; Meok.garo = null; Pocket.deulgi = null; Physics.bounceThreshold = bt0; if (gpan != null) { gpan.Chiugi(); gpan = null; } se = null; Ttaro(false); }
 
     // ── 장소 열기 ── from에서 왔으면 그쪽 길목에서 걸어 들어온 데 섬
@@ -161,10 +167,10 @@ public partial class Iyagi
             yield break;
         }
         if (dongS == "geol" && geolEsc > 0) StartCoroutine(GeolEsc_());
-        if (dongS == "geol") { for (float t = 0; t < 8 && !MulBo_; t += Time.deltaTime) yield return null; if (guS > 0 && Jeonseon.Na >= 2) dongS = "gugyeong"; }      // 셋째부터는 구경하면서 돈을 검
+        if (dongS == "geol") { for (float t = 0; t < 8 && !MulBo_; t += Time.deltaTime) yield return null; if (guS > 0 && Jeonseon.Na >= 2 + geolJu) dongS = "gugyeong"; }      // 셋째부터는 구경하면서 돈을 검
         if (dongS == "geol")      // 둘이 붙어서 걸고 딱지. 방장이 외치고 손님이 붙음
         {
-            while (nam.Count == 0 || !NamB(Jeonseon.Bang ? 1 : 0)) yield return null; yield return new WaitForSeconds(2); foreach (int k in new[] { 8, 37, 34, 10, 21, 9 }) if (Purse.Have(k) == 0) Purse.Give(k, 2); if (Purse.Won < 1000) Purse.Money(1000); Note($"걸기 전 돈 {Purse.Won} 물건 {Purse.All}"); var j = moimJari.Find(q => q.x != null && q.x.cls == (dongW == "" ? "Ddak" : dongW)); if (j == null) { Note("자리 없음"); yield break; } if (Jeonseon.Bang) { me.Put(Gil.Near(j.at + Vector3.right * .4f), 0); yield return new WaitForSeconds(1); yield return NamOechim(j); } else { while (namOechim.Count == 0) yield return null; var hb = NamB(0).transform.position; var gp = Gil.Near(j.at + new Vector3(1.6f, 0, -1)); for (int k = 0; k < 24; k++) { var q = hb + Quaternion.Euler(0, 120 + k * 15, 0) * Vector3.forward * (k < 12 ? 1.5f : 1.0f); q.y = hb.y; if (!global::Gil.Open(q)) continue; gp = q; break; } me.Put(gp, 300); boy.cam.yaw = 300; yield return new WaitForSeconds(1.5f); namBut = true; yield return new WaitForSeconds(2); while (namDae >= 0) yield return null; } Note($"건 다음 돈 {Purse.Won} 물건 {Purse.All} 걷기 {free}"); yield return new WaitForSeconds(5); Application.Quit(); yield break;
+            while (nam.Count == 0 || !NamB(Jeonseon.Na == geolJu ? geolJu + 1 : geolJu)) yield return null; yield return new WaitForSeconds(2); foreach (int k in new[] { 8, 37, 34, 10, 21, 9 }) if (Purse.Have(k) == 0) Purse.Give(k, 2); if (Purse.Won < 1000) Purse.Money(1000); Note($"걸기 전 돈 {Purse.Won} 물건 {Purse.All}"); var j = moimJari.Find(q => q.x != null && q.x.cls == (dongW == "" ? "Ddak" : dongW)); if (j == null) { Note("자리 없음"); yield break; } if (Jeonseon.Na == geolJu) { me.Put(Gil.Near(j.at + Vector3.right * .4f), 0); yield return new WaitForSeconds(1); yield return NamOechim(j); } else { while (namOechim.Count == 0) yield return null; var hb = NamB(geolJu).transform.position; var gp = Gil.Near(j.at + new Vector3(1.6f, 0, -1)); for (int k = 0; k < 24; k++) { var q = hb + Quaternion.Euler(0, 120 + k * 15, 0) * Vector3.forward * (k < 12 ? 1.5f : 1.0f); q.y = hb.y; if (!global::Gil.Open(q)) continue; gp = q; break; } me.Put(gp, 300); boy.cam.yaw = 300; yield return new WaitForSeconds(1.5f); namBut = true; yield return new WaitForSeconds(2); while (namDae >= 0) yield return null; } Note($"건 다음 돈 {Purse.Won} 물건 {Purse.All} 걷기 {free}"); yield return new WaitForSeconds(5); Application.Quit(); yield break;
         }
         if (dongS == "gugyeong")      // 셋째 사람. 둘이 딱지 치는 데를 빙 돌면서 구경
         {

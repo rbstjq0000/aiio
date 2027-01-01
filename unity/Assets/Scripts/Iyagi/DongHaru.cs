@@ -11,11 +11,11 @@ using UnityEngine;
 public partial class Iyagi
 {
     public static float haruLen, haruT; static int haruDan, haruIgim, haruGong, haruPan, haruBu;      /* haruPan 몇째 판, haruBu 몇 번째 순위 보기 */ class HaruP { public int won, igim, gong; public string n = ""; } static readonly Dictionary<int, HaruP> haruP = new Dictionary<int, HaruP>(); float haruNal, haruSi; static bool haruKkeutna; TextMeshProUGUI haruW;
-    const int HaruDon = 1000; static bool HaruJang => Jeonseon.Na <= 0;
+    const int HaruDon = 1000; static bool HaruJang => !Jeonseon.Itda || Jeonseon.Bang;
     static void HaruGeolgi()
     {
-        Jeonseon.Deutgi[59] = (from, r) => { float t = r.ReadSingle(), l = r.ReadSingle(); int d = r.ReadByte(); if (from != 0) return; int was = haruDan; haruT = t; haruLen = l; haruDan = d; if (one) one.HaruBakkwim(was); };
-        Jeonseon.Deutgi[61] = (from, r) => haruP[from] = new HaruP { won = r.ReadInt32(), igim = r.ReadByte(), gong = r.ReadByte(), n = r.ReadString() }; Jeonseon.Gasseo += id => haruP.Remove(id); Jeonseon.Wasseo += id => { if (HaruJang && dong) HaruAl(id); };
+        Jeonseon.Deutgi[59] = (from, r) => { float t = r.ReadSingle(), l = r.ReadSingle(); int d = r.ReadByte(); if (from != Jeonseon.Jang) return; int was = haruDan; haruT = t; haruLen = l; haruDan = d; if (one) one.HaruBakkwim(was); };
+        Jeonseon.Deutgi[61] = (from, r) => haruP[from] = new HaruP { won = r.ReadInt32(), igim = r.ReadByte(), gong = r.ReadByte(), n = r.ReadString() }; Jeonseon.Gasseo += id => haruP.Remove(id); Jeonseon.Wasseo += id => { if (HaruJang && dong) HaruAl(id); }; Jeonseon.Jangdoem += () => { if (dong) HaruAl(); };
     }
     static void HaruAl(int to = -1) => Jeonseon.Bonae(59, w => { w.Write(haruT); w.Write(haruLen); w.Write((byte)haruDan); }, to);
     static void HaruSijak() { haruPan++; haruP.Clear(); haruIgim = haruGong = 0; haruKkeutna = false; npcDon.Clear(); haruLen = haruLen_; haruT = haruLen; haruDan = haruLen > 0 ? 1 : 0; }
