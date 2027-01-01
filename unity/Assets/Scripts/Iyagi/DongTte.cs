@@ -11,11 +11,12 @@ using UnityEngine.UI;
 // 편지: 53 판 통째로, 54 장한테 부탁
 public partial class Iyagi
 {
-    public enum TteN { Chuk, Eol, Sul, Gyeong, Mu }
+    public enum TteN { Chuk, Eol, Sul, Gyeong, Mu, Sum, Ieo }
     static readonly (TteN n, string i, int min, float sec, string[] ha)[] TtePyo =
     {
         (TteN.Chuk, "축구 한 판", 2, 150, new[] { "상대편 골대에 공을 넣자!", "더 많이 넣은 편이 승리!" }), (TteN.Sul, "술래잡기", 2, 90, new[] { "술래한테 안 잡히게 도망가자!", "끝날 때 술래만 아니면 승리!" }),
-        (TteN.Eol, "얼음땡", 2, 120, new[] { "위험하면 얼음! 친구는 땡!", "술래는 모두 얼리면 승리!" }), (TteN.Gyeong, "경찰과 도둑", 2, 150, new[] { "도둑은 달아나고 경찰은 잡자!", "다 잡으면 경찰이 승리!" }), (TteN.Mu, "무궁화 꽃이 피었습니다", 2, 150, new[] { "술래가 안 볼 때 다가가자!", "먼저 술래를 치면 승리!" })
+        (TteN.Eol, "얼음땡", 2, 120, new[] { "위험하면 얼음! 친구는 땡!", "술래는 모두 얼리면 승리!" }), (TteN.Gyeong, "경찰과 도둑", 2, 150, new[] { "도둑은 달아나고 경찰은 잡자!", "다 잡으면 경찰이 승리!" }), (TteN.Mu, "무궁화 꽃이 피었습니다", 2, 150, new[] { "술래가 안 볼 때 다가가자!", "먼저 술래를 치면 승리!" }),
+        (TteN.Sum, "숨바꼭질", 2, 180, new[] { "숨었다가 술래보다 먼저 집을 짚자!", "안 잡히고 집에 오면 승리!" }), (TteN.Ieo, "이어달리기", 2, 240, new[] { "한 바퀴 돌고 바통을 넘기자!", "마지막 사람이 먼저 들어오면 승리!" })
     };
     class Gi { public int id, sang, jeom; public int pyeon; public bool igim; public float ban; }      // sang 0 뛰는 중, 1 얼음, 2 감옥, 3 나감. pyeon은 술래·경찰·백군이 1. ban은 방금 바뀌어서 못 잡는 초(장만 씀)
     class Han
@@ -27,7 +28,7 @@ public partial class Iyagi
     }
     static int NaB => Mathf.Max(0, Jeonseon.Na); static (TteN n, string i, int min, float sec, string[] ha) TteOf(TteN n) { foreach (var q in TtePyo) if (q.n == n) return q; return TtePyo[0]; }
     static readonly Dictionary<string, Han> hanDa = new Dictionary<string, Han>(); Han han => hanDa.TryGetValue(scene, out var h) ? h : null; bool TteHaneun => han is { dan: 1 or 2 } h && h.Na != null;      // 내가 낀 판이 도는 중
-    static IEnumerable<TteN> TteJangso(string s) => s switch { "Un" => new[] { TteN.Chuk, TteN.Eol, TteN.Sul, TteN.Gyeong, TteN.Mu }, "Nol" => new[] { TteN.Eol, TteN.Sul, TteN.Gyeong, TteN.Mu }, "Sangga" => new[] { TteN.Sul, TteN.Eol, TteN.Gyeong }, "Dan" => new[] { TteN.Sul, TteN.Eol, TteN.Gyeong, TteN.Mu }, _ => new TteN[0] };
+    static IEnumerable<TteN> TteJangso(string s) => s switch { "Un" => new[] { TteN.Chuk, TteN.Ieo, TteN.Eol, TteN.Sul, TteN.Gyeong, TteN.Mu }, "Nol" => new[] { TteN.Eol, TteN.Sul, TteN.Sum, TteN.Gyeong, TteN.Mu }, "Sangga" => new[] { TteN.Sul, TteN.Sum, TteN.Eol, TteN.Gyeong }, "Dan" => new[] { TteN.Sul, TteN.Sum, TteN.Eol, TteN.Gyeong, TteN.Mu }, _ => new TteN[0] };
 
     static void TteGeolgi()
     {
@@ -56,8 +57,8 @@ public partial class Iyagi
     static void TteButak(Han h, int from, int op, int a)
     {
         var g = h.Of(from); if (op == 0) { if (h.dan == 0 && g == null && h.g.Count < 8) TteBakkum(h, () => h.g.Add(new Gi { id = from })); return; } if (g == null) return;
-        if (op == 1) { TteBakkum(h, () => { if (from == h.jang && h.dan < 3) { h.dan = 9; return; } h.g.Remove(g); if (h.dan is 1 or 2) { if (h.g.Count < 2) TtePan(h, q => true); else if (h.n != TteN.Chuk && !h.g.Exists(q => q.pyeon == 1)) h.g[Random.Range(0, h.g.Count)].pyeon = 1; } }); return; }
-        if (op == 6) { if (h.dan == 0 && from == h.jang && h.g.Count >= TteOf(h.n).min) TteBakkum(h, () => TteSijak(h)); return; } if (h.dan != 2) return; var b = h.Of(a);
+        if (op == 1) { TteBakkum(h, () => { if (from == h.jang && h.dan < 3) { h.dan = 9; return; } h.g.Remove(g); if (h.dan is 1 or 2) { if (h.g.Count < 2) TtePan(h, q => true); else if (h.n == TteN.Ieo) { if (!h.g.Exists(q => q.pyeon == 0) || !h.g.Exists(q => q.pyeon == 1)) TtePan(h, q => true); } else if (h.n != TteN.Chuk && !h.g.Exists(q => q.pyeon == 1)) h.g[Random.Range(0, h.g.Count)].pyeon = 1; } }); return; }
+        if (op == 6) { if (h.dan == 0 && from == h.jang && h.g.Count >= TteOf(h.n).min) TteBakkum(h, () => TteSijak(h)); return; } if (h.dan != 2) return; var b = h.Of(a); if (h.n is TteN.Sum or TteN.Ieo) { if (one) one.TteButak2(h, g, b, op); return; }
         if (op == 2 && b != null && g.pyeon == 1 && b.pyeon == 0 && b.sang == 0 && g.ban <= 0 && b.ban <= 0) TteBakkum(h, () => { if (h.n == TteN.Gyeong) { b.sang = 2; g.jeom++; } else { g.pyeon = 0; g.ban = 1.5f; b.pyeon = 1; b.ban = 1.6f; } TteDa(h); });
         else if (op == 3 && h.n == TteN.Eol && g.pyeon == 0 && g.sang == 0 && g.ban <= 0) TteBakkum(h, () => { g.sang = 1; TteDa(h); }); else if (op == 4 && h.n == TteN.Eol && b != null && g.pyeon == 0 && g.sang == 0 && b.sang == 1) TteBakkum(h, () => { b.sang = 0; b.ban = .8f; g.jeom++; });
         else if (op == 5 && h.n == TteN.Gyeong && g.pyeon == 0 && g.sang == 0 && h.g.Exists(q => q.sang == 2)) TteBakkum(h, () => { foreach (var q in h.g) if (q.sang == 2) { q.sang = 0; q.ban = 1.2f; } g.jeom++; });
@@ -65,14 +66,14 @@ public partial class Iyagi
     }
     static void TteSijak(Han h)
     {
-        if (h.n == TteN.Mu) h.at = MuAt(h.at); h.dan = 1; h.t = h.n is TteN.Chuk or TteN.Mu ? 3.2f : 5.5f; h.don = h.won * h.g.Count; h.jeom[0] = h.jeom[1] = 0; h.mu = 0; var l = new List<Gi>(h.g); for (int i = l.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (l[i], l[j]) = (l[j], l[i]); } int n = l.Count, sul = h.n switch { TteN.Chuk => n / 2, TteN.Gyeong => Mathf.Max(1, (n + 1) / 3), TteN.Mu => 1, _ => n >= 7 ? 2 : 1 }; for (int i = 0; i < n; i++) { l[i].pyeon = i < sul ? 1 : 0; l[i].sang = l[i].jeom = 0; l[i].igim = false; l[i].ban = 0; }
+        if (h.n == TteN.Mu) h.at = MuAt(h.at); h.dan = 1; h.t = h.n is TteN.Chuk or TteN.Mu or TteN.Ieo ? 3.2f : h.n == TteN.Sum ? tteSec > 0 ? 8 : 20 : 5.5f; h.don = h.won * h.g.Count; h.jeom[0] = h.jeom[1] = 0; h.mu = 0; var l = new List<Gi>(h.g); for (int i = l.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (l[i], l[j]) = (l[j], l[i]); } int n = l.Count, sul = h.n switch { TteN.Chuk or TteN.Ieo => n / 2, TteN.Sum => 1, TteN.Gyeong => Mathf.Max(1, (n + 1) / 3), TteN.Mu => 1, _ => n >= 7 ? 2 : 1 }; for (int i = 0; i < n; i++) { l[i].pyeon = i < sul ? 1 : 0; l[i].sang = l[i].jeom = 0; l[i].igim = false; l[i].ban = 0; } if (h.n == TteN.Ieo) IeoJun(h);
     }
     static void TteDa(Han h) { var d = h.g.FindAll(q => q.pyeon == 0); if (h.n is TteN.Eol or TteN.Gyeong or TteN.Mu && d.Count > 0 && d.TrueForAll(q => q.sang != 0)) TtePan(h, q => q.pyeon == 1); }
     static void TtePan(Han h, System.Func<Gi, bool> igim) { h.dan = 3; h.t = 5.5f; foreach (var q in h.g) q.igim = igim(q); }
     static void TteJang(Han h, float dt)
     {
         foreach (var q in h.g) q.ban = Mathf.Max(0, q.ban - dt); if (h.dan == 0) { if ((h.bonaeT -= dt) <= 0) TteAl(h); return; } h.t -= dt; h.muT += dt;
-        if (h.dan == 1 && h.t <= 0) TteBakkum(h, () => { h.dan = 2; h.t = tteSec > 0 ? tteSec : TteOf(h.n).sec; }); else if (h.dan == 2 && h.t <= 0) TteBakkum(h, () => { if (h.n == TteN.Chuk) { int a = h.jeom[0], b = h.jeom[1]; TtePan(h, q => a == b || q.pyeon == (b > a ? 1 : 0)); } else if (h.n == TteN.Mu) TtePan(h, q => q.pyeon == 1); else TtePan(h, q => q.pyeon == 0); });
+        if (h.dan == 1 && h.t <= 0) TteBakkum(h, () => { h.dan = 2; h.t = tteSec > 0 ? tteSec : TteOf(h.n).sec; }); else if (h.dan == 2 && h.t <= 0) TteBakkum(h, () => { if (h.n == TteN.Chuk) { int a = h.jeom[0], b = h.jeom[1]; TtePan(h, q => a == b || q.pyeon == (b > a ? 1 : 0)); } else if (h.n == TteN.Mu) TtePan(h, q => q.pyeon == 1); else if (h.n == TteN.Sum) SumPan_(h); else if (h.n == TteN.Ieo) TtePan(h, q => q.pyeon == (ieoS[1] > ieoS[0] ? 1 : 0)); else TtePan(h, q => q.pyeon == 0); });
         else if (h.dan == 3 && h.t <= 0) TteBakkum(h, () => h.dan = 9); else { if (h.n == TteN.Mu && h.dan == 2 && h.mu == 1 && h.muT > h.muS) TteBakkum(h, () => { h.mu = 2; h.muT = 0; }); if ((h.bonaeT -= dt) <= 0) TteAl(h); }
     }
 
@@ -85,13 +86,14 @@ public partial class Iyagi
         if (ad == 2 && b.dan is 2 or 3) foreach (var q in b.g)
             {
                 var p = a.Of(q.id); var x = NamB(q.id); if (p == null || !x) continue;
-                if (p.sang == 0 && q.sang == 1) TteEol(q.id, x, true); if (p.sang == 1 && q.sang == 0) TteEol(q.id, x, false); if (p.sang == 0 && q.sang == 2) { Sfx.Play(x.ear, "chak", .5f, .9f); if (x == me) StartCoroutine(TteGamok(b)); } if (p.sang == 2 && q.sang == 0 && x == me) { DnMalhae(me, Malssi.Get("나", "풀려남", "Dongne"), 3); }
+                if (b.n == TteN.Eol && p.sang == 0 && q.sang == 1) TteEol(q.id, x, true); if (b.n == TteN.Eol && p.sang == 1 && q.sang == 0) TteEol(q.id, x, false); if (p.sang == 0 && q.sang == 2 || b.n == TteN.Sum && p.sang == 1 && q.sang == 2) { Sfx.Play(x.ear, "chak", .5f, .9f); if (x == me) StartCoroutine(TteGamok(b)); } if (p.sang == 2 && q.sang == 0 && x == me) { DnMalhae(me, Malssi.Get("나", "풀려남", "Dongne"), 3); }
                 if (b.n is TteN.Sul or TteN.Eol && p.pyeon == 0 && q.pyeon == 1) { Sfx.Play(x.ear, "chak", .55f, 1); if (x == me) StartCoroutine(TteMeong(1.3f, false)); }
             }
+        if (b.n is TteN.Sum or TteN.Ieo) Dallajim2(a, b, na);
         if (b.n == TteN.Chuk && a != null && b.dan == 2 && (a.jeom[0] != b.jeom[0] || a.jeom[1] != b.jeom[1])) { ttePan?.Jeom(a.jeom[0] != b.jeom[0] ? 0 : 1); Sfx.Play(boy.ear, Undong.Whistle, .4f); } if (b.n == TteN.Mu && a != null && b.dan == 2 && a.mu != b.mu && nado) { if (b.mu == 1) StartCoroutine(TteMuMal(b)); else { Sfx.Play(boy.ear, "tak", .5f, 1); muJari.Clear(); foreach (var q in b.g) { var x = NamB(q.id); if (x) muJari[q.id] = x.transform.position; } } }
         if (b.dan == 3 && ad is 1 or 2) { foreach (var e in tteEol.Values) if (e) e.Clear(); if (na != null) { Sfx.Play(boy.ear, Undong.Whistle, .5f); StartCoroutine(TteKkeut(b, na)); } } if (b.dan == 9) { TteChiwo(); } TteTti(b);
     }
-    void TteChiwo() { foreach (var e in tteEol.Values) if (e) { e.Clear(); Destroy(e.gameObject); } tteEol.Clear(); if (ttePan) Destroy(ttePan.gameObject); ttePan = null; tteMeom = false; if (tteWon) Destroy(tteWon.gameObject); tteWon = null; }
+    void TteChiwo() { foreach (var e in tteEol.Values) if (e) { e.Clear(); Destroy(e.gameObject); } tteEol.Clear(); if (ttePan) Destroy(ttePan.gameObject); ttePan = null; Chiwo2(); tteMeom = false; if (tteWon) Destroy(tteWon.gameObject); tteWon = null; }
     void TteEol(int id, Baeu x, bool on)
     {
         if (!tteEol.TryGetValue(id, out var e) || !e) tteEol[id] = e = Eoleum.Make(x.transform); if (on) { e.Freeze(); Sfx.Play(x.ear, Eoleum.Froze, .7f); if (x == me) StartCoroutine(TteEolmyeon()); } else { var n = TteGakka(x, 9); e.Crack(n ? n.transform.position + Vector3.up : x.transform.position + Vector3.forward, null); Sfx.Play(x.ear, Eoleum.Split, .7f); StartCoroutine(After(Eoleum.Hold, () => { if (x) Sfx.Play(x.ear, Eoleum.Broke, .6f); })); }
@@ -102,7 +104,7 @@ public partial class Iyagi
     void TteTti(Han h) { foreach (var q in new List<Baeu>(All)) { if (!q || !q.head) continue; if (h != null && h.dan is 1 && h.n == TteN.Chuk && h.Of(q == me ? NaB : NamId(q)) != null && !q.head.Find("머리띠") && Resources.Load<Mesh>("Tti/" + q.gameObject.name) is { } tm) { var tg = new GameObject("머리띠"); tg.transform.SetParent(q.head, false); tg.AddComponent<MeshFilter>().sharedMesh = tm; tg.AddComponent<MeshRenderer>().sharedMaterial = Cm(Color.white, .1f); } foreach (Transform t in q.head) if (t.name == "머리띠") { int id = q == me ? NaB : NamId(q); var g = h != null && h.dan is > 0 and < 9 && h.n == TteN.Chuk ? h.Of(id) : null; t.gameObject.SetActive(g != null); if (g != null) { var r = t.GetComponent<Renderer>(); r.material.SetColor("_BaseColor", g.pyeon == 0 ? new Color(.16f, .34f, .86f) : new Color(.96f, .96f, .93f)); r.material.SetColor("_Color", g.pyeon == 0 ? new Color(.16f, .34f, .86f) : new Color(.96f, .96f, .93f)); } } } }
 
     public Talk boyTalk => boy.talk;
-    public (bool, float, int, int, int, string, string) TteBogo(object o) { var h = (Han)o; var na = h.Na; string k = null; if (h.dan == 3) { int a = h.jeom[0], b = h.jeom[1]; k = h.n == TteN.Chuk ? a == b ? "비김" : a > b ? "청군 승" : "백군 승" : na == null ? "" : na.igim ? "이겼다!" : "졌다"; } string y = h.n switch { TteN.Chuk => null, TteN.Gyeong => na == null ? "" : na.pyeon == 1 ? "경찰" : na.sang == 2 ? "감옥" : "도둑", _ => na is { pyeon: 1 } ? "술래" : "" }; return (h.n == TteN.Chuk, h.t, h.jeom[0], h.jeom[1], h.dan, k, y); }
+    public (bool, float, int, int, int, string, string) TteBogo(object o) { var h = (Han)o; var na = h.Na; string k = null; if (h.dan == 3) { int a = h.jeom[0], b = h.jeom[1]; k = h.n == TteN.Chuk ? a == b ? "비김" : a > b ? "청군 승" : "백군 승" : na == null ? "" : na.igim ? "이겼다!" : "졌다"; } string y = h.n switch { TteN.Chuk => null, TteN.Ieo => null, TteN.Sum => na == null ? "" : na.pyeon == 1 ? "술래" : na.sang == 1 ? "들킴" : na.sang == 2 ? "잡힘" : na.sang == 4 ? "야도" : "", TteN.Gyeong => na == null ? "" : na.pyeon == 1 ? "경찰" : na.sang == 2 ? "감옥" : "도둑", _ => na is { pyeon: 1 } ? "술래" : "" }; bool ie = h.n == TteN.Ieo; if (ie && h.dan == 3 && na != null) k = h.g.TrueForAll(q => q.igim) ? "비김" : h.g.Exists(q => q.igim && q.pyeon == 0) ? "청군 승" : "백군 승"; return (h.n == TteN.Chuk || ie, h.t, h.jeom[0] + (ie ? 1 : 0), h.jeom[1] + (ie ? 1 : 0), h.dan, k, y); }
 
     // ── 모으기 ──
     IEnumerator TteModugi(Jari j)
@@ -125,11 +127,11 @@ public partial class Iyagi
     IEnumerator TteJunbi(Han h)
     {
         if (Jikjeop) DnBom(false); ChNoa(); dnGo = true; Lock(); DnKeys(); if (sonGong != null) DnNoha(sonGong, sonGong.t.position, Vector3.zero); if (ttePan) Destroy(ttePan.gameObject); ttePan = TtePan1.Yeolgi(this); var na = h.Na; int i = 0; foreach (var q in h.g) { if (q == na) break; if (q.pyeon == na.pyeon) i++; } tteKk = 0;
-        if (h.n is TteN.Chuk or TteN.Mu) { yield return Fade(true, .2f); if (!me) yield break; if (h.n == TteN.Chuk) { float s = na.pyeon == 0 ? -1 : 1; me.Put(new Vector3(s * (3 + i % 2 * 3), Here_, (i % 2 == 0 ? 1 : -1) * (.8f + i / 2 * 2.2f)), -s * 90); ttePan.Yeokhal(na.pyeon == 0 ? "청군" : "백군", na.pyeon); if (h.Jang) ChGaun(); } else { var f = MuF(h); me.Put(Gil.Near(na.pyeon == 1 ? h.at : h.at + f * MuMeol + Vector3.Cross(Vector3.up, f) * ((i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * .9f)), Yaw_(-f)); ttePan.Yeokhal(na.pyeon == 1 ? "술래" : "", na.pyeon); } eye.Free(me.transform.eulerAngles.y); boy.cam.Jump(); yield return Fade(false, .25f); eye.Free(me.transform.eulerAngles.y); }
+        if (h.n is TteN.Chuk or TteN.Mu or TteN.Ieo) { yield return Fade(true, .2f); if (!me) yield break; if (h.n == TteN.Ieo) { IeoSeum(h, na); ttePan.Yeokhal(na.pyeon == 0 ? "청군" : "백군", na.pyeon); } else if (h.n == TteN.Chuk) { float s = na.pyeon == 0 ? -1 : 1; me.Put(new Vector3(s * (3 + i % 2 * 3), Here_, (i % 2 == 0 ? 1 : -1) * (.8f + i / 2 * 2.2f)), -s * 90); ttePan.Yeokhal(na.pyeon == 0 ? "청군" : "백군", na.pyeon); if (h.Jang) ChGaun(); } else { var f = MuF(h); me.Put(Gil.Near(na.pyeon == 1 ? h.at : h.at + f * MuMeol + Vector3.Cross(Vector3.up, f) * ((i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * .9f)), Yaw_(-f)); ttePan.Yeokhal(na.pyeon == 1 ? "술래" : "", na.pyeon); } eye.Free(me.transform.eulerAngles.y); boy.cam.Jump(); yield return Fade(false, .25f); eye.Free(me.transform.eulerAngles.y); }
         else ttePan.Yeokhal(h.n == TteN.Gyeong ? na.pyeon == 1 ? "경찰" : "도둑" : na.pyeon == 1 ? "술래" : "", na.pyeon); if (!bot && PlayerPrefs.GetInt("떼배움" + h.n, 0) == 0) { PlayerPrefs.SetInt("떼배움" + h.n, 1); ttePan.Ha(TteOf(h.n).ha); }
-        bool gada = h.n is TteN.Chuk or TteN.Mu || na.pyeon == 1; if (!gada) { Free(); dnGo = false; yield break; }      // 도망갈 사람은 바로 뜀
-        if (h.n is not (TteN.Chuk or TteN.Mu)) { me.act.Go(Nungari, 4); }      // 술래는 눈 가리고 셈
-        int was = 9; while (dong && han != null && han.dan == 1) { int c = Mathf.CeilToInt(han.t); if (c != was && c is > 0 and < 6) { was = c; if (c <= 3 || !(h.n is TteN.Chuk or TteN.Mu)) { ttePan?.Keuge(new[] { "", "하나", "둘", "셋", "넷", "다섯" }[c]); Sfx.Play(boy.ear, "tok", .35f, .9f); } } han.t -= han.Jang ? 0 : Time.deltaTime; yield return null; } me.act.Off(); Free(); dnGo = false;
+        bool gada = h.n is TteN.Chuk or TteN.Mu or TteN.Ieo || na.pyeon == 1; if (!gada) { Free(); dnGo = false; yield break; }      // 도망갈 사람은 바로 뜀
+        if (h.n is not (TteN.Chuk or TteN.Mu or TteN.Ieo)) { me.act.Go(Nungari, 4); } if (h.n == TteN.Sum) ttePan?.Nun(true);      // 술래는 눈 가리고 셈
+        int was = 9; while (dong && han != null && han.dan == 1) { int c = Mathf.CeilToInt(han.t); if (c != was && c > 5 && h.n == TteN.Sum) { was = c; ttePan?.Keuge(c.ToString()); Sfx.Play(boy.ear, "tok", .25f, .9f); } if (c != was && c is > 0 and < 6) { was = c; if (c <= 3 || !(h.n is TteN.Chuk or TteN.Mu or TteN.Ieo)) { ttePan?.Keuge(new[] { "", "하나", "둘", "셋", "넷", "다섯" }[c]); Sfx.Play(boy.ear, "tok", .35f, .9f); } } han.t -= han.Jang ? 0 : Time.deltaTime; yield return null; } ttePan?.Nun(false); me.act.Off(); Free(); dnGo = false;
     }
     static readonly Acting.Pose Nungari = new Acting.Pose().Hip(0, -.03f, -.02f, 8, 0).Back(10, 0, 0, 12, 0, 0).Head(14).Hand(.050f, .93f, .20f, -.050f, .93f, .20f).Elbow(.9f, .9f);
 
@@ -144,7 +146,7 @@ public partial class Iyagi
     void TteT(float dt)
     {
         foreach (var x in new List<Han>(hanDa.Values)) if (x.Jang) { if (x.jangso != scene && x.dan < 3) { TteButak(x, NaB, 1, 0); continue; } TteJang(x, dt); } else if (x.dan == 2) { x.t = Mathf.Max(0, x.t - dt); x.muT += dt; } Eoleum.Fly(dt, q => Here_ > -50 ? Here_ : 0); var h = han; if (h == null) { if (ttePan) TteChiwo(); return; }
-        if (h.n == TteN.Chuk && h.dan == 2 && h.Jang) ChHanT(h, dt); if (ttePan) ttePan.Haru(h, dt); if (h.dan is 1 or 2 && h.n != TteN.Chuk) { foreach (var (g, b) in TteDa_()) { if (g.pyeon == 1 && b != me) boy.talk.Pyo(b.transform.position + Vector3.up * 1.72f, h.n == TteN.Gyeong ? "경찰" : "술래"); else if (g.sang == 2 && h.n == TteN.Gyeong && b != me) boy.talk.Pyo(b.transform.position + Vector3.up * 1.72f, "잡힘"); } } if (h.n == TteN.Gyeong && h.dan is 1 or 2) { if (!tteWon) tteWon = TteDongG(h.at, 1.25f); } boy.walk.runSpeed = tteRun0 * (h.dan == 2 && h.n is not (TteN.Chuk or TteN.Mu) && h.Na is { pyeon: 1 } ? 1.06f : 1);
+        if (h.n == TteN.Chuk && h.dan == 2 && h.Jang) ChHanT(h, dt); if (ttePan) ttePan.Haru(h, dt); if (h.n is TteN.Sum or TteN.Ieo) { T2(h, dt); return; } if (h.dan is 1 or 2 && h.n != TteN.Chuk) { foreach (var (g, b) in TteDa_()) { if (g.pyeon == 1 && b != me) boy.talk.Pyo(b.transform.position + Vector3.up * 1.72f, h.n == TteN.Gyeong ? "경찰" : "술래"); else if (g.sang == 2 && h.n == TteN.Gyeong && b != me) boy.talk.Pyo(b.transform.position + Vector3.up * 1.72f, "잡힘"); } } if (h.n == TteN.Gyeong && h.dan is 1 or 2) { if (!tteWon) tteWon = TteDongG(h.at, 1.25f); } boy.walk.runSpeed = tteRun0 * (h.dan == 2 && h.n is not (TteN.Chuk or TteN.Mu) && h.Na is { pyeon: 1 } ? 1.06f : 1);
     }
     const float tteRun0 = 2.9f;
     // 바닥에 분필로 그은 동그라미
@@ -157,7 +159,7 @@ public partial class Iyagi
 #if MAKCHA_TEST
         if (bot) nul |= TteBot(h, na);
 #endif
-        if (h.n == TteN.Mu) return MuSon(h, na, nul, dt); if (na.sang == 2) { DnKeys(); var d = Ground(me.transform.position - h.at); if (d.magnitude > 1.1f) { var p = h.at + d.normalized * 1.1f; if (me.cc && me.cc.enabled) me.cc.Move(Ground(p - me.transform.position)); else me.transform.position = new Vector3(p.x, me.transform.position.y, p.z); } return true; }
+        if (h.n == TteN.Ieo) return IeoSon(h, na, nul, dt); if (h.n == TteN.Sum && na.sang != 2) return SumSon(h, na, nul, dt); if (h.n == TteN.Mu) return MuSon(h, na, nul, dt); if (na.sang == 2) { DnKeys(); var d = Ground(me.transform.position - h.at); if (d.magnitude > 1.1f) { var p = h.at + d.normalized * 1.1f; if (me.cc && me.cc.enabled) me.cc.Move(Ground(p - me.transform.position)); else me.transform.position = new Vector3(p.x, me.transform.position.y, p.z); } return true; }
         if (na.pyeon == 1) { DnKeys(Ks, "잡기"); if (nul && tteCha <= 0) StartCoroutine(TteChigi(h, true)); return true; }
         if (h.n == TteN.Eol) { DnKeys("F", "얼음", Ks, "땡"); if (Pad.Jit) { DnMalhae(me, "얼음!", 3); TteButak_(3); return true; } if (nul && tteCha <= 0) StartCoroutine(TteChigi(h, false)); return true; }
         if (h.n == TteN.Gyeong && h.g.Exists(q => q.sang == 2)) { DnKeys(Ks, "구하기"); if (nul && tteCha <= 0) StartCoroutine(TteChigi(h, false)); return true; } DnKeys(); return true;
@@ -165,7 +167,7 @@ public partial class Iyagi
     // 너무 멀리 못 가게. 놀이터는 울타리 안, 나머지는 모인 데서 이만큼
     void TteGadugi(Han h)
     {
-        if (h.n == TteN.Mu) return; var p = me.transform.position; var q = p; if (scene == "Nol") return; { var d = Ground(p - h.at); float r = scene == "Un" ? 13 : scene == "Dan" ? 20 : 26; if (d.magnitude > r) q = h.at + d.normalized * r + Vector3.up * (p.y - h.at.y); } if (q == p) return; if (me.cc && me.cc.enabled) me.cc.Move(Ground(q - p)); else me.transform.position = q;
+        if (h.n == TteN.Mu) return; if (h.n == TteN.Ieo) { IeoGadugi(h); return; } var p = me.transform.position; var q = p; if (scene == "Nol") return; { var d = Ground(p - h.at); float r = scene == "Un" ? 13 : scene == "Dan" ? 20 : 26; if (d.magnitude > r) q = h.at + d.normalized * r + Vector3.up * (p.y - h.at.y); } if (q == p) return; if (me.cc && me.cc.enabled) me.cc.Move(Ground(q - p)); else me.transform.position = q;
     }
     const string Ks = "왼쪽 단추";
 
@@ -192,7 +194,7 @@ public partial class Iyagi
     }
     IEnumerator TteGamok(Han h)
     {
-        tteMeom = true; if (Jikjeop) DnBom(false); dnGo = true; boy.walk.busy = true; me.folk.speed = 0; if (me.jit) me.jit.Play("움찔"); NamEol(3, 1.2f); yield return new WaitForSeconds(.7f); if (h.n == TteN.Gyeong) { yield return Fade(true, .22f); me.Put(Gil.Near(h.at + Quaternion.Euler(0, NaB * 47, 0) * Vector3.forward * .7f), NaB * 47); eye.Free(NaB * 47); boy.cam.Jump(); yield return Fade(false, .25f); eye.Free(NaB * 47); } if (!tteMeom) yield break; tteMeom = false; if (h.n == TteN.Mu) { me.act.Go(Acting.Squat, 4); while (dong && han is { dan: 2 }) yield return null; me.act.Off(); } boy.walk.busy = false; dnGo = false;
+        tteMeom = true; if (Jikjeop) DnBom(false); dnGo = true; boy.walk.busy = true; me.folk.speed = 0; if (me.jit) me.jit.Play("움찔"); NamEol(3, 1.2f); yield return new WaitForSeconds(.7f); if (h.n is TteN.Gyeong or TteN.Sum) { yield return Fade(true, .22f); me.Put(Gil.Near(h.at + Quaternion.Euler(0, NaB * 47, 0) * Vector3.forward * .7f), NaB * 47); eye.Free(NaB * 47); boy.cam.Jump(); yield return Fade(false, .25f); eye.Free(NaB * 47); } if (!tteMeom) yield break; tteMeom = false; if (h.n == TteN.Mu) { me.act.Go(Acting.Squat, 4); while (dong && han is { dan: 2 }) yield return null; me.act.Off(); } boy.walk.busy = false; dnGo = false;
     }
 
     // ── 무궁화 ── 술래는 벽 보듯 등을 돌리고 누른 채로 외침. 빠르기는 마우스를 얼마나 빨리 미나. 떼면 뒤돌아봄. 움직인 사람을 눈으로 찾아서 누름
@@ -222,7 +224,7 @@ public partial class Iyagi
 #if MAKCHA_TEST
     Vector3 botP; float botT, botS, botST; float tteBT; bool TteBot(Han h, Gi na)
     {
-        if (h.n == TteN.Mu) { if (na.pyeon == 0 && na.sang == 0) IyTest.Keys(h.mu == 2 && Random.value < .97f ? new UnityEngine.InputSystem.Key[0] : new[] { UnityEngine.InputSystem.Key.W }); return Random.value < .05f; } if (na.sang != 0) { IyTest.Keys(); return false; } Baeu o = null; float r = 99; foreach (var (g, b) in TteDa_()) { if (b == me || g.pyeon == na.pyeon && g.sang == 0) continue; float d = Ground(b.transform.position - me.transform.position).magnitude; if (d < r) { r = d; o = b; } } if (!o) { IyTest.Keys(); return false; } bool jjot = na.pyeon == 1 || h.Of(NamId(o))?.sang != 0; var v = Ground(o.transform.position - me.transform.position) * (jjot ? 1 : -1); if (!jjot) v += Ground(h.at - me.transform.position) * .35f; if (Ground(me.transform.position - botP).magnitude > .4f) { botP = me.transform.position; botT = Time.time; } if (Time.time - botT > .5f) { botS = Random.Range(-1, 2) * 75 + 20; botST = Time.time + Random.Range(.5f, 1.3f); botT = Time.time; } boy.cam.yaw = Mathf.MoveTowardsAngle(boy.cam.yaw, Yaw_(v) + (Time.time < botST ? botS : 0), 400 * Time.deltaTime); IyTest.Keys(UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.LeftShift); if (!jjot && h.n == TteN.Eol && r < 1.3f && Random.value < .06f) { DnMalhae(me, "얼음!", 3); TteButak_(3); } return jjot && r < 1.3f && Random.value < .2f;
+        if (h.n is TteN.Sum or TteN.Ieo) return Bot2(h, na); if (h.n == TteN.Mu) { if (na.pyeon == 0 && na.sang == 0) IyTest.Keys(h.mu == 2 && Random.value < .97f ? new UnityEngine.InputSystem.Key[0] : new[] { UnityEngine.InputSystem.Key.W }); return Random.value < .05f; } if (na.sang != 0) { IyTest.Keys(); return false; } Baeu o = null; float r = 99; foreach (var (g, b) in TteDa_()) { if (b == me || g.pyeon == na.pyeon && g.sang == 0) continue; float d = Ground(b.transform.position - me.transform.position).magnitude; if (d < r) { r = d; o = b; } } if (!o) { IyTest.Keys(); return false; } bool jjot = na.pyeon == 1 || h.Of(NamId(o))?.sang != 0; var v = Ground(o.transform.position - me.transform.position) * (jjot ? 1 : -1); if (!jjot) v += Ground(h.at - me.transform.position) * .35f; if (Ground(me.transform.position - botP).magnitude > .4f) { botP = me.transform.position; botT = Time.time; } if (Time.time - botT > .5f) { botS = Random.Range(-1, 2) * 75 + 20; botST = Time.time + Random.Range(.5f, 1.3f); botT = Time.time; } boy.cam.yaw = Mathf.MoveTowardsAngle(boy.cam.yaw, Yaw_(v) + (Time.time < botST ? botS : 0), 400 * Time.deltaTime); IyTest.Keys(UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.LeftShift); if (!jjot && h.n == TteN.Eol && r < 1.3f && Random.value < .06f) { DnMalhae(me, "얼음!", 3); TteButak_(3); } return jjot && r < 1.3f && Random.value < .2f;
     }
     IEnumerator TteSiheom() { StartCoroutine(DnJjik("떼", 30)); yield return new WaitForSeconds(2); if (Jeonseon.Na <= 0) { var j = moimJari.Find(q => q.tte); me.Put(Gil.Near(j.at + Vector3.right * .4f), 0); yield return null; yield return TteModugi(j); } while (dong) { var h = han; if (h != null && h.dan == 0 && h.Na == null && NamB(h.jang) is var b && b) { me.Put(Gil.Near(b.transform.position + b.transform.forward * 1.2f), 0); } if (h != null && (tteBT -= Time.deltaTime) < 0) { tteBT = 5; Note($"[떼] {h.n} 단계 {h.dan} 남음 {h.t:0} 사람 {h.g.Count} 내 편 {h.Na?.pyeon} 상태 {h.Na?.sang} 점수 {h.jeom[0]}:{h.jeom[1]} 이김 {h.Na?.igim} 걷기 {free} 바쁨 {dnGo} 돈 {Purse.Won}"); } if (h is { n: TteN.Chuk, dan: 2 } && !dnGo) { var o = ChHanGong(); if (o?.g != null) { if (mol != null) { float ax = (h.Na.pyeon == 0 ? 12.6f : -12.6f); boy.cam.yaw = Yaw_(new Vector3(ax, 0, 0) - me.transform.position); if (Mathf.Abs(ax - me.transform.position.x) < 8) chSi = new ChSi { w = 'S', pw = .7f, side = Random.Range(-.1f, .1f) }; } else boy.cam.yaw = Yaw_(o.g.P - me.transform.position); IyTest.Keys(UnityEngine.InputSystem.Key.W, UnityEngine.InputSystem.Key.LeftShift); } } yield return null; } }
 #endif
@@ -241,6 +243,8 @@ public class TtePan1 : MonoBehaviour
         r = Ja(transform, Vector2.zero, Vector2.zero); r.anchorMin = r.anchorMax = new Vector2(.5f, 1); r.anchoredPosition = new Vector2(0, -64); ai = Im(r, new Vector2(-172, 0), new Vector2(170, 76), Cheong); bi = Im(r, new Vector2(172, 0), new Vector2(170, 76), Hin); var t = Im(r, Vector2.zero, new Vector2(184, 84), Hin); si = Wd(44, Ink, t.transform, new Vector2(0, 3), 184); a = Wd(46, Hin, ai.transform, new Vector2(0, 3), 170); b = Wd(46, Ink, bi.transform, new Vector2(0, 3), 170); yi = Im(r, new Vector2(0, -84), new Vector2(170, 60), Ppal); yeok = Wd(32, Hin, yi.transform, new Vector2(0, 2), 170);
         keun = Wd(150, Hin, transform, new Vector2(0, 270), 1400); keun.fontMaterial.EnableKeyword("OUTLINE_ON"); keun.outlineWidth = .22f; keun.outlineColor = Ink; keun.text = ""; gyeol = Wd(40, Ink, transform, new Vector2(0, 60), 900); gyeol.text = ""; hi = Im(transform, new Vector2(0, -130), new Vector2(780, 170), Hin); hg = hi.gameObject.AddComponent<CanvasGroup>(); hg.alpha = 0; ha1 = Wd(38, Ink, hi.transform, new Vector2(0, 34), 760); ha2 = Wd(38, Ink, hi.transform, new Vector2(0, -28), 760); yi.gameObject.SetActive(false);
     }
+    Image nun; public void Nun(bool on) { if (on && !nun) { nun = Im(transform, Vector2.zero, new Vector2(4000, 2400), new Color(.02f, .015f, .02f, 1)); nun.sprite = null; nun.transform.SetAsFirstSibling(); } if (nun) nun.gameObject.SetActive(on); }
+    Image sumB, sumI; public void Sum_(float v, bool jichim) { if (!sumB) { sumB = Im(r, new Vector2(0, -136), new Vector2(214, 26), Ink); sumI = Im(sumB.transform, Vector2.zero, new Vector2(204, 16), Cheong); sumI.rectTransform.pivot = new Vector2(0, .5f); sumI.rectTransform.anchoredPosition = new Vector2(-102, 0); } sumI.rectTransform.sizeDelta = new Vector2(Mathf.Max(8, 204 * v), 16); sumI.color = jichim ? Ppal : Cheong; }
     public void Keuge(string s) { keun.text = s; keT = 0; } public void Ha(string[] s) { ha1.text = s[0]; ha2.text = s[1]; haT = 0; }
     public void Yeokhal(string s, int pyeon) { yi.gameObject.SetActive(s != ""); yeok.text = s; bool hin = s == "백군"; yi.color = hin ? Hin : s is "청군" or "도둑" ? Cheong : Ppal; yeok.color = hin ? Ink : Hin; }
     public void Jeom(int p) { if (p == 0) popA = 1; else popB = 1; }
