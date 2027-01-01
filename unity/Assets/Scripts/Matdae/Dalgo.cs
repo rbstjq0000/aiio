@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 달고나. 문방구 옆 좌판. 아저씨가 쇠국자에 설탕을 녹이고 소다를 넣어 부풀린 다음, 쇠판에 탁 엎어 누르고 모양을 찍어서 건네줌
-// 받은 달고나는 왼손에 들고 오른손 이쑤시개로 금을 콕콕 파서 바깥을 떼어 냄. 덕배보다 먼저 떼면 이기고, 뿌러뜨리면 짐. R로 몰래 침 바르기
+// 받은 달고나는 왼손에 들고(A D로 돌림) 이쑤시개로 금을 판 다음, 바깥을 쥐고 밖으로 꺾어서 뚝 뗌. 얕게 파고 크게 떼면 빠르지만 쪼개지기 쉬움
+// 덕배보다 먼저 다 떼면 이김. 떼면 진짜로 하나 더 줌(더 어려운 모양으로). R로 몰래 침 바르기
 public class Dalgo : Noli
 {
     public Material candyMat, inkMat, steelMat, flame; public Ajeossi man; readonly Candy[] c = new Candy[2]; readonly Transform[] pivot = new Transform[2], pin = new Transform[2]; Transform ladle, chop, press; readonly Transform[] cut = new Transform[4]; Transform lump, tip_; Material lumpMat; Mesh grains; [HideInInspector] public Vector2 tip; Vector2 tip1, was1; float skill1 = .5f, dip, lick, tick, look, lookT, spin, peck, lift = 1; bool caught, eyes, made; int shape, warns, mal; public const float Him = -.64f;
@@ -40,21 +41,25 @@ public class Dalgo : Noli
         Fresh(); phase = "모양"; me.Go(Sit); him.Go(Sit); shape = Random.Range(0, 4); Eye(true); son.Hide(); if (left) left.Hide(); cam.To(new Vector3(-.40f, .40f, -.04f), new Vector3(.62f, .60f, -.30f), 48, .5f, .1f); man.lookW = 1; man.look = me.Head.position; if (made) Man("또 왔냐? 오늘은 고만 떼라.", "이번엔 뭐 찍어 줄까?"); else Man("골라라. 우산은 아직 아무도 못 뗐다.", "어서 와라. 별 찍어 줄까, 하트 찍어 줄까?"); warns = mal = 0; yield return new WaitForSeconds(made ? .5f : 1.3f); talk.Hint("휠", "모양 고르기", "왼쪽 단추", "이걸로"); cam.To(new Vector3(-.27f, .36f, .01f), new Vector3(.10f, .03f, .005f), 46, .55f, .1f);
         yield return Pick(4, shape, .05f, (a, dt) => { for (int k = 0; k < 4; k++) { var p = Mold(k) + (k == a ? new Vector3(-.03f, .055f, 0) : Vector3.zero); cut[k].localPosition = Vector3.Lerp(cut[k].localPosition, p, 1 - Mathf.Exp(-14 * dt)); cut[k].localRotation = Quaternion.Slerp(cut[k].localRotation, k == a ? Quaternion.Euler(0, 0, 38) : Quaternion.identity, 1 - Mathf.Exp(-14 * dt)); } }, a => { shape = a; hud.Tag(Candy.Names[a]); Snd("ting", .2f, 1.6f + a * .1f); }); hud.Tag();
         yield return Make_(); met = true;
-        phase = "준비"; talk.Hint("왼쪽 단추 꾹", "콕콕 파기", "R", "침 바르기"); hud.Big("시작!", .8f); Snd("ting", .6f); tip = c[0].line[0] * 1.15f; tip1 = c[1].line[0] * 1.15f; for (float x = 0; x < .5f; x += Time.deltaTime) { Hands(false, true, Time.deltaTime); Eyes_(); yield return null; }
-        phase = "떼기"; bool armed = false; float t = 0, sp = 0, hisSp = 0; dip = 0; lookT = 3; tick = 0; int won = -2; float rest = 0; int hisAt = 0; bool hisRest = false; float hisLim = .6f;
+        int deo = 0, won;
+        hana: phase = "준비"; Annae(); hud.Big("시작!", .8f); Snd("ting", .6f); tip = c[0].line[0] * 1.15f; tip1 = c[1].line[0] * 1.15f; for (float x = 0; x < .5f; x += Time.deltaTime) { Hands(false, true, Time.deltaTime); Eyes_(); yield return null; }
+        phase = "떼기"; bool armed = false; float t = 0, sp = 0, rest = 0; dip = 0; lookT = 3; won = -2; jap = false; neo.Cheoeum(1 - skill1); Jageun(true); if (mipa > 0) foreach (var q in c) for (int k = 0; k < Candy.N; k++) q.deep[k] = mipa * Random.Range(.8f, 1.2f); float gakV = 0;
         while (won < -1)
         {
-            float dt = Time.deltaTime; t += dt; if (!Held) armed = true; bool push = armed && Held && lick <= 0; var m = Turned(Pad.Aim(dt)) * (2 * .205f * Mathf.Tan(Lens.fieldOfView * .5f * Mathf.Deg2Rad) / 1080 / .0004f) * (push ? .38f : .95f); tip += Vector2.ClampMagnitude(m, (push ? .14f : .9f) * dt);      // 꽂고 있을 때는 이쑤시개가 물려서 덜 감
-            tip = Vector2.ClampMagnitude(tip, Candy.R * 1.1f); sp = Mathf.Lerp(sp, m.magnitude / Mathf.Max(.001f, dt), 1 - Mathf.Exp(-12 * dt));
-            if (!c[0].broke) { int r = tip.magnitude < Candy.R ? c[0].Poke(tip, push, sp, dt) : c[0].Poke(tip, false, 0, dt); Hear(0, r, dt); }
-            if (!c[1].broke && !c[1].Clean)
-            {
-                if (c[1].hurt > hisLim) { hisRest = true; hisLim = Random.Range(.42f, .72f) + (1 - skill1) * .30f * Random.value; } if (c[1].hurt < .10f) hisRest = false; for (int k = 0; k < Candy.N && c[1].deep[hisAt] >= .985f; k++) hisAt = (hisAt + 1) % Candy.N; var to = c[1].line[hisAt] + new Vector2(Mathf.PerlinNoise(t * 1.7f, 5) - .47f, Mathf.PerlinNoise(5, t * 1.7f) - .47f) * .0034f * (1.3f - skill1); was1 = tip1; tip1 = Vector2.MoveTowards(tip1, to, dt * (hisRest ? .004f : .010f)); hisSp = Mathf.Lerp(hisSp, (tip1 - was1).magnitude / Mathf.Max(.001f, dt), dt * 10); int q = c[1].Poke(tip1, !hisRest && t > .8f && (tip1 - to).magnitude < .004f, hisSp, dt); Hear(1, q, dt);
-            }
-            Peek(dt); Lick(dt); for (int w = 0; w < 2; w++) { c[w].Tick(dt); if (Time.frameCount % 2 == w) if (!c[w].broke) c[w].Draw(); } Hands(push, hisRest, dt); Eyes_(); if (c[0].hurt > .55f) cam.Shake(.008f * c[0].hurt);
+            float dt = Time.deltaTime; if (stuck > 0) { stuck -= dt; yield return null; continue; } t += dt; if (!Held) armed = true; bool nul = armed && Held && lick <= 0 && !c[0].broke; float unit = 2 * .205f * Mathf.Tan(Lens.fieldOfView * .5f * Mathf.Deg2Rad) / 1080 / .0004f; var m = Turned(Pad.Aim(dt)) * unit;
+            gakV = Mathf.MoveTowards(gakV, jap ? 0 : -(Pad.Move.x + dolB) * 150, dt * 900); if (!c[0].broke && gakV != 0) { c[0].Dol(gakV * dt); if ((dolS -= Mathf.Abs(gakV) * dt) < 0) { dolS = 26; Snd("rustle", .07f, 1.9f); } }
+            if (!nul || c[0].broke) { if (jap) { jap = false; c[0].Noh(); tip = gripAt; Snd("fold", .15f, 1.5f); } pada = false; tip += Vector2.ClampMagnitude(m * .95f, 1.1f * dt); tip = Vector2.ClampMagnitude(tip, Candy.R * 1.1f); c[0].Kkadak(c[0].An(tip), !c[0].broke && c[0].Ap(c[0].An(tip))); c[0].Poke(default, false, 0, dt); }
+            else if (jap) { pull += m * .9f; var o = gripAt.normalized; float p = Mathf.Clamp01(Vector2.Dot(pull, o) / .0125f), w = Mathf.Abs(pull.x * o.y - pull.y * o.x) / .0125f; int r = c[0].Kkeok(p, w, dt); Hear(0, r == 1 ? 4 : r, dt); if (r >= 2) { jap = false; armed = false; tip = gripAt; if (r == 2) Thud(.045f + .006f * Mathf.Min(10, c[0].ppun)); } }
+            else if (!pada && c[0].Ap(c[0].An(tip))) { jap = true; gripAt = tip; pull = default; c[0].Jap(c[0].An(tip)); Snd("tok", .22f, 1.8f); }
+            else { pada = true; var v = Vector2.ClampMagnitude(m * .60f, .24f * dt); tip = Vector2.ClampMagnitude(tip + v, Candy.R * 1.05f); sp = Mathf.Lerp(sp, v.magnitude / Mathf.Max(.001f, dt), 1 - Mathf.Exp(-12 * dt)); Hear(0, c[0].Poke(c[0].An(tip), true, sp, dt), dt); }
+            if (!c[1].broke && !c[1].Clean) Hear(1, neo.Haru(c[1], ref tip1, dt, t > .8f), dt);
+            Peek(dt); Lick(dt); for (int w = 0; w < 2; w++) { c[w].Tick(dt); if (Time.frameCount % 2 == w && !c[w].broke) c[w].Draw(); } Hands(nul && !jap, neo.Jap || !neo.nul, dt); Eyes_(); if (c[0].hurt > .55f && jap) cam.Shake(.010f * c[0].hurt * c[0].bend);
             if (caught) won = 1; else if (c[0].Clean) won = 0; else if (c[1].Clean) won = 1; else if (c[0].broke) { if (c[1].broke) won = -1; else { rest += dt; if (rest > 1.4f) won = 1; } } yield return null;
         }
-        last = $"{Candy.Names[shape]} 나 {c[0].Done * 100:0}%{(c[0].broke ? " 뿌러짐" : "")}, 덕배 {c[1].Done * 100:0}%{(c[1].broke ? " 뿌러짐" : "")}, {t:0}초"; talk.Hint(); phase = "보여 주기"; pin[0].gameObject.SetActive(false); show_ = true; if (c[0].Clean) { Snd("yay", .6f); man.look = me.Head.position; man.Face(2); Man("허, 그걸 뗐네. 자, 하나 더 가져가라.", "아저씨 남는 게 없다. 자, 하나 더."); for (float x = 0; x < 1.5f; x += Time.deltaTime) { Hands(false, true, Time.deltaTime); c[0].Tick(Time.deltaTime); c[1].Tick(Time.deltaTime); cam.Move(new Vector3(-.16f, .23f, 0), pivot[0].localPosition); yield return null; } }
+        // 떼면 하나 더. 모양이 하나씩 어려워짐. 뿌러지거나 덕배가 먼저 떼면 거기까지
+        if (won == 0) { deo++; if (shape < 3) { last = $"{Candy.Names[shape]} 뗌 {t:0}초"; talk.Hint(); phase = "하나 더"; Jageun(false); pin[0].gameObject.SetActive(false); show_ = true; Snd("yay", .5f); man.look = me.Head.position; man.Face(2); Man("어, 뗐네. 하나 더 할래?", "그걸 뗐어? 자, 하나 더 해 봐라."); talk.Hint("왼쪽 단추", "하나 더", "E", "그만"); bool deoHa = false; armed = false; for (float x = 0; x < 7; x += Time.deltaTime) { Hands(false, true, Time.deltaTime); c[0].Tick(Time.deltaTime); c[1].Tick(Time.deltaTime); cam.Move(new Vector3(-.16f, .23f, 0), pivot[0].localPosition); if (!Held) armed = true; if (x > .6f && armed && Held) { deoHa = true; break; } if (x > .6f && Pad.Use) break; yield return null; } man.Face(0); talk.Hint(); if (deoHa) { int s = shape + 1; Fresh(); shape = s; skill1 = Mathf.Min(.95f, skill1 + .06f); him.reachW = him.reachW2 = 0; son.Hide(); yield return Make_(); goto hana; } } }
+        else if (deo > 0) won = 0; Jageun(false); int best = PlayerPrefs.GetInt("달고나최고", 0); if (deo > best) PlayerPrefs.SetInt("달고나최고", deo); if (deo > 1) hud.Big(deo + "개!", 1.4f);
+        last = $"{Candy.Names[shape]} 나 {c[0].Done * 100:0}%{(c[0].broke ? " 뿌러짐" : "")}, 덕배 {c[1].Done * 100:0}%{(c[1].broke ? " 뿌러짐" : "")}, {t:0}초, 뗀 것 {deo}"; talk.Hint(); phase = "보여 주기"; pin[0].gameObject.SetActive(false); show_ = true; if (c[0].Clean) { Snd("yay", .6f); man.look = me.Head.position; man.Face(2); Man(shape == 3 ? "야, 우산 뗀 놈은 니가 처음이다." : "잘하네. 내일 또 와라."); for (float x = 0; x < 1.5f; x += Time.deltaTime) { Hands(false, true, Time.deltaTime); c[0].Tick(Time.deltaTime); c[1].Tick(Time.deltaTime); cam.Move(new Vector3(-.16f, .23f, 0), pivot[0].localPosition); yield return null; } }
         score[0] = won == 0 ? 1 : 0; score[1] = won == 1 ? 1 : 0; pin[1].gameObject.SetActive(false); him.reachW2 = 0; yield return Result(won, null, won >= 0 ? null : Malssi.Itda(foe, "비김", Nori_) ? Malssi.All(foe, "비김", Nori_) : new[] { "비겼네." }); skill1 = Mathf.Clamp(skill1 + (won == 0 ? .10f : -.10f), .15f, .95f); man.Face(0);
     }
     void Man(params string[] s) { var t = s[Random.Range(0, s.Length)]; talk.Tell(man.Head, t, false, true); Voice.Say(mouth1, t, .74f); }
@@ -63,7 +68,7 @@ public class Dalgo : Noli
     // ── 아저씨가 만들기 ── 녹이고, 소다 넣어 부풀리고, 탁 엎고, 누르고, 찍고, 건네줌. 두 번째부터는 빨리, 누르고 있으면 더 빨리
     IEnumerator Make_()
     {
-        phase = "만들기"; float fast = made ? 1.9f : 1, dt = 0; talk.Hint("왼쪽 단추 꾹", "빨리"); bool armed = false; float Step() { dt = Time.deltaTime * fast; if (!Held) armed = true; if (armed && Held) dt *= 3; return dt; } var sugar = new Color(2.1f, 2.6f, 4.2f); var amber = new Color(1.5f, .98f, .46f); var foam = new Color(1.75f, 1.62f, 1.35f);
+        phase = "만들기"; float fast = mipa > 0 ? 9 : made ? 1.9f : 1, dt = 0; talk.Hint("왼쪽 단추 꾹", "빨리"); bool armed = false; float Step() { dt = Time.deltaTime * fast; if (!Held) armed = true; if (armed && Held) dt *= 3; return dt; } var sugar = new Color(2.1f, 2.6f, 4.2f); var amber = new Color(1.5f, .98f, .46f); var foam = new Color(1.75f, 1.62f, 1.35f);
         void Lump(Transform on, Vector3 at, float r, float h, Color k) { lump.gameObject.SetActive(true); if (lump.parent != on) lump.SetParent(on, false); lump.localPosition = at; lump.localRotation = Quaternion.identity; lump.localScale = new Vector3(r, h, r); lumpMat.SetColor("_BaseColor", k); } void Grip(Vector3 l, float lw, Vector3 r, float rw) { man.left = l; man.leftW = lw; man.right = r; man.rightW = rw; } Vector3 Knob() => ladle.TransformPoint(new Vector3(0, .112f, .205f));
         cam.To(new Vector3(.015f, .345f, -.36f), new Vector3(.245f, .120f, -.590f), 40, .55f / fast); for (int k = 0; k < 4; k++) if (k != shape) StartCoroutine(Glide(cut[k], Mold(k), Quaternion.identity, .3f)); StartCoroutine(Glide(cut[shape], new Vector3(.16f, .001f, -.17f), Quaternion.identity, .4f)); lumpMat.SetFloat("_Smoothness", .1f); float hiss = 0;
         for (float x = 0; x < 3.1f; x += Step())
@@ -93,10 +98,42 @@ public class Dalgo : Noli
     void Stir(float a, float r, float y) { var at = ladle.localPosition + new Vector3(Mathf.Cos(a) * r, y - .006f, Mathf.Sin(a) * r); chop.localPosition = at; chop.localRotation = Quaternion.FromToRotation(Vector3.up, new Vector3(.52f, 1, .30f + .10f * Mathf.Sin(a)).normalized); }
     IEnumerator Glide(Transform o, Vector3 to, Quaternion q, float sec) { var a = o.localPosition; var b = o.localRotation; for (float x = 0; x < sec; x += Time.deltaTime) { float u = Mathf.SmoothStep(0, 1, x / sec); o.localPosition = Vector3.Lerp(a, to, u) + Vector3.up * .03f * Mathf.Sin(u * Mathf.PI); o.localRotation = Quaternion.Slerp(b, q, u); yield return null; } o.localPosition = to; o.localRotation = q; }
 
+    // 덕배 달고나는 오른쪽 위에 조그맣게 늘 보임. 얼마나 뗐는지, 뿌러졌는지
+    Camera jak; UnityEngine.UI.RawImage jakG; RenderTexture jakR; void Jageun(bool on)
+    {
+        if (!on || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) { if (jak) jak.enabled = false; if (jakG) jakG.transform.parent.gameObject.SetActive(false); return; } if (!jak) { jakR = new RenderTexture(256, 256, 16); jak = new GameObject("옆 애 달고나").AddComponent<Camera>(); jak.transform.SetParent(stage, false); jak.CopyFrom(Lens); jak.targetTexture = jakR; jak.nearClipPlane = .02f; jak.farClipPlane = 6; jak.fieldOfView = 26; jak.cullingMask = 1 << 30; jak.clearFlags = CameraClearFlags.SolidColor; jak.backgroundColor = new Color(.96f, .90f, .78f); jak.depth = -5; var cv = hud.GetComponentInParent<Canvas>(); if (!cv) cv = hud.GetComponentInChildren<Canvas>(); var f = new GameObject("옆 애 달고나", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>(); f.color = new Color(1, .99f, .95f); f.transform.SetParent(cv.transform, false); var r = f.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(1, 1); r.anchoredPosition = new Vector2(-36, -96); r.sizeDelta = new Vector2(252, 252); jakG = new GameObject("그림", typeof(RectTransform)).AddComponent<UnityEngine.UI.RawImage>(); jakG.transform.SetParent(f.transform, false); jakG.rectTransform.sizeDelta = new Vector2(236, 236); jakG.texture = jakR; f.raycastTarget = jakG.raycastTarget = false; }
+        jak.enabled = true; jakG.transform.parent.gameObject.SetActive(true); foreach (var q in pivot[1].GetComponentsInChildren<Transform>(true)) q.gameObject.layer = 30; var d = (pivot[1].up + pivot[1].right * -.35f).normalized; jak.transform.position = pivot[1].position + d * .25f; jak.transform.rotation = Quaternion.LookRotation(-d, pivot[1].right);
+    }
+    void OnDestroy() { if (jakR) jakR.Release(); if (jakG) Destroy(jakG.transform.parent.gameObject); }
+    void Annae() => talk.Hint("금 누른 채", "파기", "바깥 누른 채", "꺾기", "A D", "돌리기", "R", "침");
+    public static float mipa; bool jap, pada; Vector2 gripAt, pull; float stuck, dolS, dolB, tick1; readonly Son_ neo = new Son_(), nae_ = new Son_(); new void Thud(float s) => stuck = Mathf.Max(stuck, s);
+
+    // 컴퓨터 손. 금을 얼마쯤 파 두고 한 덩이씩 쥐고 꺾음. 덕배랑 시험이 같이 씀. 사람처럼 손이 떨리고 욕심을 냄
+    class Son_
+    {
+        public bool nul, Jap; int at, ga; float mok, t, d, spd, tteol, p, kk, maxP; public Vector2 to; public void Cheoeum(float seotulm) { at = 0; ga = 0; tteol = seotulm; Saero(); Jap = nul = false; t = d = p = 0; } void Saero() { mok = Mathf.Clamp(Random.Range(.72f, .86f) - tteol * Random.Range(0, .30f), .3f, .95f); spd = Random.Range(.0095f, .0125f) * (1 - tteol * .30f); maxP = Random.Range(.55f, .66f) + tteol * .2f; kk = Random.Range(10, 22); }
+        // 갈 자리랑 누를지. 쥐고 있으면 p가 꺾는 세기
+        public void Saenggak(Candy c, Vector2 tip, float dt)
+        {
+            t += dt; var w = new Vector2(Mathf.PerlinNoise(t * 1.9f, at * .01f + 3) - .47f, Mathf.PerlinNoise(7, t * 1.9f) - .47f) * .0042f * tteol; if (ga == 0)
+            {
+                int n = 0; while (n < Candy.N && (c.deep[at] >= mok)) { at = (at + 1) % Candy.N; n++; } if (n >= Candy.N) { ga = 1; d = 0; nul = false; return; } to = c.line[at] + w; nul = (tip - to).magnitude < .0035f; return;
+            }
+            if (ga == 1) { int b = -1; for (int k = 0; k < Candy.Cuts; k++) { int q = (k + at * Candy.Cuts / Candy.N) % Candy.Cuts; if (!c.off[q]) { b = q; break; } } if (b < 0) { nul = false; return; } int g = 0; while (g < 5 && !c.off[(b + g + 1) % Candy.Cuts]) g++; at = ((b * 2 + g + 1) * Candy.N / Candy.Cuts / 2) % Candy.N; ga = 2; nul = false; }
+            if (ga == 2) { to = c.Bak(at); nul = false; if ((tip - to).magnitude < .002f) { ga = 3; d = 0; p = 0; } return; }
+            d += dt; nul = true; if (d < .12f) return; if (c.grip < 0) { ga = 1; Saero(); nul = false; return; } float want = c.sb - c.sa >= kk || d > 1.9f ? .95f : maxP; p = Mathf.MoveTowards(p, want, dt * 1.7f);
+        }
+        public float P => p; public bool Kkeo => ga == 3;
+        public int Haru(Candy c, ref Vector2 tip, float dt, bool sijak)
+        {
+            if (!sijak) return 0; Saenggak(c, tip, dt); if (Kkeo) { if (d > .1f && !Jap && c.grip < 0 && d < .2f) { c.Jap(tip); Jap = true; } if (!Jap) return 0; int r = c.Kkeok(p, tteol * .35f * Mathf.PerlinNoise(t, 9), dt); if (r >= 2) Jap = false; return r == 1 ? 4 : r; } Jap = false; tip = Vector2.MoveTowards(tip, to, dt * (ga == 0 ? nul ? spd : .09f : .07f)); return c.Poke(tip, nul, spd, dt);
+        }
+    }
     void Hear(int w, int r, float dt)
     {
-        float v = w == 0 ? 1 : .35f; if (r == 1 && (tick -= dt) < 0) { tick = Random.Range(.09f, .12f); Snd("click", .18f * v, Random.Range(1.7f, 2.3f)); if (w == 0) c[0].Crumb(tip); }
-        if (r == 2) { Snd("geum", .5f * v); if (w == 0) { cam.Punch(.2f); Rumble(.3f, .06f); } } if (r == 3) { Snd("kkae", .9f * v); if (w == 0) { cam.Shake(.3f); Rumble(.8f, .2f); int k = Random.value < .4f ? 0 : 1; Malhae(k, k == 0 ? "뿌러짐" : "남뿌러짐", true); } else { int k = Random.value < .3f ? 0 : 1; Malhae(k, k == 1 ? "뿌러짐" : "남뿌러짐", true); him.Face(4); } }
+        float v = w == 0 ? 1 : .30f; ref float k0 = ref (w == 0 ? ref tick : ref tick1); if (r == 1 && (k0 -= dt) < 0) { k0 = Random.Range(.08f, .11f); Snd("click", .16f * v, Random.Range(1.7f, 2.3f)); if (w == 0) c[0].Crumb(c[0].An(tip)); }
+        if (r == 4 && (k0 -= dt) < 0) { k0 = Random.Range(.05f, .12f); Snd("click", .24f * v, Random.Range(1.1f, 1.4f)); }
+        if (r == 2) { float q = Mathf.Min(1, c[w].ppun / 9f); Snd("geum", (.45f + .35f * q) * v, 1.15f - .3f * q); if (w == 0) { cam.Punch(.15f + .25f * q); Rumble(.3f + .3f * q, .06f); Snd("ttak", .25f * q, 1.3f); } } if (r == 3) { Snd("kkae", .9f * v); if (w == 0) { cam.Shake(.3f); Rumble(.8f, .2f); int k = Random.value < .4f ? 0 : 1; Malhae(k, k == 0 ? "뿌러짐" : "남뿌러짐", true); } else { int k = Random.value < .3f ? 0 : 1; Malhae(k, k == 1 ? "뿌러짐" : "남뿌러짐", true); him.Face(4); } }
     }
     // 덕배가 가끔 내 쪽을 봄. 볼 때 침 바르면 걸림
     void Peek(float dt) { if ((lookT -= dt) < 0) { eyes = !eyes && !c[1].broke || c[1].broke; lookT = eyes ? Random.Range(.9f, 1.7f) : Random.Range(2.5f, 5f); if (eyes) { Snd("creak", .15f, 1.6f); if (mal < 2 && !c[0].broke && !c[1].broke && Random.value < .5f) { float d = c[1].Done - c[0].Done; var when = d > .08f && c[1].Done > .5f ? "앞섬" : d < -.08f ? "처짐" : c[1].Done > .15f ? "나란히" : null; if (when != null && Malhae(1, when)) mal++; } } } look = Mathf.MoveTowards(look, eyes ? 1 : 0, dt * 5); him.See(Vector3.Lerp(pivot[1].position, me.Head.position, look), 1); }
@@ -111,21 +148,25 @@ public class Dalgo : Noli
     void Grab(float up)
     {
         if (!left) return; var p = pivot[0]; Vector3 P_(float x, float y, float z) => p.TransformPoint(new Vector3(x, y, z)); left.Palm(P_(-.012f, -.030f, .050f), p.TransformDirection(new Vector3(.30f, .10f, -.95f)), p.TransformDirection(new Vector3(-.10f, -.97f, .12f)), Carry);
-        left.Touch(0, P_(.012f, -.0085f, .012f)); left.Touch(1, P_(-.003f, -.0085f, .006f)); left.Touch(2, P_(-.017f, -.0085f, .010f)); left.Touch(3, P_(-.028f, -.0085f, .021f)); var th = c[0] == null ? new Vector2(.012f, .034f) : c[0].Safe(new Vector2(.012f, .034f)); left.Touch(4, P_(th.x, Candy.Thick + .0005f, th.y));
+        left.Touch(0, P_(.012f, -.0085f, .012f)); left.Touch(1, P_(-.003f, -.0085f, .006f)); left.Touch(2, P_(-.017f, -.0085f, .010f)); left.Touch(3, P_(-.028f, -.0085f, .021f)); var th = new Vector2(.012f, .034f); if (c[0] != null) th = c[0].Bakkat(c[0].Safe(c[0].An(th))); left.Touch(4, P_(th.x, Candy.Thick + .0005f, th.y));
     }
     void Hands(bool push, bool hisRest, float dt)
     {
         Held_(0, dt); Held_(1, dt); Grab(1); peck = push ? peck + dt * 9.5f : 0; float hit = push ? .5f + .5f * Mathf.Cos(peck * 2 * Mathf.PI) : 0; dip = Mathf.MoveTowards(dip, push ? 1 : 0, dt * 14); var shake = (Vector3)Random.insideUnitCircle * (.0003f * c[0].hurt); float y = Mathf.Lerp(.009f, Candy.Thick - .0014f + .0045f * (1 - hit), dip); lift = Mathf.MoveTowards(lift, lick > 0 ? 1 : 0, dt * 5);
-        var ax = new Vector3(-.46f, .74f, -.50f).normalized; var at = pivot[0].TransformPoint(new Vector3(tip.x, y, tip.y) + shake) + (Vector3.up * .07f + stage.TransformDirection(Vector3.left) * .06f) * lift; var dir = pivot[0].TransformDirection(ax); pin[0].position = at; pin[0].rotation = Quaternion.FromToRotation(Vector3.up, dir);
-        var hold = at + dir * .044f; var fore = pivot[0].TransformDirection(new Vector3(.56f, -.40f, .72f)).normalized; var back = Vector3.ProjectOnPlane(pivot[0].TransformDirection(new Vector3(-.10f, .95f, -.35f)), fore).normalized; float B = Big; if (show_) { son.Hide(); goto his; } son.Palm(hold - fore * .052f * B + back * .030f * B, fore, back, Pen); var side = Vector3.Cross(dir, fore).normalized; son.Touch(0, hold + dir * .004f + fore * .0016f - side * .0010f); son.Touch(4, hold - fore * .0016f); son.Touch(1, hold - dir * .008f + fore * .0022f - side * .0024f);
+        var ax = new Vector3(-.46f, .74f, -.50f).normalized; bool jw = jap; jwi = Mathf.MoveTowards(jwi, jw ? 1 : 0, dt * 9); var at = (jw ? Jwin() : pivot[0].TransformPoint(new Vector3(tip.x, y, tip.y) + shake)) + (Vector3.up * .07f + stage.TransformDirection(Vector3.left) * .06f) * lift; var dir = pivot[0].TransformDirection(ax); pin[0].position = at - dir * .012f * jwi + pivot[0].up * .006f * jwi; pin[0].rotation = Quaternion.FromToRotation(Vector3.up, Vector3.Slerp(dir, pivot[0].TransformDirection(new Vector3(-.75f, .5f, -.55f).normalized), jwi));
+        var hold = at + dir * Mathf.Lerp(.044f, .002f, jwi); var fore = pivot[0].TransformDirection(new Vector3(.56f, -.40f, .72f)).normalized; var back = Vector3.ProjectOnPlane(pivot[0].TransformDirection(new Vector3(-.10f, .95f, -.35f)), fore).normalized; float B = Big; if (show_) { son.Hide(); goto his; } son.Palm(hold - fore * .052f * B + back * .030f * B, fore, back, Pen); var side = Vector3.Cross(dir, fore).normalized; son.Touch(0, hold + dir * .004f + fore * .0016f - side * .0010f); son.Touch(4, hold - fore * .0016f); son.Touch(1, hold - dir * .008f + fore * .0022f - side * .0024f);
+        if (jwi > .5f) { var u = pivot[0].up; son.Touch(4, at + u * .0005f); son.Touch(0, at - u * (Candy.Thick + .004f) + fore * .004f); }
         his: var a = pivot[1].TransformPoint(new Vector3(tip1.x, (hisRest ? .010f : Candy.Thick - .001f + .003f * Mathf.Abs(Mathf.Sin(Time.time * 26))), tip1.y)); var d1 = pivot[1].TransformDirection(new Vector3(-.2f, .9f, -.4f).normalized); pin[1].position = a; pin[1].rotation = Quaternion.FromToRotation(Vector3.up, d1); him.reachW = Mathf.MoveTowards(him.reachW, 1, dt * 5); him.reach = a + d1 * .048f; him.reachW2 = Mathf.MoveTowards(him.reachW2, 1, dt * 5); him.reach2 = pivot[1].TransformPoint(new Vector3(-.006f, -.012f, .046f));
     }
-    bool show_; void Fresh() { show_ = false; for (int w = 0; w < 2; w++) { c[w]?.Gone(); c[w] = null; } dip = lick = look = 0; lift = 0; eyes = caught = false; Tidy_(); foreach (var p in pin) p.gameObject.SetActive(false); }
+    float jwi; Vector3 Jwin() { var k = c[0]; var p = k.An(gripAt); var q = k.Gyeot(p, Candy.Thick); var b = k.Bakkat(new Vector2(q.x, q.z)); var o = gripAt.normalized * Mathf.Clamp(Vector2.Dot(pull, gripAt.normalized) * .22f, 0, .004f); return pivot[0].TransformPoint(new Vector3(b.x + o.x, q.y, b.y + o.y)); }
+    bool show_; void Fresh() { show_ = false; for (int w = 0; w < 2; w++) { c[w]?.Gone(); c[w] = null; } jap = pada = false; jwi = stuck = 0; Jageun(false); dip = lick = look = 0; lift = 0; eyes = caught = false; Tidy_(); foreach (var p in pin) p.gameObject.SetActive(false); }
     protected override void Wipe() { StopAllCoroutines(); Fresh(); hud.Tag(); him.reachW = him.reachW2 = 0; if (man) man.Face(0); }
 
-    int at_; bool rest_; float lim_ = .6f, pt = 99; public override void Brain(float skill, float t, ref Vector2 mv, ref bool press, ref float wheel)
+    float pt = 99; public override void Brain(float skill, float t, ref Vector2 mv, ref bool press, ref float wheel)
     {
-        if (phase == "모양") { if (t > .5f && t < .53f) wheel = 120; press = t > 1.6f && Mathf.Repeat(t, .4f) < .1f; pt = 99; return; } if (phase != "떼기" || c[0] == null || c[0].broke) return; if (t < pt) { at_ = 0; rest_ = false; } pt = t; if (c[0].hurt > lim_ && skill > 0) { rest_ = true; lim_ = Mathf.Lerp(.98f, .62f, Mathf.Clamp01(skill + Bell() * .25f)); } if (c[0].hurt < .10f) rest_ = false;
-        for (int k = 0; k < Candy.N && c[0].deep[at_] >= .985f; k++) at_ = (at_ + 1) % Candy.N; float w = Mathf.Lerp(.0050f, .0006f, skill); var to = c[0].line[at_] + new Vector2(Mathf.PerlinNoise(t * 2, 1) - .47f, Mathf.PerlinNoise(1, t * 2) - .47f) * w - tip; press = !rest_ && to.magnitude < .004f; mv = Vector2.ClampMagnitude(new Vector2(-to.y, to.x) / (.0004f * .16f) * .25f, .011f / 60 / (.0004f * .16f) * Mathf.Lerp(1.5f, 1, skill)) * (Time.deltaTime * 60);
+        dolB = 0; if (phase == "모양") { if (t > .5f && t < .53f) wheel = 120; press = t > 1.6f && Mathf.Repeat(t, .4f) < .1f; pt = 99; return; } if (phase == "하나 더") { press = t > 1 && Mathf.Repeat(t, .4f) < .1f; return; } if (phase != "떼기" || c[0] == null || c[0].broke) return; if (t < pt) nae_.Cheoeum(1 - skill); pt = t; float dt = Time.deltaTime, unit = 2 * .205f * Mathf.Tan(Lens.fieldOfView * .5f * Mathf.Deg2Rad) / 1080 / .0004f;
+        var b = c[0].An(tip); nae_.Saenggak(c[0], b, dt); press = nae_.nul; if (nae_.Kkeo) { if (jap) { var w = gripAt.normalized * (nae_.P * .0125f) - pull; w = Vector2.ClampMagnitude(w, .03f * dt) / (unit * .9f); mv = new Vector2(-w.y, w.x); Mal_(ref mv); } return; }
+        var to = c[0].Bakkat(nae_.to) - tip; var s = Vector2.ClampMagnitude(to, dt * (press ? .014f : .08f)) / (unit * (press ? .60f : .95f)); mv = new Vector2(-s.y, s.x); Mal_(ref mv); dolB = press && Vector2.Dot(tip.normalized, new Vector2(.7f, .7f)) < .2f ? .35f : 0;
     }
+    static void Mal_(ref Vector2 mv) => mv /= .00032f;
 }
