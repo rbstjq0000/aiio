@@ -21,7 +21,9 @@ public class SseuriRule
     public static Vector2 Deul(Jang j) => Dir(j.yaw + j.lift * 90);
 
     // cards는 맨 처음에 까는 것, goal은 몇 장 먼저 먹으면 이기는지
-    public SseuriRule(int seed, IList<Card> cards, int goal) { r = new System.Random(seed); this.goal = goal; pan = cards.Count; foreach (var c in cards) all.Add(new Jang { i = all.Count, c = c }); Kkalgi(); saero.AddRange(all); }
+    public SseuriRule(int seed, IList<Card> cards, int goal, bool geoul = false) { this.geoul = geoul; r = new System.Random(seed); this.goal = goal; pan = cards.Count; foreach (var c in cards) all.Add(new Jang { i = all.Count, c = c }); Kkalgi(); Dwijib(); saero.AddRange(all); }
+    // 딴 컴퓨터랑 칠 때 한쪽은 판을 좌우로 뒤집어 봄. 새로 까는 셈만 바로 놓고 함
+    readonly bool geoul; void Dwijib() { if (!geoul) return; foreach (var j in all) { j.p.x = -j.p.x; j.yaw = -j.yaw; j.lift = (4 - j.lift) % 4; } }
 
     public IEnumerable<Jang> Badak { get { foreach (var j in all) if (j.at < 0) yield return j; } }
     int Se_(int at) { int n = 0; foreach (var j in all) if (j.at == at) n++; return n; } int Hap(int at) { int n = 0; foreach (var j in all) if (j.at == at) n += j.Gap; return n; }
@@ -52,9 +54,9 @@ public class SseuriRule
     // ── 진짜로 침 ── 넘긴 건 더미로. 하나도 못 넘기면 false를 돌려주고, 들썩인 것은 더 벌어짐(다음 사람이 쉬워짐)
     public bool Chigi(Chin h) { chim++; if (h.nam.Count > 0) { iBeon++; foreach (var n in h.nam) n.j.at = turn; return true; } foreach (var j in h.deul) j.gap = Mathf.Min(1, j.gap + .22f); return false; }
     // 그만 먹기. 더미가 내 것이 되고 차례가 넘어감
-    public void Geuman() { foreach (var j in all) if (j.at == turn) j.at = turn + 2; if (Igim < 0) Neom(); }
+    public void Geuman() { Dwijib(); Geuman_(); Dwijib(); } void Geuman_() { foreach (var j in all) if (j.at == turn) j.at = turn + 2; if (Igim < 0) Neom(); }
     // 못 넘김. 더미가 도로 깔림. 새로 깐 것들을 돌려줌
-    public List<Jang> Dojil() { var l = new List<Jang>(); foreach (var j in all) if (j.at == turn) { j.at = 9; l.Add(j); } foreach (var j in l) Noki(j, R(.45f, 1)); Neom(); return l; }
+    public List<Jang> Dojil() { Dwijib(); var l = Dojil_(); Dwijib(); return l; } List<Jang> Dojil_() { var l = new List<Jang>(); foreach (var j in all) if (j.at == turn) { j.at = 9; l.Add(j); } foreach (var j in l) Noki(j, R(.45f, 1)); Neom(); return l; }
     void Neom() { turn = 1 - turn; iBeon = 0; Chaeugi(); }
     // 모자란 만큼 새로 깖. 왕딱지는 판에 하나만
     void Chaeugi() { saero.Clear(); for (int n = Nameun; n < pan; n++) { bool king = r.NextDouble() < .16f; foreach (var j in all) if (j.c.King && j.at < 2) king = false; var q = new Jang { i = all.Count, c = new Card(king ? 5 : Jongi()), at = 9 }; all.Add(q); Noki(q, king ? R(.3f, .45f) : r.NextDouble() < Nap ? R(.22f, .36f) : R(.5f, 1)); saero.Add(q); } }

@@ -117,11 +117,11 @@ public partial class Iyagi
         while (true)
         {
             pyoji = true; Meomchum.maus = true; if (!cheot && !dwiC) StartCoroutine(Dwipan()); Geuneul(true);
-            yield return Charim("", "멀티플레이", "싱글플레이", "도감", "설정", "만든 사람들", "나가기"); int q = golla; if (q == -2) continue;
+            yield return Charim("", "멀티플레이", "놀이 모음", "싱글플레이", "도감", "설정", "만든 사람들", "나가기"); int q = golla; if (q == -2) continue; if (q == 1) { yield return NoriPan_(); continue; } if (q > 1) q--;
             if (q == 5) { Application.Quit(); yield break; } if (q is 2 or 3) { Meomchum.Show(q == 2 ? "도감" : "설정"); yield return null; while (Meomchum.On) yield return null; continue; } if (q == 4) { yield return Mandeun(); continue; }
             if (q == 0)
             {
-                yield return Charim("멀티플레이", "동네", "파티", "놀이 고르기", "친구 초대|준비 중", "뒤로"); if (golla is 4 or -2) continue; if (golla == 0) { yield return DongneGo(); continue; } if (golla == 2) { yield return NoriPan_(); continue; }
+                yield return Charim("멀티플레이", "동네", "파티", "친구 초대|준비 중", "뒤로"); if (golla is 3 or -2) continue; if (golla == 0) { yield return DongneGo(); continue; }
                 yield return Charim("파티", "세 판", "다섯 판", "여덟 판", "뒤로"); if (golla is 3 or -2) continue; yield return Pati(new[] { 3, 5, 8 }[golla]); continue;
             }
             if (q == 1)

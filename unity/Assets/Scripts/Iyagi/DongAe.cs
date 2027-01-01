@@ -16,7 +16,7 @@ public partial class Iyagi
     {
         if (!a.b || !me || Ground(a.b.transform.position - me.transform.position).magnitude > 9 || must < 1 && (a.malT > 0 || dnMalT > 0 || Random.value > Mathf.Max(must, .35f))) return false; var s = Malssi.Neo(Malssi.Get(a.s.who, ttae, "Dongne"), nugu); if (s == "" || s == a.malS && must < 1) return false; a.malS = s; a.malT = Random.Range(9f, 18f); dnMalT = 2.2f; DnMalhae(a.b, s, kind); return true;
     }
-    void DnMalhae(Baeu b, string s, int kind = 0) { b.Say(s, .22f); ui.Tell(b.head, s, kind, Read(s) + .5f, ""); }
+    void DnMalhae(Baeu b, string s, int kind = 0) { if (b == me && MulBo_) Jeonseon.Bonae(31, w => { w.Write(s); w.Write((byte)kind); }); b.Say(s, .22f); ui.Tell(b.head, s, kind, Read(s) + .5f, ""); }
 
     void DnAe(float dt)
     {
@@ -66,7 +66,7 @@ public partial class Iyagi
     {
         int i = Son_(a, b.transform.position); float s = Sd_(i); Momjit.Crisp(a, .7f); Mohjim(a, i, .10f); Vector3 Up() => Nae(a, .17f * s, ssege ? 1.06f : .98f, .10f); Vector3 Hit() => Sal(b, a.transform.position, ssege ? .84f : .875f); bool na = a == me; if (na) { boy.walk.busy = true; a.folk.speed = 0; }
         yield return Over_(.13f, u => { if (!a || !b) return; a.transform.rotation = Quaternion.RotateTowards(a.transform.rotation, Quaternion.LookRotation(Jjog(a, b)), 720 * Time.deltaTime); Son1(a, i, Vector3.Lerp(Rest_(a, i), Up(), Ease_(u)), Mathf.Clamp01(u * 2)); }); yield return Over_(.07f, u => { if (a && b) Son1(a, i, Vector3.Lerp(Up(), Hit(), u * u), 1); }); if (!a || !b) { if (na) boy.walk.busy = false; yield break; }
-        float far = Ground(b.transform.position - a.transform.position).magnitude; if (far < .85f) { Bump_(b, Jjog(a, b), ssege ? 1.1f : .55f); if (!b.mine) { b.Millim(Jjog(a, b), ssege ? .16f : .06f, .25f); if (b.jit) b.jit.Play("움찔"); } Sfx.Play(b.ear, ssege ? "slap" : "tok", ssege ? .34f : .26f, Random.Range(.95f, 1.1f)); } var at = Hit(); StartCoroutine(Geodum(a, i, at)); yield return new WaitForSeconds(.10f); if (na) boy.walk.busy = false;
+        float far = Ground(b.transform.position - a.transform.position).magnitude; if (far < .85f) { if (!b.GetComponent<NamMom>()) Bump_(b, Jjog(a, b), ssege ? 1.1f : .55f); if (NamId(b) is var ni && ni >= 0 && ni != Jeonseon.Na) { if (na) Jeonseon.Bonae(32, null, ni); } else if (!b.mine) { b.Millim(Jjog(a, b), ssege ? .16f : .06f, .25f); if (b.jit) b.jit.Play("움찔"); } Sfx.Play(b.ear, ssege ? "slap" : "tok", ssege ? .34f : .26f, Random.Range(.95f, 1.1f)); } var at = Hit(); StartCoroutine(Geodum(a, i, at)); yield return new WaitForSeconds(.10f); if (na) boy.walk.busy = false;
     }
 
     // ── 쫓고 도망가기 ──

@@ -21,7 +21,7 @@ public class GongPan
     {
         if (Da.TryGetValue(k, out var j)) return j; var (kg, tw, ga) = Sangja_[k]; var b = Meok.Look_(k, out _).bounds; float m = .008f; return Da[k] = new Jong { n = Purse.Names[k], kg = kg, twim = tw, ga = ga, mid = b.center, box = new Vector3(Mathf.Max(m, b.size.x), Mathf.Max(m, b.size.y), Mathf.Max(m, b.size.z)) };
     }
-    public class Gong { public int id; public Jong j; public Rigidbody b; public Transform t; public bool ttang; public float meom, sori; internal Vector3 p0, p1, v0; internal Quaternion q0, q1; public Vector3 swim; public float him, gt, gabT, galT; public bool motga; internal Collider c; internal PhysicsMaterial mt; internal Transform an; internal float anT; public Vector3 F => Vector3.ProjectOnPlane(q1 * Vector3.forward, Vector3.up).normalized; public Vector3 V { get => b ? b.linearVelocity : Vector3.zero; set { if (!b) return; b.WakeUp(); b.linearVelocity = value; v0 = value; meom = 0; } } public Vector3 P => p1; public bool Keun => j.r > .05f; public float Nopi => j.r > 0 ? j.r : c ? c.bounds.extents.y : j.box.y / 2; }
+    public class Gong { public int id; public Jong j; public Rigidbody b; public Transform t; public bool ttang; public float meom, sori; internal Vector3 p0, p1, v0; internal Quaternion q0, q1; public Vector3 swim; public float him, gt, gabT, galT, hwi, ddeu; public bool motga; internal Collider c; internal PhysicsMaterial mt; internal Transform an; internal float anT; public Vector3 F => Vector3.ProjectOnPlane(q1 * Vector3.forward, Vector3.up).normalized; public Vector3 V { get => b ? b.linearVelocity : Vector3.zero; set { if (!b) return; b.WakeUp(); b.linearVelocity = value; v0 = value; meom = 0; } } public Vector3 P => p1; public bool Keun => j.r > .05f; public float Nopi => j.r > 0 ? j.r : c ? c.bounds.extents.y : j.box.y / 2; }
     class Sa { public Transform t; public Rigidbody b; public Collider c; public bool on; }
     public readonly List<Gong> gong = new List<Gong>(); readonly List<Sa> sa = new List<Sa>(); public int tto, dol;      // 시험에서 봄. 벽을 뚫어서 되돌린 번수, 못 가는 데서 되돌아온 번수
     public System.Action<Gong, float> kung; public System.Func<Vector3, bool> gal;      // gal은 걸어서 갈 수 있는 자리인가
@@ -75,7 +75,7 @@ public class GongPan
         for (int k = 0; k < n; k++)
         {
             foreach (var q in sa) if (q.on) q.b.MovePosition(Vector3.Lerp(q.b.position, q.t.position, 1f / (n - k)));
-            foreach (var g in gong) { g.p0 = g.b.position; g.q0 = g.b.rotation; g.v0 = g.b.linearVelocity; if (g.j.ga > 0 && g.him > 0) Ga(g); } ps.Simulate(H);
+            foreach (var g in gong) { g.p0 = g.b.position; g.q0 = g.b.rotation; g.v0 = g.b.linearVelocity; if (g.j.ga > 0 && g.him > 0) Ga(g); if ((g.hwi != 0 || g.ddeu != 0) && !g.ttang) { var hv = Vector3.ProjectOnPlane(g.b.linearVelocity, Vector3.up).normalized; g.b.linearVelocity += (Vector3.Cross(Vector3.up, hv) * g.hwi + Vector3.up * g.ddeu) * H; } } ps.Simulate(H);
             foreach (var g in gong)
             {
                 if (g.b.IsSleeping()) { g.p0 = g.p1; g.q0 = g.q1; g.meom += H; continue; }

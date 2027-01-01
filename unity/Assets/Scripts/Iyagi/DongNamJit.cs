@@ -1,0 +1,55 @@
+#if EOL
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 사람끼리 하는 짓. F를 톡 누르면 툭 치고, 꾹 누르면 손뼉이랑 주기를 고름. 몸은 저마다 제 컴퓨터에서 움직이니 여기서는 내 몸만 움직이고 나머지는 편지로
+// 편지: 32 툭 침, 34 손뼉 치자, 35 그래, 36 손에 든 것 줌, 38 주머니 것 줌
+public partial class Iyagi
+{
+    static int sonNu = -1; static float sonT;      // 누가 손뼉 치자고 손 들고 있나
+    static void JitGeolgi()
+    {
+        Jeonseon.Deutgi[32] = (from, r) => { var b = NamB(from); if (b && one && me) one.NamMajeum(b); };
+        Jeonseon.Deutgi[34] = (from, r) => { sonNu = from; sonT = 5; };
+        Jeonseon.Deutgi[35] = (from, r) => { var b = NamB(from); if (b && one && !one.dnGo && one.free) one.StartCoroutine(one.NamSonppyeok(b, false)); };
+        Jeonseon.Deutgi[36] = (from, r) => { var m = MulOf(r.ReadInt32()); var b = NamB(from); if (m == null || !b || !one || one.sonGong != null || one.dnGo || !one.free || game) return; var o = one.gongDa.Find(q => q.m == m); if (o == null) return; m.juin = "나"; one.DnDeum(me, o); MulDa(m); DnJeojang(); me.Look(b); Sfx.Play(one.boy.ear, "tok", .25f, 1.2f); one.NamEol(2, 1.2f); };
+        Jeonseon.Deutgi[38] = (from, r) => { int k = r.ReadByte(); if (k >= Purse.Kinds) return; Purse.Give(k, 1); var b = NamB(from); if (!one || !b) return; me.Look(b); Sfx.Play(one.boy.ear, "rustle", .35f, 1.2f); one.NamEol(2, 1.2f); };
+    }
+    void NamEol(int i, float sec) { me.Face(i); StartCoroutine(After(sec, () => { if (me) { me.Face(0); me.Look((Baeu)null); } })); }
+    void NamMajeum(Baeu b) { Bump_(me, Jjog(b, me), .55f); if (me.jit && !dnGo && !Jikjeop) me.jit.Play("움찔"); me.Look(b); Sfx.Play(boy.ear, "tok", .26f, 1); NamEol(3, .9f); }
+
+    Baeu NamApae(float r) { Baeu q = null; var p = me.transform.position; foreach (var n in nam.Values) { if (!n.b) continue; var d = Ground(n.b.transform.position - p); float far = d.magnitude * (1 + Vector3.Angle(d, me.transform.forward) / 260); if (far < r) { r = far; q = n.b; } } return q; }
+    // 옆에 사람이 있으면 true
+    bool NamJitF(float dt)
+    {
+        sonT -= dt; if (nam.Count == 0 || Jikjeop && me.tt.tam != null) return false; var b = NamApae(1.35f); if (!b) return false; int id = NamId(b);
+        if (sonT > 0 && sonNu == id) { DnKeys("F", "손뼉"); if (Pad.Jit) { sonT = 0; Jeonseon.Bonae(35, null, id); StartCoroutine(NamSonppyeok(b, true)); } dnF = -1; return true; } DnKeys("F", "툭 치기", "F 꾹", "고르기");
+        if (Pad.Jit) dnF = 0; if (dnF < 0) return true; if (Pad.JitNul) { dnF += dt; if (dnF < .38f) return true; dnF = -1; StartCoroutine(NamGoreum(b)); return true; } dnF = -1; StartCoroutine(NamTuk(b)); return true;
+    }
+    IEnumerator NamTuk(Baeu b) { if (Jikjeop) DnBom(false); dnGo = true; StartCoroutine(DnYeopmoseup(b)); yield return DnTuk(me, b, false); dnGo = false; }
+    IEnumerator NamGoreum(Baeu b)
+    {
+        if (Jikjeop) DnBom(false); dnGo = true; Lock(); DnKeys(); int id = NamId(b); me.Look(b); StartCoroutine(DnYeopmoseup(b)); var l = new List<string> { "손뼉" }; if (sonGong != null || DnJulgeo(out _)) l.Add("이거 줄게"); l.Add("그만"); yield return Gol(l.ToArray()); var w = ui.picked >= 0 && ui.picked < l.Count ? l[ui.picked] : "그만";
+        if (b && w == "손뼉") { yield return NamSonnaem(b, id); yield break; }
+        if (b && w == "이거 줄게") yield return NamJugi(b, id); me.Look((Baeu)null); Free(); dnGo = false;
+    }
+    IEnumerator NamSonnaem(Baeu b, int id)      // 손 들고 기다림. 걸으면 그만둠
+    {
+        Jeonseon.Bonae(34, null, id); me.Turn(Yaw_(Jjog(me, b))); yield return Over_(.25f, u => Son1(me, 0, Vector3.Lerp(Rest_(me, 0), Nae(me, .12f, 1.06f, .20f), Ease_(u)), u)); Free(); dnGo = false; for (float t = 0; t < 4.5f && !dnGo && b && Pad.Move.magnitude < .3f; t += Time.deltaTime) { Son1(me, 0, Nae(me, .12f, 1.06f, .20f), 1); yield return null; } if (!dnGo) { Son1(me, 0, Rest_(me, 0), 0); me.Look((Baeu)null); }
+    }
+    Vector3 NamJung(Baeu b) => (me.transform.position + b.transform.position) / 2 + Vector3.up * 1.0f;
+    IEnumerator NamDagaga(Baeu b, float far) { var d = Ground(b.transform.position - me.transform.position); if (Mathf.Abs(d.magnitude - far) > .10f) { me.Go(b.transform.position - d.normalized * far, Yaw_(d)); for (float t = 0; t < 1.5f && me.Going; t += Time.deltaTime) yield return null; me.Halt(); } if (b) me.Turn(Yaw_(Jjog(me, b))); }
+    IEnumerator NamSonppyeok(Baeu b, bool naga)
+    {
+        if (Jikjeop) DnBom(false); dnGo = true; Lock(); DnKeys(); if (sonGong != null) DnNoha(sonGong, sonGong.t.position, Vector3.zero); me.Look(b); float t0 = Real.Now; StartCoroutine(DnYeopmoseup(b)); if (naga) yield return NamDagaga(b, .62f); else me.Turn(Yaw_(Jjog(me, b))); while (Real.Now - t0 < .75f) { if (!naga) Son1(me, 0, Nae(me, .12f, 1.06f, .20f), 1); yield return null; }
+        yield return Over_(.22f, u => { if (b) Son1(me, 0, Vector3.Lerp(naga ? Rest_(me, 0) : Nae(me, .12f, 1.06f, .20f), Nae(me, .13f, 1.08f, .06f), Ease_(u)), 1); }); yield return Over_(.10f, u => { if (b) Son1(me, 0, Vector3.Lerp(Nae(me, .13f, 1.08f, .06f), NamJung(b) - me.transform.forward * .02f, u * u), 1); }); if (b) { Sfx.Play(boy.ear, "chak", .5f, 1.05f); Bump_(me, -me.transform.forward, .3f); NamEol(2, 1.3f); var at = NamJung(b); yield return new WaitForSeconds(.09f); yield return Over_(.28f, u => Son1(me, 0, Vector3.Lerp(at, Rest_(me, 0), Ease_(u)), 1 - Ease_(u))); } Son1(me, 0, Rest_(me, 0), 0); Free(); dnGo = false;
+    }
+    IEnumerator NamJugi(Baeu b, int id)
+    {
+        int k = -1; if (sonGong == null) { if (!DnJulgeo(out var l)) yield break; if (l.Count > 5) l.RemoveRange(5, l.Count - 5); var s = l.ConvertAll(x => Purse.Names[x]); s.Add("그만"); yield return Gol(s.ToArray()); if (ui.picked < 0 || ui.picked >= l.Count || !b) yield break; k = l[ui.picked]; if (GongPan.Doe(k)) { DnDeulgi(k); k = -1; yield return new WaitForSeconds(.3f); } } if (!b) yield break; yield return NamDagaga(b, .66f); var o = sonGong;
+        yield return Over_(.34f, u => { if (!b) return; var p = Vector3.Lerp(Nae(me, .10f, .72f, .24f), NamJung(b) - Vector3.up * .22f, Ease_(u)); if (o != null && sonGong == o) { o.won = 1; o.t.position = p; DnJapgi(me, o, p, 1); } else Son1(me, 0, p, u); }); if (!b) { if (o != null) o.won = 0; yield break; }
+        if (o != null) { int mi = o.m.id; Jeonseon.Bonae(36, w => w.Write(mi), id); for (float t = 0; t < 1.2f && sonGong == o; t += Time.deltaTime) yield return null; o.won = 0; if (sonGong != o) { Sfx.Play(boy.ear, "tok", .25f, 1.2f); DnJeojang(); } } else if (k >= 0 && Purse.Have(k) > 0) { Purse.Give(k, -1); Jeonseon.Bonae(38, w => w.Write((byte)k), id); Sfx.Play(boy.ear, "rustle", .3f, 1.2f); } Son1(me, 0, Rest_(me, 0), 0); yield return new WaitForSeconds(.2f);
+    }
+}
+#endif

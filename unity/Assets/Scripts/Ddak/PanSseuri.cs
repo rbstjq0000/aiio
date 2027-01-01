@@ -37,7 +37,7 @@ public partial class Ddak : ISiheom
     // ── 판 하나 처음부터 끝까지 ──
     IEnumerator Sseuri()
     {
-        Charigi(); cheo = !ik && Sibeom.Cheoeum("딱지"); if (cheo) yield return Yeonseup();
+        Charigi(); cheo = nam == null && !ik && Sibeom.Cheoeum("딱지"); if (cheo) yield return Yeonseup();
         while (true)
         {
             yield return HanPan(); int g = ssu.Igim; if (Duel.story) { winner = g; done = true; yield break; }
@@ -100,7 +100,7 @@ public partial class Ddak : ISiheom
     // ── 한 판 ──
     IEnumerator HanPan()
     {
-        phase = "준비"; bool first = cheo; cheo = false; nolP = 0; sa[1].q.bo = first ? .8f : Mathf.Clamp01((.4f - hard) / .4f) * .6f; seong = Seonggyeok.Of(Ireum(sa[1].m.who)); sa[1].q.yok = Mathf.Lerp(1.9f, 1.15f, hard) * Mathf.Lerp(1.36f, .70f, seong.geop + .14f); int n = first ? 6 : 8; var l = new List<Card>(); int o0 = Random.Range(0, 5); for (int i = 0; i < n; i++) l.Add(new Card(i == n / 2 && Random.value < .5f ? 5 : (o0 + i) % 5)); ssu = new SseuriRule(Random.Range(1, 1 << 30), l, first ? Goal1 : Goal_) { turn = sun }; clock = 0; naNam = 0; mulK = false; Pan_();
+        phase = "준비"; bool first = cheo; cheo = false; nolP = 0; sa[1].q.bo = first ? .8f : Mathf.Clamp01((.4f - hard) / .4f) * .6f; seong = Seonggyeok.Of(Ireum(sa[1].m.who)); if (nam != null) { sun = nam.sun; first = true; } var jr = new System.Random(nam != null ? nam.ssi : Random.Range(1, 1 << 30)); sa[1].q.yok = Mathf.Lerp(1.9f, 1.15f, hard) * Mathf.Lerp(1.36f, .70f, seong.geop + .14f); int n = first ? 6 : 8; var l = new List<Card>(); int o0 = jr.Next(5); bool wang = jr.NextDouble() < .5; for (int i = 0; i < n; i++) l.Add(new Card(i == n / 2 && wang ? 5 : (o0 + i) % 5)); ssu = new SseuriRule(jr.Next(1, 1 << 30), l, first ? Goal1 : Goal_, nam != null && nam.geoul) { turn = sun }; clock = 0; naNam = 0; mulK = false; Pan_();
         for (int i = 0; i < n; i++) Noh(ssu.all[i], Jumeoni(i % 2), .12f + .07f * i); foreach (var s in sa) { s.mode = An; s.q.dan = -1; } Mal(1, true, first ? new[] { "열다섯 장 먼저 먹는 사람이 이기는 거다. 너부터 쳐." } : sun == 1 ? new[] { "내가 졌으니까 이번엔 나부터 친다.", "진 사람이 먼저 하는 거다. 나부터야." } : new[] { "스무 장 먼저 먹기야. 니가 먼저 쳐.", "이번에도 스무 장이다. 너부터 해." }); for (float t = 0; t < .85f; t += Time.deltaTime) { Hana(Time.deltaTime); yield return null; }
         while (ssu.Igim < 0) yield return Charye(sa[ssu.turn]); yield return Kkeut_(ssu.Igim);
     }
@@ -126,21 +126,21 @@ public partial class Ddak : ISiheom
             s.mode = Gyeo; s.up = s.sw = 0; bool armed = false, geu = false; float t = 0; if (w == 0) Annae();
             while (true)
             {
-                float dt = Time.deltaTime; t += dt; bool nul; if (jeomT <= 0) phase = w + "겨누기"; if (w == 0) { Ttara_(s, dt); nul = Pad.Hit; } else { _ = Sonnol.Gan; Nolla(s); Meori(s, s.q, Mathf.Clamp01(hard), dt, out var v, out nul, out _); s.h += v * dt; } Gadu(s); s.hv = Vector2.Lerp(s.hv, dt > 0 ? (s.h - s.uzh) / dt : Vector2.zero, 1 - Mathf.Exp(-dt * 20)); s.uzh = s.h; if (!nul) armed = true;
+                float dt = Time.deltaTime; t += dt; bool nul; if (jeomT <= 0) phase = w + "겨누기"; if (w == 0) { Ttara_(s, dt); nul = Pad.Hit; if (nam != null) { NamNolla(s); nam.Son(s.h, dt); } } else { _ = Sonnol.Gan; Nolla(s); Vector2 v; if (nam != null) NamGoreum(s, dt, out v, out nul); else Meori(s, s.q, Mathf.Clamp01(hard), dt, out v, out nul, out _); s.h += v * dt; } Gadu(s); s.hv = Vector2.Lerp(s.hv, dt > 0 ? (s.h - s.uzh) / dt : Vector2.zero, 1 - Mathf.Exp(-dt * 20)); s.uzh = s.h; if (!nul) armed = true;
                 geu = ssu.Deomi(w) > 0 && (s.h - Deomi_(w)).magnitude < .15f; if (!yeon && w == 0 && ssu.Deomi(0) > 0) talk.Mark(Wp(Deomi_(0), .15f + .0125f * s.deomi.Count), "왼쪽 단추", "그만 먹기"); Sallang(s, geu ? null : (Vector2?)s.h); Pyo_(s, s.h, geu ? 0 : .30f);
                 if (w == 0 && !yeon && t > 9 && sayIn < -5) Mal(1, false, "언제 칠 거야. 나 다리 저려.", "빨리 쳐. 뭘 그렇게 오래 봐."); if (armed && nul && !nal.Exists(x => x.mak)) break; Hana(dt); yield return null;
             }
-            if (geu) { han = 2; yield break; }
+            if (nam != null && w == 0) nam.Han((byte)(geu ? 5 : 2), s.h, 0, ssu.chim, Hap_()); if (geu) { han = 2; yield break; }
             // 번쩍
-            Deulgi(s); float hu = Mathf.Max(.01f, 1.2f - (clock - malT)); int r = 0; while (r == 0) { if (hu > 0 && (hu -= Time.deltaTime) <= 0) talk.Hush(); float dt = Time.deltaTime; Vector2 d; bool nul; if (w == 1) Nolla(s); if (w == 0) { d = Sonnol.Gan; nul = Pad.Hit; } else { _ = Sonnol.Gan; Meori(s, s.q, Mathf.Clamp01(hard), dt, out _, out nul, out float nae); d = new Vector2(0, -nae * dt); } r = Naeri_(s, d, nul, dt); if (r == 0) { if (s.w == 0 && s.q.beon > 1 && (simT -= dt) < 0) { simT = 1.05f - .12f * Mathf.Min(4, s.q.beon); Sfx.Play(s.m.Ear, "simjang", .16f + .07f * Mathf.Min(4, s.q.beon), 1.05f); } Sallang(s, s.hit); Pyo_(s, s.hit, .85f); Hana(dt); yield return null; } }
-            if (r < 0) { Nat(s, 0); s.mode = Gyeo; s.up = 0; continue; } Ttak(s, yeon); for (float x = 0; x < (han == 1 ? .20f : .34f); x += Time.deltaTime) { if (w == 0) Ttara_(s, Time.deltaTime); else _ = Sonnol.Gan; Gadu(s); Hana(Time.deltaTime); yield return null; } s.t.Hold(s.a.folk.palm, .10f); yield break;
+            Deulgi(s); namDeul = 0; float hu = Mathf.Max(.01f, 1.2f - (clock - malT)); int r = 0; while (r == 0) { if (hu > 0 && (hu -= Time.deltaTime) <= 0) talk.Hush(); float dt = Time.deltaTime; Vector2 d; bool nul; if (w == 1) Nolla(s); if (w == 0) { d = Sonnol.Gan; nul = Pad.Hit; if (nam != null) { namDeul += dt; NamNolla(s); nam.Son(s.ssak ? s.hit : s.h, dt); } } else if (nam != null) { _ = Sonnol.Gan; NamDeul(s, out nul); d = Vector2.zero; } else { _ = Sonnol.Gan; Meori(s, s.q, Mathf.Clamp01(hard), dt, out _, out nul, out float nae); d = new Vector2(0, -nae * dt); } r = Naeri_(s, d, nul, dt); if (r == 0) { if (s.w == 0 && s.q.beon > 1 && (simT -= dt) < 0) { simT = 1.05f - .12f * Mathf.Min(4, s.q.beon); Sfx.Play(s.m.Ear, "simjang", .16f + .07f * Mathf.Min(4, s.q.beon), 1.05f); } Sallang(s, s.hit); Pyo_(s, s.hit, .85f); Hana(dt); yield return null; } }
+            if (nam != null && w == 0) nam.Han((byte)(r < 0 ? 3 : 4), r < 0 ? s.h : s.hit, s.top, ssu.chim, Hap_()); if (r < 0) { Nat(s, 0); s.mode = Gyeo; s.up = 0; continue; } Ttak(s, yeon); for (float x = 0; x < (han == 1 ? .20f : .34f); x += Time.deltaTime) { if (w == 0) Ttara_(s, Time.deltaTime); else _ = Sonnol.Gan; Gadu(s); Hana(Time.deltaTime); yield return null; } s.t.Hold(s.a.folk.palm, .10f); yield break;
         }
     }
     void Deulgi(Sa s) { phase = s.w + "들기"; s.mode = Deul; s.up = s.sw = s.nae = s.top = s.ppa = 0; s.nolp = Vector2.zero; s.ssak = false; s.ttae = 0; s.q.dan = -1; s.hit = s.h; Sfx.Play(s.m.Ear, "hwik", .20f, 1.25f); Snd("pull", .22f, 1.2f); Nat(s, "him", 0); }
     // 상대가 치켜드는 순간 바닥을 탁 쳐서 놀래킴. 한 차례에 한 번. 빨리 칠수록 크게 움찔해서 엉뚱한 데를 침. 자꾸 하면 안 놀람. 치켜들기 전에 치면 헛것
     bool nolN; int nolM, nolP; void Nolla(Sa s)
     {
-        var a = sa[0]; bool n = Pad.Hit, eo = n && !nolN; nolN = n; if (s.nol > 0 || !eo) return; s.nol = 1; a.tak = 0; talk.Hint(); if (s.ssak) return; if (s.mode != Deul) { Mal(1, false, Deokbae ? new[] { "치지도 않았는데 왜 그래." } : new[] { "나 아직 안 쳤거든?" }); return; }
+        var a = sa[0]; bool n = Pad.Hit, eo = n && !nolN; nolN = n; if (s.nol > 0 || !eo) return; s.nol = 1; a.tak = 0; talk.Hint(); if (nam != null) { nam.Nolla(); if (s.mode == Deul) { nolM++; StartCoroutine(After(.15f, () => { if (sa[1] != null && sa[1].mode == Deul) Nat(sa[1], "eo", .7f); })); } return; } if (s.ssak) return; if (s.mode != Deul) { Mal(1, false, Deokbae ? new[] { "치지도 않았는데 왜 그래." } : new[] { "나 아직 안 쳤거든?" }); return; }
         float k = (1 - Mathf.InverseLerp(.18f, .52f, s.q.t)) * Mathf.Pow(.55f, nolP) * Mathf.Lerp(1, .6f, hard); if (k < .14f) { Nat(s, "heh", .7f); Mal(1, false, Deokbae ? new[] { "하나도 안 놀랐거든?", "이제 그거 안 통해." } : new[] { "안 놀랐거든?", "그런다고 내가 놀랄 줄 아냐." }); return; }
         nolM++; nolP++; float b = Random.value * 6.283f; s.nolp = new Vector2(Mathf.Cos(b), Mathf.Sin(b) * .6f) * (.012f + .085f * k); s.q.hwi = true; StartCoroutine(After(.07f, () => Nat(s, "eo", .9f)));
     }
@@ -211,13 +211,13 @@ public partial class Ddak : ISiheom
     // ── 끝 ──
     IEnumerator Kkeut_(int g)
     {
-        phase = "끝남"; talk.Hint(); bool win = g == 0; sun = win ? 1 : 0; hard = Mathf.Clamp(hard + (win ? .13f : -.12f), .05f, .95f); var a = sa[0]; var b = sa[1]; string s_ = $"딱지 {(win ? "이김" : "짐")} {ssu.Meok(0)}:{ssu.Meok(1)} {clock:0.0}초, 나 {a.beon}번 쳐서 {a.meot}장, 그만 {a.geu} 날림 {a.nal} / 상대 {b.beon}번 {b.meot}장, 그만 {b.geu} 날림 {b.nal}, 상대 솜씨 {hard:0.00}"; Debug.Log("[이야기] " + s_);
+        phase = "끝남"; talk.Hint(); bool win = g == 0; sun = win ? 1 : 0; if (nam == null) hard = Mathf.Clamp(hard + (win ? .13f : -.12f), .05f, .95f); var a = sa[0]; var b = sa[1]; string s_ = $"딱지 {(win ? "이김" : "짐")} {ssu.Meok(0)}:{ssu.Meok(1)} {clock:0.0}초, 나 {a.beon}번 쳐서 {a.meot}장, 그만 {a.geu} 날림 {a.nal} / 상대 {b.beon}번 {b.meot}장, 그만 {b.geu} 날림 {b.nal}, 상대 솜씨 {hard:0.00}"; Debug.Log("[이야기] " + s_);
         foreach (var s in sa) s.mode = Seo; hud.low = true; for (float t = 0; t < .45f; t += Time.deltaTime) { Hana(Time.deltaTime); yield return null; } hud.Big(win ? "이겼다!" : "졌다", 1.5f, win ? new Color32(255, 214, 74, 255) : (Color?)null); Snd(win ? "win" : "lose", .6f); var i = sa[g]; var j = sa[1 - g]; Nat(i, 2); i.m.Manse(0, .15f); Nat(j, "ul", 9); j.m.Simuruk(.3f); if (!Duel.story) Mal(1, true, win ? new[] { "야, 한 판만 더 해. 이번엔 진짜로 친다.", "너 그 딱지 뭐로 접었냐? 되게 잘 넘어가네." } : new[] { "아싸, 내가 다 먹었다.", "한 판 더 할래? 또 이겨 줄게." });
         for (float t = 0; t < 1.9f; t += Time.deltaTime) { Hana(Time.deltaTime); yield return null; } hud.low = false;
     }
 
     // ── 말 ── 한 말은 그 판에서 또 안 함
-    bool Deokbae => sa[1] != null && sa[1].m.who.StartsWith("deok"); void Mal(int w, bool now, params string[] s) { if (sayIn > 0 && !now) return; var l = s.Where(x => !haen.Contains(x)).ToArray(); if (l.Length == 0) return; var t = Duel.Fresh(l); haen.Add(t); sayIn = now ? 1.8f : Rn(3.2f, 5); malT = clock; Say(w, t); }
+    bool Deokbae => sa[1] != null && sa[1].m.who.StartsWith("deok"); void Mal(int w, bool now, params string[] s) { if (nam != null || sayIn > 0 && !now) return; var l = s.Where(x => !haen.Contains(x)).ToArray(); if (l.Length == 0) return; var t = Duel.Fresh(l); haen.Add(t); sayIn = now ? 1.8f : Rn(3.2f, 5); malT = clock; Say(w, t); }
     void Haetda(Sa s, int n)
     {
         if (!saeng || ssu == null) return; if (n > 2) { phase = "점수"; jeomT = .5f; } int d = ssu.Deomi(s.w); if (s.w == 0)
@@ -241,7 +241,7 @@ public partial class Ddak : ISiheom
         float nae = Ttan() ? 84 : 0;
         for (int w = 0; w < 2; w++)
         {
-            var p = pae[w] = new Pae(); float sg = w == 0 ? 1 : -1; var b = Jongi(hud.transform, 226, 72, Color.white); p.r = b.rectTransform; p.r.anchorMin = p.r.anchorMax = new Vector2(w, 1); p.r.anchoredPosition = new Vector2(sg * 137, -50 - w * nae); p.g = b.gameObject.AddComponent<CanvasGroup>(); Geul(p.r, w == 0 ? "나" : Ireum(sa[1].m.who), 32, ink, -64, 0, 110, TMPro.TextAlignmentOptions.Center); p.n = Geul(p.r, "0", 52, ink, 12, 1, 90, TMPro.TextAlignmentOptions.Right); Geul(p.r, "/" + ssu.goal, 28, new Color32(134, 92, 70, 255), 86, -6, 70, TMPro.TextAlignmentOptions.Left);
+            var p = pae[w] = new Pae(); float sg = w == 0 ? 1 : -1; var b = Jongi(hud.transform, 226, 72, Color.white); p.r = b.rectTransform; p.r.anchorMin = p.r.anchorMax = new Vector2(w, 1); p.r.anchoredPosition = new Vector2(sg * 137, -50 - w * nae); p.g = b.gameObject.AddComponent<CanvasGroup>(); Geul(p.r, w == 0 ? "나" : nam != null ? "친구" : Ireum(sa[1].m.who), 32, ink, -64, 0, 110, TMPro.TextAlignmentOptions.Center); p.n = Geul(p.r, "0", 52, ink, 12, 1, 90, TMPro.TextAlignmentOptions.Right); Geul(p.r, "/" + ssu.goal, 28, new Color32(134, 92, 70, 255), 86, -6, 70, TMPro.TextAlignmentOptions.Left);
             var q = Jongi(p.r, 88, 62, new Color32(255, 206, 74, 255)); p.d = q.rectTransform; p.d.anchoredPosition = new Vector2(sg * 162, -3); p.d.localRotation = Quaternion.Euler(0, 0, sg * -5); p.p = Geul(p.d, "+1", 42, ink, 0, 1, 110, TMPro.TextAlignmentOptions.Center); p.d.localScale = Vector3.zero;
         }
         talk.left = talk.right = 290; talk.roof = 96 + nae; Jeomsu();

@@ -26,6 +26,11 @@ public partial class Iyagi
             N(F, "Oh", 1, "별똥대", "byeol", "별똥대", false, "PanByeol"); N(F, "Oh", 1, "주먹", "jumeok", "무쇠주먹", false, "PanJu"); N(F, "Oh", 1, "방울", "bangul", "통통방울", false, "PanBang"); N(F, "Oh", 1, "질주", "jilju", "번개질주", false, "PanCha"); N(F, "Oh", 1, "Dudeoji", "dudeoji", "두더지 잡기", false); N(F, "Oh", 1, "Balpan", "balpan", "콩콩 스텝", false); N(F, "Oh", 1, "Noraebang", "norae", "노래방", false); N(F, "Oh", 1, "Inhyung", "inhyung", "인형 뽑기", false); N(F, "Jip", 1, "Geim", "geim", "집 게임기", false);
             N(G, "Dan", 1, "Bangbang", "bangbang", "방방", false); N(G, "Dan", 1, "Kikbo", "kikbo", "킥보드", false); N(G, "Dan", 1, "Inra", "inra", "인라인", false); N(G, "Jip", 1, "Deung", "deung", "아빠 등 밟기", false, "등");
             var l = new List<int> { 20, 11, 12, 21 }; l.AddRange(global::Jangnan.Sae_); foreach (int k in l) noriDa.Add(new Nori1 { jang = G, name = Purse.Names[k], img = "", cls = "", sc = "Nol", ka = Purse.Names[k], jong = 1, mul = k });
+            // 기계나 놀이가 아니어도 만지고 노는 것들. 하나씩 따로 켜 볼 수 있게
+            const string H = "우리 집", I = "PC방", J = "군것질"; void K(string jang, string sc, string cls, string name) => noriDa.Add(new Nori1 { jang = jang, sc = sc, jong = 1, cls = cls, img = "g_" + cls.ToLower(), name = name, ka = cls });
+            K(F, "Oh", "Seutiker", "스티커 사진"); K(F, "Oh", "Japanki", "자판기"); K(F, "Super", "Cabinet", "방구차 대작전"); K(D, "Mun", "Mokma", "백 원 말타기"); K(D, "Mun", "Ppopgi", "종이 뽑기판"); K(C, "Gyo", "Punggeum", "풍금"); K(C, "Gyo", "Seonsaeng", "선생님 컴퓨터"); K(G, "Dan", "Gyedan", "용수철 계단"); K(G, "Dan", "Sodok", "소독차"); K(E, "Geori", "Jeonhwa", "공중전화");
+            K(H, "Jip", "Heun", "흰머리 뽑기"); K(H, "Jip", "Jorip", "로보 조립"); K(H, "Jip", "Dungji", "병아리"); K(H, "Jip", "Byeol", "야광별 붙이기"); K(H, "Jip", "Ibul", "이불 집"); K(H, "Jip", "Nok", "라디오 녹음"); K(H, "Jip", "Jangrong", "장롱 스티커"); K(H, "Jip", "Seorap", "책상 서랍"); K(I, "Pc", "Mausu", "마우스 공 청소"); K(I, "Pc", "Keomna", "컵라면");
+            foreach (int k in new[] { 22, 13, 27, 28 }) noriDa.Add(new Nori1 { jang = G, name = Purse.Names[k], img = "", cls = "Meok", sc = "Mun", ka = "", jong = 1, mul = k }); foreach (int k in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 18, 19 }) noriDa.Add(new Nori1 { jang = J, name = Purse.Names[k], img = "", cls = "Meok", sc = "Mun", ka = "", jong = 1, mul = k });
             return noriDa;
         }
     }
@@ -46,7 +51,8 @@ public partial class Iyagi
         if (geonneo > 0) { Set("이김", Random.Range(0, 2)); if (x.jang == "운동회") Set("등수", Random.Range(1, 5)); yield break; }
 #endif
         global::Gongchaek.da = x.cls == "Gongchaek" && !pati;      // 파티 말고는 레벨이랑 상점까지 있는 긴 판
-        if (x.mul >= 0) { global::Jangnan.only = x.mul; yield return JangN(); global::Jangnan.only = -1; }
+        if (x.cls == "Meok") yield return MeokN(x); else if (x.cls == "Heun") { yield return Go("Jip", -1.55f, -1.15f, 40); Jeonyeok(.9f); Come(new[] { "엄마", "0", "0", "90" }); yield return null; HeunJunbi(); yield return null; StartCoroutine(HeunBalge()); yield return Huinmeori(); }
+        else if (x.mul >= 0) { global::Jangnan.only = x.mul; yield return JangN(); global::Jangnan.only = -1; }
         else if (x.cls == "EolPan") { yield return Eol_("놀이터"); Set("이김", N("덕배술래")); }
         else if (x.cls is "EolSul" or "EolGyeong" or "EolGeori") { Geori_(); yield return Japgi_(x.cls == "EolSul" ? "술래잡기" : x.cls == "EolGyeong" ? "경도" : ""); if (x.cls == "EolGyeong") Set("등수", 0); }
         else if (x.cls == "Ddak") { yield return Go("Super", -2.6f, 3.7f, 150); if (foe != "" && foe != "덕배") Come(new[] { foe, "-1.4", "3.4", "210" }); yield return Ddakji(foe == "" ? "덕배" : foe); }
@@ -57,13 +63,20 @@ public partial class Iyagi
         else { NolTeo.gaman = x.sc == "Nol"; yield return AmuN(x.sc, x.cls, foe == "덕배" ? "" : foe); NolTeo.gaman = false; }
         if (!ui.Black) yield return Fade(true, .3f); black = true; Undong.series = global::Gongchaek.da = false;
     }
+    IEnumerator HeunBalge() { while (!me || !me.frozen) yield return null; yield return null; ui.Wipe(); black = false; yield return ui.Dark(false, .3f); }
+    // 주머니에서 꺼내는 것. 문방구 앞에서 꺼내 먹거나 갖고 놂
+    IEnumerator MeokN(Nori1 x)
+    {
+        yield return Go("Mun", 1.4f, 3.2f, 180); Free(); if (Purse.Have(x.mul) == 0) Purse.Give(x.mul, 1); yield return null; ui.Wipe(); black = false; StartCoroutine(ui.Dark(false, .3f)); Meok.robot = bot; Pocket.next = x.mul; for (float t = 0; t < 2 && !Meok.one.Busy; t += Time.deltaTime) yield return null; while (boy && Meok.one && Meok.one.Busy) yield return null; yield return new WaitForSeconds(.5f); Meok.robot = false; Lock();
+    }
     // 기계나 탈것. 그 앞에 세워 놓고 바로 시작
     IEnumerator Gigye(Nori1 x)
     {
+        if (x.cls == "Jorip") for (int i = 0; i < 4; i++) { if (Purse.Have(23 + i) == 0) Purse.Give(23 + i, 1); } if (x.cls == "Dungji") { Purse.Chick(Random.Range(0, 5)); Dungji.Nol(Random.Range(0, 8)); } if (x.cls == "Jangrong") for (int i = 0; i < 12; i++) Purse.stick[i] = Mathf.Max(Purse.stick[i], Random.Range(0, 3));
         yield return Go(x.sc, 0, 0, 0); foreach (var (q, o) in born) if (q && !q.gameObject.activeSelf && q.name is "hyun" or "eun" or "bora" or "dong" or "deok" or "soon") { q.SetPositionAndRotation(o.Item1, o.Item2); q.gameObject.SetActive(true); }      // 거기서 노는 애들. 인라인은 지혜, 방방은 현우
-        Thing d = null; foreach (var q in FindObjectsByType<Thing>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) if (q is Orak o ? o.kind == x.cls && !o.player : q.GetType().Name == x.cls) { d = q; break; }
+        Thing d = null; foreach (var q in FindObjectsByType<Thing>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) if (q is Orak o ? o.kind == x.cls && !o.player : q.GetType().Name == x.cls && !(q is Jeonhwa { home: true })) { d = q; break; }
         if (!d) { Note("기계 없음 " + x.name); yield break; } var m = d.Mark; float best = 1e9f; var at = me.transform.position; for (float a = -1.6f; a <= 1.61f; a += .16f) for (float b = -1.6f; b <= 1.61f; b += .16f) { var p = new Vector3(m.x + a, Here_, m.z + b); if (!Gil.Open(p)) continue; float f = d.Far(p); if (f < best) { best = f; at = p; } }
-        var to = m - at; me.Put(at, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg); yield return null; yield return null; ui.Wipe(); black = false; StartCoroutine(ui.Dark(false, .35f)); Meok.robot = bot; yield return Run_(d); Meok.robot = false;
+        var to = m - at; me.Put(at, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg); boy.cam.yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; boy.cam.Jump(); yield return null; yield return null; ui.Wipe(); black = false; StartCoroutine(ui.Dark(false, .35f)); Meok.robot = bot; yield return Run_(d); Meok.robot = false;
     }
 
     // 파티나 놀이 고르기를 하는 동안은 용돈이랑 물건을 따로 씀. 끝나면 싱글 것 그대로 돌아옴
@@ -89,7 +102,7 @@ public partial class Iyagi
         P("그림자", new Color(0, 0, 0, .28f), new Vector2(4, -8), new Vector2(250, 206)); P("종이", Jongi, Vector2.zero, new Vector2(250, 206)); var t = (Texture)Kageu(x);
         if (x.mul >= 0) { P("바탕", new Color32(236, 226, 204, 255), new Vector2(0, 17), new Vector2(234, 156)); var rt = new RenderTexture(256, 256, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; kaRt.Add(rt); var m = DogamMul.Of(x.name); m.Jjik(rt, m.yaw0, m.pit0, true); Raw_("그림", rt, r, new Vector2(0, 17), new Vector2(150, 150)).material = Seutikeo; }
         else if (t) Raw_("그림", t, r, new Vector2(0, 17), new Vector2(234, 156)); else P("바탕", new Color32(196, 184, 160, 255), new Vector2(0, 17), new Vector2(234, 156));
-        w = ui.Word(x.name, r, 25, Meok_); w.rectTransform.sizeDelta = new Vector2(236, 40); w.rectTransform.anchoredPosition = new Vector2(0, -82); w.enableAutoSizing = true; w.fontSizeMin = 15; w.fontSizeMax = 25; return r;
+        w = ui.Word(x.name, r, 25, Meok_); w.rectTransform.sizeDelta = new Vector2(236, 40); w.rectTransform.anchoredPosition = new Vector2(0, -82); w.enableAutoSizing = true; w.fontSizeMin = 15; w.fontSizeMax = 25; if (!pati && PlayerPrefs.GetInt("해봄." + x.jang + x.name, 0) > 0) { var dj = Raw_("해 봄", Resources.Load<Texture2D>("Dogam/도장"), r, new Vector2(92, 66), new Vector2(66, 66)); dj.transform.localRotation = Quaternion.Euler(0, 0, 11); } return r;
     }
     static Material seutikeo; static Material Seutikeo => seutikeo ? seutikeo : seutikeo = new Material(Resources.Load<Shader>("Dogam/Seutikeo"));
     void KaChiwo() { foreach (var q in kaRt) { q.Release(); Destroy(q); } kaRt.Clear(); }
@@ -101,8 +114,8 @@ public partial class Iyagi
         golNori = null; jangDa.Clear(); foreach (var x in NoriDa) if (!jangDa.Contains(x.jang)) jangDa.Add(x.jang); var pan = new GameObject("놀이 고르기", typeof(RectTransform)); var cg = pan.AddComponent<CanvasGroup>(); pan.transform.SetParent(ui.root, false); IyUi.Fill((RectTransform)pan.transform); var d = ui.Pic("어둠", null, pan.transform); d.GetComponent<Image>().color = new Color(.05f, .03f, .06f, .66f); IyUi.Fill(d); float t = 0; bool dasi = true;
         while (dasi)
         {
-            dasi = false; var r = new GameObject("장", typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(pan.transform, false); var go = new Gorum(ui.root); var l = NoriDa.FindAll(x => x.jang == jangDa[kaJang]); int T = jangDa.Count; float tx = -780; Meomchum.maus = true;
-            for (int i = 0; i < T; i++) { int n = i; var (q, w, g) = Geul_(jangDa[i], r, new Vector2(tx, 456), 40, Heuin); float wide = w.GetPreferredValues(jangDa[i]).x; bool na = i == kaJang; if (na) { var j = ui.Pic("줄", null, q); j.GetComponent<Image>().color = Norang; j.pivot = new Vector2(0, .5f); j.anchoredPosition = new Vector2(-2, -27); j.sizeDelta = new Vector2(wide + 6, 6); } var box = new GameObject("칸", typeof(RectTransform)).GetComponent<RectTransform>(); box.SetParent(q, false); box.anchoredPosition = new Vector2(wide / 2, 0); go.k.Add(new Gorum.Kan { r = box, half = new Vector2(wide / 2 + 18, 34), tto = (y, dt) => w.color = na ? new Color(1, 1, .96f) : y ? Norang : new Color(Heuin.r, Heuin.g, Heuin.b, .62f) }); tx += wide + 50; }
+            dasi = false; var r = new GameObject("장", typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(pan.transform, false); var go = new Gorum(ui.root); var l = NoriDa.FindAll(x => x.jang == jangDa[kaJang]); int T = jangDa.Count; float tx = -880; Meomchum.maus = true;
+            for (int i = 0; i < T; i++) { int n = i; var (q, w, g) = Geul_(jangDa[i], r, new Vector2(tx, 456), 37, Heuin); float wide = w.GetPreferredValues(jangDa[i]).x; bool na = i == kaJang; if (na) { var j = ui.Pic("줄", null, q); j.GetComponent<Image>().color = Norang; j.pivot = new Vector2(0, .5f); j.anchoredPosition = new Vector2(-2, -27); j.sizeDelta = new Vector2(wide + 6, 6); } var box = new GameObject("칸", typeof(RectTransform)).GetComponent<RectTransform>(); box.SetParent(q, false); box.anchoredPosition = new Vector2(wide / 2, 0); go.k.Add(new Gorum.Kan { r = box, half = new Vector2(wide / 2 + 18, 34), tto = (y, dt) => w.color = na ? new Color(1, 1, .96f) : y ? Norang : new Color(Heuin.r, Heuin.g, Heuin.b, .62f) }); tx += wide + 50; }
             const int Yeol = 6; int jul = (l.Count - 1) / Yeol + 1; float gx = 278, gy = 236, top = jul == 1 ? 120 : jul == 2 ? 200 : 278; for (int i = 0; i < l.Count; i++) { float gi = Mathf.Sin(i * 12.9f + kaJang) * 1.7f; var c = Kadeu1(l[i], r, new Vector2((i % Yeol - (Yeol - 1) / 2f) * gx, top - i / Yeol * gy), 1, gi, out var w); float s = 0; go.k.Add(new Gorum.Kan { r = c, half = new Vector2(130, 110), tto = (y, dt) => { float to = y ? 1 : 0; s = Mathf.Lerp(s, to, 1 - Mathf.Exp(-dt * 16)); c.localScale = Vector3.one * (1 + .11f * s); c.localRotation = Quaternion.Euler(0, 0, gi * (1 - s) + (y ? Mathf.Sin(Real.Now * 5) * .5f : 0)); if (y && c.GetSiblingIndex() != r.childCount - 1) c.SetAsLastSibling(); } }); }
             var (_, a1, a2) = Geul_("", r, new Vector2(-780, -470), 34, Heuin); var (_, b1, b2) = Geul_("", r, new Vector2(780, -470), 30, new Color(1, .90f, .74f, .8f)); b1.alignment = b2.alignment = TextAlignmentOptions.Right; b1.rectTransform.pivot = b2.rectTransform.pivot = new Vector2(1, .5f);
             void Geul(int i) { string s = ""; if (i >= T) { var x = l[i - T]; var p = Sibeom.Pyo(x.ka); if (p != null) s = p[0] + "  " + p[1]; b1.text = b2.text = x.jong == 1 ? "혼자" : x.jong == 2 ? "둘이" : "여럿이"; } else b1.text = b2.text = ""; a1.text = a2.text = s; }
@@ -121,8 +134,8 @@ public partial class Iyagi
         while (true)
         {
             Geuneul(false); yield return KadeuPan(); if (golNori == null) yield break; var x = golNori; yield return DwiNaga(); Ttaro(true);
-            while (true) { pyoji = false; Purse.Money(5000 - Purse.Won); yield return Hanpan(x); Lock(); pyoji = true; yield return Charim(x.name, "또 하기", "다른 놀이", "첫 화면"); if (golla != 0) break; }
-            Ttaro(false); if (golla != 1) yield break;
+            while (true) { pyoji = false; Purse.Money(5000 - Purse.Won); yield return Hanpan(x); Lock(); pyoji = true; if (!bot) { PlayerPrefs.SetInt("해봄." + x.jang + x.name, 1); PlayerPrefs.Save(); } yield return Charim(x.name, "또 하기", "다음 놀이", "목록", "첫 화면"); if (golla == 1) { int i = NoriDa.IndexOf(x) + 1; x = NoriDa[i % NoriDa.Count]; var l = NoriDa.FindAll(q => q.jang == x.jang); kaJang = jangDa.IndexOf(x.jang); kaAt = l.IndexOf(x); } else if (golla != 0) break; }
+            Ttaro(false); if (golla != 2) yield break;
         }
     }
     // 뒤에 깔린 놀이터에서 나옴. 아직 여는 중이면 다 열릴 때까지 기다림

@@ -27,7 +27,7 @@ public abstract class Undong : Ddwi
 
     // ── 소리 ── 운동회에서만 나는 것
     protected static AudioClip Bang => Sfx.New("un탕", .9f, (t, r) => { float n = (float)r.NextDouble() * 2 - 1, e = n * Mathf.Exp(-t * 60) * .95f + n * Mathf.Exp(-t * 14) * .22f + Mathf.Sin(t * 520 * Mathf.Exp(-t * 9)) * Mathf.Exp(-t * 26) * .6f; if (t > .19f) e += n * Mathf.Exp(-(t - .19f) * 22) * .16f; if (t > .41f) e += n * Mathf.Exp(-(t - .41f) * 18) * .07f; return Mathf.Clamp(e, -1, 1); });
-    protected static AudioClip Whistle => Sfx.New("un호각", .55f, (t, r) => { float a = Mathf.Clamp01(t * 60) * Mathf.Clamp01((.55f - t) * 18), tr = 1 + .035f * Mathf.Sign(Mathf.Sin(t * 2 * Mathf.PI * 34)); return (Mathf.Sin(t * 2 * Mathf.PI * 2350 * tr) * .30f + ((float)r.NextDouble() * 2 - 1) * .05f) * a; });
+    internal protected static AudioClip Whistle => Sfx.New("un호각", .55f, (t, r) => { float a = Mathf.Clamp01(t * 60) * Mathf.Clamp01((.55f - t) * 18), tr = 1 + .035f * Mathf.Sign(Mathf.Sin(t * 2 * Mathf.PI * 34)); return (Mathf.Sin(t * 2 * Mathf.PI * 2350 * tr) * .30f + ((float)r.NextDouble() * 2 - 1) * .05f) * a; });
     protected static AudioClip Drum => Sfx.New("un큰북", .7f, (t, r) => Mathf.Sin(2 * Mathf.PI * (72 * t + 5.5f * (1 - Mathf.Exp(-t * 26)))) * Mathf.Exp(-t * 7.5f) * .85f + ((float)r.NextDouble() * 2 - 1) * Mathf.Exp(-t * 90) * .30f);
     protected static AudioClip Clap(int i) => Sfx.Nae() is var jj && jj ? jj : Sfx.New("un짝" + i, .12f, (t, r) => { float n = (float)r.NextDouble() * 2 - 1; return n * (Mathf.Exp(-t * 90) + .5f * Mathf.Exp(-Mathf.Abs(t - .006f - .002f * i) * 300)) * .5f * Mathf.Sin(t * 2 * Mathf.PI * (900 + 140 * i)) * 1.6f; });
     protected void Play(AudioClip c, float v = 1, float p = 1) => Sfx.Play(ear, c, v, p);

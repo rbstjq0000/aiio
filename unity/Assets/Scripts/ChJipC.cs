@@ -15,6 +15,8 @@ public class Dungji : Ch
     static void Save() { if (Purse.memo) return; PlayerPrefs.SetInt("병집", home ? 1 : 0); PlayerPrefs.SetInt("병집날", day); PlayerPrefs.SetInt("병집잠", cared ? 1 : 0); PlayerPrefs.SetInt("병집엄마", met ? 1 : 0); PlayerPrefs.SetFloat("병집물", water); PlayerPrefs.SetFloat("병집밥", belly); PlayerPrefs.SetFloat("병집전구", bulb); PlayerPrefs.SetString("병집때", since.ToString("0", System.Globalization.CultureInfo.InvariantCulture)); PlayerPrefs.SetInt("병집똥", dung.Count); PlayerPrefs.Save(); }
     static Vector3 Drop_() => new Vector3(UnityEngine.Random.Range(-.19f, .19f), UnityEngine.Random.Range(-.12f, .13f), UnityEngine.Random.value * 360);
     public static bool Home { get { Load(); return home; } } public static int Age { get { Load(); return day < 2 ? 0 : day < 4 ? 1 : day < 6 ? 2 : 3; } } public static void Out(bool on) { Load(); if (home != on) return; home = !on; Save(); }
+    // 놀이 모음에서 켤 때. 벌써 집에 와 있고 며칠째인지만 정함
+    public static void Nol(int d) { Load(); home = true; day = d; cared = met = false; belly = .3f; water = 0; dung.Clear(); for (int i = 0; i < 3; i++) dung.Add(Drop_()); }
     // 이야기에서 쓰는 것. 산 지 며칠 됐는지는 이야기가 정함
     static bool story; public static void Story(int d, int hue, bool in_) { loaded = story = true; day = Mathf.Max(0, d) * 2 / 5; home = in_; cared = false; met = true; water = d <= 0 ? 0 : .5f; belly = d <= 0 ? .30f : .75f; bulb = d <= 0 ? .235f : Mid[Mathf.Min(2, Age)]; since = Now; dung.Clear(); for (int i = 0; i < Mathf.Min(3, d); i++) dung.Add(Drop_()); Purse.chick = hue; } float nap;
     public static bool walk;      // 시험: 돌보다 말고 꺼냄

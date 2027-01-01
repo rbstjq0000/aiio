@@ -12,7 +12,7 @@ public partial class Iyagi
     void DnJitF(float dt)
     {
         if (dnEokkae) { DnKeys("F", "어깨동무 풀기"); if (Pad.Jit) { DnDo("어깨동무 나 끝"); dnEokkae = null; dnF = -1; } return; }
-        var a = DnApae(1.35f); if (a == null || Jikjeop && me.tt.tam != null) { if (dnDamS != null && dnDamN < 8) DnKeys("Space", dnDamS); else DnKeys(); dnF = -1; return; } DnKeys("F", "툭 치기", "F 꾹", "고르기");
+        if (NamJitF(dt)) return; var a = DnApae(1.35f); if (a == null || Jikjeop && me.tt.tam != null) { if (dnDamS != null && dnDamN < 8) DnKeys("Space", dnDamS); else DnKeys(); dnF = -1; return; } DnKeys("F", "툭 치기", "F 꾹", "고르기");
         if (Pad.Jit) dnF = 0; if (dnF < 0) return; if (Pad.JitNul) { dnF += dt; if (dnF < .38f) return; dnF = -1; StartCoroutine(DnGoreum(a)); return; } dnF = -1; StartCoroutine(DnNaTuk(a));
     }
     void DnKeys(params string[] k) { if (Jikjeop) return; var s = string.Join("|", k); if (s == dnKeys) return; dnKeys = s; ui.Keys(k); }

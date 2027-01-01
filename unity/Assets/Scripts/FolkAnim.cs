@@ -38,7 +38,7 @@ public partial class FolkAnim : MonoBehaviour
     // 표정 바꾸기. shutEyes를 안 주면 눈을 안 깜빡임(웃는 눈, 질끈 감은 눈)
     public void Mood(Texture2D face, Texture2D shutEyes) { Bind(); face_ = face; shut_ = shutEyes ? shutEyes : face; if (!over) Paint(face_, shut_); }
     // 먹는 동안처럼 잠깐 딴 얼굴로. null이면 원래 얼굴로
-    public void Over(Texture2D f) { Bind(); if (!face_) { face_ = (Texture2D)skin.sharedMaterial.GetTexture(FaceMap); shut_ = (Texture2D)skin.sharedMaterial.GetTexture(BlinkMap); } over = f; if (f) Paint(f, f); else Paint(face_, shut_); }
+    public Texture2D Deopin => over; public void Over(Texture2D f) { Bind(); if (!face_) { face_ = (Texture2D)skin.sharedMaterial.GetTexture(FaceMap); shut_ = (Texture2D)skin.sharedMaterial.GetTexture(BlinkMap); } over = f; if (f) Paint(f, f); else Paint(face_, shut_); }
     static readonly int Ga_ = Shader.PropertyToID("_Ga"); public void Bichim(float k) { Bind(); block.SetFloat(Ga_, k); skin.SetPropertyBlock(block); }      // 화면을 가릴 때 비쳐 보이는 정도(Garim)
     static readonly int Flush_ = Shader.PropertyToID("_Flush"); static readonly int FaceShade_ = Shader.PropertyToID("_FaceShade"); public void Flush(float k, bool near = false) { Bind(); block.SetFloat(Flush_, k); block.SetColor(FaceShade_, near ? new Color(.94f, .88f, .86f) : skin.sharedMaterial.GetColor(FaceShade_)); skin.SetPropertyBlock(block); }      // 얼굴 빨개짐 0~1. near는 얼굴을 코앞에서 볼 때. 그늘에서도 눈 흰자가 하얗게
     // 옷 갈아입기. 밝은 데 그림이랑 그늘 그림

@@ -64,12 +64,13 @@ public class Talk : MonoBehaviour
     // 세계 자리를 화면 자리로. 뒤에 있으면 false
     bool On(Vector3 at, out Vector2 p) { if (!cam) cam = Camera.main; var v = cam.WorldToViewportPoint(at); var s = root.rect.size; p = new Vector2((v.x - .5f) * s.x, (v.y - .5f) * s.y); return v.z > .05f; }
 
+    [System.NonSerialized] public float mit;      // 아래 안내 글이랑 안 포개지게 표시를 이만큼 위로(화면 밑에서)
     // 이번 화면에 물건 위에 표시를 띄움. 안 부르면 사라짐
     public static int markF; public static string markK = "";      // 마지막으로 띄운 표시. 시험 손이 봄
     public void Mark(Vector3 at, string k, string word)
     {
         Jeok("표시", k + " " + word); markF = Time.frameCount; markK = k; if (!On(at, out var p)) return;
-        mark.Set(k, word); mark.r.anchoredPosition = p + Vector2.up * Mathf.Sin(Time.time * 3) * 3; marked = true;
+        mark.Set(k, word); if (Mathf.Abs(p.x) < 460) p.y = Mathf.Max(p.y, -root.rect.height / 2 + mit); mark.r.anchoredPosition = p + Vector2.up * Mathf.Sin(Time.time * 3) * 3; marked = true;
     }
 
     // 가는 데 이름표. 멀리서도 저기가 어딘지 보임. 다가가서 E 표시가 뜨면 비켜 줌. 매 장 부르고, 안 부르면 사라짐
@@ -86,7 +87,7 @@ public class Talk : MonoBehaviour
     public static bool jeok; static readonly Dictionary<string, string> jeokWas = new Dictionary<string, string>();
     [System.Diagnostics.Conditional("MAKCHA_TEST")] public static void Jeok(string k, string s) { if (!jeok || jeokWas.TryGetValue(k, out var w) && w == s) return; jeokWas[k] = s; if (!string.IsNullOrEmpty(s)) Debug.Log($"[글] {Time.time:0.0} {k} {s.Replace("\n", " / ")}"); }
 
-    public void Hint(params string[] kv) { Jeok("안내", string.Join(" | ", kv)); if (kv.Length > 0) hint.Set(kv); hint.want = kv.Length > 0 ? 1 : 0; }
+    public bool AnnaeOn => hint != null && hint.want > 0; public void Hint(params string[] kv) { Jeok("안내", string.Join(" | ", kv)); if (kv.Length > 0) hint.Set(kv); hint.want = kv.Length > 0 ? 1 : 0; }
 
     // 말풍선. alone이면 혼잣말이라 꼬리가 없음
     public void Tell(Transform who, string s, bool alone = false, bool tailed = false)
