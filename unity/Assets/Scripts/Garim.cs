@@ -30,6 +30,7 @@ public class Garim : MonoBehaviour
     }
     static float Ground(Vector3 a, Vector3 b) { a.y = b.y = 0; return (a - b).magnitude; }
     // 두 토막 사이 거리. b0~b1이 몸, a0~a1이 눈길. u는 눈길에서 얼마나 간 데인가(0~1)
+    static Vector3 bomP; static int bomF = -9; public static void Bom(Vector3 p) { bomP = p; bomF = Time.frameCount; }      // 이번 장에 꼭 보여야 하는 자리
     static float Sai(Vector3 a0, Vector3 a1, Vector3 b0, Vector3 b1, out float u)
     {
         float best = 9; u = 0; for (int i = 0; i <= 5; i++) { var p = Vector3.Lerp(b0, b1, i / 5f); var d = a1 - a0; float t = Mathf.Clamp01(Vector3.Dot(p - a0, d) / d.sqrMagnitude), m = (a0 + d * t - p).magnitude; if (m < best) { best = m; u = t; } } return best;
@@ -53,7 +54,7 @@ public class Garim : MonoBehaviour
             // 떼로 뛰는 놀이처럼 따로 안 적어 둔 놀이는 주인공을 잡음
             else if (dc && dc.enabled) foreach (var d in duel) if (d && d.Nollim && d.cam == dc && d.me) { mode = 4; kot = .45f; foreach (var s in all) if (s.f && s.f.gameObject == d.me.gameObject) { s.ju = true; var h = s.f.HeadBone.position + Vector3.up * .06f; bol.Add((h, .30f)); bol.Add((Vector3.Lerp(d.me.transform.position, h, .55f), .24f)); } break; }
         }
-        float dt_ = dt * 5; bool ga = false;
+        float dt_ = dt * 5; bool ga = false; bool bo = Time.frameCount - bomF <= 1;
         foreach (var s in all)
         {
             if (!s.f || !s.f.isActiveAndEnabled || !s.r || !s.r.enabled) { if (s.ga > 0 && s.f) s.f.Bichim(s.ga = 0); continue; }
@@ -68,6 +69,8 @@ public class Garim : MonoBehaviour
                     if (!(mode == 1 && s.ju)) s.want = Mathf.Max(s.want, Mathf.InverseLerp(mode == 3 ? .52f : .80f, mode == 3 ? .30f : .50f, n));
                 }
             }
+            // 손끝으로 그리는 자리가 제 머리나 어깨에 가리면 몸이 비켜 줌(칠판)
+            if (bo) { var h = s.f.HeadBone ? s.f.HeadBone.position + Vector3.up * .07f : s.f.transform.position + Vector3.up * 1.1f; float m = Sai(eye, bomP, s.f.transform.position + Vector3.up * .55f, h, out float u); if (u > .02f && u < .985f) s.want = Mathf.Max(s.want, Mathf.InverseLerp(.26f, .15f, m) * .78f); }
             float g = Mathf.MoveTowards(s.ga, s.want, dt_); if (g != s.ga) s.f.Bichim(s.ga = g); if (s.ga > .4f && !s.ju) ga = true;
         }
         for (int i = 0; i < bol.Count; i++) arr[i] = new Vector4(bol[i].p.x, bol[i].p.y, bol[i].p.z, bol[i].r); Shader.SetGlobalVectorArray(Gari_, arr); Shader.SetGlobalVector(GariN_, new Vector4(bol.Count, kot, nat, 0));

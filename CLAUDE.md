@@ -118,6 +118,18 @@
 - 팔, 옷, 앉기(2027-01-01 사용자: "1인칭시점에서 팔 길쭉해보이는거", "옷같은거접히거나 쭈그려서 이동할때"): 1인칭 팔뚝은 8%까지만 늘고 나머지는 소매가 맡음(`Son.Limb`). 팔꿈치는 135도까지만 접히고 위팔도 반 비틀림(`Momgwan`). 소매랑 바지 끝단은 `Jarak.Kkeut`가 사람을 들여올 때 적고 `Cartoon.shader`가 접음(끄고 견주기 `-jeong "Otjarak.kkeum=1"`). 큰 손 엄지가 축 늘어져 보이면 `Son.Touch(4, 자리)`로 물건 옆구리에 붙일 것
 - 장소마다 깔리는 소리(`jari`)는 진짜 녹음(`sori/jinjari.py`). 계산한 바람이랑 새는 "화이트노이즈", "외계인소리"라고 해서 뺌. 시험 창 소리는 `Joyong`(`Nokeum.cs`)이 스피커로 안 나가게 막음
 
+- **교실을 넓힘**(2027-01-02 사용자: "교실이 넘 좁으면 좀 넓혀도 될듯"): 가로 8.6, 앞벽 y 4.2, 뒷벽 y -6.8. 벽이나 칠판을 옮기면 `blender/gyo.py`, `BuildPlaces.MakeGyo`, `DongMak.cs`의 Gyo 틀, `IyBan.cs`, `ChGyo.cs`, 이야기 대본 자리까지 같이 고치고 `buditchim - Gyo`랑 `nun -`도 다시
+- **칠판 낙서**: `Matdae/Chilpan.cs`. 왼쪽 단추 긋기, 오른쪽 단추 드르륵(분필이 튀면서 점선), Space 지우개, Q 색, A D 옮기기. 칠판 그림은 모두 같은 것을 봄(`Iyagi/DongChil.cs`, 편지 68. 늦게 온 애는 여태 그린 것을 통째로 받음). 칠판 높이는 `gyo.py`의 `BZ`랑 `BunpilPan.Z0`을 같이 바꿀 것. 시험은 두 창으로 `dongS=chil;dongSi=Gyo`(의자에 올라서기는 `dongW=wi`), 로그의 `맞추기` 숫자가 창끼리 같아야 함
+- **PC방에서 친구끼리**(2027-01-02 사용자: "pc방 안에서도 방 만들기 준비완료 방장은 시작", "슈퍼방장 강퇴 강퇴반사"): 동네에서 풍덩이나 콩알대포를 켜면 대기실부터. 화면은 `Orak/PanDaegi.cs`, 방 표랑 강퇴는 `Iyagi/PcBang.cs`(편지 71~74), 게임은 `PanPungNam.cs`, `PanDaeNam.cs`. 판은 그 방 방장 컴퓨터가 돌리고 나머지는 제 것만 보냄. 방장이 나가면 다음 애가 받은 판을 이어서 돌림. 새 게임을 붙일 땐 `IPanNam`만 채우고 `PcGame`에 이름을 더함. 강퇴, 강퇴반사, 슈퍼방장, 상점은 풍덩에만(사용자가 정함. 콩알대포는 강퇴도 없음): 쫓아내면 그냥 쫓겨나고, 강퇴반사를 사 뒀으면 방장이 대신 쫓겨나고, 방장이 슈퍼방장이면 그것도 무시. 그때 진짜 팔던 이름이라 내기 전에 확인. 오락 화면에 한글 찍기는 `Geulssi`(글자판 `blender/labels28.py`). 시험은 `dongS=pcb;dongSi=Pc;pcbN=사람 수;pcbG=0이나 1`, 강퇴반사는 `dongW=reflect`, 슈퍼방장은 `dongW=super`
+- 칠판은 팔 닿는 데까지만 그려지고 A D로 옆걸음. 진짜 마우스로 그리는 시험은 `dongS=chil;dongW=son`. 그리는 자리가 머리에 가리면 몸이 비쳐 보임(`Garim.Bom(자리)`. 다른 손끝 놀이에도 씀)
+- **문방구 종이 뽑기**(2027-01-02 사용자: "20등까지로할까?"): 꽝 없음. 백 장에 20등까지 다 상품. 등수 표는 `ChSang.cs`의 `Ppopgi`, 판 그림은 `labels13.py`. 멀티에서는 한 판을 같이 뜯음(`Iyagi/DongPpop.cs`, 편지 75). 시험 `dongS=jongi;dongW=등수-1`
+- **남이 들고 노는 것**: `Iyagi/DongBi.cs`(편지 76~79). 물건마다 따로 보내지 않고, 내 화면에서 새로 생기거나 움직인 것을 통째로 친구 화면에 비춤. 새 장난감이나 과자를 만들어도 손댈 것 없음. 비추면 안 되는 것만 `An`에 이름을 적음. 시험은 두 창으로 `dongS=bi;dongSi=Un;dongW=물건 번호들`
+- 그네랑 뺑뺑이는 `Iyagi/DongGi.cs`(편지 80). 친구가 탄 그네는 밀어 줄 수 있고, 뺑뺑이는 미는 애가 셈함. 시험 `dongS=gi;dongSi=Nol`
+- **어깨동무, 기차놀이**: `Iyagi/DongJul.cs`(편지 37). 옆 애한테 F 꾹 → 고르기, 줄 곁에서 F면 끝에 붙음, Space는 다 같이 폴짝. 앞사람 자리는 편지로 온 것을 안 쓰고 제 화면에 보이는 앞사람한테 맞춰 세움(`JulJari`). 붙은 동안 친구 몸통 콜라이더는 끔(안 끄면 이끄는 애를 밀어서 날아감). 시험은 창 넷이나 다섯으로 `dongS=jul;dongSi=Un`
+- 밑으로 빠지면 마지막으로 서 있던 자리로 돌아옴(`SeoT`, `DongMak.cs`). 벽을 뒤로 물렸으면 바닥 막이 판도 같이 늘릴 것(교실에서 뒷벽 앞 40cm가 비어 있었음)
+- 오락 화면에서 밝은 바탕 위 글씨는 `Teduri`로 둘레를 두름
+- 실내 밝기: 저녁 빛(`IyBit.cs`)이 화면 밝기를 통째로 덮어써서 교실, PC방, 오락실이 어두웠음. 지금은 장면에 정한 밝기(`nBk`)에서 시작함. 오락기 화면이 허옇게 뜨면 `Orak.Awake`의 `_Gain`을 볼 것
+
 ### 이야기 모드 앞부분 (2026-12-30)
 - 만든 장소랑 놀이를 이어서 앞부분 두 시간짜리 싱글 게임으로 묶음. 뽑기 `./shot.sh iyagi -` → `Builds/이야기/Iyagi.exe`(2분쯤). 대본 쓰는 법, 시험, 코드 자리는 다 `docs/이야기틀.md`
 - **대본이랑 일기는 `unity/Assets/Resources/Iyagi/`에만 있고 저장소에 안 올림**(줄거리라서. `unity/blender/iyagi/`도). 이 폴더가 없으면 이야기가 안 돎. 읽기 좋게 뽑은 건 비공개 Claude Docs. 줄거리는 코드 주석, 커밋 글, 이 파일에도 안 씀
@@ -233,7 +245,7 @@
 - 병아리(2026-12-27): 집 신발장 옆 상자가 `ChJipC.cs`의 `Dungji`(전구 높이, 좁쌀, 물, 신문지, 손바닥, 꺼내기. 네 단계로 자람). 몸은 `Matdae/Chick.cs`, 모델은 `dak.py`(`chue`), 신문지랑 우유팩 그림은 `labels16.py`. **진짜 닭 비율로 만들면 퇴짜**("안귀여워"). 머리랑 눈 크게, 다리 짧게, 솜털. 복날 이야기는 시나리오 몫이라 여기선 키우기까지만
 - 병아리 시험: `-which jit -in Jip -at "병아리 보기" -age 0~3`(자란 정도), `-hue 0~4`(색), `-out`(처음 넣기부터), `-walk`(꺼내기), `-empty`(병아리 없음). 밖에서 좁쌀 주기는 `-which pet`
 - 문방구 장난감 셋(2026-12-27): 낙하산 병정(물건 20)이랑 무지개 용수철(21)은 `Matdae/MeokJang.cs`, 백 원 넣고 타는 말 `Mokma`랑 단지 계단에서 용수철 내려보내기 `Gyedan`은 `ChTal.cs`. 파는 상자는 `Sangja`의 `set = 1`. 용수철 모양은 `Yongsu.Pose(아래 자리, 방향, 감긴 수, 윗고리 자리, ...)` 하나로 다 그림. 말 노래는 포스터 「캠프타운 경마」(1850)
-- 기계랑 새 물건 열(2026-12-27): 바탕은 `ChGi.cs`의 `Gige`(`A()` 기계에서 본 블렌더 자리, `Pane()` 글씨판, `Txt()` 큰 글씨, `Eye()` 카메라, `Poor()` 돈 모자랄 때). 오락실은 두더지 `Dudeoji`(ChGi), 콩콩 스텝 `Balpan`(`ChBal.cs`), 동전 노래방 `Noraebang`(`ChNo.cs`), 스티커 사진기 `Seutiker`랑 자판기 `Japanki`(`ChSa.cs`). 상가 앞 주먹 기계 `Dolju`(ChGi). PC방은 마우스 공 청소 `Mausu`랑 컵라면 `Keomna`(`ChPc.cs`). 단지는 현우 킥보드 `Kikbo`(`ChKick.cs`). 집 책상 서랍 `Seorap`이랑 알 게임기 `Kongal`(`ChAl.cs`, 물건 22번. 켜 둔 동안만 자라고 안 죽음). 모델은 `gi.py`(`chuf`, `chug`), 그림은 `labels17.py`(gige.png, teul.png)
+- 기계랑 새 물건 열(2026-12-27): 바탕은 `ChGi.cs`의 `Gige`(`A()` 기계에서 본 블렌더 자리, `Pane()` 글씨판, `Txt()` 큰 글씨, `Eye()` 카메라, `Poor()` 돈 모자랄 때). 오락실은 두더지 `Dudeoji`(ChGi), 콩콩 스텝 `Balpan`(`ChBal.cs`), 동전 노래방 `Noraebang`(`ChNo.cs`), 스티커 사진기 `Seutiker`랑 자판기 `Japanki`(`ChSa.cs`). 상가 앞 주먹 기계 `Dolju`(ChGi). PC방은 마우스 닦기 `Mausu`(고르면 알아서 하는 7초짜리 동작)랑 컵라면 `Keomna`(`ChPc.cs`). 단지는 현우 킥보드 `Kikbo`(`ChKick.cs`). 집 책상 서랍 `Seorap`이랑 알 게임기 `Kongal`(`ChAl.cs`, 물건 22번. 켜 둔 동안만 자라고 안 죽음). 모델은 `gi.py`(`chuf`, `chug`), 그림은 `labels17.py`(gige.png, teul.png)
 - 노래방이랑 발판 곡은 `Banju.cs`가 코드로 연주. 권리가 끝난 곡이랑 새로 지은 것만. 소리는 켜기 전에 mono로 뽑아서 크기랑 찌그러짐부터 잴 것(노래 목소리가 처음에 심하게 찌그러져 있었음)
 - 이 열 개 시험: `-which jit -in Oh -at 두더지|콩콩|노래|스티커|자판기`, `-in Super -at 주먹`, `-in Pc -at 마우스|컵라면`, `-in Dan -at 킥보드`, `-in Jip -at 서랍`, 알 게임기는 `-which bag -item 22`. 솜씨는 `-skill 0~1`
 - 글꼴은 글자가 늘면 `BuildSuper.Letters`가 글자 크기를 알아서 줄여 한 장에 맞춤(지금 50)

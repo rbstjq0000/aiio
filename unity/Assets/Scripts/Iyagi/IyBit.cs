@@ -7,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 public partial class Iyagi
 {
     class Nuk : MonoBehaviour { public System.Action off; void OnDestroy() => off?.Invoke(); }
-    Nuk nuk; Light nSun; Quaternion nQ; Color nC, nTop, nMid, nLow, nSc, nFog, nA, nB, nD; float nI, nRefl, nEx, nBox; Material nSky; ColorAdjustments nCa; ProbeVolumesOptions nPv; ReflectionProbe nR; bool inside; readonly List<(Light l, float i)> nLamp = new List<(Light, float)>(); readonly List<(Light l, float i)> nNew = new List<(Light, float)>(); Material nBul; float nK;
+    Nuk nuk; Light nSun; Quaternion nQ; Color nC, nTop, nMid, nLow, nSc, nFog, nA, nB, nD; float nBk, nI, nRefl, nEx, nBox; Material nSky; ColorAdjustments nCa; ProbeVolumesOptions nPv; ReflectionProbe nR; bool inside; readonly List<(Light l, float i)> nLamp = new List<(Light, float)>(); readonly List<(Light l, float i)> nNew = new List<(Light, float)>(); Material nBul; float nK;
     static Color L3(Color a, Color b, Color c, float k) => k < .55f ? Color.Lerp(a, b, k / .55f) : Color.Lerp(b, c, (k - .55f) / .45f); static float L3(float a, float b, float c, float k) => k < .55f ? Mathf.Lerp(a, b, k / .55f) : Mathf.Lerp(b, c, (k - .55f) / .45f);
     float Nt(string k, float d) => var.TryGetValue(k, out var s) ? F(s) : d;      // 밝기 맞춰 볼 때 대본에서 바꿔 봄
     public void Jeonyeok(float k)
@@ -21,14 +21,14 @@ public partial class Iyagi
         if (EolPan.story) more = .75f;      // 뛰어다니는 판은 누가 어디 있는지 보여야 해서 조금 밝게
 #endif
         if (cheot) more = Mathf.Lerp(.30f, .55f, k);
-        nCa.postExposure.Override((inside ? L3(0, .08f, Nt("밤노출", .12f), k) : L3(0, .06f, Nt("밤노출", scene == "Dan" ? .88f : .42f), k)) + more);
+        nCa.postExposure.Override((inside ? scene == "Jip" ? L3(nBk, .08f, Nt("밤노출", .12f), k) : L3(nBk, nBk * .94f, nBk * .88f, k) : L3(0, .06f, Nt("밤노출", scene == "Dan" ? .88f : .42f), k)) + more);
         foreach (var (l, i) in nLamp) if (l) l.intensity = i * Mathf.Lerp(1, inside ? scene == "Jip" ? Nt("밤등", 2.4f) : 1.2f : 1.5f, on); foreach (var (l, i) in nNew) if (l) l.intensity = i * on; if (nBul) nBul.SetColor("_BaseColor", new Color(1.75f, 1.22f, .62f) * on);
         // 사람은 그린 색이라 따로 물들임. 집 안은 형광등이 있으니 조금만
         var t = inside ? L3(Color.white, new Color(1, .94f, .88f), new Color(.97f, .93f, .87f), k) : L3(Color.white, new Color(.98f, .76f, .62f), new Color(.40f, .42f, .60f), k); Shader.SetGlobalVector("_Dark", new Vector4(t.r, t.g, t.b, 1)); if (nSun && gu > 0 && scene != "Dan") nSun.shadowStrength = 1; if (nBich && nR) nR.intensity = 1; if (gu + halo + muji > 0 || jeot || nSky && nSky.GetFloat("_Over") > 0) Heurin(k);
     }
     void NukMake()
     {
-        nuk = new GameObject("저녁").AddComponent<Nuk>(); left.Add(nuk.gameObject); inside = scene is "Jip" or "Oh" or "Pc" or "Gyo"; nK = -1; nLamp.Clear(); nNew.Clear(); nBul = null; nSun = RenderSettings.sun; foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { if (!nSun) nSun = l; } else if (l.enabled) { nLamp.Add((l, l.intensity)); if (scene == "Jip") l.range *= 1.4f; } if (nSun) { nQ = nSun.transform.rotation; nC = nSun.color; nI = nSun.intensity; }
+        nBk = 0; foreach (var b in FindObjectsByType<Volume>(FindObjectsSortMode.None)) if (b.name == "화면 색" && b.sharedProfile && b.sharedProfile.TryGet<ColorAdjustments>(out var ba)) nBk = ba.postExposure.value; nuk = new GameObject("저녁").AddComponent<Nuk>(); left.Add(nuk.gameObject); inside = scene is "Jip" or "Oh" or "Pc" or "Gyo"; nK = -1; nLamp.Clear(); nNew.Clear(); nBul = null; nSun = RenderSettings.sun; foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { if (!nSun) nSun = l; } else if (l.enabled) { nLamp.Add((l, l.intensity)); if (scene == "Jip") l.range *= 1.4f; } if (nSun) { nQ = nSun.transform.rotation; nC = nSun.color; nI = nSun.intensity; }
         var s0 = RenderSettings.skybox; nSky = null; if (s0 && s0.HasProperty("_Top")) { nSky = RenderSettings.skybox = new Material(s0); nTop = nSky.GetColor("_Top"); nMid = nSky.GetColor("_Mid"); nLow = nSky.GetColor("_Low"); nSc = nSky.GetColor("_SunCol"); nEx = nSky.GetFloat("_Exposure"); } nA = RenderSettings.ambientSkyColor; nB = RenderSettings.ambientEquatorColor; nD = RenderSettings.ambientGroundColor; nFog = RenderSettings.fogColor; anF = RenderSettings.fogDensity; nBich = false; done_ = -1; nRefl = RenderSettings.reflectionIntensity; nR = FindAnyObjectByType<ReflectionProbe>(); if (nR) nBox = nR.intensity;
         var v = nuk.gameObject.AddComponent<Volume>(); v.isGlobal = true; v.priority = 20; var pr = ScriptableObject.CreateInstance<VolumeProfile>(); v.profile = pr; nPv = pr.Add<ProbeVolumesOptions>(); nCa = pr.Add<ColorAdjustments>(); nCl = -1; nuk.off = () => { Shader.SetGlobalVector("_Dark", Vector4.zero); Shader.SetGlobalFloat("_Flat", 0); }; if (scene == "Dan") DanBul(); if (scene is "Super" or "Sangga") SuperBul();
     }

@@ -212,6 +212,7 @@ public class Acting : MonoBehaviour
 
     // 마디 둘짜리(팔, 다리)를 to에 갖다 댐. pole은 팔꿈치나 무릎이 나갈 쪽
     // 걷거나 뛰는 도중에 손만 뻗기
+    public Vector3 Eokkae(int i) => au[i].t.position; public float Pal => aU + aF;      // 어깨 자리, 어깨에서 손목까지
     public void Arms()
     {
         for (int i = 0; i < 2; i++) { float k = i == 0 ? reachW : reachW2; if (k <= 0) continue; float s = i == 0 ? 1 : -1; var now = al[i].t.position + al[i].t.rotation * Quaternion.Inverse(al[i].rest) * aFore[i] * aF; Two(au[i], al[i], aUp[i], aFore[i], aU * (1 + .28f * shrug), aF, Vector3.Lerp(now, i == 0 ? reach : reach2, Mathf.SmoothStep(0, 1, k)), transform.rotation * (w > .5f ? new Vector3(s * x[21 + i], -1, -x[23 + i]) : new Vector3(s * .7f, -1, -.35f)), 0); }

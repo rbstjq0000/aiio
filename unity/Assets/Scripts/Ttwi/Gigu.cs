@@ -27,7 +27,7 @@ public static class Gigu
     // 뺑뺑이. w는 도는 빠르기(라디안/초. 위에서 봐서 시계 쪽이 +)
     public class Baeng
     {
-        public Transform dol; public Vector3 at; public float w, rim = 1.10f, grip = .98f, floor = .335f; public readonly List<Ttwigi> on = new List<Ttwigi>(); public Ttwigi by; public float Yaw => dol.eulerAngles.y;
+        public Transform dol; public Vector3 at; public float w, rim = 1.10f, grip = .98f, floor = .335f; public readonly List<Ttwigi> on = new List<Ttwigi>(); public Ttwigi by; public int juin = -1; public bool namMil; /* 동네에서 마지막에 민 사람, 친구가 미는 중(DongGi) */ public float Yaw => dol.eulerAngles.y;
         public float Son(int k) => Yaw + 30 + 60 * k; public int Near(float a) => Mathf.RoundToInt(Mathf.DeltaAngle(Yaw + 30, a) / 60);      // 손잡이 여섯 개가 있는 쪽(도)
         public Vector3 P(float rel, float r, float y) { float a = (Yaw + rel) * Mathf.Deg2Rad; return at + new Vector3(Mathf.Sin(a) * r, y, Mathf.Cos(a) * r); }
         public void Tick(float dt) { if (w == 0) return; dol.Rotate(0, w * Mathf.Rad2Deg * dt, 0, Space.World); w *= Mathf.Exp(-(on.Count > 0 || by ? .10f : .24f) * dt); w = Mathf.MoveTowards(w, 0, .05f * dt); }
@@ -36,7 +36,7 @@ public static class Gigu
     public class Geune
     {
         // th 앞뒤로 간 각도, tw 줄이 꼬인 각도(라디안. 세 바퀴면 19쯤). who가 탄 애, duo가 같이 탄 애, mil이 뒤에서 미는 애. push는 이번 장에 탄 애들이랑 미는 애가 보탠 힘, moi는 다리를 뻗으면 커지는 도는 무게
-        public Transform t; public Vector3 at; public float th, om, len = 1.905f, tw, twV, push, moi = 1, seul = -9; public Ttwigi who, duo, mil; GeuneJul jul; public Quaternion Rot => Quaternion.Euler(-th * Mathf.Rad2Deg, 0, 0); public Vector3 Seat => at + Rot * new Vector3(0, -len + GeuneJul.Up(tw), 0); public float Amp => Mathf.Sqrt(th * th + om * om / 5.3f);
+        public Transform t; public Vector3 at; public float th, om, len = 1.905f, tw, twV, push, moi = 1, seul = -9; public Ttwigi who, duo, mil; public int nam = -1; public float namS = 1, namMil; public bool namMot; /* 동네에서 친구가 탐(번호, 보는 쪽, 내가 민 힘, 밀 수 없음) */ GeuneJul jul; public Quaternion Rot => Quaternion.Euler(-th * Mathf.Rad2Deg, 0, 0); public Vector3 Seat => at + Rot * new Vector3(0, -len + GeuneJul.Up(tw), 0); public float Amp => Mathf.Sqrt(th * th + om * om / 5.3f);
         public Vector3 Jul(float side, float h) => at + Rot * GeuneJul.At(tw, side, h, out _);      // 줄을 잡을 자리. side는 +x 쪽이면 1
         public void Go(float dt, float slow)
         {
@@ -45,7 +45,7 @@ public static class Gigu
         // 꼬인 줄이 풀리는 힘은 반 바퀴만 넘으면 더 꼬아도 그대로임. 그래서 풀리는 내내 점점 빨라지다가, 다 풀리면 그 기세로 반대로 감김
         public void Dol(float dt) { if (Mathf.Abs(tw) + Mathf.Abs(twV) < .004f) { tw = twV = 0; return; } float a = Mathf.Abs(tw); twV += (-5.4f * Mathf.Sin(Mathf.Min(a, 1.5708f)) * Mathf.Sign(tw) / moi - (a < 1.6f && Mathf.Abs(twV) < 3 ? .9f : .10f) * twV) * dt; tw += twV * dt; }
         public void Nota() { t.rotation = Rot; if (jul == null) { if (Mathf.Abs(tw) < .01f) return; jul = new GeuneJul(t); } jul.Go(tw); }
-        public void Tick(float dt) { if (who == null) { moi = 1; Go(dt, .16f); } else Nota(); }
+        public void Tick(float dt) { if (nam >= 0) return; if (who == null) { moi = 1; Go(dt, .16f); } else Nota(); }
     }
     // 짚고 넘는 낮은 것
     public class Low { public Vector3 at; public float w, d, h; public bool tire; }

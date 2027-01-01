@@ -104,8 +104,10 @@ public abstract class Ch : Thing
 
     // 알갱이. fall이면 물방울처럼 떨어지고 아니면 연기처럼 떠 있음
     static readonly ParticleSystem[] air = new ParticleSystem[2];
+    public static System.Action<Vector3, Vector3, float, int, float, float, Color, bool> ppurim;      // 동네에서 친구한테도 보이게(DongBi)
     public static void Spray(Vector3 p, Vector3 v, float spread, int n, float size, float life, Color c, bool fall)
     {
+        ppurim?.Invoke(p, v, spread, n, size, life, c, fall);
         int k = fall ? 1 : 0; if (!air[k]) { var g = new GameObject(fall ? "튀는 것" : "떠 있는 것").AddComponent<ParticleSystem>(); g.Stop(); var m = g.main; m.playOnAwake = false; m.loop = false; m.maxParticles = 3000; m.simulationSpace = ParticleSystemSimulationSpace.World; m.gravityModifier = fall ? 1 : -.02f; var e = g.emission; e.enabled = false; var sh = g.shape; sh.enabled = false; var o = g.colorOverLifetime; o.enabled = true; var q = new Gradient(); q.SetKeys(new[] { new GradientColorKey(Color.white, 0) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(fall ? .9f : .5f, .6f), new GradientAlphaKey(0, 1) }); o.color = q; if (!fall) { var z = g.sizeOverLifetime; z.enabled = true; z.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0, .5f, 1, 2f)); } var pr = g.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = Stuff.One.puffMat; if (fall) { pr.renderMode = ParticleSystemRenderMode.Stretch; pr.lengthScale = 1.1f; pr.velocityScale = .035f; } air[k] = g; }
         for (int i = 0; i < n; i++) air[k].Emit(new ParticleSystem.EmitParams { position = p, velocity = v + UnityEngine.Random.insideUnitSphere * spread, startSize = size * R(.6f, 1.3f), startLifetime = life * R(.7f, 1.2f), startColor = c }, 1);
     }

@@ -44,7 +44,7 @@ public partial class Iyagi
     static string DnKi(string s) => (bot ? "시험동네" : "동네") + (Jeonseon.Na > 0 ? Jeonseon.Na + "." : ".") + s;
     // 바닥에 두거나 손에 든 내 것도 주머니에 든 것으로 쳐서 적음. 창을 그냥 닫아도 안 없어짐
     static bool dnJeok; static void DnJeojang() { if (!dong || dnJeok || se == null) return; dnJeok = true; PlayerPrefs.SetInt(DnKi("돈"), Purse.Won); var s = Purse.Mukgi(); int c = s.IndexOf('/'); var l = s.Substring(c + 1).Split(','); foreach (var m in se.mul) if (m.juin == "나" && m.k >= 0 && m.k < l.Length) l[m.k] = (int.Parse(l[m.k]) + 1).ToString(); PlayerPrefs.SetString(DnKi("물건"), s.Substring(0, c + 1) + string.Join(",", l)); dnJeok = false; }
-    static void DnKkeum() { Gil.mom = false; if (!dong) return; Meok.teojim = null; Meok.deonjim = null; foreach (var h in new List<Han>(hanDa.Values)) if (h.Jang) TteButak(h, NaB, 1, 0); else if (h.Na != null) one?.TteButak_(1); hanDa.Clear(); DnJeojang(); NamKkeum(); dong = Pocket.dongne = false; Purse.Changed -= DnJeojang; Meok.garo = null; Pocket.deulgi = null; Physics.bounceThreshold = bt0; if (gpan != null) { gpan.Chiugi(); gpan = null; } se = null; Ttaro(false); }
+    static void DnKkeum() { Gil.mom = false; if (!dong) return; ChilSaero(); PpopKkeum(); Meok.teojim = null; Meok.deonjim = null; foreach (var h in new List<Han>(hanDa.Values)) if (h.Jang) TteButak(h, NaB, 1, 0); else if (h.Na != null) one?.TteButak_(1); hanDa.Clear(); DnJeojang(); NamKkeum(); dong = Pocket.dongne = false; Purse.Changed -= DnJeojang; Meok.garo = null; Pocket.deulgi = null; Physics.bounceThreshold = bt0; if (gpan != null) { gpan.Chiugi(); gpan = null; } se = null; Ttaro(false); }
 
     // ── 장소 열기 ── from에서 왔으면 그쪽 길목에서 걸어 들어온 데 섬
     IEnumerator DnYeolgi(string s, string from)
@@ -77,7 +77,7 @@ public partial class Iyagi
 #endif
         while (dong && gaS == null)
         {
-            yield return null; if (namKkeun && !dnNolda && !game) yield break; if (dnGo || dnNolda) continue; if (!me || !boy) yield break; if (game || !free) continue; float dt = Time.deltaTime; dnWi = false; dnT += dt; ui.keysAt = new Vector2(0, boy.talk.AnnaeOn ? 124 : 40); boy.talk.mit = 214; NamBikigi(dt); if (DnGamGori(dt)) continue; if (scene == "Nol") DnMom(dt); else if (Ttwigi.dam) DnDam(dt); var at = me.transform.position; if (Jikjeop) NolSon(dt); if (scene == "Nol") NolTeuri(); DonT(dt); if (TteSon(dt)) continue; if (SimJung) { if (!Jikjeop) Ne(true); DnKeys(); DnSon(dt, null); continue; }
+            yield return null; if (namKkeun && !dnNolda && !game) yield break; if (dnGo || dnNolda) continue; if (!me || !boy) yield break; if (game || !free) continue; float dt = Time.deltaTime; dnWi = false; dnT += dt; ui.keysAt = new Vector2(0, boy.talk.AnnaeOn ? 124 : 40); boy.talk.mit = 214; NamBikigi(dt); if (DnGamGori(dt)) continue; if (JulNa) { } else if (scene == "Nol") DnMom(dt); else if (Ttwigi.dam) DnDam(dt); var at = me.transform.position; if (Jikjeop) NolSon(dt); if (scene == "Nol") NolTeuri(); DonT(dt); if (TteSon(dt)) continue; if (SimJung) { if (!Jikjeop) Ne(true); DnKeys(); DnSon(dt, null); continue; }
             foreach (var q in munDa) boy.talk.Pyo(q.mun, q.sc == "?" ? "밖으로" : q.n);
             if (Pocket.Open || Meok.one && Meok.one.Busy) { dnKeys = "?"; dnF = -1; continue; }      // 장난감 갖고 노는 중
             bool bin = Jikjeop ? me.tt.tam == null && me.tt.ground : Bin, wi = false; Mun1 mun = null; foreach (var q in munDa) if (Ground(at - q.at).magnitude < q.r && Mathf.Abs(at.y - q.at.y) < 1.5f) mun = q;
@@ -90,7 +90,7 @@ public partial class Iyagi
             DnSon(dt, o); if (TteHaneun) DnKeys(); else if (!dnGo) DnJitF(dt);
         }
     }
-    void LateUpdate() { if (!dong || gpan == null || se == null) return; float dt = Time.deltaTime; if (boy && boy.jigeum) DnKeys(); if (!black) { TteT(dt); HaruT(dt); JjokT(dt); } HwaT_(dt); if (!black && !dnNolda) { se.Heureum(dt, scene); DnAe(dt); DnMoimT(dt); } DnGong(dt); GuT(dt); }
+    void LateUpdate() { if (!dong || gpan == null || se == null) return; float dt = Time.deltaTime; if (boy && boy.jigeum) DnKeys(); if (!black) { SeoT(dt); TteT(dt); HaruT(dt); JjokT(dt); ChilT(dt); } PpopT(); HwaT_(dt); if (!black && !dnNolda) { se.Heureum(dt, scene); DnAe(dt); DnMoimT(dt); } DnGong(dt); GuT(dt); GiT(dt); }
     // 놀이터 울타리 밖은 아무것도 없는 데라 나가는 길목까지만
     void NolTeuri() { var m = EolMap.All[1]; var p = me.transform.position; var q = new Vector3(Mathf.Clamp(p.x, -m.hx + .2f, m.hx - .2f), p.y, Mathf.Clamp(p.z, p.x is > -5.7f and < -3.3f && !TteHaneun ? -m.hz - 3.6f : -m.hz + .2f, m.hz - .2f)); if ((q - p).sqrMagnitude < .0001f) return; if ((q - p).magnitude < .25f && me.cc && me.cc.enabled) me.cc.Move(q - p); else { bool on = me.cc && me.cc.enabled; if (on) me.cc.enabled = false; me.transform.position = q; if (on) me.cc.enabled = true; } }
     IEnumerator DnNagam(Mun1 q)
@@ -131,7 +131,7 @@ public partial class Iyagi
     IEnumerator DnSiheom()
     {
         yield return new WaitForSeconds(1); if (dongS == "gil") { yield return new WaitForSeconds(2.5f); var q = munDa[Random.Range(0, munDa.Count)]; if (q.sc == "?") { gaS = Random.value < .5f ? "Sangga" : scene == "Gyo" ? "Un" : "Dan"; yield return Fade(true, .3f); } else yield return DnNagam(q); yield break; }
-        if (dongS == "nan") { NanSijak(); yield break; } if (dongS == "ttul") { yield return TtulSiheom(); yield break; } if (dongS == "ae") { yield break; } if (dongS is "haru" or "npc" or "hwa" or "kki" or "orbo") { yield return HaruSiheom(); yield break; } if (dongS == "gam") { yield return DnGamSiheom(); yield break; }
+        if (dongS == "nan") { NanSijak(); yield break; } if (dongS == "ttul") { yield return TtulSiheom(); yield break; } if (dongS == "jul") { yield return JulSiheom(); yield break; } if (dongS == "bi") { yield return BiSiheom(); yield break; } if (dongS == "gi") { yield return GiSiheom(); yield break; } if (dongS == "jongi") { yield return JongiSiheom(); yield break; } if (dongS == "chil") { yield return ChilSiheom(); yield break; } if (dongS == "pcb") { yield return PcSiheom(); yield break; } if (dongS == "ae") { yield break; } if (dongS is "haru" or "npc" or "hwa" or "kki" or "orbo") { yield return HaruSiheom(); yield break; } if (dongS == "gam") { yield return DnGamSiheom(); yield break; }
         // 물리만 재기. 놀이터면 미끄럼틀 위에 놓아 보고, 그다음 탱탱볼 200개를 사방으로 쏨. 끝으로 장난감을 하나씩 내려놓음
         if (dongS == "mul" || dongS == "noh")
         {

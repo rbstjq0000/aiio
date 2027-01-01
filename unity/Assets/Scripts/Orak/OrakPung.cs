@@ -30,7 +30,7 @@ public partial class Orak
 
     // ── 모니터 ──
     static readonly Vector4 PcTile = new Vector4(1.02f, 1.085f, -.010f, -.006f);      // 모니터 윗줄이 테두리에 가려서 조금 줄여 넣음
-    void Wear(bool b) { var m = new MaterialPropertyBlock(); m.SetTexture(Map, b ? big : tex); m.SetVector(Tiling, PcTile); screen.SetPropertyBlock(m); }
+    void Wear(bool b) { var m = new MaterialPropertyBlock(); m.SetTexture(Map, b ? big : tex); m.SetVector(Tiling, PcTile); m.SetFloat("_Gain", .68f); screen.SetPropertyBlock(m); }
     static readonly Dictionary<string, (Color32[] px, int w, int h)> jang = new Dictionary<string, (Color32[], int, int)>(); static Dictionary<string, int[]> jari;
     static (Color32[] px, int w, int h) Jang(string n) { if (jang.TryGetValue(n, out var q)) return q; var a = Resources.Load<TextAsset>("Iyagi/웹/" + n); var t = new Texture2D(2, 2, TextureFormat.RGBA32, false); if (a) t.LoadImage(a.bytes); else Iyagi.Note("화면 없음 " + n); q = (t.GetPixels32(), t.width, t.height); Destroy(t); return jang[n] = q; }
     static int[] Jari(string n)

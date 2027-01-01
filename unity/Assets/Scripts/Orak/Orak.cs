@@ -12,7 +12,7 @@ public partial class Orak : Thing
 
     void Awake()
     {
-        Pan.Sheet(sheet, rects.text); g = Pan.New(kind, Mathf.Abs(transform.position.GetHashCode()) % 9973); tex = new Texture2D(Pan.W, Pan.H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave }; var m = new MaterialPropertyBlock(); m.SetTexture(Map, tex); if (body == "cab") m.SetVector(Tiling, new Vector4(1.05f, 1.13f, -.025f, -.015f)); else if (Pc) m.SetVector(Tiling, PcTile); screen.SetPropertyBlock(m);
+        Pan.Sheet(sheet, rects.text); g = Pan.New(kind, Mathf.Abs(transform.position.GetHashCode()) % 9973); tex = new Texture2D(Pan.W, Pan.H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave }; var m = new MaterialPropertyBlock(); m.SetTexture(Map, tex); if (body == "cab") m.SetVector(Tiling, new Vector4(1.05f, 1.13f, -.025f, -.015f)); else if (Pc) m.SetVector(Tiling, PcTile); if (Pc) m.SetFloat("_Gain", .68f); screen.SetPropertyBlock(m);
         Wire(g); g.best = PlayerPrefs.GetInt(Best, 0); btn0 = System.Array.ConvertAll(btn, b => b.localPosition); if (wheel) wheel0 = Quaternion.Inverse(transform.rotation) * wheel.rotation; if (mouse) mouse0 = mouse.localPosition; late = (Mathf.Abs(transform.position.GetHashCode()) % 8) * .02f;
         if (g is PanBa pb) { ba = pb; ba.locked = true; ba.Play(); } else if (player) { g.Play(); g.t = 5; } else { g.Demo(); if (kind == "별똥대" || kind == "질주") for (int i = 0; i < 160; i++) g.Step(.03f, default); }
     }
@@ -20,10 +20,11 @@ public partial class Orak : Thing
     {
         g.bip = (a, b, c, d) => { if (mine) Sfx.Bip(speaker, a, b, c, d * 1.6f); else if (player || d > .1f) Sfx.Bip(speaker, a, b, c, d * (player ? .5f : .25f)); };
     }
-    void OnDestroy() { if (tex) Destroy(tex); }
+    void OnDestroy() { if (sum != null) Sumgi(false); if (tex) Destroy(tex); }
 
     void Update()
     {
+        bool su = mine && !Race && Camera.main && (Camera.main.transform.position - Shot.position).sqrMagnitude < .02f; if (su != (sum != null)) Sumgi(su);
         if (mine) { Geudae();
 #if EOL
             NamBonae();
@@ -34,7 +35,7 @@ public partial class Orak : Thing
 #endif
         if (!boy) boy = FindAnyObjectByType<Toucher>(); float dt = Time.deltaTime, d = boy ? (boy.transform.position - transform.position).sqrMagnitude : 0; if (d > 80) return;
         if (player) { var i = g.Robot(); if (g.mode == Pan.Mode.Over) { if ((over += dt) > 3.5f) { over = 0; g.Play(); } } g.Step(dt, i); Sit(player, 1); Hands(player, 1, i, dt); if (player.look != screen.transform) { if (!player.look || player.look.name != "화면 눈길") { var q = new GameObject("화면 눈길").transform; q.position = screen.bounds.center; player.look = q; } player.lookRange = 9; player.lookTilt = 55; } } else g.Step(dt, default);
-        if ((late -= dt) > 0) return; late = d < 9 ? 1 / 24f : 1 / 10f; if (screen.isVisible) Show();
+        if ((late -= dt) > 0) return; late = g == ba ? 1.5f : d < 9 ? 1 / 24f : 1 / 10f; if (screen.isVisible) Show();
     }
     // 서는 자리가 옆 물건 속이면 둘레 트인 데로 바꿈(레이싱 기계 오른쪽이 노래방 칸 벽이었음)
     void Teuin(Toucher t) { var cc = t.GetComponent<CharacterController>(); stand.y = t.transform.position.y; if (Kkim.Neolbi(stand, cc) >= Kkim.Jop) return; if (Kkim.Chatgi(stand, cc, out var to)) { stand = to; by = new Vector3[0]; } }
@@ -44,6 +45,9 @@ public partial class Orak : Thing
         NamBonae(true);
 #endif
     }
+    // 이마 자리에서 볼 땐 내 몸을 안 그림. 안 그러면 조금만 움직여도 내 머리가 화면을 가림
+    System.Collections.Generic.List<(Renderer r, UnityEngine.Rendering.ShadowCastingMode m)> sum;
+    void Sumgi(bool on) { if (!on) { foreach (var (q, m) in sum) if (q) q.shadowCastingMode = m; sum = null; return; } sum = new System.Collections.Generic.List<(Renderer, UnityEngine.Rendering.ShadowCastingMode)>(); var t = FindAnyObjectByType<Toucher>(); if (!t) return; foreach (var q in t.GetComponentsInChildren<Renderer>()) if (q.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) { sum.Add((q, q.shadowCastingMode)); q.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly; } }
     void Show() { if (boardOn && g.mode == Pan.Mode.Demo) g.Board(rank, mark); else g.Draw(); Blit(); }
     void Blit() { var k = new Color32(4, 4, 6, 255); for (int i = 0; i < Pan.W; i++) g.px[i] = g.px[(Pan.H - 1) * Pan.W + i] = k; for (int i = 0; i < Pan.H; i++) g.px[i * Pan.W] = g.px[i * Pan.W + Pan.W - 1] = k; tex.SetPixels32(g.px); tex.Apply(false); }
 
@@ -100,17 +104,21 @@ public partial class Orak : Thing
         yield return Over(.3f, u => Hands(b, Ease(u), new Pan.In { m = cur }, .02f)); if (paid < 60) { Purse.Money(-price); Sfx.Play(t.ear, "coin", .6f); t.Me("삼십 분이요."); paid = 1800; yield return new WaitForSeconds(.5f); } ba.locked = false; ba.left = paid; ba.Play(); g = ba; Sfx.Bip(speaker, 520, 780, .25f, .2f); void Desk() { g = ba; ba.Play(); now = null; tm = 0; t.talk.Hint("마우스", "두 번 눌러서 켜기", "Esc", "일어나기"); } Desk();
         while (!stop)
         {
-            yield return null; float dt = Time.deltaTime; tm += dt; whole += dt; talk -= dt; paid = ba.left = Mathf.Max(0, ba.left - dt * 5); var i = Meok.robot ? g is PanBa ? ba.Hand() : g.Robot() : ReadPc(); if (Meok.robot) cur = i.m; g.Step(dt, i); Hands(b, 1, i, dt); Show(); if (say != null) { if (say == "아야") { jolt = 1; if (talk < 0) { t.Me(Dead); talk = 7; } } else if (say == "좋음" && talk < 0) { t.Me(Good); talk = 7; } say = null; } jolt = Mathf.MoveTowards(jolt, 0, dt * 4); b.hop = Mathf.Sin(jolt * Mathf.PI) * .02f; b.lean = Gi + 5 * (g == ba ? 0 : Mathf.PerlinNoise(tm * .4f, 3));
+            yield return null; float dt = Time.deltaTime; tm += dt; whole += dt; talk -= dt; paid = ba.left = Mathf.Max(g.Mukkim ? 1 : 0, ba.left - dt * 5); var i = Meok.robot ? g is PanBa ? ba.Hand() : g.Robot() : ReadPc(); if (Meok.robot) cur = i.m; g.Step(dt, i); Hands(b, 1, i, dt); Show(); if (say != null) { if (say == "아야") { jolt = 1; if (talk < 0) { t.Me(Dead); talk = 7; } } else if (say == "좋음" && talk < 0) { t.Me(Good); talk = 7; } say = null; } jolt = Mathf.MoveTowards(jolt, 0, dt * 4); b.hop = Mathf.Sin(jolt * Mathf.PI) * .02f; b.lean = Gi + 5 * (g == ba ? 0 : Mathf.PerlinNoise(tm * .4f, 3));
             if (ba.left <= 0 && !ba.locked)
             {
                 bool mid = g != ba && g.mode == Pan.Mode.Play; Store(); g = ba; now = null; ba.locked = true; ba.Play(); Show(); Sfx.Bip(speaker, 400, 200, .4f, .25f); t.Me(mid ? Up[Random.Range(0, 2)] : Up[2]); t.talk.Hint("E", "오백 원 더 내기", "Esc", "일어나기"); yield return new WaitForSeconds(.5f);
                 while (true) { yield return null; if (Pad.Use) { if (Purse.Won < price) { t.Me("돈 다 썼다."); yield return new WaitForSeconds(.8f); stop = true; break; } Purse.Money(-price); Sfx.Play(t.ear, "coin", .6f); t.Me("아저씨, 삼십 분 더요."); yield return new WaitForSeconds(.6f); paid = ba.left = 1800; ba.locked = false; Desk(); break; } if (Pad.Back || Meok.robot) { stop = true; break; } } continue;
             }
-            if (g == ba) { if (ba.open != null) { now = ba.open; ba.open = null; if (!disk.TryGetValue(now, out var n)) { disk[now] = n = Pan.New(now, Random.Range(0, 9999)); Wire(n); } g = n; g.best = PlayerPrefs.GetInt(Best, 0); if (hard.TryGetValue(now, out var h)) g.Hard = h; g.Keep = PlayerPrefs.GetString(Best + "_keep", ""); g.feel = s => say = s; g.Play(); told = false; tm = 0; cur = new Vector2(128, 90); t.talk.Hint(Keys()); } else if (Pad.Back || Meok.robot && rounds >= 2) break; continue; }
-            if (g.mode == Pan.Mode.Over) { if (!told) { told = true; tm = 0; t.Me(g.won ? Won : g.record ? new[] { "신기록이다!" } : Lost); Store(); t.talk.Hint("E", "한 판 더", "Esc", "끄기"); } if (tm > .5f && Pad.Use) { told = false; tm = 0; g.Play(); t.talk.Hint(Keys()); } } if (Pad.Back || Meok.robot && tm > Quit) { Store(); if (Meok.robot) { PanBa.next++; rounds++; } Desk(); }
+            if (g == ba) { if (ba.open != null) { now = ba.open; ba.open = null;
+#if EOL
+                if (Iyagi.PcDoe(now)) now = "대기 " + now;      // 동네에서는 친구들이랑 하는 대기실부터
+#endif
+                if (!disk.TryGetValue(now, out var n)) { disk[now] = n = Pan.New(now, Random.Range(0, 9999)); Wire(n); } g = n; g.best = PlayerPrefs.GetInt(Best, 0); if (hard.TryGetValue(now, out var h)) g.Hard = h; g.Keep = PlayerPrefs.GetString(Best + "_keep", ""); g.feel = s => say = s; g.Play(); told = false; tm = 0; cur = new Vector2(128, 90); t.talk.Hint(Keys()); } else if (Pad.Back || Meok.robot && rounds >= 2) break; continue; }
+            if (g.mode == Pan.Mode.Over) { if (!told) { told = true; tm = 0; t.Me(g.won ? Won : g.record ? new[] { "신기록이다!" } : Lost); Store(); t.talk.Hint("E", "한 판 더", "Esc", "끄기"); } if (tm > .5f && Pad.Use) { told = false; tm = 0; g.Play(); t.talk.Hint(Keys()); } } if (g.Anbakkum) t.talk.Hint(Keys()); if (Pad.Back && !g.Dwiro() || Meok.robot && tm > Quit) { Store(); if (Meok.robot) { PanBa.next++; rounds++; } Desk(); }
         }
         Store(); g = ba; now = null; ba.locked = true; ba.Play(); mine = false; NamKkeut_(); t.talk.Hint(); t.cam.shooting = t.talk.low = false; b.hop = 0; yield return Over(.25f, u => Hands(b, 1 - Ease(u), new Pan.In { m = cur }, .02f)); b.grip[0].w = b.grip[1].w = 0; yield return Over(.4f, u => { t.transform.position = Vector3.Lerp(seat, from, Ease(u)); b.sit = 1 - Ease(u); b.lean = Gi * (1 - u); });
-        void Store() { if (g == ba || now == null) return; hard[now] = g.Hard; if (Purse.memo) return; if (g.best > 0) PlayerPrefs.SetInt(Best, g.best); if (g.Keep != "") PlayerPrefs.SetString(Best + "_keep", g.Keep); PlayerPrefs.Save(); }
+        void Store() { if (g == ba || now == null) return; g.Kkeum(); hard[now] = g.Hard; if (Purse.memo) return; if (g.best > 0) PlayerPrefs.SetInt(Best, g.best); if (g.Keep != "") PlayerPrefs.SetString(Best + "_keep", g.Keep); PlayerPrefs.Save(); }
     }
     Pan.In ReadPc()
     {

@@ -59,8 +59,8 @@ public partial class EolMap
     // 뺑뺑이는 옆을 스치면 돌고, 그네는 지나가면 흔들림. 놀이에는 아무 영향 없음
     public void Live(Vector3 p, Vector3 v, float dt)
     {
-        foreach (var b in Gigu.baengs) { if (b.by || b.on.Count > 0) continue; var d = p - b.at; d.y = 0; if (d.magnitude < 1.62f && d.magnitude > .1f) { float way = Vector3.Dot(Vector3.Cross(Vector3.up, d.normalized), v); b.w = Mathf.MoveTowards(b.w, way * .84f, Mathf.Abs(way) * 1.05f * dt); } }
-        foreach (var g in Gigu.geunes) { if (g.who || g.Seat.y - p.y > 1.12f) continue; var d = p - g.at; d.y = 0; if (Mathf.Abs(d.x) < .42f && Mathf.Abs(d.z - 1.8f * Mathf.Sin(g.th)) < .36f) g.om += Mathf.Clamp(v.z * .9f - g.om, -26 * dt, 26 * dt); }
+        foreach (var b in Gigu.baengs) { if (b.by || b.on.Count > 0 || b.namMil) continue; var d = p - b.at; d.y = 0; if (d.magnitude < 1.62f && d.magnitude > .1f) { float way = Vector3.Dot(Vector3.Cross(Vector3.up, d.normalized), v); b.w = Mathf.MoveTowards(b.w, way * .84f, Mathf.Abs(way) * 1.05f * dt); } }
+        foreach (var g in Gigu.geunes) { if (g.who || g.nam >= 0 || g.Seat.y - p.y > 1.12f) continue; var d = p - g.at; d.y = 0; if (Mathf.Abs(d.x) < .42f && Mathf.Abs(d.z - 1.8f * Mathf.Sin(g.th)) < .36f) g.om += Mathf.Clamp(v.z * .9f - g.om, -26 * dt, 26 * dt); }
     }
     public void Move(float dt) => Gigu.Tick(dt);
     GameObject Cube(Vector3 at, Vector3 size, Color c, bool solid = false, PrimitiveType p = PrimitiveType.Cube, Transform up = null)

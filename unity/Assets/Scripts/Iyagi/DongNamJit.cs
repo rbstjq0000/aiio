@@ -29,7 +29,7 @@ public partial class Iyagi
     float tteolT;
     void NamMajeum(Baeu b, float ppa)
     {
-        bool se_ = ppa > 2; var d = Jjog(b, me); SimKkwang(d, se_ ? .30f : .17f); Bump_(me, d, se_ ? 1.2f : .55f); bool ban = !dnGo && free && !Jikjeop && !boy.jigeum;
+        if (ppa > 2 && JulTta) JulNoha(); bool se_ = ppa > 2; var d = Jjog(b, me); SimKkwang(d, se_ ? .30f : .17f); Bump_(me, d, se_ ? 1.2f : .55f); bool ban = !dnGo && free && !Jikjeop && !boy.jigeum;
         if (ban && sonGong != null && !SimJung && sonGong.won <= 0 && Time.time > tteolT) { tteolT = Time.time + 2.5f; var o = sonGong; DnNoha(o, o.t.position + d * .05f, d * (1.1f + ppa * .45f) + Vector3.up * 1.5f); o.chaT = 0; Sfx.Play(o.ear, "tok", .4f, 1.2f); }
         if (ban && se_) StartCoroutine(Millida(d, .10f + ppa * .09f)); if (me.jit && ban) me.jit.Play("움찔"); me.Look(b); Sfx.Play(boy.ear, se_ ? "slap" : "tok", se_ ? .4f : .26f, 1); NamEol(3, .9f);
     }
@@ -40,16 +40,17 @@ public partial class Iyagi
     bool NamJitF(float dt)
     {
         sonT -= dt; if (nam.Count == 0 || Jikjeop && me.tt.tam != null) return false; var b = NamApae(1.35f); if (!b) return false; int id = NamId(b);
-        if (sonT > 0 && sonNu == id) { DnKeys("F", "손뼉"); if (Pad.Jit) { sonT = 0; Jeonseon.Bonae(35, null, id); StartCoroutine(NamSonppyeok(b, true)); } dnF = -1; return true; } bakkuT -= dt; if (bakkuT > 0 && bakkuNu == id) { DnKeys("F", "바꾸기 보기"); if (Pad.Jit || bot) { bakkuT = 0; StartCoroutine(BakkuBatgi(b, id)); } dnF = -1; return true; } if (hwaDa.ContainsKey(id)) { DnKeys("F", "툭 치기"); dnF = -1; if (Pad.Jit) StartCoroutine(NamTuk(b)); return true; }      // 오락하는 사람은 손이 바쁨
+        if (sonT > 0 && sonNu == id) { DnKeys("F", "손뼉"); if (Pad.Jit) { sonT = 0; Jeonseon.Bonae(35, null, id); StartCoroutine(NamSonppyeok(b, true)); } dnF = -1; return true; } if (julT > 0 && julNu == id) { DnKeys("F", julK == 1 ? "어깨동무" : "기차 타기"); if (Pad.Jit) { julT = 0; JulBut(id, julK); } dnF = -1; return true; } bakkuT -= dt; if (bakkuT > 0 && bakkuNu == id) { DnKeys("F", "바꾸기 보기"); if (Pad.Jit || bot) { bakkuT = 0; StartCoroutine(BakkuBatgi(b, id)); } dnF = -1; return true; } if (hwaDa.ContainsKey(id)) { DnKeys("F", "툭 치기"); dnF = -1; if (Pad.Jit) StartCoroutine(NamTuk(b)); return true; }      // 오락하는 사람은 손이 바쁨
+        { int jo = JulJong(id); if (jo > 0) { DnKeys("F", jo == 1 ? "어깨동무" : "기차 타기"); if (Pad.Jit) JulBut(id, jo); dnF = -1; return true; } }
         DnKeys("F", "툭 치기", "F 꾹", "고르기");
         if (Pad.Jit) dnF = 0; if (dnF < 0) return true; if (Pad.JitNul) { dnF += dt; if (dnF < .38f) return true; dnF = -1; StartCoroutine(NamGoreum(b)); return true; } dnF = -1; StartCoroutine(NamTuk(b)); return true;
     }
     IEnumerator NamTuk(Baeu b) { if (Jikjeop) DnBom(false); dnGo = true; StartCoroutine(DnYeopmoseup(b)); yield return DnTuk(me, b, false); dnGo = false; }
     IEnumerator NamGoreum(Baeu b)
     {
-        if (Jikjeop) DnBom(false); dnGo = true; Lock(); DnKeys(); int id = NamId(b); me.Look(b); StartCoroutine(DnYeopmoseup(b)); var l = new List<string> { "손뼉" }; if (sonGong != null || DnJulgeo(out _)) l.Add("이거 줄게"); l.Add("바꾸기"); if (jjok.TryGetValue(id, out var jb)) { if (jb.o) l.Add("쪽지 떼 주기"); } else if (JjokDwi(b)) l.Add("등에 쪽지 붙이기"); l.Add("그만"); yield return Gol(l.ToArray()); var w = ui.picked >= 0 && ui.picked < l.Count ? l[ui.picked] : "그만";
+        if (Jikjeop) DnBom(false); dnGo = true; Lock(); DnKeys(); int id = NamId(b); me.Look(b); StartCoroutine(DnYeopmoseup(b)); var l = new List<string> { "손뼉", "어깨동무", "기차놀이" }; if (sonGong != null || DnJulgeo(out _)) l.Add("이거 줄게"); l.Add("바꾸기"); if (jjok.TryGetValue(id, out var jb)) { if (jb.o) l.Add("쪽지 떼 주기"); } else if (JjokDwi(b)) l.Add("등에 쪽지 붙이기"); l.Add("그만"); yield return Gol(l.ToArray()); var w = ui.picked >= 0 && ui.picked < l.Count ? l[ui.picked] : "그만";
         if (b && w == "손뼉") { yield return NamSonnaem(b, id); yield break; }
-        if (b && w == "이거 줄게") yield return NamJugi(b, id); if (b && w == "바꾸기") yield return BakkuHaja(b, id); if (b && w == "등에 쪽지 붙이기") yield return JjokButigi(b, id); if (b && w == "쪽지 떼 주기") yield return JjokTtegi(b, id); me.Look((Baeu)null); Free(); dnGo = false;
+        if (b && w is "어깨동무" or "기차놀이") yield return JulHaja(b, id, w == "어깨동무" ? 1 : 2); if (b && w == "이거 줄게") yield return NamJugi(b, id); if (b && w == "바꾸기") yield return BakkuHaja(b, id); if (b && w == "등에 쪽지 붙이기") yield return JjokButigi(b, id); if (b && w == "쪽지 떼 주기") yield return JjokTtegi(b, id); me.Look((Baeu)null); Free(); dnGo = false;
     }
     IEnumerator NamSonnaem(Baeu b, int id)      // 손 들고 기다림. 걸으면 그만둠
     {

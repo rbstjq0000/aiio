@@ -105,7 +105,7 @@ public static partial class BuildPlaces
     }
 
     const float JeX = -2.35f, JeY = -1.10f, ByX = -4.35f, ByY = -1.05f;
-    const float DalX = -8.2f, DalY = -2.0f, MukX = 2.55f, MukY = -.32f, KadX = -2.55f, KadY = -3.10f, GonX = -.45f, GonY = -3.10f, UtX = -2.62f, UtY = 2.98f, SsX = -1.72f, SsY = 1.86f, MiX = -.35f, MiY = 3.32f, KeX = -8.9f, KeY = -3.1f, CkX = 2.38f, CkY = -2.06f, OmX = 2.38f, OmY = .88f, JgX = 2.25f, JgY = 6.6f, MorX = -1.2f, MorY = -2.6f, BiX = 9.4f, BiY = -5.9f, ChaX = -1.6f, ChaY = -7.3f, YoX = 3.6f, YoY = -4.0f;
+    const float DalX = -8.2f, DalY = -2.0f, MukX = 2.55f, MukY = -.32f, KadX = -2.75f, KadY = -4.20f, GonX = -.45f, GonY = -4.20f, UtX = -2.82f, UtY = 2.98f, SsX = -2.07f, SsY = 1.86f, MiX = -.35f, MiY = 3.32f, KeX = -8.9f, KeY = -3.1f, CkX = 2.73f, CkY = -2.06f, OmX = 2.73f, OmY = .88f, JgX = 2.25f, JgY = 6.6f, MorX = -1.2f, MorY = -2.6f, BiX = 9.4f, BiY = -5.9f, ChaX = -1.6f, ChaY = -7.3f, YoX = 3.6f, YoY = -4.0f;
     static void Free(GameObject g) { foreach (var r in g.GetComponentsInChildren<Renderer>()) GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0); }
     // 주먹 한가운데. 그 뼈에 붙은 점들 가운데 팔꿈치에서 제일 먼 데
     internal static Vector3 Fist_(GameObject g, string bone) { var s = g.GetComponentInChildren<SkinnedMeshRenderer>(); int b = Array.FindIndex(s.bones, t => t.name == bone); var bp = s.sharedMesh.bindposes[b]; var v = s.sharedMesh.vertices; var w = s.sharedMesh.boneWeights; var l = new List<Vector3>(); for (int i = 0; i < v.Length; i++) if (w[i].boneIndex0 == b && w[i].weight0 > .95f) l.Add(bp.MultiplyPoint3x4(v[i])); float far = l.Max(p => p.magnitude); var q = l.Where(p => p.magnitude > far * .76f).ToList(); return q.Aggregate(Vector3.zero, (a, p) => a + p) / q.Count; }
@@ -320,9 +320,9 @@ public static partial class BuildPlaces
             bool side = Mathf.Abs(Mathf.Sin(yaw * Mathf.Deg2Rad)) > .5f; float a = side ? .35f : .47f, b = side ? .47f : .35f; L(x - a, x + a, y - b, y + b, 1.2f); return d;
         }
         for (int i = 0; i < 6; i++) { var d = Desk(-3.42f, -2.38f + i * .94f, 270, i == 2 ? deok : i == 3 ? eun : null, i == 1 || i == 4, i == 0 || i == 5); if (i == 0) { foreach (var f in new[] { dong, bora, soon }) { f.look = last; f.lookRange = 4; } var an = hyun.gameObject.AddComponent<Anja>(); an.body = hyun; an.desk = d.transform; an.screen = last; } if (i == 5) Man_("ajeo2", P(-3.42f + .60f, -2.38f + i * .94f), 90, last, false, m); }
-        for (int i = 0; i < 4; i++) { Desk(-.38f, -1.0f + i * .94f, 90, null, i == 1); Desk(.38f, -1.0f + i * .94f, 270, null, i == 2, i == 0 || i == 3); if (i == 0) Man_("ajeo2", P(.38f + .60f, -1.0f), 90, last, true, m); if (i == 3) Man_("ajeo3", P(.98f, 1.82f), 90, last, true, m); } for (int i = 0; i < 5; i++) { Desk(-1.35f + i * .94f, 3.82f, 0, null, i == 1 || i == 3, i == 4); if (i == 4) Man_("ajeo2", P(2.41f, 3.22f), 180, last, true, m); }
+        for (int i = 0; i < 4; i++) { Desk(-.38f, -1.0f + i * .94f, 90, null, i != 2); Desk(.38f, -1.0f + i * .94f, 270, null, i == 1 || i == 2, i == 0 || i == 3); if (i == 0) Man_("ajeo2", P(.38f + .60f, -1.0f), 90, last, true, m); if (i == 3) Man_("ajeo3", P(.98f, 1.82f), 90, last, true, m); } for (int i = 0; i < 5; i++) { Desk(-1.35f + i * .94f, 3.82f, 0, null, i < 4, i == 4); if (i == 4) Man_("ajeo2", P(2.41f, 3.22f), 180, last, true, m); }
         { Place("pcc", P(3.12f, -3.0f), 90, 0, m); var boss = Man_("ajeo3", P(3.06f, -3.0f), 90, null, false, m); Place("jong", P(2.18f, -3.45f, 1.06f), 40, 0, m); }
-        B(2.0f, 2.72f, -4.1f, -2.04f, 0, 1.06f); B(2.8f, 3.5f, -3.4f, -2.6f, 0, 1.3f); B(3.1f, 3.8f, -1.95f, -1.15f, 0, 1.9f); B(3.45f, 3.8f, -.95f, .02f, 0, 1.4f); B(3.4f, 3.8f, .22f, .62f, 0, 1.4f); B(3.15f, 3.8f, 3.7f, 4.2f, 0, 1.75f); L(.80f, 1.25f, -1.3f, -.7f, 1.3f);
+        B(2.0f, 2.72f, -4.2f, -2.04f, 0, 1.06f); B(2.70f, 3.80f, -4.2f, -3.3f, 0, 2.4f); B(2.70f, 3.80f, -2.62f, -1.90f, 0, 2.4f); B(2.8f, 3.5f, -3.4f, -2.6f, 0, 1.3f); B(3.1f, 3.8f, -1.95f, -1.15f, 0, 1.9f); B(3.45f, 3.8f, -.95f, .02f, 0, 1.4f); B(3.4f, 3.8f, .22f, .62f, 0, 1.4f); B(3.15f, 3.8f, 3.7f, 4.2f, 0, 1.75f); L(.80f, 1.25f, -1.3f, -.7f, 1.3f);
         var price = Do("see", "값 보기", P(2.04f, -2.95f, .66f), P(1.36f, -2.95f), .5f, .02f, "오백 원이면 삼십 분."); price.shot = .85f; things.Add(price); var po = Do("see", "포스터 보기", P(-3.77f, -1.2f, 1.55f), P(-2.62f, -2.0f), .4f, .02f, "대회 나가면 나 되겠다."); po.shot = 1.2f; things.Add(po);
         var wb = Do("see", "칠판 보기", P(1.6f, -4.18f, 1.62f), P(1.35f, -3.45f), .42f, .02f, "13번 열두 시부터 있네.", "17번은 한 시부터네."); wb.shot = 1.1f; things.Add(wb); var ex = Way(P(0, -7.75f, 1.98f), "Super", "PC방 앞", "은하상가", "밖에 나가기", null); ex.near = .9f; things.Add(ex);
         t.things = things.ToArray(); Pick(t, (P(0, -7.0f, 1.90f), 180, "PC방 문"));
@@ -332,7 +332,7 @@ public static partial class BuildPlaces
     static Material Glow_(string n) { string p = $"Assets/Settings/{n}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(m, p); } m.SetColor("_BaseColor", new Color(1.25f, 1.25f, 1.25f)); EditorUtility.SetDirty(m); return m; }
 
     // ── 4학년 교실 ── 점심시간. 창으로 해가 들어옴
-    const float DeskX = .33f, DeskY = -.10f, DeskTop = .68f, JiuX = -1.72f, RpgX = 2.38f, GoX = -1.72f, GoY = -2.06f; static readonly Vector3 GyoSun = new Vector3(.80f, .66f, .18f);
+    const float DeskX = .33f, DeskY = -.10f, DeskTop = .68f, JiuX = -2.07f, RpgX = 2.73f, GoX = -2.07f, GoY = -2.06f; static readonly Vector3 GyoSun = new Vector3(.80f, .66f, .18f);
     static void MakeGyo()
     {
         Gongchaek gq = null;
@@ -342,20 +342,20 @@ public static partial class BuildPlaces
             w = new GameObject("골목").transform; foreach (var n in new[] { "gyo", "gyo_fl", "gyo_prop", "gyo_back", "gyo_curt", "gyo_out" }) Place(n, Vector3.zero, 0, 0, w); var q = new System.Random(5); float J(float k) => ((float)q.NextDouble() - .5f) * k;
             for (int r = 0; r < 5; r++) for (int c = 0; c < 6; c++)
             {
-                float x = (c / 2 - 1) * 2.05f + (c % 2 == 0 ? -.33f : .33f), y = DeskY + (2 - r) * .98f; if (x > 1.2f && r == 0) continue; bool mine = r == 2 && c % 2 == 1, front = r == 1 && c % 2 == 1; if (mine) { Place("desk", P(x, y), 0, 0, w).name = "책상 나"; continue; } if (c == 1 && r > 2) { Place("desk", P(x, y), 0, 0, w).name = r == 4 ? "책상 공책" : "책상 앞"; continue; }
+                float x = (c / 2 - 1) * 2.40f + (c % 2 == 0 ? -.33f : .33f), y = DeskY + (2 - r) * .98f; if (x > 1.2f && r == 0) continue; bool mine = r == 2 && c % 2 == 1, front = r == 1 && c % 2 == 1; if (mine) { Place("desk", P(x, y), 0, 0, w).name = "책상 나"; continue; } if (c == 1 && r > 2) { Place("desk", P(x, y), 0, 0, w).name = r == 4 ? "책상 공책" : "책상 앞"; continue; }
                 Place("desk", P(x + J(.03f), y + J(.03f) + (front ? .14f : 0)), J(3), 0, w); if (front) continue; float push = q.NextDouble() < .6 ? .16f : -.02f; Place("chair", P(x + J(.05f), y - .34f + push + J(.04f)), J(12), 0, w);
             }
-            bounce = () => { Bounce("Gyo", "Assets/Scenes/Gyo.unity", P(0, 0, 1.52f), new Vector3(7.3f, 3.0f, 8.3f), .5f); Reflection("Gyo", P(0, -.6f, 1.6f), new Vector3(7.4f, 3.05f, 8.4f)); };
+            bounce = () => { Bounce("Gyo", "Assets/Scenes/Gyo.unity", P(0, -1.3f, 1.52f), new Vector3(8.5f, 3.0f, 10.9f), .5f); Reflection("Gyo", P(0, -1.6f, 1.6f), new Vector3(8.6f, 3.05f, 11)); };
         }
         else w = GameObject.Find("골목").transform; while (w.Find("그늘")) UnityEngine.Object.DestroyImmediate(w.Find("그늘").gameObject); foreach (var n in new[] { "막힌 데", "선생님", "의자 나", "의자 덕배", "의자 나2", "의자 덕배2", "의자 나3", "의자 덕배3", "의자 나4", "의자 덕배4", "의자 나5", "의자 덕배5", "의자 나6", "의자 덕배6", "의자 나7", "의자 덕배7", "그늘" }) { var old = w.Find(n); if (old) UnityEngine.Object.DestroyImmediate(old.gameObject); }
         var g = new GameObject("막힌 데"); g.transform.SetParent(w); void B(float x0, float x1, float y0, float y1, float z0, float z1) => Box(g, x0, x1, y0, y1, z0, z1);
-        B(-6, 6, -6, 6, -1, 0); B(-6, 6, -6, 6, 3.0f, 4); B(-4.5f, -3.45f, -5, 5, 0, 3.2f); B(3.68f, 4.5f, -5, 5, 0, 3.2f); B(-5, 5, 4.05f, 5, 0, 3.2f); B(-5, 5, -5, -3.80f, 0, 3.2f); B(1.3f, 2.7f, 2.5f, 3.2f, 0, .8f);
-        var low = new GameObject("책상 막힘") { layer = Thin }; low.transform.SetParent(g.transform); for (int c = -1; c <= 1; c++) Box(low, c * 2.05f - .64f, c * 2.05f + .64f, DeskY - 2.55f, DeskY + (c == 1 ? 1.25f : 2.2f), 0, .9f);
+        B(-6, 6, -8, 6, -1, 0); B(-6, 6, -8, 6, 3.0f, 4); B(-5.1f, -4.05f, -8, 5, 0, 3.2f); B(4.28f, 5.1f, -8, 5, 0, 3.2f); B(-5, 5, 4.05f, 5, 0, 3.2f); B(-5, 5, -8, -6.40f, 0, 3.2f); B(1.3f, 2.7f, 2.5f, 3.2f, 0, .8f);
+        var low = new GameObject("책상 막힘") { layer = Thin }; low.transform.SetParent(g.transform); for (int c = -1; c <= 1; c++) Box(low, c * 2.40f - .64f, c * 2.40f + .64f, DeskY - 2.55f, DeskY + (c == 1 ? 1.25f : 2.2f), 0, .9f);
 
-        Day(GyoSun, new Color(1, .95f, .84f), 4.2f, new Color(.62f, .74f, .95f), new Color(.72f, .72f, .72f), new Color(.45f, .42f, .38f), new Color(.80f, .87f, .94f), .002f); Look("Gyo", .75f, 8, 4, 2, .22f, .55f);
-        var lamps = new GameObject("형광등").transform; foreach (var x in new[] { -1.7f, 1.7f }) foreach (var y in new[] { -2.4f, 1.6f }) White(lamps, P(x, y, 2.05f), 1.3f, 5.0f, false);
+        Day(GyoSun, new Color(1, .95f, .84f), 4.2f, new Color(.62f, .74f, .95f), new Color(.72f, .72f, .72f), new Color(.45f, .42f, .38f), new Color(.80f, .87f, .94f), .002f); Look("Gyo", .75f, 8, 4, -5, .18f, .55f);
+        var lamps = new GameObject("형광등").transform; foreach (var x in new[] { -2.1f, 2.1f }) foreach (var y in new[] { -5.0f, -1.9f, 1.6f }) White(lamps, P(x, y, 2.05f), 1.3f, 5.0f, false); foreach (var x in new[] { -1.3f, 1.1f }) White(lamps, P(x, 3.05f, 2.25f), .9f, 3.2f, false);      /* 칠판 비추는 등 */
         float stand = .42f; var boy = Folk("boy", 1.35f, -2.9f, 180); boy.seed = 1.3f; Player(boy); var deok = Folk("deok", DeskX, DeskY + stand, 0); deok.seed = 5.2f; deok.wrist = new Vector3(.208f, .624f, .022f); DayFolk(boy, "boy", GyoLit, GyoShade); DayFolk(deok, "deok", GyoLit, GyoShade); boy.look = Bone(deok.transform, "Head"); boy.lookRange = 2.5f; UnityEngine.Object.DestroyImmediate(deok.GetComponent<CapsuleCollider>());
-        Dust(); var pm = GameObject.Find("먼지"); pm.transform.position = P(-1.6f, 0, 1.5f); var sh = pm.GetComponent<ParticleSystem>().shape; sh.scale = new Vector3(3.6f, 2.4f, 7); Airs("");
+        Dust(); var pm = GameObject.Find("먼지"); pm.transform.position = P(-2.0f, -1.3f, 1.5f); var sh = pm.GetComponent<ParticleSystem>().shape; sh.scale = new Vector3(4.2f, 2.4f, 9.4f); Airs("");
         var t = Basics(boy, out var hud, out var cam); t.cam.yawLimit = new Vector2(-9999, 9999); t.cam.dist = 3.0f; t.cam.distLimit = new Vector2(1.6f, 4.2f); t.cam.yaw = 180;
 
         var hs = new GameObject("학종이 자리"); hs.transform.SetPositionAndRotation(P(DeskX, DeskY, DeskTop), Quaternion.Euler(0, 90, 0)); var h = hs.AddComponent<Hak>(); Hook(h, t, hud, cam, GameObject.Find("노래").GetComponent<AudioSource>(), "학종이 따먹기"); h.stand = stand; h.near = 1.0f; h.chair0 = Chair(w, "의자 나", P(DeskX, DeskY - stand), 0); h.chair1 = Chair(w, "의자 덕배", P(DeskX, DeskY + stand), 180);
@@ -393,11 +393,11 @@ public static partial class BuildPlaces
         }
         // 담임 선생님. 평소엔 안 보이고, 선생님 컴퓨터를 몰래 하면 앞문으로 들어옴(ChSeon.cs)
         { var d = Man_("ajeo5", P(5.0f, 3.4f), 0, null, false, w); var m = d.man; UnityEngine.Object.DestroyImmediate(d); m.name = "선생님"; m.transform.SetParent(w); m.faces = new[] { "F", "B", "F1", "F2" }.Select(x => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/ajeo5/ajeo5_{x}.png")).ToArray(); m.gameObject.SetActive(false); }
-        t.things = new Thing[] { h, ji, go, kk, kd, ut, gq, sb, mc, ck, om, Way(P(3.45f, -3.05f, 0), "Mun", "학교 앞", "새싹문구 앞", "학교 끝! 문방구 가기", null) };
-        Pick(t, (P(1.30f, -1.05f), 150, "학종이"), (P(-1.0f, -1.05f), 160, "지우개"), (P(GonX + .66f, GonY + .25f), 260, "공기"), (P(KadX - .1f, KadY + .46f), 180, "카드"), (P(3.05f, -1.05f), 200, "끈끈이"), (P(UtX - .35f, UtY - .5f), 180, "웃음"), (P(GoX + .70f, GoY - .08f), 200, "공책"), (P(SsX + .72f, SsY - .40f), 160, "쌀보리"), (P(MiX - .1f, MiY - .55f), 0, "밀치기"), (P(CkX + .72f, CkY - .40f), 160, "축구"), (P(OmX + .72f, OmY - .40f), 160, "오목"), (P(2.9f, -2.9f), 135, "뒷문"));
+        t.things = new Thing[] { h, ji, go, kk, kd, ut, gq, sb, mc, ck, om, Way(P(4.05f, -5.65f, 0), "Mun", "학교 앞", "새싹문구 앞", "학교 끝! 문방구 가기", null) };
+        Pick(t, (P(1.30f, -1.05f), 150, "학종이"), (P(-1.0f, -1.05f), 160, "지우개"), (P(GonX + .66f, GonY + .25f), 260, "공기"), (P(KadX - .1f, KadY + .46f), 180, "카드"), (P(3.40f, -1.05f), 200, "끈끈이"), (P(UtX - .35f, UtY - .5f), 180, "웃음"), (P(GoX + .70f, GoY - .08f), 200, "공책"), (P(SsX + .72f, SsY - .40f), 160, "쌀보리"), (P(MiX - .1f, MiY - .55f), 0, "밀치기"), (P(CkX + .72f, CkY - .40f), 160, "축구"), (P(OmX + .72f, OmY - .40f), 160, "오목"), (P(3.5f, -5.5f), 135, "뒷문"));
 
         var root = new GameObject("사진 자리").transform; void C(string n, Vector3 at, Vector3 look, float fov) => Eyes(root, n, at, look, fov);
-        C("gyo", P(3.3f, -3.4f, 1.75f), P(-1.0f, 2.2f, 1.05f), 66); C("back", P(-2.6f, 3.5f, 1.8f), P(1.0f, -3.0f, 1.1f), 66); C("window", P(2.6f, -.6f, 1.5f), P(-3.5f, .6f, 1.2f), 62); C("hak", P(DeskX + 1.55f, DeskY, 1.30f), P(DeskX, DeskY, .86f), 40); C("desk", P(DeskX + .75f, DeskY - .3f, 1.25f), P(DeskX, DeskY, .70f), 44); C("jiu", P(JiuX + 1.3f, DeskY, 1.45f), P(JiuX, DeskY, .74f), 40); C("rub", P(JiuX + .22f, DeskY, .98f), P(JiuX - .42f, DeskY, .68f), 40); C("board", P(0, -.8f, 1.5f), P(0, 4.2f, 1.5f), 60);
+        C("gyo", P(3.8f, -6.0f, 1.95f), P(-1.0f, 1.2f, .85f), 66); C("back", P(-2.6f, 3.5f, 1.8f), P(1.0f, -4.0f, .9f), 66); C("window", P(3.0f, -.6f, 1.5f), P(-3.5f, .6f, 1.2f), 62); C("hak", P(DeskX + 1.55f, DeskY, 1.30f), P(DeskX, DeskY, .86f), 40); C("desk", P(DeskX + .75f, DeskY - .3f, 1.25f), P(DeskX, DeskY, .70f), 44); C("jiu", P(JiuX + 1.3f, DeskY, 1.45f), P(JiuX, DeskY, .74f), 40); C("rub", P(JiuX + .22f, DeskY, .98f), P(JiuX - .42f, DeskY, .68f), 40); C("board", P(0, -.8f, 1.5f), P(0, 4.2f, 1.5f), 60);
     }
     // 교실 책상 하나를 반듯하게 놓고 마주 앉을 의자 둘을 둠. 앞자리 의자는 치우고, 해가 책상을 하얗게 태우지 않게 가림
     static T Desk<T>(Transform w, GameObject veil, string n, float x, float y, string word, int i, Toucher t, Hud hud, DdakCam cam, Hak h, float stand, string kit = "") where T : Chaek

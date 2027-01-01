@@ -12,8 +12,9 @@ public static class Sfx
     {
         if (!a || !a.isActiveAndEnabled) return; if (name == "creak") { if (Time.unscaledTime - ppigeok < .15f) return; ppigeok = Time.unscaledTime; }      // 그네를 미리 흔들어 놓을 때 삐걱 소리가 한꺼번에 나던 것
         var c = name == "clap" ? Nae() : name == "coin" ? Jin(name) : null; if (!c) c = Take(Who(a), name); if (!c) c = Jin(name); if (!c && (!made.TryGetValue(name, out c) || !c)) made[name] = c = Make(name);
-        heard?.Invoke(Who(a), name, c.name); nan?.Invoke(name, vol); a.pitch = pitch; a.PlayOneShot(c, vol);
+        heard?.Invoke(Who(a), name, c.name); nan?.Invoke(name, vol); a.pitch = pitch; a.PlayOneShot(c, vol); nae?.Invoke(a, name, vol, pitch);
     }
+    public static System.Action<AudioSource, string, float, float> nae;      // 동네에서 친구한테도 들리게(DongBi)
     public static System.Action<string, string, string> heard;      // 시험 때만. 놀이, 부른 이름, 진짜로 난 소리
 
     public static AudioClip Clip(string name) { var f = Take("all", name); heard?.Invoke("all", name, f ? f.name : "계산"); if (f) return f; if (!made.TryGetValue(name, out var c) || !c) made[name] = c = Make(name); return c; }      // 계속 틀어 둘 때

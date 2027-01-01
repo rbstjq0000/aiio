@@ -11,6 +11,7 @@ public partial class Iyagi
     Ae DnApae(float r) { Ae q = null; var p = me.transform.position; foreach (var a in ae) { if (!a.b || !a.b.isActiveAndEnabled || a.b.Tago || a.b.frozen || a.il == "모임") continue; var d = Ground(a.b.transform.position - p); float far = d.magnitude * (1 + Vector3.Angle(d, me.transform.forward) / 260); if (far < r) { r = far; q = a; } } return q; }
     void DnJitF(float dt)
     {
+        if (JulNa) { DnKeys("F", JulJong(Jeonseon.Na) == 1 ? "어깨동무 풀기" : "기차 풀기", "Space", "폴짝"); if (Pad.Jit) JulHaesan(); dnF = -1; return; }
         if (dnEokkae) { DnKeys("F", "어깨동무 풀기"); if (Pad.Jit) { DnDo("어깨동무 나 끝"); dnEokkae = null; dnF = -1; } return; }
         if (NamJitF(dt)) return; var a = DnApae(1.35f); if (a == null || Jikjeop && me.tt.tam != null) { if (dnDamS != null && dnDamN < 8) DnKeys("Space", dnDamS); else DnKeys(); dnF = -1; return; } DnKeys("F", "툭 치기", "F 꾹", "고르기");
         if (Pad.Jit) dnF = 0; if (dnF < 0) return; if (Pad.JitNul) { dnF += dt; if (dnF < .38f) return; dnF = -1; StartCoroutine(DnGoreum(a)); return; } dnF = -1; StartCoroutine(DnNaTuk(a));

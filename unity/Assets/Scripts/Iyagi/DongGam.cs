@@ -46,7 +46,7 @@ public partial class Iyagi
     // ── 몸짓 ── 나는 움직이면 바로 풀림
     class Gam1 { public Baeu b; public Ae a; public NolMom m; public int beon; public float t, sec; public Vector3 hyang; public bool kkeun, jagi; public GamTteu tteu; }
     readonly Dictionary<Baeu, Gam1> gamDa = new Dictionary<Baeu, Gam1>();
-    bool gamKang; /* 놀이가 시킨 몸짓. 안 끊김 */ bool DnGamDoena => gamKang || gamDa.ContainsKey(me) || (Jikjeop ? me.tt.tam == null && me.tt.ground : !boy.walk.busy); bool DnGamYeolja => !Pad.mute && !Pocket.Open && !(Meok.one && Meok.one.Busy) && (Jikjeop || !boy.walk.busy || Bench.on || gamDa.ContainsKey(me));      // 기구에 매달려 있거나 평상에 앉아 있으면 몸짓은 못 하고, 기계를 만지는 중이면 창도 안 엶
+    bool gamKang; /* 놀이가 시킨 몸짓. 안 끊김 */ bool DnGamDoena => !JulNa && (gamKang || gamDa.ContainsKey(me) || (Jikjeop ? me.tt.tam == null && me.tt.ground : !boy.walk.busy)); bool DnGamYeolja => !Pad.mute && !Pocket.Open && !(Meok.one && Meok.one.Busy) && (Jikjeop || !boy.walk.busy || JulTta || Bench.on || gamDa.ContainsKey(me));      // 기구에 매달려 있거나 평상에 앉아 있으면 몸짓은 못 하고, 기계를 만지는 중이면 창도 안 엶
     bool DnGamMom(Baeu b, int beon)
     {
         bool na = b == me; if (gamDa.TryGetValue(b, out var g)) { g.beon = beon; g.t = 0; g.sec = GamSec[beon]; g.hyang = DnGamHyang(b, beon); if (g.tteu) g.tteu.Kkeut(); g.tteu = null; DnGamJase(g); return true; }

@@ -10,23 +10,31 @@ public partial class Iyagi
     static readonly Dictionary<string, Vector4[]> MakTeul = new Dictionary<string, Vector4[]>
     {
         { "Sangga", new[] { new Vector4(-48.6f, 17.4f, -12.2f, 14.7f), new Vector4(-15.2f, 15.2f, 14, 39) } },
-        { "Gyo", new[] { new Vector4(-3.72f, 3.52f, -4.12f, 3.82f) } }, { "Oh", new[] { new Vector4(-3.42f, 3.42f, -3.82f, 3.82f) } }, { "Pc", new[] { new Vector4(-3.82f, 3.82f, -4.22f, 8.8f) } }, { "Un", new[] { new Vector4(-29.05f, 29.05f, -20.05f, 16.25f) } }, { "Dan", new[] { new Vector4(-22.75f, 20.35f, -6.9f, 27) } },
+        { "Gyo", new[] { new Vector4(-4.32f, 4.12f, -4.12f, 6.42f) } }, { "Oh", new[] { new Vector4(-3.42f, 3.42f, -3.82f, 3.82f) } }, { "Pc", new[] { new Vector4(-3.82f, 3.82f, -4.22f, 8.8f) } }, { "Un", new[] { new Vector4(-29.05f, 29.05f, -20.05f, 16.25f) } }, { "Dan", new[] { new Vector4(-22.75f, 20.35f, -6.9f, 27) } },
         { "Nol", new[] { new Vector4(-9.1f, 9.1f, -7.6f, 7.6f), new Vector4(-6.2f, -2.8f, -11.8f, -7) } },
     };
     // 진짜 모양을 안 쓰는 장소에서 빠진 것(가운데, 크기)
     static readonly Dictionary<string, (Vector3, Vector3)[]> MakSangja = new Dictionary<string, (Vector3, Vector3)[]>
     {
         // 교실은 책상 사이가 좁아서 걸상 다리까지 막으면 못 다님. 풍금, 텔레비전 장, 걸상만
-        { "Gyo", new[] { (new Vector3(-3.3f, .5f, -1), new Vector3(.58f, 1, 1.2f)), (new Vector3(2.85f, .9f, -3.6f), new Vector3(1, 1.8f, .84f)), (new Vector3(-2.4f, .4f, -1.38f), new Vector3(.38f, .8f, .34f)), (new Vector3(1.72f, .4f, -2.5f), new Vector3(.4f, .8f, .24f)) } },
+        { "Gyo", new[] { (new Vector3(0, -.5f, 6.4f), new Vector3(10, 1, 1.6f)), (new Vector3(-3.9f, .5f, -1), new Vector3(.58f, 1, 1.2f)), (new Vector3(3.3f, .9f, -3.6f), new Vector3(1, 1.8f, .84f)), (new Vector3(-2.75f, .4f, -1.38f), new Vector3(.38f, .8f, .34f)), (new Vector3(2.07f, .4f, -2.5f), new Vector3(.4f, .8f, .24f)) } },
         // 학원 마당 앞 연석 안쪽이 15cm 꺼져 있던 것. 연석은 아래 비탈로 올라감
         { "Sangga", new[] { (new Vector3(0, -.10f, 14.68f), new Vector3(30.4f, .2f, .66f)) } },
     };
     // 여럿이 같은 데로 들어올 때 내 몫의 자리. b에서 벽에 안 막히고 곧장 걸어갈 수 있는 데만 줄 세워서 n번째를 줌
     Vector3 Jarinae(Vector3 b, float yaw, int n)
     {
-        b = Gil.Near(b); float y0 = Gil.Floor(b, b.y); if (y0 > -50) b.y = y0; var l = new List<Vector3>(); for (int z = 0; z < 8; z++) for (int x = 0; x < 7; x++) { var p = b + Quaternion.Euler(0, yaw, 0) * new Vector3((x + 1) / 2 * (x % 2 == 0 ? .75f : -.75f), 0, z * .8f); float y = Gil.Floor(p, b.y); if (y < -50) continue; p.y = y; if (!Gil.Open(p) || (p - b).sqrMagnitude > .01f && !Gil.Line(b, p)) continue; if (l.Count == n) return p; l.Add(p); } return l.Count == 0 ? b : l[n % l.Count];
+        b = Gil.Near(b); float y0 = Gil.Floor(b, b.y); if (y0 > -50) b.y = y0; var l = new List<Vector3>(); float yr = b.y; /* 계단에서 들어오는 데는 줄마다 바닥이 낮아지니 앞줄 높이에서 이어서 잼 */ for (int z = 0; z < 14; z++) for (int x = 0; x < 7; x++) { var p = b + Quaternion.Euler(0, yaw, 0) * new Vector3((x + 1) / 2 * (x % 2 == 0 ? .75f : -.75f), 0, z * .8f); float y = Gil.Floor(p, yr); if (y < -50) continue; if (x == 0) yr = y; p.y = y; if (!Gil.Open(p) || (p - b).sqrMagnitude > .01f && !Gil.Line(b, p)) continue; if (l.Count == n) return p; l.Add(p); } return l.Count == 0 ? b : l[n % l.Count];
     }
     GameObject makO;
+    // 바닥에 구멍이 있거나 밀려서 밑으로 빠지면 끝없이 떨어지지 않게 마지막으로 잘 서 있던 자리로 돌려놓음
+    Vector3 seoP; float seoT; string seoS = "";
+    void SeoT(float dt)
+    {
+        if (!me || dnGo || scene != seoS) { seoS = scene; seoT = 0; if (me) seoP = me.transform.position; return; } var p = me.transform.position;
+        if (p.y < seoP.y - 5) { Note($"떨어짐 {scene} {p} 도로 {seoP}"); if (me.tt && me.tt.enabled) me.tt.Put(seoP, me.transform.eulerAngles.y); else me.Put(seoP, me.transform.eulerAngles.y, true); boy.cam.Jump(); return; }
+        if ((seoT += dt) > .4f && me.cc && me.cc.enabled && me.cc.isGrounded) { seoT = 0; if (Gil.Open(p)) seoP = p; }
+    }
     void MakNota(string s)
     {
         if (makO) Destroy(makO); makO = new GameObject("몸 막이"); var m = s is "Nol" or "Gyo" ? null : Resources.Load<Mesh>("Buditchim/" + s);      // 놀이터 기구는 손발 닿는 자리를 따로 적어 둬서 뺌
