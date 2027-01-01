@@ -26,16 +26,6 @@ public static class MatdaeLab
                     lock (key) { turns += t; hm += a; fm += af; hb += b2; fb += bf; far += fr; sec += sc; if (r.Winner == 0) win++; }
                 }); b.AppendLine($"고무 딱지 솜씨 {me:0.0}: 내가 넘긴 것 {100 * fm / Mathf.Max(1, hm)}%, 덕배 {100 * fb / Mathf.Max(1, hb)}%, 이긴 판 {100 * win / G}%, 한 판에 {turns / (float)G:0.0}번, 구르는 시간 {sec / turns:0.00}초, 너무 멀리 간 것 {100 * far / turns}%");
             }
-            // 학종이
-            foreach (float me in only != "all" && only != "hak" ? new float[0] : new[] { .3f, .6f, .9f }) foreach (int way in new[] { 0, 1 })
-            {
-                int G = 400, win = 0, tie = 0, blows = 0, mine = 0, got = 0, off = 0, none = 0, most = 0; for (int g = 0; g < G; g++)
-                {
-                    var q = new System.Random(g * 17 + 3); var r = new HakRule((uint)(g * 7907 + 5)); r.Stack(Enumerable.Range(0, 16).OrderBy(_ => q.Next()).Take(12).ToList().OrderBy(p => HakRule.Foil(p) ? 0 : 1)); r.turn = g % 2;
-                    while (!r.Over && r.blows < 40) { int w = r.turn, y = w == 1 ? (q.NextDouble() < .75 ? 0 : 1) : way; float e = w == 1 ? .020f : Mathf.Lerp(.035f, .006f, me); var aim = w == 1 ? r.Best(y) + new Vector2(U(q, -1, 1), U(q, -1, 1)) * e : r.Best(y) + new Vector2(B(q), B(q)) * e; float h = w == 1 ? Rule.Full + U(q, -.22f, .30f) : Rule.Hold(Mathf.Clamp(1 - Mathf.Abs(B(q)) * Mathf.Lerp(.60f, .08f, me), .1f, 1)); var x = r.Play(y, aim, h); if (w == 0) { mine++; got += x.won; off += x.off; if (x.won == 0) none++; most = Mathf.Max(most, x.won); } }
-                    blows += r.blows; if (r.Winner == 0) win++; if (r.got[0] == r.got[1]) tie++;
-                } b.AppendLine($"학종이 솜씨 {me:0.0} {(way == 0 ? "손뼉" : "책상")}: 이긴 판 {100 * win / G}% 똑같음 {100 * tie / G}%, 한 판에 {blows / (float)G:0.0}번, 한 번에 {got / (float)mine:0.00}장(최고 {most}), 못 넘긴 것 {100 * none / mine}%, 책상 밖 {off / (float)mine:0.00}장");
-            }
             bool Do(string n) => only == "all" || only == "new" || only == n; if (Do("alkka")) Alkka(b); if (Do("mini")) Mini(b); if (Do("jiu")) Jiu(b); if (only == "jiumap") JiuMap(b);
             b.AppendLine("걸린 시간 " + (DateTime.Now - t0).TotalSeconds.ToString("0.0") + "초"); System.IO.Directory.CreateDirectory("Logs"); System.IO.File.WriteAllText("Logs/matdaelab.txt", b.ToString()); Debug.Log("[Build] 숫자 다 잼"); EditorApplication.Exit(0);
         }

@@ -153,10 +153,7 @@ using UnityEngine.InputSystem.LowLevel;
                 else if (p == "쏘기") { if (a.clock > (Has("foul") ? -.4f : .06f) + Mathf.Abs(err) * .5f) mv = new Vector2(miss.x * 300, -Mathf.Lerp(.9f, 2.3f, skill) / .00032f) * Time.unscaledDeltaTime; else if (a.clock > -1.2f && a.clock < -.4f) mv = new Vector2(0, -.02f / .00032f) * Time.unscaledDeltaTime; }
                 else if (p == "싸움" && a.rule != null && a.rule.Mind(0, Has("god") ? 4 : skill, Time.deltaTime)) press = true;
             }
-            else if (d is Hak h && h.rule != null)
-            {
-                if (h.last != last) { last = h.last; Note(p + " " + last); } if (p == "0겨누기") { if (inp < .05f) { beat = Bell() * Mathf.Lerp(.4f, .05f, skill); hold = Mathf.Clamp(1.0f - Mathf.Abs(Bell()) * Mathf.Lerp(.5f, .08f, skill), .2f, 1); pressed = false; if (Random.value < .25f) wheel = 120; } var to = h.rule.Best(h.way) + miss - h.aim; if (!h.held) { mv = Vector2.ClampMagnitude(new Vector2(-to.y, to.x) / .0004f * .25f, 30); press = inp > 1.1f && to.magnitude < .006f; } else { press = true; if (h.draw >= .9f) pressed = true; if (pressed) mv = Flick.Hand(hold, beat, h.way == 0 ? Vector2.up : Vector2.down); } if (Has("cheat") && h.sneaks < 3 && inp > .8f) { press = false; mv = Vector2.zero; if (inp > 3 || h.sneaks == 1) { yield return Tap(Key.R); } } }
-            }
+            else if (d is Hak h && h.rule != null) { if (h.last != last) { last = h.last; Note(p + " " + last); } h.Siheom(skill, inp, ref mv, ref press); }
             else if (d is Mini c)
             {
                 if (c.last != last) { last = c.last; Note(last); } if (p == "부품") { if (Has("cheat") && c.away && c.sneaks < 1) { yield return Tap(Key.R); } if (!pressed && Mathf.Repeat(inp, .8f) < .05f) wheel = Random.value < .5f ? 120 : -120; bool wait = Has("cheat") && c.sneaks < 1; press = !wait && Mathf.Repeat(inp, .8f) > .55f && Mathf.Repeat(inp, .8f) < .65f; pressed = wheel != 0; } else if (p == "사이") press = inp > .6f && Mathf.Repeat(inp, .4f) < .1f; else if (p == "준비") { if (inp < .1f || c.clock < -8) beat = Bell() * Mathf.Lerp(.16f, .035f, skill) + (Has("foul") && Random.value < .4f ? -.3f : .02f); press = inp > 1 && !(c.clock > -3 && c.clock >= beat); if (c.clock > -3 && c.clock >= beat - .07f) mv = new Vector2(Mathf.Lerp(24, 95, skill), miss.y * 200) * Real.Dt * 60; }

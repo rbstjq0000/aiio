@@ -1,44 +1,67 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 학종이 따먹기 규칙이랑 판정. 화면은 모름. 들어오는 건 (어떻게, 어디서, 몇 초 모아서)뿐이고 씨앗이 같으면 결과도 같음
-// 반듯하게 쌓아 놓고 번갈아 손뼉 바람을 넣음. 뒤집혀서 흰 면이 나온 건 친 사람 것. 남은 건 다시 쌓음
+// 학종이 따먹기 규칙. 화면은 모름. 씨앗이 같으면 결과도 같음(한 번 치는 데에는 운이 없음)
+//   흩어 놓고 시작해서 다시 안 쌓음. 떨어진 자리랑 겹친 모양이 그대로 다음 판이 됨
+//   손뼉 바람은 손이 보는 쪽(ddeg)으로 나감. 들린 귀로 바람이 들어가면 뒤집히고, 아니면 밀려나면서 맞은 쪽 귀가 들림. 딴 종이 위에 올라타면 활짝 들림
+//   흰 면이 나온 것은 친 사람 것. 한 번씩 번갈아
 public class HakRule
 {
-    public class Sheet { public int id, print; public Vector2 at; public float yaw; }
-    // 한 장이 어떻게 날아갔는지. half는 반 바퀴를 몇 번 돌았는지(홀수면 뒤집힘)
-    public class Move { public int id, half, level; public Vector2 from, to; public float yaw0, yaw1, high, sec, wait, axis, sway; public bool won => half % 2 == 1; public bool off; }
-    public class Blow { public List<Move> moves = new List<Move>(); public int won, off; public float power, fit, q; public int way; }
+    public class Sheet { public int id, print, lvl; public Vector2 at; public float yaw, lift, gap; public bool gone; }      // lift는 들린 귀가 있는 쪽(판 기준 도), gap은 벌어진 만큼
+    public class Move { public int id, lvl0, lvl1; public bool won; public Vector2 from, to; public float yaw0, yaw1, high, sec, wait, ddeg, lift0, lift1, gap0, gap1; }
+    public class Blow { public List<Move> moves = new List<Move>(); public int won; public Vector2 at; public float ddeg; }
+    public const float Half = .025f, Desk = .235f, DeskZ = .140f, Gak = 82; public const int Bet = 6, Max = 26;
+    public readonly List<Sheet> all = new List<Sheet>(); public readonly int[] got = new int[2]; public int turn, blows, ender; int lvl; public int Winner => got[0] != got[1] ? got[0] > got[1] ? 0 : 1 : ender; public bool Over => blows >= Max || Nam == 0 || got[0] > Bet || got[1] > Bet; public int Nam { get { int n = 0; foreach (var s in all) if (!s.gone) n++; return n; } }
+    uint seed; public HakRule(uint seed) { this.seed = seed == 0 ? 1 : seed; } float Rnd() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return (seed & 0xffffff) / 16777216f; } float Rnd(float a, float b) => a + (b - a) * Rnd();
+    public static Vector2 Dir(float deg) => new Vector2(Mathf.Sin(deg * Mathf.Deg2Rad), Mathf.Cos(deg * Mathf.Deg2Rad)); public static float Deg(Vector2 v) => Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
+    public static float Ap(int w) => w == 0 ? 90 : -90;      // 앉은 데서 앞(판 x)이 보이는 각도. 손목은 여기서 Gak까지만 돌아감
+    public static bool Foil(int print) => print == 3 || print == 11 || print == 15;      // 은박은 뻣뻣함
 
-    public const float Half = .025f, Desk = .27f, DeskZ = .17f, Thick = .00042f; public const int Bet = 6;      // 한 장이 5cm. 책상은 가로 54, 세로 34 안쪽
-    public readonly List<Sheet> pile = new List<Sheet>(); public readonly int[] got = new int[2]; public int turn, blows, ender; public int Winner => got[0] != got[1] ? got[0] > got[1] ? 0 : 1 : ender;      // 똑같으면 마지막 장 넘긴 사람
-     public float lift; uint seed;      // lift는 쌓인 종이가 살짝 휘어 들뜬 쪽(도)
-    public HakRule(uint seed) { this.seed = seed == 0 ? 1 : seed; }
-    float Rnd() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return (seed & 0xffffff) / 16777216f; }
-    float Rnd(float a, float b) => a + (b - a) * Rnd();
-
-    public void Stack(IEnumerable<int> prints) { pile.Clear(); int k = 0; foreach (int p in prints) pile.Add(new Sheet { id = k++, print = p, yaw = Rnd(-4, 4), at = new Vector2(Rnd(-.0012f, .0012f), Rnd(-.0012f, .0012f)) }); lift = (int)(Rnd() * 3.99f) * 90; }
-    public static Vector2 Dir(float deg) => new Vector2(Mathf.Sin(deg * Mathf.Deg2Rad), Mathf.Cos(deg * Mathf.Deg2Rad));
-    // 바람은 들뜬 쪽 바로 옆에서 넣어야 밑으로 들어감. 책상 치기는 멀어도 되는 대신 덜 셈
-    public Vector2 Best(int way) => Dir(lift) * (way == 0 ? .046f : .070f);
-    public float Fit(Vector2 aim, int way) { float d = (aim - Best(way)).magnitude, s = way == 0 ? .027f : .046f; float f = Mathf.Exp(-(d / s) * (d / s)); return aim.magnitude < .026f ? f * .4f : f; }
-    public static float Power(float sec) => Rule.Power(sec);
-    public bool Over => pile.Count == 0;
-
-    // way 0은 손뼉(한두 장을 확실하게), 1은 두 손으로 책상 치기(여러 장이 들썩이지만 도로 눕거나 책상 밖으로 나감)
-    public Blow Play(int way, Vector2 aim, float sec)
+    // 책상을 탕 쳐서 흩어 놓기
+    public void Kkalgi(IList<int> prints)
     {
-        var b = new Blow { way = way, power = Power(sec), fit = Fit(aim, way) }; b.q = Mathf.Pow(b.power, 1.2f) * (.14f + .86f * b.fit) + Rnd(-.02f, .02f); blows++; int n = pile.Count; var go = (Vector2.zero - aim).normalized; if (go == Vector2.zero) go = -Dir(lift); float left = way == 0 ? b.q * 2.45f : b.q * 3.1f;
-        for (int k = 0; k < n; k++)
+        all.Clear(); for (int k = 0; k < prints.Count; k++)
         {
-            var s = pile[n - 1 - k]; float need = (way == 0 ? 1.00f : .92f) + (way == 0 ? .16f : .07f) * k + (Foil(s.print) ? .16f : 0) + Rnd(-.09f, .09f); bool up = left > need * .55f; if (!up && k > 0 && left < .22f) { b.moves.Add(new Move { id = s.id, level = k, from = s.at, to = s.at + go * Rnd(0, .004f), yaw0 = s.yaw, yaw1 = s.yaw + Rnd(-3, 3), sec = .12f, axis = lift }); continue; }
-            float over = left - need; int half = over < 0 ? 0 : over > 1.75f && Rnd() < .35f ? 2 : 1; if (way == 1 && half == 1 && Rnd() < .22f) half = Rnd() < .5f ? 0 : 2; float e = Mathf.Clamp(left, .1f, 2.4f); left -= need * Rnd(.75f, 1.05f);
-            var to = s.at + go * (.030f + .055f * e * Rnd(.5f, 1.2f)) + new Vector2(Rnd(-1, 1), Rnd(-1, 1)) * (.018f + .030f * e * (way == 1 ? 1.5f : 1)); if (half == 0) to = s.at + (to - s.at) * .55f; bool off = Mathf.Abs(to.x) > Desk + .01f || Mathf.Abs(to.y) > DeskZ + .01f;
-            b.moves.Add(new Move { id = s.id, half = half, level = k, from = s.at, to = to, yaw0 = s.yaw, yaw1 = s.yaw + Rnd(-150, 150) * Mathf.Min(1, e), high = (half == 0 ? .016f + .02f * e : .035f + .050f * e) * Rnd(.8f, 1.25f), sec = (half == 0 ? .26f : .42f + .17f * half) + .13f * e * Rnd(.7f, 1.2f), wait = .012f * k, axis = Mathf.Atan2(go.x, go.y) * Mathf.Rad2Deg + Rnd(-28, 28), sway = Rnd(-1, 1), off = off });
+            var s = new Sheet { id = k, print = prints[k], yaw = Rnd(-60, 60), lvl = ++lvl }; float best = -9; for (int t = 0; t < 14; t++) { var p = new Vector2(Rnd(-.165f, .165f), Rnd(-.105f, .105f)); float m = .07f; foreach (var o in all) m = Mathf.Min(m, (o.at - p).magnitude); if (m > best && (m < .034f || m > .052f || t > 9)) { best = m; s.at = p; } }
+            s.lift = Rnd(0, 360); s.gap = Foil(s.print) ? Rnd(.15f, .4f) : Rnd(.25f, 1); all.Add(s); Olla(s);
         }
-        // 책상 밖으로 나간 건 아무도 못 가짐. 주워서 다시 쌓음
-        foreach (var m in b.moves) if (m.off) b.off++; else if (m.won) { b.won++; got[turn]++; ender = turn; pile.RemoveAll(s => s.id == m.id); }
-        for (int k = 0; k < pile.Count; k++) { pile[k].at = new Vector2(Rnd(-.0012f, .0012f), Rnd(-.0012f, .0012f)); pile[k].yaw = Rnd(-4, 4); } lift = Mathf.Repeat(lift + 90 * (1 + (int)(Rnd() * 2.99f)), 360); turn = 1 - turn; return b;      // 넘겨도 못 넘겨도 한 번씩 돌아가며
     }
-    public static bool Foil(int print) => print == 3 || print == 11 || print == 15;      // 은박은 뻣뻣하고 무거움
+    // 딴 종이 위에 걸쳤으면 그쪽 귀가 들림
+    void Olla(Sheet s) { Sheet u = null; float d = .046f; foreach (var o in all) if (o != s && !o.gone && o.lvl < s.lvl) { float m = (o.at - s.at).magnitude; if (m < d && m > .010f) { d = m; u = o; } } if (u == null) return; s.lift = Deg(u.at - s.at); s.gap = Mathf.Max(s.gap, .85f); }
+
+    // 바람이 그 종이의 들린 귀에 얼마나 닿나(0~1)
+    public static float Param(Vector2 at, Vector2 d, Vector2 p) { var v = p - at; float a = Vector2.Dot(v, d), b = Vector2.Dot(v, new Vector2(d.y, -d.x)); if (a < -.012f || a > .28f) return 0; float w = .027f + a * .20f; return Mathf.Exp(-(b / w) * (b / w)) * Mathf.Clamp01(1.15f - a / .30f); }
+    public static float Himi(Sheet s, Vector2 at, Vector2 d, float k = 1) { var l = Dir(s.lift); return k * Param(at, d, s.at + l * Half * .8f) * (.18f + .82f * s.gap) * Mathf.Clamp01(-Vector2.Dot(d, l) * 1.8f - .45f); }
+    public static float Pil(Sheet s) => Foil(s.print) ? .46f : .34f;
+
+    // 치면 어떻게 되나. 판은 안 바꿈. k는 세기(손을 덜 벌리고 치면 약함)
+    public Blow Bogi(Vector2 at, float ddeg, float k = 1)
+    {
+        var b = new Blow { at = at, ddeg = ddeg }; var d = Dir(ddeg); var q = new List<(float a, Sheet s)>(); foreach (var s in all) if (!s.gone) { float a = Vector2.Dot(s.at - at, d); if (Param(at, d, s.at) > .12f || Himi(s, at, d) > .12f) q.Add((a, s)); } q.Sort((x, y) => x.a != y.a ? x.a.CompareTo(y.a) : x.s.id.CompareTo(y.s.id));
+        foreach (var (a, s) in q)
+        {
+            float w = k * Param(at, d, s.at), h = Himi(s, at, d, k); bool won = h > Pil(s); var m = new Move { id = s.id, won = won, from = s.at, lvl0 = s.lvl, yaw0 = s.yaw, lift0 = s.lift, gap0 = s.gap, ddeg = ddeg, wait = Mathf.Max(0, a) * .55f }; float side = Mathf.Sign(Vector2.Dot(s.at - at, new Vector2(d.y, -d.x)) + .0001f);
+            if (won) { b.won++; k *= .95f; m.to = s.at + d * (.055f + .045f * h); m.yaw1 = s.yaw + side * 50 * (1 - w); m.high = .055f + .05f * h; m.sec = .50f + .12f * h; m.gap1 = 0; }
+            else { if (w < .12f) continue; float g = .016f + .050f * w; m.to = s.at + d * g; float tol = Mathf.DeltaAngle(s.lift, ddeg + 180); m.yaw1 = s.yaw + side * 34 * w; m.lift1 = s.gap > .6f && Mathf.Abs(tol) < 100 ? s.lift + side * 34 * w : ddeg + 180 - side * 12; m.gap1 = Mathf.Clamp01(Mathf.Max(s.gap * .8f, .28f) + .24f * w); m.high = .010f + .014f * w; m.sec = .24f + .10f * w; }
+            m.to = new Vector2(Mathf.Clamp(m.to.x, -Desk, Desk), Mathf.Clamp(m.to.y, -DeskZ, DeskZ)); b.moves.Add(m);
+        }
+        return b;
+    }
+    public Blow Play(Vector2 at, float ddeg, float k = 1) { var b = Bogi(at, ddeg, k); Chigi(b); turn = 1 - turn; return b; }
+    // 훅 불기. 제일 벌어진 한 장만 넘어감
+    public Blow Bul(int w) { Sheet t = null; foreach (var s in all) if (!s.gone && (t == null || s.gap > t.gap)) t = s; var d = -Dir(t.lift); var b = new Blow { at = t.at - d * .05f, ddeg = Deg(d) }; b.moves.Add(new Move { id = t.id, won = true, from = t.at, to = t.at + d * .05f, lvl0 = t.lvl, yaw0 = t.yaw, yaw1 = t.yaw + 20, lift0 = t.lift, gap0 = t.gap, high = .05f, sec = .5f, ddeg = b.ddeg }); b.won = 1; Chigi(b); turn = 1 - turn; return b; }
+    void Chigi(Blow b) { blows++; foreach (var m in b.moves) { var s = all[m.id]; s.at = m.to; s.yaw = m.yaw1; if (m.won) { s.gone = true; got[turn]++; ender = turn; continue; } s.lift = m.lift1; s.gap = m.gap1; } foreach (var m in b.moves) if (!m.won) { var s = all[m.id]; s.lvl = m.lvl1 = ++lvl; Olla(s); m.lift1 = s.lift; m.gap1 = s.gap; } }
+    // 벌칙. 딴 것 중에 두 장을 저쪽에
+    public int Beol(int w) { int n = Mathf.Min(2, got[w]); got[w] -= n; got[1 - w] += n; return n; }
+
+    // 머리. 솜씨가 좋으면 여러 군데를 견줘 보고, 바로 다음에 저쪽이 먹을 것도 봄
+    public (Vector2 at, float ddeg) Goreum(float sol, System.Random r, int w, bool gip = true)
+    {
+        float ap = Ap(w); (Vector2, float) best = (new Vector2(w == 0 ? -.12f : .12f, 0), ap); float bv = -99; int n = 2 + (int)(90 * sol * sol); float R(float a, float b) => a + (b - a) * (float)r.NextDouble();
+        for (int i = 0; i < n; i++)
+        {
+            Sheet s = null; for (int t = 0; t < 12; t++) { s = all[r.Next(all.Count)]; if (!s.gone && Mathf.Abs(Mathf.DeltaAngle(s.lift + 180, ap)) < Gak + 20) break; } if (s.gone) continue; float deg = s.lift + 180 + R(-45, 45); deg = ap + Mathf.Clamp(Mathf.DeltaAngle(ap, deg), -Gak, Gak); var at = s.at - Dir(deg) * R(.030f, .13f) + new Vector2(R(-.02f, .02f), R(-.02f, .02f)); var b = Bogi(at, deg); float v = b.won + R(0, .6f) * (1 - sol); foreach (var m in b.moves) if (!m.won && sol > .5f && gip) { float c = Mathf.Abs(Mathf.DeltaAngle(m.lift1 + 180, ap)); v += (c < 90 ? .10f : -.10f) * m.gap1; } if (v > bv) { bv = v; best = (at, deg); }
+        }
+        return best;
+    }
 }

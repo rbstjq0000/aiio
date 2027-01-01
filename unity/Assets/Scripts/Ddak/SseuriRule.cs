@@ -12,7 +12,7 @@ public class SseuriRule
 
     // 만져 볼 숫자. Bit 치는 딱지 한가운데가 들린 변에서 떨어져야 하는 만큼, Ppyeom 날아가는 거리, Dae 내려앉은 데서 두 딱지 반폭 더한 것의 이만큼 안이면 맞은 것
     // Tteol 치켜든 손이 흔들리는 폭(미터)이랑 이어 넘길 때마다 느는 폭, Ppal 그 빠르기(라디안/초), Eok 두 장 이어지는 몫, Se 세 장 넘게 이어지는 몫, Nap 납작한 몫
-    public static float Bit = .050f, Ppyeom = .20f, Dae = .88f, Tteol0 = .006f, Tteol1 = .022f, Ppal0 = 4.6f, Ppal1 = 1.1f, Eok = .32f, Se = .14f, Nap = .34f, Neo = 1;
+    public static float Bit = .050f, Ppyeom = .20f, Dae = .74f, Tteol0 = .006f, Tteol1 = .022f, Ppal0 = 4.6f, Ppal1 = 1.1f, Eok = .26f, Se = .08f, Nap = .34f, Neo = 1;
     public static readonly Vector2 Lo = new Vector2(-.50f, -.32f), Hi = new Vector2(.50f, .01f), SLo = new Vector2(-.55f, -.34f), SHi = new Vector2(.55f, .12f), TLo = new Vector2(-.57f, -.41f), THi = new Vector2(.57f, .19f);      // 딱지 까는 데, 손이 가서 칠 수 있는 데, 날아가 내려앉아도 되는 데
 
     public readonly List<Jang> all = new List<Jang>(); public readonly List<Jang> saero = new List<Jang>(); public int turn, chim, iBeon; public readonly int pan, goal;      // iBeon은 이번 차례에 몇 번 넘겼는지, chim은 이 판에서 친 횟수, saero는 방금 새로 깐 것
@@ -35,16 +35,18 @@ public class SseuriRule
     public static Vector2 Jari(Jang j) => j.p + Deul(j) * (j.Half + (ALo(j) + AHi(j)) / 2);
     public static float Neolbi(Jang j) => (AHi(j) - ALo(j)) / 2;      // 칠 자리 너비 반쪽
     // 0보다 크면 넘어감. 1이면 딱 한가운데
-    public static float Matna(Jang j, Vector2 s) { var v = s - j.p; var l = Deul(j); float a = Vector2.Dot(v, l) - j.Half, b = Mathf.Abs(Vector2.Dot(v, new Vector2(l.y, -l.x))), m = (ALo(j) + AHi(j)) / 2, w = Neolbi(j); return Mathf.Min(1 - Mathf.Abs(a - m) / w, 1 - b / BHi(j)); }
+    public static float Matna(Jang j, Vector2 s, bool bal = false) { var v = s - j.p; var l = Deul(j); float a = Vector2.Dot(v, l) - j.Half, b = Mathf.Abs(Vector2.Dot(v, new Vector2(l.y, -l.x))), m = (ALo(j) + AHi(j)) / 2, w = Neolbi(j) * (bal ? BalNeo : 1); return Mathf.Min(1 - Mathf.Abs(a - m) / w, 1 - b / (BHi(j) * (bal ? BalNeo : 1))); }
+    // 손목을 꺾은 만큼(gak -1~1) 날아가는 쪽이 돌아감. 발을 대면(bal) 걸려서 잘 일어서는 대신 그 자리에 넘어져서 이어지지 않음
+    public static float BalNeo = 1.55f, Kkeokk = 42; static Vector2 Dol(Vector2 v, float deg) { float a = deg * Mathf.Deg2Rad, c = Mathf.Cos(a), n = Mathf.Sin(a); return new Vector2(v.x * c + v.y * n, v.y * c - v.x * n); } static Vector2 Gadwo(Vector2 p) => new Vector2(Mathf.Clamp(p.x, TLo.x, THi.x), Mathf.Clamp(p.y, TLo.y, THi.y));
 
     // ── 치면 어떻게 되나 ── 판은 안 바꿈. yak은 약하게 친 것: 활짝 벌어진 것만 제자리에서 넘어가고 안 날아감
-    public Chin Bogi(Vector2 s, bool yak = false)
+    public Chin Bogi(Vector2 s, bool yak = false, float gak = 0, bool bal = false)
     {
         var h = new Chin { at = s, yak = yak }; var gone = new HashSet<Jang>(); var q = new List<Nam>();
-        foreach (var j in Badak) if (Matna(j, s) > 0 && (!yak || j.gap > .75f && q.Count == 0)) { gone.Add(j); var d = -Deul(j); q.Add(new Nam { j = j, from = j.p, dir = d, to = j.p + d * (yak ? .03f : Ppyeom) }); }
+        foreach (var j in Badak) if (Matna(j, s, bal) > 0 && (!yak || j.gap > .75f && q.Count == 0)) { gone.Add(j); var d = Dol(-Deul(j), gak * Kkeokk); q.Add(new Nam { j = j, from = j.p, dir = d, to = Gadwo(j.p + d * (yak ? .03f : bal ? .05f : Ppyeom)) }); }
         for (int k = 0; k < q.Count; k++)
         {
-            var n = q[k]; h.nam.Add(n); h.val += n.j.Gap; if (yak) continue;
+            var n = q[k]; h.nam.Add(n); h.val += n.j.Gap; if (yak || bal) continue;
             foreach (var j in Badak) if (!gone.Contains(j) && (j.p - n.to).magnitude < (j.Half + n.j.Half) * Dae) { gone.Add(j); var d = -Deul(j); q.Add(new Nam { j = j, from = j.p, dir = d, to = j.p + d * Ppyeom, by = n.j.i, dan = n.dan + 1 }); }
         }
         foreach (var j in Badak) if (!gone.Contains(j) && (j.p - s).magnitude < .17f) h.deul.Add(j);
@@ -90,16 +92,16 @@ public class SseuriRule
     }
 
     // ── 머리 ── 덕배랑 시험 손이 같이 씀. sol은 솜씨(0~1)
-    public class Su { public Jang j; public Vector2 s; public float val, pro, ev; }
+    public class Su { public float gak; public bool bal; public Jang j; public Vector2 s; public float val, pro, ev; }
     // 이어서 넘길수록 치켜든 손이 크게, 빨리 떨림. 앞은 흔들리는 폭(미터), 뒤는 빠르기(라디안/초)
     public static float Tteollim(int n) => Tteol0 + Tteol1 * n; public static float Ppareugi(int n) => Ppal0 + Ppal1 * n;
     // 그만큼 떨릴 때 때를 맞춰 내려쳐도 비끼는 만큼. 솜씨는 때 맞추기
     public static float Bikkim(float sol, int n) { float a = Tteollim(n); return Mathf.Min(a * .72f, a * Ppareugi(n) * .46f * Mathf.Lerp(.15f, .05f, sol)); }
     // 이만큼 서툴면 넘길 가망이 얼마나 되나
-    public static float Gamang(Jang j, float sol, int n) { float e = .58f * Mathf.Lerp(.016f, .005f, sol), k = Bikkim(sol, n), s = Mathf.Sqrt(e * e + k * k), w = Neolbi(j); return Mathf.Clamp01(1 - Mathf.Exp(-1.15f * Mathf.Pow(w / s, 1.25f))); }
+    public static float Gamang(Jang j, float sol, int n, bool bal = false) { float e = .58f * Mathf.Lerp(.016f, .005f, sol), k = Bikkim(sol, n), s = Mathf.Sqrt(e * e + k * k), w = Neolbi(j) * (bal ? BalNeo : 1); return Mathf.Clamp01(1 - Mathf.Exp(-1.15f * Mathf.Pow(w / s, 1.25f))); }
     public Su Goreum(float sol, System.Random q)
     {
-        Su best = null; foreach (var j in Badak) { var s = Jari(j); var h = Bogi(s); if (h.nam.Count == 0) continue; float see = q.NextDouble() < .35f + .65f * sol ? h.val : j.Gap; var u = new Su { j = j, s = s, val = h.val, pro = Gamang(j, sol, iBeon) }; u.ev = see * u.pro * (1 + (float)(q.NextDouble() - .5) * .5f * (1 - sol)); if (best == null || u.ev > best.ev) best = u; }
+        Su best = null; foreach (var j in Badak) for (int g = -2; g <= 3; g++) { if (g != 0 && g != 3 && sol < .25f) continue; bool bal = g == 3; float gak = bal ? 0 : g * .5f; var s = Jari(j); var h = Bogi(s, false, gak, bal); if (h.nam.Count == 0) continue; float see = q.NextDouble() < .35f + .65f * sol ? h.val : j.Gap; var u = new Su { j = j, s = s, val = h.val, pro = Gamang(j, sol, iBeon, bal), gak = gak, bal = bal }; u.ev = see * u.pro * (1 + (float)(q.NextDouble() - .5) * .5f * (1 - sol)); if (best == null || u.ev > best.ev) best = u; }
         return best;
     }
     // 더 칠까 멈출까. yok은 욕심(1이면 딱 셈대로, 크면 더 침)
