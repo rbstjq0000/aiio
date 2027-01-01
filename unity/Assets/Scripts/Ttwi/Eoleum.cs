@@ -23,7 +23,7 @@ public class Eoleum : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Time.deltaTime; if (!r.enabled) return; if (crack < 0) transform.position = who.position;
+        float dt = Time.deltaTime; if (!r.enabled) return; if (crack < 0) transform.position = who.position; if (Camera.main is { } cm) mat.SetFloat("_Fade", Mathf.Lerp(.16f, 1, Mathf.InverseLerp(.9f, 2.5f, (cm.transform.position - who.position - Vector3.up * .8f).magnitude)));      /* 카메라가 얼음 속에 들어가면 화면이 뿌예짐 */
         if (grow >= 0) { grow = Mathf.Min(1, grow + dt / .13f); mat.SetFloat("_Grow", grow); age = grow < 1 ? 0 : age + dt; float w = 1 + .07f * Mathf.Exp(-age * 16) * Mathf.Cos(age * 44); transform.localScale = new Vector3(w, 2 - w, w); }
         if (crack >= 0)
         {

@@ -27,10 +27,10 @@ public partial class Iyagi
     {
         var p = me.transform.position; var v = Vector3.zero; bool mot = boy.jigeum || me.Tago && (!Jikjeop || me.tt.tam != null); foreach (var n in nam.Values)
         {
-            if (!n.b || jul.Count > 0 && JulGat(n.id, Jeonseon.Na)) { n.sai = 9; continue; } var d = p - n.b.transform.position; if (Mathf.Abs(d.y) > .9f) { n.sai = 9; continue; } d.y = 0; float f = d.magnitude, ppal = n.sai < 2 ? (n.sai - f) / Mathf.Max(.001f, dt) : 0; n.sai = f; n.kungT -= dt; if (f >= .40f) { if (f > .48f) n.mil = 0; continue; } var u = f < .02f ? Quaternion.Euler(0, Jeonseon.Na * 77, 0) * Vector3.forward : d / f;
+            if (!n.b || jul.Count > 0 && JulGat(n.id, Jeonseon.Na)) { n.sai = 9; continue; } var d = p - n.b.transform.position; if (Mathf.Abs(d.y) > .9f) { n.sai = 9; continue; } d.y = 0; float f = d.magnitude, ppal = n.sai < 2 ? (n.sai - f) / Mathf.Max(.001f, dt) : 0; n.sai = f; n.kungT -= dt; bool eol = EolIn(n.id); float gap = eol ? .74f : .40f; if (f >= gap) { if (f > gap + .08f) n.mil = 0; continue; } var u = f < .02f ? Quaternion.Euler(0, Jeonseon.Na * 77, 0) * Vector3.forward : d / f;
             // 좁은 데서 길을 막고 선 애는 잠깐 밀면 지나가짐. 안 그러면 구석에 갇힘
-            bool min = Pad.Move.sqrMagnitude > .1f; n.mil = Mathf.Clamp(n.mil + (min ? dt : -2 * dt), 0, 1.1f); if (min && n.mil > .7f) continue;
-            v += u * (.40f - f + 7 * Mathf.Max(0, .32f - f)); if (mot) continue;
+            bool min = Pad.Move.sqrMagnitude > .1f; n.mil = Mathf.Clamp(n.mil + (min ? dt : -2 * dt), 0, eol ? 2.6f : 1.1f); if (min && n.mil > (eol ? 2.2f : .7f)) continue;
+            v += u * (gap - f + 7 * Mathf.Max(0, gap - .08f - f)); if (mot || eol) continue;
             // 뛰어와서 부딪히면 그쪽으로는 더 못 가고 옆으로만 미끄러짐. 세게 부딪히면 서로 휘청
             float ga = -Vector3.Dot(boy.walk.vel, u); if (f < .34f && ga > 0) boy.walk.vel += u * ga; if (Mathf.Max(ppal, ga) > 2.7f && n.kungT <= 0) { n.kungT = 1.3f; if (me.jit) me.jit.Bump(u, .55f); Sfx.Play(boy.ear, "slap", .22f, .62f); }
         }

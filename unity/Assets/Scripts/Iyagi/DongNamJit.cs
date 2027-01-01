@@ -31,7 +31,7 @@ public partial class Iyagi
     {
         if (ppa > 2 && JulTta) JulNoha(); bool se_ = ppa > 2; var d = Jjog(b, me); SimKkwang(d, se_ ? .30f : .17f); Bump_(me, d, se_ ? 1.2f : .55f); bool ban = !dnGo && free && !Jikjeop && !boy.jigeum;
         if (ban && sonGong != null && !SimJung && sonGong.won <= 0 && Time.time > tteolT) { tteolT = Time.time + 2.5f; var o = sonGong; DnNoha(o, o.t.position + d * .05f, d * (1.1f + ppa * .45f) + Vector3.up * 1.5f); o.chaT = 0; Sfx.Play(o.ear, "tok", .4f, 1.2f); }
-        if (ban && se_) StartCoroutine(Millida(d, .10f + ppa * .09f)); if (me.jit && ban) me.jit.Play("움찔"); me.Look(b); Sfx.Play(boy.ear, se_ ? "slap" : "tok", se_ ? .4f : .26f, 1); NamEol(3, .9f);
+        if (ban && se_) StartCoroutine(Millida(d, (.10f + ppa * .09f) * (TteHaneun && han.n == TteN.Mu && Pad.Move.y < -.3f ? .4f : 1)));      /* 밀릴 때 뒤로 버티면 덜 밀림 */ if (me.jit && ban) me.jit.Play("움찔"); me.Look(b); Sfx.Play(boy.ear, se_ ? "slap" : "tok", se_ ? .4f : .26f, 1); NamEol(3, .9f);
     }
     IEnumerator Millida(Vector3 d, float far) { for (float t = 0; t < .26f && me && me.cc && me.cc.enabled && !dnGo; t += Time.deltaTime) { float u = 1 - t / .26f; me.cc.Move(d * far * 2 * u / .26f * Time.deltaTime); yield return null; } }
 
