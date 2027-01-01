@@ -25,7 +25,8 @@ public class Garim : MonoBehaviour
     void Chat()
     {
         nextFind = Real.Now + .6f; var l = FindObjectsByType<FolkAnim>(FindObjectsSortMode.None); for (int i = all.Count - 1; i >= 0; i--) if (!all[i].f) all.RemoveAt(i); foreach (var f in l) { if (all.Exists(a => a.f == f)) continue; all.Add(new Sa { f = f, r = f.GetComponentInChildren<SkinnedMeshRenderer>() }); }
-        duel = FindObjectsByType<Duel>(FindObjectsSortMode.None); cam = Camera.main; fc = cam ? cam.GetComponent<FollowCam>() : null; dc = cam ? cam.GetComponent<DdakCam>() : null;
+        duel = FindObjectsByType<Duel>(FindObjectsSortMode.None); cam = Camera.main; if (cam && cam.clearFlags == CameraClearFlags.Skybox && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name is ("Pc" or "Oh")) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.010f, .012f, .020f); }      // 창 없는 지하랑 오락실은 벽을 비우면 환한 하늘이 허옇게 새어 나왔음
+        fc = cam ? cam.GetComponent<FollowCam>() : null; dc = cam ? cam.GetComponent<DdakCam>() : null;
     }
     static float Ground(Vector3 a, Vector3 b) { a.y = b.y = 0; return (a - b).magnitude; }
     // 두 토막 사이 거리. b0~b1이 몸, a0~a1이 눈길. u는 눈길에서 얼마나 간 데인가(0~1)
@@ -37,14 +38,14 @@ public class Garim : MonoBehaviour
     void Jeon(ScriptableRenderContext _, Camera c)
     {
         if (Time.frameCount == was) { if (c != cam) Shader.SetGlobalVector(GariN_, Vector4.zero); return; } if (Real.Now >= nextFind || !cam) Chat(); if (c != cam) { Shader.SetGlobalVector(GariN_, Vector4.zero); return; }
-        was = Time.frameCount; float dt = Mathf.Min(Real.Dt, .1f); bol.Clear(); foreach (var s in all) { s.want = 0; s.ju = false; } var eye = cam.transform.position; float kot = 0; bool nun = cam.nearClipPlane < .03f; int mode = 0;
+        was = Time.frameCount; float dt = Mathf.Min(Real.Dt, .1f); bol.Clear(); foreach (var s in all) { s.want = 0; s.ju = false; } var eye = cam.transform.position; float kot = 0, nat = -999; bool nun = cam.nearClipPlane < .03f; int mode = 0;
         if (!kkeo && !nun)
         {
 #if IYAGI
             if (Iyagi.one && Iyagi.one.eye && Iyagi.one.eye.Shooting) { mode = 1; bae.Clear(); Iyagi.one.eye.Boryeo(bae); foreach (var b in bae) { if (bol.Count < 6 && b.isActiveAndEnabled) bol.Add((b.Top - Vector3.up * .12f, .26f)); foreach (var s in all) if (s.f == b.folk) s.ju = true; } }
             else
 #endif
-            if (fc && fc.enabled) { if (fc.Mix < .35f && fc.target) { mode = 2; kot = .5f; var t = fc.target.position; float tall = Mathf.Max(.5f, fc.aim.y); bol.Add((t + Vector3.up * tall, .50f)); bol.Add((t + Vector3.up * tall * .55f, .40f)); foreach (var s in all) if (s.f && s.f.transform == fc.target) s.ju = true; } }
+            if (fc && fc.enabled) { if (fc.Mix < .35f && fc.target) { mode = 2; kot = .5f; var t = fc.target.position; float tall = Mathf.Max(.5f, fc.aim.y); bol.Add((t + Vector3.up * tall, .50f)); bol.Add((t + Vector3.up * tall * .55f, .40f)); foreach (var s in all) if (s.f && s.f.transform == fc.target) { s.ju = true; if (s.f.HeadBone) nat = Mathf.Min(t.y + .76f, s.f.HeadBone.position.y - .20f); } } }      // 책상이나 걸상처럼 다리만 가리는 것은 안 비움. 상판에 구멍이 나서 탄 자국처럼 보임
             else if (dc && dc.enabled && dc.keep.Count > 0) { mode = 3; for (int i = 0; i < dc.keep.Count && bol.Count < 8; i++) bol.Add((dc.keep[i], .20f)); }
 #if EOL
             else if (EolPan.NaT is { } na && na) { mode = 4; kot = .45f; bol.Add((na.position + Vector3.up * 1.12f, .42f)); bol.Add((na.position + Vector3.up * .60f, .36f)); }      // 얼음땡, 술래잡기
@@ -69,7 +70,7 @@ public class Garim : MonoBehaviour
             }
             float g = Mathf.MoveTowards(s.ga, s.want, dt_); if (g != s.ga) s.f.Bichim(s.ga = g); if (s.ga > .4f && !s.ju) ga = true;
         }
-        for (int i = 0; i < bol.Count; i++) arr[i] = new Vector4(bol[i].p.x, bol[i].p.y, bol[i].p.z, bol[i].r); Shader.SetGlobalVectorArray(Gari_, arr); Shader.SetGlobalVector(GariN_, new Vector4(bol.Count, kot, 0, 0));
+        for (int i = 0; i < bol.Count; i++) arr[i] = new Vector4(bol[i].p.x, bol[i].p.y, bol[i].p.z, bol[i].r); Shader.SetGlobalVectorArray(Gari_, arr); Shader.SetGlobalVector(GariN_, new Vector4(bol.Count, kot, nat, 0));
         if (mode > 0) { sec += dt; if (ga) gari += dt; if (mode == 2 && fc.target && (eye - fc.target.position - fc.aim).magnitude < 1.05f) kojap += dt; }
     }
 }

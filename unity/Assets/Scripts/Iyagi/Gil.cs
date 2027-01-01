@@ -6,26 +6,28 @@ public static class Gil
 {
     const float S = .25f; const int N = 480; static byte[] kind; static float[] high; static int scene = -1; static readonly Collider[] buf = new Collider[24]; static readonly RaycastHit[] hits = new RaycastHit[24];
     static float[] g; static int[] from, mark; static int round; static readonly List<(float f, int i)> heap = new List<(float, int)>();
-    public static int Mask = ~(1 << 2 | 1 << 5);
+    public static int Mask = ~(1 << 2 | 1 << 5); static int M => mom ? ~(1 << 5) : Mask;      // 놀이터 기구를 막는 것은 2번 켜에 있음
 
     static bool inside; static float Step => inside ? .19f : .34f;      // 집이랑 교실에서는 밥상 위로 안 올라감
-    static void Ready() { int h = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle.GetHashCode(); if (kind != null && scene == h) return; scene = h; inside = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name is "Jip" or "Gyo" or "Oh" or "Pc"; kind = new byte[N * N]; high = new float[N * N]; g ??= new float[N * N]; from ??= new int[N * N]; mark ??= new int[N * N]; }
+    static void Ready() { int h = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle.GetHashCode(); if (kind != null && scene == h) return; scene = h; inside = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name is "Jip" or "Gyo" or "Oh" or "Pc"; kind = new byte[N * N]; high = new float[N * N]; bital = new byte[N * N]; g ??= new float[N * N]; from ??= new int[N * N]; mark ??= new int[N * N]; }
+    // 켜면 걷는 몸(CharacterController)이랑 똑같이 봄. 한 걸음에 17센티까지만 올라서고 그보다 높은 걸상이나 턱은 돌아감
+    public static bool mom; static byte[] bital;
     public static void Forget() => scene = -1;      // 물건을 새로 놓았을 때
     static int I(Vector3 p) => Mathf.Clamp(Mathf.RoundToInt(p.x / S) + N / 2, 0, N - 1) + N * Mathf.Clamp(Mathf.RoundToInt(p.z / S) + N / 2, 0, N - 1);
     static Vector3 P(int i) => new Vector3((i % N - N / 2) * S, high[i], (i / N - N / 2) * S);
     static bool Man(Collider c) => c is CapsuleCollider or CharacterController && c.GetComponentInParent<FolkAnim>();
 
     // 바닥 높이. 사람은 빼고 near보다 조금 위에서 아래로 봄. 없으면 -99
-    public static float Floor(Vector3 p, float near)
+    static bool bi_; public static float Floor(Vector3 p, float near)
     {
-        int n = Physics.RaycastNonAlloc(new Vector3(p.x, near + .62f, p.z), Vector3.down, hits, 1.5f, Mask, QueryTriggerInteraction.Ignore); float y = -99; for (int i = 0; i < n; i++) if (hits[i].point.y > y && hits[i].normal.y > .5f && !Man(hits[i].collider)) y = hits[i].point.y; return y;
+        int n = Physics.RaycastNonAlloc(new Vector3(p.x, near + .62f, p.z), Vector3.down, hits, 1.5f, M, QueryTriggerInteraction.Ignore); float y = -99; for (int i = 0; i < n; i++) if (hits[i].point.y > y && hits[i].normal.y > .5f && !Man(hits[i].collider)) { y = hits[i].point.y; bi_ = hits[i].normal.y < .985f; } return y;
     }
-    public static bool Free(Vector3 p, float r = .19f) { int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (.30f + r), p + Vector3.up * 1.15f, r, buf, Mask, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!Man(buf[i])) return false; return true; }
+    public static bool Free(Vector3 p, float r = .19f) { int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * ((mom ? .18f : .30f) + r), p + Vector3.up * 1.15f, r, buf, M, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!Man(buf[i])) return false; return true; }
     // 정강이 높이에 걸리는 것. 밥상, 상자
-    static bool Low(Vector3 p) { int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * .23f, .12f, buf, Mask, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!Man(buf[i])) return true; return false; }
+    static bool Low(Vector3 p) { int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * .23f, .12f, buf, M, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!Man(buf[i])) return true; return false; }
     static bool Ok(int i, float near)
     {
-        if (kind[i] == 0) { float y = Floor(P(i), near); high[i] = y; kind[i] = (byte)(y > -50 && Free(P(i)) && !(inside && Low(P(i))) ? 1 : 2); if (y <= -50) high[i] = near; } return kind[i] == 1 && Mathf.Abs(high[i] - near) < Step;
+        if (kind[i] == 0) { float y = Floor(P(i), near); high[i] = y; bital[i] = (byte)(bi_ ? 1 : 0); kind[i] = (byte)(y > -50 && Free(P(i)) && !(inside && Low(P(i))) ? 1 : 2); if (y <= -50) high[i] = near; } if (mom && kind[i] == 1 && high[i] - near > (bital[i] == 1 ? .34f : .18f)) return false; return kind[i] == 1 && Mathf.Abs(high[i] - near) < (mom ? .34f : Step);
     }
     public static bool Open(Vector3 p) { Ready(); return Ok(I(p), p.y); }
     public static Vector3 Near(Vector3 p) { Ready(); int a = I(p); if (Ok(a, p.y)) return p; for (int r = 1; r < 10; r++) { float best = 1e9f; int at = -1; for (int v = -r; v <= r; v++) for (int u = -r; u <= r; u++) { if (Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)) != r) continue; int q = a + u + v * N; if (q < 0 || q >= N * N || !Ok(q, p.y)) continue; float d = (P(q) - p).sqrMagnitude; if (d < best) { best = d; at = q; } } if (at >= 0) return P(at); } return p; }

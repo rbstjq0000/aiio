@@ -6,10 +6,11 @@ public partial class Ttwigi
 {
     public static bool dam;      // 맵이 켬(Gigu.Dams)
     public const float NeomH = 1.16f, OreuH = 1.80f;      // 넘을 수 있는 높이, 올라갈 수 있는 높이
+    public static int damKyeo = ~0;      // 재어 볼 켜. 시험에서만 바꿈
     static readonly RaycastHit[] dh = new RaycastHit[12];
-    static bool Sae(Vector3 p, Vector3 d, float l, out RaycastHit h) { int n = Physics.RaycastNonAlloc(p, d, dh, l, ~0, QueryTriggerInteraction.Ignore); h = default; float b = 1e9f; for (int i = 0; i < n; i++) if (dh[i].distance < b && dh[i].collider is not CharacterController && !dh[i].collider.GetComponentInParent<FolkAnim>()) { b = dh[i].distance; h = dh[i]; } return b < 1e8f; }
-    static bool Bieo(Vector3 a, Vector3 b, float r) { foreach (var c in Physics.OverlapCapsule(a, b, r, ~0, QueryTriggerInteraction.Ignore)) if (c is not CharacterController && !c.GetComponentInParent<FolkAnim>()) return false; return true; }
-    static bool Andwae(Collider c) => c.name is "차" or "막힌 데" or "stand" or "물건" || c.name.StartsWith("dcar");      // 상자가 겉모양이랑 많이 다른 것, 장사하는 것
+    static bool Sae(Vector3 p, Vector3 d, float l, out RaycastHit h) { int n = Physics.RaycastNonAlloc(p, d, dh, l, damKyeo, QueryTriggerInteraction.Ignore); h = default; float b = 1e9f; for (int i = 0; i < n; i++) if (dh[i].distance < b && dh[i].collider is not CharacterController && !dh[i].collider.GetComponentInParent<FolkAnim>()) { b = dh[i].distance; h = dh[i]; } return b < 1e8f; }
+    static bool Bieo(Vector3 a, Vector3 b, float r) { foreach (var c in Physics.OverlapCapsule(a, b, r, damKyeo, QueryTriggerInteraction.Ignore)) if (c is not CharacterController && !c.GetComponentInParent<FolkAnim>()) return false; return true; }
+    static bool Andwae(Collider c) => c.name is "차" or "맵 밖" or "막힌 데" or "stand" or "물건" || c.name.StartsWith("dcar");      // 상자가 겉모양이랑 많이 다른 것, 장사하는 것
 
     // f 쪽에 넘거나 올라갈 것이 있나. g는 윗모서리, n은 안쪽, h는 높이, gip은 두께
     static bool Dam_(Vector3 me, Vector3 f, float far, out Vector3 g, out Vector3 n, out float h, out float gip, out bool neom)
@@ -21,10 +22,23 @@ public partial class Ttwigi
         {
             var at = g + n * (gip + .55f); if (Sae(at + Vector3.up * .1f, Vector3.down, h + 1.5f, out var e) && e.point.y < g.y - .15f) { at.y = e.point.y; neom = Bieo(at + Vector3.up * .30f, at + Vector3.up * 1.0f, .17f) && Bieo(g + n * (gip / 2) + Vector3.up * .26f, g + n * (gip / 2) + Vector3.up * .80f, .13f); }
         }
-        if (neom) return true; var s = g + n * Mathf.Min(.26f, gip * .5f); return gip > .26f && Bieo(s + Vector3.up * .24f, s + Vector3.up * 1.05f, .15f);
+        if (neom) return true;
+        // 바로 위에 화분 같은 것이 있으면 반 미터까지 옆으로 비켜서 오름. 그리로 비키는 길도 비어 있어야 함
+        var yp = Vector3.Cross(Vector3.up, n); for (int i = 0; i < 5; i++)
+        {
+            float w = (i + 1) / 2 * .25f * (i % 2 == 0 ? 1 : -1); var e = g + yp * w; float th = gip; if (i > 0)
+            {
+                if (!Sae(e + n * .05f + Vector3.up * .3f, Vector3.down, .5f, out var q) || Mathf.Abs(q.point.y - g.y) > .06f || q.normal.y < .8f || Andwae(q.collider) || Sae(me + Vector3.up * .5f, yp * Mathf.Sign(w), Mathf.Abs(w) + .15f, out _)) continue;
+                th = .06f; for (float x = .12f; x < .6f; x += .08f) { if (!Sae(e + n * x + Vector3.up * .3f, Vector3.down, .5f, out q) || q.point.y > g.y + .24f) break; th = x; }
+            }
+            var s = e + n * Mathf.Min(.26f, th * .5f); if (th > .26f && Bieo(s + Vector3.up * .24f, s + Vector3.up * 1.05f, .15f)) { g = e; gip = th; return true; }
+        }
+        return false;
     }
     // 동네에서 평소 몸으로 걷다가 넘을 데 앞인지
     public static string DamBol(Transform t, Vector3 v) => dam && Dam_(t.position, v.magnitude > .5f ? v.normalized : t.forward, v.magnitude > .5f ? Mathf.Clamp(.36f + v.magnitude * .15f, .62f, 1.1f) : .62f, out _, out _, out float h, out _, out bool neom) && (neom || h >= .52f) ? neom ? "넘기" : "올라가기" : null;
+    // 시험에서 훑을 때. 넘으면 어디에 내려서나까지
+    public static string DamJae(Vector3 p, Vector3 f, out Vector3 to, out float h) { to = p; if (!Dam_(p, f, .9f, out var g, out var n, out h, out float gip, out bool neom) || !neom && h < .52f) return null; to = g + n * (neom ? gip + .55f : Mathf.Min(.26f, gip * .5f)); return neom ? "넘기" : "올라가기"; }
     string DamMwo(Vector3 me, Vector3 f, bool go, float v, out System.Action todo)
     {
         todo = null; if (!Dam_(me, f, go ? Mathf.Clamp(.36f + v * .15f, .62f, 1.1f) : .62f, out var g, out var n, out float h, out float gip, out bool neom)) return null;
@@ -64,7 +78,7 @@ public partial class Ttwigi
         public Vector3 g, n; public float h, gip; float u, q, tl, yaw; Vector3 h0, d; float[] v; readonly bool[] put = new bool[2], hop = new bool[2]; bool tok;
         public override void Begin()
         {
-            d = Vector3.Cross(Up1, n); yaw = T.eulerAngles.y; h0 = T.position + Up1 * HipY * t.Ki; u = TamOlla.When(Mathf.Min(.02f, HipY * t.Ki - h)); tl = h > 1.25f ? .24f + (h - 1.25f) * .2f : h > .7f ? .16f : .12f; for (int i = 0; i < 2; i++) { var l = H(i); l.bar = Vector3.zero; l.lay = 0; l.palm = Vector3.down; l.flat = n; l.rad = .004f; l.hold = .35f; l.pole = Vector3.zero; l.speed = 11; l.at = t.b[6 + 3 * i].t.position; l.w = .2f; l.Go(Hold(i), tl, -n * .05f); F(i).Off(); F(i).speed = 9; }
+            d = Vector3.Cross(Up1, n); yaw = T.eulerAngles.y; h0 = T.position + Up1 * HipY * t.Ki; u = TamOlla.When(Mathf.Min(.02f, HipY * t.Ki - h)); tl = (h > 1.25f ? .24f + (h - 1.25f) * .2f : h > .7f ? .16f : .12f) + Mathf.Abs(Vector3.Dot(g - T.position, d)) * .22f; for (int i = 0; i < 2; i++) { var l = H(i); l.bar = Vector3.zero; l.lay = 0; l.palm = Vector3.down; l.flat = n; l.rad = .004f; l.hold = .35f; l.pole = Vector3.zero; l.speed = 11; l.at = t.b[6 + 3 * i].t.position; l.w = .2f; l.Go(Hold(i), tl, -n * .05f); F(i).Off(); F(i).speed = 9; }
             Sfx.Play(t.Ear, "hwik", h > 1 ? .18f : .10f, .95f); if (h > 1) t.Puff(6);
         }
         Vector3 Hold(int i) => g + n * .045f + d * (Sd(i) * .15f); Vector3 Fore(int i) => g + n * Mathf.Min(.34f, gip * .8f) + d * (Sd(i) * .18f); Vector3 Bal(int i) => g + n * Mathf.Min(.17f, gip * .6f) + d * (Sd(i) * .11f);

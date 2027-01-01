@@ -15,9 +15,9 @@ public class Sonssi : MaskableGraphic
 
     static float Adv(char c) => c == ' ' ? .36f : (pyo.TryGetValue(c, out var q) ? q.adv : .6f) * 1.12f; public static float Neolbi(string s, float size) { Ilgi(); float w = 0; foreach (var c in s) w += Adv(c); return w * size; }
     // at은 밑줄 자리. al은 0 왼쪽, .5 가운데, 1 오른쪽
-    public void Sseo(string s, Vector2 at, float size, Color c, float al = 0)
+    public void Sseo(string s, Vector2 at, float size, Color c, float al = 0, int ssi = -1)
     {
-        float x = at.x - Neolbi(s, size) * al; int h = s.Length * 7 + (int)Mathf.Abs(at.y); float R(int n) { h = h * 1103515245 + 12345 + n; return ((h >> 16) & 1023) / 1023f; } foreach (var q in s) { if (q != ' ' && pyo.TryGetValue(q, out var p)) ja.Add(new Ja { at = new Vector2(x, at.y + (R(1) - .5f) * size * .07f), k = size / S * (.95f + .10f * R(2)), rot = (R(3) - .5f) * 7, kan = p.i * beol + (int)(R(4) * .999f * beol), c = c }); x += Adv(q) * size; }
+        float x = at.x - Neolbi(s, size) * al; int h = ssi >= 0 ? ssi : s.Length * 7 + (int)Mathf.Abs(at.y); float R(int n) { h = h * 1103515245 + 12345 + n; return ((h >> 16) & 1023) / 1023f; } foreach (var q in s) { if (q != ' ' && pyo.TryGetValue(q, out var p)) ja.Add(new Ja { at = new Vector2(x, at.y + (R(1) - .5f) * size * .07f), k = size / S * (.95f + .10f * R(2)), rot = (R(3) - .5f) * 7, kan = p.i * beol + (int)(R(4) * .999f * beol), c = c }); x += Adv(q) * size; }
         SetVerticesDirty();
     }
     // 폭에 맞춰 낱말째 줄을 바꿈. 몇 줄 썼는지 돌려줌

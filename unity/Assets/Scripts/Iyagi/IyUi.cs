@@ -43,7 +43,7 @@ public class IyUi : MonoBehaviour
     readonly Say[] says = new Say[5]; readonly List<Rect> put = new List<Rect>(); Camera cam;
     public Say Tell(Transform who, string s, int kind, float sec, string name = "", Vector3 at = default)
     {
-        Talk.Jeok("말", $"<{(who && who.GetComponentInParent<FolkAnim>() is FolkAnim f_ && f_ ? f_.name : name)}> {s}"); Say q = null; foreach (var x in says) if (x.left > 0 && x.who == who && (who || x.at == at)) q = x; if (q == null) foreach (var x in says) if (x.left <= 0 && x.show <= .01f) { q = x; break; } if (q == null) { q = says[0]; foreach (var x in says) if (x.left < q.left) q = x; } q.Set(who, at, s, kind, sec, name); return q;
+        Talk.Jeok("말", $"<{(who && who.GetComponentInParent<FolkAnim>() is FolkAnim f_ && f_ ? f_.name : name)}> {s}"); Say q = null; foreach (var x in says) if ((x.left > 0 || x.show > .01f) && x.who == who && (who || x.at == at)) q = x; if (q == null) foreach (var x in says) if (x.left <= 0 && x.show <= .01f) { q = x; break; } if (q == null) { q = says[0]; foreach (var x in says) if (x.left < q.left) q = x; } q.Set(who, at, s, kind, sec, name); return q;
     }
     public void Hush(float keep = 0) { foreach (var q in says) q.left = Mathf.Min(q.left, keep); }
     public void Butjap() { foreach (var q in says) if (q.left > 0) q.left = Mathf.Max(q.left, .25f); }      // 눌러서 넘기기일 때 떠 있는 말을 안 지움

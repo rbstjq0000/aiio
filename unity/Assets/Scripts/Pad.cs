@@ -10,13 +10,15 @@ public static class Pad
     // 글쇠를 직접 봐야 할 때도 Keyboard.current 말고 이걸로. 멈춤 창이 떠 있으면 비어 있음
     public static Mouse Ms => mute ? null : Mouse.current; public static Keyboard Kb => mute ? null : Keyboard.current; public static Gamepad Gm => mute ? null : Gamepad.current;
     // 누가 지금 마우스로 손을 움직이는 중인지, 누가 Esc를 기다리는 중인지. 물어볼 때마다 적어 둠
-    static int used = -9, asked = -9; public static bool Busy => Time.frameCount - used < 2; public static bool Asked => Time.frameCount - asked < 2;
+    static int used = -9, asked = -9; public static bool Busy { get { if (jab) { var m = M; if (m != null && m.leftButton.isPressed) jabT = Real.Now + .1f; else if (Real.Now > jabT) jab = false; } return jab || Time.frameCount - used < 2; } }
+    static bool jab; static float jabT;      // 단추를 누른 채 손짓을 했으면 뗄 때까지(조금 더) 손 것. 던지고 남은 움직임에 시점이 확 돌아가던 것
+    public static bool Asked => Time.frameCount - asked < 2;
     // 손을 쓰는 중에 잠깐 둘러보기. 그동안 손은 멈춤
     public static bool Peek { get { var m = M; var k = B; return m != null && m.middleButton.isPressed || k != null && k.leftAltKey.isPressed; } }
     // 마우스가 주는 값은 윈도우 포인터 속도를 안 거친 날것이라, 사람마다 바탕화면에서 쓰던 빠르기랑 다르게 느껴짐. 그래서 윈도우 설정을 읽어서 곱함. 손은 그 화살표의 8할
     static float win = -1; static float Win { get { if (win < 0) { win = 1; if (Boot.Test) win = 1.25f; else try { int v = 10; if (SystemParametersInfo(0x70, 0, ref v, 0)) win = v <= 2 ? v / 32f : v <= 10 ? (v - 2) / 8f : 1 + (v - 10) / 4f; } catch { } } return win; } }
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SystemParametersInfo(uint a, uint b, ref int c, uint d);
-    static Vector2 Slide() { used = Time.frameCount; var m = M; return m == null || Peek ? Vector2.zero : m.delta.ReadValue() * (.00040f * .8f * Win * hand); }
+    static Vector2 Slide() { used = Time.frameCount; var m = M; if (m != null && m.leftButton.isPressed) { jab = true; jabT = Real.Now + .1f; } return m == null || Peek ? Vector2.zero : m.delta.ReadValue() * (.00040f * .8f * Win * hand); }
     // 둘러본 만큼(도). x는 오른쪽, y는 아래
     public static Vector2 Look(float dt) { var m = M; var v = LookStick(dt); if (m != null && (Cursor.lockState == CursorLockMode.Locked || Boot.Test)) { var q = m.delta.ReadValue(); v += new Vector2(q.x, -q.y * .85f) * (.052f * Win * look); } if (flip) v.y = -v.y; return v; }
     public static Vector2 LookStick(float dt) { var g = P; if (g == null) return Vector2.zero; var v = g.rightStick.ReadValue(); return new Vector2(v.x * 150, -v.y * 95) * (dt * look); }

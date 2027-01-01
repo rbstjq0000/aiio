@@ -82,6 +82,12 @@ public partial class Iyagi
         if (!nul || sonGong == null && (o == null || Jageun(o))) return; if (!dnNul) { dnNul = true; dnNulT = 0; dnHw.Clear(); } dnNulT += dt; if (!dnHw.Step(Pad.Stroke(), Vector2.up, dt)) return; float pw = dnHw.power, sd = dnHw.side; dnNul = false; dnNulT = -9; var f = Quaternion.Euler(0, boy.cam.yaw + sd * 34, 0) * Vector3.forward;
         if (Jikjeop) DnBom(false); if (sonGong != null && ga_ > 0) StartCoroutine(DnNaeryeo(me, sonGong, f, pw)); else if (sonGong != null) { float up = Mathf.Lerp(16, 30, pw) - Mathf.Clamp(boy.cam.pitch - 17, -14, 25) * .7f; StartCoroutine(DnDeonjim(me, sonGong, (f * Mathf.Cos(up * .01745f) + Vector3.up * Mathf.Sin(up * .01745f)) * Mathf.Lerp(3.5f, 12, pw))); } else { float up = 5 + 24 * pw * pw; StartCoroutine(DnChaneun(me, o, (f * Mathf.Cos(up * .01745f) + Vector3.up * Mathf.Sin(up * .01745f)) * Mathf.Lerp(3.2f, 13.5f, pw))); }
     }
+    // 가게나 기계를 만지기 시작하면 손부터 비움. 내 작은 장난감은 주머니로, 공은 발 뒤에. 안 그러면 든 공이 상자를 가리고 손이 겹침. 심부름 쟁반은 그대로
+    public static void DnSonbiugi()
+    {
+        var i = one; var o = i ? i.sonGong : null; if (o == null || i.SimJung || o.won > 0) return; if (o.m.k >= 0 && o.m.juin == "나") { i.DnNeoki(); return; }
+        var p = me.transform.position; var d = -me.transform.forward; foreach (float a in new[] { 0f, 55, -55, 100, -100 }) { var q = Quaternion.Euler(0, a, 0) * -me.transform.forward; if (Gil.Open(p + q * .45f)) { d = q; break; } } i.DnNoha(o, p + d * .40f + Vector3.up * (Ban(o) + .06f), Vector3.zero); o.chan = null;
+    }
     string dnHint = ""; void Sibeom_(string s) { }
     void DnBatgi(Baeu b, Gong1 o) { DnDeum(b, o); o.ws = 1; Sfx.Play(b.ear, "chak", .35f, .9f); if (b.jit) b.jit.Bump(-b.transform.forward, .35f); }
     // 도로 주머니에. 큰 고무공이랑 우유갑은 주머니에 안 들어감
@@ -92,13 +98,17 @@ public partial class Iyagi
     // ── 매 장 ──
     void DnGong(float dt)
     {
-        if (gol.Count > 0) ChGolT(dt); gpan.Step(dt); if (!black && !game && gpan.bak.Count > 0) foreach (var (bg, bk, bp, bv) in gpan.bak) DnBak(bg, bk, bp, bv); gpan.Geurim(); foreach (var q in gongDa) ChKkoriT(q); MulGori(dt); DnBoda(dt); for (int i = gongDa.Count - 1; i >= 0; i--) { var o = gongDa[i]; o.chaT += dt; if (o.deun || o.g == null) { DnDeul(o, dt); continue; } if (o.nal && o.g.ttang && o.chaT > .5f) o.nal = false; if (!black && !game) DnBaneung(o, dt); }
+        if (gol.Count > 0) ChGolT(dt); gpan.Step(dt); if (!black && !game && gpan.bak.Count > 0) foreach (var (bg, bk, bp, bv) in gpan.bak) DnBak(bg, bk, bp, bv); gpan.Geurim(); foreach (var q in gongDa) ChKkoriT(q); MulGori(dt); DnBoda(dt); for (int i = gongDa.Count - 1; i >= 0; i--) { var o = gongDa[i]; o.chaT += dt; if (o.deun || o.g == null) { if (o.deun && o.deun != me && o.m.juin == "나" && o.won <= 0) boy.talk.Pyo(o.deun.transform.position + Vector3.up * 1.78f, "내 것"); DnDeul(o, dt); continue; } if (o.nal && o.g.ttang && o.chaT > .5f) o.nal = false; if (!black && !game) DnBaneung(o, dt); }
     }
     // 굴러가던 것이 내 몸에 부딪힘. 남이 굴리던 것이면 그 순간부터 내가 굴림(안 그러면 몸으로 막은 공이 도로 지나감). 세게 맞으면 움찔, 대포알이면 벌렁
     void DnBak(GongPan.Gong g, float kk, Vector3 at, Vector3 v)
     {
         var o = gongDa.Find(q => q.g == g); if (o == null || o.deun || o == mol || o.chan == me && o.chaT < .5f) return; var d = at - me.transform.position; float h = d.y; d.y = 0; if (h < -.1f || h > 1.45f || d.magnitude > .17f + Mathf.Max(Ban(o), .03f) + .09f || Vector3.Dot(v, d) > 0) return;
-        if (MulBo_ && o.m.jansu != Jeonseon.Na) { MulNota(o); o.jabT = .7f; } float s = v.magnitude; bool keun = Du(o); if (kk < 3 || s < (keun ? 4.5f : 7)) return; var mil = -d.normalized; SimKkwang(mil, keun ? .17f : .06f); Sfx.Play(o.ear, keun ? "teok" : "tok", .6f, keun ? 1.15f : 1.5f); if (me.jit) me.jit.Bump(mil, keun ? Mathf.Clamp(s * .1f, .4f, 1.3f) : .2f);
+        if (MulBo_ && o.m.jansu != Jeonseon.Na) { MulNota(o); o.jabT = .7f; } float s = v.magnitude; bool keun = Du(o);
+#if MAKCHA_TEST
+        if (nanOn) Note($"몸에 닿음 {o.g.j.n} 빠르기 {s:0.0} 세기 {kk:0.0} 높이 {h:0.00}");
+#endif
+        if (kk < 3 || s < (keun ? 4.5f : 7)) return; var mil = -d.normalized; SimKkwang(mil, keun ? .17f : .06f); Sfx.Play(o.ear, keun ? "teok" : "tok", .6f, keun ? 1.15f : 1.5f); if (me.jit) me.jit.Bump(mil, keun ? Mathf.Clamp(s * .1f, .4f, 1.3f) : .2f);
         if (dnGo || !free || Jikjeop || !keun) { NamEol(3, .8f); return; } if (s > 11 && h > .2f) StartCoroutine(DnBeolleong(mil)); else { me.jit?.Play("움찔"); NamEol(3, 1); }
     }
     IEnumerator DnBeolleong(Vector3 mil) { dnGo = true; boy.walk.busy = true; me.folk.speed = 0; ChNoa(); if (sonGong != null) DnNoha(sonGong, sonGong.t.position, mil); yield return ChNeom(me, mil); if (!me) yield break; boy.walk.busy = false; dnGo = false; }

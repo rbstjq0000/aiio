@@ -204,7 +204,8 @@ public partial class Iyagi : MonoBehaviour
         if (fresh || !boy) yield break; if (!cut && !black) { while (pc < lines.Length && !lines[pc].StartsWith("@밝게") && !lines[pc].StartsWith("==")) pc++; if (pc < lines.Length && lines[pc].StartsWith("@밝게")) pc++; yield break; }
         if (!black) yield return Fade(true, .25f); gat = true;
     }
-    bool known; Vector3 goal; Baeu leader; float Here_ => me ? me.transform.position.y : 0;
+    bool known; Vector3 goal; Baeu leader; float? dnHere; float Here_ => dnHere ?? (me ? me.transform.position.y : 0);      // dnHere는 동네 장소를 여는 동안만. 계단에 선 채로 들어오면 자리들이 다 계단 높이로 잡히던 것
+   
 
     IEnumerator Slate(string s) { ui.Line("", s, 2.6f, true); yield return Wait(2.6f, true); }
     float dated = -9, momed = -9; IEnumerator Fade(bool on, float sec)      // momed: 까만 동안 시킨 자세가 다 잡힌 다음에 밝아짐
@@ -288,7 +289,11 @@ public partial class Iyagi : MonoBehaviour
     bool Ne(bool near, bool around = false) { around |= near; if (around != only && !gil) { only = around; boy.things = around ? Eopseum : kept.ToArray(); } return near && Bin; }
     public void Lock() { if (!boy) { free = false; var t = FindAnyObjectByType<Toucher>(); if (t) t.walk.busy = true; return; }      // 아직 장면을 안 열었을 때. 뒤에 깔린 장면이 E를 받아 가면 안 됨
         if (Meok.one && Meok.one.Busy) Meok.one.Stop(); if (Loose.held) Loose.held.Fall(); free = false; boy.walk.busy = true; if (Jikjeop) me.tt.hold = true; else boy.GetComponent<CharacterController>().enabled = false; boy.talk.Hint(); ui.Keys(); }
-    public void Free() { if (!boy) return; bool was = free; free = true; if (Jikjeop) { me.tt.hold = false; me.Look((Baeu)null); eye.Free(me.transform.eulerAngles.y); return; } me.Halt(); me.Look((Baeu)null); me.Rise(); var act = me.act; if (act) act.Off(); boy.GetComponent<CharacterController>().enabled = true; boy.walk.busy = false; boy.things = kept.ToArray(); only = false; if (!was || eye.Shooting) eye.Free(me.transform.eulerAngles.y); }
+    public void Free() { if (!boy) return; bool was = free; free = true; if (Jikjeop) { me.tt.hold = false; me.Look((Baeu)null); eye.Free(me.transform.eulerAngles.y); return; } me.Halt(); me.Look((Baeu)null); me.Rise(); var act = me.act; if (act) act.Off(); boy.GetComponent<CharacterController>().enabled = true; boy.walk.busy = false; boy.things = kept.ToArray(); only = false;
+#if EOL
+        if (dong && !eye.Shooting) { boy.cam.locked = boy.cam.shooting = boy.cam.still = false; return; }      // 동네에서는 둘러보던 쪽을 그대로 둠. 툭 치거나 손뼉 칠 때마다 등 뒤로 휙 돌아가던 것
+#endif
+        if (!was || eye.Shooting) eye.Free(me.transform.eulerAngles.y); }
 
     // 내가 거기까지 갈 때까지
     IEnumerator Reach(Vector3 to, float r, bool mark)

@@ -20,6 +20,7 @@ public static class Buditchim
         Physics.SyncTransforms();
         // 걸어 다니는 데. 길목이랑 사람 자리를 다 담고 조금 넉넉하게
         var teul = new Bounds(new Vector3(0, 0, nori ? 0 : 3), new Vector3(20, 9, 18)); if (!nori) foreach (var r in Object.FindObjectsByType<Road>(FindObjectsSortMode.None)) if (r.gameObject.activeInHierarchy) teul.Encapsulate(new Bounds(r.transform.position, new Vector3(5, 5, 5))); if (n == "Sangga") { teul.Encapsulate(new Bounds(new Vector3(0, 0, 26.6f), new Vector3(32, 6, 25.5f))); teul.Encapsulate(new Bounds(new Vector3(-15, 0, -5), new Vector3(66, 6, 15))); } if (n == "Dan") teul.Encapsulate(new Bounds(new Vector3(-10, 0, 6), new Vector3(16, 6, 14)));
+        var cheon = n == "Sangga" ? new Bounds(new Vector3(7.475f, 3.2f, 29.2f), new Vector3(.37f, 1.3f, 7.6f)) : default;      // 널어 둔 빨래. 몸도 공도 지나감
         var jari = new Dictionary<Vector3Int, int>(); var vs = new List<Vector3>(); var ts = new List<int>(); var seen = new HashSet<(int, int, int)>(); int all = 0, mo = 0; var keun = new List<(string, int)>();
         foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
         {
@@ -29,7 +30,7 @@ public static class Buditchim
             {
                 if (m.GetTopology(s) != MeshTopology.Triangles || s < ms.Length && ms[s] && (ms[s].renderQueue > 2450 || ms[s].IsKeywordEnabled("_ALPHATEST_ON"))) continue; var tr = m.GetTriangles(s); for (int i = 0; i < tr.Length; i += 3)
                 {
-                    Vector3 a = v[tr[i]], b = v[tr[i + (gi ? 2 : 1)]], c = v[tr[i + (gi ? 1 : 2)]]; all++; var mid = (a + b + c) / 3; if (Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > Nopi || !teul.Contains(new Vector3(mid.x, 0, mid.z)) || Mathf.Max(a.y, Mathf.Max(b.y, c.y)) < .012f) continue; var nm = Vector3.Cross(b - a, c - a); if (nm.y > nm.magnitude * .985f && Ttang(mid)) continue;
+                    Vector3 a = v[tr[i]], b = v[tr[i + (gi ? 2 : 1)]], c = v[tr[i + (gi ? 1 : 2)]]; all++; var mid = (a + b + c) / 3; if (Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > Nopi || !teul.Contains(new Vector3(mid.x, 0, mid.z)) || Mathf.Max(a.y, Mathf.Max(b.y, c.y)) < .012f || cheon.Contains(mid)) continue; var nm = Vector3.Cross(b - a, c - a); if (nm.y > nm.magnitude * .985f && Ttang(mid)) continue;
                     Vector3 Snap(Vector3 p) => (Vector3)Vector3Int.RoundToInt(p / kan) * kan; int A = Jari(Snap(a)), B = Jari(Snap(b)), C = Jari(Snap(c)); if (A == B || B == C || A == C || !seen.Add(Cha(A, B, C))) continue; ts.Add(A); ts.Add(B); ts.Add(C);
                 }
             }

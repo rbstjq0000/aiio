@@ -10,7 +10,7 @@ public static class Sfx
     static float ppigeok = -1;
     public static void Play(AudioSource a, string name, float vol = 1, float pitch = 1)
     {
-        if (!a) return; if (name == "creak") { if (Time.unscaledTime - ppigeok < .15f) return; ppigeok = Time.unscaledTime; }      // 그네를 미리 흔들어 놓을 때 삐걱 소리가 한꺼번에 나던 것
+        if (!a || !a.isActiveAndEnabled) return; if (name == "creak") { if (Time.unscaledTime - ppigeok < .15f) return; ppigeok = Time.unscaledTime; }      // 그네를 미리 흔들어 놓을 때 삐걱 소리가 한꺼번에 나던 것
         var c = name == "clap" ? Nae() : name == "coin" ? Jin(name) : null; if (!c) c = Take(Who(a), name); if (!c) c = Jin(name); if (!c && (!made.TryGetValue(name, out c) || !c)) made[name] = c = Make(name);
         heard?.Invoke(Who(a), name, c.name); nan?.Invoke(name, vol); a.pitch = pitch; a.PlayOneShot(c, vol);
     }
@@ -64,7 +64,7 @@ public static class Sfx
     // 물건마다 제 소리를 그 자리에서 만들 때
     public static AudioClip New(string n, float sec, System.Func<float, System.Random, float> f) { if (!made.TryGetValue(n, out var c) || !c) made[n] = c = Fill(n, sec, f); return c; }
     public static System.Action<string, float> nan;      // 시험 때만. 난 소리 이름이랑 크기
-    public static void Play(AudioSource a, AudioClip c, float vol = 1, float pitch = 1) { if (!a) return; nan?.Invoke(c ? c.name : "없음", vol); a.pitch = pitch; a.PlayOneShot(c, vol); }
+    public static void Play(AudioSource a, AudioClip c, float vol = 1, float pitch = 1) { if (!a || !a.isActiveAndEnabled) return; nan?.Invoke(c ? c.name : "없음", vol); a.pitch = pitch; a.PlayOneShot(c, vol); }
 
     static AudioClip Fill(string n, float sec, System.Func<float, System.Random, float> f)
     {

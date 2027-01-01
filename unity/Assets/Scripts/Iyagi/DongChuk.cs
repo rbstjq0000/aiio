@@ -14,16 +14,22 @@ public partial class Iyagi
     static readonly Gisul[] Gisul_ = { null,
         new Gisul { i = 1, n = "독수리 슛", oe = "독수리~ 슛!", k = "SSW", s = new Color(1f, .74f, .22f) }, new Gisul { i = 2, n = "바나나 슛", oe = "바나나~ 슛!", k = "AAD", k2 = "DDA", s = new Color(1f, .93f, .30f) },
         new Gisul { i = 3, n = "지렁이 슛", oe = "지렁이~ 슛!", k = "ADA", k2 = "DAD", s = new Color(1f, .56f, .62f) }, new Gisul { i = 4, n = "대포 슛", oe = "대포~ 슛!", k = "WWW", s = new Color(1f, .42f, .20f) } };
-    float chCamT; int chJjok = 1;      // 바나나가 휘는 쪽
+    float chCamT, chNeol; int chJjok = 1;      // 바나나가 휘는 쪽
 
     bool ChMu(Gong1 o) => o != null && o.g != null && o.g.b && !o.deun && Du(o);
     Gong1 ChGakka(float r, float h = .55f) { Gong1 o = null; var p = me.transform.position; foreach (var q in gongDa) { if (!ChMu(q) || ChHaneun && !TteHaneun && q == ChHanGong()) continue; var d = q.g.P - p; if (d.y > h || d.y < -.3f) continue; d.y = 0; if (d.magnitude < r) { r = d.magnitude; o = q; } } return o; }
     Baeu ChJuin(Gong1 o) { var b = NamB(o.m.jansu); return b && Ground(b.transform.position - o.g.P).magnitude < .75f ? b : null; }
 
+    // 공을 몰 땐 앞이랑 옆을 더 보여 줌. 벽 앞이라 카메라가 바짝 붙었으면 내가 화면 밖으로 밀려나니 그만큼 도로 가운데로
+    void ChKam(FollowCam c, float e, float dt)
+    {
+        var h = me.transform.position + Vector3.up * 1.2f; var o = Quaternion.Euler(0, c.yaw, 0) * new Vector3(.50f, 0, .55f); float L = o.magnitude, to = 1, far = Mathf.Min(3.2f, c.dist); if (e > 0) { to = Mathf.Clamp01((c.Jari(h, o / L, L + .1f) - .1f) / L); var back = Quaternion.Euler(c.pitch, c.yaw, 0) * Vector3.back; h.y += .07f; while (to > .05f && c.Jari(h + o * to, back, far) < far - .05f) to -= .2f; to = Mathf.Max(0, to); }
+        chNeol = Mathf.MoveTowards(chNeol, to, dt * (to < chNeol ? 5 : 1.2f)); e *= Mathf.SmoothStep(0, 1, chNeol); c.aim = new Vector3(0, 1.05f + .22f * e, 0) + o * e;
+    }
     // 매 장. 공을 몰거나 뺏는 중이면 true라서 줍기랑 던지기 글씨가 안 뜸
     bool ChukGori(float dt)
     {
-        ChKeys(); { var c = boy.cam; chCamT = Mathf.MoveTowards(chCamT, mol != null ? 1 : 0, dt * (mol != null ? 1.6f : .8f)); float e = Mathf.SmoothStep(0, 1, chCamT); c.aim = new Vector3(0, 1.05f + .22f * e, 0) + Quaternion.Euler(0, c.yaw, 0) * new Vector3(.50f * e, 0, .55f * e); if (chCamT > 0) c.pitch = Mathf.Max(c.pitch, Mathf.Lerp(c.pitch, 21, e * .08f)); } chSik -= dt; chMuT -= dt; var p = me.transform.position; var v = boy.walk.vel;
+        ChKeys(); { var c = boy.cam; chCamT = Mathf.MoveTowards(chCamT, mol != null ? 1 : 0, dt * (mol != null ? 1.6f : .8f)); float e = Mathf.SmoothStep(0, 1, chCamT); ChKam(c, e, dt); if (chCamT > 0) c.pitch = Mathf.Max(c.pitch, Mathf.Lerp(c.pitch, 21, e * .08f)); } chSik -= dt; chMuT -= dt; var p = me.transform.position; var v = boy.walk.vel;
         if (sonGong != null || !Bin) { ChNoa(); return false; }
         if (mol == null)
         {
@@ -70,7 +76,7 @@ public partial class Iyagi
         if (mol == null) { chNul = false; if (oreun && chSik <= 0 && ChGakka(2.1f) is var n && n != null && (v_(n.g.P - me.transform.position) is var nd && Vector3.Angle(nd, me.transform.forward) < 75)) { StartCoroutine(ChBal(n)); return true; } return false; }
         ChAnnae(); if (Pad.Use && !(ChHaneun && TteHaneun)) { var q = mol; ChNoa(); StartCoroutine(DnJup(me, q)); return true; }
         if (oreun) { ChSijak(mol, .42f, false, 0, 0, true); return true; }
-        if (nul) { if (!chNul) { chNul = true; chNulT = 0; chHw.Clear(); chGil.Clear(); } chNulT += dt; chGil.Add((Time.time, Pad.Stroke())); while (chGil.Count > 0 && Time.time - chGil[0].t > .22f) chGil.RemoveAt(0); if (chNulT > 0 && chHw.Step(Pad.Stroke(), Vector2.up, dt)) { float pw = chHw.power, sd = chHw.side; chNulT = -9; ChSijak(mol, pw, false, sd, ChHwim()); } return true; }
+        if (nul) { if (!chNul) { chNul = true; chNulT = 0; chHw.Clear(); chGil.Clear(); } chNulT += dt; var st_ = Pad.Stroke(); chGil.Add((Time.time, st_)); while (chGil.Count > 0 && Time.time - chGil[0].t > .22f) chGil.RemoveAt(0); if (chNulT > 0 && chHw.Step(st_, Vector2.up, dt)) { float pw = chHw.power, sd = chHw.side; chNulT = -9; ChSijak(mol, pw, false, sd, ChHwim()); } return true; }
         if (chNul) { chNul = false; if (chNulT > 0 && chNulT < .25f) ChSijak(mol, 0, true, 0, 0); } return true;
     }
     // 그은 길이 휜 만큼. 앞 반이랑 뒤 반 방향 차이

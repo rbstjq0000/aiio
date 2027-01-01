@@ -47,6 +47,8 @@ public class FollowCam : MonoBehaviour
     static readonly RaycastHit[] hits = new RaycastHit[24]; public static readonly System.Collections.Generic.List<Bounds> gari = new System.Collections.Generic.List<Bounds>();      // 매달린 봉지처럼 몸은 지나가도 카메라는 그 앞에서 멈출 것
     public static System.Func<Vector3, bool> tight;      // 카메라 코앞에 뭐가 있나. 기구를 타는 동안 나무 기둥이 화면을 덮으면 조금 다가감
     public static System.Func<Vector3, Vector3, float, float> thin;      // 천막이나 나뭇잎처럼 안 부딪히는 것 앞에서 멈출 거리. 이야기에서 씀
+    // 그 자리에서 뒤로 얼마나 물러날 수 있나
+    public float Jari(Vector3 from, Vector3 back, float far) { float w = Clear(from, back, far); return thin != null ? Mathf.Min(w, thin(from, back, w)) : w; }
     float Clear(Vector3 from, Vector3 back, float far, float fat = .16f)
     {
         int n = Physics.SphereCastNonAlloc(from, fat, back, hits, far, walls, QueryTriggerInteraction.Ignore); float o = far, man = far;
