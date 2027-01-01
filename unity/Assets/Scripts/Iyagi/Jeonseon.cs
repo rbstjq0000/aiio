@@ -12,7 +12,7 @@ using UnityEngine;
 // 방장은 손님끼리 보내는 것도 받아서 넘겨줌. 온 것은 본줄기에서 Doligi를 부를 때 한꺼번에 처리하니 받는 함수에서 유니티 것을 마음대로 써도 됨
 public static class Jeonseon
 {
-    public const int Pan = 4, Mun = 47213, Maks = 8;      // Pan은 주고받는 꼴이 바뀔 때마다 올림. 다르면 못 들어감
+    public const int Pan = 5, Mun = 47213, Maks = 8;      // Pan은 주고받는 꼴이 바뀔 때마다 올림. 다르면 못 들어감
     public static int Na = -1; public static bool Itda => Na >= 0; public static bool Bang => Na == 0; public static string Wae = "";      // 내 번호. 안 이어졌으면 -1. Wae는 끊긴 까닭
     public static readonly Dictionary<byte, Action<int, BinaryReader>> Deutgi = new Dictionary<byte, Action<int, BinaryReader>>();      // (보낸 사람 번호, 내용)
     public static event Action<int> Wasseo, Gasseo; public static event Action Kkeunkim;      // 누가 들어옴, 나감, 방장이 나가서 방이 없어짐
@@ -20,23 +20,26 @@ public static class Jeonseon
     const byte Annyeong = 1, Beonho = 2, On = 3, Gan = 4;
 
     class Jul { public TcpClient c; public NetworkStream s; public int id = -1; public volatile bool dead; public readonly BlockingCollection<byte[]> na = new BlockingCollection<byte[]>(4096); }
-    struct Pyeonji { public Jul j; public byte[] b; }      // b가 비면 그 줄이 끊긴 것
+    struct Pyeonji { public Jul j; public byte[] b; public bool neom; }      // b가 비면 그 줄이 끊긴 것. neom은 읽는 줄기에서 벌써 넘긴 것
+    // 몸 편지(Mom)는 제일 많고 늦으면 바로 티가 나서, 방장 화면이 멈춰 있어도 가게 읽는 줄기에서 바로 넘김. 같은 장소에 있는 사람한테만
+    public const byte Mom = 10; static volatile Jul[] julBok = new Jul[0]; static readonly byte[] got = new byte[128]; public static void Jari(int id, byte g) { if (id >= 0 && id < got.Length) got[id] = g; } static bool Gat(int a, int b) => got[a] != 0 && got[a] == got[b];
     static TcpListener gwi; static readonly List<Jul> jul = new List<Jul>(); static readonly ConcurrentQueue<Pyeonji> ham = new ConcurrentQueue<Pyeonji>(); static readonly ConcurrentQueue<TcpClient> mun = new ConcurrentQueue<TcpClient>(); static int hoe;
 
     // 방이 없으면 내가 열고, 있으면 들어감. 몇 초 걸릴 수 있어서 코루틴. 끝나고 Itda를 볼 것
+    public static int munSi;      // 시험 여러 벌을 한꺼번에 돌릴 때만. 0이면 늘 쓰는 문
     public static System.Collections.IEnumerator Deureoga(int port = Mun)
     {
-        Kkeunki(); Wae = ""; int my = hoe;
+        Kkeunki(); Wae = ""; int my = hoe; if (munSi > 0) port = munSi;
         try { var g = new TcpListener(IPAddress.Loopback, port) { ExclusiveAddressUse = true }; g.Start(); gwi = g; Na = 0; new Thread(() => { try { while (true) { var c = g.AcceptTcpClient(); mun.Enqueue(c); } } catch { } }) { IsBackground = true }.Start(); yield break; } catch (SocketException) { }
         var t = new TcpClient(); var e = t.BeginConnect(IPAddress.Loopback, port, null, null); float to = Time.realtimeSinceStartup + 4; while (!e.IsCompleted && Time.realtimeSinceStartup < to) yield return null; bool ok = false; try { if (e.IsCompleted) { t.EndConnect(e); ok = true; } } catch { } if (!ok || my != hoe) { t.Close(); Wae = "방에 못 들어감"; yield break; }
         var j = Itgi(t); j.id = 0; Sseo(j, Ssa(-1, 0, Annyeong, w => w.Write(Pan))); to = Time.realtimeSinceStartup + 5; while (Na < 0 && !j.dead && Time.realtimeSinceStartup < to) { Doligi(); yield return null; } if (Na < 0) { var w = Wae; Kkeunki(); Wae = w == "" ? "방에 못 들어감" : w; }
     }
-    public static void Kkeunki() { hoe++; try { gwi?.Stop(); } catch { } gwi = null; foreach (var j in jul) Datgi(j); jul.Clear(); while (ham.TryDequeue(out _)) { } while (mun.TryDequeue(out var c)) c.Close(); Saram.Clear(); Na = -1; }
+    public static void Kkeunki() { hoe++; julBok = new Jul[0]; Array.Clear(got, 0, got.Length); try { gwi?.Stop(); } catch { } gwi = null; foreach (var j in jul) Datgi(j); jul.Clear(); while (ham.TryDequeue(out _)) { } while (mun.TryDequeue(out var c)) c.Close(); Saram.Clear(); Na = -1; }
 
     // 보내기. to가 -1이면 모두, 아니면 그 사람만
     public static void Bonae(byte jong, Action<BinaryWriter> sseugi = null, int to = -1)
     {
-        if (!Itda || to == Na) return; var b = Ssa(Na, to, jong, sseugi); if (!Bang) { if (jul.Count > 0) Sseo(jul[0], b); return; } foreach (var j in jul) if (j.id > 0 && (to < 0 || j.id == to)) Sseo(j, b);
+        if (!Itda || to == Na) return; var b = Ssa(Na, to, jong, sseugi); if (!Bang) { if (jul.Count > 0) Sseo(jul[0], b); return; } foreach (var j in jul) if (j.id > 0 && (to < 0 || j.id == to) && (jong != Mom || Gat(0, j.id))) Sseo(j, b);
     }
 
     // 매 장 한 번. 온 편지를 차례로 처리
@@ -50,7 +53,7 @@ public static class Jeonseon
             try
             {
                 if (jong < 10) { Injeong(p.j, from, jong, r); continue; }
-                if (from < 0) continue; if (Bang && to != 0) { p.b[0] = (byte)(sbyte)from; foreach (var q in jul) if (q != p.j && q.id > 0 && (to < 0 || q.id == to)) Sseo(q, p.b); if (to > 0) continue; }
+                if (from < 0) continue; if (Bang && to != 0 && !p.neom) { p.b[0] = (byte)(sbyte)from; foreach (var q in jul) if (q != p.j && q.id > 0 && (to < 0 || q.id == to)) Sseo(q, p.b); if (to > 0) continue; }
                 if (Deutgi.TryGetValue(jong, out var f)) f(from, r);
             }
             catch (Exception e) { Debug.LogException(e); }
@@ -65,15 +68,15 @@ public static class Jeonseon
     }
     static void Kkeunheo(Jul j)
     {
-        Datgi(j); jul.Remove(j); if (!Bang) { bool was = Na >= 0; if (Wae == "") Wae = "방장이 나감"; Saram.Clear(); Na = -1; if (was) Kkeunkim?.Invoke(); return; }
-        if (j.id > 0 && Saram.Remove(j.id)) { foreach (var q in jul) if (q.id > 0) Sseo(q, Ssa(0, q.id, Gan, w => w.Write((byte)j.id))); Gasseo?.Invoke(j.id); }
+        Datgi(j); jul.Remove(j); julBok = jul.ToArray(); if (!Bang) { bool was = Na >= 0; if (Wae == "") Wae = "방장이 나감"; Saram.Clear(); Na = -1; if (was) Kkeunkim?.Invoke(); return; }
+        if (j.id > 0 && Saram.Remove(j.id)) { got[j.id] = 0; foreach (var q in jul) if (q.id > 0) Sseo(q, Ssa(0, q.id, Gan, w => w.Write((byte)j.id))); Gasseo?.Invoke(j.id); }
     }
 
     // ── 줄 하나 ── 앞 네 자리는 길이. 읽는 손, 쓰는 손을 따로 둬서 본줄기가 안 멈춤
     static Jul Itgi(TcpClient c)
     {
-        c.NoDelay = true; var j = new Jul { c = c, s = c.GetStream() }; jul.Add(j);
-        new Thread(() => { var h = new byte[4]; try { while (true) { Ilgi(j.s, h, 4); int n = BitConverter.ToInt32(h, 0); if (n < 3 || n > 1 << 20) break; var b = new byte[n]; Ilgi(j.s, b, n); ham.Enqueue(new Pyeonji { j = j, b = b }); } } catch { } j.dead = true; ham.Enqueue(new Pyeonji { j = j }); }) { IsBackground = true }.Start();
+        c.NoDelay = true; var j = new Jul { c = c, s = c.GetStream() }; jul.Add(j); julBok = jul.ToArray();
+        new Thread(() => { var h = new byte[4]; try { while (true) { Ilgi(j.s, h, 4); int n = BitConverter.ToInt32(h, 0); if (n < 3 || n > 1 << 20) break; var b = new byte[n]; Ilgi(j.s, b, n); bool neom = j.id > 0 && b[2] == Mom && b[1] == 255; if (neom) { b[0] = (byte)j.id; foreach (var q in julBok) if (q != j && q.id > 0 && Gat(j.id, q.id)) Sseo(q, b); if (!Gat(0, j.id)) continue; } ham.Enqueue(new Pyeonji { j = j, b = b, neom = neom }); } } catch { } j.dead = true; ham.Enqueue(new Pyeonji { j = j }); }) { IsBackground = true }.Start();
         new Thread(() => { try { foreach (var b in j.na.GetConsumingEnumerable()) { j.s.Write(BitConverter.GetBytes(b.Length), 0, 4); j.s.Write(b, 0, b.Length); } } catch { } try { j.c.Close(); } catch { } }) { IsBackground = true }.Start(); return j;
     }
     static void Ilgi(Stream s, byte[] b, int n) { for (int i = 0; i < n;) { int k = s.Read(b, i, n - i); if (k <= 0) throw new EndOfStreamException(); i += k; } }

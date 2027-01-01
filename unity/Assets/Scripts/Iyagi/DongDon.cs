@@ -12,10 +12,11 @@ public partial class Iyagi
     static readonly List<Don1> donDa = new List<Don1>(); static readonly Dictionary<string, (int byeong, int pa)> DonMyeot = new Dictionary<string, (int, int)> { { "Sangga", (6, 0) }, { "Dan", (4, 0) }, { "Nol", (1, 3) }, { "Un", (2, 4) } };
     static void DonGeolgi()
     {
-        Jeonseon.Deutgi[49] = (from, r) => { var s = r.ReadString(); int i = r.ReadByte(), k = r.ReadByte(), beon = r.ReadInt32(); var p = r.V3(); float t = r.ReadSingle(); if (!dong) return; var d = donDa.Find(q => q.s == s && q.i == i); if (d == null) donDa.Add(d = new Don1 { s = s, i = i, beon = -1 }); if (beon < d.beon || beon == d.beon && from >= d.id) return; d.kind = k; d.beon = beon; d.id = from; d.p = p; d.t = t; DonChiwo(d); };
+        Jeonseon.Deutgi[49] = (from, r) => { var s = r.ReadString(); int i = r.ReadByte(), k = r.ReadByte(), beon = r.ReadInt32(); var p = r.V3(); float t = r.ReadSingle(); if (se == null) return; var d = donDa.Find(q => q.s == s && q.i == i); if (d == null) donDa.Add(d = new Don1 { s = s, i = i, beon = -1 }); if (beon < d.beon || beon == d.beon && from >= d.id) return; if (d == donNae && beon == d.beon) donJim = true; d.kind = k; d.beon = beon; d.id = from; d.p = p; d.t = t; DonChiwo(d); };
         Jeonseon.Deutgi[48] = (from, r) => { int k = r.ReadSByte(); var p = r.V3(); var v = r.V3(); if (one && dong && NamB(from)) one.SimSsot(k, p, v); };
         Jeonseon.Wasseo += id => { if (Jeonseon.Bang && dong) foreach (var d in donDa) DonAl(d, id); };
     }
+    static Don1 donNae; static bool donJim;      // 내가 지금 줍는 것. 둘이 거의 같이 눌렀는데 번호가 밀리면 donJim
     static void DonAl(Don1 d, int to = -1) { if (MulBo_) Jeonseon.Bonae(49, w => { w.Write(d.s); w.Write((byte)d.i); w.Write((byte)d.kind); w.Write(d.beon); w.Sseu(d.p); w.Write(d.t); }, to); }
     static void DonChiwo(Don1 d) { if (d.mo) Destroy(d.mo.gameObject); d.mo = null; }
     // 병은 벽 밑이나 구석에, 팔 자리는 트인 흙바닥에
@@ -28,7 +29,7 @@ public partial class Iyagi
         } return q;
     }
     void DonYeolgi() { if (!DonMyeot.TryGetValue(scene, out var n)) return; if (!donDa.Exists(d => d.s == scene)) for (int i = 0; i < n.byeong + n.pa; i++) { int k = i < n.byeong ? Random.value < .6f ? 0 : 1 : 2; var d = new Don1 { s = scene, i = i, kind = k, id = Mathf.Max(0, Jeonseon.Na), p = DonJari(k) }; donDa.Add(d); DonAl(d); } }
-    void DonGajyeo(Don1 d) { d.beon++; d.id = Mathf.Max(0, Jeonseon.Na); d.t = Random.Range(70f, 130f); if (d.kind < 2) d.kind = Random.value < .6f ? 0 : 1; d.p = DonJari(d.kind); DonAl(d); }
+    void DonGajyeo(Don1 d) { donNae = d; donJim = false; d.beon++; d.id = Mathf.Max(0, Jeonseon.Na); d.t = Random.Range(70f, 130f); if (d.kind < 2) d.kind = Random.value < .6f ? 0 : 1; d.p = DonJari(d.kind); DonAl(d); }
     void DonT(float dt) { foreach (var d in donDa) { if (d.t > 0) { d.t -= dt; continue; } if (d.s != scene || d.mo) continue; d.mo = d.kind == 2 ? Mudeom.Make(d.p, d.beon * 31 + d.i, scene == "Un" ? new Color(.76f, .64f, .47f) : new Color(.67f, .555f, .42f)).transform : DonByeong(d); } SimT(dt); }
     Transform DonByeong(Don1 d) { var t = Mudeom.Goods_(d.kind == 0 ? "soju" : "beer"); t.name = "빈 병"; bool nup = (d.i + d.beon) % 2 == 0; t.SetPositionAndRotation(d.p + Vector3.up * (nup ? .032f : 0), Quaternion.Euler(nup ? 90 : 0, d.i * 77 + d.beon * 40, 0)); return t; }
 
@@ -41,7 +42,7 @@ public partial class Iyagi
     IEnumerator DonJupgi(Don1 d)
     {
         if (Jikjeop) DnBom(false); dnGo = true; Lock(); DnKeys(); var g = d.mo; d.mo = null; int kind = d.kind; DonGajyeo(d); var to = g.position; var v = Ground(to - me.transform.position); if (v.magnitude > .42f) { me.Go(to - v.normalized * .36f, Yaw_(v)); for (float t = 0; t < 1.2f && me.Going; t += Time.deltaTime) yield return null; me.Halt(); } me.Turn(Yaw_(v)); me.act.Go(Acting.Pick, 3.2f); float mok = kind == 0 ? .175f : .205f; var a = me.act.Palm; yield return Over_(.34f, u => Son1(me, 0, Vector3.Lerp(a, g.position + g.up * mok, Ease_(u)), Mathf.Min(1, u * 2))); Sfx.Play(boy.ear, "glass", .5f, .7f);
-        var q0 = g.rotation; var p0 = g.position; me.act.Off(); yield return Over_(.5f, u => { var s = Nae(me, .15f, .58f, .16f); Son1(me, 0, Vector3.Lerp(p0 + q0 * Vector3.up * mok, s, Ease_(u)), 1); var q1 = Quaternion.AngleAxis(9 * Mathf.Sin(u * 6) * (1 - u), me.transform.right) * me.transform.rotation; g.rotation = Quaternion.Slerp(q0, q1, Ease_(Mathf.Min(1, u * 2))); g.position = (me.act.reach) - g.up * mok; }); yield return new WaitForSeconds(.15f); Destroy(g.gameObject); Purse.Bottle(kind); DnJeojang(); Son1(me, 0, Rest_(me, 0), 0); if (Purse.Bottles == 1) DnMalhae(me, Malssi.Get("나", "병주움", "Dongne")); Free(); dnGo = false;
+        var q0 = g.rotation; var p0 = g.position; me.act.Off(); yield return Over_(.5f, u => { var s = Nae(me, .15f, .58f, .16f); Son1(me, 0, Vector3.Lerp(p0 + q0 * Vector3.up * mok, s, Ease_(u)), 1); var q1 = Quaternion.AngleAxis(9 * Mathf.Sin(u * 6) * (1 - u), me.transform.right) * me.transform.rotation; g.rotation = Quaternion.Slerp(q0, q1, Ease_(Mathf.Min(1, u * 2))); g.position = (me.act.reach) - g.up * mok; }); yield return new WaitForSeconds(.15f); Destroy(g.gameObject); donNae = null; if (donJim) { Son1(me, 0, Rest_(me, 0), 0); Free(); dnGo = false; yield break; } Purse.Bottle(kind); DnJeojang(); Son1(me, 0, Rest_(me, 0), 0); if (Purse.Bottles == 1) DnMalhae(me, Malssi.Get("나", "병주움", "Dongne")); Free(); dnGo = false;
     }
 
     // ── 땅 파기 ── 쪼그려 앉아 손으로 긁음. 마우스가 곧 손. 묻힌 게 드러나면 집고, Space로 흙을 불어 냄
@@ -54,12 +55,12 @@ public partial class Iyagi
         {
             yield return null; float dt = Time.deltaTime; bt += dt; bool nul = Pad.Ms != null && Pad.Ms.leftButton.isPressed || Pad.Gm != null && Pad.Gm.rightTrigger.isPressed, kk = Pad.Ms != null && Pad.Ms.leftButton.wasPressedThisFrame || Pad.Gm != null && Pad.Gm.rightTrigger.wasPressedThisFrame; var mv = Ttara.On(Camera.main, son, Vector3.up, Pad.Stroke(), .8f); bool bulda = Pad.Tap, geu = Pad.Use || Pad.Back; var was = son;
             if (bot) { mu.Siheom(bt, ref son, out nul, out kk); mv = Vector3.zero; bulda = bt % 3 < dt; geu = bt > 14; }
-            if (geu) break; son += mv * (nul ? .72f : 1); var k = Ground(son - c); if (k.magnitude > .27f) k = k.normalized * .27f; son = c + k; float h = mu.Nopi(k); ki = Mathf.Lerp(ki, nul ? -.006f : .045f, 1 - Mathf.Exp(-20 * dt)); son.y = c.y + h + ki; float gan = Ground(son - was).magnitude / Mathf.Max(dt, .001f);
+            if (geu || donJim) break; son += mv * (nul ? .72f : 1); var k = Ground(son - c); if (k.magnitude > .27f) k = k.normalized * .27f; son = c + k; float h = mu.Nopi(k); ki = Mathf.Lerp(ki, nul ? -.006f : .045f, 1 - Mathf.Exp(-20 * dt)); son.y = c.y + h + ki; float gan = Ground(son - was).magnitude / Mathf.Max(dt, .001f);
             var hit = mu.Jipgi(k, son); if (kk && hit != null) { jip = hit; beon++; yield return DonKkeonaem(mu, hit); if (mu.Namatna) { DnKeys("누른 채", "파기", "Space", "불기", "E", "그만"); continue; } break; }
             if (nul && gan > .03f) { mu.Pa(k, Ground(son - was), dt); heung = Mathf.Min(1, heung + dt * 4); if ((sori -= dt * Mathf.Clamp(gan * 2.2f, .4f, 1.6f)) < 0) { sori = .17f; Sfx.Play(boy.ear, "sabak", .22f + .2f * Mathf.Min(1, gan), Random.Range(.72f, .9f)); } } else heung = Mathf.Max(0, heung - dt * 5);
             if (bulda && bul <= 0) { bul = .9f; Sfx.Play(boy.ear, "blow", .5f, 1.05f); mu.Bul(k); } bul -= dt; ho.Step(nul ? -Ground(son - was).normalized * gan * .3f : Vector3.zero, dt); Son1(me, 0, son + ho.off + Vector3.up * (.012f * heung * Mathf.Sin(Time.time * 31)), 1); Son1(me, 1, c - v * .04f - me.transform.right * .19f + Vector3.up * .02f, 1); me.act.look = son; me.act.lookW = 1;
         }
-        DnKeys(); mu.Kkeut(); if (beon == 0) DnMalhae(me, Malssi.Get("나", "허탕", "Dongne")); me.act.lookW = 0; Son1(me, 0, Rest_(me, 0), 0); Son1(me, 1, Rest_(me, 1), 0); cam.shooting = false; me.act.Off(); DnJeojang(); Note($"팜 {beon} 돈 {Purse.Won}"); Free(); dnGo = false;
+        donNae = null; DnKeys(); mu.Kkeut(); if (beon == 0) DnMalhae(me, Malssi.Get("나", "허탕", "Dongne")); me.act.lookW = 0; Son1(me, 0, Rest_(me, 0), 0); Son1(me, 1, Rest_(me, 1), 0); cam.shooting = false; me.act.Off(); DnJeojang(); Note($"팜 {beon} 돈 {Purse.Won}"); Free(); dnGo = false;
     }
     static readonly Acting.Pose PaJase = new Acting.Pose().Hip(0, -.315f, -.09f, 42).Back(26, 0, 0, 18, 0, 0).Head(-10).Hand(.08f, .06f, .44f, -.14f, .05f, .36f).Elbow(1.3f, 1.3f, .1f, .1f).Foot(.085f, 0, .0f, -.085f, 0, .0f).Tip(0, 0, 30, -30);
     IEnumerator DonKkeonaem(Mudeom mu, Transform m)

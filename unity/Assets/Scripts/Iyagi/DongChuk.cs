@@ -17,7 +17,7 @@ public partial class Iyagi
     float chCamT; int chJjok = 1;      // 바나나가 휘는 쪽
 
     bool ChMu(Gong1 o) => o != null && o.g != null && o.g.b && !o.deun && Du(o);
-    Gong1 ChGakka(float r, float h = .55f) { Gong1 o = null; var p = me.transform.position; foreach (var q in gongDa) { if (!ChMu(q)) continue; var d = q.g.P - p; if (d.y > h || d.y < -.3f) continue; d.y = 0; if (d.magnitude < r) { r = d.magnitude; o = q; } } return o; }
+    Gong1 ChGakka(float r, float h = .55f) { Gong1 o = null; var p = me.transform.position; foreach (var q in gongDa) { if (!ChMu(q) || ChHaneun && !TteHaneun && q == ChHanGong()) continue; var d = q.g.P - p; if (d.y > h || d.y < -.3f) continue; d.y = 0; if (d.magnitude < r) { r = d.magnitude; o = q; } } return o; }
     Baeu ChJuin(Gong1 o) { var b = NamB(o.m.jansu); return b && Ground(b.transform.position - o.g.P).magnitude < .75f ? b : null; }
 
     // 매 장. 공을 몰거나 뺏는 중이면 true라서 줍기랑 던지기 글씨가 안 뜸
@@ -35,7 +35,7 @@ public partial class Iyagi
         if (mol != null) { if (!ChMu(mol) || MulBo_ && mol.m.jansu != Jeonseon.Na) { bool ppae = ChMu(mol); ChNoa(); chSik = .5f; if (ppae && me.jit) me.jit.Bump(-me.transform.forward, .35f); } else ChMolgi(dt, v); }
         return ChSon(dt);
     }
-    void ChBut(Gong1 o, float vv) { mol = o; molT = 0; molP = 0; molF = v_(o.g.P - me.transform.position); o.g.hwi = o.g.ddeu = 0; o.nal = false; ChKkori(o, 0); if (vv > 2.2f) { Sfx.Play(o.ear, "tok", .25f + .03f * vv, .9f); if (vv > 6.5f && me.jit) me.jit.Bump(Ground(o.g.V).normalized, .25f); } if (MulBo_) { o.m.jansu = Jeonseon.Na; MulNota(o); } }
+    void ChBut(Gong1 o, float vv) { mol = o; molT = 0; molP = 0; molF = v_(o.g.P - me.transform.position); o.g.hwi = o.g.ddeu = 0; o.nal = false; ChKkori(o, 0); if (vv > 2.2f) { Sfx.Play(o.ear, "tok", .25f + .03f * vv, .9f); if (vv > 6.5f && me.jit) me.jit.Bump(Ground(o.g.V).normalized, .25f); } MulNota(o); }
     Vector3 v_(Vector3 d) { d = Ground(d); return d.sqrMagnitude > .0001f ? d.normalized : me.transform.forward; }
     void ChNoa() { if (mol == null) return; mol = null; if (chHint != "") { chHint = ""; boy.talk.Hint(); } }
 
@@ -68,7 +68,7 @@ public partial class Iyagi
         // 뜬 공 헤딩
         if (mol == null && tti) { foreach (var q in gongDa) if (ChMu(q)) { var d = q.g.P - me.transform.position; float fy = d.y; d.y = 0; if (d.magnitude < 1.05f && fy > .75f && fy < 2.5f && (q.chan != me || q.chaT > .25f)) { StartCoroutine(ChHeading(q)); return true; } } }
         if (mol == null) { chNul = false; if (oreun && chSik <= 0 && ChGakka(2.1f) is var n && n != null && (v_(n.g.P - me.transform.position) is var nd && Vector3.Angle(nd, me.transform.forward) < 75)) { StartCoroutine(ChBal(n)); return true; } return false; }
-        ChAnnae(); if (Pad.Use) { var q = mol; ChNoa(); StartCoroutine(DnJup(me, q)); return true; }
+        ChAnnae(); if (Pad.Use && !(ChHaneun && TteHaneun)) { var q = mol; ChNoa(); StartCoroutine(DnJup(me, q)); return true; }
         if (oreun) { ChSijak(mol, .42f, false, 0, 0, true); return true; }
         if (nul) { if (!chNul) { chNul = true; chNulT = 0; chHw.Clear(); chGil.Clear(); } chNulT += dt; chGil.Add((Time.time, Pad.Stroke())); while (chGil.Count > 0 && Time.time - chGil[0].t > .22f) chGil.RemoveAt(0); if (chNulT > 0 && chHw.Step(Pad.Stroke(), Vector2.up, dt)) { float pw = chHw.power, sd = chHw.side; chNulT = -9; ChSijak(mol, pw, false, sd, ChHwim()); } return true; }
         if (chNul) { chNul = false; if (chNulT > 0 && chNulT < .25f) ChSijak(mol, 0, true, 0, 0); } return true;
@@ -121,7 +121,7 @@ public partial class Iyagi
             me.folk.fold[0] = 0; me.folk.lean = 0; me.act.Go(ChAp, 16); for (float t = 0; t < .42f; t += Time.deltaTime) { yield return null; if (!me) yield break; }
             if (gi == 4) yield return ChNeom(me, -f); else me.act.Off();      // 너무 세게 차서 엉덩방아
         }
-        else me.act.Off(); me.folk.fold[0] = 0; me.folk.lean = 0; boy.walk.busy = false; dnGo = false;
+        else { me.act.Off(); if (MulBo_) { int id = o.m.id; Jeonseon.Bonae(51, w => { w.Write(id); w.Write((byte)0); }); } } me.folk.fold[0] = 0; me.folk.lean = 0; boy.walk.busy = false; dnGo = false;
     }
     static readonly Acting.Pose ChDwi = new Acting.Pose().Hip(0, -.05f, -.06f, 12, -24).Back(4, -12, 0, 2, -14, 0).Hand(.34f, .78f, -.20f, -.26f, .96f, .26f).Foot(.07f, .30f, -.42f, -.07f, 0, .08f).Tip(38, 0), ChAp = new Acting.Pose().Hip(0, .02f, .05f, -14, 22).Back(-4, 12, 0, 4, 14, 0).Hand(.28f, .92f, .24f, -.36f, .80f, -.18f).Foot(.03f, .50f, .50f, -.07f, 0, -.04f).Tip(-24, 12);
     // 독수리는 높이 떴다가 날개를 접고 내리꽂힘
@@ -141,7 +141,7 @@ public partial class Iyagi
     {
         dnGo = true; boy.walk.busy = true; me.folk.speed = 0; var f = v_(o.g.P - me.transform.position); Sfx.Play(boy.ear, "sabak", .35f, .9f); bool da = false; me.folk.lean = -8; var juin = ChJuin(o);
         for (float t = 0; t < .26f; t += Time.deltaTime) { float u = t / .26f; me.transform.rotation = Quaternion.RotateTowards(me.transform.rotation, Quaternion.LookRotation(f), 800 * Time.deltaTime); me.folk.fold[0] = -.34f * Mathf.Sin(u * 1.57f); if (me.cc && me.cc.enabled) me.cc.Move(f * 3.4f * (1 - u * .5f) * Time.deltaTime); if (!da && ChMu(o) && u > .25f) { var d = Ground(o.g.P - me.transform.position - f * .34f); if (d.magnitude < .36f && o.g.P.y < me.transform.position.y + .5f) { da = true; break; } } yield return null; if (!me) yield break; }
-        if (da) { Sfx.Play(o.ear, "tok", .5f, .85f); o.m.jansu = Mathf.Max(0, Jeonseon.Na); o.g.V = f * 1.2f; chSik = 0; ChBut(o, 0); MulNota(o); if (juin && NamId(juin) is var ni && ni >= 0) Jeonseon.Bonae(52, null, ni); }
+        if (da) { Sfx.Play(o.ear, "tok", .5f, .85f); o.g.V = f * 1.2f; chSik = 0; ChBut(o, 0); if (juin && NamId(juin) is var ni && ni >= 0) Jeonseon.Bonae(52, null, ni); }
         for (float t = 0; t < (da ? .12f : .42f); t += Time.deltaTime) { float u = t / (da ? .12f : .42f); me.folk.fold[0] = -.34f * (1 - u); me.folk.lean = -8 * (1 - u); yield return null; if (!me) yield break; } me.folk.fold[0] = 0; me.folk.lean = 0; boy.walk.busy = false; dnGo = false; if (!da) chSik = .25f;
     }
     IEnumerator ChHeading(Gong1 o)
@@ -193,7 +193,7 @@ public partial class Iyagi
             {
                 if (!ChMu(o)) continue; var d = o.g.P - g.c; float z = -Vector3.Dot(d, g.n), x = Vector3.Dot(d, g.r), y = d.y; if (z < 0 || z > g.d + .3f || Mathf.Abs(x) > g.w / 2 + .05f || y > g.h) { if (o.golE == g && z < -.4f) o.golE = null; continue; }
                 var v = o.g.V; float na = -Vector3.Dot(v, g.n); if (z > .30f && na > 1) { g.pok = o.g.P; if (na * .035f > g.chul) { g.chul = Mathf.Min(.42f, na * .035f); Sfx.Play(o.ear, "sarak", .5f, 1.1f); } o.g.V = v * Mathf.Exp(-14 * dt); o.g.hwi = o.g.ddeu = 0; }
-                if (z > Ban(o) && o.golE == null) { o.golE = g; if (!MulBo_ || o.m.jansu == Jeonseon.Na) { int i = gol.IndexOf(g), nu = o.chan == null ? -1 : o.chan == me ? Mathf.Max(0, Jeonseon.Na) : NamId(o.chan); if (MulBo_) Jeonseon.Bonae(50, w => { w.Write((byte)i); w.Write((sbyte)nu); }); ChGol(i, nu); } }
+                if (z > Ban(o) && o.golE == null && !(ChHaneun && o != ChHanGong())) { o.golE = g; if (!MulBo_ || o.m.jansu == Jeonseon.Na) { int i = gol.IndexOf(g), nu = o.chan == null ? -1 : o.chan == me ? Mathf.Max(0, Jeonseon.Na) : NamId(o.chan); if (MulBo_) Jeonseon.Bonae(50, w => { w.Write((byte)i); w.Write((sbyte)nu); }); ChGol(i, nu); } }
             }
             if (g.chul <= 0 && !g.sen) continue; g.sen = g.chul > 0; g.chul = Mathf.Max(0, g.chul - dt * .55f); float k = g.chul * (1 + .25f * Mathf.Sin(Time.time * 26)); for (int i = 0; i < g.v0.Length; i++) { var a = g.v0[i]; float z = -Vector3.Dot(a - g.c, g.n); float w = Mathf.Exp(-(a - g.pok).sqrMagnitude * 2.6f) * Mathf.Clamp01(z * 2.2f); g.v1[i] = a - g.n * k * w; } g.net.vertices = g.v1;
         }

@@ -7,6 +7,7 @@ public partial class Orak : Thing
     public string kind = "별똥대", body = "cab"; public Renderer screen; public Transform stick, wheel, mouse; public Transform[] btn = new Transform[0]; public Texture2D sheet; public TextAsset rects; public AudioSource speaker; public int price = 100; public FolkAnim player, mate; public Vector3 stand; public Vector3[] by = new Vector3[0];
     Pan g; PanBa ba; readonly System.Collections.Generic.Dictionary<string, Pan> disk = new System.Collections.Generic.Dictionary<string, Pan>(); Vector2 cur = new Vector2(128, 96), nudge; static float paid; public static void Free(float sec) => paid += sec; Texture2D tex; Vector3[] btn0; Quaternion wheel0; Vector3 mouse0; float late, lean, push, press, press2, over; bool mine; static readonly int Map = Shader.PropertyToID("_BaseMap"), Tiling = Shader.PropertyToID("_BaseMap_ST"); static readonly System.Collections.Generic.Dictionary<string, float> hard = new System.Collections.Generic.Dictionary<string, float>(); Toucher boy;
     public Pan Game => g; string now; string Best => (Debug.isDebugBuild ? "orak_test_" : "orak_") + (now ?? kind); bool Pc => body == "pcd"; bool Race => body == "race";
+    float Gi => Pc ? 7 : Race ? 20 : 17;      // 앉아서 숙인 만큼. 오락기는 조이스틱까지 팔이 모자라서 더 숙임
     float SeatY => Race ? .80f : Pc ? .60f : .60f; float SeatZ => Race ? .37f : Pc ? .475f : .45f;
 
     void Awake()
@@ -23,18 +24,39 @@ public partial class Orak : Thing
 
     void Update()
     {
-        if (mine) { Geudae(); return; } if (!boy) boy = FindAnyObjectByType<Toucher>(); float dt = Time.deltaTime, d = boy ? (boy.transform.position - transform.position).sqrMagnitude : 0; if (d > 80) return;
+        if (mine) { Geudae();
+#if EOL
+            NamBonae();
+#endif
+            return; }
+#if EOL
+        if (NamHaneun()) return;
+#endif
+        if (!boy) boy = FindAnyObjectByType<Toucher>(); float dt = Time.deltaTime, d = boy ? (boy.transform.position - transform.position).sqrMagnitude : 0; if (d > 80) return;
         if (player) { var i = g.Robot(); if (g.mode == Pan.Mode.Over) { if ((over += dt) > 3.5f) { over = 0; g.Play(); } } g.Step(dt, i); Sit(player, 1); Hands(player, 1, i, dt); if (player.look != screen.transform) { if (!player.look || player.look.name != "화면 눈길") { var q = new GameObject("화면 눈길").transform; q.position = screen.bounds.center; player.look = q; } player.lookRange = 9; player.lookTilt = 55; } } else g.Step(dt, default);
         if ((late -= dt) > 0) return; late = d < 9 ? 1 / 24f : 1 / 10f; if (screen.isVisible) Show();
+    }
+    // 서는 자리가 옆 물건 속이면 둘레 트인 데로 바꿈(레이싱 기계 오른쪽이 노래방 칸 벽이었음)
+    void Teuin(Toucher t) { var cc = t.GetComponent<CharacterController>(); stand.y = t.transform.position.y; if (Kkim.Neolbi(stand, cc) >= Kkim.Jop) return; if (Kkim.Chatgi(stand, cc, out var to)) { stand = to; by = new Vector3[0]; } }
+    void NamKkeut_()
+    {
+#if EOL
+        NamBonae(true);
+#endif
     }
     void Show() { if (boardOn && g.mode == Pan.Mode.Demo) g.Board(rank, mark); else g.Draw(); Blit(); }
     void Blit() { var k = new Color32(4, 4, 6, 255); for (int i = 0; i < Pan.W; i++) g.px[i] = g.px[(Pan.H - 1) * Pan.W + i] = k; for (int i = 0; i < Pan.H; i++) g.px[i * Pan.W] = g.px[i * Pan.W + Pan.W - 1] = k; tex.SetPixels32(g.px); tex.Apply(false); }
 
     public override Vector3 Mark => At(0, -.36f, Race ? 1.25f : 1.12f);
-    public override float Far(Vector3 who) { if (player) return 1e9f; return Mathf.Min(D(stand, who), D(At(0, -SeatY, 0), who)); } static float D(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
-    Pose Shot { get { var at = screen.bounds.center; var p = Race ? At(.0f, -1.30f, 1.66f) : Pc ? At(.13f, -.54f, 1.22f) : At(0, -1.02f, 1.63f); return new Pose(p, Quaternion.LookRotation(at - transform.up * (Race ? .05f : .045f) - p)); } }
+    public override float Far(Vector3 who) { if (player) return 1e9f;
+#if EOL
+        if (nam >= 0) return 1e9f;
+#endif
+        return Mathf.Min(D(stand, who), D(At(0, -SeatY, 0), who)); } static float D(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+    // 오락기는 이마 앞에서 봄. 뒤에서 보면 제 머리가 화면을 반이나 가림
+    Pose Shot { get { var at = screen.bounds.center; var p = Race ? At(.0f, -1.30f, 1.66f) : Pc ? At(0, -.44f, 1.10f) : At(0, -.43f, 1.35f); return new Pose(p, Quaternion.LookRotation(at - transform.up * (Race ? .05f : Pc ? .02f : .07f) - p)); } }
 
-    void Sit(FolkAnim b, float w) { var p = At(0, -SeatY, 0); p.y = b.transform.position.y; b.transform.SetPositionAndRotation(p, Quaternion.Euler(0, Yaw(0, 1), 0)); b.seat = SeatZ + .075f; b.sit = w; b.lean = 7 * w; }
+    void Sit(FolkAnim b, float w) { var p = At(0, -SeatY, 0); p.y = b.transform.position.y; b.transform.SetPositionAndRotation(p, Quaternion.Euler(0, Yaw(0, 1), 0)); b.seat = SeatZ + .075f; b.sit = w; b.lean = Gi * w; }
     // 손잡이, 단추, 핸들, 마우스에 손을 붙임
     void Hands(FolkAnim b, float w, Pan.In i, float dt)
     {
@@ -51,14 +73,14 @@ public partial class Orak : Thing
     {
         if (t.Holding) { t.Me("다 먹고 하자."); yield break; } if (Purse.Won < price) { t.Me(price > 100 ? "돈이 모자라네." : Broke[Random.Range(0, 2)]); yield return new WaitForSeconds(.6f); yield break; }
         if (Pc) { yield return Room(t); yield break; }
-        boy = t; var b = t.body; float face = Yaw(0, 1); yield return t.Go(stand, face, by); var from = t.transform.position; var seat = At(0, -SeatY, 0); seat.y = from.y; b.seat = SeatZ + .075f; t.cam.near = .8f; Sfx.Play(t.ear, "creak", .16f, 1.3f);
-        yield return Over(.42f, u => { t.transform.position = Vector3.Lerp(from, seat, Ease(u)); b.sit = Ease(Mathf.Clamp01(u * 1.25f)); b.hop = .05f * Mathf.Sin(u * Mathf.PI); }); b.hop = 0; t.cam.shot = Shot; t.cam.shotFov = Race ? 34 : Pc ? 28 : 31; t.cam.shooting = t.talk.low = true; t.Look(screen.bounds.center); mine = true; Show();
+        boy = t; var b = t.body; float face = Yaw(0, 1); Teuin(t); yield return t.Go(stand, face, by); var from = t.transform.position; var seat = At(0, -SeatY, 0); seat.y = from.y; b.seat = SeatZ + .075f; t.cam.near = .8f; Sfx.Play(t.ear, "creak", .16f, 1.3f);
+        yield return Over(.42f, u => { t.transform.position = Vector3.Lerp(from, seat, Ease(u)); b.sit = Ease(Mathf.Clamp01(u * 1.25f)); b.hop = .05f * Mathf.Sin(u * Mathf.PI); }); b.hop = 0; t.cam.shot = Shot; t.cam.shotFov = Race ? 34 : 54; t.cam.shooting = t.talk.low = true; t.Look(screen.bounds.center); mine = true; Show();
         yield return Over(.3f, u => Hands(b, Ease(u), default, .02f)); Purse.Money(-price); Sfx.Play(t.ear, "coin", .7f); yield return new WaitForSeconds(.4f); if (hard.TryGetValue(kind, out var h)) g.Hard = h; string say = null; g.feel = s => say = s; g.Play(); t.talk.Hint(Keys()); float jolt = 0, talk = 3, beg = 7, tm = 0; bool told = false; var keys = g.Keys;
         while (true)
         {
             yield return null; float dt = Time.deltaTime; tm += dt; talk -= dt; beg -= dt; var i = Meok.robot ? g.Robot() : Read(); g.Step(dt, i); Hands(b, 1, i, dt); Show();
             if (say != null) { if (say == "아야") { jolt = 1; if (talk < 0) { t.Me(Dead); talk = 5; } } else if (say == "좋음" && talk < 0) { t.Me(Good); talk = 6; } else if (say == "불주먹" && talk < 0) { t.Me("불주먹!"); talk = 8; } else if (say == "이김" && g.mode == Pan.Mode.Play) { t.Me(Good); talk = 5; } say = null; }
-            jolt = Mathf.MoveTowards(jolt, 0, dt * 4); b.hop = Mathf.Sin(jolt * Mathf.PI) * .03f; b.lean = 7 + 5 * (g.mode == Pan.Mode.Play ? Mathf.PerlinNoise(tm * .4f, 3) : 0); if (mate && beg < 0 && g.mode == Pan.Mode.Play) { beg = Random.Range(9f, 16f); t.talk.Tell(Head_(mate), Beg[Random.Range(0, Beg.Length)]); }
+            jolt = Mathf.MoveTowards(jolt, 0, dt * 4); b.hop = Mathf.Sin(jolt * Mathf.PI) * .03f; b.lean = Gi + 5 * (g.mode == Pan.Mode.Play ? Mathf.PerlinNoise(tm * .4f, 3) : 0); if (mate && beg < 0 && g.mode == Pan.Mode.Play) { beg = Random.Range(9f, 16f); t.talk.Tell(Head_(mate), Beg[Random.Range(0, Beg.Length)]); }
             if (g.mode == Pan.Mode.Over)
             {
                 if (!told) { told = true; tm = 0; hard[kind] = g.Hard; t.Me(g.won ? Won : g.record ? new[] { "신기록이다!" } : Lost); if (g.record) { PlayerPrefs.SetInt(Best, g.best); PlayerPrefs.Save(); } t.talk.Hint("E", Pc ? "한 판 더" : "백 원 더 넣기", "Esc", "일어나기"); }
@@ -66,19 +88,19 @@ public partial class Orak : Thing
             }
             if (Pad.Back || Meok.robot && tm > Quit) break;
         }
-        if (g.record && g.best > 0) { PlayerPrefs.SetInt(Best, g.best); PlayerPrefs.Save(); } g.feel = s => { }; g.Demo(); mine = false; t.talk.Hint(); t.cam.shooting = t.talk.low = false; b.hop = 0; yield return Over(.25f, u => Hands(b, 1 - Ease(u), default, .02f)); b.grip[0].w = b.grip[1].w = 0;
-        yield return Over(.4f, u => { t.transform.position = Vector3.Lerp(seat, from, Ease(u)); b.sit = 1 - Ease(u); b.lean = 7 * (1 - u); }); for (int k = by.Length - 1; k >= 0; k--) yield return t.Go(by[k], Yaw(0, 1));
+        if (g.record && g.best > 0) { PlayerPrefs.SetInt(Best, g.best); PlayerPrefs.Save(); } g.feel = s => { }; g.Demo(); mine = false; NamKkeut_(); t.talk.Hint(); t.cam.shooting = t.talk.low = false; b.hop = 0; yield return Over(.25f, u => Hands(b, 1 - Ease(u), default, .02f)); b.grip[0].w = b.grip[1].w = 0;
+        yield return Over(.4f, u => { t.transform.position = Vector3.Lerp(seat, from, Ease(u)); b.sit = 1 - Ease(u); b.lean = Gi * (1 - u); }); for (int k = by.Length - 1; k >= 0; k--) yield return t.Go(by[k], Yaw(0, 1));
     }
     // 피시방 자리. 오백 원에 삼십 분(진짜 시간으로 6분), 바탕화면에서 골라 켜고 몇 판이든 함. 시간이 다 되면 잠김
     static readonly string[] Up = { "아, 지금 이기고 있었는데!", "아 잠깐만, 이것만.", "벌써 삼십 분이야?" };
     IEnumerator Room(Toucher t)
     {
-        boy = t; var b = t.body; float face = Yaw(0, 1); yield return t.Go(stand, face, by); var from = t.transform.position; var seat = At(0, -SeatY, 0); seat.y = from.y; b.seat = SeatZ + .075f; t.cam.near = .8f; Sfx.Play(t.ear, "creak", .16f, 1.3f);
-        yield return Over(.42f, u => { t.transform.position = Vector3.Lerp(from, seat, Ease(u)); b.sit = Ease(Mathf.Clamp01(u * 1.25f)); b.hop = .05f * Mathf.Sin(u * Mathf.PI); }); b.hop = 0; t.cam.shot = Shot; t.cam.shotFov = 36; t.cam.shooting = t.talk.low = true; t.Look(screen.bounds.center); mine = true; string say = null; float talk = 2, jolt = 0, tm = 0, whole = 0; int rounds = 0; bool told = false, stop = false; Show();
+        boy = t; var b = t.body; float face = Yaw(0, 1); Teuin(t); yield return t.Go(stand, face, by); var from = t.transform.position; var seat = At(0, -SeatY, 0); seat.y = from.y; b.seat = SeatZ + .075f; t.cam.near = .8f; Sfx.Play(t.ear, "creak", .16f, 1.3f);
+        yield return Over(.42f, u => { t.transform.position = Vector3.Lerp(from, seat, Ease(u)); b.sit = Ease(Mathf.Clamp01(u * 1.25f)); b.hop = .05f * Mathf.Sin(u * Mathf.PI); }); b.hop = 0; t.cam.shot = Shot; t.cam.shotFov = 47; t.cam.shooting = t.talk.low = true; t.Look(screen.bounds.center); mine = true; string say = null; float talk = 2, jolt = 0, tm = 0, whole = 0; int rounds = 0; bool told = false, stop = false; Show();
         yield return Over(.3f, u => Hands(b, Ease(u), new Pan.In { m = cur }, .02f)); if (paid < 60) { Purse.Money(-price); Sfx.Play(t.ear, "coin", .6f); t.Me("삼십 분이요."); paid = 1800; yield return new WaitForSeconds(.5f); } ba.locked = false; ba.left = paid; ba.Play(); g = ba; Sfx.Bip(speaker, 520, 780, .25f, .2f); void Desk() { g = ba; ba.Play(); now = null; tm = 0; t.talk.Hint("마우스", "두 번 눌러서 켜기", "Esc", "일어나기"); } Desk();
         while (!stop)
         {
-            yield return null; float dt = Time.deltaTime; tm += dt; whole += dt; talk -= dt; paid = ba.left = Mathf.Max(0, ba.left - dt * 5); var i = Meok.robot ? g is PanBa ? ba.Hand() : g.Robot() : ReadPc(); if (Meok.robot) cur = i.m; g.Step(dt, i); Hands(b, 1, i, dt); Show(); if (say != null) { if (say == "아야") { jolt = 1; if (talk < 0) { t.Me(Dead); talk = 7; } } else if (say == "좋음" && talk < 0) { t.Me(Good); talk = 7; } say = null; } jolt = Mathf.MoveTowards(jolt, 0, dt * 4); b.hop = Mathf.Sin(jolt * Mathf.PI) * .02f; b.lean = 7 + 5 * (g == ba ? 0 : Mathf.PerlinNoise(tm * .4f, 3));
+            yield return null; float dt = Time.deltaTime; tm += dt; whole += dt; talk -= dt; paid = ba.left = Mathf.Max(0, ba.left - dt * 5); var i = Meok.robot ? g is PanBa ? ba.Hand() : g.Robot() : ReadPc(); if (Meok.robot) cur = i.m; g.Step(dt, i); Hands(b, 1, i, dt); Show(); if (say != null) { if (say == "아야") { jolt = 1; if (talk < 0) { t.Me(Dead); talk = 7; } } else if (say == "좋음" && talk < 0) { t.Me(Good); talk = 7; } say = null; } jolt = Mathf.MoveTowards(jolt, 0, dt * 4); b.hop = Mathf.Sin(jolt * Mathf.PI) * .02f; b.lean = Gi + 5 * (g == ba ? 0 : Mathf.PerlinNoise(tm * .4f, 3));
             if (ba.left <= 0 && !ba.locked)
             {
                 bool mid = g != ba && g.mode == Pan.Mode.Play; Store(); g = ba; now = null; ba.locked = true; ba.Play(); Show(); Sfx.Bip(speaker, 400, 200, .4f, .25f); t.Me(mid ? Up[Random.Range(0, 2)] : Up[2]); t.talk.Hint("E", "오백 원 더 내기", "Esc", "일어나기"); yield return new WaitForSeconds(.5f);
@@ -87,7 +109,7 @@ public partial class Orak : Thing
             if (g == ba) { if (ba.open != null) { now = ba.open; ba.open = null; if (!disk.TryGetValue(now, out var n)) { disk[now] = n = Pan.New(now, Random.Range(0, 9999)); Wire(n); } g = n; g.best = PlayerPrefs.GetInt(Best, 0); if (hard.TryGetValue(now, out var h)) g.Hard = h; g.Keep = PlayerPrefs.GetString(Best + "_keep", ""); g.feel = s => say = s; g.Play(); told = false; tm = 0; cur = new Vector2(128, 90); t.talk.Hint(Keys()); } else if (Pad.Back || Meok.robot && rounds >= 2) break; continue; }
             if (g.mode == Pan.Mode.Over) { if (!told) { told = true; tm = 0; t.Me(g.won ? Won : g.record ? new[] { "신기록이다!" } : Lost); Store(); t.talk.Hint("E", "한 판 더", "Esc", "끄기"); } if (tm > .5f && Pad.Use) { told = false; tm = 0; g.Play(); t.talk.Hint(Keys()); } } if (Pad.Back || Meok.robot && tm > Quit) { Store(); if (Meok.robot) { PanBa.next++; rounds++; } Desk(); }
         }
-        Store(); g = ba; now = null; ba.locked = true; ba.Play(); mine = false; t.talk.Hint(); t.cam.shooting = t.talk.low = false; b.hop = 0; yield return Over(.25f, u => Hands(b, 1 - Ease(u), new Pan.In { m = cur }, .02f)); b.grip[0].w = b.grip[1].w = 0; yield return Over(.4f, u => { t.transform.position = Vector3.Lerp(seat, from, Ease(u)); b.sit = 1 - Ease(u); b.lean = 7 * (1 - u); });
+        Store(); g = ba; now = null; ba.locked = true; ba.Play(); mine = false; NamKkeut_(); t.talk.Hint(); t.cam.shooting = t.talk.low = false; b.hop = 0; yield return Over(.25f, u => Hands(b, 1 - Ease(u), new Pan.In { m = cur }, .02f)); b.grip[0].w = b.grip[1].w = 0; yield return Over(.4f, u => { t.transform.position = Vector3.Lerp(seat, from, Ease(u)); b.sit = 1 - Ease(u); b.lean = Gi * (1 - u); });
         void Store() { if (g == ba || now == null) return; hard[now] = g.Hard; if (Purse.memo) return; if (g.best > 0) PlayerPrefs.SetInt(Best, g.best); if (g.Keep != "") PlayerPrefs.SetString(Best + "_keep", g.Keep); PlayerPrefs.Save(); }
     }
     Pan.In ReadPc()

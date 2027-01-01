@@ -31,7 +31,7 @@ public partial class Iyagi
     {
         if (a == null) return; if (b.n == TteN.Sum && b.dan == 2 && a.dan == 2)
         {
-            if (a.mu != b.mu) { Sfx.Play(boy.ear, "tak", .3f, 1.2f); sumJjak = .9f; StartCoroutine(SumJjak(b)); } foreach (var q in b.g) { var p = a.Of(q.id); var x = NamBa(q.id); if (p == null || !x || p.sang == q.sang) continue; if (q.sang == 1) { Sfx.Play(boy.ear, "slap", .5f, 1.1f); if (x == me) { ttePan?.Keuge("!"); if (me.jit) me.jit.Play("움찔"); } } if (q.sang == 4) { Sfx.Play(boy.ear, "ting", .5f); if (x == me) me.jit?.Play("만세", 1.4f); } if (q.sang == 2 && x != me) Sfx.Play(boy.ear, "chak", .35f, .9f); }
+            if (a.mu != b.mu) { Sfx.Play(boy.ear, "tak", .3f, 1.2f); sumJjak = .9f; StartCoroutine(SumJjak(b)); } foreach (var q in b.g) { var p = a.Of(q.id); var x = NamBa(q.id); if (p == null || !x || p.sang == q.sang) continue; if (q.sang == 1) { Sfx.Play(boy.ear, "slap", .5f, 1.1f); if (x == me) { ttePan?.Keuge("!"); if (me.jit) me.jit.Play("움찔"); } } if (q.sang == 4) { Sfx.Play(boy.ear, "ting", .5f); if (x == me) me.jit?.Play("만세", 1.4f); } if (q.sang == 2 && x != me) Sfx.Play(boy.ear, "chak", .35f, .9f); if (q.sang == 0 && x == me) sumNagat = false; }
         }
         if (b.n == TteN.Ieo && b.dan == 2 && a.dan == 2) for (int w = 0; w < 2; w++) if (b.jeom[w] != a.jeom[w]) { Sfx.Play(boy.ear, "tok", .6f, 1.5f); ttePan?.Jeom(w); var x = IeoNu(b, w, b.jeom[w]); ieoBa[w] = 0; if (x != null && x.id == NaB && IeoNu(a, w, a.jeom[w]) != x) { ieoSum = 1; jichim = 0; if (me.jit) me.jit.Bump(me.transform.forward, .3f); } }
     }
@@ -42,6 +42,7 @@ public partial class Iyagi
     {
         if (h.n == TteN.Sum)
         {
+            if (Ground(me.transform.position - h.at).magnitude > 4) sumNagat = true;
             if (!sumJip) sumJip = TteDongG(h.at, .85f); boy.talk.Pyo(h.at + Vector3.up * 1.25f, "집"); foreach (var (g, b) in TteDa_()) { if (b == me) continue; if (g.sang == 1) boy.talk.Pyo(b.transform.position + Vector3.up * 1.72f, "들킴"); else if (g.sang == 2 && h.Na is { pyeon: 0, sang: 0 }) boy.talk.Pyo(b.transform.position + Vector3.up * 1.72f, "잡힘"); } if (sumJjak > 0) { sumJjak -= dt; if (h.Na is { pyeon: 1 }) foreach (var (g, b) in TteDa_()) if (g.pyeon == 0 && g.sang == 0) boy.talk.Pyo(b.transform.position + Vector3.up * 1.1f, "짝"); }
             boy.walk.walkSpeed = 1.35f; boy.walk.runSpeed = tteRun0 * (h.dan == 2 && h.Na is { pyeon: 1 } ? 1.05f : 1); return;
         }
@@ -57,7 +58,7 @@ public partial class Iyagi
     }
 
     // ── 숨바꼭질 ──
-    Transform sumJip; float sumCha, sumJjak, sumGung;
+    Transform sumJip; bool sumNagat; /* 집에서 한 번은 멀리 갔다 와야 짚을 수 있음 */ float sumCha, sumJjak, sumGung;
     void SumDa(Han h) { if (!h.g.Exists(q => q.pyeon == 0 && q.sang is 0 or 1)) SumPan_(h); }
     static void SumPan_(Han h) { int jap = 0, n = 0; foreach (var q in h.g) if (q.pyeon == 0) { n++; if (q.sang == 2) jap++; } TtePan(h, q => q.pyeon == 1 ? jap * 2 >= n : q.sang != 2); }
     IEnumerator SumJjak(Han h) { var l = new List<Baeu>(); foreach (var (g, b) in TteDa_()) if (g.pyeon == 0 && g.sang == 0) l.Add(b); foreach (var b in l) { Sfx.Play(b.ear, Sfx.Nae(), .9f, Random.Range(.95f, 1.1f)); yield return new WaitForSeconds(Random.Range(.03f, .12f)); } yield return new WaitForSeconds(.22f); foreach (var b in l) if (b) { Sfx.Play(b.ear, Sfx.Nae(), .8f, Random.Range(.95f, 1.1f)); yield return new WaitForSeconds(Random.Range(.03f, .1f)); } }
@@ -73,7 +74,7 @@ public partial class Iyagi
             bool on = da; foreach (var (g, b) in TteDa_()) if (g.pyeon == 0 && g.sang == 0 && Ground(b.transform.position - h.at).magnitude < 7) on = true; if (!on && d.magnitude < 4.5f) { sumGung += dt; if (sumGung > 5) { var q = h.at + (d.magnitude < .1f ? me.transform.forward : d.normalized) * 4.5f; var m = Vector3.ClampMagnitude(Ground(q - me.transform.position), 2.2f * dt); if (me.cc && me.cc.enabled) me.cc.Move(m); else me.transform.position += m; } } else sumGung = 0;
             if (sumCha <= 0) DnKeys(Ks, "찾았다", "F", "꾀꼬리"); else DnKeys(Ks, "찾았다"); if (nul && tteCha <= 0) { tteCha = .7f; var b = SumNun(9); Son1(me, 0, Nae(me, .1f, 1.02f, .46f), 1); StartCoroutine(After(.45f, () => { if (me) Son1(me, 0, Rest_(me, 0), 0); })); if (b) { DnMalhae(me, "찾았다!", 3); TteButak_(11, NamId(b)); } else Sfx.Play(boy.ear, "tok", .3f, .7f); } if (Pad.Jit && sumCha <= 0) { sumCha = 25; DnMalhae(me, "못 찾겠다 꾀꼬리!", 3); TteButak_(13); } return true;
         }
-        if (na.sang == 4) { DnKeys(); return true; } if (jip) { DnKeys(Ks, "짚기"); boy.talk.Mark(h.at + Vector3.up * .9f, "E", "짚기"); if (nul) { StartCoroutine(SumJipgi()); DnMalhae(me, "야도!", 3); TteButak_(12); } } else DnKeys(); return true;
+        if (na.sang == 4) { DnKeys(); return true; } if (jip && sumNagat) { DnKeys(Ks, "짚기"); boy.talk.Mark(h.at + Vector3.up * .9f, "E", "짚기"); if (nul) { StartCoroutine(SumJipgi()); DnMalhae(me, "야도!", 3); TteButak_(12); } } else DnKeys(); return true;
     }
     IEnumerator SumJipgi() { if (Jikjeop) yield break; var p0 = Rest_(me, 0); for (float t = 0; t < .35f && me; t += Time.deltaTime) { float u = Mathf.Sin(Mathf.Min(1, t / .30f) * Mathf.PI); me.folk.lean = 26 * u; Son1(me, 0, Vector3.Lerp(p0, Nae(me, .05f, .42f, .42f), u), u); yield return null; } if (me) { me.folk.lean = 0; Son1(me, 0, Rest_(me, 0), 0); } }
 
@@ -84,7 +85,7 @@ public partial class Iyagi
     // 트랙에서 온 길 s랑 안쪽 금에서 바깥으로 off
     static void IeoJari(Vector3 p, out float s, out float off) { float rr = IeoR + IeoN, c = Mathf.PI * rr; if (p.x > IeoHalf) { var d = new Vector2(p.x - IeoHalf, p.z); off = d.magnitude - IeoR; s = IeoHalf + (Mathf.Atan2(d.y, d.x) + Mathf.PI / 2) * rr; } else if (p.x < -IeoHalf) { var d = new Vector2(p.x + IeoHalf, p.z); off = d.magnitude - IeoR; float a = Mathf.Atan2(d.y, d.x); if (a < 0) a += 2 * Mathf.PI; s = 3 * IeoHalf + c + (a - Mathf.PI / 2) * rr; } else if (p.z < 0) { off = -p.z - IeoR; s = p.x >= 0 ? p.x : IeoLap + p.x; } else { off = p.z - IeoR; s = IeoHalf + c + (IeoHalf - p.x); } }
     static Vector3 IeoAt(float s, float off, out Vector3 way) { float rr = IeoR + IeoN, r = IeoR + off, c = Mathf.PI * rr; s = Mathf.Repeat(s, IeoLap); if (s < IeoHalf) { way = Vector3.right; return new Vector3(s, 0, -r); } s -= IeoHalf; if (s < c) { float a = -Mathf.PI / 2 + s / rr; way = new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a)); return new Vector3(IeoHalf + Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); } s -= c; if (s < 2 * IeoHalf) { way = Vector3.left; return new Vector3(IeoHalf - s, 0, r); } s -= 2 * IeoHalf; if (s < c) { float a = Mathf.PI / 2 + s / rr; way = new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a)); return new Vector3(-IeoHalf + Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r); } s -= c; way = Vector3.right; return new Vector3(-IeoHalf + s, 0, -r); }
-    void IeoSeum(Han h, Gi na) { int i = h.g.FindAll(q => q.pyeon == na.pyeon).IndexOf(na); var p = i == 0 ? IeoAt(0, .55f + na.pyeon * 1.15f, out var w) : IeoAt(-2 - i * .2f, 3.3f + na.pyeon * .9f + (i - 1) * .1f, out w); if (i > 0) p -= w * (i - 1) * 1.1f; p.y = Here_; me.Put(Gil.Near(p), Yaw_(w)); ieoBa[0] = ieoBa[1] = 9; ieoSum = 1; jichim = 0; }
+    void IeoSeum(Han h, Gi na) { int i = h.g.FindAll(q => q.pyeon == na.pyeon).IndexOf(na); var p = i == 0 ? IeoAt(0, .55f + na.pyeon * 1.15f, out var w) : IeoAt(-2 - i * .2f, 3.3f + na.pyeon * .9f + (i - 1) * .1f, out w); if (i > 0) p -= w * (i - 1) * 1.1f; p.y = Here_; me.Put(Gil.Near(p), Yaw_(w)); ieoBa[0] = ieoBa[1] = 9; ieoS[0] = ieoS[1] = ieoW[0] = ieoW[1] = 0; ieoSum = 1; jichim = 0; }
     Transform IeoGeum() { var g = new GameObject("출발선"); var l = g.AddComponent<LineRenderer>(); l.sharedMaterial = Cm(new Color32(246, 243, 232, 255), .05f); l.useWorldSpace = true; l.alignment = LineAlignment.TransformZ; g.transform.rotation = Quaternion.Euler(90, 0, 0); l.widthMultiplier = .07f; l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; l.positionCount = 2; for (int i = 0; i < 2; i++) { var p = IeoAt(.35f, i == 0 ? 0 : 2.6f, out _); float y = Gil.Floor(p + Vector3.up * Here_, Here_); p.y = (y > -50 ? y : Here_) + .014f; l.SetPosition(i, p); } return g.transform; }
     Transform Batong_(int w) { var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(g.GetComponent<Collider>()); g.name = "바통"; g.transform.localScale = new Vector3(.032f, .135f, .032f); g.GetComponent<MeshRenderer>().sharedMaterial = Cm(w == 0 ? new Color(.16f, .34f, .86f) : new Color(.95f, .94f, .90f), .3f); return g.transform; }
     // 장이 셈함. 편마다 지금 뛰는 애가 얼마나 왔나

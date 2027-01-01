@@ -146,9 +146,9 @@ public class IyUi : MonoBehaviour
     // ── 덕배 회사 돈통 ──
     class Money
     {
-        readonly RectTransform r; readonly CanvasGroup g; readonly TextMeshProUGUI w; float shown, show, pop; readonly string name, unit; readonly int step; public int now; public bool open; public Money(IyUi u, string name = "돈통", string unit = "원", int step = 10) { this.name = name; this.unit = unit; this.step = step; r = u.Pic(name, u.art.bubble, u.root); r.anchorMin = r.anchorMax = r.pivot = new Vector2(1, 1); r.anchoredPosition = new Vector2(-34, -30); g = r.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0; w = u.Word("", r, 36, Ink); Fill(w.rectTransform); }
+        readonly RectTransform r; readonly CanvasGroup g; readonly TextMeshProUGUI w; float shown, show, pop; readonly string name, unit; readonly int step; public int now; public bool open; public Money(IyUi u, string name = "돈통", string unit = "원", int step = 10) { this.name = name; this.unit = unit; this.step = step; r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(u.root, false); r.anchorMin = r.anchorMax = r.pivot = new Vector2(1, 1); r.anchoredPosition = new Vector2(-34, -30); g = r.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0; w = Geul.Hin(u.Word("", r, Geul.Keun, Ink)); Fill(w.rectTransform); }
         public void Set(int n, bool cut) { if (n != now) pop = 1; now = n; if (cut) shown = n; open = true; } public void Close() => open = false; public bool Shown => show > .2f; public Rect Area(Vector2 h) => new Rect(h.x - 34 - r.sizeDelta.x, h.y - 104, r.sizeDelta.x, 74);
-        public void Tick(float dt) { pop = Mathf.MoveTowards(pop, 0, dt * 3); shown = step == 1 ? now : Mathf.MoveTowards(shown, now, Mathf.Max(300, Mathf.Abs(now - shown) * 5) * dt); show = Mathf.MoveTowards(show, open ? 1 : 0, dt * 5); g.alpha = show; w.text = $"<size=74%><color=#865c46>{name}</color></size>  {Mathf.RoundToInt(shown / step) * step:#,0}{unit}"; r.sizeDelta = new Vector2(w.preferredWidth + 62, 74); r.localScale = Vector3.one * (1 + .10f * Mathf.Sin(pop * Mathf.PI)); }
+        public void Tick(float dt) { pop = Mathf.MoveTowards(pop, 0, dt * 3); shown = step == 1 ? now : Mathf.MoveTowards(shown, now, Mathf.Max(300, Mathf.Abs(now - shown) * 5) * dt); show = Mathf.MoveTowards(show, open ? 1 : 0, dt * 5); g.alpha = show; w.text = $"<size=74%><color=#FFDE80>{name}</color></size>  {Mathf.RoundToInt(shown / step) * step:#,0}{unit}"; r.sizeDelta = new Vector2(w.preferredWidth + 62, 74); r.localScale = Vector3.one * (1 + .10f * Mathf.Sin(pop * Mathf.PI)); }
     }
     // 공책 따먹기 하는 날만. 돈통 자리에 가진 공책이 몇 권인지
     Money gwon; public void Gwon(int n, bool on) { if (on) { bool fresh = !gwon.open; gwon.Set(n, fresh); box.Close(); } else gwon.Close(); } Money sae; public void Sae(int n, bool on) { if (on) sae.Set(n, !sae.open); else sae.Close(); }
@@ -168,13 +168,13 @@ public class IyUi : MonoBehaviour
     RectTransform keys; CanvasGroup keysG; string keysNow; float keysTo; [System.NonSerialized] public Vector2 keysAt = new Vector2(0, 40);
     public void Keys(params string[] kv)
     {
-        Talk.Jeok("안내", string.Join(" | ", kv)); keysTo = kv.Length > 0 ? 1 : 0; if (kv.Length == 0) return; var s = string.Join("|", kv) + Pad.Name("E"); if (s == keysNow) return; keysNow = s; const float size = 34;
-        if (!keys) { keys = Pic("글쇠 안내", art.bubble, root); keys.anchorMin = keys.anchorMax = new Vector2(.5f, 0); keys.pivot = new Vector2(.5f, 0); keys.anchoredPosition = new Vector2(0, 40); keysG = keys.gameObject.AddComponent<CanvasGroup>(); keysG.alpha = 0; } for (int i = keys.childCount - 1; i >= 0; i--) Destroy(keys.GetChild(i).gameObject);
+        Talk.Jeok("안내", string.Join(" | ", kv)); keysTo = kv.Length > 0 ? 1 : 0; if (kv.Length == 0) return; var s = string.Join("|", kv) + Pad.Name("E"); if (s == keysNow) return; keysNow = s; const float size = Geul.Bo;
+        if (!keys) { keys = new GameObject("글쇠 안내", typeof(RectTransform)).GetComponent<RectTransform>(); keys.SetParent(root, false); keys.anchorMin = keys.anchorMax = new Vector2(.5f, 0); keys.pivot = new Vector2(.5f, 0); keys.anchoredPosition = new Vector2(0, 40); keysG = keys.gameObject.AddComponent<CanvasGroup>(); keysG.alpha = 0; } for (int i = keys.childCount - 1; i >= 0; i--) Destroy(keys.GetChild(i).gameObject);
         float x = size * .7f; void Put(RectTransform q, float w, float h, float y) { q.anchorMin = q.anchorMax = q.pivot = new Vector2(0, .5f); q.anchoredPosition = new Vector2(x, y); q.sizeDelta = new Vector2(w, h); }
         for (int i = 0; i + 1 < kv.Length; i += 2)
         {
             var n = Pad.Name(kv[i]); if (n != "") { var k = Pic("글쇠", art.key, keys); var w = Word(n, k, size * .76f, Ink); float kw = Mathf.Max(size * 1.4f, w.GetPreferredValues(n).x + size * .85f); Put(k, kw, size * 1.4f, 0); Fill(w.rectTransform); w.rectTransform.offsetMin = new Vector2(0, size * .12f); x += kw + size * .36f; }
-            var q = Word(kv[i + 1], keys, size, Ink); float qw = q.GetPreferredValues(kv[i + 1]).x + 4; Put(q.rectTransform, qw, size * 1.5f, 0); x += qw + size * .9f;
+            var q = Geul.Hin(Word(kv[i + 1], keys, size, Ink)); float qw = q.GetPreferredValues(kv[i + 1]).x + 4; Put(q.rectTransform, qw, size * 1.5f, 0); x += qw + size * .9f;
         }
         keys.sizeDelta = new Vector2(x - size * .25f, size * 2.05f);
     }
@@ -189,6 +189,7 @@ public class IyUi : MonoBehaviour
     // ── 고르기. 마우스를 움직이거나 W S, 숫자 글쇠 ──
     public int picked; float roll;
     public int picking;      // 지금 고를 것이 몇 개. 없으면 0
+    public bool Goreuneun => picking > 0; public void Dadda() { if (picking > 0 && picked < 0) picked = picking - 1; }      // 밖에서 창을 닫을 때. 맨 끝이 늘 그만
     public IEnumerator Pick(string[] s, System.Func<int> bot = null, Vector2? where = null)
     {
         picked = -1; int at = 0, n = picking = s.Length; var g = new GameObject("고르기", typeof(RectTransform)).AddComponent<CanvasGroup>(); g.transform.SetParent(root, false); var gr = (RectTransform)g.transform; gr.anchorMin = gr.anchorMax = new Vector2(.5f, 0); gr.anchoredPosition = where ?? new Vector2(0, 96); var row = new RectTransform[n]; float show = 0, wait = 0; roll = 0; if (where == null) low = n * 78 + 40;
@@ -207,7 +208,7 @@ public class IyUi : MonoBehaviour
 
     void LateUpdate()
     {
-        float dt = Real.Dt; darkNow = Mathf.MoveTowards(darkNow, darkTo, dt * darkV); darkG.alpha = darkNow; Bubbles(dt); Lines(dt); todo.Tick(dt, hideTodo || darkNow > .5f); box.Tick(dt); gwon.Tick(dt); sae.Tick(dt); Ways(dt); if (keysG) { keys.anchoredPosition = keysAt; keysG.alpha = Mathf.MoveTowards(keysG.alpha, Boot.Clean && !EolClean || Iyagi.one && Iyagi.one.Manjim ? 0 : keysTo, dt * 6); }
+        float dt = Real.Dt; darkNow = Mathf.MoveTowards(darkNow, darkTo, dt * darkV); darkG.alpha = darkNow; Bubbles(dt); Lines(dt); todo.Tick(dt, hideTodo || darkNow > .5f); box.Tick(dt); gwon.Tick(dt); sae.Tick(dt); Ways(dt); if (keysG) { keys.anchoredPosition = keysAt; keysG.alpha = Mathf.MoveTowards(keysG.alpha, Boot.Clean && !EolClean || Iyagi.one && Iyagi.one.Manjim ? 0 : keysTo > 0 ? Geul.Annae(keysNow) : 0, dt * 4); }
         if (ices != null) { iceA = Mathf.MoveTowards(iceA, iceTo, dt * 5); for (int i = 0; i < ices.Length; i++) { ices[i].color = new Color(1, 1, 1, iceA * (i == 0 || i <= iceAt ? 1 : 0)); ices[i].enabled = iceA > .01f; } }
     }
 }

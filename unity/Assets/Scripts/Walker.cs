@@ -13,7 +13,7 @@ public class Walker : MonoBehaviour
     [HideInInspector] public Vector2 drift; [HideInInspector] public float slip;      // 어지러울 때 옆으로 쏠리는 만큼, 바닥이 미끄러운 만큼
     [HideInInspector] public bool busy;   // 물건 만지는 중. 이때는 물건이 몸을 움직임
 
-    CharacterController cc;
+    CharacterController cc; float kkin;
     [System.NonSerialized] public Vector3 vel; float fall, skid; ParticleSystem dust;
 
     // 발밑에 먼지 조금. 집 안에서는 안 남
@@ -63,6 +63,8 @@ public class Walker : MonoBehaviour
         fall = cc.isGrounded ? -1 : fall - 14 * Time.deltaTime;
         var was = transform.position;
         cc.Move((vel + Vector3.up * fall) * Time.deltaTime);
+        // 글쇠를 누르는데 한참 안 움직이면 어디 낀 것
+        if (want.magnitude > .5f && Vector3.ProjectOnPlane(transform.position - was, Vector3.up).magnitude < .1f * Time.deltaTime) { if ((kkin += Time.deltaTime) > .9f) { kkin = -1.5f; if (Kkim.Ppaegi(cc, null, "걷다가", out var ppa)) { cc.enabled = false; transform.position = ppa; cc.enabled = true; } } } else kkin = Mathf.Min(0, kkin + Time.deltaTime);
         // 벽에 막히면 발도 멈춤
         var moved = Vector3.ProjectOnPlane(transform.position - was, Vector3.up).magnitude / Mathf.Max(Time.deltaTime, 1e-4f);
         if (anim) anim.speed = Mathf.Min(vel.magnitude, moved * 1.05f);

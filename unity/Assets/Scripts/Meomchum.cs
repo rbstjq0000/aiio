@@ -37,6 +37,18 @@ public class Meomchum : MonoBehaviour
         if (can) return true; talk = FindAnyObjectByType<Talk>(FindObjectsInactive.Include); if (!talk) return false; font = talk.font; bubble = talk.bubble; key = talk.key; can = gameObject.AddComponent<Canvas>(); can.renderMode = RenderMode.ScreenSpaceOverlay; can.sortingOrder = 60; var s = gameObject.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1; g = gameObject.AddComponent<CanvasGroup>(); g.alpha = 0;
         var d = Box(transform, null, Vector2.zero, Vector2.zero); d.anchorMin = Vector2.zero; d.anchorMax = Vector2.one; d.offsetMin = d.offsetMax = Vector2.zero; dark = d.GetComponent<Image>(); return true;
     }
+    // 여럿이 하는 동네에서는 창을 열어도 시간이 안 섬. 한 사람이 멈추면 다 멈춤
+    bool gati; static bool Dongne_
+    {
+        get
+        {
+#if EOL
+            return Iyagi.dong;
+#else
+            return false;
+#endif
+        }
+    }
     static bool Iya => Iyagi.one && Iyagi.one.Haneun;
     void Page(string p)
     {
@@ -50,7 +62,7 @@ public class Meomchum : MonoBehaviour
     void MainPage()
     {
         var l = new List<(string, System.Action)> { ("계속하기", () => Open(false)) }; if (Iya) { l.Add(("저장", () => Page("저장"))); l.Add(("불러오기", () => Page("불러오기"))); } if (Iyagi.one) l.Add(("도감", () => Page("도감"))); l.Add(("설정", () => Page("설정"))); if (Iyagi.one && !Iyagi.one.Pyoji) l.Add(("첫 화면", () => Sure("첫 화면", () => StartCoroutine(Ganda(-1))))); l.Add(("게임 끄기", Application.Quit));
-        var gy = Sibeom.Pyo(Sibeom.jigeum); float h = 170 + l.Count * 92 + (gy != null ? 130 : 0); Panel(620, h, "잠깐 멈춤"); float y = h / 2 - 158;
+        var gy = Sibeom.Pyo(Sibeom.jigeum); float h = 170 + l.Count * 92 + (gy != null ? 130 : 0); Panel(620, h, Dongne_ ? "메뉴" : "잠깐 멈춤"); float y = h / 2 - 158;
         if (gy != null) { var t = Word(pan, gy[0] + "\n" + System.Text.RegularExpressions.Regex.Replace(gy[1], @"(\S+!)$", "<color=#D9402A>$1</color>"), 32, Ink, new Vector2(0, y - 12), TextAlignmentOptions.Center, 580); t.rectTransform.sizeDelta = new Vector2(580, 110); y -= 130; }      // 놀이 하다 멈추면 하는 법 두 줄을 다시 보여 줌
         foreach (var (s, a) in l) { Button(s, new Vector2(0, y), new Vector2(400, 78), a); y -= 92; }
     }
@@ -102,9 +114,9 @@ public class Meomchum : MonoBehaviour
     // ── 열고 닫기 ──
     void Open(bool on)
     {
-        if (gajung || on == open || on && !Build()) return; if (on) { jjik = Iya && !Boot.Test || Iya && ask ? Jeojang.Jjik() : null; Page(gin); pace = Time.timeScale; Time.timeScale = 0; Pad.mute = true; open = fresh = true; Real.Stop(true); AudioListener.pause = true; Lock(false); } else { Close(); Lock(true); }
+        if (gajung || on == open || on && !Build()) return; if (on) { jjik = Iya && !Boot.Test || Iya && ask ? Jeojang.Jjik() : null; Page(gin); pace = Time.timeScale; gati = Dongne_; if (!gati) Time.timeScale = 0; Pad.mute = true; open = fresh = true; if (!gati) { Real.Stop(true); AudioListener.pause = true; } Lock(false); } else { Close(); Lock(true); }
     }
-    void Close() { if (!open) return; open = false; fresh = true; Time.timeScale = pace; gin = ""; if (!Boot.Test) PlayerPrefs.Save(); Real.Stop(false); AudioListener.pause = false; }
+    void Close() { if (!open) return; open = false; fresh = true; gin = ""; if (!Boot.Test) PlayerPrefs.Save(); if (gati) return; Time.timeScale = pace; Real.Stop(false); AudioListener.pause = false; }
 
     void LateUpdate()
     {

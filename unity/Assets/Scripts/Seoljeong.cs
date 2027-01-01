@@ -49,6 +49,7 @@ public static class Seoljeong
             new Kan { tab = "조작", name = "손 속도", unit = "배", lo = .2f, hi = 3, def = 1, put = v => Pad.hand = v },
             new Kan { tab = "조작", name = "위아래 둘러보기", opts = new[] { "그대로", "거꾸로" }, put = v => Pad.flip = v == 1 },
             new Kan { tab = "글", name = "말 빠르기", opts = new[] { "느리게", "보통", "빠르게", "눌러서 넘기기" }, def = 1, put = v => { mal = v == 0 ? 1.45f : v == 2 ? .72f : 1; nungi = v == 3; } },
+            new Kan { tab = "글", name = "조작 안내", opts = new[] { "알아서", "늘 보이기", "안 보이기" }, put = v => Geul.nul = (int)v },
             new Kan { tab = "글", name = "글씨 크기", opts = new[] { "보통", "크게", "아주 크게" }, put = v => geul = v == 0 ? 1 : v == 1 ? 1.2f : 1.4f },
         };
         foreach (var k in All) { float d = k.def; if (!Boot.Test && !PlayerPrefs.HasKey("설정." + k.name)) { var old = k.name == "둘러보기 속도" ? "둘러보기속도" : k.name == "손 속도" ? "손속도" : k.name == "전체 소리" ? "소리크기" : ""; if (old != "") d = PlayerPrefs.GetFloat(old, d); } else if (!Boot.Test) d = PlayerPrefs.GetFloat("설정." + k.name, d); k.v = k.opts != null ? Mathf.Clamp(Mathf.Round(d), 0, k.opts.Length - 1) : Mathf.Clamp(d, k.lo, k.hi); if (k.name == "화면 크기") { var s = size[(int)k.v]; W = s.x; H = s.y; } if (k.name == "창") full = k.v == 0; }

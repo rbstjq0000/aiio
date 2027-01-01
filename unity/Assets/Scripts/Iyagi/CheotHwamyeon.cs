@@ -40,17 +40,17 @@ public partial class Iyagi
         var g = W(new Vector2(2.5f, -3.5f), new Color(Bamsaek.r, Bamsaek.g, Bamsaek.b, .75f)); return (r, W(Vector2.zero, c), g);
     }
     // 아직 못 여는 것은 "글|까닭"
-    public static float haruLen_ = 2400;      // 동네 하루 길이(초). 0이면 끝없이
+    public static float haruLen_ = 0;      // 동네 하루 길이(초). 0이면 안 끝남. 사용자가 길이 고르는 건 필요 없다고 해서 시험에서만 씀
     int chaAt, chaD; bool chaYeop; System.Action<float> chaTo;      // 꾸미기: 처음에 골라져 있을 줄, 옆으로 간 쪽, 옆 글쇠를 보나, 매 장 할 일
     IEnumerator Charim(string head, params string[] s)
     {
-        if (chaR) Destroy(chaR.gameObject); chaR = new GameObject("차림표", typeof(RectTransform)).GetComponent<RectTransform>(); chaR.SetParent(ui.root, false); chaR.anchorMin = chaR.anchorMax = new Vector2(0, .5f); chaR.anchoredPosition = new Vector2(150, 0); var cg = chaR.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0; float size = 60, gap = 96, top = (s.Length - 1) * gap / 2 - 70; var go = new Gorum(ui.root); var l = new List<Cha>();
+        if (chaR) Destroy(chaR.gameObject); chaR = new GameObject("차림표", typeof(RectTransform)).GetComponent<RectTransform>(); chaR.SetParent(ui.root, false); chaR.anchorMin = chaR.anchorMax = new Vector2(0, .5f); chaR.anchoredPosition = new Vector2(150, 0); var cg = chaR.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0; if (!chaYeop) { var gn = new GameObject("그늘").AddComponent<RawImage>(); gn.transform.SetParent(chaR, false); gn.texture = Geul.Geuneul; gn.raycastTarget = false; gn.color = new Color(1, 1, 1, .74f); var gr = gn.rectTransform; gr.pivot = new Vector2(0, .5f); gr.sizeDelta = new Vector2(980, 2400); gr.anchoredPosition = new Vector2(-150, 0); } float size = 54, gap = 86, top = (s.Length - 1) * gap / 2 - 70; var go = new Gorum(ui.root); var l = new List<Cha>();
         if (head != "") Geul_(head, chaR, new Vector2(0, top + 116), 34, new Color(1, .90f, .74f, .85f));
         for (int i = 0; i < s.Length; i++)
         {
             var q = s[i].Split('|'); var (r, w, g) = Geul_(q[0], chaR, new Vector2(0, top - i * gap), size, Heuin); float wide = w.GetPreferredValues(q[0]).x; var c = new Cha { r = r, w = w, g = g, on = q.Length < 2, wide = wide }; if (!c.on) { var n = Geul_(q[1], r, new Vector2(wide + 24, -4), 30, new Color(1, .90f, .74f, .7f)); }
             c.jul = ui.Pic("줄", null, r); c.jul.pivot = new Vector2(0, .5f); c.jul.anchoredPosition = new Vector2(-2, -size * .62f); c.jul.localRotation = Quaternion.Euler(0, 0, .7f); c.jul.GetComponent<Image>().color = Norang; c.jul.sizeDelta = new Vector2(0, 7); l.Add(c); var o = new Vector2(0, top - i * gap);
-            go.k.Add(new Gorum.Kan { r = r, half = new Vector2(420, gap / 2 - 2), on = c.on, tto = (y, dt) => { c.seon = Mathf.MoveTowards(c.seon, y ? 1 : 0, dt * 7); float e = 1 - (1 - c.seon) * (1 - c.seon); r.anchoredPosition = o + Vector2.right * 20 * e; w.color = c.on ? Color.Lerp(new Color(Heuin.r, Heuin.g, Heuin.b, .86f), new Color(1, 1, .96f), e) : new Color(Heuin.r, Heuin.g, Heuin.b, .38f); c.jul.sizeDelta = new Vector2((wide + 6) * e, 7); } });
+            go.k.Add(new Gorum.Kan { r = r, half = new Vector2(420, gap / 2 - 2), on = c.on, tto = (y, dt) => { c.seon = Mathf.MoveTowards(c.seon, y ? 1 : 0, dt * 7); float e = 1 - (1 - c.seon) * (1 - c.seon); r.anchoredPosition = o + Vector2.right * 20 * e; w.color = c.on ? Color.Lerp(new Color(Heuin.r, Heuin.g, Heuin.b, .86f), new Color(1, 1, .96f), e) : new Color(Heuin.r, Heuin.g, Heuin.b, .38f); w.fontStyle = y ? FontStyles.Bold : 0; c.jul.sizeDelta = new Vector2((wide + 6) * e, 7); } });
         }
         if (chaYeop) go.at = Mathf.Clamp(chaAt, 0, s.Length - 1); go.bakkwim = _ => Sfx.Play(ear, "fold", .22f, 1.35f); float t = 0; golla = -1; while (true) { float dt = Real.Dt; t += dt; if (golla == 99) { golla = 7; break; } cg.alpha = chaYeop ? 1 : Mathf.Clamp01(t * 4); Meomchum.maus = true; int p = go.Dol(dt); chaTo?.Invoke(dt); if (chaYeop && p == -1 && Pad.Kb != null) { bool wen = Pad.Kb.aKey.wasPressedThisFrame || Pad.Kb.leftArrowKey.wasPressedThisFrame, oreun = Pad.Kb.dKey.wasPressedThisFrame || Pad.Kb.rightArrowKey.wasPressedThisFrame; if ((wen || oreun) && go.at < s.Length - 1) { chaD = wen ? -1 : 1; golla = go.at; Sfx.Play(ear, "flap", .3f, 1.2f); break; } } if (p == -2) { golla = -2; break; } if (p >= 0) { golla = p; Sfx.Play(ear, "flap", .4f, 1.1f); break; } yield return null; }
         cg.alpha = 0; Destroy(chaR.gameObject); chaR = null; yield return null;
@@ -124,7 +124,7 @@ public partial class Iyagi
             if (q == 5) { Application.Quit(); yield break; } if (q is 2 or 3) { Meomchum.Show(q == 2 ? "도감" : "설정"); yield return null; while (Meomchum.On) yield return null; continue; } if (q == 4) { yield return Mandeun(); continue; }
             if (q == 0)
             {
-                yield return Charim("멀티플레이", "동네", "꾸미기", "파티", "친구 초대|준비 중", "뒤로"); if (golla is 4 or -2) continue; if (golla == 1) { yield return Kkumigi(); continue; } if (golla == 0) { yield return Charim("하루 길이", "20분", "40분", "끝없이", "뒤로"); if (golla is 3 or -2) continue; haruLen_ = golla == 0 ? 1200 : golla == 1 ? 2400 : 0; yield return DongneGo(); continue; }
+                yield return Charim("멀티플레이", "동네", "꾸미기", "파티", "친구 초대|준비 중", "뒤로"); if (golla is 4 or -2) continue; if (golla == 1) { yield return Kkumigi(); continue; } if (golla == 0) { yield return DongneGo(); continue; }
                 yield return Charim("파티", "세 판", "다섯 판", "여덟 판", "뒤로"); if (golla is 3 or -2) continue; yield return Pati(new[] { 3, 5, 8 }[golla]); continue;
             }
             if (q == 1)

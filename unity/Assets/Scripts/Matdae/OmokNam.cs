@@ -33,7 +33,7 @@ public partial class Omok : IGugyeong
             {
                 var (j, q) = nam.il.Dequeue(); if (j == 2) yield return Ttara_(Jeomdeul(q), .25f); else if (j == 4) { int e = NamI(q.ReadByte()); extra = e; var o = Of(e); for (int n = 0; n < 9; n++) ji.Line(o + R2(.0030f), o + R2(.0030f), .0016f, Red, .9f); r.Put(e, 2); }
                 else if (j == 6) { phase = "들킴"; yield return Busted(namMol); namMol = -1; swi = 0; phase = "덕배 차례"; }
-                else if (j == 5) { lastWay = "시간 넘김"; break; }
+                else if (j == 5) { namMol = -1; lastWay = "시간 넘김"; break; }
                 else if (j == 3)
                 {
                     int i = NamI(q.ReadByte()); bool d = q.ReadBoolean(); var l = Jeomdeul(q); if (r.c[i] != 0) { nam.eogeut++; Debug.Log("[이야기] 오목 어긋남 " + Name(i)); } if (d) { yield return Ttara_(l, .22f); r.Put(i, 2); } else yield return Blot(i); Sfx.Play(ear, Kkuk, .4f); lastWay = Name(i); namMol = -1; if (!r.Five(i)) break;
@@ -47,7 +47,7 @@ public partial class Omok : IGugyeong
     }
     int namMol = -1, swi = -1; static Vector2 R2(float r) => Random.insideUnitCircle * r;      // namMol 내가 몰래 둔 것, swi 한 번 쉴 쪽
     // 내가 둔 것을 보냄. 몰래 둔 것이 든 다섯이면 저쪽이 따지나 기다림
-    IEnumerator NamDun(int i, bool gurin) { nam.Il(3, w => { w.Write((byte)NamI(i)); w.Write(gurin); if (gurin) Jeomdeul(w); else w.Write((byte)0); }); if (!r.Five(i) || namMol < 0 || !r.line.Contains(namMol)) yield break; byte d = 7; for (float t = 0; t < 7; t += Time.deltaTime) { Pencil(true); if (nam.il.Count > 0) { var (j, _) = nam.il.Dequeue(); if (j is 6 or 7) { d = j; break; } } yield return null; } if (d == 6) { r.line.Clear(); int e = namMol; namMol = -1; yield return Busted(e); swi = 0; } }
+    IEnumerator NamDun(int i, bool gurin) { nam.Il(3, w => { w.Write((byte)NamI(i)); w.Write(gurin); if (gurin) Jeomdeul(w); else w.Write((byte)0); }); if (!r.Five(i) || namMol < 0 || !r.line.Contains(namMol)) yield break; byte d = 7; for (float t = 0; t < 7; t += Time.deltaTime) { Pencil(true); if (nam.il.Count > 0) { byte j = nam.il.Peek().j; if (j is 6 or 7) { nam.il.Dequeue(); d = j; break; } if (j != 2) break; nam.il.Dequeue(); } yield return null; } if (d == 6) { r.line.Clear(); int e = namMol; namMol = -1; yield return Busted(e); swi = 0; } }
 
     public void Gwan(List<GwanJeom> l) { if (!page || !pencil) return; l.Add(new GwanJeom { t = pencil, kind = 1, son = -1 }); l.Add(new GwanJeom { t = pen, kind = 2, son = -1 }); for (int i = 0; i < r.c.Length; i++) if (r.c[i] != 0) { var t = Dol(i); l.Add(new GwanJeom { t = t, kind = 2 + r.c[i], son = -1 }); } }
     readonly Dictionary<int, Transform> dolT = new Dictionary<int, Transform>(); Transform Dol(int i) { if (dolT.TryGetValue(i, out var t) && t) return t; t = new GameObject("오목 자리").transform; t.SetParent(stage, false); t.localPosition = At(Of(i), .0008f); return dolT[i] = t; }

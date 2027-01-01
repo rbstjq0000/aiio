@@ -13,8 +13,8 @@ public partial class Iyagi
         Jeonseon.Deutgi[57] = (from, r) => { var p = r.V3(); if (one && NamB(from)) one.MulMajeum(p, from); }; Jeonseon.Deutgi[58] = (from, r) => { var p = r.V3(); var v = r.V3(); int c = r.ReadByte(); if (one && one.boy && NamB(from)) Meok.NamPung(one.boy, p, v, c); };
         Jeonseon.Deutgi[32] = (from, r) => { var b = NamB(from); if (b && one && me) one.NamMajeum(b); };
         Jeonseon.Deutgi[34] = (from, r) => { sonNu = from; sonT = 5; };
-        Jeonseon.Deutgi[35] = (from, r) => { var b = NamB(from); if (b && one && !one.dnGo && one.free) one.StartCoroutine(one.NamSonppyeok(b, false)); };
-        Jeonseon.Deutgi[36] = (from, r) => { var m = MulOf(r.ReadInt32()); var b = NamB(from); if (m == null || !b || !one || one.sonGong != null || one.dnGo || !one.free || game) return; var o = one.gongDa.Find(q => q.m == m); if (o == null) return; m.juin = "나"; one.DnDeum(me, o); MulDa(m); DnJeojang(); me.Look(b); Sfx.Play(one.boy.ear, "tok", .25f, 1.2f); one.NamEol(2, 1.2f); };
+        Jeonseon.Deutgi[35] = (from, r) => { var b = NamB(from); if (b && one && !one.dnGo && one.free && !one.boy.jigeum && Ground(b.transform.position - me.transform.position).magnitude < 1.8f) one.StartCoroutine(one.NamSonppyeok(b, false)); };
+        Jeonseon.Deutgi[36] = (from, r) => { var m = MulOf(r.ReadInt32()); var b = NamB(from); if (m == null || !b || !one || one.sonGong != null || one.dnGo || !one.free || one.boy.jigeum || game) return; var o = one.gongDa.Find(q => q.m == m); if (o == null) return; if (m.juin == NamI(from)) m.juin = "나"; one.DnDeum(me, o); MulDa(m); DnJeojang(); me.Look(b); Sfx.Play(one.boy.ear, "tok", .25f, 1.2f); one.NamEol(2, 1.2f); };
         Jeonseon.Deutgi[38] = (from, r) => { int k = r.ReadByte(); if (k >= Purse.Kinds) return; Purse.Give(k, 1); var b = NamB(from); if (!one || !b) return; me.Look(b); Sfx.Play(one.boy.ear, "rustle", .35f, 1.2f); one.NamEol(2, 1.2f); };
     }
     // ── 물풍선 ── 터진 데 가까이 있던 사람은 흠뻑. 물이 한참 뚝뚝 떨어짐
@@ -32,7 +32,8 @@ public partial class Iyagi
     bool NamJitF(float dt)
     {
         sonT -= dt; if (nam.Count == 0 || Jikjeop && me.tt.tam != null) return false; var b = NamApae(1.35f); if (!b) return false; int id = NamId(b);
-        if (sonT > 0 && sonNu == id) { DnKeys("F", "손뼉"); if (Pad.Jit) { sonT = 0; Jeonseon.Bonae(35, null, id); StartCoroutine(NamSonppyeok(b, true)); } dnF = -1; return true; } bakkuT -= dt; if (bakkuT > 0 && bakkuNu == id) { DnKeys("F", "바꾸기 보기"); if (Pad.Jit || bot) { bakkuT = 0; StartCoroutine(BakkuBatgi(b, id)); } dnF = -1; return true; } DnKeys("F", "툭 치기", "F 꾹", "고르기");
+        if (sonT > 0 && sonNu == id) { DnKeys("F", "손뼉"); if (Pad.Jit) { sonT = 0; Jeonseon.Bonae(35, null, id); StartCoroutine(NamSonppyeok(b, true)); } dnF = -1; return true; } bakkuT -= dt; if (bakkuT > 0 && bakkuNu == id) { DnKeys("F", "바꾸기 보기"); if (Pad.Jit || bot) { bakkuT = 0; StartCoroutine(BakkuBatgi(b, id)); } dnF = -1; return true; } if (hwaDa.ContainsKey(id)) { DnKeys("F", "툭 치기"); dnF = -1; if (Pad.Jit) StartCoroutine(NamTuk(b)); return true; }      // 오락하는 사람은 손이 바쁨
+        DnKeys("F", "툭 치기", "F 꾹", "고르기");
         if (Pad.Jit) dnF = 0; if (dnF < 0) return true; if (Pad.JitNul) { dnF += dt; if (dnF < .38f) return true; dnF = -1; StartCoroutine(NamGoreum(b)); return true; } dnF = -1; StartCoroutine(NamTuk(b)); return true;
     }
     IEnumerator NamTuk(Baeu b) { if (Jikjeop) DnBom(false); dnGo = true; StartCoroutine(DnYeopmoseup(b)); yield return DnTuk(me, b, false); dnGo = false; }

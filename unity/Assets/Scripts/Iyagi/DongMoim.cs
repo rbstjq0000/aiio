@@ -10,7 +10,7 @@ public partial class Iyagi
     class Jari { public Vector3 at; public string w; public Nori1 x; public Thing d; public bool tte; }
     class Moim { public Jari j; public Nori1 x; public Baeu dae; public readonly List<Ae> ae = new List<Ae>(); public float t; public bool na, sijak; }      // dae는 엄지 내민 사람, na는 나도 붙었나
     readonly List<Jari> moimJari = new List<Jari>(); Moim dnMoim; float dnMoimT = 35;
-    static string DnTteJang(string s) => s switch { "Nol" => "놀이터", "Un" => "운동회", "Geori" => "큰길", "Sangga" => "문방구랑 상가", _ => "" };
+    static string DnTteJang(string s) => s switch { "Nol" => "놀이터", "Sangga" => "문방구랑 상가", _ => "" };
 
     List<Nori1> DnTteDa() => NoriDa.FindAll(q => q.jang == DnTteJang(scene) && (scene == "Sangga" ? q.jong == 4 : q.pati || q.cls == "EolPan") && q.cls != "Ojing");
 

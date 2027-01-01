@@ -24,10 +24,11 @@ public class Toucher : MonoBehaviour
         talk.Mark(near.Mark, "E", near.word); if (Pad.Use) StartCoroutine(Run(near));
     }
 
+    [System.NonSerialized] public Thing jigeum;      // 지금 만지는 것
     public IEnumerator Run(Thing q)
     {
-        if (Meok.one && Meok.one.Busy && !(q is Meok.Hand_ && Meok.one.Sits)) Meok.one.Stop(); if (Loose.held && !(q is Loose)) Loose.held.Fall(); walk.busy = true; cam.still = true; yield return q.Use(this);
-        talk.Hint(); Unlook(); cam.shooting = false; cam.near = 0; body.speed = 0; body.lean = body.tiptoe = body.hop = body.sit = body.kick = 0; body.grip[1].w = 0; if (!Holding) body.grip[0].w = 0; cc.enabled = true; walk.busy = false; yield return null; cam.still = false;
+        var wonrae = transform.position; jigeum = q;         if (Meok.one && Meok.one.Busy && !(q is Meok.Hand_ && Meok.one.Sits)) Meok.one.Stop(); if (Loose.held && !(q is Loose)) Loose.held.Fall(); walk.busy = true; cam.still = true; yield return Anjeon.Hae(q.Use(this));
+        talk.Hint(); Unlook(); cam.shooting = false; cam.near = 0; body.speed = 0; body.lean = body.tiptoe = body.hop = body.sit = body.kick = 0; body.grip[1].w = 0; if (!Holding) body.grip[0].w = 0; cc.enabled = true; jigeum = null; if (Kkim.Ppaegi(cc, wonrae, $"{q.GetType().Name} {q.word}", out var ppa)) { yield return Go(ppa, transform.eulerAngles.y, new[] { ppa }); cc.enabled = true; Debug.Log($"[이야기] 빼낸 자리 {transform.position:0.00} 넓이 {Kkim.Neolbi(transform.position, cc):0.0}"); } walk.busy = false; yield return null; cam.still = false;
     }
 
     public void Look(Vector3 at) { Eye(); if (body.look != eye) { oldLook = body.look; oldRange = body.lookRange; } eye.position = at; body.look = eye; body.lookRange = 9; body.lookTilt = 55; }

@@ -13,4 +13,13 @@ public static class Real
     public static void Cap(float dt) { float n = Now; Time.captureDeltaTime = dt; if (dt > 0) { from = n; first = Time.frameCount; } else shift = n - Time.unscaledTime; }
 }
 
+// 안에서 돌던 것이 예외로 죽어도 바깥 코루틴은 이어짐. 그냥 두면 까만 화면이나 못 걷는 몸으로 굳음
+public static class Anjeon
+{
+    public static System.Collections.IEnumerator Hae(System.Collections.IEnumerator e)
+    {
+        var st = new System.Collections.Generic.Stack<System.Collections.IEnumerator>(); st.Push(e);
+        while (st.Count > 0) { bool go; object c = null; try { var q = st.Peek(); go = q.MoveNext(); if (go) c = q.Current; } catch (System.Exception x) { Debug.LogException(x); yield break; } if (!go) { st.Pop(); continue; } if (c is System.Collections.IEnumerator n) { st.Push(n); continue; } yield return c; }
+    }
+}
 public class RealWait : CustomYieldInstruction { readonly float to; public RealWait(float sec) => to = Real.Now + sec; public override bool keepWaiting => Real.Now < to; }

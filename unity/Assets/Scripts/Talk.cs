@@ -13,8 +13,8 @@ public class Talk : MonoBehaviour
     // 글쇠 그림이랑 낱말이 한 줄로 늘어선 종이
     class Row
     {
-        public RectTransform r; public CanvasGroup g; public float want, show; string now; readonly Talk t; readonly float size;
-        public Row(Talk t, string n, float size) { this.t = t; this.size = size; r = t.Paper(n, t.root); g = r.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0; }
+        public RectTransform r; public CanvasGroup g; public float want, show; public string now = ""; public bool sara; readonly Talk t; readonly float size;
+        public Row(Talk t, string n, float size) { this.t = t; this.size = size; r = new GameObject(n, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(t.root, false); g = r.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0; }
 
         public void Set(params string[] kv)
         {
@@ -29,14 +29,14 @@ public class Talk : MonoBehaviour
                     var k = t.Pic("글쇠", t.key, r); var w = t.Word(name, k, size * .74f); float kw = Mathf.Max(size * 1.36f, w.preferredWidth + size * .8f);
                     Put(k, x, kw, size * 1.36f); w.rectTransform.anchorMin = Vector2.zero; w.rectTransform.anchorMax = Vector2.one; w.rectTransform.offsetMin = new Vector2(0, size * .10f); w.rectTransform.offsetMax = Vector2.zero; x += kw + size * .34f;
                 }
-                var q = t.Word(kv[i + 1], r, size); Put(q.rectTransform, x, q.preferredWidth + 2, size * 1.5f); x += q.preferredWidth + size * .85f;
+                var q = Geul.Hin(t.Word(kv[i + 1], r, size)); Put(q.rectTransform, x, q.preferredWidth + 2, size * 1.5f); x += q.preferredWidth + size * .85f;
             }
             r.sizeDelta = new Vector2(x - size * .20f, size * 2.0f);
         }
 
         static void Put(RectTransform q, float x, float w, float h) { q.anchorMin = q.anchorMax = q.pivot = new Vector2(0, .5f); q.anchoredPosition = new Vector2(x, 0); q.sizeDelta = new Vector2(w, h); }
 
-        public void Tick(float dt) { show = Mathf.MoveTowards(show, want, dt * 7); g.alpha = show; float s = Mathf.LerpUnclamped(.8f, 1, Pop(show)); r.localScale = new Vector3(s, s, 1); }
+        public void Tick(float dt) { show = Mathf.MoveTowards(show, sara && want > 0 ? Geul.Annae(now) : want, dt * (sara ? 4 : 7)); g.alpha = show; float s = Mathf.LerpUnclamped(.8f, 1, Pop(show)); r.localScale = new Vector3(s, s, 1); }
     }
 
     class Say { public RectTransform r, tail; public CanvasGroup g; public TextMeshProUGUI w; public Transform who; public float left, show; public bool alone; }
@@ -47,7 +47,7 @@ public class Talk : MonoBehaviour
     {
         var c = gameObject.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 10;
         var s = gameObject.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.matchWidthOrHeight = 1; root = (RectTransform)transform;
-        mark = new Row(this, "표시", 32); hint = new Row(this, "안내", 34); hint.r.anchorMin = hint.r.anchorMax = new Vector2(.5f, 0); hint.r.pivot = new Vector2(.5f, 0); hint.r.anchoredPosition = new Vector2(0, 46);
+        mark = new Row(this, "표시", Geul.Bo); hint = new Row(this, "안내", Geul.Bo) { sara = true }; hint.r.anchorMin = hint.r.anchorMax = new Vector2(.5f, 0); hint.r.pivot = new Vector2(.5f, 0); hint.r.anchoredPosition = new Vector2(0, 46);
         says = new Say[2];
         for (int i = 0; i < 2; i++)
         {
@@ -75,10 +75,10 @@ public class Talk : MonoBehaviour
 
     // 가는 데 이름표. 멀리서도 저기가 어딘지 보임. 다가가서 E 표시가 뜨면 비켜 줌. 매 장 부르고, 안 부르면 사라짐
     class Pyo_ { public RectTransform r; public CanvasGroup g; public float want, show, bom; public bool gari; } readonly Dictionary<string, Pyo_> pyos = new Dictionary<string, Pyo_>();
-    public void Pyo(Vector3 at, string name)
+    FollowCam fc; public void Pyo(Vector3 at, string name, bool jageun = false)
     {
-        if (name == "" || !On(at, out var p)) return; float far = Vector3.Distance(cam.transform.position, at); if (far > 34) return;
-        if (!pyos.TryGetValue(name, out var q)) { q = new Pyo_ { r = Paper("이름표", root) }; q.r.SetAsFirstSibling(); q.g = q.r.gameObject.AddComponent<CanvasGroup>(); q.g.alpha = 0; var w = Word(name, q.r, 28); w.rectTransform.anchorMin = Vector2.zero; w.rectTransform.anchorMax = Vector2.one; w.rectTransform.offsetMin = w.rectTransform.offsetMax = Vector2.zero; q.r.sizeDelta = new Vector2(w.preferredWidth + 46, 52); pyos[name] = q; }
+        if (name == "" || !On(at, out var p)) return; if (!fc) fc = cam.GetComponent<FollowCam>(); if (fc && fc.enabled && fc.shooting) return; float far = Vector3.Distance(cam.transform.position, at); if (far > 34) return;
+        if (!pyos.TryGetValue(name, out var q)) { q = new Pyo_ { r = new GameObject("이름표", typeof(RectTransform)).GetComponent<RectTransform>() }; q.r.SetParent(root, false); q.r.SetAsFirstSibling(); q.g = q.r.gameObject.AddComponent<CanvasGroup>(); q.g.alpha = 0; var w = Geul.Hin(Word(name, q.r, jageun ? Geul.Jag : Geul.Bo)); w.rectTransform.anchorMin = Vector2.zero; w.rectTransform.anchorMax = Vector2.one; w.rectTransform.offsetMin = w.rectTransform.offsetMax = Vector2.zero; q.r.sizeDelta = new Vector2(w.preferredWidth + 46, 52); pyos[name] = q; }
         if ((q.bom -= Real.Dt) <= 0) { q.bom = .2f; q.gari = Physics.Linecast(cam.transform.position, at, out var h, ~(1 << 4 | 1 << 8), QueryTriggerInteraction.Ignore) && h.distance < far - 1.2f && !h.collider.GetComponentInParent<FolkAnim>(); }
         q.want = q.gari ? 0 : Mathf.InverseLerp(34, 24, far) * .92f; q.r.anchoredPosition = p; float s = Mathf.Lerp(1, .72f, Mathf.InverseLerp(6, 26, far)); q.r.localScale = new Vector3(s, s, 1);
     }

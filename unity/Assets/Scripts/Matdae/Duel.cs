@@ -9,7 +9,8 @@ public abstract class Duel : Thing
     [HideInInspector] public string phase = ""; public static bool story; public static NamPan nam; /* 사람끼리 할 때만. 나머지는 비어 있음 */ [System.NonSerialized] public int winner = -2; [System.NonSerialized] public float high = .94f;      // 이야기 안이면 한 판만 하고 저절로 끝남. winner는 0 나, 1 상대, -1 비김
     public Pose Seat0 => new Pose(W(Stand_(0)), Quaternion.Euler(0, stage.eulerAngles.y + Turn(0), 0)); public Vector3 Seat1 => W(foot[1]);
     // 덕배 말고 딴 애랑 붙을 때
-    [System.NonSerialized] public string foe = "덕배"; public void With(Acting a, string who = "덕배") { foe = who; if (him == a) return; him = a; hisSkin = null; a.Step += () => { if (on && him == a) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; }
+    readonly System.Collections.Generic.HashSet<Acting> geonA = new System.Collections.Generic.HashSet<Acting>(); public void Doro(Acting a, string who) { foe = who; if (him == a) return; him = a; hisSkin = null; }      // 끝나고 원래 애로
+    [System.NonSerialized] public string foe = "덕배"; public void With(Acting a, string who = "덕배") { foe = who; if (him == a) return; him = a; hisSkin = null; if (geonA.Add(a)) a.Step += () => { if (on && him == a) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; }
     public bool Nollim => on; public virtual string Shot => phase; protected virtual bool Free => false; protected Puffs puffs; protected bool on, met; protected float pace = 1; bool hitNow, hitWas, done; protected float songVol; readonly string[] lastSaid = new string[2]; protected readonly Vector3[] foot = new Vector3[2]; protected readonly float[] step = new float[2]; readonly float[] stepV = new float[2], stepNow = new float[2];
 
     // ── 내 눈 ── 켜면 내 몸은 안 보이고 큰 손만 보임. son은 오른손, left는 왼손
@@ -79,7 +80,7 @@ public abstract class Duel : Thing
     {
         phase = "걸어감"; winner = -2; if (!story && !Undong.series) Say(1, met ? Again : Hello); if (!Here) StartCoroutine(Come()); var from = L(t.transform.position); yield return t.Go(W(Stand_(0)), stage.eulerAngles.y + Turn(0), System.Array.ConvertAll(Way(from), W));
         while (coming) yield return null; foot[0] = L(t.transform.position); step[0] = step[1] = stepNow[0] = stepNow[1] = 0; songVol = song ? song.volume : 0; on = true; pace = 1; walkCam.enabled = false; cam.stage = stage; cam.enabled = true; hud.Show(true); while (!Here) yield return null; me.Face(0); me.Go(Acting.Stand); talk.low = false; talk.roof = 170; done = false;
-        StartCoroutine(After(.3f, () => Sibeom.Jjokji(hud, Nori_, 5.5f, foe))); StartCoroutine(Loop()); while (!done) { if (Pad.Back) { StopAllCoroutines(); if (nam != null && winner == -2) nam.nagam = true; break; } if (nam != null && nam.gatda && winner == -2 && phase != "끝남") { StopAllCoroutines(); winner = 0; done = true; break; } yield return null; } if (story && done) for (float e = 0; e < .5f; e += Real.Dt) yield return null;
+        StartCoroutine(After(.3f, () => Sibeom.Jjokji(hud, Nori_, 5.5f, foe))); StartCoroutine(Loop()); while (!done) { if (Pad.Back && !(nam != null && (winner != -2 || phase == "끝남"))) { StopAllCoroutines(); if (nam != null && winner == -2) nam.nagam = true; break; } if (nam != null && nam.gatda && winner == -2 && phase != "끝남") { StopAllCoroutines(); winner = 0; done = true; break; } yield return null; } if (story && done) for (float e = 0; e < .5f; e += Real.Dt) yield return null;
         phase = ""; on = false; Sibeom.Da(); NolSeong.Geodwo(); Time.timeScale = 1; if (song) song.volume = songVol; me.shake = him.shake = 0; me.Off(); me.Face(0); him.reachW = him.reachW2 = 0; me.hop = him.hop = 0; him.Face(0); him.Go(Rest); him.transform.position = W(foot[1]); talk.Hint(); talk.roof = 24; hud.Show(false); hud.Tag(); hud.Set(0, 0, 0, null); hud.Set(1, 0, 0, null); hud.Bar(0, -1); hud.Bar(1, -1); stuck = 0; Hush(); Clean(); Eye(false);
         cam.enabled = false; var c = cam.transform; walkCam.Back(c.position, c.rotation, cam.GetComponent<Camera>().fieldOfView); while (me.w > 0) yield return null;
     }
@@ -128,11 +129,11 @@ public abstract class Duel : Thing
     protected int picked;
     protected IEnumerator Pick(int n, int start, float wide, System.Action<int, float> show, System.Action<int> moved)
     {
-        float x = start; int at = start, was = -1; bool armed = false;
+        float x = start, ss = 0; int at = start, was = -1; bool armed = false;      // 사람끼리면 12초 안에 고름. 안 고르면 지금 것으로
         while (true)
         {
             float dt = Time.deltaTime; x = Mathf.Clamp(x + Pad.Aim(dt).x / wide, -.35f, n - .65f); int d = Pad.Wheel; if (d != 0) x = (at + d + n) % n; int near = Mathf.Clamp(Mathf.RoundToInt(x), 0, n - 1); if (Mathf.Abs(x - near) < Mathf.Abs(x - at) - .16f) at = near;
-            if (at != was) { was = at; Snd("fold", .24f, 1.35f); moved(at); } show(at, dt); if (!hitNow) armed = true; if (armed && Click) break; yield return null;
+            if (at != was) { was = at; Snd("fold", .24f, 1.35f); moved(at); } show(at, dt); if (!hitNow) armed = true; if (armed && Click || nam != null && (ss += dt) > 12) break; yield return null;
         }
         picked = at;
     }

@@ -46,11 +46,11 @@ public partial class Iyagi
     // ── 몸짓 ── 나는 움직이면 바로 풀림
     class Gam1 { public Baeu b; public Ae a; public NolMom m; public int beon; public float t, sec; public Vector3 hyang; public bool kkeun, jagi; public GamTteu tteu; }
     readonly Dictionary<Baeu, Gam1> gamDa = new Dictionary<Baeu, Gam1>();
-    bool DnGamDoena => gamDa.ContainsKey(me) || (Jikjeop ? me.tt.tam == null && me.tt.ground : !boy.walk.busy); bool DnGamYeolja => !Pad.mute && !Pocket.Open && !(Meok.one && Meok.one.Busy) && (Jikjeop || !boy.walk.busy || Bench.on || gamDa.ContainsKey(me));      // 기구에 매달려 있거나 평상에 앉아 있으면 몸짓은 못 하고, 기계를 만지는 중이면 창도 안 엶
+    bool gamKang; /* 놀이가 시킨 몸짓. 안 끊김 */ bool DnGamDoena => gamKang || gamDa.ContainsKey(me) || (Jikjeop ? me.tt.tam == null && me.tt.ground : !boy.walk.busy); bool DnGamYeolja => !Pad.mute && !Pocket.Open && !(Meok.one && Meok.one.Busy) && (Jikjeop || !boy.walk.busy || Bench.on || gamDa.ContainsKey(me));      // 기구에 매달려 있거나 평상에 앉아 있으면 몸짓은 못 하고, 기계를 만지는 중이면 창도 안 엶
     bool DnGamMom(Baeu b, int beon)
     {
         bool na = b == me; if (gamDa.TryGetValue(b, out var g)) { g.beon = beon; g.t = 0; g.sec = GamSec[beon]; g.hyang = DnGamHyang(b, beon); if (g.tteu) g.tteu.Kkeut(); g.tteu = null; DnGamJase(g); return true; }
-        if (na) { if (!DnGamDoena) return false; if (Jikjeop) DnBom(false); if (dnEokkae) { DnDo("어깨동무 나 끝"); dnEokkae = null; } DnKeys(); dnF = -1; } else if (b.Tago || b.kkeul != null) return false;
+        if (na) { if (!DnGamDoena || SimJung) return false; if (Jikjeop) DnBom(false); if (dnEokkae) { DnDo("어깨동무 나 끝"); dnEokkae = null; } DnKeys(); dnF = -1; } else if (b.Tago || b.kkeul != null) return false;
         var o = gongDa.Find(q => q.deun == b); if (o != null) DnNoha(o, o.t.position, Vector3.zero); var a = ae.Find(q => q.b == b); g = new Gam1 { b = b, a = a, beon = beon, sec = na || beon != (int)Gm.Otl ? GamSec[beon] : 5, jagi = a != null && !a.bappa }; if (g.jagi) a.bappa = true; g.hyang = DnGamHyang(b, beon); gamDa[b] = g; StartCoroutine(DnGamDon(g)); return true;
     }
     IEnumerator DnGamDon(Gam1 g)
@@ -64,9 +64,9 @@ public partial class Iyagi
         if (g.tteu) g.tteu.Kkeut(); if (!b) { gamDa.Remove(b); yield break; }
         if (g.beon == (int)Gm.Otl) { g.m.Seo(.24f); for (float t = 0; t < .20f && b; t += Time.deltaTime) yield return null; if (!b) { gamDa.Remove(b); yield break; } }
         g.m.Eol(0); g.m.Off(); b.frozen = false; b.folk.hold = false; gamDa.Remove(b); if (gamEolN.ContainsKey(b)) gamEolN[b]++; b.folk.Over(null);
-        if (na) { dnBomT = .5f; if (free && boy) { boy.walk.busy = false; boy.GetComponent<CharacterController>().enabled = true; } } else if (g.jagi && g.a != null) { g.a.bappa = false; g.a.il = ""; g.a.t = Random.Range(.5f, 2); }
+        if (na) { dnBomT = .5f; if (free && boy) { if (!dnGo) boy.walk.busy = false; boy.GetComponent<CharacterController>().enabled = true; } } else if (g.jagi && g.a != null) { g.a.bappa = false; g.a.il = ""; g.a.t = Random.Range(.5f, 2); }
     }
-    bool DnGamMeom(float t) => Pad.Move.magnitude > .35f || t > .15f && (Pad.Use || Pad.Jit || Pad.Bag || Pad.Tap || !gamYeol && Pad.Ms != null && Pad.Ms.leftButton.wasPressedThisFrame) || dnGo || !free || game || black || gaS != null || !dong;
+    bool DnGamMeom(float t) => !gamKang && (Pad.Move.magnitude > .35f || t > .15f && (Pad.Use || Pad.Jit || Pad.Bag || Pad.Tap || !gamYeol && Pad.Ms != null && Pad.Ms.leftButton.wasPressedThisFrame) || dnGo || !free || game || black || gaS != null || !dong);
     // 어디를 보고 할까. 가까운 애, 없으면 화면 쪽. 엉덩이춤은 등을 돌리고, 엎드리는 건 옆모습이 보이게
     Vector3 DnGamHyang(Baeu b, int beon)
     {
@@ -129,7 +129,7 @@ public partial class Iyagi
     }
     IEnumerator DnGamAnnae()
     {
-        const float size = 30; gamAnR = ui.Pic("감정표현 안내", IyArt.One.bubble, ui.root); gamAnR.anchorMin = gamAnR.anchorMax = gamAnR.pivot = new Vector2(1, 0); var k = ui.Pic("글쇠", IyArt.One.key, gamAnR); var n = ui.Word(Pad.Name("T"), k, size * .76f, IyUi.Ink); IyUi.Fill(n.rectTransform); n.rectTransform.offsetMin = new Vector2(0, size * .12f); var w = ui.Word("꾹 감정표현", gamAnR, size, IyUi.Ink); float ww = w.GetPreferredValues(w.text).x;
+        const float size = 30; gamAnR = new GameObject("감정표현 안내", typeof(RectTransform)).GetComponent<RectTransform>(); gamAnR.SetParent(ui.root, false); gamAnR.anchorMin = gamAnR.anchorMax = gamAnR.pivot = new Vector2(1, 0); var k = ui.Pic("글쇠", IyArt.One.key, gamAnR); var n = ui.Word(Pad.Name("T"), k, size * .76f, IyUi.Ink); IyUi.Fill(n.rectTransform); n.rectTransform.offsetMin = new Vector2(0, size * .12f); var w = Geul.Hin(ui.Word("꾹 감정표현", gamAnR, size, IyUi.Ink)); float ww = w.GetPreferredValues(w.text).x;
         gamAnR.sizeDelta = new Vector2(ww + size * 3.6f, size * 2); k.anchorMin = k.anchorMax = k.pivot = new Vector2(0, .5f); k.anchoredPosition = new Vector2(size * .6f, 0); k.sizeDelta = Vector2.one * size * 1.4f; w.rectTransform.anchorMin = w.rectTransform.anchorMax = w.rectTransform.pivot = new Vector2(0, .5f); w.rectTransform.anchoredPosition = new Vector2(size * 2.4f, 0); w.rectTransform.sizeDelta = new Vector2(ww + 4, size * 1.5f);
         var g = gamAnR.gameObject.AddComponent<CanvasGroup>(); for (float t = 0; t < 7 && gamAnR && !gamYeol; t += Time.deltaTime) { float e = Mae(t / .35f); g.alpha = e * Mae((7 - t) / .4f); gamAnR.anchoredPosition = new Vector2(-40, 40 - 16 * (1 - e)); yield return null; } if (gamAnR) Destroy(gamAnR.gameObject);
     }
