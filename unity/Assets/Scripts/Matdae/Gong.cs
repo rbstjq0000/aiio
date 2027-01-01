@@ -49,11 +49,11 @@ public class Gong : Noli
     }
     void Years_() { for (int s = 0; s < 2; s++) { int w = s; hud.Set(s, Years, s, i => new Color(1, 1, 1, i < score[w] ? 1 : .18f), 40); } }
 
-    static readonly Acting.Pose Crouch = new Acting.Pose().Hip(0, -.405f, .02f, 20).Back(12, 0, 0, 8, 0, 0).Head(-4).Hand(.08f, .16f, .30f, -.12f, .20f, .16f).Elbow(1.2f, 1.4f, .1f, .1f).Foot(.02f, .04f, -.20f, -.02f, .04f, -.20f).Tip(80, 80, 14, -14);      // 무릎 꿇고 앉아 바닥을 봄. 쪼그리면 손이 바닥에 안 닿음
+    static readonly Acting.Pose Crouch = new Acting.Pose().Hip(0, -.355f, -.05f, 46).Back(12, 0, 0, 8, 0, 0).Head(-34).Hand(.08f, .16f, .30f, -.12f, .20f, .16f).Elbow(1.2f, 1.4f, .1f, .1f).Foot(0, .108f, -.44f, 0, .108f, -.44f).Tip(165, 165);      // 무릎 꿇고 앉아 바닥을 봄. 쪼그리면 손이 바닥에 안 닿음
     // 먼 알을 집을 땐 몸을 더 숙임. 발은 살짝 든 걸로 둬야 디딘 데 안 남고 바로 따라옴
-    static readonly Acting.Pose Deep = new Acting.Pose().Hip(0, -.405f, .05f, 34).Back(18, 0, 0, 12, 0, 0).Head(-16).Hand(.08f, .16f, .34f, -.13f, .16f, .20f).Elbow(1.2f, 1.4f, .1f, .1f).Tip(80, 80, 14, -14);
-    static readonly Acting.Pose Bogi = new Acting.Pose().Hip(0, -.395f, -.05f, 12).Back(12, 0, 0, 9, 0, 0).Head(-6).Hand(.13f, .27f, .10f, -.13f, .27f, .10f).Elbow(1.3f, 1.3f, .3f, .3f).Tip(80, 80, 26, -26);      // 내 차례엔 무릎 꿇은 채 구경함. 쪼그렸다 꿇었다 하면 바뀔 때마다 다리가 뒤집힘
-    void Kkulh(float x) => him.Go(Acting.Pose.Mix(Crouch, Deep, Mathf.Clamp01((.24f - x) / .20f)).Foot(.02f, .065f, -.20f, -.02f, .065f, -.20f).Tip(80, 80, 26, -26), 2.6f, .85f); void Guk() => him.Go(Acting.Pose.Mix(Bogi, Bogi, 0).Foot(.02f, .065f, -.27f, -.02f, .065f, -.27f), 2.2f, .95f);
+    static readonly Acting.Pose Deep = new Acting.Pose().Hip(0, -.365f, -.05f, 56).Back(16, 0, 0, 12, 0, 0).Head(-46).Hand(.08f, .16f, .34f, -.13f, .16f, .20f).Elbow(1.2f, 1.4f, .1f, .1f).Foot(0, .108f, -.44f, 0, .108f, -.44f).Tip(165, 165);
+    static readonly Acting.Pose Bogi = new Acting.Pose().Hip(0, -.332f, -.01f, 12).Back(12, 0, 0, 9, 0, 0).Head(-6).Hand(.13f, .27f, .10f, -.13f, .27f, .10f).Elbow(1.3f, 1.3f, .3f, .3f).Foot(0, .108f, -.44f, 0, .108f, -.44f).Tip(165, 165);      // 내 차례엔 무릎 꿇은 채 구경함. 쪼그렸다 꿇었다 하면 바뀔 때마다 다리가 뒤집힘
+    void Kkulh(float x) => him.Go(Acting.Pose.Mix(Crouch, Deep, Mathf.Clamp01((.30f - x) / .20f)), 2.6f, 1); void Guk() => him.Go(Bogi, 2.2f, .95f);
     // 구경만 하면 심심하니까. 덕배 차례에 한 번, 알이 꼭대기에 떴을 때 놀래키면 손이 엇나감. 자꾸 하면 안 속음
     bool scared, teased; float tough, gaze, jolt; int fooled;
     void Scare()
@@ -69,7 +69,7 @@ public class Gong : Noli
     IEnumerator Turn_()
     {
         scared = teased = false; dan = stage_[who]; back = false; flipTo = flip = 0; lift = 0; h = F(Home); hw.Clear(); seenT = 0; Years_();
-        hud.low = who == 1; if (who == 0) { Eye(true); Guk(); cam.To(new Vector3(-.335f, .365f, 0), new Vector3(.010f, .045f, 0), 54, .5f, .1f); } else { Eye(true); son.Hide(); Kkulh(.24f); talk.Hint("왼쪽 단추", "놀래키기"); cam.To(new Vector3(-.52f, .36f, .31f), new Vector3(.26f, .335f, -.02f), 55, .5f); }
+        hud.low = who == 1; if (who == 0) { Eye(true); Guk(); cam.To(new Vector3(-.335f, .365f, 0), new Vector3(.010f, .045f, 0), 54, .5f, .1f); } else { Eye(true); son.Hide(); Kkulh(.24f); talk.Hint("왼쪽 단추", "놀래키기"); cam.To(new Vector3(-.56f, .22f, .36f), new Vector3(.24f, .215f, -.02f), 52, .5f); }
         while (true)
         {
             foreach (var s in st) s.at = 1; hud.Tag(dan == 5 ? "꺾기" : new[] { "", "한 단", "두 단", "세 단", "네 단" }[dan], who == 0 ? "나" : foe); bool ok; if (dan == 5) { ring.Hide(); yield return Kkeok(); ok = !foul; if (ok) { Years_(); if (score[who] >= Years) break; dan = 1; } } else { yield return Dan(); ok = !foul; if (ok) dan++; } stage_[who] = dan; if (!ok) break;

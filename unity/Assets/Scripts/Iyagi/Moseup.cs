@@ -29,6 +29,9 @@ public class Moseup
     {
         var m = Geu(Model + "_M"); var p = Geu(Model + "_P"); foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { var l = r.sharedMaterials; for (int i = 0; i < l.Length; i++) { if (!l[i] || !l[i].HasProperty("_OtM")) continue; var q = l[i] = new Material(l[i]); q.SetTexture("_OtM", m ? m : Texture2D.blackTexture); q.SetTexture("_OtP", p ? p : Texture2D.blackTexture); q.SetColor("_OtA", A(ot, Saek)); q.SetColor("_OtB", new Color(Saek[muC].c.r, Saek[muC].c.g, Saek[muC].c.b, mu)); q.SetColor("_OtC", A(baji, Baji)); q.SetColor("_OtH", A(meori, Meorisaek)); q.SetFloat("_OtHb", Meori[mo]); } r.sharedMaterials = l; }
     }
+    // 내 눈 시점에 나오는 큰 팔. 소매 빛깔만 윗옷을 따라감. 원래 옷이면 그 애 소매 빛깔
+    static readonly Color[] Somae = { C(48, 84, 144), C(184, 37, 45), C(63, 127, 92), C(245, 201, 68), C(245, 238, 228), C(232, 118, 47), C(121, 192, 224), C(143, 199, 216), C(251, 243, 224), C(111, 173, 98) };
+    public void Pal(Son s) { if (!s) return; var m = Geurim.Get("Ot/son_M"); if (!m) return; var c = ot < 0 ? Somae[mo] : Saek[ot].c; c.a = 1; foreach (var g in new[] { s.transform, s.Bichin }) if (g) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { var l = r.sharedMaterials; for (int i = 0; i < l.Length; i++) if (l[i] && l[i].HasProperty("_OtM") && l[i].name.StartsWith("son")) { l[i] = new Material(l[i]); l[i].SetTexture("_OtM", m); l[i].SetTexture("_OtP", Texture2D.blackTexture); l[i].SetColor("_OtA", c); l[i].SetColor("_OtB", Color.clear); l[i].SetColor("_OtC", Color.clear); l[i].SetColor("_OtH", Color.clear); } r.sharedMaterials = l; } }
     static Color A(int i, (string n, Color c)[] l) { if (i < 0) return new Color(0, 0, 0, 0); var c = l[i].c; c.a = 1; return c; }
 
     // ── 내 몸에 입기 ── 뼈는 이름으로 이음. 없는 뼈(땋은 머리 같은 것)는 새로 달아 줌

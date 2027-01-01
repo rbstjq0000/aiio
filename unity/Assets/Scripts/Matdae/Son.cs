@@ -73,7 +73,7 @@ public class Son : MonoBehaviour
     }
     static readonly float[] Way2 = { 1, -1 }; Pose cur = Idle;
 
-    public bool left; Transform twin; Transform[] from_, to_;
+    public bool left; Transform twin; public Transform Bichin => twin; Transform[] from_, to_;
     void Awake()
     {
         if (left) { left = false; var g = Instantiate(gameObject); left = true; DestroyImmediate(g.GetComponent<Son>()); g.name = name + " 비친 것"; twin = g.transform; twin.localScale = Vector3.Scale(transform.localScale, new Vector3(-1, 1, 1)); }

@@ -7,7 +7,7 @@ public abstract class Duel : Thing
 {
     public Transform stage; public Acting me, him; public DdakCam cam; public FollowCam walkCam; public Material ringMat, puffMat; public AudioSource ear, mouth0, mouth1, song; public Talk talk; public Hud hud; public float stand = .60f; public bool home = true;      // home이면 처음부터 덕배가 여기 있음
     [HideInInspector] public string phase = ""; public static bool story; public static NamPan nam; /* 사람끼리 할 때만. 나머지는 비어 있음 */ [System.NonSerialized] public int winner = -2; [System.NonSerialized] public float high = .94f;      // 이야기 안이면 한 판만 하고 저절로 끝남. winner는 0 나, 1 상대, -1 비김
-    public Pose Seat0 => new Pose(W(Stand_(0)), Quaternion.Euler(0, stage.eulerAngles.y + Turn(0), 0)); public Vector3 Seat1 => W(foot[1]);
+    public Pose Seat0 => new Pose(W(Stand_(0)), Quaternion.Euler(0, stage.eulerAngles.y + Turn(0), 0)); public Vector3 Seat1 => W(foot[1]); public float Yaw1 => stage.eulerAngles.y + Turn(1);
     // 덕배 말고 딴 애랑 붙을 때
     readonly System.Collections.Generic.HashSet<Acting> geonA = new System.Collections.Generic.HashSet<Acting>(); public void Doro(Acting a, string who) { foe = who; if (him == a) return; him = a; hisSkin = null; }      // 끝나고 원래 애로
     [System.NonSerialized] public string foe = "덕배"; public void With(Acting a, string who = "덕배") { foe = who; if (him == a) return; him = a; hisSkin = null; if (geonA.Add(a)) a.Step += () => { if (on && him == a) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; }
