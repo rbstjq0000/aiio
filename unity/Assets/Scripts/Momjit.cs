@@ -120,5 +120,6 @@ public class Momjit : MonoBehaviour
 
     float R(int i) { float k = folk.grip[i].w; if (act) k = Mathf.Max(k, i == 0 ? act.reachW : act.reachW2); return Mathf.Clamp01(k); }
     Vector3 Aim(int i) { bool a = act && (i == 0 ? act.reachW : act.reachW2) > folk.grip[i].w; return a ? i == 0 ? act.reach : act.reach2 : folk.grip[i].at; }
+    public Quaternion Gyeol(int f) => f == 0 ? Quaternion.Inverse(arms[0].ria) * arms[0].rib : Quaternion.Inverse(arms[0].rfa) * arms[0].rfb;      // 편 손가락에서 첫 마디랑 둘째 마디 사이
     static bool Holding(Transform palm) { for (int i = 0; i < palm.childCount; i++) if (palm.GetChild(i).gameObject.activeInHierarchy) return true; return false; }
 }

@@ -27,9 +27,10 @@ public abstract class Duel : Thing
     public override Vector3 Mark => Here ? him.Head.position + Vector3.up * .46f : W(new Vector3(0, .35f, 0));
     public override float Far(Vector3 who) { var p = L(who); return Mathf.Max(0, new Vector2(p.x + .1f, p.z).magnitude - .5f); }
 
+    [System.NonSerialized] public bool sijak;      // 한 번 켜져서 물건을 다 만들어 둔 뒤인가
     protected virtual void Start()
     {
-        puffs = new Puffs(stage, puffMat); cam.enabled = false; me.Step += () => { if (on) Snd("step", .30f, Random.Range(.9f, 1.15f)); }; him.Step += () => { if (on) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; foot[1] = L(him.transform.position); var h1 = Stand_(1); if (new Vector2(foot[1].x - h1.x, foot[1].z - h1.z).magnitude > 3) foot[1] = new Vector3(h1.x, foot[1].y, h1.z); /* 합친 거리에서는 상대가 딴 데 서 있음 */ if (home) { him.Snap(Rest); him.Face(0); } else { var h = Stand_(1); foot[1] = new Vector3(h.x, foot[1].y, h.z); }
+        sijak = true; puffs = new Puffs(stage, puffMat); cam.enabled = false; me.Step += () => { if (on) Snd("step", .30f, Random.Range(.9f, 1.15f)); }; him.Step += () => { if (on) Snd("step", .24f, Random.Range(.8f, 1.0f)); }; foot[1] = L(him.transform.position); var h1 = Stand_(1); if (new Vector2(foot[1].x - h1.x, foot[1].z - h1.z).magnitude > 3) foot[1] = new Vector3(h1.x, foot[1].y, h1.z); /* 합친 거리에서는 상대가 딴 데 서 있음 */ if (home) { him.Snap(Rest); him.Face(0); } else { var h = Stand_(1); foot[1] = new Vector3(h.x, foot[1].y, h.z); }
     }
 
     protected virtual Acting.Pose Rest => Acting.Squat;      // 놀기 전에 덕배가 하고 있는 자세

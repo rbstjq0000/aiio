@@ -24,7 +24,7 @@ public partial class Iyagi
         Jeonseon.Deutgi[55] = (from, r) =>
         {
             int ji = r.ReadSByte(), foe = r.ReadSByte(); if (ji < 0 || !one || one.namYeogi == "" || !nam.TryGetValue(from, out var n) || n.jangso != one.namYeogi || ji >= one.moimJari.Count) { GuChiugi(from); return; } if (foe == Jeonseon.Na) return;
-            var j = one.moimJari[ji]; var d = GuNol(j); var st = GuStage(j); if (d == null || !st) return; if (!guDa.TryGetValue(from, out var p) || p.jari != ji) { GuChiugi(from); guDa[from] = p = new GuPan { jang = from, jari = ji }; Note($"구경 시작 {j.x.name}"); } p.foe = foe; p.t = 0; p.su[0] = r.ReadInt16(); p.su[1] = r.ReadInt16(); foreach (var q in p.l.Values) q.bo = false;
+            var j = one.moimJari[ji]; var d = GuNol(j); var st = GuStage(j); if (d == null || !st) return; if (j.d is Duel du && !du.sijak) { if (!guKkae.Contains(du)) { guKkae.Add(du); one.StartCoroutine(GuKkaeugi(du)); } return; } if (!guDa.TryGetValue(from, out var p) || p.jari != ji) { GuChiugi(from); guDa[from] = p = new GuPan { jang = from, jari = ji }; Note($"구경 시작 {j.x.name}"); } p.foe = foe; p.t = 0; p.su[0] = r.ReadInt16(); p.su[1] = r.ReadInt16(); foreach (var q in p.l.Values) q.bo = false;
             for (int c = r.ReadByte(); c > 0; c--)
             {
                 int key = r.ReadInt16(), kind = r.ReadInt32(); sbyte son = r.ReadSByte(); var v = r.V3(); var qt = r.Qt(); var mo = new Vector2(r.ReadSingle(), r.ReadSingle()); if (p.l.TryGetValue(key, out var g) && g.kind != kind) { Destroy(g.g); p.l.Remove(key); g = null; } if (g == null) { p.l[key] = g = new GuMul { g = d.GwanMal(kind), kind = kind }; g.g.name = "구경 " + g.g.name; }
@@ -33,6 +33,9 @@ public partial class Iyagi
             var na = new List<int>(); foreach (var q in p.l) if (!q.Value.bo) { Destroy(q.Value.g); na.Add(q.Key); } foreach (int k in na) p.l.Remove(k);
         };
     }
+    // 아직 한 번도 안 켠 놀이는 물건이 없음. 사람은 안 보이게 하고 잠깐 켰다 끔
+    static readonly HashSet<Duel> guKkae = new HashSet<Duel>();
+    static IEnumerator GuKkaeugi(Duel d) { var h = d.him ? d.him.gameObject : null; bool was = h && h.activeSelf; var l = new List<Renderer>(); if (h && !was) { foreach (var r in h.GetComponentsInChildren<Renderer>(true)) if (r.enabled) { r.enabled = false; l.Add(r); } h.SetActive(true); } d.enabled = true; for (int i = 0; i < 3 && d && !d.sijak; i++) yield return null; if (d && !d.Nollim) d.enabled = false; if (h && !was && !(d && d.Nollim)) h.SetActive(false); foreach (var r in l) if (r) r.enabled = true; }
     static void GuChiugi(int id) { if (!guDa.TryGetValue(id, out var p)) return; foreach (var g in p.l.Values) if (g.g) Destroy(g.g); guDa.Remove(id); }
 
     void GuSijak(Jari j, int foe) { guNae = j; guFoe = foe; guBeon.Clear(); guT = 0; }

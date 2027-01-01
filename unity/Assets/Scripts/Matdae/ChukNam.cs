@@ -1,28 +1,34 @@
-using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
-// 손가락 축구를 사람끼리. 막는 사람 손가락이 진짜로 움직이니까 막혔는지는 막는 쪽이 정함
-// 편지: 4 튕김, 5 어떻게 됐나(막는 쪽이 보냄)
+// 손가락 축구를 사람끼리. 공 셈은 방장이 하고 들어온 쪽은 받은 대로 그림(판은 반 바퀴 돌려서). 내 손가락은 늦지 않게 제 컴퓨터에서 바로 움직임
+// 편지: 1 손가락 자리, 4 준비, 5 찼다, 6 쭉 뻗음, 20 판 모양(1초에 60번)
 public partial class Chuk : IGugyeong
 {
-    const float Jehan = 18; int NamI(int i) => nam.geoul && i > 0 ? 3 - i : i;
-    void NamMak() => nam.Son(new Vector2(0, r.keep[0]), 0, -1, Time.deltaTime);      // 내 골키퍼 손가락
-    void NamKyeolgwa() => nam.Il(5, w => { for (int i = 0; i < 3; i++) { int k = NamI(i); nam.Jeom(w, r.p[k]); w.Write(r.off[k]); } w.Write(r.crossed); w.Write(r.touched); w.Write(r.fell); w.Write(r.blocked); w.Write((sbyte)(nam.geoul ? -r.goal : r.goal)); });
-    IEnumerator NamGidari()
+    bool namJun; float namT, namGan; Vector2 namTo; bool Kkok => nam != null && nam.geoul;
+    void NamSae() { namT = namGan = 0; namJun = golSseum = false; namOn.Clear(); nam.heu.Clear(); nam.jagi = 1 / 60f; namTo = r.s[1].p; }
+    void NamCha(Vector2 way, float se, bool ttui, float hw) { if (nam != null && Kkok) nam.Il(5, w => { nam.Jeom(w, r.s[0].p); nam.Jeom(w, way); w.Write(se); w.Write(ttui); w.Write(hw); }); } void NamPpeot(Vector2 way) { if (nam != null && Kkok) nam.Il(6, w => nam.Jeom(w, way)); }
+    void NamBom()
     {
-        for (float t = 0; t < 8 && nam.il.Count == 0; t += Time.deltaTime) yield return null; if (nam.il.Count == 0) yield break; var (j, q) = nam.il.Dequeue(); if (j != 5) { nam.eogeut++; yield break; } var from = (Vector2[])r.p.Clone(); var to = new Vector2[3]; for (int i = 0; i < 3; i++) { int k = NamI(i); to[k] = nam.Jeom(q); r.off[k] = q.ReadBoolean(); if (!r.off[k]) coin[k].gameObject.SetActive(true); } r.crossed = q.ReadBoolean(); r.touched = q.ReadBoolean(); r.fell = q.ReadBoolean(); r.blocked = q.ReadBoolean(); int g = q.ReadSByte(); r.goal = nam.geoul ? -g : g;
-        float far = 0; for (int i = 0; i < 3; i++) if (!r.off[i]) far = Mathf.Max(far, (from[i] - to[i]).magnitude); if (far > .004f) Debug.Log($"[이야기] 손가락 축구 맞춤 {far * 1000:0}mm"); for (float t = 0; t < .12f && far > .0005f; t += Time.deltaTime) { for (int i = 0; i < 3; i++) r.p[i] = Vector2.Lerp(from[i], to[i], t / .12f); Place(0); yield return null; } for (int i = 0; i < 3; i++) { r.p[i] = to[i]; r.v[i] = Vector2.zero; } Place(0);
+        if (nam == null) return; while (nam.il.Count > 0) { var (j, q) = nam.il.Peek(); if (j == 4) { if (namJun) break; nam.il.Dequeue(); namJun = true; } else if (j == 5) { nam.il.Dequeue(); var p = nam.Jeom(q); var way = nam.Jeom(q); float se = q.ReadSingle(); bool tt = q.ReadBoolean(); float hw = q.ReadSingle(); if (live) { if ((p - r.s[1].p).magnitude < .05f) r.s[1].p = p; if (r.Dat(1, .008f) && r.Cha(1, way, se, tt, hw, .008f)) dari[1].Cha(way, r.b); } } else if (j == 6) { nam.il.Dequeue(); var way = nam.Jeom(q); if (live) r.Ppeotgi(1, way); } else { nam.il.Dequeue(); nam.eogeut++; } }
     }
-    IEnumerator NamHis()
+    void NamHaru(float dt)
     {
-        shot_ = false; cam.To(new Vector3(-.50f, .36f, 0), new Vector3(.06f, .02f, 0), 48, .4f, .1f); talk.Hint("마우스", "손가락으로 막기"); nam.bom = false; int id = -1; var d = Vector2.left; float nu = 0;
-        while (true)
-        {
-            float dt = Time.deltaTime, k = 1 - Mathf.Exp(-dt * 18); if (nam.bom && nam.b >= 0) { id = NamI(Mathf.Clamp((int)nam.b, 0, 2)); if (nam.son != Vector2.zero) d = Vector2.Lerp(d, nam.son.normalized, k).normalized; nu = Mathf.Lerp(nu, nam.a, k); } if (id >= 0) { r.id = id; Finger(r.p[id], d, nu, dt); him.See(W(On(r.p[id]))); ring.Set(r.p[id], .0170f, new Color(1, 1, 1, .5f)); Gate_(id, .5f); } Guard(0, dt); NamMak();
-            if (nam.il.Count > 0) { var (j, q) = nam.il.Dequeue(); if (j == 4) { int i = NamI(q.ReadByte()); var nd = nam.Jeom(q); float pw = q.ReadSingle(); Bare(); how = ""; yield return Go_(i, nd, pw); NamKyeolgwa(); if (r.goal == 0) him.Face(0); yield break; } nam.eogeut++; } yield return null;
-        }
+        var q = r.s[0]; nam.Son(Kkok ? q.p : q.p, q.balb ? 1 : 0, q.way.y, dt); if (!Kkok) { NamBom(); if (nam.bom) { namTo = nam.son; var h = r.s[1]; h.to = h.p + Vector2.ClampMagnitude(namTo - h.p, .07f); h.balb = nam.a > .5f; } return; } NamBom();
+        namGan += dt; while (nam.heu.Count > 0) { float tt = nam.heu.Peek().t; if (tt > namGan + .001f && nam.heu.Count < 6) break; if (tt > namGan) namGan = tt; NamIlgi(nam.heu.Dequeue().r); if (r.gol >= 0) break; } if (r.gol < 0) b1 = Vector2.Lerp(b1, r.b, 1 - Mathf.Exp(-45 * dt)); else b1 = r.b; if ((b1 - r.b).magnitude > .05f) b1 = r.b;
     }
-    public void Gwan(List<GwanJeom> l) { foreach (var c in coin) if (c && c.gameObject.activeSelf) l.Add(new GwanJeom { t = c, kind = 0, son = -1 }); for (int i = 0; i < posts.Count; i++) if (posts[i].gameObject.activeSelf) l.Add(new GwanJeom { t = posts[i], kind = 1 + i, son = -1 }); }
-    public GameObject GwanMal(int k) { var g = Instantiate((k == 0 ? coin[0] : posts[k - 1]).gameObject); g.SetActive(true); return g; } public void GwanMat(GameObject g, Vector2 mo) { } public int GwanSu(int w) => score[w]; public float GwanBan => .95f;
+    void NamBonae()
+    {
+        if (Kkok || (namT -= Time.deltaTime) > 0 && r.gol < 0 && clock > 0) return; if (!live && r.gol < 0) return; namT = 1 / 60f; namGan += 1 / 60f; if (golSseum && r.gol >= 0) return; golSseum = r.gol >= 0; nam.Il(20, w => { w.Write(namGan); w.Write(clock); nam.Jeom(w, r.b); nam.Jeom(w, r.bv); w.Write(r.bh); w.Write((sbyte)r.mine); w.Write((sbyte)r.gol); foreach (var q in r.s) { nam.Jeom(w, q.p); nam.Jeom(w, q.v); nam.Jeom(w, q.way); w.Write(q.pp); w.Write(q.swim); w.Write(q.eol); w.Write(q.balb); } w.Write((byte)Mathf.Min(namOn.Count, 20)); for (int i = 0; i < namOn.Count && i < 20; i++) { var e = namOn[i]; w.Write((byte)e.k); w.Write((sbyte)e.w); nam.Jeom(w, e.at); w.Write(e.se); } }); namOn.Clear();
+    }
+    bool golSseum; readonly List<ChukRule.Ev> namOn = new List<ChukRule.Ev>();
+    void NamIlgi(BinaryReader q)
+    {
+        sbyte B(sbyte v) => v < 0 ? v : (sbyte)(1 - v); clock = q.ReadSingle(); r.b = nam.Jeom(q); r.bv = nam.Jeom(q); r.bh = q.ReadSingle(); r.mine = B(q.ReadSByte()); int g = B(q.ReadSByte()); for (int k = 0; k < 2; k++) { var s = r.s[1 - k]; var p = nam.Jeom(q); var v = nam.Jeom(q); var way = nam.Jeom(q); float pp = q.ReadSingle(), sw = q.ReadSingle(), eo = q.ReadSingle(); bool ba = q.ReadBoolean(); if (k == 0) { s.p = p; s.v = v; s.way = way; s.pp = pp; s.swim = sw; s.balb = ba; s.eol = eo; } else { var o = p - s.p; s.p += o.magnitude > .035f ? o : o * .08f; if (eo > s.eol + .05f) { s.eol = eo; s.v = v; s.pp = 0; } } }
+        for (int n = q.ReadByte(); n > 0; n--) { var e = new ChukRule.Ev { k = (ChukRule.Kind)q.ReadByte(), w = B(q.ReadSByte()), at = nam.Jeom(q), se = q.ReadSingle() }; if (e.k == ChukRule.Kind.Cha && e.w == 1 && e.se > .2f) dari[1].Cha(r.bv, r.b); if (e.w != 0 || e.k != ChukRule.Kind.Ppeot && (e.k != ChukRule.Kind.Cha || e.se <= .2f)) r.evs.Add(e); } r.gol = g;
+    }
+
+    public void Gwan(List<GwanJeom> l) { for (int i = 0; i < nori.Count; i++) if (nori[i] && nori[i].gameObject.activeSelf) l.Add(new GwanJeom { t = nori[i], kind = i, son = -1 }); }
+    public GameObject GwanMal(int k) { var g = Instantiate(nori[k].gameObject); g.SetActive(true); return g; } public void GwanMat(GameObject g, Vector2 mo) { } public int GwanSu(int w) => score[w]; public float GwanBan => .95f;
 }
