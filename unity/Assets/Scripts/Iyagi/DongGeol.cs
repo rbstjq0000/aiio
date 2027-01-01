@@ -35,7 +35,7 @@ public partial class Iyagi
     // ── 남이 외치는 데 붙음 ── 뭘 눌렀으면 true
     bool NamMoimE(Vector3 p)
     {
-        foreach (var q in namOechim) { var b = NamB(q.Key); if (!b || q.Value >= moimJari.Count) continue; var j = moimJari[q.Value]; if (Ground(b.transform.position - p).magnitude > 2) { boy.talk.Pyo(b.transform.position + Vector3.up * 1.75f, j.x != null ? j.x.name : ""); continue; } boy.talk.Mark(b.transform.position + Vector3.up * 1.62f, "E", (j.x != null ? j.x.name : "") + " 붙기"); if (!Pad.Use && !namBut) return false; namBut = false; StartCoroutine(NamButgi(q.Key, j)); return true; } return false;
+        foreach (var q in namOechim) { var b = NamB(q.Key); if (!b || q.Value >= moimJari.Count || GuBappa(moimJari[q.Value])) continue; var j = moimJari[q.Value]; if (Ground(b.transform.position - p).magnitude > 2) { boy.talk.Pyo(b.transform.position + Vector3.up * 1.75f, j.x != null ? j.x.name : ""); continue; } boy.talk.Mark(b.transform.position + Vector3.up * 1.62f, "E", (j.x != null ? j.x.name : "") + " 붙기"); if (!Pad.Use && !namBut) return false; namBut = false; StartCoroutine(NamButgi(q.Key, j)); return true; } return false;
     }
     bool namBut;
     IEnumerator NamButgi(int dae, Jari j)
@@ -57,7 +57,7 @@ public partial class Iyagi
         // 건 것은 주머니에서 먼저 나감. 하다 나가면 못 돌려받음
         var na = pan.nae; var ne = geolNe; na.Jumeoni(-1); DnJeojang(); Note($"건 것 나 {na} / 친구 {ne}"); yield return new WaitForSeconds(.7f); pan.Datgi(); float cy = boy.cam.yaw; var nm = b.GetComponent<NamMom>(); nm.Nolgi(true); dnNolda = true; string who = b.who;
         Ddak.nam = new Ddak.DdakNam { foe = foe, ssi = ssi, geoul = !jang, sun = (ssi & 1) == (jang ? 0 : 1) ? 0 : 1 }; var st = ((Ddak)j.d).stage; if (!jang) NamBonaeM.bakkum = q => { var p = st.InverseTransformPoint(q.position); p.x = -p.x; return new Pose(st.TransformPoint(p), Quaternion.Euler(0, 2 * st.eulerAngles.y - q.rotation.eulerAngles.y, 0)); };
-        yield return Ddakji(who); var dn = Ddak.nam; Ddak.nam = null; NamBonaeM.bakkum = null; dnNolda = false; bool nagam = N("이김") == 0 && dn.nagam; if (nagam) Jeonseon.Bonae(60, w => w.Write((byte)9), foe); if (nm) nm.Nolgi(false); bool igim = N("이김") > 0;
+        if (jang) GuSijak(j, foe); yield return Ddakji(who); GuKkeut(); var dn = Ddak.nam; Ddak.nam = null; NamBonaeM.bakkum = null; dnNolda = false; bool nagam = N("이김") == 0 && dn.nagam; if (nagam) Jeonseon.Bonae(60, w => w.Write((byte)9), foe); if (nm) nm.Nolgi(false); bool igim = N("이김") > 0;
         if (igim) { na.Jumeoni(1); ne.Jumeoni(1); } DnJeojang(); Note($"{(igim ? "땀" : "잃음")}{(nagam ? " 나감" : "")}{(dn.gatda ? " 상대 나감" : "")} 돈 {Purse.Won} 맞춤 {dn.eogeut}"); black = false; if (!boy) yield break; me.transform.rotation = Quaternion.Euler(0, cy, 0); boy.cam.yaw = cy; boy.cam.Jump(); Lock(); if (!na.Bin || !ne.Bin) { pan = GeolPan.Yeolgi(boy, j.x.name, ui.root); yield return pan.Gajyeo(na, ne, igim); pan.Datgi(); } namDae = -1;
     }
     // 둘 다 준비하면 장이 "이 판 그대로 시작"이라고 보내고, 받은 쪽이 그새 안 바꿨으면 그래. 그래야 둘이 본 것이 똑같음

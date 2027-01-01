@@ -77,7 +77,7 @@ public partial class Iyagi
             foreach (var q in munDa) boy.talk.Pyo(q.mun, q.sc == "?" ? "밖으로" : q.n);
             if (Pocket.Open || Meok.one && Meok.one.Busy) { dnKeys = "?"; dnF = -1; continue; }      // 장난감 갖고 노는 중
             bool bin = Jikjeop ? me.tt.tam == null && me.tt.ground : Bin, wi = false; Mun1 mun = null; foreach (var q in munDa) if (Ground(at - q.at).magnitude < q.r && Mathf.Abs(at.y - q.at.y) < 1.5f) mun = q;
-            if (bin && TteMoE(at)) continue; bool dw = false; if (bin && DonE(at, out dw)) continue; if (bin && ChukGori(dt)) { if (!Jikjeop) Ne(true); DnKeys(); continue; } var o = bin && sonGong == null ? DnGakka(.75f) : null; var j = bin && sonGong == null && dnMoim == null ? DnMoimGakka(at) : null; wi = dw || o != null || mun != null || j != null || dnMoim != null; if (!Jikjeop) Ne(wi); if (!bin) continue;
+            if (bin && TteMoE(at)) continue; if (bin && sonGong == null && guDa.Count > 0 && GuE(at)) continue; bool dw = false; if (bin && DonE(at, out dw)) continue; if (bin && ChukGori(dt)) { if (!Jikjeop) Ne(true); DnKeys(); continue; } var o = bin && sonGong == null ? DnGakka(.75f) : null; var j = bin && sonGong == null && dnMoim == null ? DnMoimGakka(at) : null; wi = dw || o != null || mun != null || j != null || dnMoim != null; if (!Jikjeop) Ne(wi); if (!bin) continue;
             if (Jikjeop && Pad.Bag && Purse.All > 0) { yield return DnJumeoni(); continue; }
             if (bin && sonGong == null && namOechim.Count > 0 && NamMoimE(at)) continue; if (dnMoim != null) { if (DnMoimE(at)) continue; }
             else if (mun != null) { boy.talk.Mark(at + Vector3.up * 1.55f, "E", mun.w); if (Pad.Use) { yield return DnNagam(mun); continue; } }
@@ -86,7 +86,7 @@ public partial class Iyagi
             DnSon(dt, o); if (TteHaneun) DnKeys(); else if (!dnGo) DnJitF(dt);
         }
     }
-    void LateUpdate() { if (!dong || gpan == null || se == null) return; float dt = Time.deltaTime; if (!black) TteT(dt); if (!black && !dnNolda) { se.Heureum(dt, scene); DnAe(dt); DnMoimT(dt); } DnGong(dt); }
+    void LateUpdate() { if (!dong || gpan == null || se == null) return; float dt = Time.deltaTime; if (!black) TteT(dt); if (!black && !dnNolda) { se.Heureum(dt, scene); DnAe(dt); DnMoimT(dt); } DnGong(dt); GuT(dt); }
     // 놀이터 울타리 밖은 아무것도 없는 데라 나가는 길목까지만
     void NolTeuri() { var m = EolMap.All[1]; var p = me.transform.position; var q = new Vector3(Mathf.Clamp(p.x, -m.hx + .2f, m.hx - .2f), p.y, Mathf.Clamp(p.z, p.x is > -5.7f and < -3.3f && !TteHaneun ? -m.hz - 1.2f : -m.hz + .2f, m.hz - .2f)); if ((q - p).sqrMagnitude < .0001f) return; if ((q - p).magnitude < .25f && me.cc && me.cc.enabled) me.cc.Move(q - p); else { bool on = me.cc && me.cc.enabled; if (on) me.cc.enabled = false; me.transform.position = q; if (on) me.cc.enabled = true; } }
     IEnumerator DnNagam(Mun1 q)
@@ -158,6 +158,10 @@ public partial class Iyagi
         if (dongS == "geol")      // 둘이 붙어서 걸고 딱지. 방장이 외치고 손님이 붙음
         {
             while (nam.Count == 0 || !NamB(Jeonseon.Bang ? 1 : 0)) yield return null; yield return new WaitForSeconds(2); foreach (int k in new[] { 8, 37, 34, 10, 21, 9 }) if (Purse.Have(k) == 0) Purse.Give(k, 2); if (Purse.Won < 1000) Purse.Money(1000); Note($"걸기 전 돈 {Purse.Won} 물건 {Purse.All}"); var j = moimJari.Find(q => q.x != null && q.x.cls == "Ddak"); if (Jeonseon.Bang) { me.Put(Gil.Near(j.at + Vector3.right * .4f), 0); yield return new WaitForSeconds(1); yield return NamOechim(j); } else { while (namOechim.Count == 0) yield return null; me.Put(Gil.Near(j.at + new Vector3(1.6f, 0, -1)), 300); boy.cam.yaw = 300; yield return new WaitForSeconds(1.5f); namBut = true; yield return new WaitForSeconds(2); while (namDae >= 0) yield return null; } Note($"건 다음 돈 {Purse.Won} 물건 {Purse.All} 걷기 {free}"); yield break;
+        }
+        if (dongS == "gugyeong")      // 셋째 사람. 둘이 딱지 치는 데를 빙 돌면서 구경
+        {
+            while (guDa.Count == 0) yield return null; var p = guDa.Values.First(); var c = GuStage(moimJari[p.jari]).position; if (Jikjeop) DnBom(false); for (float t = 0; dong && guDa.Count > 0; t += Time.deltaTime) { float a = t * .16f + 2.2f; var q = c + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * .6f; q.y = Here_; if (t < .1f) me.Put(Gil.Near(q), 0); if (t > 4 && !dnGo) guBot = true; if (!dnGo) { boy.cam.yaw = Yaw_(Ground(c - me.transform.position)); boy.cam.pitch = 24; } else boy.cam.yaw += 14 * Time.deltaTime; yield return null; } Note("구경 끝"); yield break;
         }
         if (dongS == "dul")      // 두 창에서 같이: 던지기, 툭, 손뼉, 주기, 장소 옮기기
         {

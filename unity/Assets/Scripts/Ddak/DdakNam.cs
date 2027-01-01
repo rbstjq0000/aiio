@@ -4,8 +4,14 @@ using UnityEngine;
 
 // 딱지를 딴 컴퓨터 사람이랑 칠 때. 둘 다 제 화면에서는 왼쪽에 앉음. 들어온 쪽(geoul)은 판이 좌우로 뒤집혀 보이고 규칙은 씨앗이 같아서 똑같이 굴러감
 // 오가는 것은 손이 어디 있나(1)랑 한 일(2 번쩍, 3 도로 내림, 4 내려침, 5 그만 먹기, 6 바닥 쳐서 놀래킴, 9 나감). 자리는 늘 방장 쪽 좌우로 적어 보냄
-public partial class Ddak
+public partial class Ddak : IGugyeong
 {
+    // ── 옆에서 구경하는 사람한테 보일 것 ──
+    public void Gwan(List<GwanJeom> l) { if (!saeng) return; foreach (var q in jang) if (q.Value && q.Value.gameObject.activeSelf) l.Add(Jeom_(q.Value, -1)); foreach (var s in sa) if (s != null && s.t && s.t.gameObject.activeSelf) l.Add(Jeom_(s.t, (sbyte)(s.t.transform.parent == stage ? -1 : s.w))); }
+    static GwanJeom Jeom_(Ttakji t, sbyte son) => new GwanJeom { t = t.transform, son = son, mo = t.Mo, kind = t.card.paper | t.card.stuff << 4 | t.card.flat << 8 | t.card.hue << 12 | (t.card.wet ? 1 << 20 : 0) };
+    public GameObject GwanMal(int k) { var t = Ttakji.Make(this, new Card(k & 15, k >> 4 & 15, k >> 8 & 15, (k >> 20 & 1) > 0) { hue = k >> 12 & 15 }, shapes[k & 15], cardMat); t.transform.SetParent(stage, false); return t.gameObject; }
+    public void GwanMat(GameObject g, Vector2 mo) => g.GetComponent<Ttakji>().Mo_(mo); public int GwanSu(int w) => ssu == null ? 0 : ssu.Meok(w); public float GwanBan => 1.35f;
+
     public static DdakNam nam;
     public class DdakNam
     {

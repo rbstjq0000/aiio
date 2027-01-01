@@ -22,7 +22,7 @@ public partial class Iyagi
             if (!dnAedeul && !NamDoe(x) || x.jong != 2 || DnHap(x.sc) != scene || x.cls == "Bolgrim") continue; Thing d = x.cls == "Ddak" ? Nol<Ddak>(q => !q.rubber) : x.cls == "Gomu" ? Nol<Ddak>(q => q.rubber) : Nol<Duel>(q => q.GetType().Name == x.cls); if (!d) continue; var st = d is Duel u ? u.stage : ((Ddak)d).stage; if (!st) continue; var p = st.position; p.y = Here_; p = Gil.Near(p); while (moimJari.Exists(q => Ground(q.at - p).magnitude < 1.3f)) p = Gil.Near(p + Quaternion.Euler(0, Random.Range(0, 360), 0) * Vector3.forward * .8f); moimJari.Add(new Jari { at = p, w = x.name + " 할 사람 모으기", x = x, d = d });
         }
     }
-    Jari DnMoimGakka(Vector3 p) { Jari j = null; float r = 1.15f; foreach (var q in moimJari) { float d = Ground(q.at - p).magnitude; if (d < r) { r = d; j = q; } } return j; }
+    Jari DnMoimGakka(Vector3 p) { Jari j = null; float r = 1.15f; foreach (var q in moimJari) { if (GuBappa(q)) continue; float d = Ground(q.at - p).magnitude; if (d < r) { r = d; j = q; } } return j; }
     Vector3 DnEomjiJari(Moim m, int n) => Nae(m.dae, .10f, .66f + n * .062f, .34f);
 
     // ── 내가 외침 ──

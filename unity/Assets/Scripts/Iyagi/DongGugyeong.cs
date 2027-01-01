@@ -1,0 +1,75 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+// 둘이 하는 놀이를 옆에서 구경하기. 몸은 관절이 통째로 오니(NamMom) 벌써 보이고, 여기서는 판에 놓인 것만 챙김. 걸어 다니며 아무 데서나 봄
+// 하는 쪽 방장이 판에 놓인 것 자리를 1초에 스무 번 적어 보내고(편지 55), 보는 쪽은 같은 놀이 자리에 겉모습만 세움. 규칙은 안 돌림. 중간에 와도 그 순간부터 보임
+// 놀이마다 IGugyeong만 채우면 됨. 구경꾼은 판에 안 들어가게 밀려나고, 하는 사람 눈을 가리면 Garim이 비쳐 보이게 함
+public struct GwanJeom { public Transform t; public int kind; public sbyte son; public Vector2 mo; }      // son은 -1이면 판 위, 0이면 방장 손, 1이면 상대 손. mo는 물건마다 쓰는 숫자 둘(종이 휜 만큼 같은 것)
+public interface IGugyeong { void Gwan(List<GwanJeom> l); GameObject GwanMal(int kind); void GwanMat(GameObject g, Vector2 mo); int GwanSu(int w); float GwanBan { get; } }
+
+#if EOL
+public partial class Iyagi
+{
+    class GuMul { public GameObject g; public int kind; public sbyte son = -9; public Vector3 p; public Quaternion q; public Vector2 mo, moN; public bool bo; }
+    class GuPan { public int jang, foe, jari; public readonly int[] su = new int[2]; public readonly Dictionary<int, GuMul> l = new Dictionary<int, GuMul>(); public float t; }
+    static readonly Dictionary<int, GuPan> guDa = new Dictionary<int, GuPan>(); static readonly List<GwanJeom> guL = new List<GwanJeom>(); static readonly Dictionary<Transform, int> guBeon = new Dictionary<Transform, int>();
+    Jari guNae; int guFoe; float guT;      // 내가 방장으로 하는 판
+
+    static IGugyeong GuNol(Jari j) => j.d as IGugyeong; static Transform GuStage(Jari j) => j.d is Duel u ? u.stage : j.d is Ddak k ? k.stage : null;
+    static void GuGeolgi()
+    {
+        void Ppae(int id) { var l = new List<int>(); foreach (var g in guDa) if (g.Key == id || g.Value.foe == id) l.Add(g.Key); foreach (int k in l) GuChiugi(k); } Jeonseon.Gasseo += Ppae; Jeonseon.Kkeunkim += () => { foreach (int k in new List<int>(guDa.Keys)) GuChiugi(k); };
+        Jeonseon.Deutgi[55] = (from, r) =>
+        {
+            int ji = r.ReadSByte(), foe = r.ReadSByte(); if (ji < 0 || !one || one.namYeogi == "" || !nam.TryGetValue(from, out var n) || n.jangso != one.namYeogi || ji >= one.moimJari.Count) { GuChiugi(from); return; } if (foe == Jeonseon.Na) return;
+            var j = one.moimJari[ji]; var d = GuNol(j); var st = GuStage(j); if (d == null || !st) return; if (!guDa.TryGetValue(from, out var p) || p.jari != ji) { GuChiugi(from); guDa[from] = p = new GuPan { jang = from, jari = ji }; Note($"구경 시작 {j.x.name}"); } p.foe = foe; p.t = 0; p.su[0] = r.ReadInt16(); p.su[1] = r.ReadInt16(); foreach (var q in p.l.Values) q.bo = false;
+            for (int c = r.ReadByte(); c > 0; c--)
+            {
+                int key = r.ReadInt16(), kind = r.ReadInt32(); sbyte son = r.ReadSByte(); var v = r.V3(); var qt = r.Qt(); var mo = new Vector2(r.ReadSingle(), r.ReadSingle()); if (p.l.TryGetValue(key, out var g) && g.kind != kind) { Destroy(g.g); p.l.Remove(key); g = null; } if (g == null) { p.l[key] = g = new GuMul { g = d.GwanMal(kind), kind = kind }; g.g.name = "구경 " + g.g.name; }
+                if (g.son != son) { g.son = son; var b = son < 0 ? null : NamB(son == 0 ? from : foe); g.g.transform.SetParent(son < 0 || !b || !b.folk ? st : b.folk.palm, false); g.g.transform.localPosition = v; g.g.transform.localRotation = qt; g.mo = mo; } g.p = v; g.q = qt; g.moN = mo; g.bo = true;
+            }
+            var na = new List<int>(); foreach (var q in p.l) if (!q.Value.bo) { Destroy(q.Value.g); na.Add(q.Key); } foreach (int k in na) p.l.Remove(k);
+        };
+    }
+    static void GuChiugi(int id) { if (!guDa.TryGetValue(id, out var p)) return; foreach (var g in p.l.Values) if (g.g) Destroy(g.g); guDa.Remove(id); }
+
+    void GuSijak(Jari j, int foe) { guNae = j; guFoe = foe; guBeon.Clear(); guT = 0; }
+    void GuKkeut() { if (guNae == null) return; guNae = null; Jeonseon.Bonae(55, w => { w.Write((sbyte)-1); w.Write((sbyte)-1); }); }
+    bool GuBappa(Jari j) { foreach (var p in guDa.Values) if (p.jari < moimJari.Count && moimJari[p.jari] == j) return true; return false; }      // 누가 벌써 하고 있는 자리
+
+    static bool GuHana(int id) { foreach (var p in guDa.Values) if (p.jang == id || p.foe == id) return true; return false; }      // 놀이 중인 사람은 툭 못 침
+
+    void GuT(float dt)
+    {
+        if (guNae != null && (guT -= dt) <= 0 && Jeonseon.Saram.Count > 1 && GuNol(guNae) is { } d)
+        {
+            guT = Mathf.Max(guT + .05f, 0); guL.Clear(); d.Gwan(guL); int ji = moimJari.IndexOf(guNae); Jeonseon.Bonae(55, w => { w.Write((sbyte)ji); w.Write((sbyte)guFoe); w.Write((short)d.GwanSu(0)); w.Write((short)d.GwanSu(1)); w.Write((byte)guL.Count); foreach (var g in guL) { if (!guBeon.TryGetValue(g.t, out int k)) guBeon[g.t] = k = guBeon.Count; w.Write((short)k); w.Write(g.kind); w.Write(g.son); w.Sseu(g.t.localPosition); w.Sseu(g.t.localRotation); w.Write(g.mo.x); w.Write(g.mo.y); } });
+        }
+        List<int> na = null; foreach (var p in guDa.Values)
+        {
+            if ((p.t += dt) > 3 || p.jari >= moimJari.Count) { (na ??= new List<int>()).Add(p.jang); continue; } var j = moimJari[p.jari]; var n = GuNol(j); float k = 1 - Mathf.Exp(-dt * 22); foreach (var g in p.l.Values) { if (!g.g) continue; var t = g.g.transform; if ((t.localPosition - g.p).sqrMagnitude > .25f) t.localPosition = g.p; else t.localPosition = Vector3.Lerp(t.localPosition, g.p, k); t.localRotation = Quaternion.Slerp(t.localRotation, g.q, k); g.mo = Vector2.Lerp(g.mo, g.moN, k); n.GwanMat(g.g, g.mo); }
+            for (int i = 0; i < 2; i++) { var b = NamB(i == 0 ? p.jang : p.foe); if (b) boy.talk.Pyo(b.Top + Vector3.up * .34f, p.su[i] + (i == 0 ? "" : " ")); } GuMil(j, n, dt);
+        }
+        if (na != null) foreach (int i in na) GuChiugi(i);
+    }
+    // ── 쪼그려 앉아 구경하기 ── 카메라가 판을 가운데 두고 빙 돎. 마우스로 사방, 휠로 가까이. 걷는 글쇠를 누르거나 E면 일어남
+    GuPan guBol; bool GuE(Vector3 p)
+    {
+        foreach (var g in guDa.Values) { if (g.jari >= moimJari.Count) continue; var j = moimJari[g.jari]; var c = GuStage(j).position; if (Ground(c - p).magnitude > GuNol(j).GwanBan + .9f) continue; boy.talk.Mark(p + Vector3.up * 1.55f, "E", "앉아서 구경"); if (!Pad.Use && !guBot) return false; guBot = false; StartCoroutine(GuBogi(g, c)); return true; } return false;
+    }
+    bool guBot;
+    IEnumerator GuBogi(GuPan p, Vector3 c)
+    {
+        if (Jikjeop) DnBom(false); dnGo = true; Lock(); DnKeys("마우스", "둘러보기", "F", "한마디", "E", "일어나기"); var cam = boy.cam; var t0 = cam.target; var aim = cam.aim; float dist = cam.dist, yaw = cam.yaw; var li = cam.distLimit; bool lo = cam.locked; var nun = new GameObject("구경 눈").transform; nun.position = c; cam.target = nun; cam.aim = new Vector3(0, .36f, 0); cam.distLimit = new Vector2(.8f, 4); cam.dist = 2.4f; cam.pitch = 32; cam.locked = false; me.Turn(Yaw_(Ground(c - me.transform.position))); yield return new WaitForSeconds(.15f); me.Body("쪼그림"); guBol = p; float mal = 0;
+        for (float t = 0; dong && boy && guDa.ContainsValue(p); t += Time.deltaTime) { me.Look(c); mal -= Time.deltaTime; if (t > .4f && (Pad.Use || Pad.Move.magnitude > .4f || Pad.Back)) break; if ((Pad.Jit || bot && t > 2) && mal <= 0) { mal = bot ? 8 : 1.1f; DnMalhae(me, Malssi.Get("나", "응원", "Dongne")); if (me.jit) me.jit.Bump(Vector3.up, .12f); } yield return null; }
+        guBol = null; if (nun) Destroy(nun.gameObject); if (!boy || !me) yield break; cam.target = t0; cam.aim = aim; cam.distLimit = li; cam.dist = dist; cam.locked = lo; me.Rise(); DnKeys(); Free(); cam.yaw = Mathf.Abs(Mathf.DeltaAngle(cam.yaw, me.transform.eulerAngles.y)) < 1 ? yaw : cam.yaw; dnGo = false;
+    }
+    // 판 둘레에서 밀어냄
+    void GuMil(Jari j, IGugyeong n, float dt)
+    {
+        if (!me || dnNolda || black || guBol != null) return; var c = GuStage(j).position; var d = me.transform.position - c; if (Mathf.Abs(d.y) > 1.2f) return; d.y = 0; float r = n.GwanBan - d.magnitude; if (r <= 0) return; if (d.sqrMagnitude < .0001f) d = Vector3.back; var v = d.normalized * Mathf.Min(r, 2.4f * dt + r * dt * 6); if (me.cc && me.cc.enabled) me.cc.Move(v); else me.transform.position += v;
+    }
+}
+#endif

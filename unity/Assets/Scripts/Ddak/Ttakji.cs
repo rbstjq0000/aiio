@@ -6,6 +6,7 @@ public class Ttakji : MonoBehaviour
     [HideInInspector] public Card card; [HideInInspector] public float gap, flutter; Vector3 lift = Vector3.forward;   // 들뜬 쪽(판 기준)
     public static readonly Color[] Jelly = { new Color(.36f, .86f, .16f), new Color(1, .46f, .06f), new Color(1, .28f, .58f), new Color(.52f, .30f, .92f), new Color(.12f, .50f, 1), new Color(.94f, .12f, .14f), new Color(1, .84f, .08f), new Color(.86f, .93f, .95f) }; public static readonly string[] Hues = { "형광 초록", "주황", "분홍", "보라", "파랑", "빨강", "노랑", "투명" };
     Mesh mesh; Vector3[] src, now, nor, nn; float curl, shown = -1, fat, soak; float restU = 1, restT, time, spin; Vector3 shownDir, p0, p1; Quaternion q0, q1; Rule.Track track; Vector3 up0; Transform stage; Ddak game;
+    public Vector2 Mo => new Vector2(shown, Mathf.Atan2(lift.x, lift.z)); public void Mo_(Vector2 m) { curl = m.x; lift = new Vector3(Mathf.Sin(m.y), 0, Mathf.Cos(m.y)); gap = flutter = 0; restU = 1; holdT = 1; track = null; }      // 구경하는 화면에서 종이 휜 모양 따라 하기
     public bool Flying => track != null; public float Turned => Vector3.Angle(up0, transform.localRotation * Vector3.up); public float Clock => time;
 
     public static Ttakji Make(Ddak g, Card card, Mesh shape, Material m)

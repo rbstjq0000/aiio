@@ -19,7 +19,7 @@ public partial class Iyagi
     void NamEol(int i, float sec) { me.Face(i); StartCoroutine(After(sec, () => { if (me) { me.Face(0); me.Look((Baeu)null); } })); }
     void NamMajeum(Baeu b) { SimKkwang(Jjog(b, me), .17f); Bump_(me, Jjog(b, me), .55f); if (me.jit && !dnGo && !Jikjeop) me.jit.Play("움찔"); me.Look(b); Sfx.Play(boy.ear, "tok", .26f, 1); NamEol(3, .9f); }
 
-    Baeu NamApae(float r) { Baeu q = null; var p = me.transform.position; foreach (var n in nam.Values) { if (!n.b) continue; var d = Ground(n.b.transform.position - p); float far = d.magnitude * (1 + Vector3.Angle(d, me.transform.forward) / 260); if (far < r) { r = far; q = n.b; } } return q; }
+    Baeu NamApae(float r) { Baeu q = null; var p = me.transform.position; foreach (var n in nam.Values) { if (!n.b || GuHana(n.id)) continue; var d = Ground(n.b.transform.position - p); float far = d.magnitude * (1 + Vector3.Angle(d, me.transform.forward) / 260); if (far < r) { r = far; q = n.b; } } return q; }
     // 옆에 사람이 있으면 true
     bool NamJitF(float dt)
     {
