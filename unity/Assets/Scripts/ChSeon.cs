@@ -94,7 +94,7 @@ public class Seonsaeng : Gige
     IEnumerator Up_(Vector3 seat, Vector3 to) { yield return Over(.4f, u => { T.position = Vector3.Lerp(seat, to, Ease(u)); b.sit = 1 - Ease(u); b.lean = 8 * (1 - u); }); }
 
     // 들킴. 선생님이 다 들어오고, 칠판 앞에서 무릎 꿇고 손 들기
-    static readonly Acting.Pose Beol = new Acting.Pose().Hip(0, -.315f, -.05f, 2).Back(-2, 0, 0, -3, 0, 0).Head(12).Hand(.25f, 1.10f, .06f, -.25f, 1.10f, .06f).Elbow(.2f, .2f, .1f, .1f).Foot(.02f, .035f, -.25f, -.02f, .035f, -.25f).Tip(78, 78), Drup = new Acting.Pose().Hip(0, -.325f, -.05f, 8).Back(6, 0, 4, 6, 0, 4).Head(20, 0, 8).Hand(.27f, .76f, .10f, -.29f, .72f, .12f).Elbow(1.1f, 1.1f, .5f, .5f).Foot(.02f, .035f, -.25f, -.02f, .035f, -.25f).Tip(78, 78);
+    static readonly Acting.Pose Beol = new Acting.Pose().Hip(0, -.332f, -.008f, 2).Back(-2, 0, 0, -3, 0, 0).Head(12).Hand(.25f, 1.10f, .06f, -.25f, 1.10f, .06f).Elbow(.2f, .2f, .1f, .1f).Foot(0, .108f, -.44f, 0, .108f, -.44f).Tip(165, 165), Drup = new Acting.Pose().Hip(0, -.338f, -.015f, 8).Back(6, 0, 4, 6, 0, 4).Head(20, 0, 8).Hand(.27f, .76f, .10f, -.29f, .72f, .12f).Elbow(1.1f, 1.1f, .5f, .5f).Foot(0, .108f, -.44f, 0, .108f, -.44f).Tip(165, 165);
     IEnumerator Got()
     {
         t.talk.Hint(); me.Kick(1, 1.2f); Snd("teok", .6f, 1.4f); if (sam) sam.Face(3); Voice_("누가 선생님 컴퓨터 만지래?", "이 녀석이. 이리 나와.", "그게 타자 연습이니?"); b.hop = .05f; yield return Over(.25f, u => b.hop = .05f * (1 - u)); var h = B(Mo + F * .45f - R_ * .50f, 1.28f); Eye(h, V(DoorX, DoorY + .30f, 1.16f), 38); t.cam.Cut(); yield return W(1.7f);

@@ -179,8 +179,9 @@ public partial class Jit : Thing
     }
 
     // 초인종 누르고 도망
+    public static System.Func<bool> bel;      // 동네에서는 누른 다음 일을 다 같이 봄(Iyagi/DongBel.cs)
     IEnumerator Bell()
     { Momjit.Poke(me);
-        yield return Hand(transform.position, .42f); Sfx.Bip(t.ear, 1320, 1320, .3f, .10f); yield return W(.30f); Sfx.Bip(t.ear, 1050, 1050, .5f, .10f); yield return Drop(.15f); yield return W(.5f); t.talk.Tell(transform, turn == 0 ? "누구세요?" : turn == 1 ? "누구냐니까?" : "너 아까 걔지? 몇 호야!", false, true); yield return W(.5f); if (turn == 0) Say("어, 도망가자."); yield return W(.3f);
+        yield return Hand(transform.position, .42f); if (bel != null && bel()) { yield return Drop(.12f); yield break; } Sfx.Bip(t.ear, 1320, 1320, .3f, .10f); yield return W(.30f); Sfx.Bip(t.ear, 1050, 1050, .5f, .10f); yield return Drop(.15f); yield return W(.5f); t.talk.Tell(transform, turn == 0 ? "누구세요?" : turn == 1 ? "누구냐니까?" : "너 아까 걔지? 몇 호야!", false, true); yield return W(.5f); if (turn == 0) Say("어, 도망가자."); yield return W(.3f);
     }
 }

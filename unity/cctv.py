@@ -41,7 +41,7 @@ def geurim():
         for i in range(2): x = x0 + i * (w + 4); im.paste(kan(i, w, h), (x, 0)); cell[i] = (x, 0, x + w, h)
         d = ImageDraw.Draw(im); now = time.time(); q = h + 8; d.text((10, q), '다른 애들  ' + ('   '.join(f'{n + 1} {g}' for n, (g, t) in sorted(geul.items()) if n > 1 and now - t < 8) or '없음'), font=F, fill=(160, 168, 180)); q += 24
         d.text((10, q), '잡힌 것  ' + ('없음' if not su else '   '.join(f'{k} {v}' for k, v in su.most_common(6))), font=F, fill=(250, 208, 120)); q += 24
-        for t, n, m in isang:
+        for t, n, m in list(isang):
             if q > H - 18: break
             d.text((10, q), f'{t}  {n}번  {m}'[:int(W / 7)], font=G, fill=(200, 204, 212)); q += 18
     if time.time() - al[1] < 2.5: d = ImageDraw.Draw(im); x = d.textlength(al[0], font=F); d.rectangle(((W - x) / 2 - 14, H - 46, (W + x) / 2 + 14, H - 16), fill=(250, 208, 120)); d.text((W / 2, H - 31), al[0], font=F, fill=(20, 22, 26), anchor='mm')

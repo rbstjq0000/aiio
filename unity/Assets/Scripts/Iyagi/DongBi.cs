@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 // 편지: 76 지금 보이는 것 다, 77 모양이랑 재질(0 모르는 것 묻기, 1 모양, 2 재질, 3 바뀐 점 자리), 78 소리, 79 튀는 것, 80 그네랑 뺑뺑이(DongGi.cs)
 public static class Bichum
 {
-    const int Maks = 70; public const float Sai = 1 / 15f; static readonly HashSet<string> An = new HashSet<string> { "굴러다니는 것", "남의 물건", "남의 물풍선", "쪽지", "머리띠", "동그라미", "출발선", "순위 칠판", "전선", "그네", "dol" };      // 벌써 따로 보내는 것
+    const int Maks = 70; public const float Sai = 1 / 15f; static readonly HashSet<string> An = new HashSet<string> { "굴러다니는 것", "남의 물건", "남의 물풍선", "쪽지", "머리띠", "동그라미", "출발선", "순위 칠판", "전선", "그네", "dol", "101호 문" };      // 벌써 따로 보내는 것
     public static readonly HashSet<Renderer> namGa = new HashSet<Renderer>();      // 친구가 움직이는 중인 맵 물건. 도로 보내지 않게
     class Won { public int key; public Transform t; public Vector3 p, s; public Quaternion q; public bool bo; }
     class Na_ { public int key; public Renderer r; public MeshFilter f; public LineRenderer l; public Transform t; }
@@ -205,7 +205,7 @@ public static class Bichum
 public partial class Iyagi
 {
     // 지금 뭔가 하는 중인가. 사람끼리 마주 앉은 놀이는 판을 따로 보내니(DongGugyeong) 빼고
-    public static bool BiHane => one && one.boy && me && !one.black && dong && (one.boy.jigeum || Meok.one && Meok.one.Busy || global::Jangnan.one || one.dnGo || (one.dnNolda || game) && Duel.nam == null && Ddak.nam == null || one.Jikjeop && me.tt.tam != null);
+    /* 사람끼리 마주 앉은 놀이는 판을 따로 보내니 여기서 또 비추면 딱지가 두 벌이 됨(까맣게 깔리던 것) */ public static bool BiHane => one && one.boy && me && !one.black && dong && Duel.nam == null && Ddak.nam == null && (one.boy.jigeum || Meok.one && Meok.one.Busy || global::Jangnan.one || one.dnGo || one.dnNolda || game || one.Jikjeop && me.tt.tam != null);
 #if MAKCHA_TEST
     // 시험(dongS=bi). 창마다 차례로 주머니 물건을 꺼내 놀고(dongW=34_36_0), 나머지는 앞에 서서 봄. 보는 쪽 로그에 몇 개가 보이나 적음
     IEnumerator BiSiheom()

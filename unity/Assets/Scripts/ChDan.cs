@@ -11,7 +11,13 @@ public static class ChDan
         Ch.Put<Inra>("인라인 타기", Ch.V(6.4f, -10.3f), Ch.V(6.0f, -10.4f), .8f, .9f); Ch.Put<Kikbo>("현우 킥보드 타기", Ch.V(-2.75f, -14.35f), Ch.V(-2.5f, -13.75f), .75f, .80f); Ch.Put<Sodok>("소독차", Ch.V(17.4f, -8.4f), Ch.V(17.0f, -9.0f), .8f, .6f);
         foreach (float x in new[] { -9f, 9f }) { Ch.Put<Gyedan>("용수철 내려보내기", Ch.V(x + .50f, 2.30f, .18f), Ch.V(x + .50f, 2.05f, .18f), .85f, .9f).X = x; }
     }
-    public static Acting Kid(string n) { foreach (var f in Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None)) if (f.name == n) return f.GetComponent<Acting>(); return null; }
+    // 동네에서는 그 이름을 단 몸이 진짜 친구일 수 있음. 놀이기구가 끌고 가면 안 되니 없는 셈 침
+    public static Acting Kid(string n)
+    {
+#if EOL && IYAGI
+        if (Iyagi.dong) return null;
+#endif
+        foreach (var f in Object.FindObjectsByType<FolkAnim>(FindObjectsSortMode.None)) if (f.name == n) return f.GetComponent<Acting>(); return null; }
     public static bool racing;      // 바퀴 달린 것으로 달리는 중. 소독차가 안 들어옴
     public static readonly HashSet<Acting> taken = new HashSet<Acting>();      // 다른 데 불려 간 애
 }

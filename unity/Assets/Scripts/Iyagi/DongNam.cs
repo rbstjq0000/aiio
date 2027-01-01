@@ -15,7 +15,7 @@ public partial class Iyagi
     // 전선을 잇기 전에 받을 데부터 걸어 둠. 첫 편지가 먼저 와서 놓치는 일이 있음
     static System.Collections.IEnumerator NamItgi()
     {
-        ChilSaero(); PcSaero(); PpopSaero(); JulGeolgi(); nam.Clear(); jjok.Clear(); mulMuk.Clear(); donDa.Clear(); namJari.Clear(); namOechim.Clear(); guDa.Clear(); namKkeun = false; namDae = namButeo = -1; namNoli = null; namNolK = false; se = new DongSesang(); if (!namGeol) { namGeol = true; MulGeolgi(); ChGeolgi(); TteGeolgi(); GeolGeolgi(); GuGeolgi(); HaruGeolgi(); HwaGeolgi(); DonGeolgi(); JitGeolgi(); JjokGeolgi(); ChilGeolgi(); PcGeolgi(); PpopGeolgi(); Bichum.Geolgi(); GiGeolgi(); Jeonseon.Wasseo += id => JulAllim(id); Jeonseon.Wasseo += id => { NamDa(id); one?.NamJangso(id); }; Jeonseon.Gasseo += id => { if (nam.TryGetValue(id, out var n)) { NamPpaegi(n); nam.Remove(id); } jjok.Remove(id); }; Jeonseon.Kkeunkim += () => { foreach (var n in nam.Values) NamPpaegi(n); nam.Clear(); haruP.Clear(); namKkeun = true; }; Jeonseon.Deutgi[10] = (from, r) => { if (nam.TryGetValue(from, out var n) && n.m) n.m.Bada(r); }; Jeonseon.Deutgi[11] = (from, r) => { var n = NamDa(from); n.jangso = r.ReadString(); Jeonseon.Jari(from, GotBeon(n.jangso)); n.ppyeo = r.ReadString().Split('|'); var ms = r.ReadString(); if (n.mos == null || n.mos.ToString() != ms) { n.mos = Moseup.Ilgi(ms); NamPpaegi(n); } one?.NamMat(n); }; }
+        ChilSaero(); PcSaero(); PpopSaero(); JulGeolgi(); nam.Clear(); jjok.Clear(); mulMuk.Clear(); donDa.Clear(); namJari.Clear(); namOechim.Clear(); guDa.Clear(); namKkeun = false; namDae = namButeo = -1; namNoli = null; namNolK = false; se = new DongSesang(); if (!namGeol) { namGeol = true; MulGeolgi(); ChGeolgi(); TteGeolgi(); GeolGeolgi(); GuGeolgi(); HaruGeolgi(); HwaGeolgi(); DonGeolgi(); JitGeolgi(); JjokGeolgi(); ChilGeolgi(); PcGeolgi(); PpopGeolgi(); Bichum.Geolgi(); GiGeolgi(); BelGeolgi(); GuGeonGeolgi(); Jeonseon.Wasseo += id => JulAllim(id); Jeonseon.Wasseo += id => { NamDa(id); one?.NamJangso(id); }; Jeonseon.Gasseo += id => { if (nam.TryGetValue(id, out var n)) { NamPpaegi(n); nam.Remove(id); } jjok.Remove(id); }; Jeonseon.Kkeunkim += () => { foreach (var n in nam.Values) NamPpaegi(n); nam.Clear(); haruP.Clear(); namKkeun = true; }; Jeonseon.Deutgi[10] = (from, r) => { if (nam.TryGetValue(from, out var n) && n.m) n.m.Bada(r); }; Jeonseon.Deutgi[11] = (from, r) => { var n = NamDa(from); n.jangso = r.ReadString(); Jeonseon.Jari(from, GotBeon(n.jangso)); n.ppyeo = r.ReadString().Split('|'); var ms = r.ReadString(); if (n.mos == null || n.mos.ToString() != ms) { n.mos = Moseup.Ilgi(ms); NamPpaegi(n); } one?.NamMat(n); }; }
         yield return Jeonseon.Deureoga();
     }
     static void NamSijak()
@@ -60,21 +60,23 @@ public partial class Iyagi
 [DefaultExecutionOrder(92)] public class NamMom : MonoBehaviour
 {
     class Jang { public float t, si; public Vector3 p; public float yaw, ppa; public byte pyo; public string eol; public Vector3[] mp; public Quaternion[] q; }
-    readonly List<Jang> l = new List<Jang>(); Transform[] ppyeo; bool[] mit; Baeu b; double cha; bool cheo = true; public const float Neut = .10f; public float Ppa { get; private set; }
+    readonly List<Jang> l = new List<Jang>(); Transform[] ppyeo; Vector3[] swi; Baeu b; double cha; bool cheo = true; public const float Neut = .10f; public float Ppa { get; private set; }
     // 보낼 관절. 이름 차례로 늘어놓아서 두 컴퓨터가 같은 차례를 씀. 맨 위(몸통)만 자리까지 보냄
     public static Transform[] Ppyeo(Baeu b) { var l = new SortedDictionary<string, Transform>(System.StringComparer.Ordinal); foreach (var s in b.GetComponentsInChildren<SkinnedMeshRenderer>(true)) foreach (var x in s.bones) for (var t = x; t && t != b.transform; t = t.parent) l[t.name] = t; var a = new Transform[l.Count]; l.Values.CopyTo(a, 0); return a; }
     public static string[] Ireum(Baeu b) => System.Array.ConvertAll(Ppyeo(b), t => t.name);
-    public static bool[] Mit(Transform[] a, Transform root) => System.Array.ConvertAll(a, t => t.parent == root || System.Array.IndexOf(a, t.parent) >= 0 && t.parent.parent == root);
+    // 관절이 원래 있는 자리. 여기서 얼마나 옮겨졌나만 보냄(엉덩이 높이, 으쓱한 어깨). 몸마다 키가 조금씩 달라서 자리를 통째로 보내면 안 맞음
+    // 전에는 맨 위 두 마디만 자리를 보내서 엉덩이 높이가 안 넘어갔음. 친구가 앉거나 쪼그리면 그만큼 떠 보이던 까닭
+    public static Vector3[] Swim(Transform[] a, params string[] mo) { var d = new Dictionary<string, Vector3>(); foreach (var m in mo) { var g = m == null ? null : Resources.Load<GameObject>("Baeu/" + m); if (g) foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t != g.transform && !d.ContainsKey(t.name)) d[t.name] = t.localPosition; } return System.Array.ConvertAll(a, t => !t ? default : d.TryGetValue(t.name, out var p) ? p : t.localPosition); }
     string eol = "", mo; readonly List<MonoBehaviour> kkeun = new List<MonoBehaviour>();
     // 같이 놀 땐 이 컴퓨터가 그 몸을 움직임(on). 끝나면 도로 따라 하기
     public void Nolgi(bool on) { if (on) { foreach (var m in kkeun) if (m) m.enabled = true; kkeun.Clear(); enabled = false; if (b.folk) b.folk.Over(null); eol = ""; b.frozen = false; } else { Kkeum(); enabled = true; l.Clear(); cheo = true; b.frozen = true; } }
     void Kkeum() { foreach (var m in GetComponents<MonoBehaviour>()) if (m.enabled && !(m is Baeu or NamMom or Otjarak)) { m.enabled = false; kkeun.Add(m); } if (b.cc) b.cc.enabled = false; }
-    public void Sijak(Baeu b_, string[] n) { b = b_; mo = b.gameObject.name; Kkeum(); if (b.cc) b.cc.enabled = false; var da = new Dictionary<string, Transform>(); foreach (var t in Ppyeo(b)) da[t.name] = t; ppyeo = System.Array.ConvertAll(n, s => da.TryGetValue(s, out var t) ? t : null); }
+    public void Sijak(Baeu b_, string[] n) { b = b_; mo = b.gameObject.name; Kkeum(); if (b.cc) b.cc.enabled = false; var da = new Dictionary<string, Transform>(); foreach (var t in Ppyeo(b)) da[t.name] = t; ppyeo = System.Array.ConvertAll(n, s => da.TryGetValue(s, out var t) ? t : null); swi = Swim(ppyeo, mo.Replace("(Clone)", ""), Baeu.Model.GetValueOrDefault(b.who)); }
 
     public float Ttae(float si) => (float)(si + cha); public Transform Ppyeo_(int i) => ppyeo != null && i < ppyeo.Length ? ppyeo[i] : null;      // 친구가 적은 때를 이 컴퓨터 때로
     public void Bada(BinaryReader r)
     {
-        var j = new Jang { si = r.ReadSingle(), p = r.V3(), yaw = r.ReadSingle(), ppa = r.ReadSingle(), pyo = r.ReadByte(), eol = r.ReadString() }; int n = r.ReadByte(); j.q = new Quaternion[n]; j.mp = new Vector3[n]; for (int i = 0; i < n; i++) { bool mi = r.ReadBoolean(); if (mi) j.mp[i] = r.V3(); else j.mp[i] = new Vector3(float.NaN, 0, 0); j.q[i] = r.Qt(); }
+        var j = new Jang { si = r.ReadSingle(), p = r.V3(), yaw = r.ReadSingle(), ppa = r.ReadSingle(), pyo = r.ReadByte(), eol = r.ReadString() }; int n = r.ReadByte(); j.q = new Quaternion[n]; j.mp = new Vector3[n]; for (int i = 0; i < n; i++) { bool mi = r.ReadBoolean(); if (mi) j.mp[i] = r.V3(); j.q[i] = r.Qt(); }
         double d = Time.realtimeSinceStartupAsDouble - j.si; if (cheo || System.Math.Abs(d - cha) > 1) cha = d; else cha += (d - cha) * (d < cha ? .3 : .02); j.t = (float)(j.si + cha); if (cheo) { cheo = false; transform.SetPositionAndRotation(j.p, Quaternion.Euler(0, j.yaw, 0)); } l.Add(j); while (l.Count > 40) l.RemoveAt(0);
     }
     // 발소리. 발이 들렸다가 땅에 닿는 순간
@@ -84,7 +86,7 @@ public partial class Iyagi
     {
         if (l.Count == 0 || ppyeo == null) return; float t = Time.realtimeSinceStartup - Neut; while (l.Count > 2 && l[1].t <= t) l.RemoveAt(0); var a = l[0]; var c = l.Count > 1 ? l[1] : a; float u = c == a ? 0 : Mathf.Clamp01((t - a.t) / Mathf.Max(.001f, c.t - a.t)); if ((c.p - a.p).sqrMagnitude > 4) u = u < .5f ? 0 : 1;
         transform.SetPositionAndRotation(Vector3.Lerp(a.p, c.p, u), Quaternion.Euler(0, Mathf.LerpAngle(a.yaw, c.yaw, u), 0)); Ppa = Mathf.Lerp(a.ppa, c.ppa, u); Bal(); int n = Mathf.Min(ppyeo.Length, Mathf.Min(a.q.Length, c.q.Length));
-        for (int i = 0; i < n; i++) { var x = ppyeo[i]; if (!x) continue; if (!float.IsNaN(a.mp[i].x) && !float.IsNaN(c.mp[i].x)) x.localPosition = Vector3.Lerp(a.mp[i], c.mp[i], u); x.localRotation = Quaternion.Slerp(a.q[i], c.q[i], u); } if (b && b.act && b.act.Mood != c.pyo) b.act.Face(c.pyo); if (b && eol != c.eol) { eol = c.eol; b.folk.Over(eol == "" ? null : eol[0] == '#' ? b.act.faces[int.Parse(eol.Substring(1))] : Geurim.Get("Eolgul/" + Baeu.Model.GetValueOrDefault(b.who, mo) + "_" + eol)); }
+        for (int i = 0; i < n; i++) { var x = ppyeo[i]; if (!x) continue; x.localPosition = swi[i] + Vector3.Lerp(a.mp[i], c.mp[i], u); x.localRotation = Quaternion.Slerp(a.q[i], c.q[i], u); } if (b && b.act && b.act.Mood != c.pyo) b.act.Face(c.pyo); if (b && eol != c.eol) { eol = c.eol; b.folk.Over(eol == "" ? null : eol[0] == '#' ? b.act.faces[int.Parse(eol.Substring(1))] : Geurim.Get("Eolgul/" + Baeu.Model.GetValueOrDefault(b.who, mo) + "_" + eol)); }
     }
 }
 
@@ -93,14 +95,14 @@ public partial class Iyagi
 {
     public static System.Func<Pose, Pose> bakkum;      // 둘이 마주 앉는 놀이에서 내 화면 자리를 진짜 자리로(DongGeol)
     static string Eol(Baeu b) { var o = b.folk ? b.folk.Deopin : null; if (!o) return ""; if (b.act) { int i = System.Array.IndexOf(b.act.faces, o); if (i >= 0) return "#" + i; } var n = o.name; return n.Substring(n.LastIndexOf('_') + 1); }
-    float t; Baeu na; Transform[] ppyeo; bool[] mit; public void Dasi() => na = null; /* 몸을 갈아입으면 관절 차례가 바뀜 */ void Awake() { StartCoroutine(Kkeut()); }
+    float t; Baeu na; Transform[] ppyeo; Vector3[] swi; public void Dasi() => na = null; /* 몸을 갈아입으면 관절 차례가 바뀜 */ void Awake() { StartCoroutine(Kkeut()); }
     void Update() { Jeonseon.Doligi(); Iyagi.MulPulgi(); }
     System.Collections.IEnumerator Kkeut()
     {
         var w8 = new WaitForEndOfFrame(); while (true)
         {
-            yield return w8; if (!Jeonseon.Itda || Jeonseon.Saram.Count == 0 || !Iyagi.me || (t -= Time.unscaledDeltaTime) > 0) continue; t = Mathf.Max(t + 1 / 30f, 0); var b = Iyagi.me; if (na != b || ppyeo == null) { na = b; ppyeo = NamMom.Ppyeo(b); mit = NamMom.Mit(ppyeo, b.transform); }
-            float si = Time.realtimeSinceStartup; Jeonseon.Bonae(10, w => { w.Write(si); var at = new Pose(b.transform.position, b.transform.rotation); if (bakkum != null) at = bakkum(at); w.Sseu(at.position); w.Write(at.rotation.eulerAngles.y); w.Write(b.folk ? b.folk.speed : 0); w.Write((byte)(b.act ? Mathf.Clamp(b.act.Mood, 0, 255) : 0)); w.Write(Eol(b)); w.Write((byte)ppyeo.Length); for (int i = 0; i < ppyeo.Length; i++) { w.Write(mit[i]); if (mit[i]) w.Sseu(ppyeo[i].localPosition); w.Sseu(ppyeo[i].localRotation); } }); try { Bichum.Bonaegi(si, Iyagi.BiHane, ppyeo); } catch (System.Exception e) { Debug.LogException(e); }
+            yield return w8; if (!Jeonseon.Itda || Jeonseon.Saram.Count == 0 || !Iyagi.me || (t -= Time.unscaledDeltaTime) > 0) continue; t = Mathf.Max(t + 1 / 30f, 0); var b = Iyagi.me; if (na != b || ppyeo == null) { na = b; ppyeo = NamMom.Ppyeo(b); swi = NamMom.Swim(ppyeo, "boy", Moseup.Nae?.Model); }
+            float si = Time.realtimeSinceStartup; Jeonseon.Bonae(10, w => { w.Write(si); var at = new Pose(b.transform.position, b.transform.rotation); if (bakkum != null) at = bakkum(at); w.Sseu(at.position); w.Write(at.rotation.eulerAngles.y); w.Write(b.folk ? b.folk.speed : 0); w.Write((byte)(b.act ? Mathf.Clamp(b.act.Mood, 0, 255) : 0)); w.Write(Eol(b)); w.Write((byte)ppyeo.Length); for (int i = 0; i < ppyeo.Length; i++) { var om = ppyeo[i].localPosition - swi[i]; bool mi = om.sqrMagnitude > 1e-6f; w.Write(mi); if (mi) w.Sseu(om); w.Sseu(ppyeo[i].localRotation); } }); try { Bichum.Bonaegi(si, Iyagi.BiHane, ppyeo); } catch (System.Exception e) { Debug.LogException(e); }
         }
     }
 }

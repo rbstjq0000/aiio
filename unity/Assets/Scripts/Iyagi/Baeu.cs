@@ -21,6 +21,8 @@ public partial class Baeu : MonoBehaviour
     {
         Rise(); pinned = false; to.y = transform.position.y; float y = Gil.Floor(to, to.y); if (y > -50) to.y = y; way.Clear(); way.AddRange(Gil.Find(transform.position, to)); at = 0; face = yaw; top = run ? RunV : big ? 1.2f : WalkV; turnTo = null;
     }
+    // 길 찾기 없이 적어 준 자리를 그대로 지나감. 문 안에서 나올 때처럼 길이 막힌 것으로 보이는 데
+    public void GoGil(float? yaw, float vel, params Vector3[] p) { Rise(); pinned = false; way.Clear(); way.AddRange(p); at = 0; face = yaw; top = vel; turnTo = null; }
     public void Halt() { way.Clear(); at = 0; face = null; lead = false; }
     public void Put(Vector3 p, float yaw, bool raw = false) { Halt(); follow = null; v = 0; float y = raw ? -99 : Gil.Floor(p, p.y); if (y > -50) p.y = y; bool c = cc && cc.enabled; if (c) cc.enabled = false; transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); if (c) cc.enabled = true; turnTo = null; }
 
