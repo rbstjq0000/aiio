@@ -7,7 +7,7 @@ using UnityEngine;
 //   손짓은 하나: 왼쪽 단추를 누른 채 앞으로 휙. 들었으면 던지고 발 앞에 있으면 참. 민 빠르기가 그대로 세기
 public partial class Iyagi
 {
-    class Gong1 { public DongSesang.Mul m; public GongPan.Gong g; public Transform t; public Baeu deun, chan; public float chaT = 9, won; public bool ga, nal; public AudioSource ear; public float ws, jabT, meotT; public Vector3? namP; public Quaternion namQ; public int chKk, chGi; public Gol1 golE; }      // chan 마지막에 차거나 던진 사람, ga 누가 주우러 가는 중, nal 던져서 날아가는 중
+    class Gong1 { public DongSesang.Mul m; public GongPan.Gong g; public Transform t; public Baeu deun, chan; public float chaT = 9, won; public bool ga, nal; public AudioSource ear; public float ws, jabT, meotT, wiT; public Vector3 wiP; public bool wi; public Vector3? namP; public Quaternion namQ; public int chKk, chGi; public Gol1 golE; }      // chan 마지막에 차거나 던진 사람, ga 누가 주우러 가는 중, nal 던져서 날아가는 중
     readonly List<Gong1> gongDa = new List<Gong1>(); Gong1 sonGong; readonly Hwik dnHw = new Hwik(); bool dnNul; float dnNulT;
 
     Gong1 DnNoki(DongSesang.Mul m)
@@ -98,7 +98,12 @@ public partial class Iyagi
     // ── 매 장 ──
     void DnGong(float dt)
     {
-        if (gol.Count > 0) ChGolT(dt); gpan.Step(dt); if (!black && !game && gpan.bak.Count > 0) foreach (var (bg, bk, bp, bv) in gpan.bak) DnBak(bg, bk, bp, bv); gpan.Geurim(); foreach (var q in gongDa) ChKkoriT(q); MulGori(dt); DnBoda(dt); for (int i = gongDa.Count - 1; i >= 0; i--) { var o = gongDa[i]; o.chaT += dt; if (o.deun || o.g == null) { if (o.deun && o.deun != me && o.m.juin == "나" && o.won <= 0) boy.talk.Pyo(o.deun.transform.position + Vector3.up * 1.78f, "내 것"); DnDeul(o, dt); continue; } if (o.nal && o.g.ttang && o.chaT > .5f) o.nal = false; if (!black && !game) DnBaneung(o, dt); }
+        if (gol.Count > 0) ChGolT(dt); gpan.Step(dt); if (!black && !game && gpan.bak.Count > 0) foreach (var (bg, bk, bp, bv) in gpan.bak) DnBak(bg, bk, bp, bv); gpan.Geurim(); foreach (var q in gongDa) ChKkoriT(q); MulGori(dt); DnBoda(dt); for (int i = gongDa.Count - 1; i >= 0; i--) { var o = gongDa[i]; o.chaT += dt; if (o.deun || o.g == null) { if (o.deun && o.deun != me && o.m.juin == "나" && o.won <= 0) boy.talk.Pyo(o.deun.transform.position + Vector3.up * 1.78f, "내 것"); DnDeul(o, dt); continue; } if (o.nal && o.g.ttang && o.chaT > .5f) o.nal = false; if (!black && !game) DnBaneung(o, dt); DnWiE(o, dt); }
+    }
+    // 손이 안 닿는 데 얹힌 것은 이름이 떠서 밑에서도 찾음
+    void DnWiE(Gong1 o, float dt)
+    {
+        var p = o.t.position; if (p.y < Here_ + 1.7f || (p - o.wiP).sqrMagnitude > .0016f) { o.wiP = p; o.wiT = 0; o.wi = false; return; } float a = o.wiT; o.wiT += dt; if (a < 1.5f && o.wiT >= 1.5f) o.wi = gpan.gal != null && !gpan.gal(p); if (o.wi && !black && !game && !dnGo && Ground(p - me.transform.position).magnitude < 9) boy.talk.Pyo(p + Vector3.up * .32f, o.m.k < 0 ? o.g.j.n : Purse.Names[o.m.k]);
     }
     // 굴러가던 것이 내 몸에 부딪힘. 남이 굴리던 것이면 그 순간부터 내가 굴림(안 그러면 몸으로 막은 공이 도로 지나감). 세게 맞으면 움찔, 대포알이면 벌렁
     void DnBak(GongPan.Gong g, float kk, Vector3 at, Vector3 v)

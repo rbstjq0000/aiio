@@ -214,6 +214,8 @@ Shader "Makcha/Cartoon"
                 if (_Paint > .5) { half4 q = SAMPLE_TEXTURE2D(_PaintMap, sampler_FaceMap, i.uv.zw); q.a *= step(.001, i.uv.z); lit = lerp(lit, q.rgb, q.a); shade = lerp(shade, q.rgb * _FaceShade.rgb, q.a); }
                 { half r = _Flush * step(.001, i.uv.z) * smoothstep(1.02, .45, i.uv.w); lit *= lerp(half3(1, 1, 1), half3(1.02, .66, .60), r); shade *= lerp(half3(1, 1, 1), half3(1.02, .66, .62), r); }
                 if (_Powder > 0) { half2 q = i.uv.zw; half b = frac(sin(dot(floor(q * 46), half2(12.99, 78.23))) * 43758.5), r = step(.001, i.uv.z) * smoothstep(1.02 - .62 * _Powder, .86 - .72 * _Powder, distance(q, half2(.5, .30)) * 1.25 + (b - .5) * .16) * saturate(_Powder * 1.6); lit = lerp(lit, half3(.99, .98, .96), r * .93); shade = lerp(shade, half3(.86, .83, .88), r * .93); }
+                // 물풍선 맞아 젖은 옷(_UyuA.w가 음수). 젖은 데만 진해지고 마르면서 얼룩이 줄어듦
+                if (_UyuA.w < -.01) { float2 q = i.uv.xy; half3 m = smoothstep(.35, .65, SAMPLE_TEXTURE2D(_OtM, sampler_OtM, q).rgb); float n = .5 + .27 * sin(q.x * 47 + 2.1 * sin(q.y * 31)) + .21 * sin(q.y * 53 + 2.3 * sin(q.x * 37)); half j = smoothstep(0, .05, -_UyuA.w * 1.12 - n) * saturate(m.r + m.g + m.b * .55); half3 jj = lerp(half3(1, 1, 1), half3(.56, .60, .69), j); lit *= jj; shade *= jj; }
                 if (_UyuA.w > .01) { half2 u = Uyu(i.w, i.uv.xy); lit = lerp(lerp(lit, half3(.66, .68, .78), u.y), half3(1, .995, .965), u.x); shade = lerp(lerp(shade, half3(.52, .52, .64), u.y), half3(.84, .84, .92), u.x); }
                 float3 n = normalize(i.n); if (!front && i.k.x > .2) n = -n;
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w), i.w, half4(1, 1, 1, 1), true, false);

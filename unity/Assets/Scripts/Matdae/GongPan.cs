@@ -73,7 +73,7 @@ public class GongPan
         float jang = n * H;
         // 걸어온 것이 아니라 자리를 옮긴 사람(앉기, 내리기)은 쓸고 가지 않음
         for (int i = sa.Count - 1; i >= 0; i--) { var q = sa[i]; bool on = q.t && q.t.gameObject.activeInHierarchy; if (!q.t) { Object.Destroy(q.b.gameObject); sa.RemoveAt(i); continue; } if (on != q.on) { q.on = on; q.b.gameObject.SetActive(on); q.b.position = q.t.position; } if (on && (q.b.position - q.t.position).magnitude > 7 * jang + .05f) q.b.position = q.t.position; }
-        foreach (var g in gong) { if (g.anT > 0 && (g.anT -= jang) <= 0 && g.an) { var q = sa.Find(o => o.t == g.an); if (q != null && g.c) Physics.IgnoreCollision(g.c, q.c, false); g.an = null; } if (g.meom > .4f && (g.galT -= jang) <= 0) { g.galT = .5f; g.motga = gal != null && !gal(g.p1); if (!g.motga && g.ttang) g.swim = g.p1; } if (g.motga && g.meom > 2.5f && (g.gabT += jang) > 1.5f) { g.gabT = 0; if (g.meom > 9 || !Boyeo(g.p1)) Dora(g); } }
+        foreach (var g in gong) { if (g.anT > 0 && (g.anT -= jang) <= 0 && g.an) { var q = sa.Find(o => o.t == g.an); if (q != null && g.c) Physics.IgnoreCollision(g.c, q.c, false); g.an = null; } if (g.meom > .4f && (g.galT -= jang) <= 0) { g.galT = .5f; g.motga = gal != null && !gal(g.p1); if (!g.motga && g.ttang) g.swim = g.p1; } if (g.motga && g.meom > 2.5f && (g.gabT += jang) > 1.5f) { g.gabT = 0; bool wi = g.p1.y > g.swim.y + 1.6f && g.p1.y < g.swim.y + 4.6f; if (g.meom > (wi ? 75 : 9) || !wi && !Boyeo(g.p1)) Dora(g); /* 천막이나 지붕에 얹힌 것은 1분 남짓 둠. 밑에서 딴 걸 던져 맞혀 떨어뜨릴 수 있게 */ } }
         for (int k = 0; k < n; k++)
         {
             foreach (var q in sa) if (q.on) q.b.MovePosition(Vector3.Lerp(q.b.position, q.t.position, 1f / (n - k)));

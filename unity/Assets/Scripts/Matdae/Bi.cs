@@ -71,20 +71,28 @@ public class Bi : Noli
     IEnumerator Held_(Plane p, int tr) { var m = him.GetComponentInChildren<Momjit>(); Momjit.Nip(him); void Dalgi() { if (hold && p.t) Pose(p, L(m ? m.Pinch(0) : him.Palm) + new Vector3(-.006f, .036f, 0), new Vector3(1, .10f, 0).normalized, Vector3.up, tr); } var d = DwiTtara.Kkeut(this, Dalgi); while (hold && p.t) yield return null; Destroy(d); }
     IEnumerator Fly(int w, float z0)
     {
-        acc = 0; var v = rule.v; chase = w == 0 ? Eye0 : eye; var see = w == 0 ? new Vector3(2.5f, .95f, 0) : new Vector3(1.6f, .98f, .75f); cam.To(chase, see, 44, .5f, .1f); if (behind && w == 0) StartCoroutine(Let(me, .5f)); float t = 0, flut = 0; bool land = false, hit = false;
+        acc = 0; bogak = 0; var v = rule.v; chase = w == 0 ? Eye0 : eye; var see = w == 0 ? new Vector3(2.5f, .95f, 0) : new Vector3(1.6f, .98f, .75f); cam.To(chase, see, 44, .5f, .1f); if (behind && w == 0) StartCoroutine(Let(me, .5f)); float t = 0, flut = 0; bool land = false, hit = false;
         while (rule.live)
         {
             float dt = Time.deltaTime; t += dt; acc += Mathf.Min(dt, .05f); while (acc >= BiRule.Dt && rule.live) { acc -= BiRule.Dt; rule.wind = wind * Mathf.Clamp01(rule.p.y * 1.4f + .2f); var was = rule.p; rule.Step(BiRule.Dt); var d = rule.p - was; if (was.x > 1.4f && was.y > .05f && d.sqrMagnitude > 1e-8f && Physics.Raycast(W(was), stage.TransformDirection(d.normalized), out var rh, d.magnitude + .03f, ~0, QueryTriggerInteraction.Ignore) && rh.normal.y < .7f) { rule.p = was; var n = stage.InverseTransformDirection(rh.normal); rule.v = (rule.v - n * (1.3f * Vector3.Dot(rule.v, n))) * .3f; if (!hit) { hit = true; Snd("tagak", .7f); } } }
             if (w == 0 && t < .18f) { h.x = Mathf.MoveTowards(h.x, .30f, dt * 1.2f); son.Put(W(Hand + new Vector3(.03f, -.03f, 0)), stage.TransformDirection(new Vector3(1, .45f, .3f).normalized), Son.Pose.Mix(Son.Pinch, Son.Cup, t / .18f), 52, 0, Son.Pinch); } else son.Hide();
             Pose(now, rule.p, rule.f, rule.u, rule.trim); if (!land && rule.p.y < .03f) { land = true; Snd("tagak", .5f, 1.1f); puffs.Dust(new Vector2(rule.p.x, rule.p.z), .05f, 3); } flut -= dt; if (!land && flut < 0 && t > .3f) { flut = Random.Range(.35f, .6f); Snd("sarak", .10f + .03f * rule.v.magnitude, Random.Range(1.2f, 1.5f)); }
-            var g = new Vector3(rule.v.x, 0, rule.v.z); g = g.magnitude > .4f ? g.normalized : new Vector3(rule.f.x, 0, rule.f.z).normalized; var want = rule.p - g * .74f + Vector3.up * Mathf.Lerp(.42f, .20f, Mathf.Clamp01(rule.p.y)); float e = 1 - Mathf.Exp(-dt * Mathf.Lerp(1.2f, 6.5f, Mathf.Clamp01(t / .7f))); chase = Vector3.Lerp(chase, want, e); chase.y = Mathf.Max(.22f, chase.y); see = Vector3.Lerp(see, rule.p + g * .35f, 1 - Mathf.Exp(-dt * 12)); cam.Move(chase, see); him.See(now.t.position); if (behind) me.See(now.t.position); yield return null;
+            var g = new Vector3(rule.v.x, 0, rule.v.z); g = g.magnitude > .4f ? g.normalized : new Vector3(rule.f.x, 0, rule.f.z).normalized; g = Quaternion.Euler(0, Teum(g), 0) * g; var want = rule.p - g * .74f + Vector3.up * Mathf.Lerp(.42f, .20f, Mathf.Clamp01(rule.p.y)); float e = 1 - Mathf.Exp(-dt * Mathf.Lerp(1.2f, 6.5f, Mathf.Clamp01(t / .7f))); chase = Vector3.Lerp(chase, want, e); chase.y = Mathf.Max(.22f, chase.y); see = Vector3.Lerp(see, rule.p + g * .35f, 1 - Mathf.Exp(-dt * 12)); cam.Move(chase, see); him.See(now.t.position); if (behind) me.See(now.t.position); yield return null;
         }
+        if (Gaim(chase)) { var g = Quaternion.Euler(0, bogak, 0) * new Vector3(rule.f.x, 0, rule.f.z).normalized; bogak = 0; g = Quaternion.Euler(0, Teum(g), 0) * g; chase = rule.p - g * .74f + Vector3.up * .42f; cam.To(chase, rule.p + g * .2f, 44, .35f, .1f); }
         // 걸음으로 재기. 숫자가 다다닥 올라감
         float far = new Vector2(rule.p.x, rule.p.z - z0).magnitude; int n_ = BiRule.Steps(far); bool top = far > Mathf.Max(best[0], best[1]) + .01f; for (int i = 1; i <= n_; i++) { hud.Tag($"{i}걸음"); if (i % 2 == 0 || n_ < 12) Snd("step", .30f, .9f + i * .025f); yield return new WaitForSeconds(Mathf.Lerp(.075f, .035f, i / (float)n_)); }
         bool less = far < best[w] - .01f; best[w] = Mathf.Max(best[w], far); hud.Big($"{n_}걸음", 1.1f, w == 0 ? (top ? Gold : Cream) : Pale); Snd(top ? "ting" : "tok", .7f); last = $"{(w == 0 ? "나" : "덕배")} {n_}걸음 {far:0.0}m {rule.age:0.0}초 끝자리 {rule.p.x:0.0},{rule.p.z:0.0}{(hit ? " 걸림" : "")}";
         if (w == 1) { him.Face(top ? 2 : 4); if (Random.value < .75f) Later(1, n_ < 9 ? "제짧음" : top ? "제멂" : "제그냥"); } else if (Random.value < .18f) Later(0, top ? "잘함" : "아까움"); else if (Random.value < .85f) Later(1, n_ < 9 ? "짧음" : !top ? less ? "덜감" : "못이김" : WindName == "뒷바람" && Random.value < .5f && Malssi.Itda(foe, "멂바람", Nori_) ? "멂바람" : "멂"); yield return new WaitForSeconds(1.35f);
     }
-    void Off() { cam.clear = false; son.Hide(); hold = false; talk.Hint(); foreach (var l in leaves) l.t.gameObject.SetActive(false); }
+    // 비행기랑 카메라 사이에 토관 같은 것이 끼면 트인 쪽으로 돌아서 봄
+    float bogak; static readonly float[] Gak = { 0, 30, -30, 60, -60, 95, -95, 130, -130, 180 };
+    bool Gaim(Vector3 to) { Vector3 a = W(rule.p + Vector3.up * .08f), d = W(to) - a; return Physics.SphereCast(a, .05f, d.normalized, out _, d.magnitude + .05f, 1, QueryTriggerInteraction.Ignore); }
+    float Teum(Vector3 g)
+    {
+        bool Mak(float k) => Gaim(rule.p - Quaternion.Euler(0, k, 0) * g * .74f + Vector3.up * .34f); if (!Mak(bogak)) return bogak; foreach (float k in Gak) if (!Mak(k)) return bogak = k; return bogak;
+    }
+    void Off() { bogak = 0; cam.clear = false; son.Hide(); hold = false; talk.Hint(); foreach (var l in leaves) l.t.gameObject.SetActive(false); }
     protected override void Wipe() { StopAllCoroutines(); Off(); Behind(false); hud.Tag(); him.reachW = 0; foreach (var p in all) if (p.t) Destroy(p.t.gameObject); all.Clear(); }
 
     // ── 시험하는 손 ──

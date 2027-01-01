@@ -15,7 +15,7 @@ public partial class Iyagi
     // 전선을 잇기 전에 받을 데부터 걸어 둠. 첫 편지가 먼저 와서 놓치는 일이 있음
     static System.Collections.IEnumerator NamItgi()
     {
-        ChilSaero(); PcSaero(); PpopSaero(); JulGeolgi(); nam.Clear(); jjok.Clear(); mulMuk.Clear(); donDa.Clear(); namJari.Clear(); namOechim.Clear(); guDa.Clear(); namKkeun = false; namDae = namButeo = -1; namNoli = null; namNolK = false; se = new DongSesang(); if (!namGeol) { namGeol = true; MulGeolgi(); ChGeolgi(); TteGeolgi(); GeolGeolgi(); GuGeolgi(); HaruGeolgi(); HwaGeolgi(); DonGeolgi(); JitGeolgi(); JangGeolgi(); InraGeolgi(); JjokGeolgi(); ChilGeolgi(); PcGeolgi(); PpopGeolgi(); Bichum.Geolgi(); GiGeolgi(); BelGeolgi(); BeolGeolgi(); GuGeonGeolgi(); Jeonseon.Wasseo += id => JulAllim(id); Jeonseon.Wasseo += id => { NamDa(id); one?.NamJangso(id); }; Jeonseon.Gasseo += id => { if (nam.TryGetValue(id, out var n)) { NamPpaegi(n); nam.Remove(id); } jjok.Remove(id); }; Jeonseon.Kkeunkim += () => { foreach (var n in nam.Values) NamPpaegi(n); nam.Clear(); haruP.Clear(); namKkeun = true; }; Jeonseon.Deutgi[10] = (from, r) => { if (nam.TryGetValue(from, out var n) && n.m) n.m.Bada(r); }; Jeonseon.Deutgi[11] = (from, r) => { var n = NamDa(from); n.jangso = r.ReadString(); Jeonseon.Jari(from, GotBeon(n.jangso)); n.ppyeo = r.ReadString().Split('|'); var ms = r.ReadString(); if (n.mos == null || n.mos.ToString() != ms) { n.mos = Moseup.Ilgi(ms); NamPpaegi(n); } one?.NamMat(n); }; }
+        ChilSaero(); PcSaero(); PpopSaero(); JulGeolgi(); nam.Clear(); jjok.Clear(); mulMuk.Clear(); donDa.Clear(); namJari.Clear(); namOechim.Clear(); guDa.Clear(); namKkeun = false; namDae = namButeo = -1; namNoli = null; namNolK = false; se = new DongSesang(); if (!namGeol) { namGeol = true; MulGeolgi(); ChGeolgi(); TteGeolgi(); GeolGeolgi(); GuGeolgi(); HaruGeolgi(); HwaGeolgi(); DonGeolgi(); JitGeolgi(); JangGeolgi(); InraGeolgi(); JjokGeolgi(); ChilGeolgi(); PcGeolgi(); PpopGeolgi(); Bichum.Geolgi(); GiGeolgi(); BelGeolgi(); BeolGeolgi(); GuGeonGeolgi(); Jeonseon.Wasseo += id => JulAllim(id); Jeonseon.Wasseo += id => { NamDa(id); one?.NamJangso(id); }; Jeonseon.Gasseo += id => { if (nam.TryGetValue(id, out var n)) { Tteona(n); nam.Remove(id); } jjok.Remove(id); }; Jeonseon.Kkeunkim += () => { foreach (var n in nam.Values) NamPpaegi(n); nam.Clear(); haruP.Clear(); namKkeun = true; }; Jeonseon.Deutgi[10] = (from, r) => { if (nam.TryGetValue(from, out var n) && n.m) n.m.Bada(r); }; Jeonseon.Deutgi[11] = (from, r) => { var n = NamDa(from); n.jangso = r.ReadString(); Jeonseon.Jari(from, GotBeon(n.jangso)); n.ppyeo = r.ReadString().Split('|'); var ms = r.ReadString(); if (n.mos == null || n.mos.ToString() != ms) { n.mos = Moseup.Ilgi(ms); NamPpaegi(n); } one?.NamMat(n); }; }
         yield return Jeonseon.Deureoga();
     }
     static void NamSijak()
@@ -45,13 +45,24 @@ public partial class Iyagi
     // 지금 나랑 마주 앉은 몸은 놀이가 들고 있어서 바로 못 없앰. 판이 끝나면 치움
     static Baeu namNoli; static bool namNolK; static void NamNoliKkeut() { var b = namNoli; namNoli = null; if (!namNolK) return; namNolK = false; if (!b) return; Off(b); if (b) Destroy(b.gameObject); }
     static void NamPpaegi(Nam n) { if (n.b && n.b == namNoli) { namNolK = true; n.b = null; n.m = null; return; } if (n.b) { Off(n.b); if (n.b) Destroy(n.b.gameObject); } n.b = null; n.m = null; }
+    // 딴 데로 가거나 나간 친구는 뿅 없어지지 않고 가까운 길목 쪽으로 뛰어감. 다 가거나 화면에서 벗어나면 치움
+    static void Tteona(Nam n)
+    {
+        var b = n.b; if (!one || !dong || one.black || game || !b || b == namNoli || !n.m || !b.gameObject.activeInHierarchy || one.munDa.Count == 0) { NamPpaegi(n); return; } n.b = null; n.m = null; one.StartCoroutine(one.Tteona_(b));
+    }
+    System.Collections.IEnumerator Tteona_(Baeu b)
+    {
+        var m = b.GetComponent<NamMom>(); m.Nolgi(true); if (b.act) b.act.Off(); foreach (var g in b.folk.grip) g.w = 0; var p = b.transform.position; Mun1 j = null; foreach (var q in munDa) if (j == null || Ground(q.at - p).sqrMagnitude < Ground(j.at - p).sqrMagnitude) j = q; yield return null; if (!b) yield break; b.Go(Ground(j.at - p).magnitude < 1.5f ? j.jip : j.at, null, true); float t = 0; bool bo = true;
+        while (b && t < 5 && (b.Going || t < .5f) && (bo || t < 1)) { t += Time.deltaTime; yield return null; if (!b) yield break; var c = Camera.main; var v = c ? c.WorldToViewportPoint(b.transform.position + Vector3.up * .7f) : Vector3.zero; bo = v.z > 0 && v.x > -.08f && v.x < 1.08f && v.y > -.1f && v.y < 1.1f && v.z < 26; }
+        if (!b) yield break; if (bo && Ground(j.at - b.transform.position).magnitude > 1.6f) { var q = b.transform.position; for (int k = 0; k < 3; k++) Ch.Spray(q + Vector3.up * (.2f + k * .35f), Vector3.up * .2f, .5f, 5, .16f, .5f, new Color(.93f, .89f, .80f, .6f), false); } Note($"떠남 {t:0.0}초 {b.transform.position:0.0} 길목 {j.n}"); Off(b); if (b) Destroy(b.gameObject);
+    }
     string namYeogi = "";      // 지금 다 열린 장소. 여는 중이면 빈칸
     void NamJangso(int to = -1) { if (namBo) namBo.Dasi(); if (me && Jeonseon.Itda) Jeonseon.Bonae(11, w => { w.Write(namYeogi); w.Write(string.Join("|", NamMom.Ireum(me))); w.Write(Moseup.Nae.ToString()); }, to); if (Jeonseon.Itda && jjok.TryGetValue(Jeonseon.Na, out var jq)) JjokBonae(Jeonseon.Na, jq.geul, to); }
     // 장소를 떠날 때 "", 다 열었을 때 그 이름
     void NamOlmgim(string s) { if (s == "" && se != null) foreach (var m in se.mul) if (m.deun == "나") { var j = m.jangso; m.jangso = ""; MulDa(m); m.jangso = j; }      /* 들고 가는 것은 몸보다 먼저 치우게 */ namYeogi = s; Bichum.Jangso(s != ""); if (s == "") foreach (var n in nam.Values) { n.b = null; n.m = null; } Jeonseon.Jari(Jeonseon.Na, GotBeon(s)); NamJangso(); if (s == "") return; foreach (var n in nam.Values) NamMat(n); foreach (var m in se.mul.ToArray()) { if (m.deun == "나") MulDa(m); MulMat(m); } }
     void NamMat(Nam n)
     {
-        bool itda = dong && namYeogi != "" && n.jangso == namYeogi; if (!itda) { NamPpaegi(n); return; } if (n.b) return;
+        bool itda = dong && namYeogi != "" && n.jangso == namYeogi; if (!itda) { Tteona(n); return; } if (n.b) return;
         n.b = Spawn("boy", "손님" + n.id); /* 뼈는 다 주인공 것. 저마다 제 뼈를 쓰면 팔 길이가 달라서 손에 든 것이 떨어져 보임 */ if (!n.b) return; if (!n.b.GetComponent<CapsuleCollider>()) { var cp = n.b.gameObject.AddComponent<CapsuleCollider>(); cp.center = new Vector3(0, .7f, 0); cp.height = 1.45f; cp.radius = .26f; } var nm = n.mos ?? new Moseup(); nm.Ipgi(n.b.gameObject); Enlist(n.b); n.b.frozen = true; n.m = n.b.gameObject.AddComponent<NamMom>(); n.m.Sijak(n.b, n.ppyeo, nm.Model); if (gpan != null) gpan.Saram(n.b.transform); Note($"손님 {n.id} 들어옴 {n.jangso}"); foreach (var m in se.mul.ToArray()) if (m.deun == "손님" + n.id) MulMat(m);
     }
 }
