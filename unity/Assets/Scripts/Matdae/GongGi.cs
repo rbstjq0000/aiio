@@ -12,7 +12,7 @@ public static class GongGi
     // 상점이랑 능력치가 없던 때 하던 것. 오른 레벨만큼 능력치를 고루 줌
     static void Olgi(Data q) { q.ver = 2; for (int i = 0; i < 3; i++) q.st[i] = (q.level - 1 + 2 - i) / 3; q.gold *= Sc(q.day); q.exp = 0; }
     // 이야기에서 하는 건 따로. 하던 것도, 그려 둔 것도 안 건드림
-    static bool guest; static Data kept; static Texture2D line0, col0; public static void Guest(bool on) { if (on == guest) return; if (on) { kept = D; line0 = line; col0 = col; d = new Data { met = true, ver = 2 }; line = col = null; } else { d = kept; line = line0; col = col0; } guest = on; }
+    static bool guest; static Data kept; static Texture2D line0, col0; public static void Guest(bool on, bool geurim = false) { if (on == guest) return; if (on) { if (geurim) Mine(out _, out _); kept = D; line0 = line; col0 = col; d = new Data { met = true, ver = 2, drawn = geurim }; if (!geurim) line = col = null; } else { d = kept; line = line0; col = col0; } guest = on; }
     public static void Save() { if (guest || d == null || at == "") return; PlayerPrefs.SetString(at, JsonUtility.ToJson(d)); PlayerPrefs.Save(); }
     // 다음 탄. 레벨이랑 장비, 돈은 그대로 두고 처음 장부터. 괴물이 훨씬 셈
     public static void Daeum() { D.loop++; D.day = D.quest = D.key = 0; D.clear = -1; D.stamp = new int[Days]; Save(); }

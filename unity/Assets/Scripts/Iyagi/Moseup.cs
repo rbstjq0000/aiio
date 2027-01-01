@@ -13,13 +13,14 @@ public class Moseup
         Meorisaek = { ("까망", C(46, 38, 42)), ("짙은 밤색", C(74, 48, 38)), ("밤색", C(116, 74, 48)), ("갈색 염색", C(160, 104, 58)), ("노란 염색", C(206, 158, 84)), ("빨간 염색", C(150, 54, 44)) };
     public static readonly string[] Munui = { "민무늬", "가로줄", "굵은 줄", "별" };
     static Color C(int r, int g, int b) => new Color32((byte)r, (byte)g, (byte)b, 255);
-    public int mo, meori = -1, ot = -1, mu, muC = 1, baji = -1;      // -1이면 원래 그 애 것 그대로
+    public static readonly string[] Byeolmyeong = { "번개", "딱지왕", "왕눈이", "까불이", "뽀글이", "먹보", "장군", "호빵", "땅콩", "꺽다리", "까치", "방울이", "깜콩", "개구리", "멸치", "곰탱이", "참새", "떡볶이", "삐약이", "왕구슬" };
+    public int by; public string Byeol => Byeolmyeong[Mathf.Clamp(by, 0, Byeolmyeong.Length - 1)]; public int mo, meori = -1, ot = -1, mu, muC = 1, baji = -1;      // -1이면 원래 그 애 것 그대로
 
     public static Moseup Nae { get { if (nae == null) { var s = Boot.Test ? "" : PlayerPrefs.GetString("모습", ""); if (s == "" && !Boot.Test || Boot.Test && amu) { nae = Amugeona(); if (!Boot.Test) nae.Jeojang(); } else nae = Ilgi(sihP != "" ? sihP : s); } return nae; } } static Moseup nae; public static bool amu; public static string sihP = "";      // 시험. 아무거나, 정해 주기
     public void Jeojang() { nae = this; PlayerPrefs.SetString("모습", ToString()); PlayerPrefs.Save(); }
-    public override string ToString() => $"{mo},{meori},{ot},{mu},{muC},{baji}";
-    public static Moseup Ilgi(string s) { var m = new Moseup(); var a = (s ?? "").Split(','); if (a.Length < 6) return m; int N(int i, int lo, int hi) => int.TryParse(a[i], out int v) ? Mathf.Clamp(v, lo, hi) : lo; m.mo = N(0, 0, Mo.Length - 1); m.meori = N(1, -1, Meorisaek.Length - 1); m.ot = N(2, -1, Saek.Length - 1); m.mu = N(3, 0, Munui.Length - 1); m.muC = N(4, 0, Saek.Length - 1); m.baji = N(5, -1, Baji.Length - 1); return m; }
-    public static Moseup Amugeona() => new Moseup { mo = Random.Range(0, Mo.Length), meori = Random.value < .5f ? -1 : Random.Range(0, Meorisaek.Length), ot = Random.Range(0, Saek.Length), mu = Random.Range(0, Munui.Length), muC = Random.Range(0, Saek.Length), baji = Random.Range(0, Baji.Length) };
+    public override string ToString() => $"{mo},{meori},{ot},{mu},{muC},{baji},{by}";
+    public static Moseup Ilgi(string s) { var m = new Moseup(); var a = (s ?? "").Split(','); if (a.Length < 6) return m; int N(int i, int lo, int hi) => int.TryParse(a[i], out int v) ? Mathf.Clamp(v, lo, hi) : lo; m.mo = N(0, 0, Mo.Length - 1); m.meori = N(1, -1, Meorisaek.Length - 1); m.ot = N(2, -1, Saek.Length - 1); m.mu = N(3, 0, Munui.Length - 1); m.muC = N(4, 0, Saek.Length - 1); m.baji = N(5, -1, Baji.Length - 1); if (a.Length > 6) m.by = N(6, 0, Byeolmyeong.Length - 1); return m; }
+    public static Moseup Amugeona() => new Moseup { mo = Random.Range(0, Mo.Length), meori = Random.value < .5f ? -1 : Random.Range(0, Meorisaek.Length), ot = Random.Range(0, Saek.Length), mu = Random.Range(0, Munui.Length), muC = Random.Range(0, Saek.Length), baji = Random.Range(0, Baji.Length), by = Random.Range(0, Byeolmyeong.Length) };
     public string Model => Mo[mo];
 
     // ── 칠하기 ──
@@ -53,8 +54,8 @@ public partial class Iyagi
         {
             chaAt = at; chaD = 0; chaYeop = true; chaTo = _ => { if (!b) return; yaw += yv * Real.Dt; if (Pad.Ms != null && Pad.Ms.rightButton.isPressed) { yaw -= Pad.Ms.delta.ReadValue().x * .5f; } b.transform.rotation = Quaternion.Euler(0, 190 + 24 * Mathf.Sin(yaw * .05f) + (Pad.Ms != null && Pad.Ms.rightButton.isPressed ? yaw : 0), 0); };
             if (Boot.Test && !son) { StartCoroutine(After(1.5f, () => golla = 99)); }
-            yield return Charim("꾸미기", "얼굴   " + (m.mo + 1), "머리   " + S(m.meori, Moseup.Meorisaek), "윗옷   " + S(m.ot, Moseup.Saek), "무늬   " + Moseup.Munui[m.mu], "무늬 색   " + Moseup.Saek[m.muC].n, "바지   " + S(m.baji, Moseup.Baji), "아무거나", "이대로 하기"); chaYeop = false; chaTo = null; if (golla is 7 or -2) break; at = golla; int d = chaD == 0 ? 1 : chaD; int G(int v, int lo, int n) { v += d; return v >= n ? lo : v < lo ? n - 1 : v; }
-            string mo0 = m.Model; switch (golla) { case 0: m.mo = G(m.mo, 0, Moseup.Mo.Length); break; case 1: m.meori = G(m.meori, -1, Moseup.Meorisaek.Length); break; case 2: m.ot = G(m.ot, -1, Moseup.Saek.Length); break; case 3: m.mu = G(m.mu, 0, Moseup.Munui.Length); if (m.mu > 0 && m.ot < 0) m.ot = 0; break; case 4: m.muC = G(m.muC, 0, Moseup.Saek.Length); break; case 5: m.baji = G(m.baji, -1, Moseup.Baji.Length); break; case 6: m = Moseup.Amugeona(); break; }
+            yield return Charim("꾸미기", "별명   " + m.Byeol, "얼굴   " + (m.mo + 1), "머리   " + S(m.meori, Moseup.Meorisaek), "윗옷   " + S(m.ot, Moseup.Saek), "무늬   " + Moseup.Munui[m.mu], "무늬 색   " + Moseup.Saek[m.muC].n, "바지   " + S(m.baji, Moseup.Baji), "아무거나", "이대로 하기"); chaYeop = false; chaTo = null; if (golla is 8 or -2) break; at = golla; int d = chaD == 0 ? 1 : chaD; int G(int v, int lo, int n) { v += d; return v >= n ? lo : v < lo ? n - 1 : v; }
+            string mo0 = m.Model; switch (golla - 1) { case -1: m.by = G(m.by, 0, Moseup.Byeolmyeong.Length); break; case 0: m.mo = G(m.mo, 0, Moseup.Mo.Length); break; case 1: m.meori = G(m.meori, -1, Moseup.Meorisaek.Length); break; case 2: m.ot = G(m.ot, -1, Moseup.Saek.Length); break; case 3: m.mu = G(m.mu, 0, Moseup.Munui.Length); if (m.mu > 0 && m.ot < 0) m.ot = 0; break; case 4: m.muC = G(m.muC, 0, Moseup.Saek.Length); break; case 5: m.baji = G(m.baji, -1, Moseup.Baji.Length); break; case 6: { int b0 = m.by; m = Moseup.Amugeona(); m.by = b0; break; } }
             if (m.Model != mo0) Seugi(); else if (b) m.Chil(b.gameObject);
         }
         if (golla != -2) m.Jeojang(); yield return ui.Dark(true, .25f); if (b) { Off(b); Destroy(b.gameObject); } kkumi = false; chaAt = 0; yield return null; StartCoroutine(ui.Dark(false, .4f));

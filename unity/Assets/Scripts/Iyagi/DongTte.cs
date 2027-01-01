@@ -139,7 +139,7 @@ public partial class Iyagi
     // ── 끝 ──
     IEnumerator TteKkeut(Han h, Gi na)
     {
-        while (dnGo && !tteMeom) yield return null; tteMeom = false; dnGo = true; boy.walk.busy = true; if (Jikjeop) DnBom(false); boy.walk.busy = true; me.folk.speed = 0; ttePan?.Kkeut(h, na); int n = 0; foreach (var q in h.g) if (q.igim) n++; bool bi = n == h.g.Count; if (!bi && na.igim) { NamEol(2, 4); if (me.jit) me.jit.Play("만세", 2.2f); DnMalhae(me, Malssi.Get("나", "떼이김", "Dongne"), 3); if (h.won > 0) Sfx.Play(boy.ear, "coin", .6f); yield return new WaitForSeconds(3); } else if (!bi) { DnGam(me, 0, 7); yield return new WaitForSeconds(3.4f); } else yield return new WaitForSeconds(2);
+        while (dnGo && !tteMeom) yield return null; tteMeom = false; dnGo = true; boy.walk.busy = true; if (Jikjeop) DnBom(false); boy.walk.busy = true; me.folk.speed = 0; ttePan?.Kkeut(h, na); int n = 0; foreach (var q in h.g) if (q.igim) n++; bool bi = n == h.g.Count; if (!bi && na.igim) { haruIgim++; NamEol(2, 4); if (me.jit) me.jit.Play("만세", 2.2f); DnMalhae(me, Malssi.Get("나", "떼이김", "Dongne"), 3); if (h.won > 0) Sfx.Play(boy.ear, "coin", .6f); yield return new WaitForSeconds(3); } else if (!bi) { DnGam(me, 0, 7); yield return new WaitForSeconds(3.4f); } else yield return new WaitForSeconds(2);
         boy.walk.busy = false; dnGo = false; if (me.act) me.act.Off();
     }
 

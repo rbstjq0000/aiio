@@ -11,9 +11,9 @@ void GariClip(float4 pos)
     if (_GariN.y > 0) a = smoothstep(_GariN.y * .55, _GariN.y, length(v));
     for (int i = 0; i < (int)_GariN.x; i++)
     {
-        float3 d = _Gari[i].xyz - c; float n = length(d); d /= max(n, 1e-3); float t = dot(v, d), left = n - t; if (t <= 0 || left < .22) continue;
+        float3 d = _Gari[i].xyz - c; float n = length(d); d /= max(n, 1e-3); float t = dot(v, d), left = n - t; if (t <= 0 || left < .38) continue;      // 손에 들고 있는 것은 안 지움
         float r = _Gari[i].w * lerp(.55, 1, saturate(t / n)) * min(1, t * 1.4), far = length(v - d * t);      // 카메라 쪽은 좁고 사람 쪽은 넓은 대롱
-        a = min(a, max(smoothstep(r * .72, r * 1.25, far), 1 - smoothstep(.22, .42, left)));
+        a = min(a, max(smoothstep(r * .72, r * 1.25, far), 1 - smoothstep(.38, .56, left)));
     }
     clip(a - GariJeom(pos.xy) * .98 - .01);
 }
