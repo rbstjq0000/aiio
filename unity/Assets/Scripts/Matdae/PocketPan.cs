@@ -12,7 +12,7 @@ public class PocketPan : MonoBehaviour
     static readonly Color Hin = new Color32(255, 248, 232, 255), Meok_ = new Color32(51, 34, 31, 255);
 
     // 어느 쪽에 드나. 0 장난감 1 먹을 것 2 입는 것
-    public static int Gal(int k) => k > 28 && k < 33 ? 2 : k < 6 || k == 7 || k > 13 && k < 20 ? 1 : 0;
+    public static int Gal(int k) => k > 28 && k < 33 ? 2 : k < 6 || k == 7 || k > 13 && k < 20 || k is 44 or 45 ? 1 : 0;
     public static string Hal(int k) => Gal(k) == 1 ? "먹기" : Gal(k) == 2 ? "입어 보기" : k == 9 ? Purse.ring ? "빼기" : "끼기" : k > 22 && k < 27 ? "꺼내 보기" : "갖고 놀기";
     public int Got => l.Count > 0 ? l[at] : -1;
 

@@ -20,6 +20,7 @@ public class Otjarak : MonoBehaviour
         // 팔뚝이 뻗은 쪽. 손 뼈가 옷에 안 묶여 있으면 팔은 안 봄
         arm = au[0] && au[1] && al[0] && al[1] && h0 && h1; if (arm) { fore[0] = In(al[0], At(h0) - At(al[0])); fore[1] = In(al[1], At(h1) - At(al[1])); pal = (At(h0) - At(al[0])).magnitude / Mathf.Max(1e-5f, (At(l[0]) - a0).magnitude); }
     }
+    public void Dasi() { if (skin) skin.SetPropertyBlock(null); b = null; was = ok = false; Jae(); }      // 몸을 갈아입은 다음
     void LateUpdate() => Geo();
     public void Geo()
     {

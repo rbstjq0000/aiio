@@ -68,7 +68,7 @@ public class NolMom : MonoBehaviour
     }
     void Bind(FolkAnim g)
     {
-        f = g; a = f.GetComponent<Acting>(); who = f.name; nyam = Nyam.Of(f); t = f.GetComponent<Ttwigi>(); if (t) return;
+        f = g; a = f.GetComponent<Acting>(); who = Moseup.Ireum_(f.gameObject); nyam = Nyam.Of(f); t = f.GetComponent<Ttwigi>(); if (t) return;
         foreach (var s in f.GetComponentsInChildren<SkinnedMeshRenderer>())      // 뼈를 처음 자세로 돌려 놓고 잼
         {
             var bs = s.bones; var bp = s.sharedMesh.bindposes; var w = s.transform.localToWorldMatrix; var l = new List<int>(); for (int i = 0; i < bs.Length; i++) if (bs[i]) l.Add(i); int Deep(Transform x) { int n = 0; while (x && x != f.transform) { x = x.parent; n++; } return n; } l.Sort((x, y) => Deep(bs[x]).CompareTo(Deep(bs[y]))); foreach (int i in l) { var q = w * bp[i].inverse; bs[i].SetPositionAndRotation(q.GetPosition(), q.rotation); }

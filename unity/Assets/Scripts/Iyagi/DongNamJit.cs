@@ -10,12 +10,20 @@ public partial class Iyagi
     static int sonNu = -1; static float sonT;      // 누가 손뼉 치자고 손 들고 있나
     static void JitGeolgi()
     {
+        Jeonseon.Deutgi[57] = (from, r) => { var p = r.V3(); if (one && NamB(from)) one.MulMajeum(p, from); }; Jeonseon.Deutgi[58] = (from, r) => { var p = r.V3(); var v = r.V3(); int c = r.ReadByte(); if (one && one.boy && NamB(from)) Meok.NamPung(one.boy, p, v, c); };
         Jeonseon.Deutgi[32] = (from, r) => { var b = NamB(from); if (b && one && me) one.NamMajeum(b); };
         Jeonseon.Deutgi[34] = (from, r) => { sonNu = from; sonT = 5; };
         Jeonseon.Deutgi[35] = (from, r) => { var b = NamB(from); if (b && one && !one.dnGo && one.free) one.StartCoroutine(one.NamSonppyeok(b, false)); };
         Jeonseon.Deutgi[36] = (from, r) => { var m = MulOf(r.ReadInt32()); var b = NamB(from); if (m == null || !b || !one || one.sonGong != null || one.dnGo || !one.free || game) return; var o = one.gongDa.Find(q => q.m == m); if (o == null) return; m.juin = "나"; one.DnDeum(me, o); MulDa(m); DnJeojang(); me.Look(b); Sfx.Play(one.boy.ear, "tok", .25f, 1.2f); one.NamEol(2, 1.2f); };
         Jeonseon.Deutgi[38] = (from, r) => { int k = r.ReadByte(); if (k >= Purse.Kinds) return; Purse.Give(k, 1); var b = NamB(from); if (!one || !b) return; me.Look(b); Sfx.Play(one.boy.ear, "rustle", .35f, 1.2f); one.NamEol(2, 1.2f); };
     }
+    // ── 물풍선 ── 터진 데 가까이 있던 사람은 흠뻑. 물이 한참 뚝뚝 떨어짐
+    static void MulpungGeolgi() { Meok.teojim = p => { Jeonseon.Bonae(57, w => w.Sseu(p)); if (one) one.MulMajeum(p, NaB); }; Meok.deonjim = (p, v, c) => Jeonseon.Bonae(58, w => { w.Sseu(p); w.Sseu(v); w.Write((byte)c); }); }
+    void MulMajeum(Vector3 p, int nu)
+    {
+        if (!me) return; var l = new List<Baeu> { me }; foreach (var n in nam.Values) if (n.b) l.Add(n.b); foreach (var b in l) { var d = b.transform.position + Vector3.up * .6f - p; if (d.magnitude > 1.15f) continue; StartCoroutine(Ttukttuk(b)); if (b != me) continue; if (me.jit) { me.jit.Bump(Ground(d).sqrMagnitude > .001f ? Ground(d).normalized : me.transform.forward, 1.1f); me.jit.Play("움찔"); } NamEol(3, 1.6f); DnMalhae(me, Malssi.Get("나", nu == NaB ? "제물맞음" : "물맞음", "Dongne"), 3); }
+    }
+    IEnumerator Ttukttuk(Baeu b) { for (float t = 0; t < 9 && b; t += .16f) { if (Random.value < 1 - t / 10) { var o = b.transform.position + Quaternion.Euler(0, Random.Range(0, 360), 0) * Vector3.forward * .13f + Vector3.up * Random.Range(.45f, 1.15f); Ch.Spray(o, Vector3.down * .4f, .05f, 2, .011f, .5f, new Color(.84f, .94f, 1, .9f), true); } yield return new WaitForSeconds(.16f); } }
     void NamEol(int i, float sec) { me.Face(i); StartCoroutine(After(sec, () => { if (me) { me.Face(0); me.Look((Baeu)null); } })); }
     void NamMajeum(Baeu b) { SimKkwang(Jjog(b, me), .17f); Bump_(me, Jjog(b, me), .55f); if (me.jit && !dnGo && !Jikjeop) me.jit.Play("움찔"); me.Look(b); Sfx.Play(boy.ear, "tok", .26f, 1); NamEol(3, .9f); }
 

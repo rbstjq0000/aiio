@@ -21,6 +21,7 @@ public class Garim : MonoBehaviour
 #if MAKCHA_TEST || DEVELOPMENT_BUILD
     void OnApplicationQuit() => Debug.Log($"[화면] 잰 {sec:0}초, 사람이 비킨 {gari:0.0}초, 등에 붙은 {kojap:0.0}초");
 #endif
+    public static IEnumerable<FolkAnim> Saram() { if (!one) yield break; foreach (var s in one.all) if (s.f && s.f.isActiveAndEnabled) yield return s.f; }      // 지금 장면에 있는 사람들
     void Chat()
     {
         nextFind = Real.Now + .6f; var l = FindObjectsByType<FolkAnim>(FindObjectsSortMode.None); for (int i = all.Count - 1; i >= 0; i--) if (!all[i].f) all.RemoveAt(i); foreach (var f in l) { if (all.Exists(a => a.f == f)) continue; all.Add(new Sa { f = f, r = f.GetComponentInChildren<SkinnedMeshRenderer>() }); }

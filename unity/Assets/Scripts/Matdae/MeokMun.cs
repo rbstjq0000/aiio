@@ -12,7 +12,7 @@ public partial class Meok
     // 주머니에서 고를 때 보여 줄 모양
     public static Mesh Look_(int k, out Material[] m)
     {
-        var s = Stuff.One; Material q; Mesh g; switch (k) { case 11: g = s.Chu("kongb", out q); break; case 12: g = s.Chu("bubj", out q); break; case 13: g = s.Chu("robot", out q); break; case 20: g = s.Chu("sold", out q); break; case 21: g = Yongsu.Still; q = Yongsu.Mat; break; case 22: g = s.Chu("egg", out q); break; case 27: g = s.Chu("hornA", out q); break; case 28: g = s.Chu("fbal", out q); break; case 33: g = s.Chu("gong", out q); break; case 8: case 10: case > 33: return Jangnan.Moyang(k, out m); case 29: case 30: case 31: case 32: m = new[] { Cloth(k) }; return Still_(k); default: if (k > 22) { m = new[] { Jorip.Ink_ }; return Jorip.Lid(k - 23); } if (k > 13) { g = Bong.Still(k - 14); m = Bong.Mats; return g; } g = s.Goods(Pocket.Name_(k)); q = s.goodsMat; break; }
+        var s = Stuff.One; Material q; Mesh g; switch (k) { case 11: g = s.Chu("kongb", out q); break; case 12: g = s.Chu("bubj", out q); break; case 13: g = s.Chu("robot", out q); break; case 20: g = s.Chu("sold", out q); break; case 21: g = Yongsu.Still; q = Yongsu.Mat; break; case 22: g = s.Chu("egg", out q); break; case 27: g = s.Chu("hornA", out q); break; case 28: g = s.Chu("fbal", out q); break; case 33: g = s.Chu("gong", out q); break; case > 40: return SaeMo(k, out m); case 8: case 10: case > 33: return Jangnan.Moyang(k, out m); case 29: case 30: case 31: case 32: m = new[] { Cloth(k) }; return Still_(k); default: if (k > 22) { m = new[] { Jorip.Ink_ }; return Jorip.Lid(k - 23); } if (k > 13) { g = Bong.Still(k - 14); m = Bong.Mats; return g; } g = s.Goods(Pocket.Name_(k)); q = s.goodsMat; break; }
         m = new[] { q }; return g;
     }
 

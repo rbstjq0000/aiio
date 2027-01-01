@@ -40,6 +40,7 @@ public partial class Iyagi
         var g = W(new Vector2(2.5f, -3.5f), new Color(Bamsaek.r, Bamsaek.g, Bamsaek.b, .75f)); return (r, W(Vector2.zero, c), g);
     }
     // 아직 못 여는 것은 "글|까닭"
+    int chaAt, chaD; bool chaYeop; System.Action<float> chaTo;      // 꾸미기: 처음에 골라져 있을 줄, 옆으로 간 쪽, 옆 글쇠를 보나, 매 장 할 일
     IEnumerator Charim(string head, params string[] s)
     {
         if (chaR) Destroy(chaR.gameObject); chaR = new GameObject("차림표", typeof(RectTransform)).GetComponent<RectTransform>(); chaR.SetParent(ui.root, false); chaR.anchorMin = chaR.anchorMax = new Vector2(0, .5f); chaR.anchoredPosition = new Vector2(150, 0); var cg = chaR.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0; float size = 60, gap = 96, top = (s.Length - 1) * gap / 2 - 70; var go = new Gorum(ui.root); var l = new List<Cha>();
@@ -50,7 +51,7 @@ public partial class Iyagi
             c.jul = ui.Pic("줄", null, r); c.jul.pivot = new Vector2(0, .5f); c.jul.anchoredPosition = new Vector2(-2, -size * .62f); c.jul.localRotation = Quaternion.Euler(0, 0, .7f); c.jul.GetComponent<Image>().color = Norang; c.jul.sizeDelta = new Vector2(0, 7); l.Add(c); var o = new Vector2(0, top - i * gap);
             go.k.Add(new Gorum.Kan { r = r, half = new Vector2(420, gap / 2 - 2), on = c.on, tto = (y, dt) => { c.seon = Mathf.MoveTowards(c.seon, y ? 1 : 0, dt * 7); float e = 1 - (1 - c.seon) * (1 - c.seon); r.anchoredPosition = o + Vector2.right * 20 * e; w.color = c.on ? Color.Lerp(new Color(Heuin.r, Heuin.g, Heuin.b, .86f), new Color(1, 1, .96f), e) : new Color(Heuin.r, Heuin.g, Heuin.b, .38f); c.jul.sizeDelta = new Vector2((wide + 6) * e, 7); } });
         }
-        go.bakkwim = _ => Sfx.Play(ear, "fold", .22f, 1.35f); float t = 0; golla = -1; while (true) { float dt = Real.Dt; t += dt; cg.alpha = Mathf.Clamp01(t * 4); Meomchum.maus = true; int p = go.Dol(dt); if (p == -2) { golla = -2; break; } if (p >= 0) { golla = p; Sfx.Play(ear, "flap", .4f, 1.1f); break; } yield return null; }
+        if (chaYeop) go.at = Mathf.Clamp(chaAt, 0, s.Length - 1); go.bakkwim = _ => Sfx.Play(ear, "fold", .22f, 1.35f); float t = 0; golla = -1; while (true) { float dt = Real.Dt; t += dt; if (golla == 99) { golla = 6; break; } cg.alpha = chaYeop ? 1 : Mathf.Clamp01(t * 4); Meomchum.maus = true; int p = go.Dol(dt); chaTo?.Invoke(dt); if (chaYeop && p == -1 && Pad.Kb != null) { bool wen = Pad.Kb.aKey.wasPressedThisFrame || Pad.Kb.leftArrowKey.wasPressedThisFrame, oreun = Pad.Kb.dKey.wasPressedThisFrame || Pad.Kb.rightArrowKey.wasPressedThisFrame; if ((wen || oreun) && go.at < s.Length - 1) { chaD = wen ? -1 : 1; golla = go.at; Sfx.Play(ear, "flap", .3f, 1.2f); break; } } if (p == -2) { golla = -2; break; } if (p >= 0) { golla = p; Sfx.Play(ear, "flap", .4f, 1.1f); break; } yield return null; }
         cg.alpha = 0; Destroy(chaR.gameObject); chaR = null; yield return null;
     }
 
@@ -95,6 +96,7 @@ public partial class Iyagi
     static float cheotT, cheotV = 1; static string keotE = "";      // 시험. 몇 초부터, 몇 배로, 카메라 자리
     void Hwamyeon(Camera c, float t)
     {
+        if (kkumi) { var o = kkumiAt + new Vector3(-.62f, 1.02f, -2.15f); c.transform.SetPositionAndRotation(o, Quaternion.LookRotation(kkumiAt + new Vector3(-.62f, .68f, 0) - o)); c.fieldOfView = 42; return; }
         var a = keotE != "" ? System.Array.ConvertAll(keotE.Split('/'), F) : new[] { 7.05f, 1.15f, 2.15f, 4.45f, 2.6f, 9, 62 }; float u = Mathf.Sin(t * .035f); var p = new Vector3(a[0] - .30f * u, a[1] + .10f * u, a[2]); var to = new Vector3(a[3] - .12f * u, a[4], a[5]); c.transform.SetPositionAndRotation(p, Quaternion.LookRotation(to - p)); c.fieldOfView = a[6];
     }
     // 놀이터를 둘러싼 집들 창. 자리는 blender/danji.py, 세운 데는 BuildEol.Nori랑 같은 숫자. 묶음마다 켜지는 때가 달라서 하나씩 들어옴
@@ -116,12 +118,12 @@ public partial class Iyagi
     {
         while (true)
         {
-            pyoji = true; Meomchum.maus = true; if (!cheot && !dwiC) StartCoroutine(Dwipan()); Geuneul(true);
+            pyoji = true; Meomchum.maus = true; if (!cheot && !dwiC) StartCoroutine(Dwipan()); Geuneul(true); if (kkumiS) { while (!cheot) yield return null; yield return new WaitForSeconds(1); kkumiS = false; yield return Kkumigi(); continue; }
             yield return Charim("", "멀티플레이", "놀이 모음", "싱글플레이", "도감", "설정", "만든 사람들", "나가기"); int q = golla; if (q == -2) continue; if (q == 1) { yield return NoriPan_(); continue; } if (q > 1) q--;
             if (q == 5) { Application.Quit(); yield break; } if (q is 2 or 3) { Meomchum.Show(q == 2 ? "도감" : "설정"); yield return null; while (Meomchum.On) yield return null; continue; } if (q == 4) { yield return Mandeun(); continue; }
             if (q == 0)
             {
-                yield return Charim("멀티플레이", "동네", "파티", "친구 초대|준비 중", "뒤로"); if (golla is 3 or -2) continue; if (golla == 0) { yield return DongneGo(); continue; }
+                yield return Charim("멀티플레이", "동네", "꾸미기", "파티", "친구 초대|준비 중", "뒤로"); if (golla is 4 or -2) continue; if (golla == 1) { yield return Kkumigi(); continue; } if (golla == 0) { yield return DongneGo(); continue; }
                 yield return Charim("파티", "세 판", "다섯 판", "여덟 판", "뒤로"); if (golla is 3 or -2) continue; yield return Pati(new[] { 3, 5, 8 }[golla]); continue;
             }
             if (q == 1)

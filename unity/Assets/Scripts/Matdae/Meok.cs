@@ -13,14 +13,14 @@ public partial class Meok : MonoBehaviour
     public bool Busy => kind >= 0;
     public static Meok On(Toucher t, Acting me, Acting him) { one = t.gameObject.AddComponent<Meok>(); one.t = t; one.b = t.body; one.me = me; one.him = him; one.Band(); return one; }
 
-    static bool Eats(int k) => k < 7 || k > 13 && k < 20; public static bool Sit_(int k) => k >= 0 && k < 5 || k > 13 && k < 20; public bool Sits => Sit_(kind);      // 다 먹으면 없어지는 것, 앉아서도 먹는 것
+    static bool Eats(int k) => k < 7 || k > 13 && k < 20 || k is 41 or 43 or 44 or 45; public static bool Sit_(int k) => k >= 0 && k < 5 || k > 13 && k < 20 || k is 44 or 45; public bool Sits => Sit_(kind);      // 다 먹으면 없어지는 것, 앉아서도 먹는 것
     public static System.Func<int, bool> garo; public void Begin(int k) { if (garo != null && garo(k)) return; if (Busy) Stop(); kind = k; pose = false; used = false; me.Off(); now[0] = hand[0] = new Vector3(.17f, .62f, .06f); now[1] = hand[1] = new Vector3(-.17f, .62f, .06f); StartCoroutine(Go(k)); }
     public void Stop() { StopAllCoroutines(); if (Busy && used && Eats(kind)) Purse.Give(kind, -1); End(); }
     void End() { N.suck = N.tug = 0; Uneye(); gaze = null; foreach (var g in made) if (g) Destroy(g); made.Clear(); kind = -1; step = ""; want[0] = want[1] = 0; b.lean = 0; t.cam.near = 0; t.cam.snug = 3.1f; t.Unlook(); if (t.cam.still && b.sit > .5f) { if (Bench.on && Purse.All > 0) t.talk.Hint("E", "일어나기", "G", "꺼내 먹기"); else t.talk.Hint("E", "일어나기"); } else t.talk.Hint(); if (Bench.on) t.cam.near = 1; pose = false; me.Off(); b.hop = 0; if (loop) loop.Stop(); }
     IEnumerator Go(int k)
     {
         t.walk.busy = true; b.speed = 0; facing = t.cam.still ? t.transform.eulerAngles.y : t.cam.yaw + 180 - 32; t.cam.near = 1; t.cam.snug = 2.35f; yield return For(.25f, u => Turn());
-        yield return k switch { 0 => Daerong(), 1 => Jjon(), 2 => Ppalno(), 3 => Ppi(), 4 => Choco(), 5 => Pung(), 6 => Ppung(), 7 => Kkeom(), 8 or 10 or > 33 => Sonjit_(k), 9 => Banji(), 11 => Kong(), 12 => Bub(), 13 => Robo(), 20 => Nakha(), 21 => Yong(), 22 => Al(), 27 => Nanal(), 28 => Dakteol(), > 28 and < 33 => Ipgi(k), 33 => Gongchagi(), > 22 => Sangja_(k - 23), _ => Gwaja(k - 14) };
+        yield return k switch { 0 => Daerong(), 1 => Jjon(), 2 => Ppalno(), 3 => Ppi(), 4 => Choco(), 5 => Pung(), 6 => Ppung(), 7 => Kkeom(), > 40 => Sae_(k), 8 or 10 or > 33 => Sonjit_(k), 9 => Banji(), 11 => Kong(), 12 => Bub(), 13 => Robo(), 20 => Nakha(), 21 => Yong(), 22 => Al(), 27 => Nanal(), 28 => Dakteol(), > 28 and < 33 => Ipgi(k), 33 => Gongchagi(), > 22 => Sangja_(k - 23), _ => Gwaja(k - 14) };
         if (used && Eats(k)) Purse.Give(k, -1); if (!t.cam.still) { t.GetComponent<CharacterController>().enabled = true; t.walk.busy = false; } End();
     }
     void Turn() => t.transform.rotation = Quaternion.RotateTowards(t.transform.rotation, Quaternion.Euler(0, facing, 0), 540 * dt);

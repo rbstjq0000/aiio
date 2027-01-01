@@ -7,7 +7,7 @@ using UnityEngine;
 // 편지 종류: 10 자리랑 몸, 11 어느 장소에 있나(들어온 사람한테도 보냄). 물건은 20번대, 걸기는 40번대, 놀이는 60번대
 public partial class Iyagi
 {
-    public class Nam { public int id; public string jangso = ""; public Baeu b; public NamMom m; public string[] ppyeo; }      // ppyeo는 그 사람 몸 관절 이름 차례
+    public class Nam { public int id; public string jangso = ""; public Baeu b; public NamMom m; public string[] ppyeo; public Moseup mos; }      // ppyeo는 그 사람 몸 관절 이름 차례
     public static readonly SortedDictionary<int, Nam> nam = new SortedDictionary<int, Nam>(); public static Baeu NamB(int id) => id == Jeonseon.Na ? me : nam.TryGetValue(id, out var n) ? n.b : null; public static int NamId(Baeu b) { if (b == me) return Jeonseon.Na; foreach (var n in nam.Values) if (n.b == b) return n.id; return -1; }
     public static bool dnAedeul;      // 컴퓨터가 움직이는 애들도 나오게(2027-01-01 사용자: 봇 없이 사람만). 시험은 -jeong "Iyagi.dnAedeul=true"
     public static readonly string[] Mo = { "boy", "deok", "bora", "hyun", "eun", "dong", "soon", "min" }; static bool namGeol; static NamBonaeM namBo;
@@ -15,7 +15,7 @@ public partial class Iyagi
     // 전선을 잇기 전에 받을 데부터 걸어 둠. 첫 편지가 먼저 와서 놓치는 일이 있음
     static System.Collections.IEnumerator NamItgi()
     {
-        nam.Clear(); se = new DongSesang(); if (!namGeol) { namGeol = true; MulGeolgi(); ChGeolgi(); TteGeolgi(); GeolGeolgi(); GuGeolgi(); DonGeolgi(); JitGeolgi(); Jeonseon.Wasseo += id => { NamDa(id); one?.NamJangso(id); }; Jeonseon.Gasseo += id => { if (nam.TryGetValue(id, out var n)) { NamPpaegi(n); nam.Remove(id); } }; Jeonseon.Kkeunkim += () => { foreach (var n in nam.Values) NamPpaegi(n); nam.Clear(); }; Jeonseon.Deutgi[10] = (from, r) => { if (nam.TryGetValue(from, out var n) && n.m) n.m.Bada(r); }; Jeonseon.Deutgi[11] = (from, r) => { var n = NamDa(from); n.jangso = r.ReadString(); n.ppyeo = r.ReadString().Split('|'); one?.NamMat(n); }; }
+        nam.Clear(); se = new DongSesang(); if (!namGeol) { namGeol = true; MulGeolgi(); ChGeolgi(); TteGeolgi(); GeolGeolgi(); GuGeolgi(); DonGeolgi(); JitGeolgi(); Jeonseon.Wasseo += id => { NamDa(id); one?.NamJangso(id); }; Jeonseon.Gasseo += id => { if (nam.TryGetValue(id, out var n)) { NamPpaegi(n); nam.Remove(id); } }; Jeonseon.Kkeunkim += () => { foreach (var n in nam.Values) NamPpaegi(n); nam.Clear(); }; Jeonseon.Deutgi[10] = (from, r) => { if (nam.TryGetValue(from, out var n) && n.m) n.m.Bada(r); }; Jeonseon.Deutgi[11] = (from, r) => { var n = NamDa(from); n.jangso = r.ReadString(); n.ppyeo = r.ReadString().Split('|'); var ms = r.ReadString(); if (n.mos == null || n.mos.ToString() != ms) { n.mos = Moseup.Ilgi(ms); NamPpaegi(n); } one?.NamMat(n); }; }
         yield return Jeonseon.Deureoga();
     }
     static void NamSijak()
@@ -33,13 +33,13 @@ public partial class Iyagi
     static Nam NamDa(int id) { if (!nam.TryGetValue(id, out var n)) nam[id] = n = new Nam { id = id }; return n; }
     static void NamPpaegi(Nam n) { if (n.b) { Off(n.b); if (n.b) Destroy(n.b.gameObject); } n.b = null; n.m = null; }
     string namYeogi = "";      // 지금 다 열린 장소. 여는 중이면 빈칸
-    void NamJangso(int to = -1) { if (me && Jeonseon.Itda) Jeonseon.Bonae(11, w => { w.Write(namYeogi); w.Write(string.Join("|", NamMom.Ireum(me))); }, to); }
+    void NamJangso(int to = -1) { if (namBo) namBo.Dasi(); if (me && Jeonseon.Itda) Jeonseon.Bonae(11, w => { w.Write(namYeogi); w.Write(string.Join("|", NamMom.Ireum(me))); w.Write(Moseup.Nae.ToString()); }, to); }
     // 장소를 떠날 때 "", 다 열었을 때 그 이름
     void NamOlmgim(string s) { namYeogi = s; if (s == "") foreach (var n in nam.Values) { n.b = null; n.m = null; } NamJangso(); if (s == "") return; foreach (var n in nam.Values) NamMat(n); foreach (var m in se.mul.ToArray()) { if (m.deun == "나") MulDa(m); MulMat(m); } }
     void NamMat(Nam n)
     {
         bool itda = dong && namYeogi != "" && n.jangso == namYeogi; if (!itda) { NamPpaegi(n); return; } if (n.b) return;
-        n.b = Spawn(MoOf(n.id), "손님" + n.id); if (!n.b) return; Enlist(n.b); n.b.frozen = true; n.m = n.b.gameObject.AddComponent<NamMom>(); n.m.Sijak(n.b, n.ppyeo); if (gpan != null) gpan.Saram(n.b.transform); Note($"손님 {n.id} 들어옴 {n.jangso}"); foreach (var m in se.mul.ToArray()) if (m.deun == "손님" + n.id) MulMat(m);
+        n.b = Spawn(n.mos != null ? n.mos.Model : MoOf(n.id), "손님" + n.id); if (!n.b) return; n.mos?.Chil(n.b.gameObject); Enlist(n.b); n.b.frozen = true; n.m = n.b.gameObject.AddComponent<NamMom>(); n.m.Sijak(n.b, n.ppyeo); if (gpan != null) gpan.Saram(n.b.transform); Note($"손님 {n.id} 들어옴 {n.jangso}"); foreach (var m in se.mul.ToArray()) if (m.deun == "손님" + n.id) MulMat(m);
     }
 }
 
@@ -76,7 +76,7 @@ public partial class Iyagi
 {
     public static System.Func<Pose, Pose> bakkum;      // 둘이 마주 앉는 놀이에서 내 화면 자리를 진짜 자리로(DongGeol)
     static string Eol(Baeu b) { var o = b.folk ? b.folk.Deopin : null; if (!o) return ""; if (b.act) { int i = System.Array.IndexOf(b.act.faces, o); if (i >= 0) return "#" + i; } var n = o.name; return n.Substring(n.LastIndexOf('_') + 1); }
-    float t; Baeu na; Transform[] ppyeo; bool[] mit; void Awake() { StartCoroutine(Kkeut()); }
+    float t; Baeu na; Transform[] ppyeo; bool[] mit; public void Dasi() => na = null; /* 몸을 갈아입으면 관절 차례가 바뀜 */ void Awake() { StartCoroutine(Kkeut()); }
     void Update() => Jeonseon.Doligi();
     System.Collections.IEnumerator Kkeut()
     {
