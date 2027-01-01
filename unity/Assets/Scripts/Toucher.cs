@@ -43,13 +43,17 @@ public class Toucher : MonoBehaviour
     public IEnumerator Go(Vector3 to, float yaw, Vector3[] via)
     {
         cc.enabled = false; to.y = transform.position.y; float v = 0; if (via.Length == 0 && !Gil.Line(transform.position, to)) { var g = Gil.Find(transform.position, to); if (g.Count > 1) { g.RemoveAt(g.Count - 1); via = g.ToArray(); } }      // 상이나 의자를 뚫지 않고 돌아서 감
-        foreach (var q in via) { var m = q; m.y = to.y; while ((m - transform.position).magnitude > .12f) { v = Mathf.MoveTowards(v, walk.walkSpeed, 7 * Time.deltaTime); Step(m, v); yield return null; } }
+        foreach (var q in via)
+        {
+            var m = q; m.y = to.y; float mak = 0, gaji = 1e9f; bool Ga(out float f) { var e = m - transform.position; e.y = 0; f = e.magnitude; return f > .12f; }      // 무엇에 밀려서 못 가면 다음 자리로 넘어감
+            while (Ga(out float f)) { if (f < gaji - .01f) { gaji = f; mak = 0; } else if ((mak += Time.deltaTime) > .8f) { Debug.Log($"[이야기] 걷다 막힘 {transform.position:0.00} 갈 데 {m:0.00} 남음 {f:0.00} 높이 {m.y - transform.position.y:0.00}"); break; } v = Mathf.MoveTowards(v, walk.walkSpeed, 7 * Time.deltaTime); Step(m, v); yield return null; }
+        }
         for (float t = 0; t < 4 && (to - transform.position).magnitude > .012f; t += Time.deltaTime)
         {
             float d = (to - transform.position).magnitude; v = Mathf.MoveTowards(v, Mathf.Clamp(d * 4.5f, .25f, walk.walkSpeed), 7 * Time.deltaTime); Step(to, v, d < .22f ? yaw : (float?)null); yield return null;
         }
         transform.position = to; body.speed = 0;
-        while (Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, yaw)) > 1) { transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0, yaw, 0), 420 * Time.deltaTime); yield return null; }
+        for (float t = 0; t < 1 && Mathf.Abs(Mathf.DeltaAngle(transform.eulerAngles.y, yaw)) > 1; t += Time.deltaTime) { transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0, yaw, 0), 420 * Time.deltaTime); yield return null; }
         transform.rotation = Quaternion.Euler(0, yaw, 0);
     }
 

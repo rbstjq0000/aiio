@@ -72,7 +72,7 @@ public partial class Iyagi
         if (ojK.atk)
         {
             if (!ojK.inn && OjRule.InW(ojP)) { if (ojHeori == 0) ojHeori = ojP.x < 0 ? -1 : 1; } else if (ojHeori != 0) { if (Mathf.Abs(ojP.x) >= OjRule.S && Mathf.Sign(ojP.x) != ojHeori && !ojK.up) { ojK.up = true; ojDari = 1; DnMalhae(me, "암행어사!", 3); Sfx.Play(boy.ear, "ting", .5f); } ojHeori = 0; }
-            if (ojK.inn && OjRule.InD(ojP) && ojP.y < -.3f) ojK.inn = false; else if (!ojK.inn && OjRule.Mouth(ojP) && ojP.y > .05f) ojK.inn = true; if (ojK.inn && (ojP - OjRule.H).magnitude < OjRule.HR + .12f) { DnMalhae(me, "만세!", 3); if (me.jit) me.jit.Play("만세", 2); TteButak_(16); ojK.inn = false; }
+            if (ojK.inn && OjRule.InD(ojP) && ojP.y < -.3f) ojK.inn = false; else if (!ojK.inn && OjRule.Mouth(ojP) && ojP.y > .05f) ojK.inn = true; if (ojK.inn && (ojP - OjRule.H).magnitude < OjRule.HR + .12f) { DnMalhae(me, "만세!", 3); TteButak_(16); ojK.inn = false; }
             if (ojOne) { ojDari -= dt / (OjRule.LegT + 6); if (ojDari <= 0) OjNaJuk(); } else if (pyeonhan) ojDari = Mathf.Min(1, ojDari + dt * .5f); ttePan?.Sum_(ojDari, ojDari < .25f);
         }
         if (Pad.Kb != null) DnKeys(Ks, "밀기", "오른쪽 단추", "당기기", "Space", "비키기"); OjGeurim(dt); return true;

@@ -88,6 +88,16 @@ public partial class Iyagi
         kkeut: belNa = false; belPal = false; if (bel == b) { b.kkeut.Add(NaB); BelBonae(2); } boy.talk.Hint(); boy.cam.shooting = false; if (me) me.act.Off(); Free(); dnGo = false;
     }
 #if MAKCHA_TEST
+    // 친구가 하는 짓을 다른 창에서 지켜보기(손님 창에 dongS=ttabo, 방장 창에는 kki 같은 것). 나는 안 보이게 비켜 있고 화면만 친구를 따라다님
+    IEnumerator TtaboSiheom()
+    {
+        while (!NamB(0)) yield return null; yield return new WaitForSeconds(.5f); if (Jikjeop) DnBom(false); dnGo = true; Lock(); foreach (var r in me.GetComponentsInChildren<Renderer>()) r.enabled = false; float a = 30, mak = 9, jT = 0; Vector3 c = default; var l = new[] { 30f, -30, 65, -65, 100, -100, 150, -150, 180 }; foreach (var k in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (k.name == "지갑") k.enabled = false;
+        while (dong)
+        {
+            var b = NamB(0); if (!b) { yield return null; continue; } var f = b.transform.position; var m = b.transform.Find("x") ? f : f + Vector3.up * .62f; var hd = b.Top - Vector3.up * .15f; bool Mak(float y, out Vector3 e) { e = f + Quaternion.Euler(0, b.transform.eulerAngles.y + y, 0) * new Vector3(0, 0, 1.55f) + Vector3.up * 1.15f; return Physics.Linecast(hd, e, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore) || Physics.CheckSphere(e, .08f, ~(1 << 2 | 1 << 4), QueryTriggerInteraction.Ignore); }
+            bool mk = Mak(a, out var ee); mak = mk ? mak + Time.deltaTime : 0; if (mak > .3f || (ee - c).sqrMagnitude > 9) { foreach (float y in l) if (!Mak(y, out var q)) { a = y; ee = q; mak = 0; break; } c = ee; } c = Vector3.Lerp(c, ee, 1 - Mathf.Exp(-14 * Time.deltaTime)); boy.cam.shot = new Pose(c, Quaternion.LookRotation((m + hd) / 2 - c)); boy.cam.shotFov = 48; boy.cam.shooting = true; if ((jT -= Time.deltaTime) < 0) { jT = 1; Note($"따라봄 자리 {f:0.00} 머리 {b.Top.y:0.00} 엉 {BelPpyeo(b)} 화면 {c:0.00}"); } me.transform.position = f + Vector3.up * -3; yield return null;
+        }
+    }
     // 자세 재 보기(dongS=jase). dongW에 "엉덩이y/z/숙임/발x/y/z/발끝"을 _로 이어 적으면 하나씩 옆이랑 앞에서 보여 줌
     IEnumerator JaseSiheom()
     {

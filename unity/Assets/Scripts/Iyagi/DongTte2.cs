@@ -31,7 +31,7 @@ public partial class Iyagi
     {
         if (a == null) return; if (b.n == TteN.Sum && b.dan == 2 && a.dan == 2)
         {
-            if (a.mu != b.mu) { Sfx.Play(boy.ear, "tak", .3f, 1.2f); sumJjak = .9f; StartCoroutine(SumJjak(b)); } foreach (var q in b.g) { var p = a.Of(q.id); var x = NamBa(q.id); if (p == null || !x || p.sang == q.sang) continue; if (q.sang == 1) { Sfx.Play(boy.ear, "slap", .5f, 1.1f); if (x == me) { ttePan?.Keuge("!"); if (me.jit) me.jit.Play("움찔"); } } if (q.sang == 4) { Sfx.Play(boy.ear, "ting", .5f); if (x == me) me.jit?.Play("만세", 1.4f); } if (q.sang == 2 && x != me) Sfx.Play(boy.ear, "chak", .35f, .9f); if (q.sang == 0 && x == me) sumNagat = false; }
+            if (a.mu != b.mu) { Sfx.Play(boy.ear, "tak", .3f, 1.2f); sumJjak = .9f; StartCoroutine(SumJjak(b)); } foreach (var q in b.g) { var p = a.Of(q.id); var x = NamBa(q.id); if (p == null || !x || p.sang == q.sang) continue; if (q.sang == 1) { Sfx.Play(boy.ear, "slap", .5f, 1.1f); if (x == me) { ttePan?.Keuge("!"); if (me.jit) me.jit.Play("움찔"); } } if (q.sang == 4) { Sfx.Play(boy.ear, "ting", .5f); if (x == me) DnGam(me, 0, (int)Gm.Manse); } if (q.sang == 2 && x != me) Sfx.Play(boy.ear, "chak", .35f, .9f); if (q.sang == 0 && x == me) sumNagat = false; }
         }
         if (b.n == TteN.Ieo && b.dan == 2 && a.dan == 2) for (int w = 0; w < 2; w++) if (b.jeom[w] != a.jeom[w]) { Sfx.Play(boy.ear, "tok", .6f, 1.5f); ttePan?.Jeom(w); var x = IeoNu(b, w, b.jeom[w]); ieoBa[w] = 0; if (x != null && x.id == NaB && IeoNu(a, w, a.jeom[w]) != x) { ieoSum = 1; jichim = 0; if (me.jit) me.jit.Bump(me.transform.forward, .3f); } }
     }

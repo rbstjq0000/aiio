@@ -7,7 +7,7 @@ using UnityEngine;
 [DefaultExecutionOrder(54)]
 public class Kkida : MonoBehaviour
 {
-    Momjit mom; readonly int[] bf = { -9, -9 }, uf = { -9, -9 }, wf = { -9, -9 }; readonly bool[] b = new bool[2], u = new bool[2], w = new bool[2]; readonly List<Action> dwi = new List<Action>();
+    Momjit mom; readonly int[] bf = { -9, -9 }, uf = { -9, -9 }, wf = { -9, -9 }; readonly bool[] b = new bool[2], u = new bool[2], w = new bool[2]; readonly float[] wv = new float[2]; readonly List<Action> dwi = new List<Action>();
     static Kkida Of(Component c) { var m = c ? c.GetComponentInChildren<Momjit>() : null; if (!m) return null; if (!m.TryGetComponent<Kkida>(out var k)) { k = m.gameObject.AddComponent<Kkida>(); k.mom = m; m.gameObject.AddComponent<KkidaD>().k = k; } return k; }
 
     // 손바닥이 볼 쪽(몸 기준). 0이 오른손
@@ -15,7 +15,7 @@ public class Kkida : MonoBehaviour
     // 손끝을 위로 세워서 손바닥으로 누름
     public static void Mil(Component c, int i) { var k = Of(c); if (k) k.uf[i] = Time.frameCount; }
     // 손가락 쥔 정도
-    public static void Jwi(Component c, int i, float v) { var k = Of(c); if (!k) return; k.mom.Want[i] = v; k.wf[i] = Time.frameCount; k.w[i] = true; }
+    public static void Jwi(Component c, int i, float v) { var k = Of(c); if (!k) return; k.mom.Want[i] = k.wv[i] = v; k.wf[i] = Time.frameCount; k.w[i] = true; }
     // 이번 장에 손이 다 움직인 다음 한 번
     public static void Dwi(Component c, Action f) { var k = Of(c); if (k) k.dwi.Add(f); else f(); }
     // 엄지랑 검지 사이
@@ -33,7 +33,7 @@ public class Kkida : MonoBehaviour
         for (int i = 0; i < 2; i++)
         {
             int n = Time.frameCount; float s = Time.deltaTime * 7; bool on = bf[i] == n; if (on) b[i] = true; if (b[i]) { mom.SonW[i] = on ? Mathf.MoveTowards(mom.SonW[i], 1, s) : 0; b[i] = on; }
-            on = uf[i] == n; if (on) u[i] = true; if (u[i]) { mom.Up[i] = Mathf.MoveTowards(mom.Up[i], on ? 1 : 0, s); u[i] = on || mom.Up[i] > 0; } if (w[i] && wf[i] < n) { mom.Want[i] = Momjit.Auto; w[i] = false; }
+            on = uf[i] == n; if (on) u[i] = true; if (u[i]) { mom.Up[i] = Mathf.MoveTowards(mom.Up[i], on ? 1 : 0, s); u[i] = on || mom.Up[i] > 0; } if (w[i] && wf[i] < n) { mom.Want[i] = Momjit.Auto; w[i] = false; } else if (w[i]) mom.Want[i] = wv[i];      /* Sonjit(53)이 지운 것을 도로 적음 */
         }
     }
     public void Na() { foreach (var f in dwi) f(); dwi.Clear(); }

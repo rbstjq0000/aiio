@@ -70,10 +70,10 @@ public abstract class Duel : Thing
     // 덕배가 딴 데 있으면 일어나서 걸어옴. 문방구 앞에서는 팽이판이랑 고무 딱지 자리를 왔다 갔다 함
     public static IEnumerator Over(Acting a, Vector3 to, float yaw, Acting.Pose rest, params Vector3[] via)
     {
-        a.Off(); a.Face(0); var b = a.transform; to.y = b.position.y; float v = 0; yield return new WaitForSeconds(.25f);
-        foreach (var q in via) { var m = q; m.y = to.y; while ((m - b.position).magnitude > .15f) { float dt = Time.deltaTime; v = Mathf.MoveTowards(v, 1.9f, 7 * dt); b.rotation = Quaternion.RotateTowards(b.rotation, Quaternion.LookRotation(m - b.position), 480 * dt); b.position = Vector3.MoveTowards(b.position, m, v * dt); a.folk.speed = v; yield return null; } }
-        while ((to - b.position).magnitude > .012f) { float d = (to - b.position).magnitude, dt = Time.deltaTime; v = Mathf.MoveTowards(v, Mathf.Clamp(d * 4.5f, .25f, 1.9f), 7 * dt); b.rotation = Quaternion.RotateTowards(b.rotation, d < .25f ? Quaternion.Euler(0, yaw, 0) : Quaternion.LookRotation(to - b.position), 480 * dt); b.position = Vector3.MoveTowards(b.position, to, v * dt); a.folk.speed = v; yield return null; }
-        a.folk.speed = 0; while (Mathf.Abs(Mathf.DeltaAngle(b.eulerAngles.y, yaw)) > 1) { b.rotation = Quaternion.RotateTowards(b.rotation, Quaternion.Euler(0, yaw, 0), 420 * Time.deltaTime); yield return null; } b.SetPositionAndRotation(to, Quaternion.Euler(0, yaw, 0)); a.Go(rest);
+        a.Off(); a.Face(0); var b = a.transform; to.y = b.position.y; float v = 0, oT = 0; yield return new WaitForSeconds(.25f);
+        foreach (var q in via) { var m = q; m.y = to.y; while ((m - b.position).magnitude > .15f && oT < 8) { float dt = Time.deltaTime; oT += dt; v = Mathf.MoveTowards(v, 1.9f, 7 * dt); b.rotation = Quaternion.RotateTowards(b.rotation, Quaternion.LookRotation(m - b.position), 480 * dt); b.position = Vector3.MoveTowards(b.position, m, v * dt); a.folk.speed = v; yield return null; } }
+        while ((to - b.position).magnitude > .012f && oT < 12) { float d = (to - b.position).magnitude, dt = Time.deltaTime; oT += dt; v = Mathf.MoveTowards(v, Mathf.Clamp(d * 4.5f, .25f, 1.9f), 7 * dt); b.rotation = Quaternion.RotateTowards(b.rotation, d < .25f ? Quaternion.Euler(0, yaw, 0) : Quaternion.LookRotation(to - b.position), 480 * dt); b.position = Vector3.MoveTowards(b.position, to, v * dt); a.folk.speed = v; yield return null; }
+        a.folk.speed = 0; for (oT = 0; oT < 1 && Mathf.Abs(Mathf.DeltaAngle(b.eulerAngles.y, yaw)) > 1; oT += Time.deltaTime) { b.rotation = Quaternion.RotateTowards(b.rotation, Quaternion.Euler(0, yaw, 0), 420 * Time.deltaTime); yield return null; } b.SetPositionAndRotation(to, Quaternion.Euler(0, yaw, 0)); a.Go(rest);
     }
 
     public override IEnumerator Use(Toucher t)

@@ -206,7 +206,7 @@ public partial class Iyagi
     }
     void ChGol(int i, int nu)
     {
-        if (i < 0 || i >= gol.Count) return; var b = nu == Mathf.Max(0, Jeonseon.Na) ? me : NamB(nu); Sfx.Play(boy.ear, Sfx.Ham("애들" + Random.Range(0, 2)), .8f); Note($"골 {i} {nu}"); if (b == me && !dnGo && !Jikjeop) { DnMalhae(me, Malssi.Get("나", "골", "Dongne"), 3); if (me.jit) me.jit.Play("만세", 1.4f); NamEol(2, 2.5f); } ChPanGol(i, nu);
+        if (i < 0 || i >= gol.Count) return; var b = nu == Mathf.Max(0, Jeonseon.Na) ? me : NamB(nu); Sfx.Play(boy.ear, Sfx.Ham("애들" + Random.Range(0, 2)), .8f); Note($"골 {i} {nu}"); if (b == me && !dnGo && !Jikjeop) { DnMalhae(me, Malssi.Get("나", "골", "Dongne"), 3); DnGam(me, 0, (int)Gm.Manse); NamEol(2, 2.5f); } ChPanGol(i, nu);
     }
 #if MAKCHA_TEST
     IEnumerator ChSiheom()
