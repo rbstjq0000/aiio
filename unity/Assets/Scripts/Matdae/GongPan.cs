@@ -8,11 +8,11 @@ public class GongPan
 {
     public const float H = 1f / 120;
     // 이름, 반지름(상자면 0), 상자 크기, 무게, 튐, 구를 때 느려지는 정도
-    public class Jong { public string n; public float r, kg, twim, neurim; public Vector3 box, mid; public int ga; }      // ga는 스스로 가는 것. 1 뒤로차, 2 태엽 병아리, 3 개구리. mid는 모형 한가운데
+    public class Jong { public string n; public float r, kg, twim, neurim; public Vector3 box, mid; public int ga; public bool rc; }      // ga는 스스로 가는 것. 1 뒤로차, 2 태엽 병아리, 3 개구리. mid는 모형 한가운데
     public static readonly Dictionary<int, Jong> Da = new Dictionary<int, Jong>
     {
         { -1, new Jong { n = "고무공", r = .085f, kg = .18f, twim = .74f, neurim = 1.0f } }, { 33, new Jong { n = "축구공", r = .105f, kg = .43f, twim = .62f, neurim = 1.1f } },
-        { 8, new Jong { n = "탱탱볼", r = .0135f, kg = .011f, twim = .88f, neurim = .7f } }, { -3, new Jong { n = "두부", box = new Vector3(.2f, .03f, .2f), kg = .3f, twim = .1f } }, { -4, new Jong { n = "계란", box = new Vector3(.2f, .03f, .2f), kg = .3f, twim = .1f } }, { -5, new Jong { n = "보리차", box = new Vector3(.18f, .07f, .18f), kg = .4f, twim = .1f } }, { -2, new Jong { n = "우유갑", box = new Vector3(.057f, .122f, .056f), kg = .06f, twim = .18f } }
+        { 8, new Jong { n = "탱탱볼", r = .0135f, kg = .011f, twim = .88f, neurim = .7f } }, { -3, new Jong { n = "두부", box = new Vector3(.2f, .03f, .2f), kg = .3f, twim = .1f } }, { -4, new Jong { n = "계란", box = new Vector3(.2f, .03f, .2f), kg = .3f, twim = .1f } }, { -5, new Jong { n = "보리차", box = new Vector3(.18f, .07f, .18f), kg = .4f, twim = .1f } }, { -2, new Jong { n = "우유갑", box = new Vector3(.057f, .122f, .056f), kg = .06f, twim = .18f } }, { 46, new Jong { n = "무선 조종차", box = RcMom.Keugi, kg = 2, twim = .2f, rc = true } }
     };
     // 내려놓을 수 있는 장난감. 크기는 모형에서 재고 무게랑 튐은 어림. 너무 얇은 것은 뚫으니 8mm까지만
     static readonly Dictionary<int, (float kg, float twim, int ga)> Sangja_ = new Dictionary<int, (float, float, int)> { { 10, (.004f, .15f, 3) }, { 13, (.05f, .12f, 0) }, { 20, (.006f, .1f, 0) }, { 21, (.10f, .05f, 0) }, { 22, (.04f, .15f, 0) }, { 23, (.05f, .1f, 0) }, { 24, (.05f, .1f, 0) }, { 25, (.05f, .1f, 0) }, { 26, (.05f, .1f, 0) }, { 27, (.06f, .15f, 0) }, { 28, (.01f, .1f, 0) }, { 34, (.05f, .2f, 0) }, { 35, (.006f, 0, 0) }, { 36, (.012f, .1f, 2) }, { 37, (.012f, .25f, 1) }, { 38, (.05f, .4f, 0) }, { 39, (.02f, .1f, 0) }, { 40, (.12f, .1f, 0) } };
@@ -21,7 +21,7 @@ public class GongPan
     {
         if (Da.TryGetValue(k, out var j)) return j; var (kg, tw, ga) = Sangja_[k]; var b = Meok.Look_(k, out _).bounds; float m = .008f; return Da[k] = new Jong { n = Purse.Names[k], kg = kg, twim = tw, ga = ga, mid = b.center, box = new Vector3(Mathf.Max(m, b.size.x), Mathf.Max(m, b.size.y), Mathf.Max(m, b.size.z)) };
     }
-    public class Gong { public int id; public Jong j; public Rigidbody b; public Transform t; public bool ttang; public float meom, sori; internal Vector3 p0, p1, v0; internal Quaternion q0, q1; public Vector3 swim, eot; public float him, gt, gabT, galT, hwi, ddeu; public bool motga, bital; internal Collider c; internal PhysicsMaterial mt; internal Transform an; internal float anT; public Vector3 F => Vector3.ProjectOnPlane(q1 * Vector3.forward, Vector3.up).normalized; public Vector3 V { get => b ? b.linearVelocity : Vector3.zero; set { if (!b) return; b.WakeUp(); b.linearVelocity = value; v0 = value; meom = 0; } } public Vector3 P => p1; public bool Keun => j.r > .05f; public float Nopi => j.r > 0 ? j.r : c ? c.bounds.extents.y : j.box.y / 2; }
+    public class Gong { public RcMom rc; public Quaternion eotQ = Quaternion.identity; public int id; public Jong j; public Rigidbody b; public Transform t; public bool ttang; public float meom, sori; internal Vector3 p0, p1, v0; internal Quaternion q0, q1; public Vector3 swim, eot; public float him, gt, gabT, galT, hwi, ddeu; public bool motga, bital; internal Collider c; internal PhysicsMaterial mt; internal Transform an; internal float anT; public Vector3 F => Vector3.ProjectOnPlane(q1 * Vector3.forward, Vector3.up).normalized; public Vector3 V { get => b ? b.linearVelocity : Vector3.zero; set { if (!b) return; b.WakeUp(); b.linearVelocity = value; v0 = value; meom = 0; } } public Vector3 P => p1; public bool Keun => j.r > .05f || j.rc; public float Nopi => j.rc ? .105f : j.r > 0 ? j.r : c ? c.bounds.extents.y : j.box.y / 2; }
     class Sa { public Transform t; public Rigidbody b; public Collider c; public bool on; }
     public readonly List<Gong> gong = new List<Gong>(); readonly List<Sa> sa = new List<Sa>(); public int tto, dol;      // 시험에서 봄. 벽을 뚫어서 되돌린 번수, 못 가는 데서 되돌아온 번수
     public readonly List<(Gong g, float kk, Vector3 p, Vector3 v)> bak = new List<(Gong, float, Vector3, Vector3)>();      // 이번 장에 부딪힌 것. 세기, 자리, 부딪히기 바로 앞 빠르기
@@ -58,16 +58,17 @@ public class GongPan
     GameObject New(string n) { var g = new GameObject(n); SceneManager.MoveGameObjectToScene(g, s); return g; }
     public Gong Neoki(int id, int k, Vector3 p, Vector3 v, Quaternion q, Transform look)
     {
-        var j = Da[k]; var g = New(j.n); g.layer = 4; g.transform.SetPositionAndRotation(p, q); Collider c; if (j.r > 0) { var o = g.AddComponent<SphereCollider>(); o.radius = j.r; c = o; } else { var o = g.AddComponent<BoxCollider>(); o.size = j.box; c = o; }
+        var j = Da[k]; var g = New(j.n); g.layer = 4; g.transform.SetPositionAndRotation(p, q); Collider c; if (j.r > 0) { var o = g.AddComponent<SphereCollider>(); o.radius = j.r; c = o; } else { var o = g.AddComponent<BoxCollider>(); o.size = j.rc ? new Vector3(.16f, .09f, .37f) : j.box; if (j.rc) o.center = new Vector3(0, -.015f, 0); c = o; }
         c.contactOffset = Mathf.Min(.003f, j.r > 0 ? j.r * .15f : .002f); var mt = new PhysicsMaterial { bounciness = j.twim, dynamicFriction = j.ga is 1 or 2 ? .05f : .55f, staticFriction = j.ga is 1 or 2 ? .05f : .6f, bounceCombine = PhysicsMaterialCombine.Multiply, frictionCombine = j.ga is 1 or 2 ? PhysicsMaterialCombine.Minimum : PhysicsMaterialCombine.Average }; c.sharedMaterial = mt;
         var b = g.AddComponent<Rigidbody>(); b.mass = j.kg; b.maxAngularVelocity = 1000; b.maxDepenetrationVelocity = 2; if (j.ga > 0) { b.centerOfMass = Vector3.down * j.box.y * .3f; b.inertiaTensor = j.box.sqrMagnitude * j.kg / 6 * Vector3.one; } b.linearDamping = .06f; b.angularDamping = j.r > 0 ? .15f : 1.2f; b.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic; b.solverIterations = 12; b.sleepThreshold = .001f; b.interpolation = RigidbodyInterpolation.None;
-        var r = new Gong { id = id, j = j, b = b, t = look, p0 = p, p1 = p, q0 = q, q1 = q, swim = p, c = c, mt = mt }; r.V = v; gong.Add(r); return r;
+        var r = new Gong { id = id, j = j, b = b, t = look, p0 = p, p1 = p, q0 = q, q1 = q, swim = p, c = c, mt = mt }; if (j.rc) { r.rc = new RcMom(); RcMom.Jja(g, b, mt); } r.V = v; gong.Add(r); return r;
     }
     public void Ppaegi(Gong g) { if (g == null) return; gong.Remove(g); if (g.b) Object.Destroy(g.b.gameObject); }
     public void Saram(Transform t) { if (!t || sa.Exists(q => q.t == t)) return; var g = New("사람"); g.layer = 4; g.transform.position = t.position; var c = g.AddComponent<CapsuleCollider>(); c.radius = .17f; c.height = 1.42f; c.center = Vector3.up * .54f; c.sharedMaterial = mak; c.contactOffset = .002f;      // 밑은 땅속으로. 둥근 밑이 땅에 닿으면 작은 공이 그 틈에 끼어 박힘
         var b = g.AddComponent<Rigidbody>(); b.isKinematic = true; b.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative; sa.Add(new Sa { t = t, b = b, c = c, on = true }); }
     // 방금 차거나 던진 사람 다리에 제 공이 안 걸리게
-    public void Tong(Gong g, Transform t, float sec = .3f) { var q = sa.Find(o => o.t == t); if (q == null || g == null || !g.c || !q.b.gameObject.activeSelf) return; if (g.an && g.an != t) { var w = sa.Find(o => o.t == g.an); if (w != null) Physics.IgnoreCollision(g.c, w.c, false); } Physics.IgnoreCollision(g.c, q.c, true); g.an = t; g.anT = sec; }
+    public void Tong(Gong g, Transform t, float sec = .3f) { var q = sa.Find(o => o.t == t); if (q == null || g == null || !g.c || !q.b.gameObject.activeSelf) return; if (g.an && g.an != t) { var w = sa.Find(o => o.t == g.an); if (w != null) Musi(g, w.c, false); } Musi(g, q.c, true); g.an = t; g.anT = sec; }
+    static void Musi(Gong g, Collider c, bool on) { if (g.rc == null) Physics.IgnoreCollision(g.c, c, on); else foreach (var q in g.b.GetComponents<Collider>()) Physics.IgnoreCollision(q, c, on); }
 
     public void Step(float dt)
     {
@@ -75,11 +76,11 @@ public class GongPan
         float jang = n * H;
         // 걸어온 것이 아니라 자리를 옮긴 사람(앉기, 내리기)은 쓸고 가지 않음
         for (int i = sa.Count - 1; i >= 0; i--) { var q = sa[i]; bool on = q.t && q.t.gameObject.activeInHierarchy; if (!q.t) { Object.Destroy(q.b.gameObject); sa.RemoveAt(i); continue; } if (on != q.on) { q.on = on; q.b.gameObject.SetActive(on); q.b.position = q.t.position; } if (on && (q.b.position - q.t.position).magnitude > 7 * jang + .05f) q.b.position = q.t.position; }
-        foreach (var g in gong) { if (g.anT > 0 && (g.anT -= jang) <= 0 && g.an) { var q = sa.Find(o => o.t == g.an); if (q != null && g.c) Physics.IgnoreCollision(g.c, q.c, false); g.an = null; } if (g.meom > .4f && (g.galT -= jang) <= 0) { g.galT = .5f; g.motga = gal != null && !gal(g.p1); if (!g.motga && g.ttang) g.swim = g.p1; } if (g.motga && g.meom > 2.5f && (g.gabT += jang) > 1.5f) { g.gabT = 0; bool wi = g.p1.y > g.swim.y + 1.6f && g.p1.y < g.swim.y + 4.6f; if (g.meom > (wi ? 75 : 9) || !wi && !Boyeo(g.p1)) Dora(g); /* 천막이나 지붕에 얹힌 것은 1분 남짓 둠. 밑에서 딴 걸 던져 맞혀 떨어뜨릴 수 있게 */ } }
+        foreach (var g in gong) { if (g.anT > 0 && (g.anT -= jang) <= 0 && g.an) { var q = sa.Find(o => o.t == g.an); if (q != null && g.c) Musi(g, q.c, false); g.an = null; } if (g.meom > .4f && (g.galT -= jang) <= 0) { g.galT = .5f; g.motga = gal != null && !gal(g.p1); if (!g.motga && g.ttang) g.swim = g.p1; } if (g.motga && g.meom > 2.5f && (g.gabT += jang) > 1.5f) { g.gabT = 0; bool wi = g.p1.y > g.swim.y + 1.6f && g.p1.y < g.swim.y + 4.6f; if (g.meom > (wi ? 75 : 9) || !wi && !Boyeo(g.p1)) Dora(g); /* 천막이나 지붕에 얹힌 것은 1분 남짓 둠. 밑에서 딴 걸 던져 맞혀 떨어뜨릴 수 있게 */ } }
         for (int k = 0; k < n; k++)
         {
             foreach (var q in sa) if (q.on) q.b.MovePosition(Vector3.Lerp(q.b.position, q.t.position, 1f / (n - k)));
-            foreach (var g in gong) { g.p0 = g.b.position; g.q0 = g.b.rotation; g.v0 = g.b.linearVelocity; if (g.j.ga > 0 && g.him > 0) Ga(g); if ((g.hwi != 0 || g.ddeu != 0) && !g.ttang) { var hv = Vector3.ProjectOnPlane(g.b.linearVelocity, Vector3.up).normalized; g.b.linearVelocity += (Vector3.Cross(Vector3.up, hv) * g.hwi + Vector3.up * g.ddeu) * H; } } ps.Simulate(H);
+            foreach (var g in gong) { g.p0 = g.b.position; g.q0 = g.b.rotation; g.v0 = g.b.linearVelocity; if (g.rc != null) g.rc.Step(ps, g.b, H, Moraenga(g.p0)); if (g.j.ga > 0 && g.him > 0) Ga(g); if ((g.hwi != 0 || g.ddeu != 0) && !g.ttang) { var hv = Vector3.ProjectOnPlane(g.b.linearVelocity, Vector3.up).normalized; g.b.linearVelocity += (Vector3.Cross(Vector3.up, hv) * g.hwi + Vector3.up * g.ddeu) * H; } } ps.Simulate(H);
             foreach (var g in gong)
             {
                 if (g.b.IsSleeping()) { g.p0 = g.p1; g.q0 = g.q1; g.meom += H; continue; }
@@ -88,13 +89,14 @@ public class GongPan
                 var d = g.p1 - g.p0; float far = d.magnitude; if (far > .02f && ps.Raycast(g.p0, d / far, out var w, far) && !w.rigidbody) { tto++; g.p1 = g.b.position = w.point + w.normal * (g.Nopi + .001f); g.b.linearVelocity = v = Vector3.Reflect(v, w.normal) * .3f; }
                 g.ttang = ps.Raycast(g.p1, Vector3.down, out var h, g.Nopi + .025f); if (g.ttang && h.rigidbody) g.ttang = h.rigidbody != g.b && h.rigidbody.isKinematic == false;
                 // 네모난 것도 미끄럼틀이나 천막처럼 가파른 데서는 안 멈추고 미끄러져 내려옴
-                if (g.j.r <= 0 && g.j.ga is not (1 or 2)) { bool bi = ps.Raycast(g.p1, Vector3.down, out var hb, g.j.box.magnitude * .7f + .03f) && !hb.rigidbody && hb.normal.y < .94f; if (bi != g.bital) { g.bital = bi; g.mt.dynamicFriction = bi ? .08f : .55f; g.mt.staticFriction = bi ? .08f : .6f; g.mt.frictionCombine = bi ? PhysicsMaterialCombine.Minimum : PhysicsMaterialCombine.Average; } }
-                var mp = g.p1 - mw; bool mo = moreae && (Mathf.Abs(mp.x - .6f) < 4.35f && Mathf.Abs(mp.z - 1.2f) < 3.15f || Mathf.Abs(mp.x - 10.4f) < 3 && Mathf.Abs(mp.z - 1.6f) < 3) && g.p1.y < g.Nopi + .06f; g.mt.bounciness = g.j.twim * (mo ? .4f : 1);
+                if (g.j.r <= 0 && g.rc == null && g.j.ga is not (1 or 2)) { bool bi = ps.Raycast(g.p1, Vector3.down, out var hb, g.j.box.magnitude * .7f + .03f) && !hb.rigidbody && hb.normal.y < .94f; if (bi != g.bital) { g.bital = bi; g.mt.dynamicFriction = bi ? .08f : .55f; g.mt.staticFriction = bi ? .08f : .6f; g.mt.frictionCombine = bi ? PhysicsMaterialCombine.Minimum : PhysicsMaterialCombine.Average; } }
+                bool mo = g.p1.y < g.Nopi + .06f && Moraenga(g.p1); g.mt.bounciness = g.j.twim * (mo ? .4f : 1);
                 if (g.ttang && g.j.r > 0) { var f = Vector3.ProjectOnPlane(v, h.normal); float m = f.magnitude, ne = g.j.neurim * (mo ? 4 : 1); if (m > .001f) { float u = Mathf.Max(0, m - ne * H) / m; g.b.linearVelocity = v - f * (1 - u); g.b.angularVelocity *= u; } if (m < .06f && Mathf.Abs(v.y) < .06f && 1 - h.normal.y < .008f) { g.b.linearVelocity = g.b.angularVelocity = Vector3.zero; g.b.Sleep(); } }
                 g.meom = v.sqrMagnitude < .02f ? g.meom + H : 0; if (g.p1.y < teul.min.y - 1 || g.p1.y < g.swim.y - 5 || g.p1.x < teul.min.x || g.p1.x > teul.max.x || g.p1.z < teul.min.z || g.p1.z > teul.max.z) Dora(g);
             }
         }
     }
+    bool Moraenga(Vector3 p) { p -= mw; return moreae && p.y < .2f && (Mathf.Abs(p.x - .6f) < 4.35f && Mathf.Abs(p.z - 1.2f) < 3.15f || Mathf.Abs(p.x - 10.4f) < 3 && Mathf.Abs(p.z - 1.6f) < 3); }
     void Dora(Gong g)
     {
         // 돌아갈 자리까지 밖이면 끝없이 되돌림. 안쪽으로 당겨 둠
@@ -112,7 +114,8 @@ public class GongPan
     }
     // 남이 굴리는 것은 편지가 올 때마다 셈한 자리가 조금씩 옮겨짐. 그만큼(eot)은 눈에 안 띄게 서서히 지움
     public void Olgim(Gong g, Vector3 p) { var d = p - g.b.position; g.b.position = p; g.p0 += d; g.p1 += d; g.eot -= d; if (g.eot.sqrMagnitude > 2.6f) g.eot = Vector3.zero; }
-    public void Geurim() { float u = Mathf.Clamp01(nam / H), e = Mathf.Exp(-14 * Time.deltaTime); foreach (var g in gong) if (g.t) g.t.SetPositionAndRotation(Vector3.Lerp(g.p0, g.p1, u) + (g.eot *= e), Quaternion.Slerp(g.q0, g.q1, u)); }
+    public void Geurim() { float u = Mathf.Clamp01(nam / H), e = Mathf.Exp(-14 * Time.deltaTime); foreach (var g in gong) if (g.t) { if (g.rc != null) g.eotQ = Quaternion.Slerp(Quaternion.identity, g.eotQ, e); g.t.SetPositionAndRotation(Vector3.Lerp(g.p0, g.p1, u) + (g.eot *= e), g.eotQ * Quaternion.Slerp(g.q0, g.q1, u)); } }
+    public void OlgimQ(Gong g, Quaternion q) { g.eotQ = g.eotQ * g.b.rotation * Quaternion.Inverse(q); g.b.rotation = g.q0 = g.q1 = q; }
     // 그 자리까지 막힌 데가 없나
     public bool Teum(Vector3 a, Vector3 b) { var d = b - a; return !ps.Raycast(a, d.normalized, out var h, d.magnitude) || h.rigidbody; }
     public void Chiugi() { Matmap.on = false; gong.Clear(); sa.Clear(); if (s.IsValid() && s.isLoaded) SceneManager.UnloadSceneAsync(s); }

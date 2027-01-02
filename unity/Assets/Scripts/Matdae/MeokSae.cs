@@ -7,7 +7,7 @@ using UnityEngine;
 // 봉지 그림은 Resources/Dogam/새물건(blender/labels27.py)
 public partial class Meok
 {
-    public static readonly string[] SaeI = { "물풍선", "왕구슬", "본드 풍선", "와장창 라면", "보석 반지" }; public static System.Action<Vector3> teojim; public static System.Action<Vector3, Vector3, int> deonjim;      // 물풍선이 터진 자리. 동네에서는 옆 사람한테도 알림
+    public static readonly string[] SaeI = { "물풍선", "왕구슬", "본드 풍선", "와장창 라면", "보석 반지", "무선 조종차" }; public static System.Action<Vector3> teojim; public static System.Action<Vector3, Vector3, int> deonjim;      // 물풍선이 터진 자리. 동네에서는 옆 사람한테도 알림
     static readonly Color32[] Pung_ = { new Color32(226, 62, 70, 255), new Color32(58, 120, 214, 255), new Color32(250, 196, 48, 255), new Color32(70, 176, 98, 255), new Color32(238, 122, 172, 255) };
     static Material saeM; static Material SaeM { get { if (!saeM) { saeM = new Material(Paper); saeM.SetTexture("_BaseMap", Geurim.Get("Dogam/새물건")); saeM.SetFloat("_Smoothness", .22f); } return saeM; } }
 
@@ -22,6 +22,7 @@ public partial class Meok
             case 42: A(s.Ball, new Color32(56, 150, 190, 255), new Vector3(0, .0125f, 0), Vector3.one * .025f, .97f); A(s.Ball, new Color32(206, 72, 60, 255), new Vector3(.027f, .0085f, .006f), Vector3.one * .017f, .97f); A(s.Ball, new Color32(238, 200, 92, 255), new Vector3(.012f, .0085f, -.024f), Vector3.one * .017f, .97f); A(s.Ball, new Color32(92, 170, 96, 255), new Vector3(-.018f, .0085f, -.018f), Vector3.one * .017f, .97f); break;
             case 43: A(s.Rod, new Color32(240, 240, 236, 255), new Vector3(0, 0, .002f), new Vector3(.020f, .030f, .011f), .6f, Quaternion.Euler(90, 0, 0)); A(Pan_(0, 0, .5f, .25f, .019f, .050f), default, new Vector3(0, .0062f, .002f), Vector3.one, .6f, null, SaeM); A(s.Rod, new Color32(214, 48, 52, 255), new Vector3(0, 0, .038f), new Vector3(.011f, .006f, .011f), .5f, Quaternion.Euler(90, 0, 0)); A(s.Rod, new Color32(250, 214, 64, 255), new Vector3(.018f, 0, 0), new Vector3(.0042f, .038f, .0042f), .5f, Quaternion.Euler(90, 0, 0)); break;
             case 44: return saeMo44(out m);
+            case 46: { var r = RcMo.Make(); var w = r.transform.worldToLocalMatrix; foreach (var f in r.GetComponentsInChildren<MeshFilter>()) if (f.sharedMesh.name != "rcq") { ci.Add(new CombineInstance { mesh = f.sharedMesh, transform = w * f.transform.localToWorldMatrix }); ms.Add(s.rcxMat); } r.gameObject.SetActive(false); Object.Destroy(r.gameObject); break; }      // 안테나는 빼고. 넣으면 그림에서 차가 작아짐
             default: for (int i = 0; i < 18; i++) { float a = i / 18f * 6.2832f; A(s.Rod, new Color32(250, 210, 70, 255), new Vector3(Mathf.Cos(a) * .0105f, Mathf.Sin(a) * .0105f, 0), new Vector3(.0048f, .0021f, .0064f), .8f, Quaternion.Euler(0, 0, a * Mathf.Rad2Deg)); } A(s.Rod, new Color32(250, 210, 70, 255), new Vector3(0, .0135f, 0), new Vector3(.017f, .0022f, .017f), .8f); A(Boseok(), new Color32(222, 34, 74, 255), new Vector3(0, .0165f, 0), Vector3.one * .0125f, .97f); break;
         }
         // 같은 재질끼리 한 덩이로
@@ -36,7 +37,9 @@ public partial class Meok
     static Mesh saeMo44(out Material[] m) { var g = Ramyeon(0); saeMo[44] = (g, m = new[] { SaeM }); return g; }
     Transform Sae(int k) { var g = SaeMo(k, out var m); var gg = Object.Instantiate(g); var q = Prop(gg, null); q.GetComponent<MeshRenderer>().sharedMaterials = m; return q; }
 
-    IEnumerator Sae_(int k) => k switch { 41 => Mulpung(), 42 => Guseul(), 43 => Bond(), 44 => Ramen(), _ => BanjiSatang() };
+    // 동네 밖에서는 꺼내서 들여다보기만. 모는 것은 동네에서(Iyagi/DongRc.cs)
+    IEnumerator Gugyeong_(int k) { step = "구경"; var p = Sae(k); var w = p.GetComponent<MeshFilter>().sharedMesh.bounds.extents; yield return Out(p, C, Quaternion.Euler(-12, 30, 0), Vector3.zero); yield return For(3.2f, u => { var q = Quaternion.Euler(-12 + 10 * Mathf.Sin(u * 6), 30 + 150 * E(u), 0); Set(p, C, q); L(C + new Vector3(-Mathf.Min(.13f, w.x), -.02f, 0)); R(C + new Vector3(Mathf.Min(.13f, w.x), -.02f, 0)); }); }
+    IEnumerator Sae_(int k) => k switch { 41 => Mulpung(), 42 => Guseul(), 43 => Bond(), 44 => Ramen(), 46 => Gugyeong_(46), _ => BanjiSatang() };
 
     // ── 물풍선 ── 누르고 있으면 뒤로 젖히고, 떼면 던짐. 오래 누를수록 멀리. 걸어 다니면서 해도 됨
     IEnumerator Mulpung()

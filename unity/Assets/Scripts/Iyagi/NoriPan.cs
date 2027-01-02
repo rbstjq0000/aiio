@@ -29,6 +29,7 @@ public partial class Iyagi
             const string H = "우리 집", I = "PC방", J = "군것질"; void K(string jang, string sc, string cls, string name) => noriDa.Add(new Nori1 { jang = jang, sc = sc, jong = 1, cls = cls, img = "g_" + cls.ToLower(), name = name, ka = cls });
             K(F, "Oh", "Seutiker", "스티커 사진"); K(F, "Oh", "Japanki", "자판기"); K(F, "Super", "Cabinet", "방구차 대작전"); K(D, "Mun", "Mokma", "백 원 말타기"); K(D, "Mun", "Ppopgi", "종이 뽑기판"); K(C, "Gyo", "Punggeum", "풍금"); K(C, "Gyo", "Seonsaeng", "선생님 컴퓨터"); K(G, "Dan", "Gyedan", "용수철 계단"); K(G, "Dan", "Sodok", "소독차"); K(G, "Dan", "Jeonhwa", "공중전화");
             K(H, "Jip", "Heun", "흰머리 뽑기"); K(H, "Jip", "Jorip", "로보 조립"); K(H, "Jip", "Dungji", "병아리"); K(H, "Jip", "Byeol", "야광별 붙이기"); K(H, "Jip", "Ibul", "이불 집"); K(H, "Jip", "Nok", "라디오 녹음"); K(H, "Jip", "Jangrong", "장롱 스티커"); K(H, "Jip", "Seorap", "책상 서랍"); K(I, "Pc", "Mausu", "마우스 닦기"); K(I, "Pc", "Keomna", "컵라면");
+            noriDa.Add(new Nori1 { jang = G, name = Purse.Names[46], img = "", cls = "Rc", sc = "Un", ka = Purse.Names[46], jong = 1, mul = 46 });
             foreach (int k in new[] { 22, 13, 27, 28, 41, 42, 43 }) noriDa.Add(new Nori1 { jang = G, name = Purse.Names[k], img = "", cls = "Meok", sc = "Mun", ka = "", jong = 1, mul = k }); foreach (int k in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 18, 19, 44, 45 }) noriDa.Add(new Nori1 { jang = J, name = Purse.Names[k], img = "", cls = "Meok", sc = "Mun", ka = "", jong = 1, mul = k });
             return noriDa;
         }
@@ -51,6 +52,14 @@ public partial class Iyagi
 #endif
         global::Gongchaek.da = x.cls == "Gongchaek" && !pati;      // 파티 말고는 레벨이랑 상점까지 있는 긴 판
         if (x.cls == "Meok") yield return MeokN(x); else if (x.cls == "Heun") { yield return Go("Jip", -1.55f, -1.15f, 40); Jeonyeok(.9f); Come(new[] { "엄마", "0", "0", "90" }); yield return null; HeunJunbi(); yield return null; StartCoroutine(HeunBalge()); yield return Huinmeori(); }
+        else if (x.cls == "Rc")
+        {
+#if EOL
+            yield return RcN();
+#else
+            yield break;
+#endif
+        }
         else if (x.mul >= 0) { global::Jangnan.only = x.mul; yield return JangN(); global::Jangnan.only = -1; }
         else if (x.cls == "EolPan") { yield return Eol_("놀이터"); Set("이김", N("덕배술래")); }
         else if (x.cls is "EolSul" or "EolGyeong" or "EolGeori") { Geori_(); yield return Japgi_(x.cls == "EolSul" ? "술래잡기" : x.cls == "EolGyeong" ? "경도" : ""); if (x.cls == "EolGyeong") Set("등수", 0); }

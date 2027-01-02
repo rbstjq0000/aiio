@@ -68,10 +68,10 @@ public partial class Iyagi
         if (!MulBo_ || namYeogi == "" || (mulT -= dt) > 0) return; mulT = 1 / 28f; bool ban = (++mulB & 1) == 0; int na = Jeonseon.Na; bool cheot = true; foreach (var n in nam.Values) if (n.b && n.id < na) cheot = false;
         foreach (var o in gongDa)
         {
-            var m = o.m; o.jabT -= 1 / 28f; if (!ban && (o.deun || o.g == null || o != mol && o.g.V.sqrMagnitude < 9)) continue;      // 몰고 가는 공이랑 빠른 공만 두 배로 자주
+            var m = o.m; o.jabT -= 1 / 28f; if (m.k == Rc && o == rcO && o.g == null) { RcBonae(o); continue; } if (!ban && (o.deun || o.g == null || o != mol && o != rcO && o.g.V.sqrMagnitude < 9)) continue;      // 몰고 가는 공이랑 빠른 공만 두 배로 자주
             if (o.deun == me) { var t = me.transform; var p = t.InverseTransformPoint(o.t.position); var q = Quaternion.Inverse(t.rotation) * o.t.rotation; Jeonseon.Bonae(24, w => { w.Write(m.id); w.Write(m.beon); w.Write(true); w.Sseu(p); w.Sseu(q); }); continue; } if (o.deun || o.g == null || !o.g.b) continue;
-            if (m.jansu != na && o.jabT <= 0) { var j = NamB(m.jansu); float d = Ground(o.g.P - me.transform.position).magnitude; if (!j && cheot || d < .42f && o.g.V.magnitude > .15f && (!j || Ground(o.g.P - j.transform.position).magnitude > d + .3f)) { MulGajim(m); o.jabT = .7f; } } if (m.jansu != na) continue;
-            bool gan = o.g.meom < .25f; if (!gan && o.meotT > 2) continue; o.meotT = gan ? 0 : o.meotT + 1; var v = gan ? o.g.V : Vector3.zero; m.p = o.g.P; m.q = o.g.b.rotation; Jeonseon.Bonae(24, w => { w.Write(m.id); w.Write(m.beon); w.Write(false); w.Sseu(m.p); w.Sseu(m.q); w.Sseu(v); w.Write(o.g.hwi); w.Write(o.g.ddeu); });
+            if (m.jansu != na && o.jabT <= 0 && RcJu(m) < 0) { var j = NamB(m.jansu); float d = Ground(o.g.P - me.transform.position).magnitude; if (!j && cheot || d < .42f && o.g.V.magnitude > .15f && (!j || Ground(o.g.P - j.transform.position).magnitude > d + .3f)) { MulGajim(m); o.jabT = .7f; } } if (m.jansu != na) continue;
+            bool gan = o.g.meom < .25f; if (!gan && o.meotT > 2) continue; o.meotT = gan ? 0 : o.meotT + 1; if (o.g.rc != null) { RcBonae(o); continue; } var v = gan ? o.g.V : Vector3.zero; m.p = o.g.P; m.q = o.g.b.rotation; Jeonseon.Bonae(24, w => { w.Write(m.id); w.Write(m.beon); w.Write(false); w.Sseu(m.p); w.Sseu(m.q); w.Sseu(v); w.Write(o.g.hwi); w.Write(o.g.ddeu); });
         }
     }
     // 남이 든 것. 그 사람 화면에서 든 자리 그대로
