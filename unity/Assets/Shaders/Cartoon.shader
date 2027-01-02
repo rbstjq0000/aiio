@@ -32,6 +32,7 @@ Shader "Makcha/Cartoon"
         [HideInInspector] _UyuA ("", Vector) = (0,0,0,0)
         [HideInInspector] _UyuB ("", Vector) = (0,1,0,0)
         [HideInInspector] _UyuC ("", Vector) = (0,0,1,0)
+        [HideInInspector] _Sum ("", Vector) = (0,0,0,0)
         [HideInInspector] _BagA ("", Vector) = (0,0,0,0)
         [HideInInspector] _BagB ("", Vector) = (0,1,0,1.2)
         [Toggle(_CROWD)] _Crowd ("응원석", Float) = 0
@@ -64,7 +65,7 @@ Shader "Makcha/Cartoon"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShadeMap); TEXTURE2D(_FaceMap); SAMPLER(sampler_FaceMap); TEXTURE2D(_BlinkMap); TEXTURE2D(_PaintMap); TEXTURE2D(_OtM); TEXTURE2D(_OtP); SAMPLER(sampler_OtM);
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd, _Ga; float4 _Dari0, _Dari1, _DariD0, _DariD1, _DariN0, _DariN1, _MadiA0, _MadiA1, _MadiA2, _MadiA3, _MadiD0, _MadiD1, _MadiD2, _MadiD3, _MadiN0, _MadiN1, _MadiN2, _MadiN3, _Jeop; half4 _OtA, _OtB, _OtC, _OtH; float _OtHb; float4 _UyuA, _UyuB, _UyuC, _BagA, _BagB;      // 허벅지 둘(Otjarak): 엉덩이 자리랑 든 정도, 뻗은 쪽이랑 길이, 윗면이 보는 쪽이랑 사람 크기
+            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd, _Ga; float4 _Dari0, _Dari1, _DariD0, _DariD1, _DariN0, _DariN1, _MadiA0, _MadiA1, _MadiA2, _MadiA3, _MadiD0, _MadiD1, _MadiD2, _MadiD3, _MadiN0, _MadiN1, _MadiN2, _MadiN3, _Jeop; half4 _OtA, _OtB, _OtC, _OtH; float _OtHb; float4 _UyuA, _UyuB, _UyuC, _BagA, _BagB, _Sum;      // 허벅지 둘(Otjarak): 엉덩이 자리랑 든 정도, 뻗은 쪽이랑 길이, 윗면이 보는 쪽이랑 사람 크기
         CBUFFER_END
         // 온 장면에 같이 쓰는 것. ChJip이 넣음. _Wind 머리 한가운데랑 세기, _WindDir 바람 쪽이랑 시간. _Dark 곱하는 색이랑 정도, _Torch 손전등 자리랑 세기, _TorchDir 비추는 쪽이랑 좁은 정도
         float4 _Wind, _WindDir, _Dark, _Torch, _TorchDir; float _Flat, _OtKkeum;      // _Flat 흐린 날. 해 그늘 대신 위가 밝고 아래가 살짝 어둡게
@@ -149,11 +150,16 @@ Shader "Makcha/Cartoon"
             if (_BagA.w <= 0) return w; float3 q = w - _BagA.xyz; float h = dot(q, _BagB.xyz), r = length(q - _BagB.xyz * h), R = _BagA.w; if (h <= 0 || r > R * (_BagB.w < 0 ? 2 : 1.4) || h > R * 2.2) return w;
             float k = length(float2(r, h * _BagB.w)); return k > R ? _BagA.xyz + q * lerp(1, R / k, smoothstep(0, .012, h)) : w;
         }
+        // 꾸미기에서 딴 머리를 얹으면 제 머리는 안 그림(_Sum.x). _Sum.y는 제 머리띠나 안경. 옷 자리 그림에서 파랑이 머리, 하늘색이 그것들. 자리를 NaN으로 두면 그 세모는 통째로 버려짐
+        float3 Sumgi(float3 w, float2 uv)
+        {
+            if (_Sum.x + _Sum.y < .5) return w; half3 m = SAMPLE_TEXTURE2D_LOD(_OtM, sampler_OtM, uv, 0).rgb; if (m.r < .4 && m.b > .6 && (m.g > .5 ? _Sum.y > .5 : _Sum.x > .5)) w = asfloat(~0u).xxx; return w;
+        }
         float3 Seda(A i)
         {
             float3 w = TransformObjectToWorld(Where(i));
             #if !defined(_CROWD)
-            w = Nulleo(Mil(w, i.hem, i.jeop));
+            w = Sumgi(Nulleo(Mil(w, i.hem, i.jeop)), i.uv);
             #endif
             return w;
         }
@@ -161,7 +167,7 @@ Shader "Makcha/Cartoon"
         {
             float3 w = TransformObjectToWorld(Where(i)); n = TransformObjectToWorldNormal(i.n);
             #if !defined(_CROWD)
-            float3 p = Mil(w, i.hem, i.jeop); n = Gyeol(w, p, n, i.hem, i.jeop); w = Nulleo(p);
+            float3 p = Mil(w, i.hem, i.jeop); n = Gyeol(w, p, n, i.hem, i.jeop); w = Sumgi(Nulleo(p), i.uv);
             #endif
             return w;
         }
@@ -213,7 +219,7 @@ Shader "Makcha/Cartoon"
                 // 꾸미기(Moseup.cs). 옷 자리마다 고른 색으로. 깃이랑 단은 조금 어둡게
                 if (_OtA.a + _OtC.a + _OtH.a > .5)
                 {
-                    half3 m = SAMPLE_TEXTURE2D(_OtM, sampler_OtM, i.uv.xy).rgb, p = SAMPLE_TEXTURE2D(_OtP, sampler_OtM, i.uv.xy).rgb, gn = half3(.80, .74, .82); m = smoothstep(.35, .65, m); half ot = m.r, dan = m.r * m.g, ba = m.g * (1 - m.r), me = m.b * (1 - m.r);
+                    half3 m = SAMPLE_TEXTURE2D(_OtM, sampler_OtM, i.uv.xy).rgb, p = SAMPLE_TEXTURE2D(_OtP, sampler_OtM, i.uv.xy).rgb, gn = half3(.80, .74, .82); m = smoothstep(.35, .65, m); half ot = m.r, dan = m.r * m.g, ba = m.g * (1 - m.r) * (1 - m.b), me = m.b * (1 - m.r) * (1 - m.g);
                     half mu = _OtB.a > 2.5 ? p.b : _OtB.a > 1.5 ? p.g : _OtB.a > .5 ? p.r : 0; half3 a = lerp(_OtA.rgb, _OtB.rgb, smoothstep(.35, .65, mu) * (1 - dan)); a *= 1 - .22 * dan; ot *= _OtA.a; ba *= _OtC.a; half h = clamp(dot(lit, half3(.3, .59, .11)) / max(pow(_OtHb, 2.2), .004), .55, 2.2); half3 hs = _OtH.rgb * lerp(1, h, .55); me *= _OtH.a;
                     lit = lerp(lerp(lerp(lit, a, ot), _OtC.rgb, ba), hs, me); shade = lerp(lerp(lerp(shade, a * gn, ot), _OtC.rgb * gn, ba), hs * half3(.70, .64, .70), me);
                 }

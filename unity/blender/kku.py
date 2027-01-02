@@ -261,6 +261,90 @@ tti(m, [(-.014, .136, .078), (-.052, .146, .052), (-.070, .156, .006), (-.056, .
 m = Mo(); A, B = (.090, -.265, -.108), (-.070, .345, -.128); m.tube([lrp(A, B, i / 8) for i in range(9)], .0058, 'gal', 8); d = nrm(sub(B, A)); x = nrm(crs(d, (0, 0, 1))); O = add(B, d, .084); m.tube([add(add(O, x, .084 * sin(t)), d, .084 * cos(t)) for t in [i / 36 * TAU for i in range(37)]], .0036, 'eun', 7, closed=True)
 m.grid(lambda u, v: (lambda k: add(add(add(O, x, .083 * k * sin(u * TAU)), d, .083 * k * cos(u * TAU) - .030 * v * v), (0, -.02 * v * v, -1), .135 * v))((1 - v ** 2.4) ** .5 + .002), 30, 10, 'mang', True); m.kkeun(3); tti(m, [(-.090, .118, -.06), (-.076, .150, .010), (-.030, .098, .084), (.040, .010, .100), (.100, -.085, .070), (.122, -.120, .000), (.080, -.130, -.090)], .014, 'kka', lambda t: nrm((-.4 + t, .6 * (1 - t) ** 2, sin(min(1, t * 1.15) * pi) + .05)), .004); m.kkeun(1); na('잠자리채', m, 1)
 
+# ── 머리 모양 ── 얼굴이랑 따로 고름. 모양은 blender/kids.py랑 folk.py의 hairdo에서 옮긴 것 아홉에 새것 다섯. 여기만 블렌더 자리(x, y 뒤, z 위)로 적고 B()로 옮김
+# 닭벼슬은 2002년 미용실에서 제일 많이 찾던 머리(https://www.khan.co.kr/en/article/202606242021007), 앞머리만 남긴 것도 그해 축구 보고 따라 하던 것
+MK = 1.23; MH = (0, .006, .945 + .130 * MK); MR = tuple(x * MK for x in (.0985, .0965, .1125)); B = lambda p: (-p[0], p[2] - .925, .014 - p[1]); V3 = lambda *a: add((0, 0, 0), a)
+def ss(x, a, b): t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+tri = lambda x: abs((x % 1) * 2 - 1); G2 = lambda x, a, b: math.exp(-((x - a) / b) ** 2)
+a, b, da, db, f = two(512, 128); r = random.Random(11)
+for k, c, w in ((38, '#8c0000', 5), (70, Y_, 7)):      # 밝은 올이랑 어두운 올
+    for i in range(k):
+        x = (i + r.random() * .8) / k * 1536; y0 = (.10 + .22 * r.random()) * 384; y1 = (.80 + .2 * r.random()) * 384; P = [(x + 5 * sin(y / 60 + i), y) for y in range(int(y0), int(y1), 12)]; db.line(P, fill=c, width=w)
+        if c != Y_: da.line(P, fill='#8a756b', width=w + 2)
+put('gyeol', *f())
+a, b, da, db, f = two(256, 96, '#c9a28a', '#7f0000')
+for i in range(900): x, y = r.random() * 768, r.random() * 288; db.ellipse((x - 2, y - 2, x + 2, y + 2), fill='#980000')
+put('ppak', *f())
+def mk(fr, sd, bk, sa=1.24, a0=.86, a1=1.00, b0=1.44, b1=1.66):
+    def e(a): b = abs(a); k = ss(b, a0, a1); j = ss(b, b0, b1); return (fr(a) * (1 - k) + sd(b) * k) * (1 - j) + bk(a) * j
+    return e
+def gong_(d, o, R=MR): return tuple(MH[i] + d[i] * (R[i] + o) for i in range(3))
+def jari(a, th, o=0, R=MR): return gong_((sin(a) * sin(th), -cos(a) * sin(th), cos(th)), o, R)
+puff = lambda a, th: .010 + .011 * G2(th, 1.05, .5)
+def bowl(m, edge, pf=puff, k=(1, 1, 1), reg='gyeol', nu=144, nv=13, thick=.010):      # 바가지처럼 씌운 머리. 끝은 안으로 접어 넣음
+    R = tuple(x * y for x, y in zip(MR, k))
+    def f(u, v):
+        a = (u - .5) * TAU; j = round(v * (nv + 2)); q = min(1, j / nv); q = q ** .9; i = 0
+        if j > nv: q, i = (1, thick) if j == nv + 1 else (.90, thick + .002)
+        th = max(.004, q * edge(a)); return B(jari(a, th, pf(a, th) * ss(th, 0, .5) - .006 * ss(q, .93, 1) - i, R))
+    m.grid(f, nu, nv + 2, reg, True, uv=lambda u, v: (u, 1 - min(1, v * (nv + 2) / nv) ** .9))
+def tb(m, P, r, n=10, seg=5, reg='t', flat=1, piv=(0, 0, 0)): m.tube([sub(B(p), piv) for p in P], r, reg, n, flat, seg)
+def al_(m, p, r, reg, piv=(0, 0, 0), nu=12, nv=8): m.gong(sub(B(p), piv), r, reg, nu, nv)
+def meori(n, m, kk=None, piv=None):
+    na('머리_' + n, m)
+    if kk: na('꼬리_' + n, kk, 0, (*piv, 0, 1, 0))
+
+m = Mo(); bowl(m, lambda a: (lambda b: (lambda k, q: ((1.36 + .15 * tri(a * 2.75 + .30) ** .85 + .03 * sin(a * 4)) * (1 - k) + (1.93 - 1.5 * abs(b - 1.24)) * k) * (1 - q) + (1.90 + .08 * tri(a * 2.3 + .2)) * q)(ss(b, .86, 1.0), ss(b, 1.44, 1.66)))(abs(a)), nu=200)
+top = (0, .006, MH[2] + MR[2] + .008); k = Mo(); pv = B(top)
+for P, w in (([(0, 0, 0), (.004, -.002, .018), (.018, -.004, .034), (.034, -.004, .040)], .0052), ([(0, 0, 0), (-.006, 0, .014), (-.020, 0, .024)], .0045)): tb(k, [add(top, q) for q in P], lambda t, w=w: w * (1 - t * .75), 7, 4, piv=pv)
+meori('더벅', m, k, pv)
+m = Mo(); bowl(m, mk(lambda a: 1.38 + .018 * tri(a * 5.1), lambda b: 1.60 - .12 * abs(b - 1.24), lambda a: 1.72 + .015 * tri(a * 4), a0=.90, a1=1.06), lambda a, th: .012 + .015 * G2(th, 1.15, .45), (1.02, 1.02, 1)); meori('바가지', m)
+m = Mo(); bowl(m, mk(lambda a: 1.16 + .16 * ss(a, -.75, .35) + .02 * sin(a * 13), lambda b: 1.74 - .9 * abs(b - 1.24), lambda a: 1.98 + .03 * tri(a * 2.1)), lambda a, th: .009 + .010 * G2(th, .95, .5) + .004 * ss(a, -.6, -.2) * G2(th, .75, .4)); meori('가르마', m)
+m = Mo(); bowl(m, mk(lambda a: 1.10 + .05 * cos(a * 2.4) + .02 * tri(a * 6), lambda b: 1.42 + .26 * G2(b, 1.30, .14), lambda a: 1.70 + .02 * tri(a * 5)), lambda a, th: .0055 + .012 * (1 - ss(th, .55, 1.0)) + .005 * G2(abs(a), pi, 1.3) * G2(th, .8, .5), (1.05, 1.02, 1.0), nv=26); meori('스포츠', m)
+DE = lambda a: (lambda b: (lambda k, q: ((1.13 + .05 * cos(b * 2.4) + .012 * sin(a * 23)) * (1 - k) + (1.36 + .34 * G2(b, 1.32, .13)) * k) * (1 - q) + (1.80 + .02 * sin(a * 19)) * q)(ss(b, .80, 1.02), ss(b, 1.46, 1.86)))(abs(a))      # 덕배 머리 끝선
+m = Mo(); bowl(m, DE, lambda a, th: .0058, (1.03, 1.03, 1.01), 'ppak', nv=26, thick=.007); meori('빡빡', m)
+def ppul(m, a, th, L, w, gi, n=9):      # 젤로 세운 한 가닥. gi는 쏠리는 쪽
+    d = (sin(a) * sin(th), -cos(a) * sin(th), cos(th)); o = gong_(d, 0); u = nrm(add(add(d, gi), (0, 0, .25))); tb(m, [add(o, d, -.012), add(o, u, L * .5), add(o, nrm(add(u, (0, -.22, 0))), L)], lambda t: w * (1 - t) ** .75 + .0012, n, 4)
+m = Mo(); bowl(m, mk(lambda a: 1.06 + .09 * tri(a * 3.2), lambda b: 1.60 - .8 * abs(b - 1.24), lambda a: 1.80 + .04 * tri(a * 3)), lambda a, th: .006 + .007 * G2(th, .6, .5))
+for j, (c, th, L) in enumerate(((1, .02, .056), (6, .33, .056), (10, .66, .050), (11, .97, .040))):
+    for i in range(c): ppul(m, (i + .5 * (j % 2)) / c * TAU, th - (.10 if j == 3 else 0), L * (1.05 + .2 * sin(i * 7 + j)), .0205, (0, -.25, .45))
+meori('삐죽', m)
+m = Mo(); bowl(m, mk(lambda a: 1.08 + .04 * tri(a * 3.2), lambda b: 1.46 + .22 * G2(b, 1.30, .14), lambda a: 1.74 + .03 * tri(a * 4)), lambda a, th: .0060 + .006 * (1 - ss(th, .3, .8)), (1.04, 1.03, 1.01), nv=26)
+for i in range(11):      # 앞이마에서 뒤통수까지 가운데로 모아 세운 볏
+    q = i / 10; th = 1.02 - q * 2.15; a, t = (0, th) if th > 0 else (pi, -th); L = .060 * (1 - .42 * abs(q - .30) / .70) * (1 + .10 * sin(i * 2.3)); d = (0, -sin(th), cos(th)); ppul(m, a, max(.01, t), L, .0215, (0, .10, 0), 9)
+    for s in (-1, 1): e = nrm(add(d, (s * .24, 0, 0))); o = gong_(e, 0); u = nrm(add(d, (-s * .18, .10, .1))); tb(m, [add(o, e, -.010), add(o, u, L * .42), add(o, u, L * .80)], lambda t: .0195 * (1 - t) ** .75 + .001, 8, 3)
+meori('닭벼슬', m)
+m = Mo(); bowl(m, DE, lambda a, th: .0048, (1.03, 1.03, 1.01), 'ppak', nv=26, thick=.006)
+def ap(u, v): w = u * TAU; q = min(1, v * 1.12); rr = q; x = sin(w) * rr; y = cos(w) * rr; y = y if y < 0 else y * .62; h = .024 * (1 - q ** 3.2) + .001; return B(jari(.98 * x, 1.02 + .44 * y * (1 - .25 * abs(x)) , h if v < .9 else -.006))
+m.grid(ap, 40, 10, 'gyeol', True, uv=lambda u, v: (u * .35, 1 - v)); meori('앞머리만', m)
+m = Mo(); ED = mk(lambda a: 1.16, lambda b: 1.72 - .3 * abs(b - 1.24), lambda a: 1.98); bowl(m, ED, lambda a, th: .012, nu=72, nv=8, reg='t'); r = random.Random(4); g = pi * (3 - math.sqrt(5)); c = 0
+for i in range(150):
+    th = math.acos(1 - 2 * (i + .5) / 150); a = (i * g + pi) % TAU - pi
+    if th > ED(a) - .02: continue
+    rr = .0245 + .005 * r.random(); al_(m, jari(a, th, .017 + .006 * r.random()), (rr, rr, rr), 't' if c % 4 else 'td', nu=10, nv=7); c += 1
+meori('뽀글', m)
+m = Mo(); bowl(m, mk(lambda a: 1.32 + .03 * tri(a * 3.1 + .3) - .05 * cos(a), lambda b: 2.18 + .10 * ss(b, 1.0, 1.3), lambda a: 2.26 + .02 * tri(a * 3), a0=.98, a1=1.08), lambda a, th: .010 + .012 * G2(th, 1.05, .5) + .034 * ss(th, 1.5, 2.2), (1.03, 1.04, 1), nv=18); meori('단발', m)
+GA = (lambda a: 1.30 + .035 * cos(a * 2) + .02 * tri(a * 4.2), lambda b: 1.70 - .3 * abs(b - 1.24), lambda a: 2.14 + .02 * cos(a * 5)); GP = lambda a, th: .007 + .007 * G2(th, 1.05, .5) - .004 * G2(abs(a), pi, .10)
+m = Mo(); bowl(m, mk(*GA), GP); k = Mo(); pv = B((0, .034, MH[2]))
+for s in (-1, 1):
+    b = (s * .118 * MK, .030, .945 + .125 * MK); tb(k, [b] + [add(b, (s * x, y, z)) for x, y, z in ((.040, .012, .006), (.066, .016, -.040), (.062, .010, -.100), (.046, .002, -.150))], lambda t: .017 + .017 * sin(min(1, t * 1.15) * pi) ** .8 - .012 * ss(t, .75, 1), 16, 6, piv=pv)
+    for j in (-1, 1): al_(k, add(b, (s * .016, .010 + j * .016, .016)), (.0125,) * 3, 'ppal' if j > 0 else 'hin', pv)
+meori('양갈래', m, k, pv)
+m = Mo(); bowl(m, mk(*GA), GP); k = Mo()
+for s in (-1, 1):      # 세 가닥으로 땋은 것. 가닥이 번갈아 겹침
+    b = (s * .104 * MK, .046, .945 + .082 * MK); pt = lambda t: add(b, (s * (.030 * sin(min(1, t * 1.6) * pi / 2) - .004 * t), -.030 * t, -.006 - .168 * t))
+    for i in range(9):
+        t = i / 8 * .86; w = .0205 - .0060 * t; c = pt(t); x = (1 if i % 2 else -1) * .0085; al_(k, add(c, (x, 0, 0)), (w, w * .95, w * .92), 't', pv, 12, 8)
+    al_(k, pt(.94), (.0150, .0090, .0150), 'ppal', pv); tb(k, [pt(.95), pt(1.06), add(pt(1.16), (s * .003, 0, 0))], lambda t: .0145 * (1 - t) ** .5 + .001, 9, 3, piv=pv)
+meori('땋은', m, k, pv)
+m = Mo(); bowl(m, mk(lambda a: 1.02 + .34 * ss(abs(a), .02, .55) + .02 * tri(a * 3), lambda b: 1.62 - .4 * abs(b - 1.24), lambda a: 1.86 + .02 * cos(a * 5)), lambda a, th: .006 + .008 * G2(th, 1.0, .5)); k = Mo(); b = (0, .124, .945 + .175 * MK); pv = B(b)
+tb(k, [b] + [add(b, q) for q in ((0, .036, .012), (.004, .062, -.030), (0, .066, -.092), (-.004, .052, -.150), (0, .040, -.186))], lambda t: .018 + .021 * sin(min(1, t * 1.1) * pi) ** .8 - .015 * ss(t, .72, 1), 18, 6, piv=pv)
+k.tube([sub(B(add(b, (.0235 * cos(i / 20 * TAU), .012, .003 + .0235 * sin(i / 20 * TAU)))), pv) for i in range(21)], .0062, 'ppal', 8, closed=True); meori('묶은', m, k, pv)
+m = Mo(); bowl(m, mk(lambda a: 1.34 + .06 * tri(a * 3.4 + .2), lambda b: 1.90 - .5 * abs(b - 1.24), lambda a: 2.12 + .05 * tri(a * 2.6))); k = Mo(); t0 = (0, -.004, MH[2] + MR[2] + .012); pv = B(t0)
+for i in range(7): a = i / 7 * TAU; o = (sin(a), -cos(a), 0); tb(k, [t0, add(add(t0, o, .010), (0, 0, .030)), add(add(t0, o, .034), (0, 0, .052)), add(add(t0, o, .056), (0, 0, .040))], lambda t: .0115 * (1 - t) ** .7 + .001, 9, 4, piv=pv)
+for s in (-1, 1): al_(k, add(t0, (s * .014, -.008, .008)), (.0120,) * 3, 'no', pv)
+meori('사과', m, k, pv)
+
 # 몸통 둘레는 blender/kku_mom.py가 재 둔 것
 # ── 쓰기 ── 이름 수, 그다음 하나씩: 이름(글자 수, utf8), 뼈, 눌림 여섯, 꼭짓점 수, 세모 수, 자리 결 그림자리, 번호
 with open(OUT + 'kku.bytes', 'wb') as f:

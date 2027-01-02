@@ -82,8 +82,9 @@
 - **떼 놀이 둘째 묶음**: 숨바꼭질이랑 이어달리기는 `Iyagi/DongTte2.cs`, 오징어는 `Iyagi/DongOj.cs`. 오징어는 저마다 제 몸만 셈하고, 밀기랑 당기기는 편지 56으로 맞은 사람한테 바로 감. 금이랑 자리는 `Ttwi/OjRule.cs` 것
 - **남의 놀이 구경**: `DongGugyeong.cs`. 놀이마다 `IGugyeong`만 채움(편지 55로 판에 놓인 것 자리만 보냄). E로 앉아서 봄
 - **꾸미기**(사용자: "외형 커마, 옷 바지는 멀티용", "커스터마이징 하는데가 없던데", "다양하게좀 짜줘 개성있는거도 좀 넣고"): 첫 화면 차림표의 꾸미기, 동네에서는 Esc → 꾸미기. 한 번도 안 꾸며 봤으면 동네 들어가기 전에 먼저 뜸. 무엇을 입었나는 `Iyagi/Moseup.cs`(글 한 줄이라 그대로 편지로 감), 고르는 화면은 `KkumiPan.cs`(입힌 모습을 조그맣게 찍은 카드), 모자랑 안경이랑 가방이랑 망토랑 얼굴 낙서는 `Kku.cs`(표 `Moja`, `Angyeong`, `Deung`, `Nakseo`)
-  - 모형이랑 그림은 블렌더 없이 `python -X utf8 blender/kku.py`(unity 폴더에서, 몇 초)가 `Resources/Kku`에 씀. 끈이랑 가방은 몸마다 둘레가 달라서 `blender/kku_mom.py`로 잰 것에 맞춰 붙음(`kkeun(1)` 감기는 끈, 2 가슴에 얹힘, 3 등에 얹힘). 사람을 다시 구웠으면 이것도 다시 잴 것. 새것을 더하면 열 명 다 입혀서 볼 것: 시험 `-cover -jeong "Iyagi.kkumiS=1;Iyagi.kkumiDa=1"`이면 사진 일곱 장
+  - 모형이랑 그림은 블렌더 없이 `python -X utf8 blender/kku.py`(unity 폴더에서, 몇 초)가 `Resources/Kku`에 씀. 끈이랑 가방은 몸마다 둘레가 달라서 `blender/kku_mom.py`로 잰 것에 맞춰 붙음(`kkeun(1)` 감기는 끈, 2 가슴에 얹힘, 3 등에 얹힘). 사람을 다시 구웠으면 이것도 다시 잴 것. 새것을 더하면 열 명 다 입혀서 볼 것: 시험 `-cover -jeong "Iyagi.kkumiS=1;Iyagi.kkumiDa=1"`이면 사진 열한 장
   - 모자 속 머리는 셰이더가 누름(`Bagaji`). 높이 몫이 음수면 하나로 묶은 머리까지 누름. 옷 자리 그림은 `blender/ot_mask.py`(무늬 둘째 묶음은 `MU2=1`, `이름_P2.png`)
+  - 머리 모양은 얼굴이랑 따로 고름: 표 `Kku.Meori`, 모형은 `kku.py`의 `머리_이름`이랑 흔들리는 `꼬리_이름`. 딴 머리를 얹으면 그 애 제 머리는 셰이더가 안 그림(`_Sum`, 옷 자리 그림에서 파랑이 머리, 하늘색이 보라 머리띠랑 현우 안경). 사람을 다시 구웠으면 `ot_mask.py`도 다시. 진짜 마우스랑 자판으로 다 눌러 보기는 시험 `-cover -wait 30 -jeong "Iyagi.kkumiS=1;Iyagi.kkumiMa=1"`. 망토는 몸 가운데보다 앞으로, 어깨보다 위로 못 가게 막아 둠(`Mangto.Deungjjok`)
   - 화면 훑기는 `Iyagi.kkumiS=1`(`kkumiK=칸 번호`), 동네에서 갈아입고 친구가 보기는 두 창으로 `dongS=kkumi`. 정해 준 차림은 `Moseup.sihP=글`, 아무거나는 `Moseup.amu=1`
 - **1인칭 팔**(사용자: "팔만 길어지니까 비율이 이상한거같은데"): 팔 길이는 `Son.Jjal`로 못 박고, 모자란 만큼 화면이 손 쪽으로 숙여짐(`Son.sukim`, `DdakCam.fp1`). 그래도 소매가 길면 눈을 높이고 어깨(`Duel.Arm`)를 낮출 것(손가락 축구가 그렇게 함)
 - **문제를 고치기 전에 남들이 어떻게 풀었는지 검색부터**(2027-01-01 사용자: "검색도하고 해결법도 항상 참조하라니까")

@@ -1,5 +1,5 @@
 # 꾸미기용 옷 자리 그림. 모델은 그대로 두고, 어디가 윗옷이고 바지고 머리인지만 색으로 구움. Art/이름_ot/ 에 M(자리), P(무늬)
-#   M: 빨강 윗옷, 노랑 깃이랑 단, 보라 소매, 초록 바지, 파랑 머리. 나머지는 까망
+#   M: 빨강 윗옷, 노랑 깃이랑 단, 보라 소매, 초록 바지, 파랑 머리, 하늘색 보라 머리띠랑 현우 안경(딴 것을 얹으면 감추려고). 나머지는 까망
 #   P: 빨강 가로줄, 초록 가슴에 굵은 줄 하나, 파랑 가슴에 별
 #   Q(MU2=1을 앞에 붙이면 이것만): 빨강 체크, 초록 땡땡이, 파랑 가슴에 번호 7. 줄이면 이름_P2
 # 뽑기: ./run.sh ot_mask.py boy deok hyun eun bora dong soon min yun chul  다음에 python -X utf8 ot_mask.py 줄이기
@@ -57,7 +57,7 @@ who2 = 'tee'
 
 def toon2(name, c, sh=None, pat=None, **kw):
     global who2
-    k = CODE.get(name, K0); kw.pop('face', None)
+    k = '#00ffff' if (who, name) in (('bora', 'band'), ('hyun', 'frame')) else CODE.get(name, K0); kw.pop('face', None)
     if name in ('tee', 'hood'): who2 = 'tee'; return real(name, k, K0, munui)
     if name == 'chest': who2 = 'tee'; return real(name, k, K0, chest)
     if name in ('slv', 'navy'): who2 = 'slv'; return real(name, k, K0, munui)
