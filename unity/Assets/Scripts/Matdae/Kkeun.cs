@@ -65,7 +65,7 @@ public class Kkeun : Noli
         foreach (var q in prize) { q.t.localPosition = Vector3.Lerp(q.t.localPosition, q.to, 1 - Mathf.Exp(-12 * dt)); q.t.localRotation = Quaternion.Slerp(q.t.localRotation, Quaternion.identity, 1 - Mathf.Exp(-12 * dt)); }
     }
     void Gum(float dt) { if (!gum) { gum = gameObject.AddComponent<AudioSource>(); gum.clip = Sfx.Clip("stretch"); gum.loop = true; gum.spatialBlend = 0; gum.volume = 0; } var e = s[0]; float r = Mathf.Clamp01(e.rule.Ratio), v = r > .12f && e.at == Do.Pull ? .10f + .42f * r * r : 0; gum.volume = Mathf.MoveTowards(gum.volume, v, dt * 6); gum.pitch = Mathf.Lerp(.65f, 1.9f, r); if (gum.volume > 0 && !gum.isPlaying) gum.Play(); else if (gum.volume <= 0 && gum.isPlaying) gum.Stop(); }
-    IEnumerator Freeze(float sec, float slow = .04f) { pace = slow; yield return new RealWait(sec); pace = 1; }
+    float eolT; IEnumerator Freeze(float sec, float slow = .04f) { pace = slow; eolT = Real.Now + sec; yield return new RealWait(sec); pace = 1; }
 
     // ── 손 ──
     public const float Lo = .25f, Hi = 1.6f;
@@ -80,7 +80,7 @@ public class Kkeun : Noli
     }
     void Read(Side_ e, float dt)
     {
-        e.was = e.grip; Vector2 a; if (e.w == 0) { a = Pad.Stroke(); e.grip = Held; if (Pad.Tap) e.wind = true; } else { var mv = Vector2.zero; bool pr = false; float wh = 0; brainFor = 1; e.late = Mathf.Lerp(.85f, 0, Now); Brain(Mathf.Lerp(.15f, .95f, Now), 0, ref mv, ref pr, ref wh); brainFor = 0; a = mv * .0004f * (dt * 60); e.grip = pr; }
+        e.was = e.grip; Vector2 a; if (e.w == 0) { a = Pad.Stroke(); e.grip = Held; if (Pad.Tap && e.at == Do.Pull) e.wind = true; } else { var mv = Vector2.zero; bool pr = false; float wh = 0; brainFor = 1; e.late = Mathf.Lerp(.85f, 0, Now); Brain(Mathf.Lerp(.15f, .95f, Now), 0, ref mv, ref pr, ref wh); brainFor = 0; a = mv * .0004f * (dt * 60); e.grip = pr; }
         if (e.w == 0) { Axes(); a /= .0004f; e.move = ax * a.x + ay * a.y; } else e.move = Turned(a); e.trail.Enqueue((Time.time, e.move)); while (e.trail.Count > 0 && Time.time - e.trail.Peek().t > .06f) e.trail.Dequeue(); var u = Vector2.zero; float w = 0; foreach (var q in e.trail) if (Time.time - q.t < .026f) { u += q.d; w += dt; } e.sp = u / Mathf.Max(w, .012f); e.jam -= dt; e.t += dt;
     }
     void To(Side_ e, Do at) { e.at = at; e.t = 0; e.deep = e.swing = 0; e.jerked = false; if (at == Do.Ready) e.rule.Ready(); if (e.w == 0) Tip(); }
@@ -172,7 +172,7 @@ public class Kkeun : Noli
         phase = "기다림"; round++; live = true; took = -1; items.Clear(); it = null; duoWas = false; foreach (var e in s) { e.rule.items.Clear(); if (e.rule.held != null) e.rule.Free(); e.plan = false; if (e.at != Do.Ready) To(e, Do.Ready); } Tip(); float wait = Random.Range(.4f, 1.3f); for (float x = 0; x < wait || s[0].lick > 0; x += Time.deltaTime) { Tick(); yield return null; }
         int kind = round > 2 && Random.value < .20f ? Wad : Random.value < .6f ? 0 : Random.Range(1, Wad); it = new KkeunRule.Item { kind = kind, p = new Vector3(.20f, .20f, -.10f), state = 2 }; var goal = new Vector3(Random.Range(-.035f, .035f), 0, Random.Range(-.075f, .055f)); const float T = .42f; it.v = (goal * .9f - it.p) / T + Vector3.up * .5f * KkeunRule.Grav * T; items.Add(it); foreach (var e in s) e.rule.items.Add(it); landed = -1; see = pool[kind]; see.gameObject.SetActive(true); see.localRotation = Random.rotation; Snd("hwik", .22f, 1.3f);
         phase = kind == Wad ? "휴지" : "낚기"; string was = ""; float t = 0; bool kko = kind != Wad; for (; took < 0 && it.state != 4 && t < (kind == Wad && it.state != 1 && it.state != 5 ? 3.0f : 14); t += Time.deltaTime) { Tick(); var q = duoWas ? "줄다리기" : it.state == 5 ? "받기" : kind == Wad ? "휴지" : "낚기"; if (q != was) { was = q; phase = q; } if (!kko && t > .9f && it.state != 1 && it.state != 5) { kko = true; Malhae(1, "꼬심"); } yield return null; }
-        pace = 1; live = false; talk.Hint(); if (took >= 0)
+        while (Real.Now < eolT) yield return null; pace = 1; live = false; talk.Hint(); if (took >= 0)
         {
             int w = took; it.state = 3; foreach (var e in s) e.rule.Free(); var o = Instantiate(see.gameObject, stage).transform; o.localPosition = see.localPosition; o.localRotation = see.localRotation; see.gameObject.SetActive(false); if (kind == Wad) { score[w] = Mathf.Max(0, score[w] - 1); Destroy(o.gameObject, .9f); Snd("aww", .5f); him.Face(w == 0 ? 2 : 4); }
             else { int n = score[w]++; prize.Add((o, new Vector3((w == 0 ? -1 : 1) * .150f, 0, (w == 0 ? 1 : -1) * (.215f - n * .036f)))); Snd(w == 0 ? "ting" : "aww", w == 0 ? .6f : .35f, 1.1f); him.Face(w == 0 ? 4 : 2); } hud.Big($"{score[0]} 대 {score[1]}", .8f, (kind == Wad) == (w == 1) ? Gold : Pale); if (score[w] < Goal) Ttam(w, kind); Count(); last = $"{(w == 0 ? "나" : "덕배")} {Name_[kind]} {score[0]}:{score[1]} {t:0.0}초 [{s[w].feel}]";

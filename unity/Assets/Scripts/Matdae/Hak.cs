@@ -8,7 +8,7 @@ using UnityEngine;
 // 규칙은 HakRule. 판(stage)은 책상 윗면 한가운데라 사람 발은 y가 책상 높이만큼 아래임
 public partial class Hak : Duel, ISiheom
 {
-    public Material printMat, backMat; public Transform chair0, chair1; public HakRule rule; readonly Dictionary<int, Paper> paper = new Dictionary<int, Paper>(); Ring ring; readonly List<Paper>[] won = { new List<Paper>(), new List<Paper>() }; readonly List<GameObject> props = new List<GameObject>(); public int sneaks; [HideInInspector] public Vector2 aim; [HideInInspector] public float draw, gak; [HideInInspector] public bool held; int games; float skill = 0; [HideInInspector] public string last = ""; Vector3 c0;
+    public Material printMat, backMat; public Transform chair0, chair1; public HakRule rule; readonly Dictionary<int, Paper> paper = new Dictionary<int, Paper>(); Ring ring; readonly List<Paper>[] won = { new List<Paper>(), new List<Paper>() }; readonly List<GameObject> props = new List<GameObject>(); public int sneaks; [HideInInspector] public Vector2 aim; [HideInInspector] public float draw, gak; [HideInInspector] public bool held; int games; static float skill = 0; [HideInInspector] public string last = ""; Vector3 c0;
 
     protected override string[] Hello => new[] { "야, 나 은박 세 장 생겼다. 학종이 할래?", "야, 쉬는 시간 끝나기 전에 학종이 한 판 하자." }; protected override string[] Again => new[] { "너 학종이 아직 남았지? 앉아 봐.", "나 가방에 학종이 더 있다. 또 하자." };
     protected override Vector3? Via(Vector3 from) => new Vector3(-stand, 0, -.62f);
@@ -117,7 +117,7 @@ public partial class Hak : Duel, ISiheom
             me.See(W(Vector3.zero)); if (nam != null) { nam.Son(at, gak, held ? draw : 0, dt); Son2(0, at, held ? draw : 0); me.Go(held ? Lift : Eager, 3.4f, .8f); float na = Jehan - t; hud.Tag(na < 6 && na > 0 ? $"{Mathf.CeilToInt(na)}" : ""); if (na < 0) { aim2 = at; draw = 1; break; } } else awayT -= dt; if (awayT < 0) { away = !away; awayT = away ? Random.Range(1.4f, 2.4f) : Random.Range(3, 5.5f); if (away) { him.See(W(new Vector3(.9f, .5f, 1.8f))); if (Random.value < .6f) Malhae(1, "딴데봄"); } }
             if (!away) him.See(W(new Vector3(aim.x, .02f, aim.y))); if (Pad.Sneak && !held && t > .3f) { yeo = null; son.Hide(); left.Hide(); talk.Hint(); hud.Tag(); if (nam != null) yield return NamPuff(); else yield return Puff(0, !away); yield break; } if (held) aim2 = at; yield return null;
         }
-        talk.Hint(); hud.Tag(); held = false; aim = aim2; yield return Chigi(0, Mathf.Lerp(.55f, 1, draw));
+        talk.Hint(); hud.Tag(); held = false; aim = aim2; yield return Chigi(0, 1);      /* 톡 눌러도 한 번 짝. 떨리던 종이는 넘어감 */
     }
     float come, flapT; Vector2 aim2;
     // 손끝을 바람 나갈 쪽으로 뻗고 마주 봄

@@ -140,6 +140,7 @@ public class Jiok : Ddwi
     // 눈 감은 술래. 두 손을 앞으로 뻗고 더듬더듬. 외칠 땐 손을 입에 모음
     void Blind(Kid k, float dt) { var r = Of(k); k.f.look = null; k.a.Face(r.grab >= 0 ? 5 : 1); var f = k.m.Fore; var n = new Vector2(f.y, -f.x); float s = Mathf.Sin(Time.time * 2.3f) * .09f, c = Mathf.Sin(Time.time * 1.7f + 1) * .09f, y = r.y; bool m = cry >= 0, w = r.stun > .6f && !m; Vector3 P(float z, float x, float h) => W(new Vector3(k.m.p.x + f.x * z + n.x * x, h + y, k.m.p.y + f.y * z + n.y * x)); k.a.reach = m ? P(.15f, .07f, .96f) : w ? P(.12f, .06f, 1.02f) : P(.40f, .13f + s, .86f + c); k.a.reach2 = m ? P(.15f, -.07f, .96f) : w ? P(.12f, -.06f, 1.02f) : P(.40f, -.13f + c, .84f + s); k.a.reachW = k.a.reachW2 = Mathf.MoveTowards(k.a.reachW, 1, dt * 5); }
 
+    protected override bool OreunDwi => false;
     void Mine(float dt)
     {
         var r = Of(My); var go = My.want; if (it == My) { My.want = Keys(2.0f); var d = My.want.sqrMagnitude > .1f ? My.want : Front; if (MouseHit) Cry(My); else if (Down(Key.Space)) Grab(My, d); return; }

@@ -24,9 +24,10 @@ public abstract partial class Pan
     public virtual void Once() { } public void Quit() => End(false);      // 이야기에서 남이 한 판만 할 때. 목숨 하나, 시간 짧게
     public void Play() { mode = Mode.Play; Clean(); Reset(); }
     void Clean() { score = 0; record = won = false; shake = 0; note = 0; tune = 0; }
+    protected float dts = .016f;      // 이번 장 길이. 컴퓨터가 뜸 들이는 것도 이걸로 잼
     public void Step(float dt, In i)
     {
-        dt = Mathf.Min(dt, .04f); t += dt; shake = Mathf.Max(0, shake - dt); if (mode == Mode.Over) return; if (mode == Mode.Demo) i = Auto(); Run(dt, i);
+        dt = Mathf.Min(dt, .04f); dts = dt; t += dt; shake = Mathf.Max(0, shake - dt); if (mode == Mode.Over) return; if (mode == Mode.Demo) i = Auto(); Run(dt, i);
         if (mode == Mode.Play && Tune != null && (tune -= dt) < 0) { tune += Beat; int n = Tune[note++ % Tune.Length]; if (n > 0) { float hz = 440 * Mathf.Pow(2, (n - 69) / 12f); bip(hz, hz, .10f, .055f); if (note % 4 == 1 && Low == null) bip(hz / 4, hz / 4, .09f, .09f); } if (Low != null && (n = Low[(note - 1) % Low.Length]) > 0) { float hz = 440 * Mathf.Pow(2, (n - 69) / 12f); bip(hz, hz, .11f, .075f); } }
     }
     protected void End(bool win) { if (mode == Mode.Demo) { Reset(); return; } mode = Mode.Over; won = win; if (score > best) { best = score; record = true; } if (win) bip(520, 1040, .4f, .3f); else bip(400, 90, .6f, .3f); feel(win ? "이김" : "끝"); }

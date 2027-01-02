@@ -11,7 +11,7 @@ public abstract class Ddwi : Tte
     protected readonly Legs[] leg = new Legs[12]; protected static float R(float a, float b) => Random.Range(a, b);
     protected static bool MouseHit => Pad.Ms != null && Pad.Ms.leftButton.wasPressedThisFrame || Pad.Gm != null && Pad.Gm.rightTrigger.wasPressedThisFrame;
     protected static bool MouseOn => Pad.Ms != null && Pad.Ms.leftButton.isPressed || Pad.Gm != null && Pad.Gm.rightTrigger.isPressed;
-    protected static bool Down(Key k) => Pad.Kb != null && Pad.Kb[k].wasPressedThisFrame; protected static bool On(Key k) => Pad.Kb != null && Pad.Kb[k].isPressed;
+    protected static bool Down(Key k) => Pad.Nulleot(k); protected static bool On(Key k) => Pad.Nulleo(k);
     protected static new Vector2 Dir(float a) => new Vector2(Mathf.Cos(a), Mathf.Sin(a)); protected static Vector2 Turn90(Vector2 d) => new Vector2(-d.y, d.x);
     protected static float Gap(Kid a, Kid b) => (a.m.p - b.m.p).magnitude;
     protected override Acting.Pose Rest => Acting.Stand; protected override int Goal => 2; protected override float Big => .88f;

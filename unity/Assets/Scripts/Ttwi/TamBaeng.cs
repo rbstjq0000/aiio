@@ -19,7 +19,8 @@ public partial class Ttwigi
         {
             var d = Hat(a); var tan = Vector3.Cross(Up1, d); float f = t.cam && Mathf.Abs(i.m.y) > .3f ? Mathf.Sign(i.m.y) : Vector3.Dot(i.dir, tan) * s, o = t.cam ? 0 : Vector3.Dot(i.dir, d); v = b.w * s * R; float top = i.run ? 4.8f : 3.4f;
             if (i.press) { t.Ta(new TamTagi { b = b, s = s }); return; }
-            if (i.downP || o > .80f && age > .35f || Mathf.Abs(v) > 5.2f) { bool lost = v > 5.2f; H(hand).Off(); t.Naeri(tan * s * v + d * .4f, true); if (lost) t.ssol = .6f; t.japT = .3f; return; }
+            if (i.downP || o > .80f && age > .35f || Mathf.Abs(v) > 4.3f) { bool lost = v > 4.3f;      /* 저항까지 치면 혼자 밀어서 나는 끝이 4.46. 4초쯤 내달리면 못 따라감 */
+                H(hand).Off(); t.Naeri(tan * s * v + d * .4f, true); if (lost) t.ssol = .6f; t.japT = .3f; return; }
             push = Mathf.MoveTowards(push, f > .2f ? 1 : 0, dt * 5); drag = Mathf.MoveTowards(drag, f < -.3f ? 1 : 0, dt * 6);
             if (f > .2f) b.w += s * 2.5f * Mathf.Clamp01(1.08f - v / top) * Mathf.Clamp01(age * 4) * dt; else if (f < -.3f) { b.w -= s * 3.4f * dt; if (b.w * s < .04f) { b.w = 0; s = -s; t.Ieo(.3f); Take(); return; } }
             // 손잡이가 늘 조금 앞. 처음엔 따라잡으며 붙음

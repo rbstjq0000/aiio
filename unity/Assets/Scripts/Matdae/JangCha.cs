@@ -196,7 +196,8 @@ public partial class Jangnan
         }
         void Naeryeo(Ca c)
         {
-            c.jeom = false; if (c != nae_) return; var d = c.p - c.u; d.y = 0; float m = d.magnitude; if (m < .12f) { na.Eol(0); return; } jeomp++; haem = true; bool sin = m > meolli + .02f; meolli = Mathf.Max(meolli, m); na.Eol(2); bol = 1.3f; foreach (var x in sok) x.Key.Eol(2); if (m > .28f) j.Hae(j.Malae(), 1, "차점프");
+            c.jeom = false; if (c != nae_) return; var d = c.p - c.u; d.y = 0; float m = d.magnitude; if (m < .12f) { na.Eol(0); return; } jeomp++; haem = true; bool sin = m > meolli + .02f; meolli = Mathf.Max(meolli, m); na.Eol(2); bol = 1.3f; if (sin && jeomp > 1) { na.b.Kkuk(1.3f); foreach (var x in sok) if (R(0, 1) < .6f) x.Key.b.Kkuk(1.1f); }      /* 여태 제일 멀리 뜀 */
+            foreach (var x in sok) x.Key.Eol(2); if (m > .28f) j.Hae(j.Malae(), 1, "차점프");
         }
         // 뒤집혀 섰어도 태엽이 남았으면 바퀴는 돎
         void Seom(Ca c) { c.nol += dt; if (c.eng > 0) { c.eng = Mathf.Max(0, c.eng - dt * .55f); c.ws = 34 * Mathf.Clamp01(c.eng * 4 + .2f); if (c.Dwi) { var a = c.r * Vector3.up; c.r = Quaternion.AngleAxis(dt * 24 * c.eng, Vector3.up) * c.r; } } else c.ws = Mathf.Max(0, c.ws - dt * 40); }

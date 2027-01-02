@@ -37,7 +37,7 @@ public partial class Jangnan
         {
             mo = RoboMo.Make(robo); if (robo) { mo.s[12] = 78; } var t = mo.transform; t.SetParent(j.transform, false); na.b.bo = j.Lens.transform.eulerAngles.y + 180; Rt = na.T.rotation * Ja[robo ? 1 : 0]; At = na.T.TransformPoint(new Vector3(0, pY - .25f, pZ - .06f)); beon = robo ? 8 : 0; u = robo ? 1 : 0; nol = robo; if (nol) nolT = 0; for (int i = 0; i < 2; i++) now[i] = was[i] = Jari(i); na.Jit("로봇 들기", Mom, .35f); j.Snd("rustle", na.P, .25f, 1.1f); gaT = .55f; Annae();
         }
-        void Annae() { if (!j.botG) j.t.talk.Hint(nol ? new[] { "F", robo ? "차로 접기" : "변신", "G", "넣기" } : new[] { "G", "넣기" }); }
+        void Annae() { if (j.botG) return; var kk = only >= 0 ? new[] { "W A S D", "걷기", "E", "그만" } : new[] { "G", "넣기" }; j.t.talk.Hint(nol ? new[] { "F", robo ? "차로 접기" : "변신", kk[0], kk[1], kk[^2], kk[^1] }[..(only >= 0 ? 6 : 4)] : kk); }
         public override void Kkeut()
         {
             j.KamKkeut(); bool r = nol ? robo : jjok > 0 ? beon >= 5 : beon > 4; if (r != won && Purse.Have(won ? 48 : 47) > 0) { Purse.Give(won ? 48 : 47, -1); Purse.Give(r ? 48 : 47, 1); } if (mo) Destroy(mo.gameObject); na.bora = null; na.jit = ""; na.Pyo(null); na.Eol(0);
@@ -82,7 +82,8 @@ public partial class Jangnan
         // ── 한 장 ──
         public override void Haru()
         {
-            kkaT += dt; if (sijakT >= 0 && !nol) sijakT += dt; na.gr.x = Mathf.MoveTowards(na.gr.x, 0, 0); na.bora = At; bool f = !robot_ ? Pad.Kb != null && Pad.Kb.fKey.wasPressedThisFrame : botKey; botKey = false; if (jal >= 0) jal += dt; if (nol) { Nolgi_(f); Kamera_(); return; }
+            kkaT += dt; if (j.geot.sqrMagnitude > .04f) j.Geotda(.85f); else na.b.gal = Vector3.zero;      /* 서 있을 때 Geotda를 부르면 화면이 나를 따라 빙빙 돎 */
+            if (sijakT >= 0 && !nol) sijakT += dt; na.gr.x = Mathf.MoveTowards(na.gr.x, 0, 0); na.bora = At; bool f = !robot_ ? Pad.Kb != null && Pad.Kb.fKey.wasPressedThisFrame : botKey; botKey = false; if (jal >= 0) jal += dt; if (nol) { Nolgi_(f); Kamera_(); return; }
             ofsG = Vector3.zero; ofs = Vector3.SmoothDamp(ofs, Vector3.zero, ref ofsV, .09f, 99, dt); if (sai >= 0) { sai += dt; if (sai > .46f) { sai = -1; if (jjok > 0) { j.Snd("tok", na.P, .18f, 1.5f); Daeum(); } else gaT = .05f; } Kamera_(); return; }
             var m = M[beon]; if (gaT > 0) { gaT -= dt; Jjok(); Kamera_(); return; } Jjok(); float o = u, g = Vector2.Dot(j.gan, dir) / gilN * m.se * jjok; saeT += dt; if (Mathf.Abs(g) > .004f && g > 0) saeT = 0;
             if (kkal) { u = Mathf.MoveTowards(u, jjok > 0 ? 1 : 0, dt * (beon == 4 ? 4.2f : 7)); } else { u = Mathf.Clamp01(u + g * jjok); if (g > 0 && sijakT < 0) sijakT = 0; if (g < -.02f && u == o) { kkT += -g; if (kkT > .5f) { kkT = 0; j.Snd("tok", At, .10f, .8f); na.gr.x += .12f; } } if ((jjok > 0 ? u : 1 - u) > (beon == 4 ? .74f : .84f)) kkal = true; }
@@ -134,7 +135,7 @@ public partial class Jangnan
         // ── 시험 손 ──
         bool robot_ => j.robot; bool botKey; float botT; public override void Meori(float skill, ref Vector2 mv, ref Vector2 go)
         {
-            botT += dt; if (nol) { float bk = Mathf.Repeat(botT, 1.3f) < .16f ? 3.2f : .35f; mv = new Vector2(Mathf.Cos(Mathf.Floor(botT / 1.3f) * 3.1416f) * bk, Mathf.Sin(botT * 3.1f) * .3f) * dt; if (nolT > 3.4f) { botKey = true; } return; } if (gaT > 0 || sai >= 0 || saeT < Mathf.Lerp(.5f, .10f, skill) && u == (jjok > 0 ? 0 : 1)) { mv = Vector2.zero; return; } mv = dir * Mathf.Lerp(.5f, 1.3f, skill) * dt;
+            botT += dt; if (nol) { float bk = Mathf.Repeat(botT, 1.3f) < .16f ? 3.2f : .35f; mv = new Vector2(Mathf.Cos(Mathf.Floor(botT / 1.3f) * 3.1416f) * bk, Mathf.Sin(botT * 3.1f) * .3f) * dt; if (nolT > 3.4f) { botKey = true; } if (nolT > 1 && nolT < 2.4f) go = new Vector2(1, .3f); return; } if (gaT > 0 || sai >= 0 || saeT < Mathf.Lerp(.5f, .10f, skill) && u == (jjok > 0 ? 0 : 1)) { mv = Vector2.zero; return; } mv = dir * Mathf.Lerp(.5f, 1.3f, skill) * dt;
         }
     }
 }

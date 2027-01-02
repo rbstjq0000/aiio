@@ -25,15 +25,17 @@ public class Jul : Ddwi
         bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .13f : -.13f), .05f, .95f); rope.Hide(); yield return Finale(win, win ? "이겼다!" : "졌다", k => k == My ? win : k == Deok ? !win : win, null);
     }
     protected override void Wipe() { rope?.Hide(); base.Wipe(); }
-    void Fresh(int t0, int t1) { Fresh_(); for (int i = 0; i < 7; i++) ho[i] = new Hop_ { err = R(-1f, 1f) }; tA = kid[t0]; tB = kid[t1]; th = Mathf.PI * 1.25f; om = omNow = 0; pass_ = 0; ask = -1; stopped = false; flat = 0; hand = new Vector2(0, -.12f); foreach (var k in kid) if (k != My) k.skill = Skills[k.id]; Deok.skill = Mathf.Clamp01(.35f + .6f * hard); }
+    void Fresh(int t0, int t1) { Fresh_(); for (int i = 0; i < 7; i++) ho[i] = new Hop_ { err = R(-1f, 1f) }; tA = kid[t0]; tB = kid[t1]; th = Mathf.PI * 1.25f; om = omNow = 0; pass_ = 0; ask = -1; stopped = false; flat = 0; jjok = jjokV = 1; dolg = 0; hand = new Vector2(0, -.12f); foreach (var k in kid) if (k != My) k.skill = Skills[k.id]; Deok.skill = Mathf.Clamp01(.35f + .6f * hard); }
 
     // ── 줄 ──
-    Vector3 HandAt(int e) { float a = e == 0 && mineTurn ? Mathf.Atan2(hand.x, hand.y) : th - .35f; float r = .13f; return new Vector3(e == 0 ? -Half + .20f : Half - .20f, HandY + Mathf.Cos(a) * r, Mathf.Sin(a) * r); }
+    // 내가 돌리는 쪽. 어느 쪽으로 돌려도 줄이 따라옴. 셈은 늘 한쪽으로 하고 그릴 때만 뒤집음
+    float jjok = 1, jjokV = 1, dolg; void Jjok(Vector2 was, float dt) { if (hand.magnitude > .05f && was.magnitude > .05f) dolg = dolg * Mathf.Exp(-1.2f * dt) + Mathf.DeltaAngle(Mathf.Atan2(was.x, was.y) * Mathf.Rad2Deg, Mathf.Atan2(hand.x, hand.y) * Mathf.Rad2Deg) * Mathf.Deg2Rad; if (omNow < 2.5f && dolg < -2.6f) { jjok = -jjok; dolg = 0; hand.x = -hand.x; } jjokV = Mathf.MoveTowards(jjokV, jjok, dt * 9); }
+    Vector3 HandAt(int e) { float a = e == 0 && mineTurn ? Mathf.Atan2(hand.x, hand.y) : th - .35f; float r = .13f; return new Vector3(e == 0 ? -Half + .20f : Half - .20f, HandY + Mathf.Cos(a) * r, Mathf.Sin(a) * r * jjokV); }
     void Rope(float dt)
     {
         var a = HandAt(0); var b = HandAt(1); float amp = Mathf.Lerp(.78f, .70f, slack); flat = Mathf.MoveTowards(flat, stopped ? 1 : 0, dt * 5); float c = Mathf.Cos(th), s = Mathf.Sin(th); kick = Mathf.MoveTowards(kick, 0, dt * 3); for (int i = 0; i < rp.Length; i++)
         {
-            float u = i / (rp.Length - 1f), sh = Mathf.Pow(Mathf.Sin(u * Mathf.PI), .62f), lag = -.35f * Mathf.Sin(u * Mathf.PI) * Mathf.Clamp01(omNow / 7); float cc = Mathf.Cos(th + lag), ss = Mathf.Sin(th + lag); var p = Vector3.Lerp(a, b, u) + new Vector3(0, cc, ss) * amp * sh; p.y += Mathf.Sin(u * 21 + Time.time * 30) * .02f * kick - slack * .10f * sh * Mathf.Abs(ss); if (flat > 0) { var g = Vector3.Lerp(a, b, u); g.y = Mathf.Max(.014f, HandY - 2.6f * Mathf.Pow(Mathf.Sin(u * Mathf.PI), .5f)); g.z += Mathf.Sin(u * 13) * .10f * sh; p = Vector3.Lerp(p, g, flat); } p.y = Mathf.Max(.013f, p.y); rp[i] = p;
+            float u = i / (rp.Length - 1f), sh = Mathf.Pow(Mathf.Sin(u * Mathf.PI), .62f), lag = -.35f * Mathf.Sin(u * Mathf.PI) * Mathf.Clamp01(omNow / 7); float cc = Mathf.Cos(th + lag), ss = Mathf.Sin(th + lag) * jjokV; var p = Vector3.Lerp(a, b, u) + new Vector3(0, cc, ss) * amp * sh; p.y += Mathf.Sin(u * 21 + Time.time * 30) * .02f * kick - slack * .10f * sh * Mathf.Abs(ss); if (flat > 0) { var g = Vector3.Lerp(a, b, u); g.y = Mathf.Max(.014f, HandY - 2.6f * Mathf.Pow(Mathf.Sin(u * Mathf.PI), .5f)); g.z += Mathf.Sin(u * 13) * .10f * sh; p = Vector3.Lerp(p, g, flat); } p.y = Mathf.Max(.013f, p.y); rp[i] = p;
         }
         rope.Draw(rp, i => .0105f); foreach (int e in new[] { 0, 1 }) { var k = e == 0 ? tA : tB; var h = W(HandAt(e)); k.a.reach = h; k.a.reachW = Mathf.MoveTowards(k.a.reachW, 1, dt * 5); k.f.lean = Mathf.Lerp(k.f.lean, 4 + 3 * Mathf.Cos(th), 1 - Mathf.Exp(-10 * dt)); k.f.crouch = .02f + .02f * Mathf.Cos(th); }
     }
@@ -59,7 +61,8 @@ public class Jul : Ddwi
     IEnumerator Jump_(int n)
     {
         phase = "모임"; mineTurn = false; Fresh(1, 5); talk.Hint(); hud.Tag($"{n}번째 판", "내 차례"); var js = new[] { kid[2], My, kid[3], kid[4] }; for (int i = 0; i < 4; i++) Of(js[i]).slot = new Vector2(-1.02f + i * .68f, 0); (tA, tB) = (kid[5], Deok); yield return Gather(k => k == tA ? new Vector2(-Half, 0) : k == tB ? new Vector2(Half, 0) : k.id == 6 ? new Vector2(.4f, 1.5f) : new Vector2(Of(k).slot.x, -1.25f), k => k == tA ? 0 : k == tB ? 180 : k.id == 6 ? -90 : 90, 3.4f, 6);
-        My.m.yaw = Mathf.PI / 2; mine = 0; lives = 2; float speed = 1.12f; phase = "넘기"; hold_ = true; Malhae(Deok, "돌린다", true); int next = 0; float inT = .7f; ask = -1; float w8 = 0, burst = 0; bool leaving = false, done = false; int since = 0, cmd = 0; float mood = 0;
+        My.m.yaw = Mathf.PI / 2; mine = 0; lives = 2; float speed = 1.12f, choe = 1.75f;      /* 나가라는데 안 나가면 점점 빨라짐 */
+        phase = "넘기"; hold_ = true; Malhae(Deok, "돌린다", true); int next = 0; float inT = .7f; ask = -1; float w8 = 0, burst = 0; bool leaving = false, done = false; int since = 0, cmd = 0; float mood = 0;
         while (!done)
         {
             float dt = Time.deltaTime; stroke = Pad.Stroke(); float target = speed * Tau * (1 + .28f * burst); if (!stopped) omNow = Mathf.MoveTowards(omNow, target, dt * 9); bool hit = Step(dt); var me_ = Of(My); w8 += dt; mood -= dt; if (mood < 0 && burst > 0) burst = 0;
@@ -68,14 +71,14 @@ public class Jul : Ddwi
             if (next < 4 && js[next] == My) next++; if (next < 4 && w8 > inT && Left_(omNow) > .55f * Tau / Mathf.Max(1, omNow)) { Enter(js[next]); next++; inT = w8 + .8f; }
             foreach (var k in js) { var h = Of(k); Run(k, dt); if (k != My && h.inside && h.t < 0 && Left_(omNow) < Air * .5f + .012f * h.err) Leap(k); }
             bool jump = Down(Key.Space) || MouseHit; if (!me_.inside && me_.run < 0 && !leaving) { talk.Hint("W", "들어가기"); if (next >= 4 || w8 > 1.2f) if (Pad.Move.y > .5f || jump) Enter(My); if (w8 > 9 && w8 - dt <= 9) Malhae(Random.value < .5f ? Deok : kid[Random.Range(3, 5)], "안들어옴", true); }
-            else if (!leaving) { if (ask < 0) talk.Hint("Space", "뛰기"); if (jump) Leap(My); if (Pad.Move.y < -.5f && ask == 3) { leaving = true; Leave(My); } }
+            else if (!leaving) { if (ask < 0) talk.Hint("Space", "뛰기"); if (jump) Leap(My); if (Pad.Move.y < -.5f && ask == 3) { leaving = true; naSlot = me_.slot; Leave(My); } }
             // 노래
             if (ask >= 0 && ask < 3 && !asked && stroke.magnitude > .012f && Swipe(1.0f)) { int got = Mathf.Abs(stroke.x) > Mathf.Abs(stroke.y) ? 0 : stroke.y < 0 ? 1 : 2; asked = true; Do_(My, got); if (got == ask) { good++; mine += 2; hud.Tag($"{mine}번"); Snd("ting", .4f); } else { wrong++; Snd("aww", .3f); } }
             if (hit)
             {
-                if (me_.inside && me_.run < 0) { if (High_(me_) > .075f) { mine++; since++; hud.Tag($"{mine}번"); if (pass_ == 7 && ask < 0) Malhae(kid[6], "조르기"); } else { Trip(My); lives--; Snd("aww", .4f); Malhae(Deok, lives > 0 ? "봐줌" : "나걸림", true); if (lives <= 0) done = true; else { ask = -1; yield return Again_(js); w8 = 0; continue; } } } else if (me_.run >= 0 && me_.run > .35f && High_(me_) < .03f && !leaving) { Trip(My); lives--; Malhae(Deok, lives > 0 ? "봐줌" : "나걸림", true); if (lives <= 0) done = true; else { yield return Again_(js); w8 = 0; continue; } }
-                if (ask >= 0 && pass_ > askAt + 1) { if (ask < 3 && !asked) { wrong++; Snd("aww", .3f); mine = Mathf.Max(0, mine - 1); } if (ask < 3) { ask = -1; since = 0; } else if (pass_ > askAt + 4) { ask = -1; since = 0; cmd = 0; Malhae(Deok, "안나감", true); } }
-                else if (ask < 0 && me_.inside && since >= Mathf.Max(2, 4 - cmd / 3)) { cmd++; speed = Mathf.Min(1.75f, speed + .045f); if (cmd > 5) { ask = 3; talk.Hint("S", "나가기", "Space", "뛰기"); Tell(tB, "꼬마야 꼬마야, 잘 가거라!"); } else { ask = Random.Range(0, 3); asked = false; Tell(tB, "꼬마야 꼬마야, " + Song[ask]); talk.Hint("마우스", ask == 0 ? "옆으로 휙" : ask == 1 ? "아래로 휙" : "위로 휙"); int q = ask; foreach (var k in js) if (k != My) StartCoroutine(After(R(.15f, .4f), () => { if (!Of(k).hit && Of(k).inside) Do_(k, q); })); } askAt = pass_; }
+                if (me_.inside && me_.run < 0) { if (High_(me_) > .075f) { mine++; since++; hud.Tag($"{mine}번"); if (pass_ == 7 && ask < 0) Malhae(kid[6], "조르기"); } else { Trip(My); lives--; Snd("aww", .4f); Malhae(Deok, lives > 0 ? "봐줌" : "나걸림", true); if (lives <= 0) done = true; else { ask = -1; yield return Again_(js); w8 = 0; continue; } } } else if (me_.run >= 0 && (leaving ? me_.run < .45f : me_.run > .35f) && High_(me_) < .03f) { if (leaving) { leaving = false; me_.gone = false; me_.slot = naSlot; ask = -1; } Trip(My); lives--; Malhae(Deok, lives > 0 ? "봐줌" : "나걸림", true); if (lives <= 0) done = true; else { yield return Again_(js); w8 = 0; continue; } }
+                if (ask >= 0 && pass_ > askAt + 1) { if (ask < 3 && !asked) { wrong++; Snd("aww", .3f); mine = Mathf.Max(0, mine - 1); } if (ask < 3) { ask = -1; since = 0; } else if (pass_ > askAt + 4) { ask = -1; since = 0; choe = Mathf.Min(2.7f, choe + .22f); speed += .16f; Malhae(Deok, "안나감", true); } }
+                else if (ask < 0 && me_.inside && since >= Mathf.Max(2, 4 - cmd / 3)) { cmd++; speed = Mathf.Min(choe, speed + .045f); if (cmd > 5) { ask = 3; talk.Hint("S", "나가기", "Space", "뛰기"); Tell(tB, "꼬마야 꼬마야, 잘 가거라!"); } else { ask = Random.Range(0, 3); asked = false; Tell(tB, "꼬마야 꼬마야, " + Song[ask]); talk.Hint("마우스", ask == 0 ? "옆으로 휙" : ask == 1 ? "아래로 휙" : "위로 휙"); int q = ask; foreach (var k in js) if (k != My) StartCoroutine(After(R(.15f, .4f), () => { if (!Of(k).hit && Of(k).inside) Do_(k, q); })); } askAt = pass_; }
                 else if (ask < 0 && burst == 0 && cmd > 2 && Random.value < .10f + .12f * hard) { burst = 1; mood = R(1.2f, 2f); if (since < 2) Malhae(Deok, "빨리", true); else Oechyeo(Deok, "빨리"); Deok.a.Face(1); }
             }
             if (leaving && me_.run < 0 && !me_.inside) { mine += 5; hud.Tag($"{mine}번"); Snd("yay", .5f); if (!naom) naom = Malhae(My, "나옴", true); done = true; }
@@ -95,7 +98,8 @@ public class Jul : Ddwi
         My.m.yaw = 0; foreach (var k in js) { Of(k).inside = true; Of(k).seen = 1.1f * Tau; } phase = "돌리기"; Sibeom.Jjokji(hud, "Jul 돌리기"); talk.Hint("마우스", "빙글빙글 돌리기"); Malhae(Deok, "내차례", true); beat_ = .85f; since_ = 0; float slow = 0, warm = 0; bool done = false; int lag_ = 0;
         while (!done)
         {
-            float dt = Time.deltaTime; stroke = Pad.Stroke(); hand += new Vector2(stroke.x, stroke.y) * 1.25f; if (hand.magnitude > .16f) hand = hand.normalized * .16f; float ah = Mathf.Atan2(hand.x, hand.y);
+            float dt = Time.deltaTime; stroke = Pad.Stroke(); var h0 = hand; hand += new Vector2(-stroke.x * jjok, stroke.y) * 1.25f; if (hand.magnitude > .16f) hand = hand.normalized * .16f; Jjok(h0, dt);      /* 화면에서 마우스 간 쪽으로 손이 감 */
+            float ah = Mathf.Atan2(hand.x, hand.y);
             // 손이 줄을 끌고 감. 손이 앞서 있을수록 세게
             float lead = Mathf.DeltaAngle(th * Mathf.Rad2Deg, ah * Mathf.Rad2Deg) * Mathf.Deg2Rad, grip = Mathf.Clamp01(hand.magnitude / .10f); omNow += (Mathf.Sin(Mathf.Clamp(lead, -1.57f, 1.57f)) * 46 * grip - omNow * 2.3f + Mathf.Sin(th) * -3.2f * (1 - Mathf.Clamp01(omNow / 6))) * dt; omNow = Mathf.Clamp(omNow, -2, 2.6f * Tau); slack = Mathf.MoveTowards(slack, omNow < 4.4f ? 1 : 0, dt * 2.5f); warm += dt; since_ += dt; bool hit = !stopped && Step(dt); if (hit) { beat_ = Mathf.Lerp(beat_, since_, .75f); since_ = 0; }
             Show(new Vector3(-Half - 1.75f, 1.42f, -.62f), new Vector3(.2f, .62f, .05f), 50, .25f);
@@ -113,7 +117,7 @@ public class Jul : Ddwi
         phase = "걸림"; for (float t = 0; t < 1.1f; t += Time.deltaTime) { omNow = Mathf.MoveTowards(omNow, 0, Time.deltaTime * 14); if (!stopped) Step(Time.deltaTime); Stay(); yield return null; } slack = 0;
     }
 
-    bool tip, naom; float beat_, since_;      // 넘는 애들이 외운 박자랑 마지막으로 지나간 뒤 흐른 시간
+    Vector2 naSlot; bool tip, naom; float beat_, since_;      // 넘는 애들이 외운 박자랑 마지막으로 지나간 뒤 흐른 시간
     float ba, bw, bt; int bp_; int seenAsk = -1; float askT; public override void Brain(float skill, float t, ref Vector2 mv, ref bool press, ref float wheel)
     {
         kW = kA = kS = kD = kSpace = kR = kQ = kE = false; if (phase == "넘기" && Of(My) != null)
@@ -121,6 +125,6 @@ public class Jul : Ddwi
             var h = Of(My); if (!h.inside && h.run < 0 && !h.gone) { kW = Left_(omNow) > .62f * Tau / Mathf.Max(1, omNow) && omNow > 5; return; } if (pass_ != bp_) { bp_ = pass_; bw = Bell(); } if (h.t < 0 && Left_(omNow) < Air * .5f + bw * Mathf.Lerp(.16f, .05f, skill)) { kSpace = true; if (Time.frameCount % 2 == 0) kSpace = false; }
             if (ask >= 0 && ask < 3 && !asked) { askT += Time.deltaTime; if (askT > Mathf.Lerp(.75f, .35f, skill)) { int g = Random.value < Mathf.Lerp(.2f, .02f, skill) * .2f ? (ask + 1) % 3 : ask; mv = g == 0 ? new Vector2(70, 0) : g == 1 ? new Vector2(0, -70) : new Vector2(0, 70); } } else askT = 0; if (ask == 3) kS = h.t < 0 && Left_(omNow) > .6f * Tau / Mathf.Max(1, omNow);
         }
-        else if (phase == "돌리기") { bt += Time.deltaTime; float want = 1.15f * Tau; if (his > 5 && bt > 4) { want = (bt < 4.7f ? Mathf.Lerp(1.3f, 2.2f, skill) : Mathf.Lerp(1.1f, .85f, skill)) * Tau; if (bt > 5.5f) bt = 0; } ba = Mathf.MoveTowards(ba, want, Time.deltaTime * Mathf.Lerp(6, 40, skill)); float ang = Mathf.Atan2(hand.x, hand.y) + ba * Time.deltaTime; if (Mathf.DeltaAngle(th * Mathf.Rad2Deg, ang * Mathf.Rad2Deg) > 80) ang = th + 1.35f; var to = new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * .155f - hand; mv = Vector2.ClampMagnitude(to / 1.25f / .0004f, 120); }
+        else if (phase == "돌리기") { bt += Time.deltaTime; float want = 1.15f * Tau; if (his > 5 && bt > 4) { want = (bt < 4.7f ? Mathf.Lerp(1.3f, 2.2f, skill) : Mathf.Lerp(1.1f, .85f, skill)) * Tau; if (bt > 5.5f) bt = 0; } ba = Mathf.MoveTowards(ba, want, Time.deltaTime * Mathf.Lerp(6, 40, skill)); float ang = Mathf.Atan2(hand.x, hand.y) + ba * Time.deltaTime; if (Mathf.DeltaAngle(th * Mathf.Rad2Deg, ang * Mathf.Rad2Deg) > 80) ang = th + 1.35f; var to = new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * .155f - hand; to.x *= -jjok; mv = Vector2.ClampMagnitude(to / 1.25f / .0004f, 120); }
     }
 }

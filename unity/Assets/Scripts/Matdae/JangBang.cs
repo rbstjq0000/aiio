@@ -57,14 +57,13 @@ public partial class Jangnan
         {
             var c = Jungsim(R_); Bubbles.Splat(j.t, c, R_); Ch.Spray(c, -dir * .4f, R_ * 9, 8 + (int)(R_ * 90), .013f, .45f, new Color(.86f, .95f, 1, .9f), true); j.Snd("pop", c, .6f, .8f); j.Thud(.05f, .012f); teojin = .55f; na.Pyo("aya", .6f); wet = 0; if (who == null && R_ > .06f) j.Hae(j.Malae(), 0, "방울터짐"); L = 0; R_ = 0;
         }
-        bool hun; Vector3 Jungsim(float r) => ring - dir * (r > Go ? Mathf.Sqrt(r * r - Go * Go) * 1.06f : 0);
+        Vector3 Jungsim(float r) => ring - dir * (r > Go ? Mathf.Sqrt(r * r - Go * Go) * 1.06f : 0);
 
         public override void Haru()
         {
             gaT = na.b.gal == Vector3.zero ? gaT + dt : 0; if (gaT > .5f && na.Far(ga) > .6f) { ga = na.P; foreach (var x in sok) x.Value.jari = Jari(x.Key); } if (sok.Count > 0) { var c = Vector3.Lerp(ga, na.P, .7f); var p = j.Teulan(c - j.CamF * 3.45f); p.y = floor + .96f; j.Kamera(p, p + j.CamF * 3.45f, 33.5f, 2.4f); }
             float h = j.Nopi(na.P + Vector3.up); hx = Mathf.Clamp(hx + j.gan.x * h, -.40f, .40f); hy = Mathf.Clamp(hy + j.gan.y * h, -.26f, .27f); j.Geotda(.85f, 20); if (na.b.gal == Vector3.zero) na.b.bo = j.Lens.transform.eulerAngles.y + 180 - 16 - hx * 40; na.bora = R_ > .05f ? Jungsim(R_) : wand.position + wup * .16f; if (sut > 0 && (sut -= dt) <= 0) na.Eol(0); if (teojin > 0) teojin -= dt; if (teojin <= 0) na.Pyo(R_ > .06f ? "jip" : null, .15f);
             if (dip >= 0) { float o = dip; dip += dt; if (o < .27f && dip >= .27f) { j.Snd("chal", na.P, .4f, 1.6f); Ch.Spray(Ip() + Vector3.up * .02f, Vector3.up * .3f, .3f, 6, .009f, .4f, new Color(.85f, .95f, 1, .8f), true); wet = 1; j.sseo?.Invoke(1); } if (dip > .56f) { dip = -1; jal = .10f; L = R_ = 0; } } else if (wet <= 0 && teojin <= .25f && !(j.mot?.Invoke() ?? false)) { dip = 0; L = R_ = 0; }
-            if (!hun && T > 8 && best < .105f && teojin <= 0 && dip < 0) { hun = true; j.Mal(j.Malae(), 1, "천천히 빙빙 돌려 봐!"); }      // 큰 걸 아직 못 만들었으면 한 번만 알려 줌
             Bangul(); foreach (var e in ae) if (!e.na) Ae_(e, sok[e]); j.last = $"비눗방울 {su}개(큰 것 {keun}개), 제일 큰 것 {best * 200:0}cm";
         }
         // 떠다니는 방울

@@ -46,10 +46,12 @@ public class Jiu : Duel
 
     // ── 치기 ── gyeo는 지우개가 갈 쪽. 손끝은 그 반대쪽 가장자리에
     Vector2 gyeo, sonV; int chin; [System.NonSerialized] public Vector2 dwi; bool rWas; float[] ppaen = new float[4];      // dwi는 지우개 가운데서 본 손끝, ppaen은 막 치고 손이 빠진 만큼
+    float naOut; bool KeomManBun() { for (int s = 0; s < n; s++) if (s != na && jang.meo[s] == null) return false; return true; }      // 나 말고는 다 컴퓨터인가
     protected override void Tick(float dt)
     {
         if (!pan) return; if (jang != null) { jang.Tick(dt); pan.dan = jang.dan; pan.nam = jang.nam; pan.igin = jang.igin; for (int s = 0; s < n; s++) if (jang.meo[s] is { } m && m.gyeo != Vector2.zero) pan.gyeo[s] = m.gyeo; }
-        var x = pan.r.Panui(na); bool r = Pad.Ms != null && Pad.Ms.rightButton.isPressed, rc = r && !rWas; rWas = r; bool gy = fp && pan.dan < 2 && x != null; if (gy)
+        if (jang != null && pan.dan == 1 && pan.r.Myeot(na) == 0 && KeomManBun()) { if ((naOut += dt) > 2.5f) { naOut = 0; jang.Kkeutnam(); } } else naOut = 0;      // 혼자 할 때 내 것이 하나도 안 남으면 끝
+        var x = pan.r.Panui(na); bool r = Pad.Ms != null && Pad.Ms.rightButton.isPressed || Pad.Gm != null && Pad.Gm.leftShoulder.isPressed, rc = r && !rWas; rWas = r; bool gy = fp && pan.dan < 2 && x != null; if (gy)
         {
             if (dwi.sqrMagnitude < 1e-6f) dwi = new Vector2(JiuRule.Jjok(na) * .03f, 0); dwi += Slide2(x.P + dwi, .012f, Pad.Stroke()); if (dwi.magnitude > .042f) dwi = dwi.normalized * .042f; if (dwi.magnitude > .006f) gyeo = -dwi.normalized; pan.gyeo[na] = gyeo; tong?.Gyeo(gyeo); bool doe = pan.dan == 1 && x.swi <= 0;
             if (doe && (Click || rc)) { chin++; if (jang != null) jang.Chigi(na, gyeo, !rc); else tong?.Chigi(gyeo, !rc); Rumble(.35f, .05f); cam.Punch(.35f); }

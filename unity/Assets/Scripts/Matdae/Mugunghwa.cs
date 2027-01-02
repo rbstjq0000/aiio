@@ -27,7 +27,7 @@ public class Mugunghwa : Tte
             round++; calls = 0; next = null; cut = caught = false; hitter = null; chain.Clear(); phase = "모임"; facing = false; foreach (var k in kid) { k.set = false; if (k.m.down) Up(k); k.a.Off(); k.f.still = false; k.m.sway = .42f; k.m.calm = 1.2f; dare[k.id] = Mathf.Clamp01(k.skill + R(-.28f, .28f)); safe[k.id] = false; sus[k.id] = peak[k.id] = 0; }
             var run = kid.Where(k => k != It).ToList(); for (int i = 0; i < run.Count; i++) { int c = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2); line[run[i].id] = new Vector2(-.32f, (run[0] == My ? 0 : .1f) + c * .56f); } line[it] = Spot; hud.Tag(); Sibeom.Jjokji(hud, it == 0 ? "Mugunghwa 술래" : "Mugunghwa"); hud.Big(it == 0 ? "내가 술래!" : $"{Malssi.I(It.name)} 술래!", 1.5f, it == 0 ? Pale : Gold);
             aimHome = it == 0 ? Mathf.PI : 0; yield return Gather(k => line[k.id], k => k == It ? 0 : 0, 3.4f); foreach (var k in kid) { k.m.v = Vector2.zero; }
-            if (it == 0) yield return Seek(); else yield return Creep(); if (next == null && chain.Count > 0) next = chain[0];
+            if (it == 0) yield return Seek(); else yield return Creep(); if (next == null && !cut && chain.Count > 0) next = chain[0];      // 줄이 끊겨서 다 달아났으면 술래가 그대로 또 함
             talk.Hint(); foreach (var k in kid) k.set = false; bool good = it == 0 ? next != null && next != My : next != My && !caught, mine2 = it != 0 && hitter == My && next != My; score[(it == 0 ? good : mine2) ? 0 : 1]++; Count(); last = $"{round}판 술래 {It.name}, 외침 {calls}, 줄 {string.Join(",", chain.Select(k => k.name))} {(cut ? "끊김" : "다 잡힘")}, 다음 술래 {(next == null ? "그대로" : next.name)} {(good ? "살았음" : caught ? "걸렸음" : "짐")}{(mine2 ? ", 내가 침" : "")} {score[0]}:{score[1]}"; float w = 1.7f;
             hud.Big($"{score[0]} 대 {score[1]}", 1.5f, (it == 0 ? good : mine2) ? Gold : Pale); if (mine2) { Snd("win", .5f); My.a.Face(2); } if (next == null) Malhae(It, "또술래", true); else if (next == My) { Snd("aww", .5f); if (it != 0) Malhae(It, "잡음", true); } else { StartCoroutine(After(hitter == null ? 0 : .6f, () => Malhae(next, hitter == null ? "술래됨" : "붙잡힘", true))); next.a.Face(4); }
             for (float t = 0; t < w; t += Time.deltaTime) { Frame(0, false); yield return null; } it = next == null ? it : next.id;
@@ -88,7 +88,7 @@ public class Mugunghwa : Tte
     IEnumerator Catch(Kid k)
     {
         bool mine = k == My; k.set = false; It.a.Go(Acting.Point, 4, .6f); It.a.See(k.a.Head.position); float w8 = Mathf.Max(0, jokeAt + 1.3f - Time.time); StartCoroutine(After(w8, () => { if (mine) Malhae(It, "나들킴", true); else Malhae(It, "들킴", true, k.name); })); Snd("ting", .5f, .8f); chain.Add(k); int i = chain.Count - 1; for (float t = 0; t < .7f; t += Time.deltaTime) { Frame(2, true); yield return null; }
-        if (mine) { caught = true; Malhae(My, "걸림", true); phase = "잡힘"; talk.Hint("마우스", "손 뻗기", "왼쪽 단추", "구해 줘!"); } else { k.a.Face(4); StartCoroutine(After(1.1f + w8, () => Ugigi(k, "걸림"))); } if (k.m.down) Up(k); k.m.one = false; It.a.Go(Acting.Stand, 3, .7f);
+        if (mine) { caught = true; Malhae(My, "걸림", true); phase = "잡힘"; talk.Hint("왼쪽 단추", "구해 줘!"); } else { k.a.Face(4); StartCoroutine(After(1.1f + w8, () => Ugigi(k, "걸림"))); } if (k.m.down) Up(k); k.m.one = false; It.a.Go(Acting.Stand, 3, .7f);
         for (float t = 0; t < .25f; t += Time.deltaTime) { Frame(3, false); yield return null; }
     }
 
@@ -156,6 +156,8 @@ public class Mugunghwa : Tte
     static readonly Vector3 up_ = Vector3.up;
 
     // ── 내가 술래 ──
+    // 잘못 짚인 애는 몇 걸음 앞으로
+    IEnumerator Apeuro(Kid k, float d) { k.m.one = false; for (float t = 0; t < .6f && phase == "찾기"; t += Time.deltaTime) { k.m.p.x = Mathf.Min(Far_ - 1.2f, k.m.p.x + d * Time.deltaTime / .6f); k.m.v = new Vector2(d / .6f, 0); peak[k.id] = 0; yield return null; } k.m.v = Vector2.zero; k.m.leanV = Vector2.zero; peak[k.id] = 0; }
     IEnumerator Seek()
     {
         yield return SpinTo(0); int guard = 0; talk.Hint("왼쪽 단추", "외치기", "마우스", "휙 돌아보기"); while (guard++ < 24)
@@ -169,7 +171,7 @@ public class Mugunghwa : Tte
             while (t < 4.2f)
             {
                 t += Time.deltaTime; Frame(6, true); Turn_(.75f); lookY = Mathf.PI + Mathf.Clamp(Mathf.DeltaAngle(180, lookY * Mathf.Rad2Deg) * Mathf.Deg2Rad, -1.15f, 1.15f); foreach (var k in kid) if (k != My && !Chained(k)) peak[k.id] = Mathf.Max(peak[k.id] * Mathf.Exp(-Time.deltaTime * .8f), t > .06f ? Stir(k) : 0); if (t > gig) { gig = 99; StartCoroutine(Giggle()); }
-                Aimed(); if (Pad.Move.y < -.5f) break; if (Click) { var k = Under(); if (k != null) { bool yes = peak[k.id] > .36f; if (yes) { chain.Add(k); int i = chain.Count - 1; Malhae(My, "짚음", true, k.name); StartCoroutine(After(1.1f, () => Ugigi(k, "걸림"))); Snd("ting", .5f); k.a.Face(4); if (k.m.down) Up(k); k.m.one = false; for (float x = 0; x < .5f; x += Time.deltaTime) { Frame(3, true); Aimed(); yield return null; } if (kid.All(q => q == My || Chained(q))) { next = chain[0]; yield break; } t = Mathf.Max(t - 1, 0); } else { Ugigi(k, "아닌데"); k.a.Face(5); k.m.p.x = Mathf.Min(Far_ - 1.2f, k.m.p.x + .9f); t += .8f; } last = $"짚음 {k.name} {(yes ? "맞음" : "틀림")} 티 {peak[k.id]:0.00}"; } } yield return null;
+                Aimed(); if (Pad.Move.y < -.5f) break; if (Click) { var k = Under(); if (k != null) { bool yes = peak[k.id] > .36f; if (yes) { chain.Add(k); int i = chain.Count - 1; Malhae(My, "짚음", true, k.name); StartCoroutine(After(1.1f, () => Ugigi(k, "걸림"))); Snd("ting", .5f); k.a.Face(4); if (k.m.down) Up(k); k.m.one = false; for (float x = 0; x < .5f; x += Time.deltaTime) { Frame(3, true); Aimed(); yield return null; } if (kid.All(q => q == My || Chained(q))) { next = chain[0]; yield break; } t = Mathf.Max(t - 1, 0); } else { Ugigi(k, "아닌데"); k.a.Face(5); StartCoroutine(Apeuro(k, .9f)); t += .8f; } last = $"짚음 {k.name} {(yes ? "맞음" : "틀림")} 티 {peak[k.id]:0.00}"; } } yield return null;
             }
             foreach (var k in kid) if (k != My) k.m.one = false; talk.Hint("왼쪽 단추", "외치기", "마우스", "휙 돌아보기"); Snd("hwak", .4f, .9f); yield return SpinTo(0);
         }

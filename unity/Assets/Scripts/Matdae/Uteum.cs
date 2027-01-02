@@ -112,7 +112,7 @@ public class Uteum : Noli
 
     IEnumerator Turn_(int mk, float sec)
     {
-        var m = e[mk]; var h = e[1 - mk]; float keep = h.laugh; m.Clear(); h.Clear(); h.laugh = keep; m.making = true; maker = mk; phase = mk == 0 ? "웃기기" : "참기"; gaze = Vector2.zero; act = null; actT = 0; think = .5f; botT = 0; plan = -1; said = 0; left = sec; h.b.Go(Cham, 3); m.b.Go(Acting.Stand, 3); me.See(him.Head.position); him.See(me.Head.position); Front(mk, turnFast ? .35f : .5f); Hush();
+        var m = e[mk]; var h = e[1 - mk]; float keep = h.laugh, km = m.laugh; m.Clear(); h.Clear(); h.laugh = keep; m.laugh = km; bonK = -1; bonT = 0; m.making = true; maker = mk; phase = mk == 0 ? "웃기기" : "참기"; gaze = Vector2.zero; act = null; actT = 0; think = .5f; botT = 0; plan = -1; said = 0; left = sec; h.b.Go(Cham, 3); m.b.Go(Acting.Stand, 3); me.See(him.Head.position); him.See(me.Head.position); Front(mk, turnFast ? .35f : .5f); Hush();
         bool gar = mk != 0; if (mk == 0) talk.Hint("왼쪽 단추 꾹", "얼굴 늘리기", "A D", "눈", "W S", "입"); else { Sibeom.Jjokji(hud, "Uteum 참기", 5.5f, foe); talk.Hint("왼쪽 단추 꾹", "숨 참기", "마우스", "딴 데 보기"); } hud.Big("시작!", .6f, Cream); for (float x = 0; x < .55f; x += Time.deltaTime) yield return null;
         while (left > 0 && !h.burst)
         {
@@ -126,11 +126,13 @@ public class Uteum : Noli
     void Tickle(Eol h, Eol m, float dt)
     {
         m.slow += (m.F - m.slow) * (1 - Mathf.Exp(-5 * dt)); float rise = Mathf.Max(0, m.F - m.slow), nov = m.New(), open = h.gasp > 0 ? 2.3f : h.hold ? .30f : 1.0f; if (h.away > .5f) open *= .15f; float was = h.laugh; h.laugh += (rise * 1.5f + m.F * .07f) * nov * open * (1 + .5f * h.laugh) * tight * dt; h.laugh = Mathf.Max(0, h.laugh - (h.hold ? .050f : .030f) * dt);
+        int kk = m.eyes * 4 + m.lips; if (kk != bonK) { if (bonT > .12f && bonN != null) m.seen.Add(bonN); bonK = kk; bonT = 0; } if (m.F > .3f) { bonT += dt; bonN = (float[])m.now.Clone(); }      /* 눈이랑 입만 자꾸 바꿔도 한 번 본 얼굴은 덜 웃김 */
         if (m.F > .42f && rise < .25f * m.F) { m.still += dt; if (m.still > .35f && nov > .3f) { m.seen.Add((float[])m.now.Clone()); m.still = 0; } } else if (m.F < .3f) m.still = 0;
         if (h.gasp > 0) { h.gasp -= dt; h.breath = Mathf.Min(1, h.breath + dt * .85f); h.hold = false; } else if (h.hold) { h.breath -= dt / 3.3f * (h.laugh > .5f ? 1.45f : 1); if (h.breath <= 0) { h.gasp = .8f; h.breath = .05f; Sfx.Play(ear, Heup, .8f, h.w == 0 ? 1.05f : .92f); h.b.Kick(4, h.w == 0 ? 8 : -8); h.b.Kick(9, -60); } } else h.breath = Mathf.Min(1, h.breath + dt / 1.05f);
         float[] step = { .36f, .62f, .84f }; for (int i = 0; i < 3; i++) if (was < step[i] && h.laugh >= step[i] && said <= i) { said = i + 1; Sfx.Play(ear, Pp, .25f + .2f * i, 1.15f - .1f * i); h.b.Kick(9, 40 + 40 * i); if (Time.time > soT) { soT = Time.time + .9f; Malhae(h.w, i == 0 ? "코웃음" : i == 1 ? "크흡" : "터질락", true); } }
         if (h.laugh >= 1) { h.laugh = 1; h.burst = true; }
     }
+    int bonK; float bonT; float[] bonN;
     void Grab(Eol q) { float best = .060f; int g = -1; for (int i = 0; i < 4; i++) { float d = (q.h - q.At(i)).magnitude - (i == Cheek ? .012f : 0); if (d < best) { best = d; g = i; } } if (g < 0) return; q.grab = g; q.h0 = q.h; q.vel[g] = Vector3.zero; Snd("press", .3f, 1.4f); }
     void Drop(Eol q) { int g = q.grab; q.grab = -1; float a = q.Amt(g); q.h = Vector2.Max(q.At(g) + (Vector2)q.pull[g], new Vector2(0, -.03f)); if (a > .2f) { Sfx.Play(ear, Boing, .25f + .5f * a, 1.35f - .35f * a - (g == Cheek ? .15f : 0)); if (q.w == 0) Rumble(.3f * a, .06f); } }
 

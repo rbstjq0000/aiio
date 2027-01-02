@@ -52,7 +52,7 @@ public class Bi : Noli
         yield return Pick(3, 1, .10f, (at, dt) => { spin += dt; for (int i = 0; i < 3; i++) { bool me_ = i == at; var p = new Vector3(.34f - (me_ ? .14f : 0), 1.10f + (me_ ? .03f + .008f * Mathf.Sin(spin * 3) : 0), (1 - i) * .29f); show[i].t.localPosition = Vector3.Lerp(show[i].t.localPosition, p, 1 - Mathf.Exp(-12 * dt)); show[i].t.localRotation = Quaternion.Slerp(show[i].t.localRotation, Quaternion.Euler(-52, 90 + (me_ ? 16 * Mathf.Sin(spin * 1.4f) : 0), 0), 1 - Mathf.Exp(-9 * dt)); } }, i => hud.Tag(BiRule.Kinds[i].name));
         kind = picked; foreach (var p in show) { all.Remove(p); Destroy(p.t.gameObject); } Snd("ting", .5f); talk.Hint(); Malhae(1, "고름" + BiRule.Kinds[kind].name.Substring(0, 2), true); Behind(rear); yield return null;
         for (round = 0; round < Turns; round++) { turn = 0; yield return Mine(); turn = 1; yield return His(); }
-        int w = Mathf.Abs(best[0] - best[1]) < .02f ? -1 : best[0] > best[1] ? 0 : 1; score[0] = BiRule.Steps(best[0]); score[1] = BiRule.Steps(best[1]); Off(); Behind(false); me.Go(Acting.Stand); him.reachW = 0; foot[0] = new Vector3(0, foot[0].y, 0); hud.Tag(Jeom); yield return Result(w, null, null); if (w >= 0) hard = Mathf.Clamp(hard + (w == 0 ? .15f : -.2f), 0, 1);
+        score[0] = BiRule.Steps(best[0]); score[1] = BiRule.Steps(best[1]); int w = score[0] == score[1] ? -1 : score[0] > score[1] ? 0 : 1; Off(); Behind(false); me.Go(Acting.Stand); him.reachW = 0; foot[0] = new Vector3(0, foot[0].y, 0); hud.Tag(Jeom); yield return Result(w, null, null); if (w >= 0) hard = Mathf.Clamp(hard + (w == 0 ? .15f : -.2f), 0, 1);
     }
     IEnumerator Mine()
     {

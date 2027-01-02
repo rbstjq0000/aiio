@@ -184,7 +184,7 @@ public class Ppop : Jari, ISiheom
     // ── 나옴 ── 통 속에서 쏙 빠져 턱으로 또르르
     Transform na, a_, b_; int saek_; bool jap; IEnumerator Naom()
     {
-        step = "나옴"; var k = Gakkaun(); al.Remove(k); saek_ = k.saek; na = k.t; a_ = na.GetChild(0); b_ = na.GetChild(1); var p0 = k.p; m.Pyo("eo", .5f); m.Eol(3); if (gm) gm.Pyo("eo", .8f); gs = 2; Vector3 v = default, p = V(Hole.x + .012f, .880f, .030f); bool out_ = false; float r0 = 0; hs = 1; jap = false;
+        step = "나옴"; if (al.Count < 4) Chaeugi(); var k = Gakkaun(); al.Remove(k); saek_ = k.saek; na = k.t; a_ = na.GetChild(0); b_ = na.GetChild(1); var p0 = k.p; m.Pyo("eo", .5f); m.Eol(3); if (gm) gm.Pyo("eo", .8f); gs = 2; Vector3 v = default, p = V(Hole.x + .012f, .880f, .030f); bool out_ = false; float r0 = 0; hs = 1; jap = false;
         for (float s = 0; s < .86f; s += Time.deltaTime)
         {
             float d_ = Time.deltaTime; if (s < .10f) na.localPosition = Vector3.Lerp(p0, Gumeong + Vector3.up * R, s / .10f); else if (s < .20f) na.localPosition = Gumeong + Vector3.up * Mathf.Lerp(R, -.05f, (s - .10f) / .10f);

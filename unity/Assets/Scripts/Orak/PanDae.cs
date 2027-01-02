@@ -16,12 +16,12 @@ public partial class PanDae : Pan, IPanNam
         Sea = 236; if (nam != null) { NamPan(); return; } tk[0] = new Tank { x = R(46, 80), dir = 1, c = C(230, 74, 60) }; tk[1] = new Tank { x = VW - R(46, 80), dir = -1, id = 1, c = C(70, 120, 230) }; foreach (var q in tk) { q.y = 60; while (!Solid((int)q.x, (int)q.y + 1)) q.y++; } who = rnd.Next(2); err = Mathf.Lerp(76, 10, hard); shots = 0; Turn(who);
     }
     void Set(int x, int y, int v) { if (x >= 0 && x < VW && y >= 0 && y < VH) land[y * VW + x] = (byte)v; }
-    void Turn(int w) { who = w; phase = 0; clock = nam != null ? NamCho : 20; turnN++; pow = 0; charging = dbl = second = thought = false; tk[w].fuel = 40; wind = Mathf.Round(R(-1, 1) * 10) / 10; if (Mathf.Abs(wind) < .15f) wind = 0; wait = 0; if (nam != null) Il(5, w, 0); else Pop(tk[w].x, tk[w].y - 30, "turn" + w); }
+    void Turn(int w) { who = w; phase = 0; clock = nam != null ? NamCho : 20; turnN++; pow = 0; dan = true; charging = dbl = second = thought = false; tk[w].fuel = 40; wind = Mathf.Round(R(-1, 1) * 10) / 10; if (Mathf.Abs(wind) < .15f) wind = 0; wait = 0; if (nam != null) Il(5, w, 0); else Pop(tk[w].x, tk[w].y - 30, "turn" + w); }
     static Vector2 Mouth(Tank q) { float a = q.ang * Mathf.Deg2Rad; return new Vector2(q.x + Mathf.Cos(a) * 11 * q.dir, q.y - 7 - Mathf.Sin(a) * 11); }
     // 쏴 보면 어디 떨어질까
     Vector2 Try(Tank q, float ang, float p) { float a = ang * Mathf.Deg2Rad, x = q.x + Mathf.Cos(a) * 11 * q.dir, y = q.y - 7 - Mathf.Sin(a) * 11, u = Mathf.Cos(a) * p * 245 * q.dir, v = -Mathf.Sin(a) * p * 245; for (int i = 0; i < 400; i++) { u += wind * 26 * .02f; v += G * .02f; x += u * .02f; y += v * .02f; if (y > Sea || x < -60 || x > VW + 60) break; if (Solid((int)x, (int)y)) break; } return new Vector2(x, y); }
     void Think(int w) { thought = true; var q = tk[w]; var o = nam != null ? Gyeonyang(w) : tk[1 - w]; float best = 1e9f, off = R(-1, 1) * (nam != null ? q.err : err); if (nam != null) q.err = Mathf.Max(5, q.err * .8f); else if (w == 1) err *= Mathf.Lerp(.86f, .5f, hard); q.dir = o.x > q.x ? 1 : -1; for (float a = 22; a < 80; a += 6) for (float p = .25f; p <= 1; p += .025f) { var h = Try(q, a, p); float d = Mathf.Abs(h.x - o.x - (w == 1 || nam != null ? off : 0)) + Mathf.Abs(h.y - o.y) * .6f; if (d < best) { best = d; aimA = a; aimP = p; } } }
-    In Head(int w) { var i = new In(); if (phase != 0) return i; if (!thought) Think(w); var q = tk[w]; wait += .016f; if (wait < .7f) return i; float d = aimA - q.ang; if (Mathf.Abs(d) > 1 && !charging) i.move.y = Mathf.Sign(d); else if (pow < aimP) i.a = true; if ((w == 1 || nam != null) && q.two > 0 && q.hp < 60 && !dbl && !charging) i.bd = true; return i; }
+    In Head(int w) { var i = new In(); if (phase != 0) return i; if (!thought) Think(w); var q = tk[w]; wait += dts; if (wait < .7f) return i; float d = aimA - q.ang; if (Mathf.Abs(d) > 1 && !charging) i.move.y = Mathf.Sign(d); else if (pow < aimP) i.a = true; if ((w == 1 || nam != null) && q.two > 0 && q.hp < 60 && !dbl && !charging) i.bd = true; return i; }
     protected override In Auto() => who == na && tk[na].hp > 0 ? Head(na) : default;
 
     protected override void Run(float dt, In i)
@@ -44,8 +44,10 @@ public partial class PanDae : Pan, IPanNam
         }
     }
     // 움직이고 각도 맞추고 힘 모으기. 1이면 쏨, 2면 시간 다 됨
+    bool dan;      // 앞 차례부터 누르고 있던 것. 한 번 떼야 힘이 모임
     int Jojun(Tank me, In i, float dt)
     {
+        if (!i.a) dan = false; else if (dan) i.a = false;
         if (!charging)
         {
             if (Mathf.Abs(i.move.x) > .3f) { int s = i.move.x > 0 ? 1 : -1; if (me.dir != s) me.dir = s; else if (me.fuel > 0) { float nx = me.x + s * 22 * dt; int up = 0; while (up < 4 && Solid((int)nx, (int)me.y - up)) up++; if (up < 4 && nx > 6 && nx < VW - 6) { me.x = nx; me.y -= up; if (!Solid((int)me.x, (int)me.y + 1)) for (int k = 0; k < 4 && !Solid((int)me.x, (int)me.y + 1); k++) me.y++; me.fuel -= 22 * dt; if (Mathf.Repeat(t, .12f) < dt) bip(90, 80, .05f, .08f); } } }

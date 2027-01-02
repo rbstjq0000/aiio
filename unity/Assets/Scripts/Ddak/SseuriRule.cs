@@ -56,7 +56,7 @@ public class SseuriRule
     }
 
     // ── 진짜로 침 ── 넘긴 건 더미로. 하나도 못 넘기면 false를 돌려주고, 들썩인 것은 더 벌어짐(다음 사람이 쉬워짐)
-    public bool Chigi(Chin h) { chim++; if (h.nam.Count > 0) { iBeon++; foreach (var n in h.nam) n.j.at = turn; return true; } foreach (var j in h.deul) j.gap = Mathf.Min(1, j.gap + .22f); return false; }
+    public bool Chigi(Chin h) { chim++; if (h.nam.Count > 0) { iBeon++; foreach (var n in h.nam) n.j.at = turn; return true; } if (h.yak) return false; foreach (var j in h.deul) j.gap = Mathf.Min(1, j.gap + .22f); return false; }
     // 그만 먹기. 더미가 내 것이 되고 차례가 넘어감
     public void Geuman() { Dwijib(); Geuman_(); Dwijib(); } void Geuman_() { foreach (var j in all) if (j.at == turn) j.at = turn + 2; if (Igim < 0) Neom(); }
     // 못 넘김. 더미가 도로 깔림. 새로 깐 것들을 돌려줌

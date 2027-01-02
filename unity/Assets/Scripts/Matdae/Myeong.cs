@@ -108,6 +108,7 @@ public class Myeong : Ddwi
                 float hh = HeadH(k); var hc = new Vector3(k.m.p.x + k.m.Fore.x * .05f, hh, k.m.p.y + k.m.Fore.y * .05f); if ((bp - hc).magnitude > BR + .155f || s.hop < 0) continue; HeadIt(k, s, hc); return true;
             }
             if (k == def && mode == 0 && kind == 1) { var hc = new Vector3(k.m.p.x, HeadH(k), k.m.p.y); if ((bp - hc).magnitude > BR + .14f || s.hop < 0) continue; bv = new Vector3(-4.5f, 3, R(-2, 2)); Sfx.Play(ear, Tuk, .8f); res = 4; Malhae(Deok, att == My ? "머리로뺏음" : "머리로뺏김", true); return true; }
+            if (k == def && mode == 2 && modeT > .03f && !headed && r < .27f && bp.y < 1.05f && Vector2.Dot(new Vector2(bv.x, bv.z), new Vector2(k.m.p.x - bp.x, k.m.p.y - bp.z)) > 0) { bv = new Vector3(-bv.x * .28f, Mathf.Abs(bv.y) * .4f + 1.4f, bv.z * .4f + R(-1.4f, 1.4f)); res = 4; Sfx.Play(ear, Ppeong, .5f, 1.3f); cam.Shake(.15f); Malhae(k, "뺏음", true); return true; }      // 앞에 선 애 몸에 맞으면 막힘. 제치고 차야 함
             if (r < .36f && bp.y < .42f && loose > .12f && mode < 2) { if (k == att && new Vector2(bv.x - k.m.v.x, bv.z - k.m.v.y).magnitude < 7.5f) { Own(k); return true; } if (k == def && (s.lunge >= 0 || s.stun <= 0)) { Steal(k); return true; } }
         }
         return false;

@@ -23,7 +23,7 @@ public class PanJu : Pan
     // 컴퓨터. 솜씨(k)가 좋을수록 빨리 보고 막음
     In Brain(Man m, Man o, ref float wait, ref In i, float k)
     {
-        wait -= .016f; i.ad = i.bd = false; float d = Mathf.Abs(o.x - m.x), s = Mathf.Sign(o.x - m.x); if (wait > 0) return i; i = new In(); wait = Mathf.Lerp(.30f, .10f, k) * R(.7f, 1.4f);
+        wait -= dts; i.ad = i.bd = false; float d = Mathf.Abs(o.x - m.x), s = Mathf.Sign(o.x - m.x); if (wait > 0) return i; i = new In(); wait = Mathf.Lerp(.30f, .10f, k) * R(.7f, 1.4f);
         foreach (var b in balls) if (b.by != m && Mathf.Abs(b.x - m.x) < 60 && Mathf.Sign(m.x - b.x) == b.d) { if (Odds(.3f + k * .6f)) { if (Odds(.6f)) i.move = new Vector2(s * .8f, 1); else i.move = new Vector2(-s, 0); wait = .3f; return i; } }
         bool hit = o.act >= A.Jab && o.act <= A.Air && d < 52; if (hit && Odds(.22f + k * .62f)) { i.move = new Vector2(-s, o.act == A.Low ? -1 : 0); wait = .26f; return i; }
         if (m.act != A.Free) return i; if (d > 90) { if (Odds(.10f + k * .18f)) { m.down = m.fwd = 0; i.ad = true; } else i.move = new Vector2(Odds(.8f) ? s : -s, Odds(.12f) ? 1 : 0); }

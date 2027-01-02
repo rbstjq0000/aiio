@@ -110,9 +110,9 @@ public partial class Ddak : ISiheom
     IEnumerator Charye(Sa s)
     {
         var o = sa[1 - s.w]; int w = s.w; s.mode = Gyeo; o.mode = An; s.q.dan = -1; s.q.beon = 0; s.nol = 0; nolN = true; if (w == 1 && nolM < 2) talk.Hint("왼쪽 단추", "놀래키기"); else talk.Hint(); s.gal = true; s.h = s.uzh = new Vector2(w == 0 ? -.45f : .42f, -.05f); s.hv = Vector2.zero; s.cha = .32f; Nat(s, 0);
-        while (true)
+        int yakN = 0; while (true)
         {
-            yield return Hanbeon(s, false); if (han == 2) { yield return Meomchum(s); yield break; } if (han == 0) { yield return Nallim(s); yield break; } if (han == 3) { Mal(1, false, Deokbae ? new[] { "그게 친 거냐? 세게 쳐야지.", "그건 안 친 걸로 해 줄게. 다시 쳐." } : new[] { "살살 치면 안 넘어가. 다시 쳐.", "야, 팍 쳐야지." }); continue; }
+            yield return Hanbeon(s, false); if (han == 3 && ++yakN > 2) han = 0; if (han == 2) { yield return Meomchum(s); yield break; } if (han == 0) { yield return Nallim(s); yield break; } if (han == 3) { Mal(1, false, Deokbae ? new[] { "그게 친 거냐? 세게 쳐야지.", "그건 안 친 걸로 해 줄게. 다시 쳐." } : new[] { "살살 치면 안 넘어가. 다시 쳐.", "야, 팍 쳐야지." }); continue; }
             if (ssu.Meok(w) + ssu.Deomi(w) >= ssu.goal || ssu.Nameun == 0) { while (nal.Exists(x => x.mak)) { Hana(Time.deltaTime); yield return null; } for (float t = 0; t < .25f; t += Time.deltaTime) { Hana(Time.deltaTime); yield return null; } if (ssu.Nameun == 0) { hud.low = true; hud.Big("싹쓸이!", 1.1f, new Color32(255, 214, 74, 255)); } yield return Meomchum(s); yield break; }
         }
     }

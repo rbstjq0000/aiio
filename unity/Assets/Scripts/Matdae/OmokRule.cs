@@ -24,6 +24,7 @@ public class OmokRule
         {
             if (c[i] != 0 || i == skip) continue; int x = i % N, y = i / N; bool by = false; for (int a = -2; a <= 2 && !by; a++) for (int b = -2; b <= 2; b++) { int q = At(x + a, y + b); if (q == 1 || q == 2) { by = true; break; } } if (!by) continue; float mine = Worth(i, w, out int k0), his = Worth(i, 3 - w, out int k1); if (k1 == 5) his = miss && rnd() < .22f ? 60 : 60000; else if (miss && k1 >= 2) his *= .04f; else if (k1 >= 4) his *= .55f; float s = mine * 1.08f + his * .86f; s *= 1 + (rnd() - .5f) * loose; s -= (Mathf.Abs(x - N / 2) + Mathf.Abs(y - N / 2)) * .6f; if (s > top) { top = s; best = i; }
         }
+        if (best < 0) for (int i = 0; i < N * N; i++) if (c[i] == 0 && i != skip) return i;      // 쓸 만한 데가 없으면 빈칸 아무 데나
         return best;
     }
 }

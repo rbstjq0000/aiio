@@ -58,12 +58,13 @@ public class Cha : Noli
         foot[1] = new Vector3(ChaRule.Goal, foot[1].y, hisZ); him.hop = Mathf.Abs(hisLean) * .16f; var c = new Vector3(ChaRule.Goal - .16f, hisUp, hisZ + Mathf.Clamp(hisGoal - hisZ, -.29f, .29f)); him.reachW = him.reachW2 = Mathf.MoveTowards(him.reachW, rule.live && hisReact < 0 ? 1 : 0, dt * 9); him.reach = W(c + Vector3.back * .08f); him.reach2 = W(c + Vector3.forward * .08f); him.See(ball.position);
         roll = Quaternion.AngleAxis(hisLean * (rule.live ? 54 : 16), stage.TransformDirection(Vector3.right)); him.transform.rotation = roll * Quaternion.Euler(0, stage.eulerAngles.y - 90, 0);
     }
+    Vector3 Mom_(float y) { float a = hisLean * (rule.live ? 54 : 16) * Mathf.Deg2Rad; return new Vector3(ChaRule.Goal, y * Mathf.Cos(a), hisZ + y * Mathf.Sin(a)); }      // 누운 몸 그대로 공이 맞음
     void Sim(float dt)
     {
         acc += Mathf.Min(dt, .05f); rule.knock = 0; bool b0 = rule.bag; while (acc >= ChaRule.Dt)
         {
             acc -= ChaRule.Dt; if (held) continue; rule.Step(ChaRule.Dt); if (!rule.live || rule.passed || saved && rule.v.x * (turn == 0 ? 1 : 1) < 0) continue;
-            if (turn == 0) { var c = new Vector3(ChaRule.Goal - .16f, hisUp, hisZ + Mathf.Clamp(hisGoal - hisZ, -.29f, .29f)); float w = him.reachW; if (rule.Hit(c, .115f * w + .01f, new Vector3(-.6f, 0, hisVz), .30f) || rule.Hit(new Vector3(ChaRule.Goal, .45f, hisZ), .15f, new Vector3(0, 0, hisVz), .25f) || rule.Hit(new Vector3(ChaRule.Goal, .85f, hisZ), .15f, new Vector3(0, 0, hisVz), .25f) || rule.Hit(new Vector3(ChaRule.Goal, .16f, hisZ), .12f, new Vector3(0, 0, hisVz), .25f)) Save(false); }
+            if (turn == 0) { var c = new Vector3(ChaRule.Goal - .16f, hisUp, hisZ + Mathf.Clamp(hisGoal - hisZ, -.29f, .29f)); float w = him.reachW; if (rule.Hit(c, .115f * w + .01f, new Vector3(-.6f, 0, hisVz), .30f) || rule.Hit(Mom_(.45f), .15f, new Vector3(0, 0, hisVz), .25f) || rule.Hit(Mom_(.85f), .15f, new Vector3(0, 0, hisVz), .25f) || rule.Hit(Mom_(.16f), .12f, new Vector3(0, 0, hisVz), .25f)) Save(false); }
             else { float s = rule.v.magnitude, d = new Vector2(rule.p.y - hand.y, rule.p.z - hand.z).magnitude; if (Mathf.Abs(rule.p.x - KeepX) < .12f && d < .085f + 1.1f / Mathf.Max(s, 6)) { held = true; Save(true); } else if (rule.Hit(hand + Vector3.forward * .085f, .085f, handV * .3f, .35f) || rule.Hit(hand - Vector3.forward * .085f, .085f, handV * .3f, .35f) || rule.Hit(new Vector3(ChaRule.Goal, .55f, body), .14f, Vector3.zero, .25f)) Save(false); }
         }
         if (held) { rule.p = Vector3.Lerp(rule.p, hand + Vector3.left * .10f, 1 - Mathf.Exp(-30 * dt)); rule.v = Vector3.zero; }
@@ -94,7 +95,7 @@ public class Cha : Noli
             // 차기 전에 찰 쪽을 힐끔 봄. 세지면 일부러 딴 데를 봄
             for (t = 0; t < wait; t += Time.deltaTime) { him.See(W(t > wait * .35f && t < wait * .8f ? new Vector3(ChaRule.Goal, .3f, fake ? -z : z) : rule.p)); Hands(Time.deltaTime); Sim(Time.deltaTime); yield return null; }
             float sec = .62f; for (t = 0; t < sec; t += Time.deltaTime) { float u = t / sec; foot[1] = Vector3.Lerp(A, B, u * u * (3 - 2 * u) * .5f + u * .5f); him.folk.speed = 2.0f; him.hop = Mathf.Abs(Mathf.Sin(u * Mathf.PI * 2)) * .05f; him.See(W(rule.p)); if (u > .62f) him.Go(Swing0, 7); Hands(Time.deltaTime); Sim(Time.deltaTime); yield return null; }
-            him.folk.speed = 0; him.hop = 0; him.Go(Swing1, 9, .8f); him.Face(6); float s = Mathf.Lerp(8.4f, 14.5f, lv) * Random.Range(.92f, 1.08f), T = ChaRule.Goal / s; rule.v = new Vector3(s, (y - ChaRule.R + .5f * 9.81f * T * T) / T, z / T); if (y < .2f) rule.v.y = Mathf.Min(rule.v.y, 1.4f); rule.w = new Vector3(0, Bell() * Mathf.Lerp(5, 26, lv), 0); rule.v.z -= rule.w.y * .010f * s * T; rule.live = true; kicked = true; Snd("ppeong", .8f, .95f); puffs.Dust(Vector2.zero, .14f, 9); cam.Shake(.05f); phase = "날아옴"; talk.Hint();
+            him.folk.speed = 0; him.hop = 0; him.Go(Swing1, 9, .8f); him.Face(6); float s = Mathf.Lerp(8.4f, 14.5f, lv) * Random.Range(.92f, 1.08f), T = ChaRule.Goal / s; rule.v = new Vector3(s, (y - ChaRule.R + .5f * 9.81f * T * T) / T, z / T); if (y < .2f) rule.v.y = Mathf.Min(rule.v.y, 1.4f); rule.w = new Vector3(0, Bell() * Mathf.Lerp(5, 26, lv), 0); rule.live = true; kicked = true; Snd("ppeong", .8f, .95f); puffs.Dust(Vector2.zero, .14f, 9); cam.Shake(.05f); phase = "날아옴"; talk.Hint();
         }
         bool called = false; float end = 0; for (t = 0; t < 4 && end < 1.5f; t += Time.deltaTime)
         {

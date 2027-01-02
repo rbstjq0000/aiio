@@ -16,11 +16,18 @@ public class Inhyung : Thing
         W(-.5f, .5f, -.5f, .5f, .60f, Floor_ - .004f); W(-.6f, -.355f, -.5f, .5f, .8f, 1.7f); W(.355f, .6f, -.5f, .5f, .8f, 1.7f); W(-.5f, .5f, .335f, .6f, .8f, 1.7f); W(-.5f, .5f, -.6f, -.335f, .8f, 1.7f); W(-.362f, -.120f, -.112f, -.100f, .8f, .972f); W(-.132f, -.120f, -.34f, -.100f, .8f, .972f);
         cable = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform; Destroy(cable.GetComponent<Collider>()); cable.SetParent(transform, true); cable.GetComponent<Renderer>().sharedMaterial = Stuff.One.Plain(new Color32(120, 122, 126, 255), .6f); Hang(new Vector2(-.24f, -.22f), 0);
         // 기계를 통째로 막아 둔 벽이랑은 안 부딪치게. 안 그러면 인형이 밀려나서 날아감
-        foreach (var c in Physics.OverlapBox(At(0, 0, 1.2f), new Vector3(.5f, .6f, .5f), transform.rotation)) if (!c.transform.IsChildOf(transform)) foreach (var d in dolls) foreach (var k in d.GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, k);
+        foreach (var c in Physics.OverlapBox(At(0, 0, 1.2f), new Vector3(.5f, .6f, .5f), transform.rotation)) if (!c.transform.IsChildOf(transform)) { bak.Add(c); foreach (var d in dolls) foreach (var k in d.GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, k); } cheoeum = dolls.Count;
         foreach (var d in dolls) d.AddForce(Random.insideUnitSphere * .02f, ForceMode.Impulse);
     }
     static void Ball(Transform s, Vector3 at, float r) { var c = s.gameObject.AddComponent<SphereCollider>(); c.radius = r; c.center = at; var d = s.gameObject.AddComponent<SphereCollider>(); d.radius = r * .84f; d.center = Quaternion.Inverse(s.rotation) * Vector3.up * .074f; }
 
+    readonly List<Collider> bak = new List<Collider>(); int cheoeum;
+    // 거의 다 뽑아 갔으면 주인이 도로 채움
+    void Chaeum()
+    {
+        dolls.RemoveAll(d => !d); if (dolls.Count == 0 || dolls.Count > 4) return; int n0 = dolls.Count;
+        for (int i = 0; dolls.Count < cheoeum; i++) { var d = Instantiate(dolls[i % n0].gameObject, dolls[i % n0].transform.parent).GetComponent<Rigidbody>(); d.name = dolls[i % n0].name; d.isKinematic = false; d.transform.SetPositionAndRotation(At(Random.Range(-.08f, .26f), Random.Range(-.04f, .22f), 1.02f + i * .035f), Random.rotation); d.linearVelocity = Vector3.zero; foreach (var c in bak) if (c) foreach (var k in d.GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, k); dolls.Add(d); }
+    }
     Vector2 spot; float down, swing, swingV; int grab = -1;
     // 레일 자리(xy)랑 내려간 길이
     void Hang(Vector2 p, float d) { spot = p; down = d; var top = At(p.x, p.y, 1.60f); hook.position = top - transform.up * d; hook.localRotation = Quaternion.Euler(0, 0, swing); cable.gameObject.SetActive(d > .01f); cable.position = top - transform.up * d * .5f; cable.localScale = new Vector3(.009f, d * .5f + .02f, .009f); }
@@ -38,7 +45,7 @@ public class Inhyung : Thing
         var b = t.body; yield return t.Go(Stand, Yaw(0, 1)); t.talk.low = true; bool side = false; Cam(t, side); t.Look(At(0, 0, 1.0f)); yield return Over(.3f, u => Hands(b, Ease(u), Vector2.zero, 0)); int games = 0;
         while (true)
         {
-            Purse.Money(-200); Sfx.Play(t.ear, "coin", .7f); yield return new WaitForSeconds(.35f); Sfx.Bip(motor, 660, 990, .18f, .2f); t.talk.Hint("W A S D", "움직이기", "Space", "내리기", "Q", "옆에서 보기"); float left = 15, tick = 0; Vector2 v = Vector2.zero, aim = Vector2.zero; bool quit = false; int pick = -1; if (Meok.robot) { float bd = 9; for (int i = 0; i < dolls.Count; i++) if (dolls[i]) { var f = Flat(dolls[i].position); float g = (f - new Vector2(.05f, .02f)).magnitude - dolls[i].position.y; if (g < bd && f.x > -.10f) { bd = g; pick = i; } } if (pick >= 0) aim = Flat(dolls[pick].position); }
+            Chaeum(); Purse.Money(-200); Sfx.Play(t.ear, "coin", .7f); yield return new WaitForSeconds(.35f); Sfx.Bip(motor, 660, 990, .18f, .2f); t.talk.Hint("W A S D", "움직이기", "Space", "내리기", "Q", "옆에서 보기"); float left = 15, tick = 0; Vector2 v = Vector2.zero, aim = Vector2.zero; bool quit = false; int pick = -1; if (Meok.robot) { float bd = 9; for (int i = 0; i < dolls.Count; i++) if (dolls[i]) { var f = Flat(dolls[i].position); float g = (f - new Vector2(.05f, .02f)).magnitude - dolls[i].position.y; if (g < bd && f.x > -.10f) { bd = g; pick = i; } } if (pick >= 0) aim = Flat(dolls[pick].position); }
             motor.clip = Sfx.Clip("rail"); motor.loop = true; motor.volume = 0; motor.pitch = 1.15f; motor.Play();
             while (left > 0)
             {
@@ -57,7 +64,7 @@ public class Inhyung : Thing
             // 구멍 위로
             motor.clip = Sfx.Clip("rail"); motor.volume = .14f; motor.pitch = 1.15f; motor.Play(); var hole = new Vector2(-.24f, -.22f); while ((spot - hole).magnitude > .004f) { yield return null; Swing(); Hang(Vector2.MoveTowards(spot, hole, .20f * Time.deltaTime), 0); Carry(); t.Look(Tip); } motor.Stop(); void Swing() { swingV += (-swing * 90 - swingV * 2.2f) * Time.deltaTime; swing = Mathf.Clamp(swing + swingV * Time.deltaTime, -9, 9); }
             yield return Over(.2f, u => hook.localScale = new Vector3(Mathf.Lerp(.80f, 1, u), 1, Mathf.Lerp(.80f, 1, u))); Sfx.Play(motor, Jip(), .4f, 1.1f); bool win = false; if (got) { var fell = got; got = null; fell.isKinematic = false; fell.linearVelocity = Vector3.zero; for (float s = 0; s < 1.2f && !win; s += Time.deltaTime) { yield return null; var f = Flat(fell.position); if (transform.InverseTransformPoint(fell.position).y < .93f && f.x < -.13f && f.y < -.11f) win = true; } if (win) { Sfx.Play(t.ear, "teok", .6f, .8f); yield return new WaitForSeconds(.25f); won++; Bag++; yield return Show(t, fell); } else t.Me("아, 저거 툭 치면 떨어지겠는데."); } else if (grab < 0) t.Me("아, 옆에서 보고 할걸.", "분명히 바로 위에 있었는데.");
-            games++; t.talk.Hint("E", "한 판 더 200원", "Esc", "그만"); float idle = 0; bool more = false; while (true) { yield return null; idle += Time.deltaTime; if (Pad.Use || Meok.robot && idle > .6f && games < 2) { more = true; break; } if (Pad.Back || Pad.Move.sqrMagnitude > .3f || Meok.robot && idle > .6f) break; } if (!more) break; if (Purse.Won < 200) { t.Me("아, 이백 원 더 없나."); yield return new WaitForSeconds(.7f); break; } Cam(t, side); Hands(b, 1, Vector2.zero, 0);
+            games++; t.talk.Hint("E", "한 판 더 200원", "Esc", "그만"); float idle = 0; bool more = false; while (true) { yield return null; idle += Time.deltaTime; if (Pad.Use || Meok.robot && idle > .6f && games < 2) { more = true; break; } if (Pad.Back || Meok.robot && idle > .6f) break; } if (!more) break; if (Purse.Won < 200) { t.Me("아, 이백 원 더 없나."); yield return new WaitForSeconds(.7f); break; } Cam(t, side); Hands(b, 1, Vector2.zero, 0);
         }
         if (Meok.robot) Debug.Log($"[맞대] 인형 {won}개 / {games}판"); t.talk.Hint(); t.talk.low = false; t.cam.shooting = false; yield return Over(.25f, u => Hands(b, 1 - Ease(u), Vector2.zero, 0)); b.grip[0].w = b.grip[1].w = 0;
     }

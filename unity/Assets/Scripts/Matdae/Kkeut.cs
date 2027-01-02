@@ -26,7 +26,7 @@ public class Kkeut : Ddwi
     // 둘러앉아서 한 번 이어짐. 누가 틀릴 때까지
     IEnumerator Run(int n)
     {
-        phase = "시작"; word = ""; dead = false; failed = null; fakeNow = objected = false; beat = Mathf.Lerp(.315f, .270f, hard); now = -4 * beat; tick = -5; typed = 0; cards = null; hud.Cards(null); Lives_(); bool talkOnce = n == 1; if (talkOnce) talk.Hint("마우스", "낱말 고르기", "왼쪽 단추", "박자 맞추기", "R", "따지기"); Malhae(Who_, n == 1 ? "나부터" : "다시", true); for (float t = 0; t < 1.1f; t += Time.deltaTime) { Still(Time.deltaTime); yield return null; } int turns = 0; Deal(); while (!dead)
+        phase = "시작"; word = ""; dead = false; failed = null; fakeNow = objected = false; beat = Mathf.Lerp(.315f, .270f, hard); now = -4 * beat; tick = -5; typed = 0; cards = null; hud.Cards(null); Lives_(); bool talkOnce = n == 1; if (talkOnce) talk.Hint("마우스", "낱말 고르기", "왼쪽 단추", "박자 맞추기", "R", "따지기"); Malhae(Who_, n == 1 ? "나부터" : "다시", true); for (float t = 0; t < 1.1f; t += Time.deltaTime) { Still(Time.deltaTime); yield return null; } int turns = 0; Deal(); iljjik = false; if (who == 0) { phase = "쿵쿵짝"; yield return Chorus(0); } while (!dead)
         {
             phase = who == 0 ? "내 차례" : "듣기"; yield return Say_(); if (dead) break; phase = "쿵쿵짝"; int was = who; who = (who + 1) % N; Deal(); yield return Chorus(was); if (dead) break; turns++; beat = Mathf.Max(Mathf.Lerp(.215f, .165f, hard), beat * .972f);
         }
@@ -56,7 +56,7 @@ public class Kkeut : Ddwi
         if (who == 0)
         {
             // 첫 박자 조금 전부터 눌러도 됨
-            int got = 0; while (now < beat * 4) { Still(Time.deltaTime); now += Time.deltaTime; if (got < 3) { float at = got * beat; if (Pad.Ms.leftButton.wasPressedThisFrame || Pad.Kb.spaceKey.wasPressedThisFrame) { float d = now - at; if (Mathf.Abs(d) < Win) { if (got == 0) { w = cards[Sel]; int k = state[Sel]; if (k < 0) k = -k; bool fits = word == "" || Nammal.Fits(word[2], w); if (!fits) { Speak(w, 1); Fail(My, "그 말 아니야!"); yield break; } } got = ++typed; err[got - 1] = d; taps++; good++; Speak(w, got); if (got == 3) { int k = Mathf.Abs(state[Sel]); if (k == 3) { Fail(My, "했던 말!"); yield break; } if (k == 4) { if (Random.value < .55f) { Fail(My, "없는 말!"); yield break; } Malhae(kid[Random.Range(2, 4)], "의심", true); } } } else if (d < 0 && d > -beat * .6f && got > 0) { taps++; Speak(w ?? cards[Sel], got); Fail(My, "박자!"); yield break; } } else if (now > at + Win) { taps++; Fail(My, got == 0 ? "늦었다!" : "박자!"); yield break; } } if (got == 0) Choose(); Show_(); yield return null; }
+            int got = 0; while (now < beat * 4) { Still(Time.deltaTime); now += Time.deltaTime; if (got < 3) { float at = got * beat; if (Nul || got == 0 && iljjik) { iljjik = false; float d = now - at; if (Mathf.Abs(d) < Win) { if (got == 0) { w = cards[Sel]; int k = state[Sel]; if (k < 0) k = -k; bool fits = word == "" || Nammal.Fits(word[2], w); if (!fits) { Speak(w, 1); Fail(My, "그 말 아니야!"); yield break; } } got = ++typed; err[got - 1] = d; taps++; good++; Speak(w, got); if (got == 3) { int k = Mathf.Abs(state[Sel]); if (k == 3) { Fail(My, "했던 말!"); yield break; } if (k == 4) { if (Random.value < .55f) { Fail(My, "없는 말!"); yield break; } Malhae(kid[Random.Range(2, 4)], "의심", true); } } } else if (d < 0 && d > -beat * .6f && got > 0) { taps++; Speak(w ?? cards[Sel], got); Fail(My, "박자!"); yield break; } } else if (now > at + Win) { taps++; Fail(My, got == 0 ? "늦었다!" : "박자!"); yield break; } } if (got == 0) Choose(); Show_(); yield return null; }
             rights++; Take_(w); hud.Cards(null); yield break;
         }
         // 다른 애들. 이을 말이 적으면 잘 막힘
@@ -67,6 +67,7 @@ public class Kkeut : Ddwi
     void Choose() { sel = Mathf.Clamp(sel + stroke.x / .042f, 0, cards.Length - 1); int s = Sel; if (s != selWas) { selWas = s; Snd("tok", .18f, 1.7f + .1f * s); } }
     int selWas; void Take_(string w) { used.Add(w); word = w; }
     void Speak(string w, int n) { string a = w.Substring(0, n); hud.Big(n == 3 ? w.Substring(0, 2) + "<color=#ff7a3a>" + w[2] + "</color>" : a, n == 3 ? beat * 4.5f : beat * 2, Cream); Voice.Say(Who_.mouth, w[n - 1].ToString(), Who_.high * (n == 3 ? .96f : 1.04f), .40f); Who_.a.Kick(2, 10); sayT = 1; }
+    bool iljjik; /* 첫 글자를 박자보다 살짝 일찍 누른 것 */ static bool Nul => Pad.Ms != null && Pad.Ms.leftButton.wasPressedThisFrame || Pad.Tap;
     float sayT; bool Object_(string w) { if (objected || !Pad.Sneak || who == 0) return false; return Object2(w, Who_); }
     Kid mal; int cha_; bool Object2(string w, Kid k) { objected = true; mal = k; Malhae(My, "그런말", true); if (!Nammal.Real(w)) { called++; Fail(k, "없는 말!"); return true; } Fail(My, "있는 말!"); return true; }
     void Fail(Kid k, string s) { dead = true; failed = k; why = s; }
@@ -76,7 +77,7 @@ public class Kkeut : Ddwi
     {
         now = 0; int b = 0; bool[] hit = new bool[3]; bool first = who == 0; while (now < beat * 4)
         {
-            Still(Time.deltaTime); now += Time.deltaTime; if (b < 3 && now >= b * beat) { bool cl = b == 2; if (cl) clapK = 1; else kneeK = 1; Sfx.Play(ear, cl ? Jjak : Kung, cl ? .55f : .60f, Random.Range(.97f, 1.03f)); if (cl) cam.Punch(.25f); b++; } if (Pad.Ms.leftButton.wasPressedThisFrame || Pad.Kb.spaceKey.wasPressedThisFrame) { int i = Mathf.RoundToInt(now / beat); if (i < 3 && !hit[i] && Mathf.Abs(now - i * beat) < Win * .85f) { hit[i] = true; hype = Mathf.Min(1, hype + .056f); Rumble(.2f, .03f); if (i == 2) puffs.Spark(new Vector3(-Rs + .25f, .5f, 0), Vector3.up, 3); if (hype >= 1) { Snd("ting", .5f, 1.5f); } } else if (i < 3) hype = Mathf.Max(0, hype - .06f); Lives_(); }
+            Still(Time.deltaTime); now += Time.deltaTime; if (b < 3 && now >= b * beat) { bool cl = b == 2; if (cl) clapK = 1; else kneeK = 1; Sfx.Play(ear, cl ? Jjak : Kung, cl ? .55f : .60f, Random.Range(.97f, 1.03f)); if (cl) cam.Punch(.25f); b++; } if (Nul) { int i = Mathf.RoundToInt(now / beat); if (first && now > beat * 4 - Win) iljjik = true; if (i < 3 && !hit[i] && Mathf.Abs(now - i * beat) < Win * .85f) { hit[i] = true; hype = Mathf.Min(1, hype + .056f); Rumble(.2f, .03f); if (i == 2) puffs.Spark(new Vector3(-Rs + .25f, .5f, 0), Vector3.up, 3); if (hype >= 1) { Snd("ting", .5f, 1.5f); } } else if (i < 3) hype = Mathf.Max(0, hype - .06f); Lives_(); }
             if (first) { Choose(); Show_(); } if (!objected && Pad.Sneak && was != 0) { if (Object2(word, kid[was])) yield break; } if (fakeNow && !objected && now > beat * 3.8f) { tricked++; fakeNow = false; if (Random.value < .5f) { kid[was].a.Face(2); if (Random.value < .6f) Malhae(kid[was], "속음"); } } yield return null;
         }
     }

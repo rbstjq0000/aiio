@@ -124,12 +124,12 @@ public partial class Iyagi
         if (eol && mulEolT <= 0) { mulEolT = 4; NamEol(1, .8f); if (!dnGo && me.jit && sonGong == null) me.jit.Play("움찔"); } if (!da) return; JjokTeol(); Sfx.Play(boy.ear, "splash", .5f, .9f); if (!eol) NamEol(3, 1.2f); DnMalhae(me, Malssi.Get("나", "물맞음", "Dongne"), 3);
     }
 
-    // 놀이 모음에서 하나만 켰을 때. 칼은 덕배랑 붙고, 물총은 깡통이랑 공을 놓아두고, 비행기는 빈 운동장. 주머니에 넣으면 끝
+    // 놀이 모음에서 하나만 켰을 때. 칼은 덕배랑 붙고, 물총은 우유갑이랑 공을 놓아두고, 비행기는 빈 운동장. 주머니에 넣으면 끝
     IEnumerator DeulN(int k)
     {
         NamBiugi(); DnSijak(); onS = ""; gaS = null; yield return DnYeolgi("Un", ""); if (!boy) yield break; var g = StartCoroutine(DnGori()); yield return new WaitForSeconds(.8f); Purse.Give(k, 1); DnDeulgi(k); var at = me.transform.position; var f = Quaternion.Euler(0, boy.cam.yaw, 0) * Vector3.forward; var r = Vector3.Cross(Vector3.up, f); Gong1 na = sonGong;
         if (k == DeulMo.Kal) { var p = at + f * 2.4f; Come(new[] { "덕배", $"{p.x:0.00}", $"{p.z:0.00}", $"{Yaw_(-f):0}" }); yield return null; var b = Find("덕배"); if (b) KalDeulligi(b); }
-        if (k == DeulMo.Chong) for (int i = 0; i < 5; i++) { var p = Gil.Near(at + f * (3.2f + i % 2 * 1.3f) + r * (i - 2) * 1.1f); DnNoki(se.Neoki(i % 2 == 0 ? 33 : 8, scene, p + Vector3.up * .2f, "")); }
+        if (k == DeulMo.Chong) for (int i = 0; i < 7; i++) { var p = Gil.Near(at + f * (3.2f + i % 2 * 1.3f) + r * (i - 3) * 1.1f); DnNoki(se.Neoki(i % 2 == 1 ? -2 : i % 4 == 0 ? 33 : 8, scene, p + Vector3.up * .2f, "")); }
         for (float t = 0; na != null && gongDa.Contains(na) && dong; t += Time.deltaTime) { if (bot) { if (t > 16) break; if (k == DeulMo.Kal && t % 2 < Time.deltaTime) BotKal((int)(t / 2) % 3); } yield return null; } yield return new WaitForSeconds(.3f); kalAe.Clear(); StopCoroutine(g); yield return Fade(true, .3f); DnDamgi(); DnKkeum(); Ttaro(true);
     }
     static void BotKal(int d)

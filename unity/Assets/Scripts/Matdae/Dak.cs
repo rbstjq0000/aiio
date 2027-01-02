@@ -22,7 +22,7 @@ public class Dak : Ddwi
     static readonly Acting.Pose Hold = Leg(-.030f, 12, 0, 0, 70), Low = Leg(-.125f, 26, -.03f, -.03f, 64), Knee = Leg(.0f, -6, .07f, .10f, 58), Smash = Leg(-.02f, 34, .10f, .02f, 60), Totter = new Acting.Pose().Hip(-.035f, -.05f, 0, 4, -8, 6).Back(6, 6, 8, 6, 8, 8).Head(-6, 0, -8).Hand(.36f, .92f, .10f, -.105f, .400f, .190f).Elbow(1.6f, 1, .3f, .1f).Foot(-.15f, .30f, .10f, .055f, 0, .015f).Tip(18, 0, 74, -4);
 
     protected override Vector3 Behind => new Vector3(2.55f, 1.12f, -.27f); protected override float Fence(Vector2 p) { float o = p.magnitude - ring + .45f; return o > 0 ? 2 + o * 6 : 0; }
-    void Ring(float r) { ring = r; var p = new Vector2[41]; for (int i = 0; i <= 40; i++) p[i] = Dir(i / 40f * 6.2832f) * r; Scratch(p); }
+    float ringTo; void Ring(float r, bool seoseo = false) { ringTo = r; if (!seoseo) ring = r; var p = new Vector2[41]; for (int i = 0; i <= 40; i++) p[i] = Dir(i / 40f * 6.2832f) * r; Scratch(p); }
     protected override IEnumerator Rounds()
     {
         for (int i = 0; i < 7; i++) { fs[i] = new F(); leg[i] = new Legs(); } score[0] = score[1] = 0; Count(); lookY = lookP = 0; cam.Cut(); Eye(true); hits = near_ = smash = 0; int n = 0; while (score[0] < 2 && score[1] < 2) yield return Bout(++n); bool win = score[0] > score[1]; hard = Mathf.Clamp(hard + (win ? .13f : -.13f), .05f, .95f);
@@ -37,7 +37,7 @@ public class Dak : Ddwi
         phase = "준비"; for (float t = 0; t < 1.3f; t += Time.deltaTime) { Tick_(true); yield return null; } Voice.Say(kid[6].mouth, "시작!", High[6], .4f); talk.Tell(kid[6].a.Head, "시작!", false, true); hud.Big("시작!", .6f, Gold); live = true; left_ = 0; Hints();
         while (won < 0)
         {
-            phase = "싸움"; left_ += Time.deltaTime; if (ring == R0 && left_ > Shrink) { Ring(R1); Malhae(kid[6], "금좁힘", true); } if (ring == R1 && left_ > Shrink2) { Ring(R2); Malhae(kid[6], "금좁힘", true); }
+            phase = "싸움"; left_ += Time.deltaTime; if (ringTo == R0 && left_ > Shrink - 2.6f) { Ring(R1, true); Malhae(kid[6], "금좁힘", true); } if (ringTo == R1 && left_ > Shrink2 - 2.6f) { Ring(R2, true); Malhae(kid[6], "금좁힘", true); } if (ring > ringTo && left_ > (ringTo == R1 ? Shrink : Shrink2)) ring = Mathf.MoveTowards(ring, ringTo, Time.deltaTime * .5f);
             if (left_ > 6 && !kkuk) { kkuk = true; talk.Hint("W A S D", "중심 잡기", "왼쪽 단추 꾹", "뛰어올라 찍기", "Space", "비키기"); } if (left_ > mal) { mal = left_ + R(5, 8); var q = kid[Random.Range(1, 7)]; Malhae(q, q.id < 6 && Of(q).dead ? "구경" : "싸움"); }
             Tick_(false); int a = Play.Count(k => Of(k).team == 0), b = Play.Count(k => Of(k).team == 1); hud.Tag($"우리 {a} : {b} {Deok.name}네"); if (Me_.dead) won = 1; else if (Of(Deok).dead) won = 0; yield return null;
         }
@@ -121,7 +121,7 @@ public class Dak : Ddwi
         var f = Of(k); float sk = k.skill; var p = new Plan(); f.think -= dt; f.nerve -= dt; var boss = f.team == 0 ? My : Deok; if (f.foe == null || Of(f.foe).dead || f.think < 0) { f.think = R(.8f, 1.6f); float bs = 99; foreach (var q in Play) { if (!Foe(k, q)) continue; float s = Gap(k, q) - (Of(q).cap ? .1f + sk * .5f : 0) - (Of(q).foe == boss && boss != k && Gap(q, boss) < 1.4f ? 1.1f : 0) - Of(q).tilt.magnitude + (f.cap ? Gap(k, q) * .4f : 0); if (s < bs) { bs = s; f.foe = q; } } if (Random.value < .35f) f.side = -f.side; } if (f.foe == null) return p;
         var e = Of(f.foe); var to = f.foe.m.p - k.m.p; float d = to.magnitude; to /= Mathf.Max(.01f, d); p.aim = to; float t = f.tilt.magnitude; if (t > Mathf.Lerp(.50f, .24f, sk) && f.nerve < 0) { p.go = f.tilt / t; f.nerve = Mathf.Lerp(.16f, .03f, sk); return p; }
         bool his = e.foe == k || Vector2.Dot(f.foe.m.Fore, -to) > .7f; if (his && f.dcool <= 0 && d < 1.5f && (e.charge > .20f || e.air >= 0 && e.kind == 2 && e.air < .5f) && Random.value < dt * Mathf.Lerp(1.2f, 9, sk)) { var side = Turn90(to) * f.side; p.go = (side + -to * .4f).normalized; if ((k.m.p + p.go * .8f).magnitude > ring - .2f) p.go = (-side - k.m.p * .4f).normalized; p.dodge = true; return p; }
-        float edge = k.m.p.magnitude / ring; if (f.charge >= 0) { float need = Mathf.Lerp(.25f, .50f, f.side > 0 ? .9f : .4f); p.hold = f.charge < need && !(d > 1.7f && f.charge > .2f); return p; }
+        float edge = k.m.p.magnitude / ringTo; if (f.charge >= 0) { float need = Mathf.Lerp(.25f, .50f, f.side > 0 ? .9f : .4f); p.hold = f.charge < need && !(d > 1.7f && f.charge > .2f); return p; }
         if (f.leg < .22f && d > 1.0f && edge < .8f) { if (d < 1.4f) p.go = (-to + -k.m.p.normalized * .5f).normalized * .8f; return p; }
         if (f.cool <= 0 && d < 1.45f) { bool open = e.stun > .15f || Vector2.Dot(f.foe.m.Fore, to) > .3f || e.tilt.magnitude > .5f; float go = open ? 7 : Mathf.Lerp(.9f, 2.2f, sk) * (.6f + f.leg); if (Random.value < dt * go) { if (d > .85f || open && Random.value < .7f || Random.value < .35f) p.hold = true; else p.tap = true; return p; } }
         var way = d > 1.15f ? to * Mathf.Clamp01((d - .7f) * 1.4f) + Turn90(to) * f.side * .4f : d < .72f ? -to * .8f + Turn90(to) * f.side * .5f : Turn90(to) * f.side * .7f; if (edge > .72f) way += -k.m.p.normalized * (edge - .72f) * 5; p.go = Vector2.ClampMagnitude(way, 1); if (f.since < Mathf.Lerp(.42f, .16f, sk) && d < 2) p.go = Vector2.zero; return p;

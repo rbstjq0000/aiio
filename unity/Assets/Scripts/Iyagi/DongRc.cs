@@ -55,8 +55,8 @@ public partial class Iyagi
     // 놀이 모음에서 하나만 켰을 때. 아무도 없는 운동장에 공 몇 개 놓고 몰기. 그만두면 끝
     IEnumerator RcN()
     {
-        NamBiugi(); DnSijak(); onS = ""; gaS = null; yield return DnYeolgi("Un", ""); if (!boy) yield break; var g = StartCoroutine(DnGori()); yield return new WaitForSeconds(.8f); Purse.Give(Rc, 1); RcKkeonae(); for (float t = 0; t < 8 && rcO == null; t += Time.deltaTime) yield return null;
-        for (float t = 0; rcO != null; t += Time.deltaTime) { if (bot) { if (t > 20) { rcBot = null; RcKkeut(); } else rcBot = new Vector3(Mathf.Sin(t * .9f), 1); } yield return null; } yield return new WaitForSeconds(.5f); StopCoroutine(g); yield return Fade(true, .3f); DnDamgi(); DnKkeum(); Ttaro(true);
+        NamBiugi(); DnSijak(); onS = ""; gaS = null; yield return DnYeolgi("Un", ""); if (!boy) yield break; var g = StartCoroutine(DnGori()); yield return new WaitForSeconds(.8f); Purse.Give(Rc, 1); { var at = me.transform.position; var f = Quaternion.Euler(0, boy.cam.yaw, 0) * Vector3.forward; var r = Vector3.Cross(Vector3.up, f); int[] ks = { 33, -2, -2, -2, 33, -1 }; for (int i = 0; i < ks.Length; i++) { var p = Gil.Near(at + f * (4.2f + i % 3 * 1.6f) + r * (i - 2.5f) * 1.5f); DnNoki(se.Neoki(ks[i], scene, p + Vector3.up * .2f, "")); } } RcKkeonae(); for (float t = 0; t < 8 && rcO == null; t += Time.deltaTime) yield return null;
+        for (float t = 0; rcO != null; t += Time.deltaTime) { if (bot) { if (t > 20) { rcBot = null; RcKkeut(); } else { Gong1 m = null; float b = 99; foreach (var q in gongDa) if (q != rcO && q.t) { float d = Ground(q.t.position - rcO.t.position).magnitude; if (d < b && d > .5f) { b = d; m = q; } } float a = m != null ? Vector3.SignedAngle(Ground(rcO.t.forward), Ground(m.t.position - rcO.t.position), Vector3.up) : 0; rcBot = new Vector3(Mathf.Clamp(a / 30, -1, 1), 1); } } yield return null; } yield return new WaitForSeconds(.5f); StopCoroutine(g); yield return Fade(true, .3f); DnDamgi(); DnKkeum(); Ttaro(true);
     }
 
     // ── 꺼내서 놓고 조종하기 ──

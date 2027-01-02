@@ -76,9 +76,10 @@ public partial class Jangnan
         }
 
         // ── 같이 잡기 ── 지혜가 와서 한쪽 끝을 받고 폴짝폴짝 물러남. 활이 커지면 덕배가 밑으로 지나감
-        void Chingu()
+        float geoT, T0; void Chingu()
         {
-            if (!sotgu()) return; if (chin == 0) { if (T > 9.5f && jal > .30f || T > 12.5f) { foreach (var e in ae) if (e.Beon == 1 && !e.na) jjak = e; if (jjak == null) return; chin = 1; dulT = 0; jjak.v = 2.0f; jjak.meot = .08f; j.Hae(jjak, 1, "용수철잡기"); jjak.Eol(2); } return; }
+            if (!sotgu()) return; if (chin == 0) { dul = Mathf.MoveTowards(dul, 0, dt * 4); if (T - T0 > 9.5f && jal > .30f || T - T0 > 12.5f) { foreach (var e in ae) if (e.Beon == 1 && !e.na) jjak = e; if (jjak == null) return; chin = 1; dulT = 0; jjak.v = 2.0f; jjak.meot = .08f; j.Hae(jjak, 1, "용수철잡기"); jjak.Eol(2); } return; }
+            geoT = j.geot.sqrMagnitude > .2f ? geoT + dt : 0; if (geoT > .22f) { chin = 0; T0 = T; geoT = 0; jina = false; j.Snd("tagak", na.P, .35f, 1.2f); foreach (var e in ae) if (!e.na) { e.jit = ""; e.gada = Jari(e); } Hollim(jjak); return; }      // 걸어가면 잡고 있던 애가 놓음
             dulT += dt; var h = jjak; h.bora = chin < 3 ? A : Vector3.Lerp(B, A, .6f) + Vector3.up * .3f; if (chin == 1) { var p = na.P + j.CamR * .66f - j.CamF * .02f; if (h.Far(p) > .12f) { if (h.gada == null || dulT > .3f) h.gada = p; if (dulT > 3) chin = 2; return; } h.gada = null; h.Yaw(h.P - j.CamR * .75f - j.CamF * .65f); if (s > .85f && dulT > .4f || dulT > 2.2f) { chin = 2; dulT = 0; h.Jit("용수철 받기", Jjak, .15f); } return; }
             h.Yaw(h.P - j.CamR * .75f - j.CamF * .65f); if (chin == 2) { if (dulT > .30f) { dul = Mathf.MoveTowards(dul, 1, dt / .75f); if (dul > 0 && !h.b.Tteo && h.Far(na.P) < 1.18f && dulT - wasT > .30f) { wasT = dulT; h.b.Ttwio(1.35f); h.b.Millim(j.CamR * 1.9f); j.Snd("tok", h.P, .2f, .9f); } if (dul >= 1 && (h.Far(na.P) >= 1.18f || dulT > 2.4f)) { chin = 3; dulT = 0; foreach (var e in ae) if (!e.na && e != h) { e.v = 1.7f; e.gada = Jari(e); } } } return; }
             if (!jina && dulT > 3.2f && jal > .50f) { foreach (var e in ae) if (e.Beon == 0 && !e.na) { jina = true; jinaK = 0; jinaT = 0; e.v = 2.4f; e.gada = Ga() + j.CamF * 1.0f; e.meot = .14f; e.jit = ""; e.Seo("용수철 지나갈"); } }

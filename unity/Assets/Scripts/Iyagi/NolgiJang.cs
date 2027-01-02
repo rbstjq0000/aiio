@@ -25,7 +25,8 @@ public partial class Iyagi
         foreach (var x in l)
         {
             var n = x.go(); Dogam.Jeok("물건", x.n); j.Baekkwo(n); Sibeom.jigeum = x.n; var ka = Sibeom.Cheoeum(x.n) ? Sibeom.Pyeo(boy.talk, x.n, x.a, x.b, x.gil, x.k == 12 ? 3.6f : 2) : null; yield return null; yield return null; if (first) { first = false; ui.Wipe(); black = false; yield return ui.Dark(false, .3f); } boy.talk.Hint("W A S D", "걷기", "E", x.k == l[l.Count - 1].k ? "그만" : "다음 장난감");
-            float t = 0; while (true) { t += Time.deltaTime; if (n.haem && ka) { ka.Jal(); ka = null; } if (Pad.Use && t > .5f) break; if (t > jangCho && n.Swim || t > jangCho + 7) break; yield return null; } if (ka) ka.Chiwo(); Note($"장난감 {x.n} {t:0}초 {j.last}");
+            float t = 0; while (true) { t += Time.deltaTime; if (n.haem && ka) { ka.Jal(); ka = null; } if (Pad.Use && t > .5f) break; if ((bot || global::Jangnan.only < 0) && (t > jangCho && n.Swim || t > jangCho + 7)) break;      /* 하나만 골라 켰으면 그만할 때까지 */
+                yield return null; } if (ka) ka.Chiwo(); Note($"장난감 {x.n} {t:0}초 {j.last}");
         }
         boy.talk.Hint(); Sibeom.Da(); if (!ui.Black) yield return ui.Dark(true, .3f); black = true; ui.Hush(); game = false; nori = null; j.Off(); Destroy(sm.gameObject); Meok.robot = ro; Duel.story = false; Time.timeScale = 1; foreach (var b in All) if (b) b.frozen = false; boy.cam.near = 0; boy.cam.snug = 3.1f; boy.cam.still = false; play_ += Real.Now - t0; Note($"장난감 다 해서 {Real.Now - t0:0}초");
     }

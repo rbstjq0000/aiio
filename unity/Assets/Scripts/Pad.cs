@@ -69,6 +69,9 @@ public static class Pad
     public static int Wheel { get { var m = M; var g = P; float w = m == null ? 0 : m.scroll.ReadValue().y; if (w != 0) return w > 0 ? -1 : 1; if (G(g != null && g.leftShoulder.wasPressedThisFrame)) return -1; if (G(g != null && g.rightShoulder.wasPressedThisFrame)) return 1; return K(Key.Q) ? -1 : 0; } }
 
     // 딱지에 물 묻히기는 누르고 있는 것, 다시 접기는 한 번
+    // 글쇠 하나. 패드에서는 Space가 A, R이 Y
+    static UnityEngine.InputSystem.Controls.ButtonControl Gp(Key k) { var g = P; return g == null ? null : k == Key.Space ? g.buttonSouth : k == Key.R ? g.buttonNorth : null; }
+    public static bool Nulleo(Key k) => B != null && B[k].isPressed || Gp(k)?.isPressed == true; public static bool Nulleot(Key k) => B != null && B[k].wasPressedThisFrame || Gp(k)?.wasPressedThisFrame == true;
     public static bool Sneak { get { var k = B; var g = P; return k != null && k.rKey.isPressed || g != null && g.buttonNorth.isPressed; } }
     public static bool Again => K(Key.Q) || P != null && G(P.buttonNorth.wasPressedThisFrame);
 

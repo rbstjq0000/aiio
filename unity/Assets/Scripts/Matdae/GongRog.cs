@@ -12,7 +12,7 @@ public partial class Gongchaek
     void Chae(int d)
     {
         var g = G; int job = g.job; g.day = d; g.met = true; g.level = 2 + d * 2; g.gold = 20 * GongGi.Sc(d); for (int i = 0; i < 3; i++) g.st[i] = (g.level - 1 + 2 - i) / 3; g.ver = 2; g.wear = new[] { 0, 1, 2, 3, 3, 4, 5 }[d]; g.ownW = (1 << (g.wear + 1)) - 1; g.hat = new[] { 0, 0, 1, 2, 3, 4, 4 }[d]; g.ownH = (1 << (g.hat + 1)) - 1;
-        g.face = (int[])new[] { new[] { 0, 2, 1, 3, 1, 2 }, new[] { 0, 2, 1, 4, 2, 3 }, new[] { 0, 2, 4, 21, 2, 3 }, new[] { 0, 3, 5, 20, 3, 4 }, new[] { 1, 4, 6, 3, 23, 5 }, new[] { 2, 5, 7, 4, 20, 6 }, new[] { 3, 6, 8, 5, 24, 7 } }[d].Clone(); g.job = job; g.own = 1; g.wp = 0; int c = System.Array.IndexOf(GongGi.JobSeq, job), r = d < 2 ? 0 : d < 4 ? 1 : 2; if (c >= 0) { g.wp = GongGi.Pan[d is 2 or 4 ? r - 1 : r, c]; g.own |= 1 << g.wp; } g.up = d > 4 ? 1 : 0; g.armor = deom[0] * 2; g.st[0] += deom[1]; g.st[2] += deom[4];
+        g.face = (int[])new[] { new[] { 0, 2, 1, 3, 1, 2 }, new[] { 0, 2, 1, 4, 2, 3 }, new[] { 0, 2, 4, 21, 2, 3 }, new[] { 0, 3, 5, 20, 3, 4 }, new[] { 1, 4, 6, 3, 23, 5 }, new[] { 2, 5, 7, 4, 20, 6 }, new[] { 3, 6, 8, 5, 24, 7 } }[d].Clone(); g.job = job; g.own = 1; g.wp = 0; int c = System.Array.IndexOf(GongGi.JobSeq, job), r = d < 2 ? 0 : d < 4 ? 1 : 2; if (c >= 0) { g.wp = GongGi.Pan[d is 2 or 4 ? r - 1 : r, c]; g.own |= 1 << g.wp; } g.up = d > 4 ? 1 : 0; g.armor = deom[0] * 2; g.st[0] += deom[1]; g.st[2] += deom[4] * 2;
         for (int k = 0; k < deom[2]; k++) { int lo = -1; for (int i = 0; i < 6; i++) if (g.face[i] < 10 && (lo < 0 || g.face[i] < g.face[lo])) lo = i; if (lo >= 0) g.face[lo] = Mathf.Min(9, g.face[lo] + 3); }
     }
     IEnumerator Rogue()

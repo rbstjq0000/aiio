@@ -98,9 +98,10 @@ public partial class Paeng : Duel
     static AudioClip Kung => Sfx.New("팽이 떨어짐", .22f, (t, r) => ((float)r.NextDouble() * 2 - 1) * .5f * Mathf.Exp(-t * 90) + Mathf.Sin(t * 6.2832f * (128 - 180 * t)) * .95f * Mathf.Exp(-t * 20));
     static List<float> recs; static float Ref      // 사람마다 마우스가 달라서, 요즘 당긴 것 가운데 셋째로 셌던 빠르기를 기준으로 삼음
     {
-        get { if (Boot.Test) return 2.2f; if (recs == null) { recs = new List<float>(); foreach (var q in PlayerPrefs.GetString("팽이손", "").Split(' ')) if (float.TryParse(q, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)) recs.Add(v); } return recs.Count < 3 ? 1.9f : Mathf.Clamp(recs.OrderByDescending(x => x).ElementAt(2) * 1.06f, .7f, 6); }
+        get { if (Boot.Test) return 2.2f; if (recs == null) { recs = new List<float>(); foreach (var q in PlayerPrefs.GetString("팽이손", "").Split(' ')) if (float.TryParse(q, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)) recs.Add(v); } if (choe < 0) choe = PlayerPrefs.GetFloat("팽이손힘", 0); return recs.Count < 3 ? Mathf.Max(1.9f, choe * .85f) : Mathf.Clamp(Mathf.Max(recs.OrderByDescending(x => x).ElementAt(2) * 1.06f, choe * .85f), .7f, 6); }
     }
-    static void Rec(float v) { if (Boot.Test) return; _ = Ref; recs.Add(v); if (recs.Count > 9) recs.RemoveAt(0); PlayerPrefs.SetString("팽이손", string.Join(" ", recs.Select(x => x.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)))); }
+    static float choe = -1;      // 여태 제일 세게 당긴 것. 마우스가 바뀔 수도 있어서 아주 조금씩만 잊음
+    static void Rec(float v) { if (Boot.Test) return; _ = Ref; choe = Mathf.Max(v, choe * .992f); PlayerPrefs.SetFloat("팽이손힘", choe); recs.Add(v); if (recs.Count > 9) recs.RemoveAt(0); PlayerPrefs.SetString("팽이손", string.Join(" ", recs.Select(x => x.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)))); }
     void Reset_() { drag = line = u_ = peak = bad = sum = side = rest = buzz = kick = kickV = over = was_ = 0; free_ = full = false; tooth = 0; path.Clear(); }
     // 줄이 걸린 만큼(0~1)이 돌아옴. 1이면 다 뽑힘. foul이면 아직 채면 안 되는 때
     float Pull(float dt, bool wait, out bool foul)

@@ -28,7 +28,7 @@ public class PanTaeng : Pan
 
     protected override void Run(float dt, In i)
     {
-        Bits(dt); if (card > 0) { card -= dt; return; } stop -= dt; if (wall > 0 && (wall -= dt) <= 0) Fort(1); if (lose > 0) { lose += dt; if (lose > 2) { End(false); return; } i = new In(); } if (win_ > 0) { win_ += dt; if (win_ > 1.8f) { stage++; if (stage > 5) { score += 10000; End(true); return; } Set(); return; } }
+        Bits(dt); if (card > 0) { card -= dt; return; } stop -= dt; if (wall > 0 && (wall -= dt) <= 0) Fort(1); if (lose > 0) { lose += dt; if (lose > 2) { End(false); return; } i = new In(); } if (win_ > 0 && lose <= 0) { win_ += dt; if (win_ > 1.8f) { stage++; if (stage > 5) { score += 10000; End(true); return; } Set(); return; } }
         // 나
         if (me.spawn > 0) me.spawn -= dt; else if (lose <= 0)
         {

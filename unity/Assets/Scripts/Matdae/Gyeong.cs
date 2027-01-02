@@ -29,7 +29,7 @@ public class Gyeong : Tte
     readonly Role[] ro = new Role[7]; Vector2 cell; float left_, yank, pant_, sidePull, chain, slap, bt; int pulls, caught, turnNo; Kid holding; string why = ""; int saved, dodged, nabbed; public static readonly int[] Tally = new int[8]; static float R(float a, float b) => Random.Range(a, b); Role Me_ => ro[0];
     IEnumerable<Kid> Cops => kid.Where(k => ro[k.id].cop); IEnumerable<Kid> Thieves => kid.Where(k => !ro[k.id].cop); bool Caged(Kid k) => ro[k.id].jailed && !ro[k.id].done; bool Loose(Kid k) => !ro[k.id].cop && !ro[k.id].jailed; bool Ours(Kid k) => ro[k.id].cop == Me_.cop; bool Late => left_ < 15;
     static bool MouseHit => Pad.Ms != null && Pad.Ms.leftButton.wasPressedThisFrame || Pad.Gm != null && Pad.Gm.rightTrigger.wasPressedThisFrame;
-    static bool Down(Key k) => Pad.Kb != null && Pad.Kb[k].wasPressedThisFrame; static bool On(Key k) => Pad.Kb != null && Pad.Kb[k].isPressed;
+    static bool Down(Key k) => Pad.Nulleot(k); static bool On(Key k) => Pad.Nulleo(k);
 
     protected override IEnumerator Rounds()
     {
@@ -106,7 +106,7 @@ public class Gyeong : Tte
     void Mine(bool calm, float dt)
     {
         var r = Me_; bool dash = On(Key.Space) && r.wind > .02f && Pad.Move.sqrMagnitude > .1f; r.crouch = !r.cop && Pad.Sneak && r.duck < 0; float top = r.crouch ? 1.2f : dash ? r.cop ? 4.45f : 4.25f : r.cop ? 3.35f : 3.25f; Breath(My, dash && My.m.Speed > 2, dt); My.want = Keys(top); if (calm && phase == "쉼") return;
-        if (r.by != null || holding != null) return; var go = My.want.sqrMagnitude > .1f ? My.want.normalized : Front; if (Down(Key.Space) || On(Key.Space) && My.m.Speed < 1.2f && My.want.sqrMagnitude > .1f) if (Leap_(My, go)) Vaulted(My);
+        if (r.by != null || holding != null) return; var go = My.want.sqrMagnitude > .1f ? My.want.normalized : Front; if (Down(Key.Space) || On(Key.Space) && My.want.sqrMagnitude > .1f) if (Leap_(My, go)) Vaulted(My);
         if (!r.cop && Down(Key.R)) Duck(My); if (MouseHit) { if (r.cop) { var d = Front; if (third) d = Ahead; Kid near = Thieves.Where(k => Loose(k) && (k.m.p - My.m.p).magnitude < 2.1f && Vector2.Dot((k.m.p - My.m.p).normalized, d) > .80f).OrderBy(k => (k.m.p - My.m.p).magnitude).FirstOrDefault(); if (near != null) d = (d + (near.m.p + near.m.v * .10f - My.m.p).normalized * .9f).normalized; Lunge(My, d); } else Mock(My); }
     }
     void Breath(Kid k, bool dash, float dt) { var r = ro[k.id]; r.wind = Mathf.Clamp01(r.wind + dt * (dash ? -.21f : k.m.Speed > 1 ? .085f : .30f)); }
@@ -150,7 +150,7 @@ public class Gyeong : Tte
         {
             var rc = ro[c.id]; if (!rc.cop) continue; Kid t = Thieves.FirstOrDefault(k => ro[k.id].by == c); if (t == null) continue; var r = ro[t.id]; var d = t.m.p - c.m.p; float gap = d.magnitude; r.hold += dt; if (gap > .50f) { var pull = d.normalized * (gap - .50f) * 13 * dt; t.m.v -= pull; c.m.v += pull; } if (gap > .8f) t.m.p = c.m.p + d.normalized * .8f; if (!(c == My && !third)) { c.a.reach = W(F3(t.m.p - d.normalized * .10f) + Vector3.up * .74f); c.a.reachW = 1; c.a.reach2 = W(F3(t.m.p - d.normalized * .10f + Side_(d.normalized) * .12f) + Vector3.up * .66f); c.a.reachW2 = 1; }
             bool slip; if (t == My) { float sx = stroke.x; if (Mathf.Abs(sx) / Mathf.Max(dt, .004f) > .8f && Mathf.Sign(sx) != Mathf.Sign(yank == 0 ? -sx : yank)) { yank = sx; pulls++; cam.Shake(.16f); Snd("hwak", .4f, 1.3f); t.m.v += Right_ * Mathf.Sign(sx) * 1.6f; } slip = pulls >= 3 + r.slips * 2 && r.wind > .05f; }
-            else { slip = r.hold > .26f && r.spare < Mathf.Lerp(.10f, .50f, t.skill) * (r.slips > 0 ? .4f : 1) * (c == My ? 1 : .8f); t.m.v += Side_(d.normalized) * Mathf.Sin(Time.time * 26 + t.id) * 9 * dt; } if (c == My && r.hold > .12f && !Pad.Hit) slip = true;
+            else { slip = r.hold > .26f && r.spare < Mathf.Lerp(.10f, .50f, t.skill) * (r.slips > 0 ? .4f : 1) * (c == My ? 1 : .8f); t.m.v += Side_(d.normalized) * Mathf.Sin(Time.time * 26 + t.id) * 9 * dt; } if (c == My && r.hold > .42f && !Pad.Hit) slip = true;
             if (slip) { r.by = null; r.free = 1.0f; r.slips++; rc.cool = .9f; rc.trip = .55f; Tally[2]++; if (holding == t) holding = null; c.a.reachW = c.a.reachW2 = 0; c.m.v *= .2f; t.m.v += d.normalized * 2.2f; Snd("chik", .5f * Mathf.Max(Near(c), Near(t))); puffs.Dust(t.m.p, .7f, 8); if (t == My) { r.wind = Mathf.Max(.15f, r.wind - .15f); Malhae(c, "뿌리침", true); cam.Punch(.5f); Hints(); } else { t.a.Face(2); if (c == My) { Malhae(t, "풀려남", true); Hints(); } } continue; }
             if (r.hold < HoldSec) continue; r.by = null; r.jailed = true; r.times++; r.done = r.times >= (t == My ? 3 : 2); r.order = r.done ? Thieves.Count(q => ro[q.id].done) - 1 : caught++; if (r.done && t == My) left_ = Mathf.Min(left_, 13); r.crouch = r.save = false; r.leap = -1; rc.cool = .7f; rc.prey = null; if (holding == t) { holding = null; Hints(); } c.a.reachW = c.a.reachW2 = 0; why += $"{c.name}>{t.name} "; Tally[1]++; Snd("chal", .9f * Mathf.Max(Near(c), Near(t)), 1.1f); t.a.Face(4);
             if (t == My) { Snd("aww", .5f); if (r.done) talk.Hint(); else talk.Hint("A D", "손 내밀기", "왼쪽 단추", "친구 부르기"); Malhae(c, r.done ? "세번" : "잡음", true); } else { if (c == My) { nabbed++; Snd("ting", .5f); Rumble(.7f, .15f); } Malhae(t, r.done ? "끝남" : Me_.cop ? "잡힘" : "우리편잡힘", c == My || r.done); if (Loose(My) && Me_.by == null) Hints(); }
