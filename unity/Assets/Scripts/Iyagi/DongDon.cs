@@ -9,7 +9,7 @@ using UnityEngine;
 public partial class Iyagi
 {
     class Don1 { public string s; public int i, kind, beon, id; public Vector3 p; public Vector3? nal; public float t; public Transform mo; }      // kind 0 소주병, 1 맥주병, 2 팔 자리. t는 다시 나올 때까지 남은 초
-    static readonly List<Don1> donDa = new List<Don1>(); static readonly Dictionary<string, (int byeong, int pa)> DonMyeot = new Dictionary<string, (int, int)> { { "Sangga", (6, 0) }, { "Danji", (5, 3) }, { "Un", (2, 4) } };
+    static readonly List<Don1> donDa = new List<Don1>(); static readonly Dictionary<string, (int byeong, int pa)> DonMyeot = new Dictionary<string, (int, int)> { { "Maeul", (11, 3) }, { "Un", (2, 4) } };
     static void DonGeolgi()
     {
         Jeonseon.Deutgi[49] = (from, r) => { var s = r.ReadString(); int i = r.ReadByte(), k = r.ReadByte(), beon = r.ReadInt32(); var p = r.V3(); float t = r.ReadSingle(); if (se == null) return; var d = donDa.Find(q => q.s == s && q.i == i); if (d == null) donDa.Add(d = new Don1 { s = s, i = i, beon = -1 }); if (beon < d.beon || beon == d.beon && from >= d.id) return; if (d == donNae && beon == d.beon) donJim = true; d.kind = k; d.beon = beon; d.id = from; d.p = p; d.t = t; DonChiwo(d); };
@@ -24,7 +24,7 @@ public partial class Iyagi
     {
         Vector3 q = default; for (int n = 0; n < 160; n++)
         {
-            var p = scene == "Danji" && kind == 2 ? new Vector3(Random.Range(-8f, 13f), Here_, Random.Range(-6.6f, 8.6f)) + EolMap.NolJa : scene == "Un" ? new Vector3(Random.Range(-19f, 19f), 0, Random.Range(-10f, 10f)) : scene == "Danji" ? new Vector3(Random.Range(-19f, 19f), 0, Random.Range(1f, 44f)) : Random.value < .3f ? new Vector3(Random.Range(-14f, 14f), 0, Random.Range(3f, 34f)) : new Vector3(Random.Range(-42f, 12f), 0, Random.Range(-1f, 7f)); if (!Gil.Open(p)) continue; q = p; bool mak = false; for (int a = 0; a < 8; a++) mak |= !Gil.Open(p + Quaternion.Euler(0, a * 45, 0) * Vector3.forward * (kind == 2 ? .6f : .75f));
+            bool ma = scene == "Maeul", dan = ma && Random.value < .45f; var p = ma && kind == 2 ? new Vector3(Random.Range(-8f, 13f), Here_, Random.Range(-6.6f, 8.6f)) + EolMap.NolJa : scene == "Un" ? new Vector3(Random.Range(-19f, 19f), 0, Random.Range(-10f, 10f)) : dan ? DanP(Random.Range(-19f, 19f), 0, Random.Range(1f, 44f)) : Random.value < .3f ? new Vector3(Random.Range(-14f, 14f), 0, Random.Range(3f, 34f)) : new Vector3(Random.Range(-42f, 12f), 0, Random.Range(-1f, 7f)); if (!Gil.Open(p)) continue; q = p; bool mak = false; for (int a = 0; a < 8; a++) mak |= !Gil.Open(p + Quaternion.Euler(0, a * 45, 0) * Vector3.forward * (kind == 2 ? .6f : .75f));
             if (mak == (kind == 2)) continue; bool ap = false; foreach (var d in donDa) ap |= d.s == scene && d.t <= 0 && Ground(d.p - p).magnitude < 3; foreach (var m in munDa) ap |= Ground(m.at - p).magnitude < 1.8f; if (ap) continue; if (Matmap.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var h, 2.5f, ~0, QueryTriggerInteraction.Ignore)) { if (Mathf.Abs(h.point.y - p.y) > .25f) continue; p.y = h.point.y; } return p;
         } return q;
     }
@@ -73,7 +73,7 @@ public partial class Iyagi
     public const int Dubu = -3, Gyeran = -4, Bori = -5; static float simSwim; static int simN; class Nae1 { public Transform t; public Vector2 o, v; public Vector3 p0; public bool na; } readonly List<Nae1> simM = new List<Nae1>(); Vector3 simP, simV, simA; float simT, simMul, simHeun; Transform simBada, simMulM; bool simKkeut; public static bool SimDa(int k) => k <= Dubu && k >= Bori;
     static string SimI(int k) => k == Dubu ? "두부" : k == Gyeran ? "계란" : "보리차";
     bool SimJung => sonGong != null && SimDa(sonGong.m.k);
-    void SimNota() { if (scene != "Sangga" || !boy.lady) return; var o = new GameObject("심부름").AddComponent<Simbureum>(); o.transform.position = boy.lady.transform.position; o.word = "심부름 하기"; o.near = .6f; o.i = this; kept.Add(o); foreach (var a in FindObjectsByType<Ajeossi>(FindObjectsSortMode.None)) if (a.name == "ajeo" && (!simBada || a.transform.position.x < simBada.position.x)) simBada = a.transform; if (simBada) Note($"심부름 할머니 {boy.lady.transform.position} 아저씨 {simBada.position} 앞 {Gil.Near(simBada.position)}"); }
+    void SimNota() { if (scene != "Maeul" || !boy.lady) return; var o = new GameObject("심부름").AddComponent<Simbureum>(); o.transform.position = boy.lady.transform.position; o.word = "심부름 하기"; o.near = .6f; o.i = this; kept.Add(o); foreach (var a in FindObjectsByType<Ajeossi>(FindObjectsSortMode.None)) if (a.name == "ajeo" && (!simBada || a.transform.position.x < simBada.position.x)) simBada = a.transform; if (simBada) Note($"심부름 할머니 {boy.lady.transform.position} 아저씨 {simBada.position} 앞 {Gil.Near(simBada.position)}"); }
     public class Simbureum : Thing
     {
         public Iyagi i; public override Vector3 Mark => transform.position + Vector3.up * 1.62f; public override float Far(Vector3 who) { if (!i || Purse.Bottles > 0 || i.sonGong != null || i.TteHaneun || Time.time < simSwim || !i.simBada) return 99; var d = who - transform.position; d.y = 0; return Mathf.Max(0, d.magnitude - .95f) + .04f; }

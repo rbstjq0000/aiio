@@ -23,15 +23,15 @@ public partial class Iyagi
     {
         "Un" => p == 0 ? new[] { (new Vector3(-17, 0, 0), 90f), (new Vector3(-16, 0, -6), 90f), (new Vector3(-16, 0, 6), 90f) } : new[] { (new Vector3(17, 0, 0), 270f), (new Vector3(16, 0, 6), 270f), (new Vector3(16, 0, -6), 270f) },
         "Sangga" => p == 0 ? new[] { (new Vector3(-41, 0, 4), 90f), (new Vector3(-38, 0, 8), 90f), (new Vector3(-40, 0, -3), 90f) } : new[] { (new Vector3(11, 0, 5), 270f), (new Vector3(9, 0, 20), 180f), (new Vector3(12, 0, -2), 270f) },
-        _ => p == 0 ? new[] { (new Vector3(0, 0, 3.4f), 0f), (new Vector3(-15, 0, 9), 30f), (new Vector3(14.5f, 0, 9.5f), 330f) } : new[] { (new Vector3(2, 0, 44), 180f), (new Vector3(-13, 0, 43), 150f), (new Vector3(13, 0, 43.4f), 210f) }
+        _ => p == 0 ? new[] { (DanP(0, 0, 3.4f), 0f), (DanP(-15, 0, 9), 30f), (DanP(14.5f, 0, 9.5f), 330f) } : new[] { (DanP(2, 0, 44), 180f), (DanP(-13, 0, 43), 150f), (DanP(13, 0, 43.4f), 210f) }
     };
-    static Vector3 GunGaun(string s) => s == "Un" ? Vector3.zero : s == "Sangga" ? new Vector3(-15, 0, 6) : new Vector3(0, 0, 24);
+    static Vector3 GunGaun(string s) => s == "Un" ? Vector3.zero : s == "Sangga" ? new Vector3(-15, 0, 6) : DanP(0, 0, 24); string GunGu => han?.jangso ?? Guyeok;
     (Vector3, float) GunJari(int p, int i, bool cheoeum)
     {
-        var l = GunJa(scene, p); var o = l[0]; if (!cheoeum)
+        var l = GunJa(GunGu, p); var o = l[0]; if (!cheoeum)
         {
             // 살아나는 자리. 상대한테 안 보이면서 너무 멀지도 않게. 몇 안 되면 더 가까이서(안 그러면 서로 찾아다니다 끝남)
-            bool jeok = gunDa.Count <= 4; float want = jeok ? 17 : 26, best = -999; void Jae((Vector3 p, float y) q) { float d = 40, k = Random.Range(0, 5f); var up = Vector3.up * (Here_ + .9f); foreach (var t in gunDa) if (t.pyeon != p && !t.juk && t.b) { d = Mathf.Min(d, Ground(t.b.transform.position - q.p).magnitude); if (GunBoim(t.b.transform.position + Vector3.up * .9f, Ground(q.p) + up)) k -= 14; } k -= Mathf.Abs(d - want) * (d < want ? 1.8f : 1); if (k > best) { best = k; o = q; } } foreach (var q in l) Jae(q); if (jeok) foreach (var q in GunJa(scene, 1 - p)) Jae(q);
+            bool jeok = gunDa.Count <= 4; float want = jeok ? 17 : 26, best = -999; void Jae((Vector3 p, float y) q) { float d = 40, k = Random.Range(0, 5f); var up = Vector3.up * (Here_ + .9f); foreach (var t in gunDa) if (t.pyeon != p && !t.juk && t.b) { d = Mathf.Min(d, Ground(t.b.transform.position - q.p).magnitude); if (GunBoim(t.b.transform.position + Vector3.up * .9f, Ground(q.p) + up)) k -= 14; } k -= Mathf.Abs(d - want) * (d < want ? 1.8f : 1); if (k > best) { best = k; o = q; } } foreach (var q in l) Jae(q); if (jeok) foreach (var q in GunJa(GunGu, 1 - p)) Jae(q);
         } var r = Quaternion.Euler(0, o.y, 0) * Vector3.right; var at = o.p + r * ((i + 1) / 2 * (i % 2 == 0 ? 1 : -1) * 1.25f); at.y = Here_; return (Gil.Near(at), o.y);
     }
     void GunSeum(Han h, Gi na)

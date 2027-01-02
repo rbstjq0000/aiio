@@ -40,7 +40,7 @@ public partial class Iyagi
     // 다음에 뭐 할까
     void DnGoreugi(Ae a)
     {
-        var g = Seonggyeok.Of(a.s.who); float w1 = 1.1f, w2 = .9f, w3 = scene == "Danji" ? 1.5f + g.ppa : 0, w4 = .5f, w5 = Mathf.Max(0, g.geup - .25f) * 1.1f, w6 = .35f; if (a.was == "둘이") w2 = .1f; if (a.was == "기구") w3 *= .3f; if (Ground(a.b.transform.position - me.transform.position).magnitude > 7 || me.act.reachW > 0) w5 = 0; float r = Random.value * (w1 + w2 + w3 + w4 + w5 + w6);
+        var g = Seonggyeok.Of(a.s.who); float w1 = 1.1f, w2 = .9f, w3 = scene == "Maeul" ? 1.5f + g.ppa : 0, w4 = .5f, w5 = Mathf.Max(0, g.geup - .25f) * 1.1f, w6 = .35f; if (a.was == "둘이") w2 = .1f; if (a.was == "기구") w3 *= .3f; if (Ground(a.b.transform.position - me.transform.position).magnitude > 7 || me.act.reachW > 0) w5 = 0; float r = Random.value * (w1 + w2 + w3 + w4 + w5 + w6);
         if ((r -= w1) < 0) { if (dnGilT > 0) return; dnGilT = .12f; a.il = a.was = "걷기"; a.t = 14; a.b.pace = Random.Range(.85f, 1.05f); a.b.Look((Baeu)null); a.b.Go(DnBinJari(11), Random.Range(0, 360), Random.value < g.ppa * .5f); return; }
         if ((r -= w2) < 0) { Ae q = null; float best = 6; foreach (var o in ae) if (o != a && DnHanga(o) && !o.s.ttara && o.il != "기구") { float d = Ground(o.b.transform.position - a.b.transform.position).magnitude; if (d < best) { best = d; q = o; } } if (q != null) { StartCoroutine(DnDuriseo(a, q)); return; } a.t = 1; return; }
         if ((r -= w3) < 0) { a.il = a.was = "기구"; a.t = Random.Range(18f, 40f); StartCoroutine(Nolja(a.b)); return; }

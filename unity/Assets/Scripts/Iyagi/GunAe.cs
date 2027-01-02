@@ -47,7 +47,7 @@ public partial class Iyagi
         else if (j == null && m.an is > .5f and < 3 && m.solT < 0 && s.sol > 0 && s.jang < 0 && Ground(m.bon - p).magnitude is > 6 and < 14 && !gunDa.Exists(q => q.pyeon == s.pyeon && q.b && Ground(q.b.transform.position - m.bon).magnitude < 3.5f)) { m.solT = Random.Range(7, 15f); if (Random.value < .6f) { s.deon = .01f; s.yaw = Yaw_(Ground(m.bon - p)); } }
     }
     // 살아나면 저마다 딴 길로. 안 그러면 한 줄로 몰려다님
-    Vector3 GunGil_(Gun1 s) { int i = 0; foreach (var t in gunDa) { if (t == s) break; if (t.pyeon == s.pyeon) i++; } var c = GunGaun(scene); var d = Ground(c - s.b.transform.position); d = d.magnitude > 1 ? d.normalized : Vector3.forward; return c - d * 3 + Vector3.Cross(Vector3.up, d) * (new[] { -11f, 5, -4, 12 }[(i + (int)(Time.time * .2f)) % 4] + Random.Range(-2f, 2)); }
+    Vector3 GunGil_(Gun1 s) { int i = 0; foreach (var t in gunDa) { if (t == s) break; if (t.pyeon == s.pyeon) i++; } var c = GunGaun(GunGu); var d = Ground(c - s.b.transform.position); d = d.magnitude > 1 ? d.normalized : Vector3.forward; return c - d * 3 + Vector3.Cross(Vector3.up, d) * (new[] { -11f, 5, -4, 12 }[(i + (int)(Time.time * .2f)) % 4] + Random.Range(-2f, 2)); }
     void GunGa(GunMeori m, Vector3 p, Vector3 to) { m.gil.Clear(); m.gil.AddRange(Gil.Find(p, Gil.Near(to))); m.at = 0; }
     // 숨을 데. 둘레를 몇 군데 찍어서 상대 눈에 안 보이는 가까운 데로
     bool GunSumja(Vector3 p, Vector3 eye, out Vector3 to) { to = p; float best = 1e9f; for (int i = 0; i < 18; i++) { float a = i * 2.4f, r = 1.5f + i * .42f; var q = Gil.Near(p + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r)); if (GunBoim(eye, q + Vector3.up * .62f)) continue; float k = Ground(q - p).magnitude; if (k < best) { best = k; to = q; } } return best < 1e8f; }

@@ -14,7 +14,7 @@ public partial class Iyagi
     }
     IEnumerator DamHulteo()
     {
-        yield return null; var b0 = me.transform.position; if (scene == "Sangga") { int oh = 0, ohn = 0; for (float x = 5.6f; x < 7.4f; x += .2f) for (float z = 28.4f; z < 33; z += .2f) if (Physics.Raycast(new Vector3(x, 1.7f, z), Vector3.down, out var hx, 2) && hx.point.y > .4f) { ohn++; if (Ttwigi.DamJae(hx.point, Vector3.right, out _, out _) != null) oh++; } Note($"담 장독대 오를 수 있는 자리 {oh}/{ohn}"); } var gs = new Dictionary<string, (int n, Vector3 p, Vector3 f, string a, string b, float h)>(); int nn = 0, oo = 0, gat = 0; float tT = Time.realtimeSinceStartup; foreach (var r in MakTeul[scene]) for (float x = r.x + .2f; x < r.y; x += .3f) for (float z = r.z + .2f; z < r.w; z += .3f)
+        yield return null; var b0 = me.transform.position; if (scene == "Maeul") { int oh = 0, ohn = 0; for (float x = 5.6f; x < 7.4f; x += .2f) for (float z = 28.4f; z < 33; z += .2f) if (Physics.Raycast(new Vector3(x, 1.7f, z), Vector3.down, out var hx, 2) && hx.point.y > .4f) { ohn++; if (Ttwigi.DamJae(hx.point, Vector3.right, out _, out _) != null) oh++; } Note($"담 장독대 오를 수 있는 자리 {oh}/{ohn}"); } var gs = new Dictionary<string, (int n, Vector3 p, Vector3 f, string a, string b, float h)>(); int nn = 0, oo = 0, gat = 0; float tT = Time.realtimeSinceStartup; foreach (var r in MakTeul[scene]) for (float x = r.x + .2f; x < r.y; x += .3f) for (float z = r.z + .2f; z < r.w; z += .3f)
         {
             var p = new Vector3(x, 0, z); p.y = Gil.Floor(p, Here_); if (p.y < -50 || !Gil.Open(p)) continue; for (int k = 0; k < 8; k++)
             {

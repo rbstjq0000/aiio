@@ -33,7 +33,7 @@ public static class BuildGame
     public static void Eol() => Eol_("얼음땡", "Eoreum", "EOL");
     public static void Nolda() { Marks(); if (Shot.Arg("quick", "0") != "1") BuildEol.Nori(); One("놀이터", "Nolda", "EOL", "NOL"); }      // 놀이터에서 그냥 놀기. ./shot.sh nolda - (앞에 QUICK=1이면 놀이터는 새로 안 짬)
     // 이야기. 장면 열 개에 얼음땡까지. ./shot.sh iyagi - (시험도 이 파일로 됨)
-    public static void Iyagi() { if (!Ready_()) return; Build_(new[] { "Super", "Mun", "Gyo", "Nol", "Dan", "Jip", "Oh", "Pc", "Un", "Geori", "Sangga", "Danji" }, "이야기", "Iyagi", "EOL", "IYAGI", "MAKCHA_TEST"); }
+    public static void Iyagi() { if (!Ready_()) return; Build_(new[] { "Super", "Mun", "Gyo", "Nol", "Dan", "Jip", "Oh", "Pc", "Un", "Geori", "Maeul" }, "이야기", "Iyagi", "EOL", "IYAGI", "MAKCHA_TEST"); }
     static bool Ready_() { try { Marks(); BuildEol.Nori(); BuildEol.Sang(); BuildIyagi.Ready(); Nun.Ready(); return true; } catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); return false; } }
     static void Eol_(string name, string exe, params string[] marks) { Marks(); BuildEol.Nori(); BuildEol.Sang(); One(name, exe, marks); }
     static void Marks()

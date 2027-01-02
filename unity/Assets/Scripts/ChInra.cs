@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 // A D로 돌고, S는 뒤꿈치 브레이크, Space로 폴짝. 지혜 뒤에 바짝 붙으면 바람을 덜 맞아서 빨라짐. 깡통을 아슬아슬하게 스치면 더 나감
 public class Inra : Gige
 {
+    new static Vector3 V(float x, float y, float z = 0) => ChDan.V(x, y, z);
     protected override bool Wide => true; const float Lift = .062f, Cap = 6.6f;
     static readonly Vector2[] Way = { new Vector2(-2.0f, -12.7f), new Vector2(4.0f, -12.9f), new Vector2(10.0f, -12.7f), new Vector2(12.7f, -10.4f), new Vector2(12.0f, -6.8f), new Vector2(7.2f, -5.7f), new Vector2(2.4f, -6.3f), new Vector2(-0.4f, -9.2f), new Vector2(-3.4f, -10.2f), new Vector2(-6.2f, -10.6f), new Vector2(-7.4f, -11.6f), new Vector2(-6.0f, -12.6f) };
     static readonly Vector2[] Cans = { new Vector2(1.0f, -12.6f), new Vector2(4.6f, -13.2f), new Vector2(9.0f, -12.4f), new Vector2(12.3f, -8.6f), new Vector2(9.4f, -5.9f), new Vector2(4.4f, -6.2f), new Vector2(0.8f, -7.9f), new Vector2(-4.4f, -10.7f), new Vector2(-4.2f, -12.4f) };

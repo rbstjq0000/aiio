@@ -68,7 +68,7 @@ public partial class EolPan : MonoBehaviour
         File.WriteAllText(to, s); Application.Quit();
     }
     // 장면 것을 그대로 쓰는 거리에서 안 치울 것
-    static bool Namgim(GameObject g) => jangmyeon == "Sangga" && g.name is "골목" or "골목2" or "길끝" or "학원 상가" or "ProbeVolumePerSceneData";
+    static bool Namgim(GameObject g) => jangmyeon == "Maeul" && g.name is "골목" or "골목2" or "골목3" or "길끝" or "길끝2" or "놀이터 모양" or "학원 상가" or "ProbeVolumePerSceneData";
     IEnumerator First()
     {
         yield return null; var mine = All.Select(k => k.t.transform).Append(cam.transform).Append(transform).Append(M.root.transform).ToArray();      // 장면이 켜지면서 따로 생긴 물건도 치움

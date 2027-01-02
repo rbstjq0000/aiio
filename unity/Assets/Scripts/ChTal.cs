@@ -55,6 +55,7 @@ public class Mokma : Ch
 // ── 계단에서 용수철 ── 맨 위 칸에 놓고 윗고리를 잡아 아래로 넘겨 주면 저 혼자 걸어 내려감. 살살 넘기면 가다 말고, 확 넘기면 굴러떨어짐
 public class Gyedan : Ch
 {
+    new static Vector3 V(float x, float y, float z = 0) => ChDan.V(x, y, z);
     public float X; const int Up = 5, N = Yongsu.N; const float H = .0027f; Yongsu y; Light fill; int row; static readonly Vector3 Rt = Vector3.right; static readonly Vector3 High = Vector3.up;
     void Start() { Wall(V(X + .72f, 3.55f, .85f), new Vector3(.98f, 1.7f, 2.30f)); }
     public override float Far(Vector3 who) => Meok.robot || Purse.Have(21) > 0 ? base.Far(who) : 99;

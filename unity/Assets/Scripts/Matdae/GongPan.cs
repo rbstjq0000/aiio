@@ -32,13 +32,13 @@ public class GongPan
     // 맵 모양은 처음 쓸 때 셈하는 데 몇 초 걸려서 딴 줄기에서 미리 해 둠. 한번 하면 켜져 있는 동안 그대로
     static readonly Dictionary<string, Mesh> mo = new Dictionary<string, Mesh>(); static readonly Dictionary<string, System.Threading.Tasks.Task> gup = new Dictionary<string, System.Threading.Tasks.Task>();
     static Mesh Mo(string map) { if (!mo.TryGetValue(map, out var m) || !m) mo[map] = m = Resources.Load<Mesh>("Buditchim/" + map); return m; }
-    static string[] Mos(string map) => map == "Danji" ? new[] { "Danji", "DanjiGi" } : new[] { map };      // 단지는 놀이터 기구가 따로(몸은 기구를 안 쓰고 공만 씀)
+    static string[] Mos(string map) => map == "Maeul" ? new[] { "Maeul", "MaeulGi" } : new[] { map };      // 놀이터 기구가 따로(몸은 기구를 안 쓰고 공만 씀)
     public static void Miri(string map) { foreach (var q in Mos(map)) Miri1(q); }
     static void Miri1(string map) { if (gup.ContainsKey(map)) return; var m = Mo(map); if (!m) return; var id = m.GetEntityId(); gup[map] = System.Threading.Tasks.Task.Run(() => { float a = System.Environment.TickCount; Physics.BakeMesh(id, false); gupT = (System.Environment.TickCount - a) / 1000; }); }
     public static bool Miri_(string map) => System.Array.TrueForAll(Mos(map), q => !gup.TryGetValue(q, out var t) || t.IsCompleted); public static float gupT;
     public static GongPan Make(string map)
     {
-        var o = new GongPan(); o.s = SceneManager.CreateScene("공판" + beon++, new CreateSceneParameters(LocalPhysicsMode.Physics3D)); o.ps = o.s.GetPhysicsScene(); var das = new List<Mesh>(); foreach (var n in Mos(map)) { var m = Mo(n); if (!m) continue; das.Add(m); if (gup.TryGetValue(n, out var il)) il.Wait(); } var mesh = das.Count > 0 ? das[0] : null; bool first = true; o.moreae = map is "Nori" or "Danji"; o.mw = map == "Danji" ? new Vector3(-2.5f, 0, 31.9f) : Vector3.zero;
+        var o = new GongPan(); o.s = SceneManager.CreateScene("공판" + beon++, new CreateSceneParameters(LocalPhysicsMode.Physics3D)); o.ps = o.s.GetPhysicsScene(); var das = new List<Mesh>(); foreach (var n in Mos(map)) { var m = Mo(n); if (!m) continue; das.Add(m); if (gup.TryGetValue(n, out var il)) il.Wait(); } var mesh = das.Count > 0 ? das[0] : null; bool first = true; o.moreae = map is "Nori" or "Maeul"; o.mw = map == "Maeul" ? new Vector3(47, 0, 26.8f) : Vector3.zero;      /* EolMap.NolJa */
         foreach (var m in das) { var g = o.New("맵"); var q = g.AddComponent<MeshCollider>(); q.sharedMesh = m; q.sharedMaterial = o.ttang_; q.contactOffset = .002f; }
         foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
         {

@@ -18,7 +18,7 @@ public static class ChSang
         Ch.Put<Sangja>("요요랑 딱딱이", V(2.06f, -.74f), V(1.95f, -1.17f), .60f, .80f).set = 3;
         Ch.Put<Sangja>("태엽 병아리랑 독수리", V(-.42f, -.80f), V(-.50f, -1.23f), .60f, .80f).set = 4;
         Ch.Put<Sangja>("구슬이랑 물풍선", V(-1.22f, -.82f), V(-1.30f, -1.25f), .60f, .80f).set = 5;
-        Ch.Put<Sangja>("부숴 먹는 라면", V(-2.00f, -.82f), V(-2.08f, -1.25f), .60f, .80f).set = 6;
+        Ch.Put<Sangja>("부숴 먹는 라면", V(-2.00f, -.82f), V(-1.84f, -1.56f), .60f, .80f).set = 6;
         Ch.Put<Chukgu>("축구 물건", V(6.28f, -.40f), V(6.28f, -.94f), .66f, .72f);
         Ch.Put<Mokma>("말 타기", V(4.62f, -.84f), V(4.93f, -1.80f), .75f, 1.15f);
     }

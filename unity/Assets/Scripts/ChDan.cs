@@ -5,11 +5,15 @@ using UnityEngine;
 // 은하아파트 단지에 있는 추억. 자리는 blender/danji.py 좌표
 public static class ChDan
 {
+    public static readonly Vector3 DanJa = new Vector3(49.5f, 0, -5.1f);      // 바깥을 하나로 이은 맵(Maeul)에서 단지가 옮겨 앉은 만큼. 짜는 건 Editor/HapMaeul.cs
+    public static Vector3 O; public static Vector3 V(float x, float y, float z = 0) => Ch.V(x, y, z) + O;
+    public static Vector3 Ap(Vector3 b) => b - new Vector3(-O.x, -O.z, O.y);      // 블렌더 자리로 적은 것을 단지 안 자리로
+    public static void Maeul(Toucher t) { O = DanJa; Lay(t); }
     public static void Lay(Toucher t)
     {
-        Jeonhwa.Lay("Dan", t); Ch.Put<Bangbang>("방방 타기", Ch.V(-9.08f, -14.45f), Ch.V(-9.5f, -14.72f), .80f, .75f).face = 0;
-        Ch.Put<Inra>("인라인 타기", Ch.V(6.4f, -10.3f), Ch.V(6.0f, -10.4f), .8f, .9f); Ch.Put<Kikbo>("현우 킥보드 타기", Ch.V(-2.75f, -14.35f), Ch.V(-2.5f, -13.75f), .75f, .80f); Ch.Put<Sodok>("소독차", Ch.V(17.4f, -8.4f), Ch.V(17.0f, -9.0f), .8f, .6f);
-        foreach (float x in new[] { -9f, 9f }) { Ch.Put<Gyedan>("용수철 내려보내기", Ch.V(x + .50f, 2.30f, .18f), Ch.V(x + .50f, 2.05f, .18f), .85f, .9f).X = x; }
+        Jeonhwa.Lay("Dan", t); Ch.Put<Bangbang>("방방 타기", V(-9.08f, -14.45f), V(-9.5f, -14.72f), .80f, .75f).face = 0;
+        Ch.Put<Inra>("인라인 타기", V(6.4f, -10.3f), V(6.0f, -10.4f), .8f, .9f); Ch.Put<Kikbo>("현우 킥보드 타기", V(-2.75f, -14.35f), V(-2.5f, -13.75f), .75f, .80f); Ch.Put<Sodok>("소독차", V(17.4f, -8.4f), V(17.0f, -9.0f), .8f, .6f);
+        foreach (float x in new[] { -9f, 9f }) { Ch.Put<Gyedan>("용수철 내려보내기", V(x + .50f, 2.30f, .18f), V(x + .50f, 2.05f, .18f), .85f, .9f).X = x; }
     }
     // 동네에서는 그 이름을 단 몸이 진짜 친구일 수 있음. 놀이기구가 끌고 가면 안 되니 없는 셈 침
     public static Acting Kid(string n)
@@ -25,6 +29,7 @@ public static class ChDan
 // ── 방방 ── 천이 제일 내려갔을 때 굴러야 높이 뜸. 떠 있을 때 W S로 돌고, 발로 떨어지게 제때 폄. 친구가 구른 다음에 바로 밟으면 뻥튀기
 public class Bangbang : Ch
 {
+    new static Vector3 V(float x, float y, float z = 0) => ChDan.V(x, y, z);
     const float HW = 1.36f, HD = 1.06f, Top = .645f; const int NX = 31, NZ = 25; Transform root; Mesh cloth; Vector3[] v0, v1; Vector3 BC; AudioSource spring; Transform clock; bool on; Coroutine pal_;
     class Jump { public Acting me; public FolkAnim b; public Transform T; public float x, z, y, v, flip, av, yaw, cen = .6f, side, fall, still, peak, was; public bool air, used, early, ok = true; public int turns, dir = 1; public float boost, land, ace; }
     readonly Jump[] js = new Jump[2]; readonly float[] rip = new float[2], ripT = new float[2]; readonly Vector2[] ripP = new Vector2[2];
@@ -143,7 +148,7 @@ public class Sodok : Ch
 
     void Start()
     {
-        t = Chueok.boy; b = t.body; void Go(float x, float y) { var p = V(x, y); if (path.Count > 0) { var a = path[path.Count - 1]; float d = (p - a).magnitude; int n = Mathf.Max(1, Mathf.CeilToInt(d / .3f)); for (int i = 1; i < n; i++) Add(Vector3.Lerp(a, p, i / (float)n)); } Add(p); } void Add(Vector3 p) { if (path.Count > 0) total += (p - path[path.Count - 1]).magnitude; path.Add(p); len.Add(total); }
+        t = Chueok.boy; b = t.body; void Go(float x, float y) { var p = ChDan.V(x, y); if (path.Count > 0) { var a = path[path.Count - 1]; float d = (p - a).magnitude; int n = Mathf.Max(1, Mathf.CeilToInt(d / .3f)); for (int i = 1; i < n; i++) Add(Vector3.Lerp(a, p, i / (float)n)); } Add(p); } void Add(Vector3 p) { if (path.Count > 0) total += (p - path[path.Count - 1]).magnitude; path.Add(p); len.Add(total); }
         void Arc(float cx, float cy, float r, float a0, float a1) { int n = 14; for (int i = 0; i <= n; i++) { float a = Mathf.Lerp(a0, a1, i / (float)n) * Mathf.Deg2Rad; Go(cx + Mathf.Cos(a) * r, cy + Mathf.Sin(a) * r); } }
         Go(27.4f, 42); Arc(24.0f, -7.2f, 3.4f, 0, -90); at0 = total; Go(4.2f, -10.6f); Arc(4.2f, -8.2f, 2.4f, -90, -270); Go(14.5f, -5.8f); Go(19, -7.0f); at1 = total; Go(22.5f, -7.4f); Arc(23.8f, -11.0f, 3.6f, 90, 0); Go(27.4f, -58); next = R(13, 22); fog0 = RenderSettings.fogDensity; fogC = RenderSettings.fogColor;
     }
@@ -172,6 +177,7 @@ public class Sodok : Ch
     float carry;
     void Update()
     {
+        if (!t) { enabled = false; return; }      // 거리에서 하는 잡기 놀이는 주인공이 따로라 소독차가 안 옴
         if (!run) { Haze(); if (ChDan.racing || hush) return; if (next > 0 && (next -= dt) <= 0) Begin(6); return; }
         float want = s < at0 - 7 || s > at1 + 9 ? 5.2f : 2.25f; var fw = car.forward; var bp = t.transform.position; var loc = car.InverseTransformPoint(bp); bool stop = Mathf.Abs(loc.x) < 1.15f && loc.z > 1.2f && loc.z < 4.4f; foreach (var k in kids) { var q = car.InverseTransformPoint(k.a.transform.position); if (Mathf.Abs(q.x) < 1.05f && q.z > 1.5f && q.z < 4.0f) stop = true; } if (stop) want = 0;
         v = Mathf.MoveTowards(v, want, dt * (stop ? 7 : 2.2f)); s += v * dt; honk -= dt; shout -= dt; if (stop && honk < 0) { honk = 2.6f; Sfx.Play(mo, Sfx.New("빵", .42f, (x, r) => (Sq(392, x) + Sq(494, x)) * .16f * Mathf.Clamp01(x * 60) * Mathf.Clamp01((.42f - x) * 20)), .8f); if (Random.value < .6f && !hush) t.talk.Tell(cab, new[] { "야, 비켜라!", "거 다친다! 나와!" }[Random.Range(0, 2)], false, true); }
@@ -181,7 +187,7 @@ public class Sodok : Ch
         Haze(); foreach (var k in kids) Chase(k);
         // 나는 얼마나 따라갔나
         float sp = (bp - lastBoy).magnitude / Mathf.Max(dt, .001f); lastBoy = bp; bool with = loc.z < -2 && loc.z > -7.5f && Mathf.Abs(loc.x) < 3.2f && s > at0 && s < at1; if (with && sp > .8f) chase += dt; if (loc.z < -2.3f && loc.z > -3.5f && Mathf.Abs(loc.x) < 1.2f && shout < 0 && !hush) { shout = 9; t.talk.Tell(cab, new[] { "떨어져라, 이놈들아!", "야, 매달리지 마!" }[Random.Range(0, 2)], false, true); }
-        if (dens > .55f && !blind && !hush) { blind = true; Say("앞이 하나도 안 보여!", "야, 니네 어디 있어!"); } if (chase > 5 && !yelled && s > at0 + 14 && !hush) { yelled = true; var w = new GameObject("베란다").transform; w.position = V(11.2f, -.6f, 6.6f); t.talk.Tell(w, "얘들아! 그거 마시면 안 돼!", false, true); Destroy(w.gameObject, 6); }
+        if (dens > .55f && !blind && !hush) { blind = true; Say("앞이 하나도 안 보여!", "야, 니네 어디 있어!"); } if (chase > 5 && !yelled && s > at0 + 14 && !hush) { yelled = true; var w = new GameObject("베란다").transform; w.position = ChDan.V(11.2f, -.6f, 6.6f); t.talk.Tell(w, "얘들아! 그거 마시면 안 돼!", false, true); Destroy(w.gameObject, 6); }
         if (s > at1 + 1 && chase > 0) { if (chase > 3 && !t.walk.busy && !hush) Beat("소독차", Mathf.Round(chase), false, "초", 6, 12, 17); chase = 0; } if (s >= total - .5f) { run = false; car.gameObject.SetActive(false); next = R(170, 260); }
     }
     static float Sq(float f, float x) => Mathf.Repeat(f * x, 1) < .5f ? 1 : -1;

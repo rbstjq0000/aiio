@@ -13,7 +13,7 @@ public partial class Iyagi
     static bool nanOn; static System.Random nr; static float nanGung; static string nanIl = ""; static readonly Dictionary<string, int> nanSe = new Dictionary<string, int>();
     void NanSijak() { if (nanOn) return; nanOn = true; nr = new System.Random(nanSsi * 977 + System.Diagnostics.Process.GetCurrentProcess().Id); var h = new GameObject("난장").AddComponent<NanMom>(); DontDestroyOnLoad(h.gameObject); h.StartCoroutine(NanGo()); h.StartCoroutine(NanBoda()); }
     static readonly Dictionary<string, string> nanN = new Dictionary<string, string> { { "saram", "딴 애한테 감" }, { "gong", "공이랑 물건" }, { "mun", "딴 데로 감" }, { "gage", "가게, 물건 만지기" }, { "gam", "몸짓" }, { "tte", "놀이 모으기" }, { "jumeoni", "주머니" }, { "ttwi", "뛰기" }, { "떼놀이", "여럿이 놀이" } };
-    static readonly Dictionary<string, string> nanJ = new Dictionary<string, string> { { "Sangga", "거리" }, { "Danji", "단지" }, { "Un", "운동장" }, { "Gyo", "교실" }, { "Oh", "오락실" }, { "Pc", "PC방" } };
+    static readonly Dictionary<string, string> nanJ = new Dictionary<string, string> { { "Maeul", "동네" }, { "Un", "운동장" }, { "Gyo", "교실" }, { "Oh", "오락실" }, { "Pc", "PC방" } };
     static string NanMal() { if (!one) return ""; string j = nanJ.GetValueOrDefault(one.scene ?? "", one.scene); if (game) return j + " · 놀이 중"; if (one.boy && one.boy.jigeum) return j + " · 만지는 중"; return j + " · " + nanN.GetValueOrDefault(nanIl, "쉼"); }
     class NanMom : MonoBehaviour { }
     static float NR(float a, float b) => a + (float)nr.NextDouble() * (b - a); static bool NB(float p) => nr.NextDouble() < p;

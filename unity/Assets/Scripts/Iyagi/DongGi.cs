@@ -14,7 +14,7 @@ public partial class Iyagi
     {
         Jeonseon.Deutgi[80] = (from, r) =>
         {
-            byte k = r.ReadByte(); int i = r.ReadByte(); if (!one || one.scene != "Danji" || !NamB(from)) return; if (k == 2)
+            byte k = r.ReadByte(); int i = r.ReadByte(); if (!one || one.scene != "Maeul" || !NamB(from)) return; if (k == 2)
             {
                 float si = r.ReadSingle(), yaw = r.ReadSingle(), w = r.ReadSingle(); bool mi = r.ReadBoolean(); if (i >= Gigu.baengs.Count) return; var b = Gigu.baengs[i]; if (b.by && from > Jeonseon.Na) return; if (b.juin == Jeonseon.Na && !mi) return; b.juin = from; b.namMil = mi; giB[i].t = GiTtae(from, si); giB[i].yaw = yaw; giB[i].w = w; b.w = w; return;
             }
@@ -27,7 +27,7 @@ public partial class Iyagi
     float giMilT;
     void GiT(float dt)
     {
-        if (scene != "Danji" || !MulBo_ || !me) return; float now = Time.realtimeSinceStartup; bool bo = (giSi -= dt) <= 0; if (bo) giSi = .05f; giMi -= dt;
+        if (scene != "Maeul" || !MulBo_ || !me) return; float now = Time.realtimeSinceStartup; bool bo = (giSi -= dt) <= 0; if (bo) giSi = .05f; giMi -= dt;
         for (int i = 0; i < Gigu.geunes.Count && i < 4; i++)
         {
             var g = Gigu.geunes[i]; bool na = me.tt && g.who == me.tt; int i_ = i; if (na) { giTa[i] = true; g.nam = -1; if (bo) { var q = me.tt.tam as Ttwigi.TamGeune; var e = me.tt.tam as Ttwigi.TamEop; byte f = (byte)(((q?.s ?? e?.s ?? 1) > 0 ? 1 : 0) | (q == null || q.Dol || g.duo ? 2 : 0)); Jeonseon.Bonae(80, w => { w.Write((byte)0); w.Write((byte)i_); w.Write(now); w.Write(g.th); w.Write(g.om); w.Write(g.tw); w.Write(g.twV); w.Write(f); }); } }

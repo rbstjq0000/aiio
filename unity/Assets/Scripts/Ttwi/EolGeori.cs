@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 가게 거리(장면 Sangga, 짜는 건 Editor/HapGeori.cs)에서 하는 술래잡기, 얼음땡, 경찰과 도둑 자리. 학원 상가 마당(EolSang)에 찻길이랑 은하상가 앞까지 이은 것
+// 가게 거리(장면 Maeul의 상가 쪽, 짜는 건 Editor/HapGeori.cs랑 HapMaeul.cs)에서 하는 술래잡기, 얼음땡, 경찰과 도둑 자리. 학원 상가 마당(EolSang)에 찻길이랑 은하상가 앞까지 이은 것
 // 자리는 다 장면에 놓인 그대로라 판 가운데가 (0, 0)이 아님. 가운데는 mid
 public partial class EolMap
 {
     public Vector2 mid, mil; public string jang = ""; public (float x0, float x1, float z0, float z1, float h)[] pits = { };      // mil은 마당이 옮겨 간 만큼, jang은 이 장면 안에서만 되는 맵, pits는 꺼진 데(찻길)
     public static Vector3 Madang_ => new Vector3(0, 0, 26.8f);
-    public static readonly Vector3 NolJa = new Vector3(-2.5f, 0, 31.9f);      // 단지에 이어 붙인 놀이터가 옮겨 앉은 만큼(장면 Danji, 짜는 건 Editor/HapDanji.cs)
+    public static readonly Vector3 NolJa = new Vector3(47, 0, 26.8f);      // 동네 맵(장면 Maeul)에서 놀이터가 옮겨 앉은 만큼. ChDan.DanJa에 단지 안에서 놀이터가 앉은 자리(HapDanji.cs의 NolJari)를 더한 것
     static EolMap Geo()
     {
         var s = Sang(); float dz = Madang_.z; var o = new List<(K k, float x, float z, float w, float d, float h)>(); foreach (var q in s.obs) o.Add((q.k, q.x, q.z + dz, q.w, q.d, q.h));
@@ -20,7 +20,7 @@ public partial class EolMap
         o.Add((K.Box, 1.65f, .45f, 1.1f, .6f, 1.4f)); o.Add((K.Box, 2.8f, .75f, 1.2f, .7f, .9f)); o.Add((K.Box, -3.05f, .6f, .7f, .7f, 1.8f)); o.Add((K.Low, .95f, 2.6f, 2.5f, 1.8f, .40f)); o.Add((K.Box, 7.3f, 3f, 1.4f, 1.4f, .7f)); o.Add((K.Box, 6.6f, .7f, 2f, 1.2f, .9f)); o.Add((K.Box, 4.9f, .6f, 1.1f, .6f, 1.4f)); o.Add((K.Box, 11.35f, .3f, .5f, .4f, 1f)); o.Add((K.Box, 10.55f, .4f, .7f, .4f, .9f)); o.Add((K.Box, -8.45f, .7f, 2.1f, .8f, .8f)); o.Add((K.Tree, -7.6f, 6.3f, .5f, .5f, 2.6f)); o.Add((K.Box, -2.2f, 2.1f, .9f, .8f, .5f));
         (float, float, float, float, Color)[] bang = System.Array.ConvertAll(s.rooms, r => (r.x, r.z + dz, r.w, r.d, r.c)); return new EolMap
         {
-            name = "거리", dam = true, pre = s.pre, jang = "Sangga", mid = new Vector2(.1f, 19.45f), mil = new Vector2(0, dz), hx = 17.1f, hz = 19.3f, count = 6.5f, ease = 1.05f, meet = s.meet + new Vector2(0, dz), floor = s.floor, wall = s.wall, obs = o.ToArray(), rooms = bang,
+            name = "거리", dam = true, pre = s.pre, jang = "Maeul", mid = new Vector2(.1f, 19.45f), mil = new Vector2(0, dz), hx = 17.1f, hz = 19.3f, count = 6.5f, ease = 1.05f, meet = s.meet + new Vector2(0, dz), floor = s.floor, wall = s.wall, obs = o.ToArray(), rooms = bang,
             plats = System.Array.ConvertAll(s.plats, q => (q.x, q.z + dz, q.w, q.d, q.h)), ramps = System.Array.ConvertAll(s.ramps, q => (q.x, q.z + dz, q.w, q.d, q.h, q.up)), signs = new (string, float, float, float, float, Color)[0], pits = new[] { (-40f, 40f, 7.05f, 14.35f, .145f) }
         };
     }

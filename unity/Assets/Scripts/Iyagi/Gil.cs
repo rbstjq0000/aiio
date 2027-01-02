@@ -4,7 +4,7 @@ using UnityEngine;
 // 길 찾기. 장면을 25센티 칸으로 보고 몸이 들어가는 데만 지나감. 칸은 처음 밟을 때 한 번만 잼
 public static class Gil
 {
-    const float S = .25f; const int N = 480; static byte[] kind; static float[] high; static int scene = -1; static readonly Collider[] buf = new Collider[24]; static readonly RaycastHit[] hits = new RaycastHit[24];
+    const float S = .25f; const int N = 640; static byte[] kind; static float[] high; static int scene = -1; static readonly Collider[] buf = new Collider[24]; static readonly RaycastHit[] hits = new RaycastHit[24];
     static float[] g; static int[] from, mark; static int round; static readonly List<(float f, int i)> heap = new List<(float, int)>();
     public static int Mask = ~(1 << 2 | 1 << 5); static int M => mom ? ~(1 << 5) : Mask;      // 놀이터 기구를 막는 것은 2번 켜에 있음
 
@@ -41,7 +41,7 @@ public static class Gil
     // a에서 b까지. 못 가면 가장 가까운 데까지
     public static List<Vector3> Find(Vector3 a, Vector3 b)
     {
-        Ready(); var o = new List<Vector3>(); if (Line(a, b)) { o.Add(b); return o; } var goal = Near(b); int s = I(a), t = I(goal); round++; heap.Clear(); g[s] = 0; from[s] = s; mark[s] = round; if (kind[s] != 1) { kind[s] = 1; high[s] = a.y; } Push((goal - a).magnitude, s); int near = s; float nd = (P(s) - goal).sqrMagnitude; int left = 26000;
+        Ready(); var o = new List<Vector3>(); if (Line(a, b)) { o.Add(b); return o; } var goal = Near(b); int s = I(a), t = I(goal); round++; heap.Clear(); g[s] = 0; from[s] = s; mark[s] = round; if (kind[s] != 1) { kind[s] = 1; high[s] = a.y; } Push((goal - a).magnitude, s); int near = s; float nd = (P(s) - goal).sqrMagnitude; int left = 60000;
         while (heap.Count > 0 && left-- > 0)
         {
             int c = Pop(); if (c == t) { near = c; break; } float d = (P(c) - goal).sqrMagnitude; if (d < nd) { nd = d; near = c; }
