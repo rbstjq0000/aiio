@@ -65,8 +65,8 @@ public partial class Ttwigi
 
         public override void Tick(In i, float dt)
         {
-            if (sitting) { Sit(i, dt); return; } bool go = i.dir.sqrMagnitude > .1f; float sp = i.run ? 2.0f : 1.15f; v = Vector3.MoveTowards(v, go ? i.dir.normalized * sp : Vector3.zero, dt * 6.5f); if (go) yaw = Mathf.MoveTowardsAngle(yaw, Flat(i.dir), dt * 330);
-            var was = pos; pos += v * dt; var free = pos; Keep(); float over = (new Vector3(free.x - pos.x, 0, free.z - pos.z)).magnitude; push = over > .0005f && go ? push + dt : 0; edge = Mathf.MoveTowards(edge, push > .04f ? 1 : 0, dt * (push > 0 ? 4 : 2.2f)); if (over > .0005f) v = Vector3.Lerp(v, (pos - was) / dt, .5f);
+            if (sitting) { Sit(i, dt); return; } bool go = i.dir.sqrMagnitude > .1f; float sp = (i.run ? 2.0f : 1.15f) * t.wiV; v = Vector3.MoveTowards(v, go ? i.dir.normalized * sp : Vector3.zero, dt * 6.5f); if (t.push.sqrMagnitude > .1f) { v = t.push; yaw = Mathf.MoveTowardsAngle(yaw, Flat(t.push), dt * 900); go = false; } else if (milchi != null) v = milchi(t, pos, v); if (go) yaw = Mathf.MoveTowardsAngle(yaw, Flat(i.dir), dt * 330);
+            var was = pos; pos += v * dt; var free = pos; Keep(); float over = (new Vector3(free.x - pos.x, 0, free.z - pos.z)).magnitude; push = over > .0005f && go ? push + dt : 0; edge = Mathf.MoveTowards(edge, push > .04f ? 1 : 0, dt * (push > 0 ? 4 : 2.2f)); if (t.hwi > 0) edge = Mathf.Max(edge, t.hwi); if (over > .0005f) v = Vector3.Lerp(v, (pos - was) / dt, .5f);
             float far = w.Edge(pos, out var e, out var n);
             if (i.press) { var d = go ? i.dir.normalized : Vector3.zero; t.Naeri(go ? d * (i.run ? 3.3f : 2.5f) + Up1 * 2.5f : Up1 * 2.9f + v); t.japT = .45f; return; }
             if (i.downP && age > .1f) { if (far < .36f && go && Vector3.Dot(i.dir, n) < -.2f) { Down(e, n); return; } if (!go) { SitAt(); return; } }
@@ -102,7 +102,7 @@ public partial class Ttwigi
                 float k = Ease(sit), w1 = Mathf.Sin(sitT * 3.4f), w2 = Mathf.Sin(sitT * 3.4f + 2.3f); p.q[0] = Q(-6 * k); p.q[1] = Q(2 + 4 * k); p.q[2] = Q(8 * k + 1.2f * Mathf.Sin(t.idleT * 2)); p.q[3] = Q(4, 26 * Mathf.Sin(sitT * .7f) * k, 5 * Mathf.Sin(sitT * .9f) * k); t.Dari(p, 0, Mathf.Lerp(40, 80 + 5 * w1, k), Mathf.Lerp(60, 78 - 24 * w1, k), 7, 20 + 10 * w1); t.Dari(p, 1, Mathf.Lerp(40, 80 + 5 * w2, k), Mathf.Lerp(60, 78 - 24 * w2, k), 7, 20 + 10 * w2); return;
             }
             float n = Mathf.PerlinNoise(tick * .9f, 2.3f) - .5f, r = rol.To(n * 9, 1.5f, .30f, dt), q = pit.To(edge * (9 + 13 * Mathf.Sin(tick * 7.5f)) + (Mathf.PerlinNoise(tick * .8f, 7) - .5f) * 6, 1.8f, .35f, dt); p.hip = new Vector3(0, (hipY - w.o.y - HipY) / t.L, -.03f); p.q[0] = Q(3 + q * .4f, 0, r * .5f); p.q[1] = Q(8 + q * .7f, 0, r * .2f); p.q[2] = Q(9 + q, 0, -r * .5f); p.q[3] = Q(17 - q * .5f, 0, -r * .7f);
-            for (int i = 0; i < 2; i++) { float sd = Sd(i), a = r * sd * .022f + .10f * Mathf.Sin(tick * 2.6f + i * 1.7f), wm = edge * Mathf.Sin(tick * 15 + i * 2.4f), wc = edge * Mathf.Cos(tick * 15 + i * 2.4f); t.Arm(p, i, new Vector3(.90f * sd, -.22f + a + wm * .6f, .06f + wc * .6f).normalized, new Vector3(.86f * sd, .06f + a * 1.6f + wm * .8f, .30f + wc * .7f).normalized, 1, 1); p.pole[i] = new Vector3(.28f * sd, 0, 1).normalized; }
+            for (int i = 0; i < 2; i++) { float sd = Sd(i), a = r * sd * .022f + .10f * Mathf.Sin(tick * 2.6f + i * 1.7f), wm = edge * Mathf.Sin(tick * 15 + i * 2.4f), wc = edge * Mathf.Cos(tick * 15 + i * 2.4f); t.Arm(p, i, new Vector3(.90f * sd, -.22f + a + wm * .6f, .06f + wc * .6f).normalized, new Vector3(.86f * sd, .06f + a * 1.6f + wm * .8f, .30f + wc * .7f).normalized, 1, 1); p.pole[i] = new Vector3(.28f * sd, 0, 1).normalized; } t.Deotpal(p);
         }
     }
 
@@ -131,7 +131,7 @@ public partial class Ttwigi
         {
             float fwd = Vector3.Dot(i.dir, -y.n), sd = Vector3.Dot(i.dir, y.R); if (Mathf.Abs(fwd) < Mathf.Abs(sd) * .8f) fwd = 0; else sd = 0; float gap = k + 1 < fs.Length ? fs[k + 1] - FY(k) : .4f, D = Mathf.Lerp(.58f, .92f, gap / .45f) * (i.run ? .64f : 1);
             if (i.press) { if (y.sal != null && HY(k) > .8f) { t.Ta(new TamGureum { s = y.sal, dn = Vector3.Dot(y.sal.f, -y.n) > 0 ? 1 : -1, fromSadari = true }); return; } t.Naeri(y.n * 1.7f + Up1 * 1.9f); t.japT = .4f; T.rotation = Look(-y.n); return; } if (i.down) { t.Naeri(y.n * .5f, false); t.japT = .4f; return; }
-            if (fwd > .3f) { if (k >= fs.Length - 1 && u <= 0) { if (y.wi != null && age > .12f) { var g = P(x, y.Top, 0); t.Ta(new TamOlla { g = g, n = -y.n, w = y.wi, rad = y.r, from = TamOlla.When(HY(k) + y.o.y - g.y) }); return; } } else { if (u <= 0) { Tong(5 + k * 2, .16f); } u += dt / D; if (u >= 1) { u = 0; k++; lead = 1 - lead; } } }
+            if (fwd > .3f) { if (k >= fs.Length - 1 && u <= 0) { if (y.wi != null && age > .12f && (maka == null || !maka(t, y.wi))) { var g = P(x, y.Top, 0); t.Ta(new TamOlla { g = g, n = -y.n, w = y.wi, rad = y.r, from = TamOlla.When(HY(k) + y.o.y - g.y) }); return; } } else { if (u <= 0) { Tong(5 + k * 2, .16f); } u += dt / D; if (u >= 1) { u = 0; k++; lead = 1 - lead; } } }
             else if (fwd < -.3f) { if (u > 0) { u -= dt / D; if (u < 0) u = 0; } else if (k >= 0) { k--; lead = 1 - lead; u = .999f; Tong(4 + k * 2, .12f); } else if (age > .3f) { var a = P(x, 0, .30f); t.Naeri(y.n * .6f, true); if (y.o.y > .5f) { foreach (var w in Gigu.wis) if (Mathf.Abs(w.o.y - y.o.y) < .06f) { t.Ta(new TamWi { w = w }); break; } } return; } }
             else if (u > 0) { u = u > .45f ? u + dt / D : u - dt / D; if (u >= 1) { u = 0; k++; lead = 1 - lead; } if (u < 0) u = 0; }
             // 옆으로

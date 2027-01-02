@@ -6,7 +6,7 @@ public partial class Ttwigi
     static Tam Wiro(Gigu.Wi w) => w.hx < .3f ? new TamKkok { w = w } : new TamWi { w = w };
     public class TamKkok : Tam
     {
-        public Gigu.Wi w; float yaw, to, man, look, tick, hop; bool fresh, down; Vector3 c, h0; Spr rol, pit, hi; public Vector3 Fw => Quaternion.Euler(0, to, 0) * Vector3.forward; public override Vector3 Nun => c;
+        public Gigu.Wi w; float yaw, to, man, look, tick, hop; bool fresh, down; Vector3 c, h0; Spr rol, pit, hi; public void Manse(float s) => man = s; public Vector3 Fw => Quaternion.Euler(0, to, 0) * Vector3.forward; public override Vector3 Nun => c;
         static float Nae_(float a) => Mathf.Round(a / 90) * 90;
         Vector3 Bal(int i) => c + Quaternion.Euler(0, to, 0) * new Vector3(Sd(i) * .24f, 0, .015f);
         public override void Begin() { c = w.o; h0 = t.b[0].t.position; yaw = T.eulerAngles.y; to = Nae_(yaw); man = 1.7f; for (int i = 0; i < 2; i++) { H(i).Off(); H(i).speed = 7; var f = F(i); f.speed = 9; f.toe = false; f.pole = Vector3.zero; if (f.want < .5f) { f.at = t.b[Jase.Foot + i].t.position; f.w = Mathf.Max(f.w, .1f); } f.Go(Bal(i), .22f + .14f * i, Up1 * .10f); } }
@@ -30,7 +30,7 @@ public partial class Ttwigi
             {
                 float sd = Sd(i), a = r * sd * .020f + .08f * Mathf.Sin(tick * 2.3f + i * 1.7f), w_ = .10f * Mathf.Sin(tick * 9 + i * .5f); var up = Vector3.Slerp(new Vector3(.80f * sd, -.55f + a, .12f), new Vector3(.50f * sd, .86f, .10f + w_ * .4f), m); var fo = Vector3.Slerp(new Vector3(.80f * sd, -.10f + a * 1.6f, .32f), new Vector3((.34f + w_) * sd, .93f, .08f), m);
                 if (i == 0) { up = Vector3.Slerp(up, new Vector3(.62f, .02f, .78f), v); fo = Vector3.Slerp(fo, new Vector3(-.62f, .76f, .20f), v); } t.Arm(p, i, up.normalized, fo.normalized, 1, 1); p.pole[i] = new Vector3(.42f * sd, 0, 1).normalized;
-            }
+            } t.Deotpal(p);
         }
     }
 }

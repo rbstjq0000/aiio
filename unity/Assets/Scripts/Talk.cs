@@ -74,7 +74,13 @@ public class Talk : MonoBehaviour
     }
 
     // 가는 데 이름표. 멀리서도 저기가 어딘지 보임. 다가가서 E 표시가 뜨면 비켜 줌. 매 장 부르고, 안 부르면 사라짐
-    class Pyo_ { public RectTransform r; public CanvasGroup g; public float want, show, bom; public bool gari; } readonly Dictionary<string, Pyo_> pyos = new Dictionary<string, Pyo_>();
+    class Pyo_ { public RectTransform r; public CanvasGroup g; public float want, show, bom; public bool gari; public TextMeshProUGUI w; } readonly Dictionary<string, Pyo_> pyos = new Dictionary<string, Pyo_>();
+    // 머리 위 숫자. 글이 자꾸 바뀌는 것이라 이름 말고 key로 하나만 두고 고쳐 씀. k는 크기
+    public void Su(string key, Vector3 at, string text, Color c, float k = 1)
+    {
+        if (text == "" || !On(at, out var p)) return; if (!pyos.TryGetValue(key, out var q)) { q = new Pyo_ { r = new GameObject("숫자", typeof(RectTransform)).GetComponent<RectTransform>() }; q.r.SetParent(root, false); q.r.SetAsFirstSibling(); q.g = q.r.gameObject.AddComponent<CanvasGroup>(); q.g.alpha = 0; q.w = Geul.Hin(Word(text, q.r, Geul.Bo)); q.w.rectTransform.anchorMin = Vector2.zero; q.w.rectTransform.anchorMax = Vector2.one; q.w.rectTransform.offsetMin = q.w.rectTransform.offsetMax = Vector2.zero; q.r.sizeDelta = new Vector2(260, 52); pyos[key] = q; }
+        if (q.w.text != text) q.w.text = text; q.w.color = c; q.want = .95f; q.r.anchoredPosition = p; float s = k * Mathf.Lerp(1.05f, .8f, Mathf.InverseLerp(6, 20, Vector3.Distance(cam.transform.position, at))); q.r.localScale = new Vector3(s, s, 1);
+    }
     FollowCam fc; public void Pyo(Vector3 at, string name, bool jageun = false)
     {
         if (name == "" || !On(at, out var p)) return; if (!fc) fc = cam.GetComponent<FollowCam>(); if (fc && fc.enabled && fc.shooting) return; float far = Vector3.Distance(cam.transform.position, at); if (far > 34) return;

@@ -17,6 +17,7 @@ public partial class Ttwigi : MonoBehaviour
     // 놀이에서 얹는 것. 다 0이면 뛰기 판이랑 똑같음
     public bool low; const float LowV = 1.35f; float lowK, lowP; Dongjak crawl;      // low는 쪼그려 앉기. 움직이면 숙이고 살금살금
     public bool ice, tired, hold; public float wind, lunge, tap, pant, cover; public Vector3 tapAt, push; public float mud = 1;      // 얼음(그 자세 그대로), 숨차서 질주 안 됨, 덮치기 전에 팔 젖힘, 덮침, 한 손 뻗기, 헐떡임, 손 갈 자리. hold는 못 움직이게, cover는 눈 가리기, push는 몸 날리기
+    [System.NonSerialized] public float wiV = 1, hwi; [System.NonSerialized] public bool dallim; public static System.Func<Ttwigi, Gigu.Wi, bool> maka; public static System.Func<Ttwigi, Vector3, Vector3, Vector3> milchi;      // 기구 위에서 걷는 빠르기 몫, 헛손질하고 휘청(0~1), 늘 뛰기. maka는 거기 못 올라감(자리가 참), milchi는 기구 위에서 서로 막기
     public void Face(Texture f, Texture shut) { block.SetTexture("_FaceMap", f); block.SetTexture("_BlinkMap", shut ? shut : f); }
     public void Around(float far) { ear.spatialBlend = 1; ear.rolloffMode = AudioRolloffMode.Linear; ear.minDistance = 1.2f; ear.maxDistance = far; }      // 멀면 작게, 온 쪽에서 들리게
     public void Put(Vector3 at, float yaw) { if (tam != null) { tam.End(); tam = null; foreach (var l in limb) { l.want = l.w = l.grip = 0; } ieoT = 9; } eoji = hoe = ssol = bibi = chak = 0; cc.enabled = false; transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); cc.enabled = true; vel = Vector3.zero; vy = 0; lastY = at.y; lastYaw = yaw; lead = false; Calm(); ice = tired = false; push = Vector3.zero; low = false; wind = lunge = tap = pant = cover = 0; stop = airK = 0; braking = turning = false; }
@@ -81,7 +82,7 @@ public partial class Ttwigi : MonoBehaviour
             m = Pad.Move; var k = Pad.Kb; var g = Pad.Gm; run = k != null && k.shiftKey.isPressed || g != null && g.rightTrigger.isPressed; slow = k != null && k.ctrlKey.isPressed;
             press = k != null && k.spaceKey.wasPressedThisFrame || g != null && g.buttonSouth.wasPressedThisFrame; held = k != null && k.spaceKey.isPressed || g != null && g.buttonSouth.isPressed;
         }
-        if (mijjik > 0) { mijjik = 0; press = held = true; } if (ice) { m = Vector2.zero; press = held = false; vel = Vector3.zero; } if (hold) { m = Vector2.zero; press = held = false; } if (tired) run = false;
+        if (mijjik > 0) { mijjik = 0; press = held = true; } if (ice) { m = Vector2.zero; press = held = false; vel = Vector3.zero; } if (hold) { m = Vector2.zero; press = held = false; } if (tired) run = false; if (dallim && tam != null) run = true;
         var f = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward; var dir = f * m.y + Vector3.Cross(Vector3.up, f) * m.x; bool go = m.sqrMagnitude > .04f; var want = dir * (run ? Dash : slow ? Walk : Run) * mud; if (low) want = dir.normalized * (go ? LowV : 0); Eojil(dt, ref want, ref go, ref dir); if (push.sqrMagnitude > .1f) { go = true; want = push; dir = push.normalized; }
         float s = vel.magnitude, face = go ? Vector3.Dot(vel, dir.normalized) : 0;
 
@@ -195,6 +196,12 @@ public partial class Ttwigi : MonoBehaviour
         for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1 : -1; a.ankle[i] = new Vector3(.04f * sd, .05f, .03f + .05f * sd); a.q[10 + i] = Quaternion.Euler(14, 12 * sd, 0); a.pole[i] = new Vector3(.20f * sd, .25f, 1).normalized; Arm(a, i, new Vector3(.34f * sd, -.62f, .72f).normalized, new Vector3(-.62f * sd, -.12f, .66f).normalized, 1, 1); }
     }
 
+    // 기구 위에서 손 뻗기랑 휘청. 팔이랑 윗몸만
+    void Deotpal(Jase p)
+    {
+        if (hwi > 0) { float k = Ease(hwi), a = Mathf.Sin(Time.time * 17) * k; p.q[1] = Quaternion.Euler(16 * k, 0, 12 * a) * p.q[1]; p.q[2] = Quaternion.Euler(12 * k, 0, 10 * a) * p.q[2]; for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1 : -1, w = Mathf.Sin(Time.time * 19 + i * 2.6f); Arm(p, i, new Vector3(.86f * sd, .25f + .55f * w, .25f).normalized, new Vector3(.80f * sd, .35f + .6f * w, .40f).normalized, k, k); } }
+        if (lunge > 0) { float k = Ease(lunge); p.q[1] = Quaternion.Euler(20 * k, 0, 0) * p.q[1]; p.q[2] = Quaternion.Euler(18 * k, 0, 0) * p.q[2]; p.q[3] = Quaternion.Euler(-16 * k, 0, 0) * p.q[3]; for (int i = 0; i < 2; i++) { float sd = i == 0 ? 1 : -1; Arm(p, i, new Vector3(.16f * sd, .05f, 1).normalized, new Vector3(.02f * sd, .12f, 1).normalized, k, k); } }
+    }
     // 놀이 몸짓을 위에 얹음
     void Deot()
     {

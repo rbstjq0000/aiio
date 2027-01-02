@@ -16,7 +16,7 @@ public partial class Iyagi
     {
         if (!a.b || !me || Ground(a.b.transform.position - me.transform.position).magnitude > 9 || must < 1 && (a.malT > 0 || dnMalT > 0 || Random.value > Mathf.Max(must, .35f))) return false; var s = Malssi.Neo(Malssi.Get(a.s.who, ttae, "Dongne"), nugu); if (s == "" || s == a.malS && must < 1) return false; a.malS = s; a.malT = Random.Range(9f, 18f); dnMalT = 2.2f; DnMalhae(a.b, s, kind); return true;
     }
-    void DnMalhae(Baeu b, string s, int kind = 0) { if (b == me && MulBo_) Jeonseon.Bonae(31, w => { w.Write(s); w.Write((byte)kind); }); b.Say(s, .22f); ui.Tell(b.head, s, kind, Read(s) + .5f, ""); }
+    void DnMalhae(Baeu b, string s, int kind = 0) { if (string.IsNullOrEmpty(s)) return; if (b == me && MulBo_) Jeonseon.Bonae(31, w => { w.Write(s); w.Write((byte)kind); }); b.Say(s, .22f); ui.Tell(b.head, s, kind, Read(s) + .5f, ""); }
 
     void DnAe(float dt)
     {

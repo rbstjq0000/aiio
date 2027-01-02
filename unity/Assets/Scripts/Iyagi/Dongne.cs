@@ -83,7 +83,7 @@ public partial class Iyagi
 #endif
         while (dong && gaS == null)
         {
-            yield return null; if (namKkeun && !dnNolda && !game) yield break; if (dnGo || dnNolda) continue; if (!me || !boy) yield break; if (game || !free) continue; float dt = Time.deltaTime; dnWi = false; dnT += dt; ui.keysAt = new Vector2(0, boy.talk.AnnaeOn ? 124 : 40); boy.talk.mit = 214; NamBikigi(dt); if (DnGamGori(dt)) continue; if (JulNa || inTta) { } else if (scene == "Nol") DnMom(dt); else if (Ttwigi.dam) DnDam(dt); var at = me.transform.position; if (Jikjeop) NolSon(dt); if (scene == "Nol") NolTeuri(); DonT(dt); if (TteSon(dt)) continue; if (SimJung) { if (!Jikjeop) Ne(true); DnKeys(); DnSon(dt, null); continue; }
+            yield return null; if (namKkeun && !dnNolda && !game) yield break; if (dnGo || dnNolda) continue; if (!me || !boy) yield break; if (game || !free) continue; float dt = Time.deltaTime; dnWi = false; dnT += dt; ui.keysAt = new Vector2(0, boy.talk.AnnaeOn ? 124 : 40); boy.talk.mit = 214; NamBikigi(dt); if (DnGamGori(dt)) continue; if (JulNa || inTta) { } else if (KkHaneun) KkMom(); else if (scene == "Nol") DnMom(dt); else if (Ttwigi.dam) DnDam(dt); var at = me.transform.position; if (Jikjeop) NolSon(dt); if (scene == "Nol") NolTeuri(); DonT(dt); if (TteSon(dt)) continue; if (SimJung) { if (!Jikjeop) Ne(true); DnKeys(); DnSon(dt, null); continue; }
             foreach (var q in munDa) boy.talk.Pyo(q.mun, q.sc == "?" ? "밖으로" : q.n);
             if (Pocket.Open || Meok.one && Meok.one.Busy) { dnKeys = "?"; dnF = -1; continue; }      // 장난감 갖고 노는 중
             bool bin = Jikjeop ? me.tt.tam == null && me.tt.ground : Bin, wi = false; Mun1 mun = null; foreach (var q in munDa) if (Ground(at - q.at).magnitude < q.r && Mathf.Abs(at.y - q.at.y) < 1.5f) mun = q;
@@ -126,7 +126,7 @@ public partial class Iyagi
     }
     bool dnDamSi;
 #if MAKCHA_TEST
-    IEnumerator DnJjik(string n, int step) { var ar = System.Environment.GetCommandLineArgs(); var dir = ar[System.Array.IndexOf(ar, "-iyagi") + 1]; Real.Cap(1 / 30f); for (int i = 0, k = 0; ; i++) { yield return new WaitForEndOfFrame(); if (i % step == 0) { var x = ScreenCapture.CaptureScreenshotAsTexture(); System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, $"{n}_{k++:000}.png"), x.EncodeToPNG()); Destroy(x); } yield return null; } }
+    IEnumerator DnJjik(string n, int step) { var ar = System.Environment.GetCommandLineArgs(); var dir = ar[System.Array.IndexOf(ar, "-iyagi") + 1]; Real.Cap(1 / 30f); for (int i = 0, k = 0; ; i++) { yield return new WaitForEndOfFrame(); if (i % step == 0) { var x = ScreenCapture.CaptureScreenshotAsTexture(); if (x && x.width > 8) System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, $"{n}_{k++:000}.png"), x.EncodeToPNG()); if (x) Destroy(x); } yield return null; } }
 #endif
     void DnBom(bool on) { if (on == Jikjeop) return; dnBomT = .8f; Jikjeop_(on); ui.Keys(); if (!on) { boy.GetComponent<CharacterController>().enabled = true; boy.walk.busy = false; me.folk.hold = false; only = false; boy.things = kept.ToArray(); if (me.act) me.act.Off(); } }
     IEnumerator DnJumeoni() { DnBom(false); yield return null; Pocket.yeolgi = true; for (float t = 0; t < .5f && !Pocket.Open && !Meok.one.Busy; t += Time.deltaTime) yield return null; Pocket.yeolgi = false; dnBomT = 2; }

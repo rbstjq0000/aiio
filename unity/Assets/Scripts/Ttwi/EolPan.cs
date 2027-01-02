@@ -106,7 +106,7 @@ public partial class EolPan : MonoBehaviour
     // ── 한 판. 가위바위보 → 열 세기 → 얼음땡. 술래 빼고 다 얼면 끝 ──
     static readonly string[] Hand = { "가위!", "바위!", "보!" }, Num = { "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열!" }, Name = { "나", "덕배", "현우", "지혜", "보라", "동수" };
     IEnumerable<Kid> All => kids.Append(me); IEnumerable<Kid> Free => All.Where(k => k != it && !k.ice && !k.j.Ppaem);
-    void Again() { if (Nol) { NolAgain(); return; } if (Dora) { StartCoroutine(JSijak()); return; } if (story) { StartCoroutine(IyBegin()); return; } if (Oj) { OjAgain(); return; } if (Sum) { SumAgain(); return; } tries++; score = 0; heat = 0; if (tries > 1 && !stay) Lay(place + 1); log += $"\n#{tries} {M.name} 세기 {lv:0.00} "; Rps(); }
+    void Again() { if (Nol) { NolAgain(); return; } if (Kk) { StartCoroutine(KkSijak()); return; } if (Dora) { StartCoroutine(JSijak()); return; } if (story) { StartCoroutine(IyBegin()); return; } if (Oj) { OjAgain(); return; } if (Sum) { SumAgain(); return; } tries++; score = 0; heat = 0; if (tries > 1 && !stay) Lay(place + 1); log += $"\n#{tries} {M.name} 세기 {lv:0.00} "; Rps(); }
     void Rps()
     {
         st = St.Rps; itSum += meIt; meIt = 0; left = 4; clock = 0; chain = 0; breath = 1; stun = 0; act = -1; prey = ban = it = null; myHand = -1; shown = 0; pops.Clear(); Time.timeScale = 1; rival = kids[Oj ? 0 : Random.Range(0, kids.Count)]; var rest = kids.Where(k => k != rival).OrderBy(_ => Random.value).ToArray();
@@ -121,7 +121,7 @@ public partial class EolPan : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.deltaTime; clock += dt; if (me == null) return;
+        float dt = Time.deltaTime; clock += dt; if (me == null) return; if (Kk) { if (st != St.None) KkTick(dt); return; }
         foreach (var k in All) { k.safe -= dt; k.say -= dt; k.since += dt; if (k.tapT >= 0) { k.tapT += dt; k.t.tap = k.tapT < .08f ? k.tapT / .08f : 1 - Mathf.Clamp01((k.tapT - .20f) / .16f); if (k.tapT > .38f) { k.tapT = -1; k.t.tap = 0; } } k.t.cover = Mathf.MoveTowards(k.t.cover, st == St.Count && (k == it || k.j.cop) ? 1 : 0, dt * 6); if (k != it && !k.j.cop || k == me && (Gd ? k.j.act : act) < 0) { k.t.wind = Mathf.MoveTowards(k.t.wind, 0, dt * 10); k.t.lunge = Mathf.MoveTowards(k.t.lunge, 0, dt * 6); } if (k != me && k != it) k.t.pant = Mathf.MoveTowards(k.t.pant, 0, dt * 3); }
         if (Nol && st != St.None) { NolTick(dt); return; } if (Jab && (Gd || st is St.Play or St.Over)) { if (st != St.None) JTick(dt); return; } if (Oj && st is not (St.None or St.Rps)) { OjTick(dt); return; } if (Sum && st is not (St.None or St.Rps)) { SumTick(dt); return; }
         if (st == St.Rps)
@@ -220,7 +220,7 @@ public partial class EolPan : MonoBehaviour
 
     // ── 술래 머리 ──
     float Pace => (Mathf.Lerp(Slow, Fast, heat / Ramp) + Mathf.Max(0, heat - Ramp) * .006f + Joim) * it.run * M.ease; (Vector2, bool, bool, bool) Run_(Vector2 v, float speed, bool jump = false) => (v.normalized * (speed / 4.9f), true, false, jump); float hop;
-    (Vector2, bool, bool, bool) Mind(Kid k) => Jab ? JMind(k) : Oj ? (Vector2.zero, false, false, false) : Sum ? SumMind(k) : st == St.Play || st == St.Count && k != it ? k == it ? Chase() : Flee(k) : (Vector2.zero, false, false, false);
+    (Vector2, bool, bool, bool) Mind(Kid k) => Kk ? KkMind(k) : Jab ? JMind(k) : Oj ? (Vector2.zero, false, false, false) : Sum ? SumMind(k) : st == St.Play || st == St.Count && k != it ? k == it ? Chase() : Flee(k) : (Vector2.zero, false, false, false);
     (Vector2, bool, bool, bool) Chase()
     {
         float dt = Time.deltaTime; var none = (Vector2.zero, false, false, false); hop -= dt; var a = it.t;
@@ -288,7 +288,7 @@ public partial class EolPan : MonoBehaviour
     // ── 화면 ──
     void Mood(Kid k, int m) { if (k.mood == m || k.face == null) return; k.mood = m; k.t.Face(k.face[m], m == 0 || m == 4 ? k.face[1] : null); }
     // 성격표대로 말함(Resources/Malssi/놀이/EolPan.txt). han은 나를 술래로 만든 애. 보라랑 덕배는 그 애부터 잡으러 감
-    Kid han; bool Hae(Kid k, string when, float sec) { var s = Malssi.Get(Name[k.id], Gd && when == "쫓기" ? "도둑쫓기" : when, Gd ? "EolGyeong" : Jab ? "EolSul" : "EolPan"); if (s == "") return false; Say(k, s, Mathf.Max(sec, .55f + s.Length * .07f)); return true; }
+    Kid han; bool Hae(Kid k, string when, float sec) { var s = Malssi.Get(Name[k.id], Gd && when == "쫓기" ? "도둑쫓기" : when, Kk ? "Kkok" : Gd ? "EolGyeong" : Jab ? "EolSul" : "EolPan"); if (s == "") return false; Say(k, s, Mathf.Max(sec, .55f + s.Length * .07f)); return true; }
     // 얼어 있는 애가 가끔 풀어 달라고 부름
     float burT = 5; void Bureum_(float dt) { burT -= dt; if (burT > 0) return; var l = kids.Where(k => k.ice && !k.eol.Busy && k.since > 3 && k.say < 0).ToArray(); if (l.Length == 0) { burT = 1; return; } burT = Random.Range(4f, 7f); Hae(l[Random.Range(0, l.Length)], "언채로", 1.2f); }
     static string Pick(params string[] s) => s[Random.Range(0, s.Length)]; void Say(Kid k, string s, float sec) { k.word = s; k.say = sec; if (story) IySay(k, s, sec); } void Pop(Vector3 at, string s, Color c, float big) => pops.Add((at + Vector3.up * .2f, s, c, Real.Now, big));
@@ -314,7 +314,7 @@ public partial class EolPan : MonoBehaviour
     readonly List<Rect> placed = new List<Rect>();
     void OnGUI()
     {
-        if (Event.current.type != EventType.Repaint || me == null) return; float w = Screen.width, h = Screen.height; if (Jab) { JGui(w, h); return; } if (geori && Iyagi.one.ui.DarkNow > .6f) return; if (story && !geori) { IyGui(w, h); return; } Rect Up(Kid k, float up) { var v = cam.WorldToScreenPoint(k.Head); return v.z > 0 ? new Rect(v.x - 250, h - v.y - 40 - up * h / 720, 500, 40) : new Rect(-999, -999, 1, 1); }
+        if (Event.current.type != EventType.Repaint || me == null) return; float w = Screen.width, h = Screen.height; if (Kk) { KkGui(w, h); return; } if (Jab) { JGui(w, h); return; } if (geori && Iyagi.one.ui.DarkNow > .6f) return; if (story && !geori) { IyGui(w, h); return; } Rect Up(Kid k, float up) { var v = cam.WorldToScreenPoint(k.Head); return v.z > 0 ? new Rect(v.x - 250, h - v.y - 40 - up * h / 720, 500, 40) : new Rect(-999, -999, 1, 1); }
         if (Nol) { NolGui(w, h); return; } if (Oj && st is not (St.None or St.Rps)) { OjGui(w, h); return; } if (Sum && st is not (St.None or St.Rps)) { SumGui(w, h); return; }
         placed.Clear(); Rect Free_(Rect a, string word, float size) { float u = h / 720, wide = word.Length * size * u * .95f; var b = new Rect(a.center.x - wide / 2, a.y, wide, size * 1.35f * u); for (int i = 0; i < 6; i++) { int j = placed.FindIndex(q => q.Overlaps(b)); if (j < 0) break; b.y = placed[j].y - b.height - 1; } b.y = Mathf.Max(b.y, h * .165f); placed.Add(b); a.y = b.y; a.height = b.height; return a; }
         if (!story) foreach (var k in All.OrderBy(k => k != me)) if (k.say > 0 && k.word != null) Text(Free_(Up(k, k == it && k != me ? 34 : k.ice ? 14 : 0), k.word, 26), k.word, k == me || k == it ? 26 : 23, k == it ? Red : k.ice ? Cold : Color.white);
@@ -341,7 +341,7 @@ public partial class EolPan : MonoBehaviour
     (Vector2, bool, bool, bool) Bot()
     {
         { var q = Ol(); if (q != null) return q.Value; }
-        var none = (Vector2.zero, false, false, false); if (Oj) return none; if (Jab) return JBot(); if (Sum) return SumBot(); if (it == null || st != St.Play && st != St.Count || me.ice) return none; float dt = Time.deltaTime; botT -= dt;
+        var none = (Vector2.zero, false, false, false); if (Oj) return none; if (Kk) return KkMind(me); if (Jab) return JBot(); if (Sum) return SumBot(); if (it == null || st != St.Play && st != St.Count || me.ice) return none; float dt = Time.deltaTime; botT -= dt;
         if (it == me) { var q = Free.Where(k => k != ban).OrderBy(k => (k.P - me.P).magnitude).FirstOrDefault(); if (q == null) return none; float r = (q.P - me.P).magnitude; if (r < Mathf.Lerp(1.2f, 1.9f, skill) && act < 0 && stun <= 0) pressed = true; return (Path(me.P, q.P, false) is var o && (o - me.P).sqrMagnitude > .01f ? (o - me.P).normalized : Vector2.zero, r < 4, false, false); }
         var d = me.P - it.P; float g = d.magnitude; if (act < 0 || prey != me) { dodge = Random.value < skill; iced = Random.value < .5f; }
         if (prey == me && act > WindT + Mathf.Lerp(.10f, .0f, skill) && dodge) { if (iced && Free.Count() > 1) pressed = true; var side = Vector2.Perpendicular(d.normalized); if (Vector2.Dot(side, new Vector2(me.t.vel.x, me.t.vel.z)) > 0) side = -side; if (!Clear(me.P, me.P + side)) side = -side; botD = side; return (botD, true, false, false); }
