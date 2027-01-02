@@ -71,27 +71,27 @@ public partial class Iyagi
     // 동전 한 닢. 날아와서 두 번 튀고 뱅그르르 돌다 누움. 가끔 반짝
     Transform GaepDong(Don1 d)
     {
-        var t = Mudeom.Dongjeon(100); t.name = "개평"; var nal = d.nal; d.nal = null; var g = t.gameObject.AddComponent<AudioSource>(); g.spatialBlend = 1; g.maxDistance = 12; g.playOnAwake = false; StartCoroutine(Nal()); return t;
+        var t = DonMo.Dongjeon(DonWon(d)); t.name = "개평"; bool heul = d.kind == 2; var nal = d.nal; d.nal = null; var g = t.gameObject.AddComponent<AudioSource>(); g.spatialBlend = 1; g.maxDistance = 12; g.playOnAwake = false; StartCoroutine(Nal()); return t;
         IEnumerator Nal()
         {
             float dol = d.i * 71; if (nal is { } p0) { float T = .62f + d.i % 5 * .05f; for (float u = 0; u < T && t; u += Time.deltaTime) { float k = u / T; t.position = Vector3.Lerp(p0, d.p, k) + Vector3.up * (4 * .55f * k * (1 - k)); t.rotation = Quaternion.Euler(u * 1400, dol, 0); yield return null; }
                 for (int b = 0; b < 2 && t; b++) { Bichum.Honja(() => Sfx.Play(g, "tin", .5f - b * .2f, 1.1f + b * .15f)); float h = .10f - b * .065f, S_ = .26f - b * .09f; for (float u = 0; u < S_ && t; u += Time.deltaTime) { float k = u / S_; t.position = d.p + Vector3.up * (4 * h * k * (1 - k) + .012f); t.rotation = Quaternion.Euler(u * 1100, dol, 20); yield return null; } }
                 for (float u = 0; u < .7f && t; u += Time.deltaTime) { float k = u / .7f; t.position = d.p + Vector3.up * (.014f * (1 - k) + .003f); t.rotation = Quaternion.Euler(0, dol + u * 1500, 0) * Quaternion.Euler(88 * (1 - k) * (1 - k), 0, 0); yield return null; } }
-            if (!t) yield break; t.SetPositionAndRotation(d.p + Vector3.up * .003f, Quaternion.Euler(0, dol, 0)); while (t) { yield return Banjjak(t); yield return new WaitForSeconds(Random.Range(.25f, .9f)); }
+            if (!t) yield break; t.SetPositionAndRotation(d.p + Vector3.up * .003f, Quaternion.Euler(0, dol, 0)); while (t) { if (heul) yield return new WaitForSeconds(Random.Range(1.2f, 4.2f)); if (t) yield return Banjjak(t, heul ? .62f : 1); if (!heul) yield return new WaitForSeconds(Random.Range(.25f, .9f)); }      /* 떨어진 동전은 잘 봐야 보이게 작게, 드문드문 */
         }
     }
     // 동전은 작아서 멀리서는 안 보이니 네 갈래로 반짝. 화면을 보고 섬
     static Material banMat; static Material BanMat { get { if (!banMat) { banMat = new Material(Stuff.One.puffMat); foreach (var n in new[] { "_BaseColor", "_Color", "_TintColor" }) if (banMat.HasProperty(n)) banMat.SetColor(n, new Color(7, 6.4f, 4.6f, 1)); } return banMat; } }
-    static IEnumerator Banjjak(Transform t)
+    static IEnumerator Banjjak(Transform t, float s = 1)
     {
         var g = new GameObject("개평"); g.transform.SetParent(t, false); var l = new LineRenderer[2]; for (int i = 0; i < 2; i++) { l[i] = new GameObject("개평").AddComponent<LineRenderer>(); l[i].transform.SetParent(g.transform, false); l[i].sharedMaterial = BanMat; l[i].useWorldSpace = true; l[i].positionCount = 3; l[i].widthCurve = new AnimationCurve(new Keyframe(0, 0), new Keyframe(.5f, 1), new Keyframe(1, 0)); l[i].startColor = l[i].endColor = new Color(1, .98f, .86f, 1); l[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
-        for (float u = 0; u < 1 && t && one && one.boy; u += Time.deltaTime / .42f) { float k = Mathf.Sin(u * 3.14f); var c = t.position + Vector3.up * .03f; var ct = one.boy.cam.transform; c += (ct.position - c).normalized * .05f; float mk = Mathf.Clamp((ct.position - c).magnitude / 3.5f, .6f, 2); for (int i = 0; i < 2; i++) { var d = (i == 0 ? ct.up * .17f : ct.right * .12f) * (k * mk); l[i].SetPosition(0, c - d); l[i].SetPosition(1, c); l[i].SetPosition(2, c + d); l[i].widthMultiplier = .042f * k * mk; } yield return null; }
+        for (float u = 0; u < 1 && t && one && one.boy; u += Time.deltaTime / .42f) { float k = Mathf.Sin(u * 3.14f); var c = t.position + Vector3.up * .03f; var ct = one.boy.cam.transform; c += (ct.position - c).normalized * .05f; float mk = Mathf.Clamp((ct.position - c).magnitude / 3.5f, .6f, 2) * s; for (int i = 0; i < 2; i++) { var d = (i == 0 ? ct.up * .17f : ct.right * .12f) * (k * mk); l[i].SetPosition(0, c - d); l[i].SetPosition(1, c); l[i].SetPosition(2, c + d); l[i].widthMultiplier = .042f * k * mk; } yield return null; }
         if (g) Destroy(g);
     }
     IEnumerator GaepJup(Don1 d)
     {
-        if (Jikjeop) DnBom(false); dnGo = true; Lock(); DnKeys(); var g = d.mo; d.mo = null; DonGajyeo(d); var v = Ground(d.p - me.transform.position); if (v.magnitude > .42f) { me.Go(d.p - v.normalized * .34f, Yaw_(v), true); for (float t = 0; t < .8f && me.Going; t += Time.deltaTime) yield return null; me.Halt(); } if (v.sqrMagnitude > .001f) me.Turn(Yaw_(v)); me.act.Go(Acting.Pick, 4.2f); var a = me.act.Palm; var c = g ? g.position : d.p; yield return Over_(.24f, u => Son1(me, 0, Vector3.Lerp(a, c + Vector3.up * .02f, Ease_(u)), Mathf.Min(1, u * 2.5f)));
-        if (g) Destroy(g.gameObject); donNae = null; if (!donJim) { Purse.Money(100); DnJeojang(); Sfx.Play(boy.ear, "coin", .45f, 1.1f); } me.act.Off(); yield return Over_(.22f, u => Son1(me, 0, Vector3.Lerp(c, Rest_(me, 0), Ease_(u)), 1 - u)); Son1(me, 0, Rest_(me, 0), 0); Free(); dnGo = false;
+        if (Jikjeop) DnBom(false); dnGo = true; Lock(); DnKeys(); var g = d.mo; d.mo = null; int won = DonWon(d); var dp = d.p; DonGajyeo(d); var v = Ground(dp - me.transform.position); if (v.magnitude > .42f) { me.Go(dp - v.normalized * .34f, Yaw_(v), true); for (float t = 0; t < .8f && me.Going; t += Time.deltaTime) yield return null; me.Halt(); } if (v.sqrMagnitude > .001f) me.Turn(Yaw_(v)); me.act.Go(Acting.Pick, 4.2f); var a = me.act.Palm; var c = g ? g.position : dp; yield return Over_(.24f, u => Son1(me, 0, Vector3.Lerp(a, c + Vector3.up * .02f, Ease_(u)), Mathf.Min(1, u * 2.5f)));
+        if (g) Destroy(g.gameObject); donNae = null; if (!donJim) { Purse.Money(won); DnJeojang(); Sfx.Play(boy.ear, "coin", .45f, won == 10 ? 1.3f : won == 500 ? .9f : 1.1f); if (won == 500) { NamEol(2, 1.6f); DnMalhae(me, Malssi.Get("나", "오백원", "Dongne")); } } me.act.Off(); yield return Over_(.22f, u => Son1(me, 0, Vector3.Lerp(c, Rest_(me, 0), Ease_(u)), 1 - u)); Son1(me, 0, Rest_(me, 0), 0); Free(); dnGo = false;
     }
 
 #if MAKCHA_TEST

@@ -23,7 +23,7 @@ public static class ChNol
         // 풀이랑 벌레
         Pul.Lay("mind", V(2.4f, 9.35f), V(-12.3f, 6.9f), V(9.2f, 9.3f)); Pul.Lay("clov", V(-6.4f, 9.3f), V(12.3f, 1.6f)); Pul.Lay("salv", V(6.9f, 9.45f), V(-9.4f, 9.35f)); Pul.Lay("aca", V(-10.2f, 7.55f)); Pul.Lay("fox", V(12.4f, -1.4f), V(-12.4f, 1.5f)); Beolle.Lay("bug", V(-3.7f, -5.35f)); Beolle.Lay("ant", V(3.0f, 8.3f)); Beolle.Lay("mudang", V(7.6f, 9.5f));
         // 굴러다니는 것
-        var ball = Loose.Make("고무공", Ball(new Color32(214, 64, 52, 255), .17f), V(-4.6f, 1.2f), .18f, true, .78f); ball.snd = "tong"; ball.kick = 1.25f; ball.force = 7; ball.two = true; Loose.Make("우유갑", Stuff.One.Make("milk"), V(1.9f, -6.9f), .06f).snd = "tagak";
+        if (!Iyagi.one) { var ball = Loose.Make("고무공", Ball(new Color32(214, 64, 52, 255), .17f), V(-4.6f, 1.2f), .18f, true, .78f); ball.snd = "tong"; ball.kick = 1.25f; ball.force = 7; ball.two = true; Loose.Make("우유갑", Stuff.One.Make("milk"), V(1.9f, -6.9f), .06f).snd = "tagak"; }
     }
     public static Transform Ball(Color32 c, float d) { var g = new GameObject("공").transform; g.gameObject.AddComponent<MeshFilter>().sharedMesh = Stuff.One.Ball; g.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Stuff.One.Plain(c, .35f); g.localScale = Vector3.one * d; return g; }
     static Transform Pivot(Transform g, Vector3 at) { var p = new GameObject(g.name + " 축").transform; p.position = at; g.SetParent(p, true); return p; }
