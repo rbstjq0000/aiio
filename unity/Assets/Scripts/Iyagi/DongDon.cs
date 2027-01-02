@@ -9,7 +9,7 @@ using UnityEngine;
 public partial class Iyagi
 {
     class Don1 { public string s; public int i, kind, beon, id; public Vector3 p; public Vector3? nal; public float t; public Transform mo; }      // kind 0 소주병, 1 맥주병, 2 팔 자리. t는 다시 나올 때까지 남은 초
-    static readonly List<Don1> donDa = new List<Don1>(); static readonly Dictionary<string, (int byeong, int pa)> DonMyeot = new Dictionary<string, (int, int)> { { "Maeul", (11, 3) }, { "Un", (2, 4) } };
+    static readonly List<Don1> donDa = new List<Don1>(); static readonly Dictionary<string, (int byeong, int pa)> DonMyeot = new Dictionary<string, (int, int)> { { "Maeul", (13, 7) } };
     static void DonGeolgi()
     {
         Jeonseon.Deutgi[49] = (from, r) => { var s = r.ReadString(); int i = r.ReadByte(), k = r.ReadByte(), beon = r.ReadInt32(); var p = r.V3(); float t = r.ReadSingle(); if (se == null) return; var d = donDa.Find(q => q.s == s && q.i == i); if (d == null) donDa.Add(d = new Don1 { s = s, i = i, beon = -1 }); if (beon < d.beon || beon == d.beon && from >= d.id) return; if (d == donNae && beon == d.beon) donJim = true; d.kind = k; d.beon = beon; d.id = from; d.p = p; d.t = t; DonChiwo(d); };
@@ -24,13 +24,13 @@ public partial class Iyagi
     {
         Vector3 q = default; for (int n = 0; n < 160; n++)
         {
-            bool ma = scene == "Maeul", dan = ma && Random.value < .45f; var p = ma && kind == 2 ? new Vector3(Random.Range(-8f, 13f), Here_, Random.Range(-6.6f, 8.6f)) + EolMap.NolJa : scene == "Un" ? new Vector3(Random.Range(-19f, 19f), 0, Random.Range(-10f, 10f)) : dan ? DanP(Random.Range(-19f, 19f), 0, Random.Range(1f, 44f)) : Random.value < .3f ? new Vector3(Random.Range(-14f, 14f), 0, Random.Range(3f, 34f)) : new Vector3(Random.Range(-42f, 12f), 0, Random.Range(-1f, 7f)); if (!Gil.Open(p)) continue; q = p; bool mak = false; for (int a = 0; a < 8; a++) mak |= !Gil.Open(p + Quaternion.Euler(0, a * 45, 0) * Vector3.forward * (kind == 2 ? .6f : .75f));
+            bool ma = scene == "Maeul", un = ma && Random.value < (kind == 2 ? .55f : .2f), dan = ma && Random.value < .45f; var p = un ? UnGeot.P(Random.Range(-27f, 27f), 0, kind == 2 ? Random.Range(-10f, 10f) : Random.Range(-19f, 15f)) : ma && kind == 2 ? new Vector3(Random.Range(-8f, 13f), Here_, Random.Range(-6.6f, 8.6f)) + EolMap.NolJa : dan ? DanP(Random.Range(-19f, 19f), 0, Random.Range(1f, 44f)) : Random.value < .3f ? new Vector3(Random.Range(-14f, 14f), 0, Random.Range(3f, 34f)) : new Vector3(Random.Range(-42f, 12f), 0, Random.Range(-1f, 7f)); if (!Gil.Open(p)) continue; q = p; bool mak = false; for (int a = 0; a < 8; a++) mak |= !Gil.Open(p + Quaternion.Euler(0, a * 45, 0) * Vector3.forward * (kind == 2 ? .6f : .75f));
             if (mak == (kind == 2)) continue; bool ap = false; foreach (var d in donDa) ap |= d.s == scene && d.t <= 0 && Ground(d.p - p).magnitude < 3; foreach (var m in munDa) ap |= Ground(m.at - p).magnitude < 1.8f; if (ap) continue; if (Matmap.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var h, 2.5f, ~0, QueryTriggerInteraction.Ignore)) { if (Mathf.Abs(h.point.y - p.y) > .25f) continue; p.y = h.point.y; } return p;
         } return q;
     }
     void DonYeolgi() { if (!DonMyeot.TryGetValue(scene, out var n)) return; if (!donDa.Exists(d => d.s == scene)) for (int i = 0; i < n.byeong + n.pa; i++) { int k = i < n.byeong ? Random.value < .6f ? 0 : 1 : 2; var d = new Don1 { s = scene, i = i, kind = k, id = Mathf.Max(0, Jeonseon.Na), p = DonJari(k) }; donDa.Add(d); DonAl(d); } }
     void DonGajyeo(Don1 d) { donNae = d; donJim = false; d.beon++; d.id = Mathf.Max(0, Jeonseon.Na); d.t = d.kind == 3 ? 1e7f : Random.Range(70f, 130f); if (d.kind == 3) { DonAl(d); return; } if (d.kind < 2) d.kind = Random.value < .6f ? 0 : 1; d.p = DonJari(d.kind); DonAl(d); }
-    void DonT(float dt) { foreach (var d in donDa) { if (d.t > 0) { d.t -= dt; continue; } if (d.s != scene || d.mo) continue; d.mo = d.kind == 3 ? GaepDong(d) : d.kind == 2 ? Mudeom.Make(d.p, d.beon * 31 + d.i, scene == "Un" ? new Color(.76f, .64f, .47f) : new Color(.67f, .555f, .42f)).transform : DonByeong(d); } SimT(dt); }
+    void DonT(float dt) { foreach (var d in donDa) { if (d.t > 0) { d.t -= dt; continue; } if (d.s != scene || d.mo) continue; d.mo = d.kind == 3 ? GaepDong(d) : d.kind == 2 ? Mudeom.Make(d.p, d.beon * 31 + d.i, UnGeot.An(d.p) ? new Color(.76f, .64f, .47f) : new Color(.67f, .555f, .42f)).transform : DonByeong(d); } SimT(dt); }
     Transform DonByeong(Don1 d) { var t = Mudeom.Goods_(d.kind == 0 ? "soju" : "beer"); t.name = "빈 병"; bool nup = (d.i + d.beon) % 2 == 0; t.SetPositionAndRotation(d.p + Vector3.up * (nup ? .032f : 0), Quaternion.Euler(nup ? 90 : 0, d.i * 77 + d.beon * 40, 0)); return t; }
 
     // 걸어 다니다 앞에 있으면 E. 눌렀으면 true. wi는 표시가 떴나

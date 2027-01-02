@@ -71,7 +71,7 @@
   - 두 창 시험은 `unity/duri.sh`(맨 위 줄에 쓰는 법). `dongS=geol`은 걸고 딱지, `dongS=dul`은 던지기·툭·손뼉·주기·장소 옮기기. 셋째 창부터는 그래픽 메모리가 모자라서 그림 없이 켬
 - 동네 돈벌이: `Iyagi/DongDon.cs`. 빈 병 줍기, 땅 파기(`Mudeom`), 슈퍼 할머니 심부름(쟁반에 든 것이 흔들림. 살살 가야 안 쏟음). 병이랑 팔 자리는 모두 같은 것을 봄(편지 49). 바꾸기랑 사고팔기는 옆 사람한테 F 꾹 → 바꾸기, 거는 창을 같이 씀(`DongGeol.cs`의 `Bakku`. 편지 46, 47, 확정은 44랑 39). 시험 `dongS=don;dongW=pa_byeong_sim0_sim1_sim2_simG0`(G는 뛰어서), 두 창으로 `dongS=bakku`. 시험 창 여러 벌을 한꺼번에 켜면 한 동네로 모여 버리니 한 벌씩
 - 공차기(2027-01-01 사용자: "실제 축구게임하는 느낌으로", "독수리 슛 이런 초딩이 할법한 기술 커맨드도"): `Iyagi/DongChuk.cs`. 달리면 공이 발에 붙고, 톡은 패스, 누른 채 휙은 슛, 휘게 그으면 감아차기, 오른쪽 단추 띄우기, 뜬 공에 Space 헤딩. 기술은 방향키 셋 다음 차기(SSW 독수리, AAD나 DDA 바나나, ADA나 DAD 지렁이, WWW 대포). 기술 이름은 내기 전에 확인. 휘고 뜨는 힘은 `GongPan.Gong`의 `hwi`, `ddeu`. 혼자 시험 `dongS=chuk;dongSi=Un;dongW=moldal_chagi_hwim_g1_g2_g3_g4_heading`
-- 학교 운동장도 동네 장소(`Un`. 거리에서 감): `Iyagi/DongUn.cs`가 운동회 물건을 치우고 골대 둘을 세움. 맵 모양을 다시 뜰 땐 `./shot.sh buditchim - Un`
+- 학교 운동장은 바깥 한 맵 `Maeul`에 붙어 있음(아래). `Iyagi/DongUn.cs`는 골대 둘만 세움
 - 사람끼리 떼 놀이: `Iyagi/DongTte.cs`. 축구 한 판, 얼음땡, 술래잡기, 경찰과 도둑, 무궁화 꽃. 장면을 안 바꾸고 그 자리에서 함. 모은 사람이 셈하고 판을 통째로 보냄(편지 53), 나머지는 부탁만 보냄(54). 새 놀이는 `TteN`이랑 `TtePyo`에 한 줄 더하고 셈을 채움. 시험은 `duri.sh`로 여럿: `dongS=tte;dongSi=Nol;dongW=얼음땡;tteBotN=사람 수;tteSec=초`
 - **놀이 모음**(2027-01-01 사용자: "각 미니게임, 장난감조작, 놀이는 따로 테스트 할 수 있도록 목록화해서 메인메뉴에"): 첫 화면 메뉴. 놀이, 기계, 장난감, 군것질이 다 `NoriPan.cs`의 `NoriDa`에 있음. 새로 만든 것은 꼭 여기 한 줄. 해 본 것에는 도장이 찍힘
 - **있는 것만 다듬지 말고 갈아엎을 것은 갈아엎기**(2027-01-01 사용자, "꼭"). 놀이를 손대기 전에 고칠지 새로 짤지부터 정함. 조작은 `docs/조작.md`(한 장은 `docs/조작안.html`): 왼손 자판은 몸, 오른손 마우스는 손끝, 쥐기 → 하기 → 놓기
@@ -90,7 +90,7 @@
 - 오락기랑 PC방은 이마 앞에서 봄(`Orak.Shot`). 뒤에서 보면 제 머리가 화면을 가림. 남이 하는 오락은 `Orak/OrakNam.cs`가 게임 화면을 보내서 이쪽 기계에도 똑같이 나옴(편지 65). 구경은 `dongS=orbo`
 - **동네 애들은 내기 주인**(사용자: "덕배는 공책rpg 주인으로 돈내고 로그라이크형태로"): `DongHaru.cs`의 `npcDa` 표에 한 줄씩. 제자리만 지킴. 덕배네 공책 RPG 한 판짜리는 `Matdae/GongRog.cs`(`Gongchaek.rog`). 그 장소에 없는 놀이는 `ja`를 적으면 놀이 장면으로 갔다 옴. 시험 `dongS=npc;dongSi=Gyo;dongW=덕배`
 - **하는 사람 화면 같이 보기**: `Iyagi/DongHwa.cs`. 혼자 하는 놀이를 구경하면 하는 쪽 화면이 작게 줄어서 옴. 놀이마다 따로 할 것 없음
-- **멀티에는 운동회랑 거리응원이 없음**(2027-01-01 사용자). 이야기에는 그대로. 단지에서 큰길 가는 길목도 동네에서는 안 생김. 학교 운동장은 `UnGeot.cs`가 운동회 물건을 치워서 평소 운동장으로 씀
+- **멀티에는 운동회랑 거리응원이 없음**(2027-01-01 사용자). 이야기에는 그대로. 단지에서 큰길 가는 길목도 동네에서는 안 생김. 학교 운동장은 맵을 짤 때(`Editor/HapHakgyo.cs`) 운동회 물건을 떼어 냄
 - **버그랑 물리가 먼저**(2027-01-01 사용자: "일단 물리엔진, 버그만 없어도 반은 성공임"). 여럿이 막 노는 시험은 `dongS=nan`(`Iyagi/DongNanjang.cs`. 창마다 진짜 자판, 마우스처럼 눌러서 줍고 던지고 붙고 옮겨 다님). 여러 창은 `duri.sh`에 `SARAM=6`, 끝나고 `python -X utf8 nanjang.py 폴더`가 굳은 것, 예외, 창끼리 다른 것을 적음. 여러 벌을 한꺼번에 돌릴 땐 벌마다 `-jeong "Jeonseon.munSi=47301"`처럼 문을 따로(그림 없이 `-batchmode -nographics`)
 - 시험 구경 창: `시험 구경.bat`(`unity/cctv.py`). 0번, 1번 창이 두 칸에 나옴. 오른쪽 단추로 찍으면 `Builds/이야기/이상한 데/CCTV_*`에 남으니 사용자가 찍어 둔 것부터 볼 것
 - 물건 임자: 누가 굴리나는 `Mul.jansu`랑 `beon`(임자가 바뀐 차례). 번호 높은 쪽이 맞고 같으면 둘 다 같은 셈으로 고름. 임자를 바꿀 땐 꼭 `MulNota`나 `MulGajim`으로. 물건 편지는 몸이랑 때를 맞추려고 .1초 묵혀 씀. 굴러온 것이 내 몸에 닿으면 바로 내가 굴림(`DnBak`)
@@ -146,11 +146,12 @@
 - 만세는 `me.jit.Play("만세")`가 아니라 `Hwanho(초)`나 `DnGam(me, 0, (int)Gm.Manse)`. 앞의 것은 없는 손짓이라 아무것도 안 나옴
 - **꼭대기 대장**(정글짐. 2027-01-02에 두 번째로 새로 짬. 사용자: "폴가이즈느낌으로 잡기 방해하면서 균형잡으면서", "네군데에서 시작", "좌클릭 우클릭 타이밍맞추기로 손집고 올라가는식"): 술래 없음. 네 귀퉁이에서 왼쪽, 오른쪽 단추로 손을 번갈아 짚고 올라가 꼭대기 한 자리를 뺏음. 박자가 맞으면 빨라지고 서두르면 미끌. 단추를 꾹 누르면 위에 있는 애 발목 잡기, 잡힌 애는 A D로 버티고 그쪽 단추로 발 털기. 꼭대기에서 1초에 1점, 매달린 채면 두 배, 끌어내리면 5점, 30점 먼저. **눈 감고 정글짐 타는 건 퇴짜**("지옥탈출 섞는건 위험하잖아"), 두 놀이는 안 섞음. 규칙이랑 애들 머리 `Ttwi/KkokRule.cs`(0이 왼손. 몸은 0이 오른손이라 `KkokMom`이 뒤집음), 몸 `TamSon.cs`(`son`을 켜면 `TamOl.cs`의 벽 타기가 단추로 바뀜), 둘 사이 `KkokMom.cs`, 혼자 판 `KkokPan.cs`, 동네판 `Iyagi/DongKkok.cs`(편지 89. 잡기랑 떨어짐은 제 컴퓨터, 점수는 장). 숫자는 `./ruleab.sh 나갈폴더 kkok/Lab.cs Assets/Scripts/Ttwi/KkokRule.cs -- 80`. 시험은 `-pan "꼭대기 대장" -jeong "EolPan.kkSu=몇이서;EolPan.kkSonK=1"`(1이면 진짜 단추로), 이어 찍기 `EolPan.kkFilm=장수;EolPan.kkBut=초`, 창 없이 여러 판 `-batchmode -nographics -beon 20 -jeong "EolPan.siK=.0333"`, 동네는 `dongS=tte;dongSi=Nol;dongW=꼭대기_대장;tteBotN=사람 수`(돈은 `tteDon=300`)
 - **놀이터를 넓힘**(2027-01-02 사용자: "좀 좁은느낌인데 조금만 더키울까?"): 가로 23, 세로 17. x -9.12~14.12, z -7.62~9.62이고 가운데가 (2.5, 1). 정글짐은 동쪽 모래밭 (10.4, 1.6)에 일곱 칸 네 단. 크기는 `blender/noe.py` 맨 위, `labels23.py`, `EolMap.cs`, `Gigu.cs`, `BuildEol.cs`, `Gilkkeut.cs`, `DongMak.cs`, `GongPan.cs`에 같이 적혀 있음. 고치면 `nori2` → `gileol` → `buditchim - Nori` → `nun -` → `iyagi -` 차례
-- **바깥은 한 맵 `Maeul`**(2027-01-02 사용자: "실내 빼고 외부는 전부 합쳐도 좋을것 같은데"). 문방구, 은하상가, 학원 마당, 아파트 단지, 놀이터가 걸어서 이어짐. 동네에서만 쓰고 이야기는 옛 장면 그대로. `Editor/HapMaeul.cs`가 `Sangga`(짜는 건 `HapGeori.cs`)랑 `Danji`(`HapDanji.cs`. `Dan`에 `Eol/Nori.prefab`을 얹은 것) 장면을 이어 붙임. 둘은 재료로만 쓰고 게임에는 안 들어감
+- **바깥은 한 맵 `Maeul`**(2027-01-02 사용자: "실내 빼고 외부는 전부 합쳐도 좋을것 같은데"). 문방구, 은하상가, 학원 마당, 아파트 단지, 놀이터, 학교 운동장이 걸어서 이어짐. 동네에서만 쓰고 이야기는 옛 장면 그대로. `Editor/HapMaeul.cs`가 `Sangga`(짜는 건 `HapGeori.cs`)랑 `Danji`(`HapDanji.cs`. `Dan`에 `Eol/Nori.prefab`을 얹은 것) 장면을 이어 붙임. 둘은 재료로만 쓰고 게임에는 안 들어감
   - 다시 짜는 차례: 고친 쪽에 따라 `./shot.sh hap -`나 `./shot.sh danji -` → `./shot.sh maeul -`(사진만은 `./shot.sh maeul <폴더> sajin`) → `buditchim - Maeul,MaeulGi` → `nun -` → `iyagi -`
+  - 학교(`Editor/HapHakgyo.cs`)는 이야기 운동회 장면 `Un`을 반 바퀴 돌려 문방구 건너편에 세운 것. 안쪽 자리를 적을 땐 `UnGeot.P(x, y, z)`(옛 `Un` 장면 자리), 학교 안인지는 `UnGeot.An`. 노점 넷은 안 돌리고 교문 앞 길가로 `UnGeot.No`만큼 옮김. 스탠드랑 조회대는 올라가서 놀 수 있음
   - 자리: 상가 거리는 제자리 그대로, 단지는 `ChDan.DanJa`, 놀이터는 `EolMap.NolJa`만큼 옮겨 앉음. 단지 안 자리를 적을 땐 `DanP(x, y, z)`, 블렌더 자리는 `ChDan.V`
-  - 장면 이름은 하나지만 상가 쪽이랑 단지 쪽은 `Guyeok`(`"Sangga"`, `"Danji"`)으로 나눔. 떼 놀이는 구역마다 한 판씩이라 두 판이 같이 돌 수 있음(`han`은 내가 낀 판이 먼저). 시험은 창 넷으로 `dongS=tte;dongSi=Sangga;dongW=술래잡기;tteDul=얼음땡`
-  - 시험에서 `dongSi=Sangga`는 문방구 앞, `Dan`은 아파트 마당, `Nol`은 놀이터에서 시작. 물건 다 켜 보기는 `dongS=kki`에 `-ppalli 4`
+  - 장면 이름은 하나지만 상가 쪽, 단지 쪽, 운동장은 `Guyeok`(`"Sangga"`, `"Danji"`, `"Un"`)으로 나눔. 떼 놀이는 구역마다 한 판씩이라 세 판까지 같이 돌 수 있음(`han`은 내가 낀 판이 먼저). 시험은 창 넷으로 `dongS=tte;dongSi=Sangga;dongW=술래잡기;tteDul=얼음땡`
+  - 시험에서 `dongSi=Sangga`는 문방구 앞, `Dan`은 아파트 마당, `Nol`은 놀이터, `Un`은 운동장에서 시작. 물건 다 켜 보기는 `dongS=kki`에 `-ppalli 4`
 - 동네가 얼마나 빨리 그려지나는 `dongS=fps;dongW=x/z_x/z`(`-fpsjjik`을 붙이면 사방 사진). 상가 거리랑 단지가 1920에서 한 장에 7ms쯤
 - 그림 없이 여러 벌을 같이 돌릴 땐 벌마다 `LOCK`이랑 `Jeonseon.munSi`를 따로
 - 떼 놀이 시험에서 매달려 있을 때 `Here_`는 땅 높이가 아니라 내가 선 높이임. 놀이터 높이는 못 박아 쓸 것. 남이 매달린 자리는 몸통 말고 두 발 뼈로 잴 것

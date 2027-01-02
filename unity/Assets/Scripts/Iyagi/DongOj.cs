@@ -12,7 +12,7 @@ public partial class Iyagi
 {
     enum Oi { Geot, Mil, Dang, Mille, Hwi, Jjak }      // 걷기, 미는 중, 당기는 중, 밀려남, 휘청, 비키기
     readonly OjRule.P ojK = new OjRule.P(); Oi oi; float ojT, ojRec, ojCool, ojDari = 1, ojHop, ojSon, ojBeo, ojDead; Vector2 ojP, ojV, ojDir, ojS, ojE; bool ojOne, ojJuk, ojOn, ojDang, ojDa; int ojHeori; NolMom ojM; Transform ojGeum; float ojYaw; int ojNu = -1;
-    static readonly Vector3 OjX = Vector3.back, OjY = Vector3.right; Vector3 OjW(Vector2 p) => new Vector3(0, Here_, 0) + OjX * p.x + OjY * (p.y - 5f); static Vector2 OjL(Vector3 w) => new Vector2(Vector3.Dot(w, OjX), Vector3.Dot(w, OjY) + 5f);
+    static readonly Vector3 OjX = Vector3.back, OjY = Vector3.right; Vector3 OjW(Vector2 p) => new Vector3(UnGeot.Ja.x, Here_, UnGeot.Ja.z) + OjX * p.x + OjY * (p.y - 5f); static Vector2 OjL(Vector3 w) { w -= UnGeot.Ja; return new Vector2(Vector3.Dot(w, OjX), Vector3.Dot(w, OjY) + 5f); }
 
     static void OjGeolgi() { Jeonseon.Deutgi[56] = (from, r) => { int k = r.ReadByte(); var d = new Vector2(r.ReadSingle(), r.ReadSingle()); if (one && one.han is { n: TteN.Oj, dan: 2 }) one.OjMajeum(from, k, d); }; }
     void OjSeum(Han h, Gi na)

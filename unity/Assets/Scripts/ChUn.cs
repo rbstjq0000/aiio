@@ -5,7 +5,9 @@ using UnityEngine;
 // 운동회 날 운동장에만 있는 것. 교문 옆 돗자리 장난감 장수. 먹는 노점은 JitUn, 산 장난감 갖고 놀기는 MeokUn
 public static class ChUn
 {
-    public static void Lay(Toucher t) { Ch.Put<Dotjari>("장난감 돗자리", Ch.V(18.75f, -14.38f), Ch.V(18.75f, -13.72f), .85f, .55f); }
+    public static Vector3 O;      // 바깥 한 맵에서는 노점이 교문 앞 길가로 옮겨 앉음
+    public static void Lay(Toucher t) { Ch.Put<Dotjari>("장난감 돗자리", Ch.V(18.75f, -14.38f) + O, Ch.V(18.75f, -13.72f) + O, .85f, .55f).o = O; }
+    public static void Maeul(Toucher t) { O = UnGeot.No; Lay(t); O = Vector3.zero; }
 }
 
 // ── 헬륨 풍선 ── 줄 끝에서 둥둥 떠 있음. 산 것은 손목에 묶여서 따라다님
@@ -34,14 +36,14 @@ public class Pungseon : MonoBehaviour
 // ── 장난감 돗자리 ── 손나팔, 닭털 풍선, 헬륨 풍선. 산 건 주머니에, 헬륨은 손목에
 public class Dotjari : Gage
 {
-    static readonly string[] Name = { "손나팔", "닭털 풍선", "헬륨 풍선" }; static readonly int[] Won = { 300, 200, 1000 }; readonly List<Transform>[] rows = { new List<Transform>(), new List<Transform>(), new List<Transform>() }; Pungseon bunch; Ajeossi man; static readonly Vector2[] At_ = { new Vector2(.49f, 0), new Vector2(-.02f, 0), new Vector2(-.60f, .10f) }; int heli;
+    static readonly string[] Name = { "손나팔", "닭털 풍선", "헬륨 풍선" }; static readonly int[] Won = { 300, 200, 1000 }; readonly List<Transform>[] rows = { new List<Transform>(), new List<Transform>(), new List<Transform>() }; Pungseon bunch; Ajeossi man; [System.NonSerialized] public Vector3 o; static readonly Vector2[] At_ = { new Vector2(.49f, 0), new Vector2(-.02f, 0), new Vector2(-.60f, .10f) }; int heli;
     Vector3 G(float x, float y, float z = 0) => transform.position + new Vector3(x, z, y);      // 보는 사람 쪽 오른쪽이 x, 안쪽이 y. 사는 사람은 북쪽에 서서 남쪽을 봄
     void Start()
     {
-        var o = GameObject.Find("장난감 아저씨"); if (o) { man = o.GetComponent<Ajeossi>(); owner = man.Head; } var r = new System.Random(5); float Q(float a) => ((float)r.NextDouble() * 2 - 1) * a;
+        var jo = GameObject.Find("장난감 아저씨"); if (jo) { man = jo.GetComponent<Ajeossi>(); owner = man.Head; } var r = new System.Random(5); float Q(float a) => ((float)r.NextDouble() * 2 - 1) * a;
         for (int j = 0; j < 2; j++) for (int i = 0; i < 5; i++) { var g = Chu("horn" + "ABC"[(i + j) % 3], transform); g.position = G(.26f + .115f * i + Q(.008f), -.18f + .25f * j + Q(.01f), .050f); g.rotation = Quaternion.Euler(0, 180 + Q(9), 0) * Quaternion.Euler(9.5f, 0, 0); rows[0].Add(g); }
         for (int j = 0; j < 3; j++) for (int i = 0; i < 4; i++) { var g = Chu("fbal", transform, 1.3f); g.position = G(-.20f + .105f * i + Q(.012f), -.17f + .165f * j + Q(.012f), .026f); g.rotation = Quaternion.Euler(0, 180 + Q(24), 0); Chu("limp", g).localPosition = new Vector3(0, 0, -.054f); rows[1].Add(g); }
-        bunch = new GameObject("풍선 묶음").AddComponent<Pungseon>(); bunch.transform.SetParent(null); var knot = Ch.V(19.37f, -15.22f, .24f); for (int i = 0; i < 7; i++) { float q = i * .9f; var off_ = new Vector3(Mathf.Cos(q), 0, Mathf.Sin(q)) * .03f; bunch.Tie(i % 6, 1.15f + .085f * (i * 3 % 7), () => knot + off_); } cur = At_[0];
+        bunch = new GameObject("풍선 묶음").AddComponent<Pungseon>(); bunch.transform.SetParent(null); var knot = Ch.V(19.37f, -15.22f, .24f) + o; for (int i = 0; i < 7; i++) { float q = i * .9f; var off_ = new Vector3(Mathf.Cos(q), 0, Mathf.Sin(q)) * .03f; bunch.Tie(i % 6, 1.15f + .085f * (i * 3 % 7), () => knot + off_); } cur = At_[0];
     }
     void LateUpdate() { if (t == null) t = Chueok.boy; if (t) Pungseon.Hide(!t.cam.enabled); }
     protected override IEnumerator Do()

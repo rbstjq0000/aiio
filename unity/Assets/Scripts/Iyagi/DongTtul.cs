@@ -26,13 +26,14 @@ public partial class Iyagi
         }
         foreach (var q in gs) Note($"담 다름 {q.Key} {q.Value.n}번 {q.Value.p.x:0.0}/{q.Value.p.z:0.0} 쪽 {Yaw_(q.Value.f):0} 높이 {q.Value.h:0.00}"); Note($"담 훑음 {scene} 넘기 {nn} 올라가기 {oo} 갇힘 {gat}"); yield break;
     }
+    IEnumerator Gotjang(Vector3 to) { while (true) { boy.cam.yaw = Yaw_(Ground(to - me.transform.position)); IyTest.Keys(UnityEngine.InputSystem.Key.W); yield return null; } }
     IEnumerator TtulSiheom()
     {
         yield return new WaitForSeconds(4);
         // dongW에 x/z_x/z_...를 적으면 첫 자리에 서서 그다음 자리들로 자판을 눌러 걸어감. 발이 어디 있는지 적음
         if (dongW.Contains("/"))
         {
-            nr ??= new System.Random(3); nanOn = true; bool cheot = true; foreach (var w0 in dongW.Split('_')) { var v = System.Array.ConvertAll(w0.Split('/'), F); var to = new Vector3(v[0], v.Length > 2 ? v[2] : Here_, v[1]); if (cheot) { cheot = false; me.Put(Gil.Near(to), 0); boy.cam.Jump(); yield return new WaitForSeconds(.5f); continue; } boy.cam.yaw = Yaw_(Ground(to - me.transform.position)); boy.cam.pitch = 14; var c = StartCoroutine(NanGa(() => to, .25f, 9)); float t = 0; while (Ground(to - me.transform.position).magnitude > .3f && (t += Time.deltaTime) < 9) { Note($"걸음 {me.transform.position.x:0.00} {me.transform.position.z:0.00} 높이 {me.transform.position.y:0.000} 빠르기 {boy.walk.vel.magnitude:0.0}"); yield return null; } Note($"닿음 {w0} {(t < 9 ? "됨" : "안 됨")} {me.transform.position}"); StopCoroutine(c); IyTest.Keys(); yield return new WaitForSeconds(.3f); } yield break;
+            nr ??= new System.Random(3); nanOn = true; bool cheot = true; foreach (var w0 in dongW.Split('_')) { var v = System.Array.ConvertAll(w0.Split('/'), F); var to = new Vector3(v[0], v.Length > 2 ? v[2] : Here_, v[1]); if (cheot) { cheot = false; me.Put(Gil.Near(to), 0); boy.cam.Jump(); yield return new WaitForSeconds(.5f); continue; } boy.cam.yaw = Yaw_(Ground(to - me.transform.position)); boy.cam.pitch = 14; bool got = v.Length > 2;      /* 높이까지 적으면 길 안 찾고 곧장 걸어감 */ var c = StartCoroutine(got ? Gotjang(to) : NanGa(() => to, .25f, 9)); float t = 0; while (Ground(to - me.transform.position).magnitude > .3f && (t += Time.deltaTime) < 9) { Note($"걸음 {me.transform.position.x:0.00} {me.transform.position.z:0.00} 높이 {me.transform.position.y:0.000} 빠르기 {boy.walk.vel.magnitude:0.0}"); yield return null; } Note($"닿음 {w0} {(t < 9 ? "됨" : "안 됨")} {me.transform.position}"); StopCoroutine(c); IyTest.Keys(); yield return new WaitForSeconds(.3f); } yield break;
         }
         if (dongW == "dam") { yield return DamHulteo(); yield break; }
         // neolbi면 여럿이 모여 서기 좋은 넓은 자리를 찾아 적음(붙어라 자리 정할 때)

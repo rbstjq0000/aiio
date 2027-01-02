@@ -19,7 +19,7 @@ public partial class Iyagi
         Jeonseon.Gasseo += id => inraDa.Remove(id); Jeonseon.Wasseo += id => { if (inraBo) Jeonseon.Bonae(85, w => w.Write((byte)1), id); };
     }
     // 신은 것이 보이는 때. 놀이를 하거나 어디 앉거나 안에 들어가면 벗은 것으로 침
-    bool InraBoim => inraNa && dong && me && boy && scene is "Maeul" or "Un" && inraNa && !Jikjeop && !JulNa && !TteHaneun && !game && !boy.jigeum && gaS == null && !Pocket.Open && !(Meok.one && Meok.one.Busy);
+    bool InraBoim => inraNa && dong && me && boy && scene == "Maeul" && inraNa && !Jikjeop && !JulNa && !TteHaneun && !game && !boy.jigeum && gaS == null && !Pocket.Open && !(Meok.one && Meok.one.Busy);
     bool InraDoe => InraBoim && free && !dnGo && !black && !SimJung && !boy.walk.busy && me.cc && me.cc.enabled;
 
     // ── 매 장 ── 신은 것 보이기랑 발에 붙이기
@@ -30,7 +30,7 @@ public partial class Iyagi
         if (inEar) { float v = inTta && inS != null ? inS.v : 0; inSori = Mathf.Lerp(inSori, inFall > -1.5f && inGong > .05f ? 0 : Mathf.Clamp01(v / 5), 1 - Mathf.Exp(-10 * dt)); inEar.volume = inSori * .9f * (Morae ? .5f : 1); inEar.pitch = .75f + v * .07f; }
         if (!bo) return; if (Pad.Kb != null && !Pad.mute && Pad.Kb.rKey.wasPressedThisFrame && InraDoe) StartCoroutine(InraBeot());
     }
-    bool Morae => scene == "Un" || scene == "Maeul" && me && NolAn(me.transform.position);
+    bool Morae => scene == "Maeul" && me && (NolAn(me.transform.position) || UnGeot.An(me.transform.position, .8f));
     static void Sin_(Baeu b, bool on)
     {
         var s = b.GetComponent<InraBal>(); if (!s) { if (!on) return; s = b.gameObject.AddComponent<InraBal>(); s.b = b; } s.on = on;

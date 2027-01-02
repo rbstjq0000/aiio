@@ -52,7 +52,7 @@ public partial class Iyagi
     void MulJariYeolgi()
     {
         mulJari.Clear(); foreach (var s in FindObjectsByType<Sudo>(FindObjectsSortMode.None)) mulJari.Add(s.transform.TransformPoint(new Vector3(-.32f, .20f, .06f))); foreach (var t in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (t.name == "daeya" && t.gameObject.activeInHierarchy) { var b = t.bounds; mulJari.Add(new Vector3(b.center.x, b.min.y + b.size.y * .5f, b.center.z)); }
-        if (scene == "Maeul" ? mulJari.Exists(w_ => w_.x < 20) : mulJari.Count > 0 || scene != "Un") return; var q = munDa.Find(m => m.sc == "Gyo") ?? munDa.Find(m => m.sc != "?"); if (q == null) return; var d = Ground(q.at - q.jip); if (d.magnitude < .3f) d = Vector3.forward; d.Normalize(); var y = Vector3.Cross(Vector3.up, d); bool Bin_(Vector3 p) { for (int i = 0; i < 8; i++) if (!Gil.Open(p + Quaternion.Euler(0, i * 45, 0) * Vector3.forward * .45f)) return false; return Gil.Open(p); }
+        if (scene != "Maeul") return; var q = munDa.Find(m => m.sc == "Gyo"); if (q == null) return; var d = Ground(q.at - q.jip); if (d.magnitude < .3f) d = Vector3.forward; d.Normalize(); var y = Vector3.Cross(Vector3.up, d); bool Bin_(Vector3 p) { for (int i = 0; i < 8; i++) if (!Gil.Open(p + Quaternion.Euler(0, i * 45, 0) * Vector3.forward * .45f)) return false; return Gil.Open(p); }
         foreach (float a in new[] { 1.5f, -1.5f, 2.1f, -2.1f, 2.8f, -2.8f, 3.6f, -3.6f }) foreach (float e in new[] { -.4f, 0, .5f, 1 }) { var p = Gil.Near(q.at + y * a + d * e); if (!Bin_(p)) continue; Daeya(p); return; } Note("대야 놓을 데 없음");
     }
     void Daeya(Vector3 p)

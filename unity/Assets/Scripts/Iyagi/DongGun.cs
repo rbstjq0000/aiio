@@ -21,11 +21,11 @@ public partial class Iyagi
     // ── 자리 ── 파랑(0)은 남쪽, 빨강(1)은 북쪽. 살아날 땐 상대가 먼 데로
     static (Vector3 p, float y)[] GunJa(string s, int p) => s switch
     {
-        "Un" => p == 0 ? new[] { (new Vector3(-17, 0, 0), 90f), (new Vector3(-16, 0, -6), 90f), (new Vector3(-16, 0, 6), 90f) } : new[] { (new Vector3(17, 0, 0), 270f), (new Vector3(16, 0, 6), 270f), (new Vector3(16, 0, -6), 270f) },
+        "Un" => p == 0 ? new[] { (UnGeot.P(17, 0, 0), 90f), (UnGeot.P(16, 0, 6), 90f), (UnGeot.P(16, 0, -6), 90f) } : new[] { (UnGeot.P(-17, 0, 0), 270f), (UnGeot.P(-16, 0, -6), 270f), (UnGeot.P(-16, 0, 6), 270f) },
         "Sangga" => p == 0 ? new[] { (new Vector3(-41, 0, 4), 90f), (new Vector3(-38, 0, 8), 90f), (new Vector3(-40, 0, -3), 90f) } : new[] { (new Vector3(11, 0, 5), 270f), (new Vector3(9, 0, 20), 180f), (new Vector3(12, 0, -2), 270f) },
         _ => p == 0 ? new[] { (DanP(0, 0, 3.4f), 0f), (DanP(-15, 0, 9), 30f), (DanP(14.5f, 0, 9.5f), 330f) } : new[] { (DanP(2, 0, 44), 180f), (DanP(-13, 0, 43), 150f), (DanP(13, 0, 43.4f), 210f) }
     };
-    static Vector3 GunGaun(string s) => s == "Un" ? Vector3.zero : s == "Sangga" ? new Vector3(-15, 0, 6) : DanP(0, 0, 24); string GunGu => han?.jangso ?? Guyeok;
+    static Vector3 GunGaun(string s) => s == "Un" ? UnGeot.Ja : s == "Sangga" ? new Vector3(-15, 0, 6) : DanP(0, 0, 24); string GunGu => han?.jangso ?? Guyeok;
     (Vector3, float) GunJari(int p, int i, bool cheoeum)
     {
         var l = GunJa(GunGu, p); var o = l[0]; if (!cheoeum)
