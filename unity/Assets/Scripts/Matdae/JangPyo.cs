@@ -16,9 +16,14 @@ public partial class Jangnan
         37 => ("뒤로차", "꾹 누르고 뒤로", "놓으면 앞으로", Sibeom.Kkeulgi, () => new NolCha()),
         38 => ("딱딱이", "위아래로 까딱까딱", "소리에 맞춰", WiArae, () => new NolTtak()),
         39 => ("중심 독수리", "손끝을 살살 옮기기", "손끝에 오래 세우기", Sibeom.Jwau, () => new NolDok()),
+        47 => ("변신 로봇", "꼼지락대는 쪽으로 밀기", "딱 붙으면 다음", Sabang, () => new NolRobo(false)),
+        48 => ("변신 로봇", "꼼지락대는 쪽으로 밀기", "딱 붙으면 다음", Sabang, () => new NolRobo(true)),
         _ => ("물 고리 게임기", "단추를 꾹", "기울여서 막대에 걸기", Sibeom.Jwau2, () => new NolMul()),
     };
     public static readonly System.Func<float, Vector3> WiArae = u => new Vector3(0, 44 * Mathf.Sin(u * 12.566f), 0);
+
+    // 가운데서 위, 오른쪽, 아래, 왼쪽으로 한 번씩
+    public static readonly System.Func<float, Vector3> Sabang = u => { float x = u * 4; int i = Mathf.Min(3, (int)x); x -= i; float k = 48 * S(x < .5f ? x * 2.4f : (1 - x) * 2.4f); return i switch { 0 => new Vector3(0, k, 0), 1 => new Vector3(k, 0, 0), 2 => new Vector3(0, -k, 0), _ => new Vector3(-k, 0, 0) }; };
 
     // ── 물건 모양 ── at은 조각 자리. col을 주면 하얗게 구운 조각에 색을 입힘
     static readonly Dictionary<int, (Mesh g, Material[] m)> moyang = new Dictionary<int, (Mesh, Material[])>();

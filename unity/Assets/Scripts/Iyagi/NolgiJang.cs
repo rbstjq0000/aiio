@@ -20,7 +20,7 @@ public partial class Iyagi
             (12, "비눗방울", "살살 옆으로", "끝에서 톡 꺾기", global::Jangnan.GilYeop, () => new global::Jangnan.NolBang()),
             (21, "무지개 용수철", "좌우로 기울이기", "다 넘어가면 뒤집기", Sibeom.Jwau, () => new global::Jangnan.NolYong()),
         };
-        foreach (int k in global::Jangnan.Sae_) { var p = global::Jangnan.Pyo(k); l.Add((k, p.n, p.a, p.b, p.gil, p.go)); }
+        foreach (int k in global::Jangnan.Sae_) { var p = global::Jangnan.Pyo(k); l.Add((k, p.n, p.a, p.b, p.gil, p.go)); } if (global::Jangnan.only > 46) { var p = global::Jangnan.Pyo(global::Jangnan.only); l.Add((global::Jangnan.only, p.n, p.a, p.b, p.gil, p.go)); }
         if (global::Jangnan.only >= 0) l.RemoveAll(x => x.k != global::Jangnan.only); game = true; bool first = true;
         foreach (var x in l)
         {
