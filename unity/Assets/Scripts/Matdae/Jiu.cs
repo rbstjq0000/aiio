@@ -10,7 +10,7 @@ using UnityEngine;
 // 셈은 JiuJang, 그림은 JiuPan, 여기는 앉아서 보고 누르는 것만. 혼자 하면 나머지 자리는 컴퓨터 애들, 동네에서는 tong이 이어 줌
 public class Jiu : Duel
 {
-    public Material rubberMat; public Mesh[] parts; public Transform chair0, chair1; public Sprite[] marks; [HideInInspector] public float yaw, draw; [HideInInspector] public bool held; [HideInInspector] public int way, sneaks; [HideInInspector] public string last = ""; Vector3 c0, c1; Transform chair2, chair3;
+    public Material rubberMat; public Mesh[] parts; public Transform chair0, chair1; public Sprite[] marks; [HideInInspector] public string last = ""; Vector3 c0, c1; Transform chair2, chair3;
     [System.NonSerialized] public readonly List<(Acting a, string who)> deo = new List<(Acting, string)>();      // 나랑 마주 앉은 애 말고 더 앉은 애들(혼자 할 때)
     [System.NonSerialized] public int na, n = 2; [System.NonSerialized] public JiuPan pan; JiuJang jang; public static float hard = .35f; int games; Ring ring; JiuJeom jeom; readonly string[] irum = new string[4]; 
     public interface ITong { int Na { get; } int N { get; } string Irum(int s); JiuRule R { get; } void Pan(JiuPan p); void Gyeo(Vector2 d); void Chigi(Vector2 d, bool pok); bool Kkeut { get; } } public static ITong tong;      // 동네에서 사람끼리 할 때

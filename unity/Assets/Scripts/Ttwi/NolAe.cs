@@ -70,7 +70,7 @@ public class NolAe
         {
             var on = new List<NolAe>(); foreach (var y in Gigu.byeoks) if (y.sal == null && y.o.y < .1f && y.wi != null) Add(new Il { n = "정글짐", jjok = y.n.z > .5f ? "북" : y.n.z < -.5f ? "남" : y.n.x > .5f ? "동" : "서", room = 2, w = .7f, who = on, at = a => G(y.o + y.n * .32f + y.R * ((a.id & 3) * .2f - .3f)), yaw = _ => Yaw(-y.n), mal = new[] { "내가 제일 높다!", "야, 땅 밟으면 죽는 거다.", "여기 쇠 냄새 되게 난다." }, f = (a, c) =>
             {
-                if (a.len <= 0) { a.len = Random.Range(12f, 22f); a.lv = Mathf.Min(tier.Count - 1, on.Count > 1 ? Random.Range(0, 2) : Random.Range(0, 3)); } if (c < .3f) return N(default, false, false, c < .15f); if (a.t.tam == null) return null; if (c > a.len) return null; if (a.up > 0) { a.up += Dt; return Tok(a.up, .5f) ? N(default, false, true) : N(); }
+                if (a.len <= 0) { a.len = Random.Range(12f, 22f); a.lv = Mathf.Min(tier.Count - 1, on.Count > 1 ? Random.Range(0, 3) : Random.Range(0, 4)); } if (c < .3f) return N(default, false, false, c < .15f); if (a.t.tam == null) return null; if (c > a.len) return null; if (a.up > 0) { a.up += Dt; return Tok(a.up, .5f) ? N(default, false, true) : N(); }
                 if (a.t.tam is Ttwigi.TamKkok) return N(); if (a.t.tam is Ttwigi.TamWi w && tier.IndexOf(w.w) >= a.lv) { if (w.age > .30f) a.up = .01f; return N(); } return N(-y.n);
             } });
         }
@@ -114,7 +114,7 @@ public class NolAe
                 if (a.len <= 0) a.len = Random.Range(10f, 18f); if (c < .1f && a.t.tam == null) { a.t.Ta(new Ttwigi.TamTagi { b = b }); return N(); } return a.t.tam is not Ttwigi.TamTagi || c > a.len ? null : N();
             } });
         }
-        foreach (var l in Gigu.lows) if (l.w > l.d && l.h < .46f) foreach (float s in new[] { -1f, 1f }) { if (l.at.z + s * -2.0f is var z0 && Mathf.Abs(z0) > 7.1f || Mathf.Abs(l.at.z + s * 1.4f) > 7.2f) continue; Add(new Il { n = "넘기", w = .6f, at = a => new Vector3(l.at.x + ((a.id & 3) - 1.5f) * l.w * .22f, 0, l.at.z - s * 1.9f), yaw = _ => s > 0 ? 0 : 180, f = (a, c) => { float d = (l.at.z - a.At.z) * s; if (c > 2 || d < -1.3f && a.t.tam == null) return null; return N(Vector3.forward * s, false, false, d < 1.05f && d > .3f); } }); }
+        foreach (var l in Gigu.lows) if (l.w > l.d && l.h < .46f) foreach (float s in new[] { -1f, 1f }) { if (l.at.z + s * -2.0f is var z0 && z0 is > 9.1f or < -7.1f || l.at.z + s * 1.4f is > 9.2f or < -7.2f) continue; Add(new Il { n = "넘기", w = .6f, at = a => new Vector3(l.at.x + ((a.id & 3) - 1.5f) * l.w * .22f, 0, l.at.z - s * 1.9f), yaw = _ => s > 0 ? 0 : 180, f = (a, c) => { float d = (l.at.z - a.At.z) * s; if (c > 2 || d < -1.3f && a.t.tam == null) return null; return N(Vector3.forward * s, false, false, d < 1.05f && d > .3f); } }); }
         foreach (var d in Gigu.dams) Add(new Il { n = "담 넘기", w = .7f, at = _ => d.at, yaw = _ => Yaw(d.n), f = (a, c) => { if (a.t.tam != null) return N(d.n); float q = Vector3.Dot(G(a.At - d.at), d.n); return q > 2.3f && a.t.ground || c > 4 ? null : N(d.n, false, false, q > .40f && q < 1.1f && Mathf.Repeat(c, .2f) < .1f); } });
         // 구경. 놀고 있는 애 옆에 서서 봄
         Add(new Il { n = "구경", room = 2, w = .5f, busy = a => a.Yeop() == null, at = a => { var q = a.Yeop(); return q == null ? a.At : Bikyeo(G(q.At) + G(a.At - q.At).normalized * 1.5f); }, yaw = a => { var q = a.Yeop(); return q == null ? 0 : Yaw(G(q.At - a.At)); }, mal = new[] { "나도 하자. 너 아까부터 했잖아.", "언제까지 탈 거야?", "내려와 봐, 나 진짜 한 번만." }, f = (a, c) => c > 3.5f + a.r * 3 ? null : N() });
@@ -138,7 +138,7 @@ public class NolAe
         {
             if (g == mine || g.Amp < .18f) continue; var c = F(g.at); float w = .62f, h = 1.9f * Mathf.Sin(Mathf.Min(1.2f, g.Amp)) + .45f; Vector2 a = p - c, b = to - c; if (Mathf.Abs(a.x) < w && Mathf.Abs(a.y) < h) return c + new Vector2(Mathf.Sign(a.x) * (w + .3f), a.y);
             float t0 = 0, t1 = 1; bool hit = true; for (int i = 0; i < 2 && hit; i++) { float o = a[i], v = b[i] - a[i], e = i == 0 ? w : h; if (Mathf.Abs(v) < 1e-4f) { hit = Mathf.Abs(o) < e; continue; } float u0 = (-e - o) / v, u1 = (e - o) / v; if (u0 > u1) (u0, u1) = (u1, u0); t0 = Mathf.Max(t0, u0); t1 = Mathf.Min(t1, u1); hit = t0 < t1; } if (!hit) continue;
-            float best = 1e9f; var at = to; foreach (float sx in new[] { -1f, 1f }) foreach (float sy in new[] { -1f, 1f }) { var q = c + new Vector2(sx * (w + .16f), sy * (h + .16f)); if (Mathf.Abs(q.y) > 7.2f) continue; float l = (q - p).magnitude + (q - to).magnitude + ((q - p).magnitude < .2f ? 9 : 0); if (l < best) { best = l; at = q; } } return at;
+            float best = 1e9f; var at = to; foreach (float sx in new[] { -1f, 1f }) foreach (float sy in new[] { -1f, 1f }) { var q = c + new Vector2(sx * (w + .16f), sy * (h + .16f)); if (q.y is > 9.2f or < -7.2f) continue; float l = (q - p).magnitude + (q - to).magnitude + ((q - p).magnitude < .2f ? 9 : 0); if (l < best) { best = l; at = q; } } return at;
         }
         return to;
     }

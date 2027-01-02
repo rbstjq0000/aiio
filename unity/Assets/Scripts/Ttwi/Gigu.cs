@@ -66,16 +66,16 @@ public static class Gigu
     // 얼음땡 놀이터(Resources/Eol/Nori.prefab). root는 세워 둔 모양
     public static void Nori(Transform root)
     {
-        Clear(); Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
+        Clear(); var O = root ? root.position : Vector3.zero; Vector3 V(float x, float y, float z) => O + new Vector3(x, y, z);      // 단지랑 이어 붙인 데서는 놀이터가 통째로 옮겨 앉음
         // 구름사다리. 끝 사다리는 아래 살 셋뿐이고 위가 트여 있음
         var k = new Sal { o = V(6.125f, 1.72f, -.875f), f = Vector3.forward, n = 10, gap = .35f, half = .35f, r = .0165f }; sals.Add(k); var kw = new Wi { o = V(6.125f, 1.737f, .70f), hx = .33f, hz = 1.575f, az = .35f }; wis.Add(kw);
-        foreach (float s in new[] { -1f, 1f }) { byeoks.Add(new Byeok { o = V(6.125f, 0, .70f + s * 1.575f), n = V(0, 0, s), half = .30f, r = .018f, ys = new[] { .32f, .62f, .92f }, wi = kw, sal = k }); bars.Add(new Bar { a = V(6.125f + s * .35f, 1.72f, -.875f), b = V(6.125f + s * .35f, 1.72f, 2.275f), r = .031f, wi = kw }); }
+        foreach (float s in new[] { -1f, 1f }) { byeoks.Add(new Byeok { o = V(6.125f, 0, .70f + s * 1.575f), n = new Vector3(0, 0, s), half = .30f, r = .018f, ys = new[] { .32f, .62f, .92f }, wi = kw, sal = k }); bars.Add(new Bar { a = V(6.125f + s * .35f, 1.72f, -.875f), b = V(6.125f + s * .35f, 1.72f, 2.275f), r = .031f, wi = kw }); }
         // 봉 넷이랑 위에 얹힌 가로대
         var top = new Bar { a = V(-1.225f, 2.45f, 4.725f), b = V(2.275f, 2.45f, 4.725f), r = .036f }; bars.Add(top); for (int i = 0; i < 4; i++) bongs.Add(new Bong { at = V(-.525f + .7f * i, 0, 4.725f), top = 2.45f, r = i is 1 or 2 ? .027f : .019f, bar = top });
         // 철봉 셋
         foreach (var (h, z) in new[] { (1.62f, -1.4f), (1.28f, -2.8f), (.96f, -4.2f) }) bars.Add(new Bar { a = V(-7, h, z), b = V(-7, h, z - 1.4f), r = .0165f });
-        // 층층 정글짐. 밑에 다섯 칸 두 층, 가운데 세 칸 두 층, 꼭대기 한 칸
-        var c = V(3, 0, 1.2f); Wi was = null; float y0 = 0; foreach (var (half, ys, hole) in new[] { (1.2f, new[] { .05f, .45f, .90f }, .72f), (.72f, new[] { 1.35f, 1.80f }, .24f), (.24f, new[] { 2.25f }, 0f) })
+        // 층층 정글짐. 일곱 칸 두 층, 다섯 칸 두 층, 세 칸 한 층, 꼭대기 한 칸. KkokRule의 Ban, An, Nopi랑 같아야 함
+        var c = V(10.4f, 0, 1.6f); Wi was = null; float y0 = 0; foreach (var (half, ys, hole) in new[] { (1.68f, new[] { .05f, .45f, .90f }, 1.20f), (1.20f, new[] { 1.35f, 1.80f }, .72f), (.72f, new[] { 2.25f }, .24f), (.24f, new[] { 2.70f }, 0f) })
         {
             float t = ys[ys.Length - 1]; was = new Wi { o = c + V(0, t + .017f, 0), hx = half, hz = half, ax = .48f, az = .48f, hole = hole }; wis.Add(was);
             foreach (var n in new[] { Vector3.forward, Vector3.back, Vector3.right, Vector3.left }) byeoks.Add(new Byeok { o = c + n * half + V(0, y0, 0), n = n, half = half - .10f, r = .0175f, ys = System.Array.ConvertAll(ys, q => q - y0), wi = was }); y0 = t;
@@ -84,7 +84,7 @@ public static class Gigu
         {
             foreach (var t in root.GetComponentsInChildren<Transform>()) { if (t.name == "dol") baengs.Add(new Baeng { dol = t, at = t.position }); if (t.name == "그네" && geunes.Count < 4) geunes.Add(new Geune { t = t, at = t.position }); }
         }
-        lows.Add(new Low { at = V(.6f, 0, -4.6f), w = 3.7f, d = .20f, h = .387f, tire = true }); lows.Add(new Low { at = V(-2.2f, 0, 6.5f), w = 1.7f, d = .42f, h = .44f }); lows.Add(new Low { at = V(8.3f, 0, 1.2f), w = .42f, d = 1.7f, h = .44f }); foreach (float x in new[] { -6.1f, -4.9f }) lows.Add(new Low { at = V(x, 0, 2), w = .25f, d = 1.4f, h = .47f });
+        lows.Add(new Low { at = V(.6f, 0, -4.6f), w = 3.7f, d = .20f, h = .387f, tire = true }); lows.Add(new Low { at = V(-2.2f, 0, 6.5f), w = 1.7f, d = .42f, h = .44f }); lows.Add(new Low { at = V(13.35f, 0, -1.2f), w = .42f, d = 1.7f, h = .44f }); foreach (float x in new[] { -6.1f, -4.9f }) lows.Add(new Low { at = V(x, 0, 2), w = .25f, d = 1.4f, h = .47f });
     }
 
     // 쇠봉 잡는 소리. 가늘수록 높음

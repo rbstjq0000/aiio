@@ -2,9 +2,9 @@
 # 자리는 유니티 좌표(x, z). 돌리기: python -X utf8 labels23.py
 import math, random, os
 from PIL import Image, ImageDraw, ImageFilter
-R = random.Random(4); X, Z, K = 10.7, 9.2, 100; W, H = int(X * 2 * K), int(Z * 2 * K)
+R = random.Random(4); K = 100; XA, XB, ZA, ZB = -9.12, 14.12, -7.62, 9.62; W, H = int((XB - XA + 3.16) * K), int((ZB - ZA + 3.16) * K)      # 놀이터 네 끝. noe.py의 X0~Y1이랑 같아야 함
 L, G, B = [Image.new('L', (W, H), 0) for _ in range(3)]; l, g, b = [ImageDraw.Draw(i) for i in (L, G, B)]
-def P(x, z): return ((-x + X) * K, (z + Z) * K)      # 블렌더 x = -x, y = -z
+def P(x, z): return ((XB + 1.58 - x) * K, (z - ZA + 1.58) * K)      # 블렌더 x = -x, y = -z
 def line(pts, w=5, gap=.04):
     """손으로 긋다 보니 비뚤고 굵기가 다름"""
     q = []
@@ -34,6 +34,8 @@ for x in (-6.1, -4.9):
     for z in (.5, 3.5): pit(x, z, .3, .34, 160)
 for z in (.1, 1.3): pit(6.125, z, .46, .85, 130)                   # 구름사다리 밑. 발 끌린 자리
 for x in (-.525, .175, .875, 1.575): pit(x, 4.725, .36, .36, 175)    # 봉 밑
+pit(10.4, 1.6, 2.15, 2.15, 95)                                       # 정글짐 둘레. 뛰어내린 데가 더 파임
+for x, z in ((8.5, .9), (12.3, 2.1), (10.1, -.3), (11.0, 3.5)): pit(x, z, .5, .5, 190)
 pit(-8.0, -.2, .9, .6, 120); pit(1.2, -2.7, 1.3, .5, 60); pit(8.2, 3.8, .5, .8, 110)
 G2 = G.filter(ImageFilter.GaussianBlur(13))
 # 자전거 바큇자국 한 줄
@@ -42,7 +44,7 @@ for a, c in zip(t, t[1:]): d.line([P(*a), P(*c)], fill=70, width=5)
 # 풀. 가장자리랑 기둥 밑
 def tuft(x, z, n, s):
     for _ in range(n): a, k = R.random() * 6.3, abs(R.gauss(0, s)); q = P(x + math.cos(a) * k, z + math.sin(a) * k); r = R.uniform(2, 6); b.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=R.randint(120, 255))
-for i in range(260):
-    e = R.random(); x, z = (R.uniform(-9.1, 9.1), R.choice((-1, 1)) * (7.45 - abs(R.gauss(0, .16)))) if e < .55 else (R.choice((-1, 1)) * (8.95 - abs(R.gauss(0, .16))), R.uniform(-7.5, 7.5)); tuft(x, z, R.randint(6, 26), R.uniform(.05, .22))
-for x, z in ((-7.6, 6.1), (8.1, -6.6)): tuft(x, z, 420, .5)
+for i in range(340):
+    e = R.random(); k_ = .17 + abs(R.gauss(0, .16)); x, z = (R.uniform(XA, XB), R.choice((ZA + k_, ZB - k_))) if e < .55 else (R.choice((XA + k_, XB - k_)), R.uniform(ZA, ZB)); tuft(x, z, R.randint(6, 26), R.uniform(.05, .22))
+for x, z in ((-7.6, 6.1), (13.2, -6.6)): tuft(x, z, 420, .5)
 Image.merge('RGB', (L.filter(ImageFilter.GaussianBlur(1.1)), G2, B.filter(ImageFilter.GaussianBlur(2)))).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'img', 'noe.png'))

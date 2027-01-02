@@ -101,7 +101,7 @@ public partial class Iyagi
             Ttwigi.TamBar => new[] { "W S", "흔들기", "A D", "옆으로", "Space", "앞으로 뛰기" }, Ttwigi.TamBong => new[] { "W", "오르기", "A D", "돌기", "Ctrl", "미끄러지기" }, Ttwigi.TamMilgi => new[] { "W", "밀기", "Shift", "세게", "Space", "올라타기", "Ctrl", "놓기" }, Ttwigi.TamTagi => new[] { "W", "가운데로", "S", "끝으로", "Space", "뛰어내리기" },
             Ttwigi.TamGeune q => q.Dol ? new[] { "W", "다리 뻗기", "Space", "내리기" } : new[] { "W S", "구르기", "Shift", "서서 타기", "A D", "줄 꼬기", "Space", "뛰어내리기" }, Ttwigi.TamDul => new[] { "W S", "구르기", "Space", "내리기" }, Ttwigi.TamEop => new[] { "W S", "발로 차기", "Space", "내리기" }, Ttwigi.TamDeung => new[] { "W", "세게 밀기", "Ctrl", "그만" }, _ => new string[0]
         };
-        if (KkHaneun && han.Na.pyeon == 1 && me.tt.tam is (null or Ttwigi.TamWi or Ttwigi.TamKkok)) k = new[] { "왼쪽 단추", "손 뻗어 잡기", "Space", me.tt.tam == null ? "올라가기" : "뛰기" };
+        if (KkHaneun) k = KkAn();
         var s = string.Join("|", k); if (s != "") { tipBom.TryGetValue(s, out float seen); tipBom[s] = seen + dt; if (seen > 14) { s = ""; k = new string[0]; } } if (s != tipWas) { tipWas = s; ui.Keys(k); }
     }
     IEnumerator Nolja(Baeu b)

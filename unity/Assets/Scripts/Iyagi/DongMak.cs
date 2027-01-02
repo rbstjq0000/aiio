@@ -11,7 +11,7 @@ public partial class Iyagi
     {
         { "Sangga", new[] { new Vector4(-48.6f, 17.4f, -12.2f, 14.7f), new Vector4(-15.2f, 15.2f, 14, 39) } },
         { "Gyo", new[] { new Vector4(-4.32f, 4.12f, -4.12f, 6.42f) } }, { "Oh", new[] { new Vector4(-3.42f, 3.42f, -3.82f, 3.82f) } }, { "Pc", new[] { new Vector4(-3.82f, 3.82f, -4.22f, 8.8f) } }, { "Un", new[] { new Vector4(-29.05f, 29.05f, -20.05f, 16.25f) } }, { "Dan", new[] { new Vector4(-22.75f, 20.35f, -6.9f, 27) } },
-        { "Nol", new[] { new Vector4(-9.1f, 9.1f, -7.6f, 7.6f), new Vector4(-6.2f, -2.8f, -11.8f, -7) } },
+        { "Nol", new[] { new Vector4(-9.1f, 14.1f, -7.6f, 9.6f), new Vector4(-6.2f, -2.8f, -11.8f, -7) } },
     };
     // 진짜 모양을 안 쓰는 장소에서 빠진 것(가운데, 크기)
     static readonly Dictionary<string, (Vector3, Vector3)[]> MakSangja = new Dictionary<string, (Vector3, Vector3)[]>

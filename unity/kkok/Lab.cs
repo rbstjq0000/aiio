@@ -1,35 +1,39 @@
 using System; using System.Collections.Generic; using System.Linq; using UnityEngine;
-// 정글짐 잡기 숫자 재기. ./ruleab.sh 나갈폴더 kkok/Lab.cs Assets/Scripts/Ttwi/KkokRule.cs -- 판수 [이름=값 ...]
+// 꼭대기 대장 숫자 재기. ./ruleab.sh 나갈폴더 kkok/Lab.cs Assets/Scripts/Ttwi/KkokRule.cs -- 판수 [이름=값 ...]
 static class Lab
 {
-    public static float SulV = 2.15f, AeV = 2.0f; class Mom { public float c = -1, len; public int b; public Vector3 pa, pb; public KkokMeori m; public int ju; }
-    static Vector3 W(Vector2 p, int dan) => new Vector3(p.x, dan < 0 ? 0 : KkokRule.Nopi[dan], p.y); static Vector2 C => KkokMeori.C;
-    static void Gada(KkokRule r, KkokRule.Saram s, Mom m, KkokMeori.Tteut o, float dt)
+    class Mom { public float c = -1, len; public Vector3 pa, pb; public int b; public KkokMeori m; public int ju; public float don; public bool jip; } static Vector2 C => KkokMeori.C; static float Y(int d) => d < 0 ? 0 : KkokRule.Nopi[d]; static Vector3 W(Vector2 p, float y) => new Vector3(p.x, y, p.y);
+    static void Gada(KkokRule r, KkokRule.Saram s, Mom m, KkokMeori.Tteut o, int jip, float dt)
     {
-        bool sul = s.id == r.sul; if (r.Sene && sul) return; if (m.c >= 0) { m.c += dt; float k = Mathf.Clamp01(m.c / m.len); s.p = Vector3.Lerp(m.pa, m.pb, k); if (k > .6f) s.dan = m.b; if (k >= 1) { m.c = -1; s.p = m.pb; } return; } if (sul && r.hwi > 0) return;
-        s.yaw = Mathf.MoveTowardsAngle(s.yaw, o.yaw, 420 * dt); var q = s.P - C; float u = KkokMeori.U(q); void Ga(int b, float len, float rr) { m.b = b; m.len = len; m.pa = s.p; m.pb = W(C + KkokMeori.Q(u, rr), b); m.c = 0; }
-        if (o.dan != s.dan && !o.gaman) { int b = o.dan > s.dan ? s.dan + 1 : s.dan - 1; if (b == 2 && r.da.Any(x => x != s && x.dan == 2)) return; if (o.ttwieo && b < s.dan) { if (s.dan == 0 || s.dan == 2 && o.dan < 0) Ga(-1, s.dan == 2 ? .85f : .5f, 2.0f); else Ga(s.dan - 1, .5f, KkokRule.Ban[s.dan - 1] - .1f); return; } if (b > s.dan) Ga(b, b == 2 ? 1.1f : 1.35f, b == 2 ? 0 : KkokRule.An[b] + .1f); else Ga(b, .9f, b < 0 ? 1.55f : KkokRule.An[b] + .1f); return; }
-        if (o.gaman || s.dan == 2) return; var to = o.p - s.P; float v = s.dan < 0 ? sul ? 3.4f : 3.2f : o.run ? sul ? SulV : AeV : 1.15f; if (to.magnitude < .03f) return;
-        Vector2 n; float rr_ = Mathf.Max(Mathf.Abs(q.x), Mathf.Abs(q.y)), du = KkokMeori.DU(u, KkokMeori.U(o.p - C)), ro = Mathf.Max(Mathf.Abs(o.p.x - C.x), Mathf.Abs(o.p.y - C.y)), st = v * dt; if (Mathf.Abs(du) * rr_ > st) { u += Mathf.Sign(du) * st / rr_; n = KkokMeori.Q(u, Mathf.MoveTowards(rr_, ro, st * .5f)); } else n = Vector2.MoveTowards(q, o.p - C, st);
-        float R = Mathf.Max(Mathf.Abs(n.x), Mathf.Abs(n.y)); if (s.dan >= 0) { float k = Mathf.Clamp(R, KkokRule.An[s.dan], KkokRule.Ban[s.dan]); if (R > .01f) n *= k / R; } else if (R < 1.42f) n *= 1.42f / R; s.p = W(C + n, s.dan); if (!sul) s.yaw = Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg;
+        if (m.c >= 0) { m.c += dt; float k = Mathf.Clamp01(m.c / m.len); s.p = Vector3.Lerp(m.pa, m.pb, k); if (k >= 1) { m.c = -1; s.dan = m.b; } return; }
+        var q = s.P - C; float u = KkokMeori.U(q); if (s.mot > 0 || s.Japhim || s.nu >= 0) return; int n = s.dan + 1;
+        // 짚은 손이 다 올라가면 한 번. 다 짚으면 윗단
+        if (jip >= 0) m.jip = true; if (m.jip && s.sT >= s.sD) { m.jip = false; s.sonN++; if (s.sonN >= KkokRule.Son[n]) { if (n == KkokRule.Kkok && r.da.Any(x => x != s && x.dan == n)) { s.sonN--; } else { s.dan = n; s.sonN = 0; s.p = W(C + KkokMeori.Q(u, n == KkokRule.Kkok ? 0 : KkokRule.Ban[n] - .12f), Y(n)); return; } } }
+        if (s.sonN > 0 || m.jip) { float pr = (s.sonN + (m.jip ? Mathf.Clamp01(s.sT / s.sD) : 0)) / KkokRule.Son[n]; s.p.y = Mathf.Lerp(Y(s.dan), Y(n), pr * .9f); return; }
+        if (o.gaman || s.dan == KkokRule.Kkok) return; float v = (s.dan < 0 ? 3.0f : o.run ? 1.9f : 1.1f) * dt, rr = Mathf.Max(.3f, Mathf.Max(Mathf.Abs(q.x), Mathf.Abs(q.y))), du = KkokMeori.DU(u, KkokMeori.U(o.p - C)), to = Mathf.Max(Mathf.Abs(o.p.x - C.x), Mathf.Abs(o.p.y - C.y)); u += Mathf.Clamp(du * rr, -v, v) / rr; s.p = W(C + KkokMeori.Q(u, Mathf.MoveTowards(rr, to, v)), Y(s.dan));
     }
     static void Main(string[] a)
     {
-        int N = a.Length > 0 ? int.Parse(a[0]) : 100; foreach (var x in a.Skip(1)) { var kv = x.Split('='); var f = typeof(KkokRule).GetField(kv[0]) ?? typeof(Lab).GetField(kv[0]); f.SetValue(null, float.Parse(kv[1])); } float dt = 1 / 30f;
+        int N = a.Length > 0 ? int.Parse(a[0]) : 100; foreach (var x in a.Skip(1)) { var kv = x.Split('='); typeof(KkokRule).GetField(kv[0]).SetValue(null, float.Parse(kv[1])); } float dt = 1 / 30f;
         foreach (int P in new[] { 2, 3, 4, 5, 6, 8 })
         {
-            var len = new List<float>(); int jap = 0, ttang = 0, hut = 0, deop = 0, dae = 0, jum = 0, kko = 0; float dt_ = 0, koap = 0, tt = 0, sulMax = 0; var win = new float[4]; var cnt = new float[4]; float cha = 0; int st = 0; var ij = 0;
+            var len = new List<float>(); int jum = 0, ij = 0; float tt = 0, dd = 0, du = 0, cha = 0, ot = 0; int oN = 0; var k_ = new int[12]; var win = new float[4]; var cnt = new float[4]; float first = 0; int ppae = 0, wT = 0;
             for (int g = 0; g < N; g++)
             {
-                var r = new KkokRule(); var mo = new Dictionary<int, Mom>(); for (int i = 0; i < P; i++) { float u = i * 8f / P; r.da.Add(new KkokRule.Saram { id = i, dan = i == 0 ? -1 : 0, p = W(C + KkokMeori.Q(u, i == 0 ? 1.7f : 1.05f), i == 0 ? -1 : 0) }); int ty = (i + g) % 4; mo[i] = new Mom { ju = ty, m = new KkokMeori(g * 31 + i, ty is 0 or 2 ? .25f : .9f, ty < 2 ? .25f : .8f) }; } r.Sijak(0); int lead = -1;
+                var r = new KkokRule(); var mo = new Dictionary<int, Mom>(); for (int i = 0; i < P; i++) { r.da.Add(new KkokRule.Saram { id = i, p = W(C + KkokMeori.Q(KkokMeori.Ssijak(i), KkokMeori.Ga(-1)), 0) }); int ty = (i + g) % 4; mo[i] = new Mom { ju = ty, m = new KkokMeori(g * 31 + i, ty is 0 or 2 ? .25f : .9f, ty < 2 ? .25f : .8f) }; } r.Sijak(); int lead = -1; bool f = false;
                 while (!r.kkeut)
                 {
-                    foreach (var s in r.da) { var m = mo[s.id]; if (s.id == r.sul) { var o = m.m.Sul_(r, s, dt); if (o.deop) r.Deopseok(); Gada(r, s, m, o, dt); } else Gada(r, s, m, m.m.Ae(r, s, dt), dt); }
-                    r.Gada(dt); foreach (var e in r.il) { if (e.k == 0) { jap++; if (e.n > 0) kko++; } else if (e.k == 1) ttang++; else if (e.k == 5) hut++; else if (e.k == 4) deop++; else if (e.k == 3) dae++; } r.il.Clear(); tt += dt; if (r.dae >= 0) { dt_ += dt; if (r.Of(r.dae).koap) koap += dt; } sulMax = Mathf.Max(sulMax, r.sulT); int b = r.Sunwi()[0].id; if (b != lead) { lead = b; jum++; }
+                    foreach (var s in r.da) { var m = mo[s.id]; var o = m.m.Hae(r, s, dt); int j = r.Na(s, o.nul, m.c < 0 && s.dan < KkokRule.Kkok, dt); Gada(r, s, m, o, j, dt); }
+                    r.Jeomsu(dt); foreach (var e in r.il.ToArray())
+                    {
+                        k_[e.k]++; var s = r.Of(e.id); if (e.k == 4) r.Teollim(r.Of(e.wi)); if (e.k == 1) { mo[s.id].jip = false; s.sonN = Mathf.Max(0, s.sonN - 1); }
+                        if (e.k == 5) { bool wi = s.dan == KkokRule.Kkok; if (wi) wT++; int n = r.Ppaetgi(s, r.Of(e.wi), wi); if (n > 0) ppae++; var m = mo[s.id]; m.jip = false; int b = s.sonN > 0 ? s.dan : Mathf.Max(-1, s.dan - 2); s.sonN = 0; float u = KkokMeori.U(s.P - C + new Vector2(.01f, 0)); m.pa = s.p; m.b = b; m.pb = W(C + KkokMeori.Q(u, KkokMeori.Ga(b)), Y(b)); m.c = 0; m.len = .6f; s.dan = Mathf.Max(b, -1); }
+                        if (e.k == 7 && !f) { f = true; first += r.t; } if (e.k == 7) { oN++; }
+                    } r.il.Clear(); tt += dt; if (r.dae >= 0) { dd += dt; if (r.Of(r.dae).du) du += dt; } int b_ = r.Sunwi()[0].id; if (b_ != lead) { lead = b_; jum++; }
                 }
-                len.Add(r.t); st += r.bakkwim + 1; var ws = r.Sunwi(); foreach (var s in r.da) cnt[mo[s.id].ju]++; win[mo[ws[0].id].ju]++; cha += ws[0].Jeom - ws[1].Jeom; if (r.igin >= 0) ij++;
+                len.Add(r.t); var ws = r.Sunwi(); foreach (var s in r.da) cnt[mo[s.id].ju]++; win[mo[ws[0].id].ju]++; cha += ws[0].Jeom - ws[1].Jeom; if (r.igin >= 0) ij++;
             }
-            len.Sort(); Console.WriteLine($"{P}명 길이 {len[N / 10]:0}/{len[N / 2]:0}/{len[N * 9 / 10]:0} 20점 끝 {ij * 100 / N}% 일등 바뀜 {jum / (float)N:0.0} 점수 차 {cha / N:0.0} 꼭대기 찬 시간 {dt_ / tt * 100:0}% 코앞 {koap / Mathf.Max(.01f, dt_) * 100:0}% 오름 {dae / (float)N:0} 한 번에 {dt_ / Mathf.Max(1, dae):0.0}초 잡힘 {jap / (float)N:0.0}(꼭대기 {kko / (float)N:0.0}) 땅 {ttang / (float)N:0.0} 손 {deop / (float)N:0} 헛 {hut / (float)N:0} 술래 한 번 {tt / st:0}초 제일 {sulMax:0} | 이긴 몫 느긋서툶 {win[0] / cnt[0] * P * 100:0} 느긋잘함 {win[1] / cnt[1] * P * 100:0} 급함서툶 {win[2] / cnt[2] * P * 100:0} 급함잘함 {win[3] / cnt[3] * P * 100:0}");
+            len.Sort(); float F(int i) => k_[i] / (float)N; Console.WriteLine($"{P}명 길이 {len[N / 10]:0}/{len[N / 2]:0}/{len[N * 9 / 10]:0} 20점 {ij * 100 / N}% 일등 바뀜 {jum / (float)N:0.0} 점수 차 {cha / N:0.0} 첫 꼭대기 {first / N:0.0}초 찬 시간 {dd / tt * 100:0}% 두 배 {du / Mathf.Max(.01f, dd) * 100:0}% 오름 {oN / (float)N:0.0} 한 번에 {dd / Mathf.Max(1, oN):0.0}초 | 짚음 {F(0):0} 미끌 {F(1):0} 잡음 {F(2):0} 털림 {F(4):0} 헛털기 {F(11):0} 떨어짐 {F(5):0}(꼭대기 {wT / (float)N:0.0}, 뺏김 {ppae / (float)N:0.0}) | 이긴 몫 느긋서툶 {win[0] / cnt[0] * P * 100:0} 느긋잘함 {win[1] / cnt[1] * P * 100:0} 급함서툶 {win[2] / cnt[2] * P * 100:0} 급함잘함 {win[3] / cnt[3] * P * 100:0}");
         }
     }
 }

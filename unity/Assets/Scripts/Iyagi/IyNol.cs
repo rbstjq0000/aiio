@@ -30,7 +30,12 @@ public partial class Iyagi
     // 구경하는 애들. 볼 때 하는 짓이랑 점수가 났을 때 하는 짓이 애마다 다름. 가끔 한마디씩 거듦
     static readonly Dictionary<string, string[]> Gubo = new Dictionary<string, string[]> { { "덕배", new[] { "가리킴 휘저음 한손허리", "크게 주먹 가리킴" } }, { "현우", new[] { "안경 세기 뒷짐", "안경 끄덕 갸웃" } }, { "지혜", new[] { "머리넘김 세기 까닥", "콩콩 크게" } }, { "보라", new[] { "팔짱 까닥 가리킴", "주먹 발구르기" } }, { "동수", new[] { "배문질 하품 코", "머리긁 웃음" } }, { "덕순", new[] { "옷자락 까닥 발장난", "콩콩 발구르기 크게" } }, { "민재", new[] { "팔짱 목긁 뒷짐", "끄덕 턱짓" } }, { "유나", new[] { "웃음 배배 이마", "웃음 움찔" } }, { "철민", new[] { "주먹 발장난 콩콩", "크게 발구르기" } } };
     static string Jit_(Baeu b, int i) { var l = (Gubo.TryGetValue(b.who, out var g) ? g[i] : i == 0 ? "코 머리긁" : "주먹 움찔").Split(' '); return l[Random.Range(0, l.Length)]; }
-    void Hunsu() { var l = gugyeong.FindAll(b => b && Malssi.Itda(b.who, "구경")); if (l.Count == 0) return; var c = l[Random.Range(0, l.Count)]; var s = Malssi.Get(c.who, "구경"); boy.talk.Tell(c.head, s, false, true); if (c.ear) Voice.Say(c.ear, s, Baeu.Pitch(c.who), .20f); if (c.body == "") c.Do(Jit_(c, 0), 0); }
+    void Hunsu()
+    {
+#if EOL
+        if (dong) return;      // 동네에서는 구경꾼이 저절로 말하지 않음
+#endif
+        var l = gugyeong.FindAll(b => b && Malssi.Itda(b.who, "구경")); if (l.Count == 0) return; var c = l[Random.Range(0, l.Count)]; var s = Malssi.Get(c.who, "구경"); boy.talk.Tell(c.head, s, false, true); if (c.ear) Voice.Say(c.ear, s, Baeu.Pitch(c.who), .20f); if (c.body == "") c.Do(Jit_(c, 0), 0); }
     // 점수가 나면 구경하던 애들도 저마다 좋아하거나 움찔함
     void Hwanho() { foreach (var b in gugyeong) { if (!b) continue; var c = b; float r = Random.value; StartCoroutine(After(Random.Range(.02f, .30f), () => { if (!c) return; c.Face(r < .6f ? 2 : 3); if (c.body == "") c.Do(r < .85f ? Jit_(c, 1) : "움찔", 0); })); StartCoroutine(After(1.7f, () => { if (c) c.Face(0); })); } }
     IEnumerator Back_() { Lock(); boy.cam.shooting = false; boy.cam.still = false; ui.TongShow(N("통"), var.ContainsKey("통")); yield return null; eye.Hold(); yield return Fade(false, .3f); }

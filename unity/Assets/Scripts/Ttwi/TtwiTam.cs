@@ -83,7 +83,7 @@ public partial class Ttwigi
 
     void TamLate(float dt)
     {
-        if (loc == null) Pal0(); idleT += dt; Stand(p); p.hip = Vector3.zero; tam.Pose(p, dt); var R = transform.rotation; for (int i = 4; i < 10; i++) b[i].t.localPosition = loc[i];
+        if (loc == null) Pal0(); idleT += dt; Stand(p); p.hip = Vector3.zero; tam.Pose(p, dt); SonPose(p); var R = transform.rotation; for (int i = 4; i < 10; i++) b[i].t.localPosition = loc[i];
         model.localScale = tam.nul == 0 ? scale0 : Vector3.Scale(scale0, new Vector3(1 - tam.nul * .5f, 1 + tam.nul, 1 - tam.nul * .5f)); b[0].t.SetPositionAndRotation(transform.TransformPoint(hipRest + p.hip * L), R * p.q[0] * b[0].rest); for (int i = 1; i < Jase.Foot; i++) b[i].t.rotation = R * p.q[i] * b[i].rest; tam.Mat(dt);
         for (int i = 0; i < 2; i++) LegSet(i, transform.TransformPoint(ankleRest[i] + p.ankle[i] * L), R * p.q[Jase.Foot + i], R * p.pole[i]);
         Bogi_(dt); Sonbal(dt); if (tuft != null) tuft.t.rotation = R * p.q[3] * Quaternion.Euler(tuftX.To(0, 3.6f, .18f, dt), 0, 0) * tuft.rest; Blink();
@@ -93,7 +93,7 @@ public partial class Ttwigi
     // 이어 붙인 다음 손발을 잡은 데로. 걷는 자세 위에 얹을 때도 이걸 씀
     void Sonbal(float dt)
     {
-        if (loc == null) Pal0(); IeoApply(dt); Tteo(); for (int i = 0; i < 2; i++) { var f = limb[2 + i]; if (f.w > 0) Bal(i, f); } Pose P0(int i) => limb[i].w > 0 && limb[i].bb >= 0 ? new Pose(b[limb[i].bb].t.position, b[limb[i].bb].t.rotation) : default; Pose p0 = P0(0), p1 = P0(1); Bae(dt); for (int i = 0; i < 2; i++) { mureup[i] = transform.InverseTransformPoint(legL[i].t.position); var l = limb[i]; if (l.w > 0) { if (l.bb >= 0) { var o = i == 0 ? p0 : p1; var q = b[l.bb].t; var r = q.rotation * Quaternion.Inverse(o.rotation); l.at = q.position + r * (l.at - o.position); l.palm = r * l.palm; l.flat = r * l.flat; } Pal(i, l); } Gorak(i, l); } Last();
+        if (loc == null) Pal0(); IeoApply(dt); Tteo(); SonJap(dt); for (int i = 0; i < 2; i++) { var f = limb[2 + i]; if (f.w > 0) Bal(i, f); } Pose P0(int i) => limb[i].w > 0 && limb[i].bb >= 0 ? new Pose(b[limb[i].bb].t.position, b[limb[i].bb].t.rotation) : default; Pose p0 = P0(0), p1 = P0(1); Bae(dt); for (int i = 0; i < 2; i++) { mureup[i] = transform.InverseTransformPoint(legL[i].t.position); var l = limb[i]; if (l.w > 0) { if (l.bb >= 0) { var o = i == 0 ? p0 : p1; var q = b[l.bb].t; var r = q.rotation * Quaternion.Inverse(o.rotation); l.at = q.position + r * (l.at - o.position); l.palm = r * l.palm; l.flat = r * l.flat; } Pal(i, l); } Gorak(i, l); } Last();
     }
     // 디딘 발이 엉덩이에 너무 붙으면 무릎이 등 뒤로 넘어감. 모자란 만큼 엉덩이를 발에서 뗌
     void Tteo()
@@ -171,7 +171,7 @@ public partial class Ttwigi
         return null;
     }
     // 떨어지다가 올라설 데 높이를 지나면 거기 다시 섬
-    bool Dasi(float y0, In i) { var p = transform.position; foreach (var w in Gigu.wis) { if (y0 < w.o.y - .02f || p.y > w.o.y + .02f) continue; var q = w.In(p); if (Mathf.Abs(q.x) > w.hx + .05f || Mathf.Abs(q.y) > w.hz + .05f || w.hole > 0 && Mathf.Abs(q.x) < w.hole - .02f && Mathf.Abs(q.y) < w.hole - .02f) continue; float v = -vy; Ta(Wiro(w)); Sfx.Play(ear, "tok", .12f + .05f * v, 1.2f); return true; } return false; }
+    bool Dasi(float y0, In i) { var p = transform.position; foreach (var w in Gigu.wis) { if (y0 < w.o.y - .02f || p.y > w.o.y + .02f || w.o.y > dasiY) continue; var q = w.In(p); if (Mathf.Abs(q.x) > w.hx + .05f || Mathf.Abs(q.y) > w.hz + .05f || w.hole > 0 && Mathf.Abs(q.x) < w.hole - .02f && Mathf.Abs(q.y) < w.hole - .02f) continue; float v = -vy; tteoG = 0; dasiY = 99; Ta(Wiro(w)); Sfx.Play(ear, "tok", .12f + .05f * v, 1.2f); return true; } return false; }
     // 머리 위에 잡을 봉이 있나. top은 손이 닿는 높이
     bool Wi_(Vector3 me, float top, out Gigu.Sal sal, out Gigu.Bar bar)
     {

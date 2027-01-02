@@ -6,23 +6,25 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from danji import *
 from nol import PT
-R = random.Random(31); GX, GY = 10.7, 9.2
+R = random.Random(31); 
+# 놀이터 네 끝(블렌더 x = -유니티 x, y = -유니티 z). 2027-01-02에 동쪽으로 5미터, 북쪽으로 2미터 넓힘. 흙바닥은 그보다 1.58씩 더 나감. labels23.py의 숫자랑 같아야 함
+X0, X1, Y0, Y1 = -14.12, 9.12, -9.62, 7.62; GX0, GX1, GY0, GY1 = X0 - 1.58, X1 + 1.58, Y0 - 1.58, Y1 + 1.58; JX_, JY_ = -10.4, -1.6      # 정글짐 자리
 
 
 def dirt():
     g = Graph('noe'); x, y, z = g.xyz(); big = g.noise(.28, 5, .6); mid = g.noise(2.6, 6, .68); fine = g.noise(110, 4, .8); lump = g.noise(11, 5, .62, warp=.3)
-    im, _ = g.image('noe.png', g.vec((x + GX) / (2 * GX), (y + GY) / (2 * GY), 0), data=True); ln, pit, gr = g.xyz(im)
+    im, _ = g.image('noe.png', g.vec((x - GX0) / (GX1 - GX0), (y - GY0) / (GY1 - GY0), 0), data=True); ln, pit, gr = g.xyz(im)
     # 마사토. 밟혀서 허옇게 다져진 데랑 누런 데
     col = g.mix('#c2ad8c', '#a68d6a', g.step(big, .38, .64)); col = g.mix(col, '#d5c7aa', g.step(mid, .48, .72) * .6); col = g.mix(col, '#8d7049', g.step(fine, .55, .74) * .34)
     peb = g.step(g.cell(30), .15, .09) * g.step(g.noise(1.7, 3), .46, .58); p2 = g.step(g.cell(9), .10, .07) * g.step(g.noise(1.1, 3, v=g.sc((1, 1, 1), off=(4, 2, 0))), .52, .6); col = g.mix(col, '#8c8476', peb * .7); col = g.mix(col, '#9d9484', p2 * .85)
     # 모래 깔린 데. 발자국으로 울퉁불퉁
-    wob = (g.noise(.55, 6, .62) - .5) * .62; sx = (x + .6) / 4.35; sy = (y + 1.2) / 3.15; sand = g.step((sx ** 2) ** 1.6 + (sy ** 2) ** 1.6 + wob, 1.10, .82); foot = g.cell(2.7, v=g.warp(.22, 4)); dent = g.step(foot, .40, .06) * g.step(g.noise(1.2, 3), .40, .62)
+    wob = (g.noise(.55, 6, .62) - .5) * .62; sx = (x + .6) / 4.35; sy = (y + 1.2) / 3.15; sand = g.step((sx ** 2) ** 1.6 + (sy ** 2) ** 1.6 + wob, 1.10, .82); tx = (x - JX_) / 3.0; ty = (y - JY_) / 3.0; sand = g.mx(sand, g.step((tx ** 2) ** 1.5 + (ty ** 2) ** 1.5 + wob, 1.10, .82)); foot = g.cell(2.7, v=g.warp(.22, 4)); dent = g.step(foot, .40, .06) * g.step(g.noise(1.2, 3), .40, .62)
     sc = g.mix('#d8c8a2', '#c4b086', g.step(mid, .35, .7)); sc = g.mix(sc, '#b49a6c', dent * .30); sc = g.mix(sc, '#f0e2c0', g.step(fine, .58, .74) * .4); col = g.mix(col, sc, sand * .92)
     # 파인 데는 속흙이 나와서 진함
     ed = g.sat(pit + (mid - .5) * .35 * g.step(pit, .05, .3)); col = g.mix(col, '#7d5f3e', g.step(ed, .25, .85) * .72); col = g.mix(col, '#5f4830', g.step(ed, .72, .98) * .45)
     crk = g.cracks(1.5, .010, .58, .68, .4, 4) * (1 - sand); col = g.mix(col, '#7c6240', crk * .5)
     l2 = ln * g.step(g.noise(30, 4, .7), .28, .5); col = g.mix(col, '#7a5c3a', l2 * .85)
-    far = g.mx(g.step(g.math('ABSOLUTE', x), 9.15, 9.3), g.step(g.math('ABSOLUTE', y), 7.65, 7.8)); so = g.mix('#6b5438', '#8c7350', mid); so = g.mix(so, '#6f8440', g.step(g.noise(1.3, 6, .7), .42, .58) * .7); col = g.mix(col, so, far)
+    far = g.mx(g.step(g.math('ABSOLUTE', x - (X0 + X1) / 2), (X1 - X0) / 2 + .03, (X1 - X0) / 2 + .18), g.step(g.math('ABSOLUTE', y - (Y0 + Y1) / 2), (Y1 - Y0) / 2 + .03, (Y1 - Y0) / 2 + .18)); so = g.mix('#6b5438', '#8c7350', mid); so = g.mix(so, '#6f8440', g.step(g.noise(1.3, 6, .7), .42, .58) * .7); col = g.mix(col, so, far)
     lf = g.step(g.cell(4.2, v=g.warp(.3, 2)), .075, .06) * g.step(g.noise(.7, 4), .46, .60); col = g.mix(col, g.mix('#8f9a48', '#b08a48', g.noise(3, 3)), lf * .75); col = g.mix(col, g.mix('#5f7a34', '#86a04a', g.noise(20, 4)), gr * .85)
     h = lump * .55 + mid * .6 + fine * .16 + peb * .5 + p2 * .9 - ed * 1.3 - l2 * .8 - crk * .5 + sand * (lump * .8 - dent * 1.2) + gr * .7
     return g.done(col, .93 + fine * .05, 0, h, .030, 0)
@@ -63,7 +65,7 @@ def neS():
 
 
 def neJ():
-    N, C, Z = 5, .48, .45; cs = [PT('jg0', '#3a7f58', 14, 1.5), PT('jy0', '#dcae34', 13, 1.5), PT('jb0', '#4f9cb8', 11, 1.4), PT('jr0', '#c4513e', 12, 1.4)]; r = .0165; h = N * C / 2; kn = steel('jk', '#8f9592', 1.0, 2)
+    C, Z = .48, .45; cs = [PT('jg0', '#3a7f58', 14, 1.5), PT('jy0', '#dcae34', 13, 1.5), PT('jb0', '#4f9cb8', 11, 1.4), PT('jr0', '#c4513e', 12, 1.4)]; r = .0165; kn = steel('jk', '#8f9592', 1.0, 2)
     def tier(n, z0, layers, m):
         e = n * C / 2; P = [-e + i * C for i in range(n + 1)]; top = z0 + layers * Z
         for a in P:
@@ -74,7 +76,7 @@ def neJ():
         if z0 == 0:
             for a in P: pipe([(a, -e, .05), (a, e, .05)], r, m[0], 10); pipe([(-e, a, .05), (e, a, .05)], r, m[0], 10)
         return top
-    z = tier(5, 0, 2, (cs[0], cs[1])); z = tier(3, z, 2, (cs[2], cs[2])); z = tier(1, z, 1, (cs[2], cs[3])); e = C / 2; [pipe([(sx * e, sy * e, z), (0, 0, z + .34)], r, cs[3], 10) for sx in (-1, 1) for sy in (-1, 1)]; ball(.035, (0, 0, z + .35), cs[3])
+    z = tier(7, 0, 2, (cs[0], cs[1])); z = tier(5, z, 2, (cs[2], cs[2])); z = tier(3, z, 1, (cs[0], cs[1])); z = tier(1, z, 1, (cs[2], cs[3])); e = C / 2; [pipe([(sx * e, sy * e, z), (0, 0, z + .34)], r, cs[3], 10) for sx in (-1, 1) for sy in (-1, 1)]; ball(.035, (0, 0, z + .35), cs[3])
 
 
 def neM():
@@ -164,7 +166,7 @@ def neL():
         w = i in (1, 2); r = .027 if w else .019; pipe([(x, 0, -.08), (x, 0, H)], r, wd if w else iron[i % 2], 18); cyl(r + .012, .06, (x, 0, H - .055), st_, n=18); cyl(.050, .034, (x, 0, H), st_, (0, pi / 2, 0), n=20); lathe([(0, .02), (.055, .018), (.08, .004), (.09, -.04)], (x, 0, 0), cn, 20, wob=.15, seed=i + 5)
 
 
-def side(): return ((-9.12, -7.62, 9.12, -7.62), (-9.12, 7.62, 9.12, 7.62), (-9.12, -7.62, -9.12, 7.62), (9.12, -7.62, 9.12, 7.62))
+def side(): return ((X0, Y0, X1, Y0), (X0, Y1, X1, Y1), (X0, Y0, X0, Y1), (X1, Y0, X1, Y1))
 HOLE = (3.4, 5.6)      # 들어오는 데. 남쪽(블렌더 +y) x 자리
 
 
@@ -175,7 +177,7 @@ def neB():
         for i in range(n):
             t = (i + .5) / n; x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t; box(((x1 - x0) / n - .012, .16, .30) if h else (.16, (y1 - y0) / n - .012, .30), (x + R.uniform(-.006, .006), y + R.uniform(-.006, .006), .0), c, (R.uniform(-.02, .02), R.uniform(-.01, .01), R.uniform(-.008, .008)), bev=.02)
         # 빨간 쇠 울타리
-        o = .26; L = x1 - x0 if h else y1 - y0; at = lambda t, z: (x0 + t, y0 + math.copysign(o, y0), z) if h else (x0 + math.copysign(o, x0), y0 + t, z); gap = h and y0 > 0; runs = [(0, HOLE[0] + 9.12), (HOLE[1] + 9.12, L)] if gap else [(0, L)]
+        o = .26; L = x1 - x0 if h else y1 - y0; at = lambda t, z: (x0 + t, y0 + math.copysign(o, y0), z) if h else (x0 + math.copysign(o, x0), y0 + t, z); gap = h and y0 > 0; runs = [(0, HOLE[0] - X0), (HOLE[1] - X0, L)] if gap else [(0, L)]
         for a, b in runs:
             [pipe([at(a, z), at(b, z)], .021, rd, 8) for z in (.74, .30)]; k = max(1, round((b - a) / 1.8))
             for i in range(k + 1): t = a + (b - a) * i / k; pipe([at(t, -.1), at(t, .80)], .027, rd, 10); ball((.031, .031, .018), at(t, .80), rd, sub=2)
@@ -184,11 +186,11 @@ def neB():
     for x in (4.05, 4.95): cyl(.075, .62, (x, 7.86, .28), PT('nyy', '#d8ab38', 83, 1.0), n=22); cyl(.077, .07, (x, 7.86, .46), PT('nkk', '#2c2a28', 84, .4), n=22)
     X, Y = 2.4, 7.98; g = PT('nsg', '#3f7f5c', 85, 1.0); [pipe([(X + s * .52, Y, -.1), (X + s * .52, Y, 1.75)], .028, g) for s in (-1, 1)]; box((1.24, .035, .78), (X, Y, 1.32), PT('nsw', '#e6e2d2', 86, .7), bev=.006); nb = M('nnb', plastic, '#2d5a3c', .6, 2, .5)
     for s in (0, pi): e = 1 if s else -1; txt('은하 어린이 놀이터', .115, (X, Y + e * .020, 1.56), nb, (pi / 2, 0, s), .003); [txt(q, .068, (X, Y + e * .020, 1.38 - i * .115), nb, (pi / 2, 0, s), .003) for i, q in enumerate(('1. 차례를 지킵시다', '2. 흙을 던지지 맙시다', '3. 쓰레기는 쓰레기통에'))]
-    X, Y = -8.3, -7.0; b = PT('ncan', '#3e6f9c', 87, 2.0); lathe([(0, .03), (.27, .03), (.28, 0), (.285, .03), (.275, .06), (.275, .27), (.287, .285), (.275, .30), (.275, .53), (.287, .545), (.275, .56), (.275, .80), (.288, .815), (.280, .83), (.262, .82), (.262, .10), (0, .10)], (X, Y, 0), b, 40)
+    X, Y = X0 + .82, Y0 + .62; b = PT('ncan', '#3e6f9c', 87, 2.0); lathe([(0, .03), (.27, .03), (.28, 0), (.285, .03), (.275, .06), (.275, .27), (.287, .285), (.275, .30), (.275, .53), (.287, .545), (.275, .56), (.275, .80), (.288, .815), (.280, .83), (.262, .82), (.262, .10), (0, .10)], (X, Y, 0), b, 40)
     for i in range(9): box((.10, .07, .004), (X + R.uniform(-.15, .15), Y + R.uniform(-.15, .15), .62 + i * .012), plastic('np%d' % (i % 4), ('#c8483a', '#e2b43a', '#e8e4d8', '#4a86b8')[i % 4], .35, i, .3), (R.uniform(-.8, .8), R.uniform(-.8, .8), R.random() * 6), bev=.001)
-    # 울타리 밖 가로등 둘
+    # 울타리 밖 가로등 셋
     lp = M('lp', metal, '#4f6f62', .3, .45, 5, .3, .4)
-    for x, y in ((-7.2, -8.7), (9.9, 5.0)): cyl(.12, .5, (x, y, .25), lp, r2=.085); pipe([(x, y, .4), (x, y, 3.6)], .045, lp); ball((.21, .21, .23), (x, y, 3.80), M('lmp', plastic, '#f4efdc', .25, 1, .3)); cyl(.10, .05, (x, y, 3.58), lp)
+    for x, y in ((-7.2, Y0 - 1.08), (9.9, 5.0), (X0 - .78, 3.6)): cyl(.12, .5, (x, y, .25), lp, r2=.085); pipe([(x, y, .4), (x, y, 3.6)], .045, lp); ball((.21, .21, .23), (x, y, 3.80), M('lmp', plastic, '#f4efdc', .25, 1, .3)); cyl(.10, .05, (x, y, 3.58), lp)
 
 
 def leaves(n, at, s0, s1, mat, up=.5):
@@ -202,15 +204,15 @@ def neH():
     """울타리 밖 회양목이랑 철쭉, 턱 밑에 난 풀"""
     lf = [M('h1', leaf, '#3a6629', '#6f9a3c'), M('h2', leaf, '#4c7a32', '#93b34c')]; pk = M('hfl', plastic, '#d8517c', .8, 1, .1); dkl = M('hdk', plastic, '#1f3a18', .95, 2, .6)
     for x0, y0, x1, y1 in side():
-        h = x1 > x0; L = x1 - x0 if h else y1 - y0; runs = [(0, HOLE[0] + 9.0), (HOLE[1] + 9.3, L)] if h and y0 > 0 else [(0, L)]
+        h = x1 > x0; L = x1 - x0 if h else y1 - y0; runs = [(0, HOLE[0] - X0 - .12), (HOLE[1] - X0 + .18, L)] if h and y0 > 0 else [(0, L)]
         for a, b in runs:
             n = int((b - a) / .55)
             for i in range(n):      # 둥글둥글하게 다듬은 덤불이 줄지어 있음
                 t = a + (i + .5) * (b - a) / n + R.uniform(-.06, .06); o = .92 + R.uniform(-.05, .05); s = R.uniform(.28, .37); p = Vector((x0 + t, y0 + math.copysign(o, y0), s * .80)) if h else Vector((x0 + math.copysign(o, x0), y0 + t, s * .80)); ball((s * .80, s * .80, s * .78), p, dkl, sub=3, f=lambda q: q * (1 + .16 * mnoise.noise(q * 5 + p)))
                 leaves(520, lambda: p + (lambda d: d.normalized() * s * (1 + .16 * mnoise.noise(d.normalized() * s * 5 + p)) * R.uniform(.80, 1.10))(Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(.15, .85)))), .026, .046, lf[i % 2 if R.random() < .6 else 1])
                 if i % 7 in (2, 3): leaves(60, lambda: p + (lambda d: d.normalized() * s * 1.10)(Vector((R.gauss(0, 1), R.gauss(0, 1), abs(R.gauss(.3, .8))))), .022, .034, pk)
-    for i in range(330):
-        e = R.random(); q = Vector((R.uniform(-9, 9), R.choice((-1, 1)) * R.uniform(7.36, 7.53), 0)) if e < .55 else Vector((R.choice((-1, 1)) * R.uniform(8.86, 9.03), R.uniform(-7.4, 7.4), 0)); k = R.randint(4, 11)
+    for i in range(430):
+        e = R.random(); w_ = R.uniform(.09, .26); q = Vector((R.uniform(X0 + .1, X1 - .1), R.choice((Y0 + w_, Y1 - w_)), 0)) if e < .55 else Vector((R.choice((X0 + w_, X1 - w_)), R.uniform(Y0 + .2, Y1 - .2), 0)); k = R.randint(4, 11)
         for j in range(k): d = Vector((R.gauss(0, 1), R.gauss(0, 1), 0)) * .035; H_ = R.uniform(.05, .16); a = q + d * .5; w = Vector((d.y, -d.x, 0)).normalized() * .005; t = a + d * 1.2 + Vector((0, 0, H_)); obj('gs', [a - w, a + w, t], [(0, 1, 2)], lf[1], False)
 
 
@@ -260,12 +262,12 @@ def dirt_(): g = Graph('mnd'); n = g.noise(16, 7, .75); f = g.noise(120, 4, .8);
 if __name__ == '__main__':
     A = args(); prev = 'preview' in A; what = [a for a in A if a != 'preview'][0]; reset(); random.seed(3)
     if what == 'neG':
-        o = ground.flat(-GX, GX, -GY, GY, 0, dirt(), what, .2, .006)
+        o = ground.flat(GX0, GX1, GY0, GY1, 0, dirt(), what, .2, .006)
         if prev: preview(A[-1], (0, -.1, 21), (0, 0, 0), 56, (1100, 950), 16, power=3)
         else: ground.bake_flat(o, what, 4096, 4096, 8); one_material(o, what); export(what, [o])
     else:
         globals()[what]()
         if prev:
             [q.rotation_euler.__setitem__(2, 0) for q in bpy.data.objects]; obj('g', [(-60, -60, -.001), (60, -60, -.001), (60, 60, -.001), (-60, 60, -.001)], [(0, 1, 2, 3)], concrete('pg', '#c2a67c', '#a98a60'))
-            v = dict(neS=((3.4, 3.4, 1.7), (0, 0, .9), 50), neJ=((3.4, -3.8, 1.9), (0, 0, 1.1), 50), neM=((1.7, -2.5, 1.45), (0, 0, .5), 50), neC=((3.6, -3.0, 1.5), (0, 0, .7), 54), neE=((2.4, -2.4, 1.3), (0, 0, .3), 52), neW=((2.0, -4.6, 1.5), (0, 0, 1.1), 54), neT=((1.6, -2.4, 1.0), (0, 0, .1), 60), neN=((1.4, -1.6, 1.0), (0, 0, .25), 50), neK=((2.6, -3.4, 1.5), (0, 0, .85), 50), neL=((2.0, -3.9, 1.5), (0, 0, 1.2), 50), neB=((5.6, 2.6, 1.7), (2.6, 8.2, .6), 66), neH=((4.4, 3.6, 1.5), (0, 8.4, .3), 60), neD=((2.0, -4.2, 1.1), (2.1, -6.4, .15), 50), neP=((2, -13, 2.4), (-1, 0, 2.2), 80), neQ=((2, -9, 2.4), (-1, 0, .6), 80))[what]; preview(A[-1], *v, (1000, 640), 24, power=3)
+            v = dict(neS=((3.4, 3.4, 1.7), (0, 0, .9), 50), neJ=((4.6, -5.2, 2.5), (0, 0, 1.3), 50), neM=((1.7, -2.5, 1.45), (0, 0, .5), 50), neC=((3.6, -3.0, 1.5), (0, 0, .7), 54), neE=((2.4, -2.4, 1.3), (0, 0, .3), 52), neW=((2.0, -4.6, 1.5), (0, 0, 1.1), 54), neT=((1.6, -2.4, 1.0), (0, 0, .1), 60), neN=((1.4, -1.6, 1.0), (0, 0, .25), 50), neK=((2.6, -3.4, 1.5), (0, 0, .85), 50), neL=((2.0, -3.9, 1.5), (0, 0, 1.2), 50), neB=((5.6, 2.6, 1.7), (2.6, 8.2, .6), 66), neH=((4.4, 3.6, 1.5), (0, 8.4, .3), 60), neD=((2.0, -4.2, 1.1), (2.1, -6.4, .15), 50), neP=((2, -13, 2.4), (-1, 0, 2.2), 80), neQ=((2, -9, 2.4), (-1, 0, .6), 80))[what]; preview(A[-1], *v, (1000, 640), 24, power=3)
         else: o = join(what); soft(o, 42); bake(o, what, 1024 if what in ('neN',) else 4096 if what in ('neB', 'neH', 'neJ', 'neM', 'neP') else 2048, 8, floor=what not in ('neH', 'neQ')); one_material(o, what); L = split(o) if PARTS else [o]; export(what, [q for q in L if len(q.data.polygons)])

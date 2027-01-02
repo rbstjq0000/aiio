@@ -24,7 +24,7 @@ public partial class Iyagi
     {
         Vector3 q = default; for (int n = 0; n < 160; n++)
         {
-            var p = scene == "Nol" ? new Vector3(Random.Range(-8f, 8f), Here_, Random.Range(-6.6f, 6.6f)) : scene == "Un" ? new Vector3(Random.Range(-19f, 19f), 0, Random.Range(-10f, 10f)) : scene == "Dan" ? new Vector3(Random.Range(-15f, 15f), 0, Random.Range(-10f, 12f)) : Random.value < .3f ? new Vector3(Random.Range(-14f, 14f), 0, Random.Range(3f, 34f)) : new Vector3(Random.Range(-42f, 12f), 0, Random.Range(-1f, 7f)); if (!Gil.Open(p)) continue; q = p; bool mak = false; for (int a = 0; a < 8; a++) mak |= !Gil.Open(p + Quaternion.Euler(0, a * 45, 0) * Vector3.forward * (kind == 2 ? .6f : .75f));
+            var p = scene == "Nol" ? new Vector3(Random.Range(-8f, 13f), Here_, Random.Range(-6.6f, 8.6f)) : scene == "Un" ? new Vector3(Random.Range(-19f, 19f), 0, Random.Range(-10f, 10f)) : scene == "Dan" ? new Vector3(Random.Range(-15f, 15f), 0, Random.Range(-10f, 12f)) : Random.value < .3f ? new Vector3(Random.Range(-14f, 14f), 0, Random.Range(3f, 34f)) : new Vector3(Random.Range(-42f, 12f), 0, Random.Range(-1f, 7f)); if (!Gil.Open(p)) continue; q = p; bool mak = false; for (int a = 0; a < 8; a++) mak |= !Gil.Open(p + Quaternion.Euler(0, a * 45, 0) * Vector3.forward * (kind == 2 ? .6f : .75f));
             if (mak == (kind == 2)) continue; bool ap = false; foreach (var d in donDa) ap |= d.s == scene && d.t <= 0 && Ground(d.p - p).magnitude < 3; foreach (var m in munDa) ap |= Ground(m.at - p).magnitude < 1.8f; if (ap) continue; if (Matmap.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var h, 2.5f, ~0, QueryTriggerInteraction.Ignore)) { if (Mathf.Abs(h.point.y - p.y) > .25f) continue; p.y = h.point.y; } return p;
         } return q;
     }

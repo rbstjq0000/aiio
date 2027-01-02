@@ -44,7 +44,7 @@ public class GongPan
             if (first) { o.teul = c.bounds; first = false; } else o.teul.Encapsulate(c.bounds);
         }
         // 노는 자리. 놀이터 바닥 상자는 60미터 밖까지 있어서 그걸로 재면 나간 공을 못 찾음
-        if (o.moreae) o.teul = new Bounds(new Vector3(0, 3, -1.6f), new Vector3(20.5f, 14, 21.4f)); else if (mesh) { if (first) o.teul = mesh.bounds; else o.teul.Encapsulate(mesh.bounds); } Matmap.ps = o.ps; Matmap.on = true; return o;
+        if (o.moreae) o.teul = new Bounds(new Vector3(2.5f, 3, -.6f), new Vector3(25.5f, 14, 23.4f)); else if (mesh) { if (first) o.teul = mesh.bounds; else o.teul.Encapsulate(mesh.bounds); } Matmap.ps = o.ps; Matmap.on = true; return o;
     }
     // 진짜 모양이 있는 자리에서는 어림잡은 상자를 버림. 바닥이랑 큰 벽은 그대로
     static readonly Dictionary<Mesh, HashSet<Vector3Int>> kan = new Dictionary<Mesh, HashSet<Vector3Int>>();
@@ -87,7 +87,7 @@ public class GongPan
                 g.ttang = ps.Raycast(g.p1, Vector3.down, out var h, g.Nopi + .025f); if (g.ttang && h.rigidbody) g.ttang = h.rigidbody != g.b && h.rigidbody.isKinematic == false;
                 // 네모난 것도 미끄럼틀이나 천막처럼 가파른 데서는 안 멈추고 미끄러져 내려옴
                 if (g.j.r <= 0 && g.j.ga is not (1 or 2)) { bool bi = ps.Raycast(g.p1, Vector3.down, out var hb, g.j.box.magnitude * .7f + .03f) && !hb.rigidbody && hb.normal.y < .94f; if (bi != g.bital) { g.bital = bi; g.mt.dynamicFriction = bi ? .08f : .55f; g.mt.staticFriction = bi ? .08f : .6f; g.mt.frictionCombine = bi ? PhysicsMaterialCombine.Minimum : PhysicsMaterialCombine.Average; } }
-                bool mo = moreae && Mathf.Abs(g.p1.x - .6f) < 4.35f && Mathf.Abs(g.p1.z - 1.2f) < 3.15f && g.p1.y < g.Nopi + .06f; g.mt.bounciness = g.j.twim * (mo ? .4f : 1);
+                bool mo = moreae && (Mathf.Abs(g.p1.x - .6f) < 4.35f && Mathf.Abs(g.p1.z - 1.2f) < 3.15f || Mathf.Abs(g.p1.x - 10.4f) < 3 && Mathf.Abs(g.p1.z - 1.6f) < 3) && g.p1.y < g.Nopi + .06f; g.mt.bounciness = g.j.twim * (mo ? .4f : 1);
                 if (g.ttang && g.j.r > 0) { var f = Vector3.ProjectOnPlane(v, h.normal); float m = f.magnitude, ne = g.j.neurim * (mo ? 4 : 1); if (m > .001f) { float u = Mathf.Max(0, m - ne * H) / m; g.b.linearVelocity = v - f * (1 - u); g.b.angularVelocity *= u; } if (m < .06f && Mathf.Abs(v.y) < .06f && 1 - h.normal.y < .008f) { g.b.linearVelocity = g.b.angularVelocity = Vector3.zero; g.b.Sleep(); } }
                 g.meom = v.sqrMagnitude < .02f ? g.meom + H : 0; if (g.p1.y < teul.min.y - 1 || g.p1.y < g.swim.y - 5 || g.p1.x < teul.min.x || g.p1.x > teul.max.x || g.p1.z < teul.min.z || g.p1.z > teul.max.z) Dora(g);
             }

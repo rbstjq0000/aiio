@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 정글짐 꼭대기. 뾰족한 지붕을 다리 사이에 두고 양옆 살을 딛고 섬. 막 올라서면 만세를 하고, 가만히 있으면 손차양을 하고 둘러봄. 아무 쪽이나 누르면 돌아서서 그쪽으로 내려감, Space는 뛰어내리기
+// 정글짐 꼭대기. 뾰족한 지붕을 다리 사이에 두고 양옆 살을 딛고 섬. 막 올라서면 만세를 하고, 가만히 있으면 손차양을 하고 둘러봄. 아무 쪽이나 누르면 돌아서서 그쪽으로 내려감, Space는 뛰어내리기. 꼭대기 대장(son)에서는 A D가 균형이라 Ctrl로만 내려가고 늘 카메라 보는 쪽을 봄
 public partial class Ttwigi
 {
     static Tam Wiro(Gigu.Wi w) => w.hx < .3f ? new TamKkok { w = w } : new TamWi { w = w };
@@ -12,8 +12,8 @@ public partial class Ttwigi
         public override void Begin() { c = w.o; h0 = t.b[0].t.position; yaw = T.eulerAngles.y; to = Nae_(yaw); man = 1.7f; for (int i = 0; i < 2; i++) { H(i).Off(); H(i).speed = 7; var f = F(i); f.speed = 9; f.toe = false; f.pole = Vector3.zero; if (f.want < .5f) { f.at = t.b[Jase.Foot + i].t.position; f.w = Mathf.Max(f.w, .1f); } f.Go(Bal(i), .22f + .14f * i, Up1 * .10f); } }
         public override void Tick(In i, float dt)
         {
-            tick += dt; man -= dt; hop = Mathf.MoveTowards(hop, 1, dt / .42f); bool go = i.dir.sqrMagnitude > .1f; if (!go) fresh = true; look = go ? 0 : look + dt;
-            if (i.press && age > .3f) { var d = go ? i.dir.normalized : Fw; for (int k = 0; k < 2; k++) F(k).Off(); t.Naeri(d * (i.run ? 3.2f : 2.5f) + Up1 * 2.4f); t.japT = .45f; return; }
+            tick += dt; man -= dt; hop = Mathf.MoveTowards(hop, 1, dt / .42f); bool go = i.dir.sqrMagnitude > .1f, mil = go; if (t.son) { go = false; if (t.cam && !t.hold && !down && age > .5f && Mathf.Abs(Mathf.DeltaAngle(to, t.cam.eulerAngles.y)) > 62) { to = Nae_(t.cam.eulerAngles.y); for (int k = 0; k < 2; k++) F(k).Go(Bal(k), .20f + .12f * k, Up1 * .12f); } } if (!go) fresh = true; look = go ? 0 : look + dt;
+            if (i.press && age > .3f) { var d = mil ? i.dir.normalized : Fw; for (int k = 0; k < 2; k++) F(k).Off(); t.Naeri(d * (i.run ? 3.2f : 2.5f) + Up1 * 2.4f); t.japT = .45f; return; }
             // 내려갈 쪽을 등지고 돌아선 다음 내려감
             if ((go && fresh || i.downP) && !down && age > .45f) { down = true; to = Nae_(go ? Flat(-i.dir) : to + 180); if (Mathf.Abs(Mathf.DeltaAngle(yaw, to)) > 20) for (int k = 0; k < 2; k++) F(k).Go(Bal(k), .24f + .16f * k, Up1 * .15f); man = 0; }
             yaw = Mathf.MoveTowardsAngle(yaw, to, dt * 340); if (down && !F(0).Busy && !F(1).Busy && Mathf.Abs(Mathf.DeltaAngle(yaw, to)) < 3) { Down(); return; }
