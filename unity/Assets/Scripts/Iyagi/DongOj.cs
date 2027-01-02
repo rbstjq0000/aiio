@@ -23,7 +23,7 @@ public partial class Iyagi
 
     void OjButak(Han h, Gi g, int op)
     {
-        if (op == 15 && g.sang == 0) TteBakkum(h, () => { g.sang = 2; var b = ojJuin.TryGetValue(g.id, out int j) ? h.Of(j) : null; if (b != null && b.pyeon != g.pyeon) b.jeom = Mathf.Min(99, b.jeom + 1); if (!h.g.Exists(q => q.pyeon == 0 && q.sang == 0)) OjPan_(h, 1); else if (!h.g.Exists(q => q.pyeon == 1 && q.sang == 0)) OjPan_(h, 0); });
+        if (op == 15 && g.sang == 0) TteBakkum(h, () => { g.sang = 2; var b = ojJuin.TryGetValue(g.id, out int j) ? h.Of(j) : null; if (b != null && b.pyeon != g.pyeon) b.jeom = Mathf.Min(99, b.jeom + 1); if (!PySal(h, 0)) OjPan_(h, 1); else if (!PySal(h, 1)) OjPan_(h, 0); });
         else if (op == 16 && g.pyeon == 0 && g.sang == 0) TteBakkum(h, () => { g.jeom += 10; OjPan_(h, 0); }); else if (op == 17 && g.pyeon == 0) TteBakkum(h, () => g.sang = g.sang == 0 ? 0 : g.sang);
     }
     // 한 번 끝. 두 번 먼저 이긴 편이 승리. 아니면 공격이랑 수비를 바꿔서 또
@@ -118,7 +118,7 @@ public partial class Iyagi
         Vector2[] Dong(Vector2 o, float r) { var a = new Vector2[49]; for (int i = 0; i < 49; i++) { float q = i / 48f * 6.2832f + 1.2f; a[i] = o + new Vector2(Mathf.Cos(q), Mathf.Sin(q)) * r; } return a; }
         float S = OjRule.S, Y1 = OjRule.Y1, Y2 = OjRule.Y2, B = OjRule.Base; Jul(new Vector2(-OjRule.Gate, 0), new Vector2(-S, 0), new Vector2(-S, Y1), new Vector2(S, Y1), new Vector2(S, 0), new Vector2(OjRule.Gate, 0)); Jul(new Vector2(-B, Y2), new Vector2(0, OjRule.Apex), new Vector2(B, Y2), new Vector2(-B, Y2)); Jul(Dong(OjRule.H, OjRule.HR)); Jul(Dong(OjRule.D, OjRule.DR)); return root;
     }
-    void OjT(Han h) { foreach (var (g, b) in TteDa_()) if (b != me && g.sang == 0) boy.talk.Pyo(b.transform.position + Vector3.up * 1.72f, g.pyeon == 0 ? "공격" : "수비"); }
+    void OjT(Han h) { foreach (var (g, b) in TteDa_()) if (b != me && g.sang == 0) boy.talk.Pyo(b.transform.position + Vector3.up * 1.72f, (g.pyeon == 0 ? "공격" : "수비") + (h.Kk(g.id) ? " 깍두기" : "")); }
 
 #if MAKCHA_TEST
     float ojBs, ojBx = 1; void OjBot(Han h, Gi na)

@@ -21,7 +21,7 @@ public partial class Iyagi
     }
     static void BeolBonae(int op, float a = 0) { if (MulBo_) Jeonseon.Bonae(81, w => { w.Write((byte)op); w.Write(a); }); }
     // 누가 맞나. 진 사람 가운데 제일 못한 애
-    static int BeolGoreugi(Han h) { if (tteBeol > 1) return tteBeol - 2; var l = h.g.FindAll(q => !q.igim); if (l.Count == 0 || l.Count == h.g.Count) return 255; int m = l.Min(q => q.jeom); l.RemoveAll(q => q.jeom > m); return l[Random.Range(0, l.Count)].id; }
+    static int BeolGoreugi(Han h) { if (tteBeol > 1) return tteBeol - 2; var l = h.g.FindAll(q => !q.igim && !h.Kk(q.id)); if (l.Count == 0 || l.Count == h.g.Count) return 255; int m = l.Min(q => q.jeom); l.RemoveAll(q => q.jeom > m); return l[Random.Range(0, l.Count)].id; }
 
     static readonly Acting.Pose BeolDae = new Acting.Pose().Hip(0, -.05f, -.10f, 52).Back(16, 0, 0, 12, 0, 0).Head(-34).Hand(.115f, .33f, .10f, -.115f, .33f, .10f).Elbow(.9f, .9f).Foot(.10f, 0, -.02f, -.10f, 0, .03f),
         BeolSeo = new Acting.Pose().Hip(0, -.05f, -.03f, 16).Back(9, 0, 0, 9, 0, 0).Head(6).Foot(.09f, 0, .05f, -.09f, 0, -.05f), BeolHeo = new Acting.Pose().Hip(0, -.12f, .10f, 38).Back(20, 0, 0, 14, 0, 0).Head(-18).Hand(.18f, .34f, .30f, -.18f, .34f, .30f).Foot(.09f, 0, .16f, -.09f, .03f, -.18f).Tip(0, 30);

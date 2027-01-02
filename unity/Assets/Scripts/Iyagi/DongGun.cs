@@ -100,9 +100,9 @@ public partial class Iyagi
     void GunJeom(int by, int id, int part)
     {
         var s = GunOf(id); var k = GunOf(by); if (s == null) return; if (k != null && k.pyeon == s.pyeon) k = null; s.nu = by; gunHwa?.Nugu(id, GunI(k), k?.pyeon ?? 0, GunI(s), s.pyeon, part); if (k != null && k.id == NaB) { gunHwa?.X(true); GunSori.Na("jabeum", null, .55f); GunMal(k, "잡음", .5f); } else if (k is { bot: true }) GunMal(k, "잡음", .6f); var h = han; if (h == null || !h.Jang) return;
-        TteBakkum(h, () => { if (h.Of(id) is { } q) q.cha = (byte)Mathf.Min(99, q.cha + 1); if (k == null) return; h.jeom[k.pyeon]++; if (h.Of(by) is { } g) g.jeom++; if (h.jeom[k.pyeon] >= GunRule.Goal) TtePan(h, x => x.pyeon == k.pyeon); });
+        TteBakkum(h, () => { if (h.Of(id) is { } q) q.cha = (byte)Mathf.Min(99, q.cha + 1); if (k == null || h.Kk(id)) return; h.jeom[k.pyeon]++; if (h.Of(by) is { } g) g.jeom++; if (h.jeom[k.pyeon] >= GunRule.Goal) TtePan(h, x => x.pyeon == k.pyeon); });
     }
-    void GunMureugi(int id, int by, bool gae) { var h = han; var s = GunOf(id); if (h == null || !h.Jang || h.dan != 2 || s == null) return; int p = 1 - s.pyeon; if (GunOf(by) is not { } k || k.pyeon == s.pyeon) return; TteBakkum(h, () => { h.jeom[p] = Mathf.Max(0, h.jeom[p] - 1); if (gae && h.Of(by) is { } g) g.jeom = Mathf.Max(0, g.jeom - 1); }); }
+    void GunMureugi(int id, int by, bool gae) { var h = han; var s = GunOf(id); if (h == null || !h.Jang || h.dan != 2 || s == null || h.Kk(id)) return; int p = 1 - s.pyeon; if (GunOf(by) is not { } k || k.pyeon == s.pyeon) return; TteBakkum(h, () => { h.jeom[p] = Mathf.Max(0, h.jeom[p] - 1); if (gae && h.Of(by) is { } g) g.jeom = Mathf.Max(0, g.jeom - 1); }); }
     void GunMuhyo(int id, int by) { gunHwa?.Muhyo(id); GunMureugi(id, by, true); var s = GunOf(id); if (by == NaB && s != null) GunMal(GunNa, "무효당함", 1); }
     void GunSallim(int by, int id)
     {
