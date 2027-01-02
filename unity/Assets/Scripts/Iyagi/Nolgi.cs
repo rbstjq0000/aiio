@@ -27,6 +27,12 @@ public partial class Iyagi
     {
         if (foe == "") { yield return Tte_(s, q => q.GetType().Name == n); yield break; } yield return Go(s, 0, s == "Un" ? -11 : 2, 180); var d = Nol<Duel>(q => q.GetType().Name == n); if (!d) { Note("놀이 없음 " + n); yield break; } var b = Spawn(Baeu.Model[foe], foe); Enlist(b); b.Put(d.stage.position + d.stage.right * .8f, 0); left.Add(b.gameObject); yield return null; yield return Nol_(d, foe);
     }
+    // 지우개는 넷이 한 책상에. 마주 앉은 애 말고 둘을 더 불러 앉힘
+    IEnumerator JiuN(string foe = "", int su = 4)
+    {
+        yield return Go("Gyo", 0, 2, 180); var d = Nol<global::Jiu>(q => true); if (!d) { Note("놀이 없음 지우개"); yield break; } var l = new List<string> { "덕배", "지혜", "동수" }; if (foe != "") { l.Remove(foe); l.Insert(0, foe); } var m = Spawn(Baeu.Model[l[0]], l[0]); Enlist(m); m.Put(d.stage.position + d.stage.right * .8f, 0); left.Add(m.gameObject); yield return null;
+        yield return Nol_(d, l[0], 1.15f, () => { for (int i = 1; i < su - 1; i++) { var b = Spawn(Baeu.Model[l[i]], l[i]); if (!b) continue; b.Put(d.Seat1, d.Yaw1, true); b.frozen = true; left.Add(b.gameObject); d.deo.Add((b.act, l[i])); } d.Ready(); }); d.deo.Clear();
+    }
 #if MAKCHA_TEST
     // 표에 없는 놀이는 클래스 이름으로 켬(-pan Alkka [-foe 지혜]). 장면마다 들어 있는 놀이
     static readonly (string s, string n)[] Eodi_ = { ("Un", "Juldari Keungong Igak Jangae Gima Eungwon"), ("Nol", "Bi Cha Dak Eoreum Gyeong Jeong Jiok Jul Kkeut Malttuk Morae Mugunghwa Multong Myeong Ojing Pigu Sugeon Yoyo"), ("Geori", "Bolgrim Gicha Hamseong"), ("Gyo", "Chuk Gong Gongchaek Hak Jiu Kadeu Kkeun Milchi Omok Ssal Uteum"), ("Mun", "Byeong Dalgo Mini Muk Paeng"), ("Super", "Alkka") };

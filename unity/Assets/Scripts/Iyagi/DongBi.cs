@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 // 편지: 76 지금 보이는 것 다, 77 모양이랑 재질(0 모르는 것 묻기, 1 모양, 2 재질, 3 바뀐 점 자리), 78 소리, 79 튀는 것, 80 그네랑 뺑뺑이(DongGi.cs)
 public static class Bichum
 {
-    const int Maks = 70; public const float Sai = 1 / 15f; static readonly HashSet<string> An = new HashSet<string> { "굴러다니는 것", "남의 물건", "남의 물풍선", "쪽지", "머리띠", "동그라미", "출발선", "순위 칠판", "전선", "그네", "dol", "101호 문", "우유 폭탄", "우유 자국", "개평", "인라인", "FootR", "FootL" };      // 벌써 따로 보내는 것
+    const int Maks = 70; public const float Sai = 1 / 15f; static readonly HashSet<string> An = new HashSet<string> { "굴러다니는 것", "남의 물건", "남의 물풍선", "쪽지", "머리띠", "동그라미", "출발선", "순위 칠판", "전선", "그네", "dol", "101호 문", "우유 폭탄", "우유 자국", "개평", "인라인", "지우개 판", "겨눈 데", "FootR", "FootL" };      // 벌써 따로 보내는 것
     public static readonly HashSet<Renderer> namGa = new HashSet<Renderer>();      // 친구가 움직이는 중인 맵 물건. 도로 보내지 않게
     class Won { public int key; public Transform t; public Vector3 p, s; public Quaternion q; public bool bo; }
     class Na_ { public int key; public Renderer r; public MeshFilter f; public LineRenderer l; public Transform t; }

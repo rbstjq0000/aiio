@@ -30,7 +30,7 @@ public class Garim : MonoBehaviour
     }
     static float Ground(Vector3 a, Vector3 b) { a.y = b.y = 0; return (a - b).magnitude; }
     // 두 토막 사이 거리. b0~b1이 몸, a0~a1이 눈길. u는 눈길에서 얼마나 간 데인가(0~1)
-    static Vector3 bomP; static int bomF = -9; public static void Bom(Vector3 p) { bomP = p; bomF = Time.frameCount; }      // 이번 장에 꼭 보여야 하는 자리
+    static readonly List<Vector3> bomP = new List<Vector3>(); static int bomF = -9; public static void Bom(Vector3 p) { if (bomF != Time.frameCount) bomP.Clear(); bomP.Add(p); bomF = Time.frameCount; }      // 이번 장에 꼭 보여야 하는 자리. 여러 번 부르면 다 지킴
     static float Sai(Vector3 a0, Vector3 a1, Vector3 b0, Vector3 b1, out float u)
     {
         float best = 9; u = 0; for (int i = 0; i <= 5; i++) { var p = Vector3.Lerp(b0, b1, i / 5f); var d = a1 - a0; float t = Mathf.Clamp01(Vector3.Dot(p - a0, d) / d.sqrMagnitude), m = (a0 + d * t - p).magnitude; if (m < best) { best = m; u = t; } } return best;
@@ -70,7 +70,7 @@ public class Garim : MonoBehaviour
                 }
             }
             // 손끝으로 그리는 자리가 제 머리나 어깨에 가리면 몸이 비켜 줌(칠판)
-            if (bo) { var h = s.f.HeadBone ? s.f.HeadBone.position + Vector3.up * .07f : s.f.transform.position + Vector3.up * 1.1f; float m = Sai(eye, bomP, s.f.transform.position + Vector3.up * .55f, h, out float u); if (u > .02f && u < .985f) s.want = Mathf.Max(s.want, Mathf.InverseLerp(.26f, .15f, m) * .78f); }
+            if (bo) { var h = s.f.HeadBone ? s.f.HeadBone.position + Vector3.up * .07f : s.f.transform.position + Vector3.up * 1.1f; foreach (var bp in bomP) { float m = Sai(eye, bp, s.f.transform.position + Vector3.up * .55f, h, out float u); if (u > .02f && u < .985f) s.want = Mathf.Max(s.want, Mathf.InverseLerp(.26f, .15f, m) * .78f); } }
             float g = Mathf.MoveTowards(s.ga, s.want, dt_); if (g != s.ga) s.f.Bichim(s.ga = g); if (s.ga > .4f && !s.ju) ga = true;
         }
         for (int i = 0; i < bol.Count; i++) arr[i] = new Vector4(bol[i].p.x, bol[i].p.y, bol[i].p.z, bol[i].r); Shader.SetGlobalVectorArray(Gari_, arr); Shader.SetGlobalVector(GariN_, new Vector4(bol.Count, kot, nat, 0));

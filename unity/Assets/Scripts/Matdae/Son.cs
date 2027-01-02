@@ -106,5 +106,6 @@ public class Son : MonoBehaviour
     public void Palm(Vector3 at, Vector3 fingers, Vector3 back, Pose now) { if (ghost != null) { ghost(at); return; } at = M(at); foreach (var r in skin) r.enabled = true; var q = Quaternion.LookRotation(M(fingers), M(back)) * Quaternion.Inverse(Quaternion.LookRotation(-Y, Z)); for (int i = 0; i < 4; i++) { transform.rotation = q; Set(now); transform.position += at - Vector3.Lerp(bone[1].position, bone[5].position, .75f); if (i < 3) q = Ease(q); } Mirror(); }
     // 내 눈 켜기. 내 몸은 안 보이고 큰 손만 보임
     public static void View(Acting me, DdakCam cam, bool on, params Son[] hands) { eye = cam.transform; cam.fp1 = on; sukim = sukW = Vector3.zero; if (on) cam.keep.Clear(); foreach (var m in me.GetComponentsInChildren<Renderer>()) if (m is SkinnedMeshRenderer) m.enabled = !on; if (!on) { foreach (var h in hands) if (h) h.Hide(); cam.Cut(); } cam.GetComponent<Camera>().nearClipPlane = on ? .02f : .08f; }
+    MaterialPropertyBlock gaB; float gaNu; static readonly int Ga_ = Shader.PropertyToID("_Ga"); public void Bichim(float k) { gaNu = Mathf.MoveTowards(gaNu, k, Time.deltaTime * 5); gaB ??= new MaterialPropertyBlock(); foreach (var r in skin) { r.GetPropertyBlock(gaB); gaB.SetFloat(Ga_, gaNu); r.SetPropertyBlock(gaB); } }      // 팔이 봐야 할 것을 덮을 때 비쳐 보이게
     public void Hide() { foreach (var r in skin) r.enabled = false; }
 }

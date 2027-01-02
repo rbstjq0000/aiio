@@ -6,11 +6,11 @@ using UnityEngine.InputSystem;
 // 이야기 속 놀이를 혼자 두는 손. MatdaeTest랑 DdakTest에 있는 것을 짧게 옮김
 public partial class IyTest
 {
-    string was = "", hint = ""; float inp, err, hold, slant; Vector2 miss, errD; bool pressed, down, aimed; AlkkaRule.Shot plan; int lap = -1;
+    string was = "", hint = ""; float inp, err, hold, slant; Vector2 miss, errD; bool pressed, down, aimed; AlkkaRule.Shot plan; int lap = -1; JiuMeori jiuM;
     void Play(Thing d)
     {
         float skill = Iyagi.skill, dt = Mathf.Max(.001f, Time.unscaledDeltaTime); string p = d is ISiheom ih && !(d is Ddak { rubber: true }) ? ih.Dan : d is Duel u ? u.phase : d is Ddak k0 ? k0.phase : ""; if (p != was) { was = p; inp = 0; pressed = down = false; lap = -1; hold = 0; err = Bell() * Mathf.Lerp(.22f, .03f, skill); miss = new Vector2(Bell(), Bell()) * Mathf.Lerp(.035f, .006f, skill); errD = new Vector2(Bell(), Bell()) * Mathf.Lerp(.05f, .006f, skill); }
-        inp += Mathf.Min(.04f, Real.Dt); var mv = Vector2.zero; bool press = false; float wheel = 0;
+        inp += Mathf.Min(.04f, Real.Dt); var mv = Vector2.zero; bool press = false, maR = false; float wheel = 0;
         if (d is ISiheom si && !(d is Ddak { rubber: true })) si.Siheom(skill, inp, ref mv, ref press);
         else if (d is Noli o)
         {
@@ -33,7 +33,11 @@ public partial class IyTest
         }
         else if (d is Jiu ju)
         {
-            if (p == "끝") { if (inp > 1.5f && Mathf.Repeat(inp, .8f) < .1f) Keys(Key.E); else Keys(); } else if (p == "고르기") { if (!pressed && inp > .5f) { pressed = true; wheel = Random.value < .5f ? 120 : -120; } press = inp > 1.4f && Mathf.Repeat(inp, .4f) < .1f; } else if (p == "0겨누기" && ju.rule != null) { var foe = new Vector2(ju.rule.put[1].p.x, ju.rule.put[1].p.z); var from = new Vector2(ju.rule.put[0].p.x, ju.rule.put[0].p.z); if (inp < .05f) { slant = Bell() * Mathf.Lerp(5, 1, skill); miss = new Vector2(Bell() * Mathf.Lerp(.35f, .05f, skill), Bell() * Mathf.Lerp(.025f, .006f, skill)); pressed = false; if (Random.value < .2f) wheel = 120; } float need = JiuRule.Need(ju.rule.put[0].kind, ju.way, (foe - from).magnitude + .008f + miss.y + (ju.way == 1 ? .12f : 0)); if (!ju.held) { float da = Mathf.DeltaAngle(ju.yaw, Mathf.Atan2(foe.y - from.y, foe.x - from.x) * Mathf.Rad2Deg + slant); mv = new Vector2(Mathf.Clamp(-da * 10, -30, 30), inp < .6f ? 1.5f : 0); press = inp > 1.4f && Mathf.Abs(da) < .15f; } else { press = true; if (ju.draw >= .9f) pressed = true; if (pressed) mv = Flick.Hand(need, miss.x, Vector2.up); } if (Has("cheat") && ju.sneaks < 4 && inp > .8f) { press = false; mv = Vector2.zero; if (inp > 3 || ju.sneaks % 2 == 1) { if (Mathf.Repeat(inp, .4f) < .08f) Keys(Key.R); else Keys(); } } else if (Has("cheat")) Keys(); }
+            if (p == "끝") { if (inp > 1.5f && Mathf.Repeat(inp, .8f) < .1f) Keys(Key.E); else Keys(); } else if (p == "치기" && ju.pan && ju.pan.r.Panui(ju.na) is { } jx)
+            {
+                // 컴퓨터 애들이랑 같은 머리로 정하고, 손끝을 그 반대쪽으로 옮긴 다음 누름
+                var jp = ju.pan; if (inp < .1f || jiuM == null) { jiuM = new JiuMeori(7) { sil = skill, nun = skill, geup = 1 - skill * .7f }; hold = 0; } if (hold <= 0 && jiuM.Haru(jp.r, ju.na, Time.deltaTime, out var jd, out pressed)) { miss = jd; hold = .5f; } if (hold > 0) { hold -= Time.deltaTime; var jw = -miss * .030f; if (ju.cam.GetComponentInChildren<Camera>() is { } jc) { Vector3 JS(Vector2 v) => jc.WorldToScreenPoint(ju.stage.TransformPoint(new Vector3(jx.P.x + v.x, .012f, jx.P.y + v.y))); mv = Vector2.ClampMagnitude((Vector2)(JS(jw) - JS(ju.dwi)) * .8f, 90); if (Vector2.Dot(-ju.dwi.normalized, miss) > .985f && jx.swi <= 0) { if (pressed) press = true; else maR = true; hold = 0; } } }
+            }
         }
         else if (d is IceBox) { if (inp > 2.5f && Mathf.Repeat(inp, .8f) < .1f) Keys(Key.E); else Keys(); }
         else if (d is Ddak z)
@@ -43,7 +47,7 @@ public partial class IyTest
         }
         // 한 자리에서 오래 못 넘어가면 손을 떼고 처음부터. 왜 그랬는지 적어 둠
         if (d is Alkka k1 && p == "0겨누기" && inp > 14) { Iyagi.Note($"알까기 손 멈춤 고른 {k1.sel} 할 {plan.id} 눌림 {k1.down} {k1.held} 각 {Mathf.DeltaAngle(k1.yaw, Mathf.Atan2(plan.dir.y, plan.dir.x) * Mathf.Rad2Deg):0.00} 기다림 {hold:0.0} 당김 {k1.draw:0.00} 세기 {plan.power:0.00} 누름 {press} 마우스 {Mouse.current == mouse} {Mouse.current?.leftButton.isPressed} 움직임 {mv.x:0.00}"); Pic("알까기멈춤"); inp = .2f; hold = 0; pressed = press = aimed = false; mv = Vector2.zero; }
-        Mouse_(mv, press, wheel); down = press;
+        Mouse_(mv, press, wheel, maR); down = press;
     }
 }
 #endif

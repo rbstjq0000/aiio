@@ -7,7 +7,7 @@ using UnityEngine;
 // 둘이 하는 놀이는 그 자리에서 바로 함. 떼로 하는 놀이는 놀 준비가 된 장면을 새로 열고, 끝나면 하던 동네로 돌아옴
 public partial class Iyagi
 {
-    class Jari { public Vector3 at; public string w; public Nori1 x; public Thing d; public bool tte; }
+    class Jari { public Vector3 at; public string w; public Nori1 x; public Thing d; public bool tte; public int tn = -1; }      // tn은 이 자리에서만 하는 떼 놀이
     class Moim { public Jari j; public Nori1 x; public Baeu dae; public readonly List<Ae> ae = new List<Ae>(); public float t; public bool na, sijak; }      // dae는 엄지 내민 사람, na는 나도 붙었나
     readonly List<Jari> moimJari = new List<Jari>(); Moim dnMoim; float dnMoimT = 35;
     static string DnTteJang(string s) => s switch { "Nol" => "놀이터", "Sangga" => "문방구랑 상가", _ => "" };
@@ -16,7 +16,7 @@ public partial class Iyagi
 
     void DnMoimJari()
     {
-        moimJari.Clear(); dnMoimT = Random.Range(25f, 45f); var tj = DnTteJang(scene); if (tj != "" && dnAedeul) { var c = scene == "Nol" ? new Vector3(-1.2f, Here_, -5.2f) : scene == "Sangga" ? new Vector3(-15.2f, Here_, 5.5f) : me.transform.position + me.transform.forward * 3; moimJari.Add(new Jari { at = Gil.Near(c), w = "놀이할 사람 모으기", tte = true }); if (scene == "Nol") return; } if (!dnAedeul && new List<TteN>(TteJangso(scene)).Count > 0) moimJari.Add(new Jari { at = Gil.Near(scene == "Nol" ? new Vector3(-1.2f, Here_, -5.2f) : scene == "Sangga" ? new Vector3(-15.2f, Here_, 5.5f) : scene == "Un" ? new Vector3(0, Here_, -3.4f) : scene == "Pc" ? new Vector3(1, Here_, 2.4f) : scene == "Oh" ? new Vector3(-.4f, Here_, 2.2f) : scene == "Gyo" ? new Vector3(-1.4f, Here_, 5.1f) : new Vector3(1.5f, Here_, 4)), w = "여기여기 붙어라", tte = true });
+        moimJari.Clear(); dnMoimT = Random.Range(25f, 45f); var tj = DnTteJang(scene); if (tj != "" && dnAedeul) { var c = scene == "Nol" ? new Vector3(-1.2f, Here_, -5.2f) : scene == "Sangga" ? new Vector3(-15.2f, Here_, 5.5f) : me.transform.position + me.transform.forward * 3; moimJari.Add(new Jari { at = Gil.Near(c), w = "놀이할 사람 모으기", tte = true }); if (scene == "Nol") return; } if (!dnAedeul && new List<TteN>(TteJangso(scene)).Count > 0) moimJari.Add(new Jari { at = Gil.Near(scene == "Nol" ? new Vector3(-1.2f, Here_, -5.2f) : scene == "Sangga" ? new Vector3(-15.2f, Here_, 5.5f) : scene == "Un" ? new Vector3(0, Here_, -3.4f) : scene == "Pc" ? new Vector3(1, Here_, 2.4f) : scene == "Oh" ? new Vector3(-.4f, Here_, 2.2f) : scene == "Gyo" ? new Vector3(-1.4f, Here_, 5.1f) : new Vector3(1.5f, Here_, 4)), w = "여기여기 붙어라", tte = true }); if (!dnAedeul && scene == "Gyo" && Nol<global::Jiu>() is { } ju_) { var jp = ju_.stage.position; jp.y = Here_; moimJari.Add(new Jari { at = Gil.Near(jp), w = "지우개 따먹기 할 사람 모으기", tte = true, tn = (int)TteN.Jiu }); }
         foreach (var x in NoriDa)
         {
             if (!dnAedeul && !NamDoe(x) || x.jong != 2 || DnHap(x.sc) != scene || x.cls == "Bolgrim") continue; Thing d = x.cls == "Ddak" ? Nol<Ddak>(q => !q.rubber) : x.cls == "Gomu" ? Nol<Ddak>(q => q.rubber) : Nol<Duel>(q => q.GetType().Name == x.cls); if (!d) continue; var st = d is Duel u ? u.stage : ((Ddak)d).stage; if (!st) continue; var p = st.position; p.y = Here_; p = Gil.Near(p); while (moimJari.Exists(q => Ground(q.at - p).magnitude < 1.3f)) p = Gil.Near(p + Quaternion.Euler(0, Random.Range(0, 360), 0) * Vector3.forward * .8f); moimJari.Add(new Jari { at = p, w = x.name + " 할 사람 모으기", x = x, d = d });

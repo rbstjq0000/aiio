@@ -201,7 +201,7 @@ public partial class EolPan : MonoBehaviour
     // 2분이 다 됨
     void Home()
     {
-        st = St.Over; hold = 0; act = -1; prey = null; foreach (var k in All) { k.t.hold = true; k.t.push = Vector3.zero; k.t.wind = k.t.lunge = 0; } newBest = score > best; if (geori) GeoriKkeut(); if (newBest) { best = score; if (!Boot.Test) PlayerPrefs.SetInt(Slot, (int)best); } itSum += it == me ? meIt : 0; meIt = 0; call = M.name == "교실" ? "종 쳤다!" : Name[Random.Range(1, 6)] + Pick("야, 밥 먹어!", "야! 들어와 밥 먹게!"); Big(call, Gold); Sfx.Play(ear, "ting", .5f);
+        st = St.Over; hold = 0; act = -1; prey = null; foreach (var k in All) { k.t.hold = true; k.t.push = Vector3.zero; k.t.wind = k.t.lunge = 0; } newBest = score > best; if (geori) GeoriKkeut(); if (newBest) { best = score; if (!Boot.Test) PlayerPrefs.SetInt(Slot, (int)best); } itSum += it == me ? meIt : 0; meIt = 0; call = M.name == "교실" ? "종 쳤다!" : Name[Random.Range(1, 6)] + Pick("야, 밥 먹어!", "야! 들어와 밥 먹게!"); Big(call, Gold); if (M.name == "교실" && Sfx.Jin("jong") is { } jo && jo) Sfx.Play(ear, jo, .5f); else Sfx.Play(ear, "ting", .5f);
         log += $"{score}점, 땡 {saves} 딱 {perfect} 피함 {dodged} 잡힘 {caught} 잡음 {tagged} 다얼림 {wins} 다얼어붙음 {lost} 내가술래 {itSum:0}초 나덮침 {aimed} 옥상 {high_:0}초 안 {inA:0}초"; saves = perfect = dodged = caught = tagged = wins = swaps = lost = aimed = 0; itSum = 0;
     }
     string call = ""; int lost;

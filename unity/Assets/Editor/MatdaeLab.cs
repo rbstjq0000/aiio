@@ -26,7 +26,7 @@ public static class MatdaeLab
                     lock (key) { turns += t; hm += a; fm += af; hb += b2; fb += bf; far += fr; sec += sc; if (r.Winner == 0) win++; }
                 }); b.AppendLine($"고무 딱지 솜씨 {me:0.0}: 내가 넘긴 것 {100 * fm / Mathf.Max(1, hm)}%, 덕배 {100 * fb / Mathf.Max(1, hb)}%, 이긴 판 {100 * win / G}%, 한 판에 {turns / (float)G:0.0}번, 구르는 시간 {sec / turns:0.00}초, 너무 멀리 간 것 {100 * far / turns}%");
             }
-            bool Do(string n) => only == "all" || only == "new" || only == n; if (Do("alkka")) Alkka(b); if (Do("mini")) Mini(b); if (Do("jiu")) Jiu(b); if (only == "jiumap") JiuMap(b);
+            bool Do(string n) => only == "all" || only == "new" || only == n; if (Do("alkka")) Alkka(b); if (Do("mini")) Mini(b);
             b.AppendLine("걸린 시간 " + (DateTime.Now - t0).TotalSeconds.ToString("0.0") + "초"); System.IO.Directory.CreateDirectory("Logs"); System.IO.File.WriteAllText("Logs/matdaelab.txt", b.ToString()); Debug.Log("[Build] 숫자 다 잼"); EditorApplication.Exit(0);
         }
         catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
@@ -57,31 +57,5 @@ public static class MatdaeLab
         }
         foreach (bool hold in new[] { true, false }) for (int part = 0; part < 3; part++) { var s = new string[3]; for (int i = 0; i < 3; i++) { int w = 0, o = 0; for (int g = 0; g < 400; g++) { var a = Any(); if (part == 0) a.body = i; else if (part == 1) a.motor = i; else a.wheel = i; var r = Race((uint)(g * 31 + 9), a, Any(), q, .05f, hold ? .05f : 1, .085f, .14f, .1f, .12f); if (r.Winner == 0) w++; if (r.car[0].off) o++; } s[i] = $"{new[] { Mini4.Bodies, Mini4.Motors, Mini4.Wheels }[part][i]} {w / 4}%(날아감 {o / 4}%)"; } b.AppendLine((hold ? "  잘 눌러 줄 때 " : "  안 눌러 줄 때 ") + string.Join("  ", s)); }
         var x = Race(77, new Mini4(0, 1, 2), new Mini4(1, 0, 1), new System.Random(2), .05f, 0, .08f, .1f, .1f, .1f); var y = Race(77, new Mini4(0, 1, 2), new Mini4(1, 0, 1), new System.Random(2), .05f, 0, .08f, .1f, .1f, .1f); b.AppendLine("  같은 씨앗 같은 결과: " + (x.t == y.t && x.car[0].p == y.car[0].p && x.car[1].p == y.car[1].p) + ", 한 바퀴 " + string.Join(" ", Enumerable.Range(0, 3).Select(k => MiniTrack.Lap(k).ToString("0.00"))) + "m");
-    }
-    // 얼마나 어긋나면 못 올라타는지
-    static void JiuMap(StringBuilder b)
-    {
-        var sc = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene(); var r = new JiuRule(sc, 5, false); try
-        {
-            for (int way = 0; way < 2; way++) { foreach (float a in new[] { 0f, 2, 4, 7, 11, 16 }) { b.Append($"{(way == 0 ? "튕기기" : "밀기")} {a}도: "); for (int i = -4; i <= 6; i++) { float e = i * .01f * (way == 1 ? 3 : 1); int win = 0, top = 0, lose = 0, G = 24; for (int g = 0; g < G; g++) { r.Lay(g % 6, (g % 6 + 1 + g / 6 % 5) % 6); var d3 = r.put[1].p - r.put[0].p; var d = new Vector2(d3.x, d3.z); var p = r.Play(0, Quaternion.Euler(0, 0, g % 2 == 0 ? a : -a) * d, d.magnitude + e, way, r.Next()); int n = p.Winner(0); if (n == 0) win++; if (p.top == 0) top++; if (n == 1) lose++; } b.Append($"{e * 100:0}cm {100 * win / G}({100 * top / G})/{100 * lose / G}  "); } b.AppendLine(); } }
-        }
-        finally { r.Dispose(); UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(sc); }
-    }
-    static void Jiu(StringBuilder b)
-    {
-        var sc = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene(); var r = new JiuRule(sc, 5, false); var q = new System.Random(3); try
-        {
-            foreach (float me in new[] { 8f, 4f, 1.5f }) foreach (float deok in new[] { 9f, 6f, 3f })
-            {
-                int G = 40, win = 0, shots = 0, top = 0, off = 0, self = 0, stuck = 0, hop = 0, hit = 0, his = 0, hisHit = 0; for (int g = 0; g < G; g++)
-                {
-                    int a = q.Next(6), c = (a + 1 + q.Next(5)) % 6; r.Lay(a, c); int w = g % 2, n = -1, k = 0; for (; k < 30 && n < 0; k++) { JiuRule.Shot s = default; if (w == 1) { s.score = -9; for (int i = 0; i < 12; i++) { var x = r.Idea(1, i); if (x.score > s.score) s = x; if (s.score >= 1) break; } } else { var d3 = r.put[1].p - r.put[0].p; s = new JiuRule.Shot { way = 0, dir = new Vector2(d3.x, d3.z).normalized, dist = new Vector2(d3.x, d3.z).magnitude + .008f }; } float e = w == 1 ? deok : me; var p = r.Play(w, Quaternion.Euler(0, 0, B(q) * e) * s.dir, s.dist + B(q) * e * .005f, s.way, r.Next()); n = p.Winner(w); if (w == 0) { hop++; if (n == 0) hit++; } else { his++; if (n == 1) hisHit++; } if (n >= 0) { if (p.top >= 0) top++; else if (n == w) off++; else self++; } w = 1 - w; }
-                    shots += k; if (n == 0) win++; if (n < 0) stuck++;
-                } float z = win / (float)G; b.AppendLine($"지우개 내가 {me:0.0}도, 덕배가 {deok:0.0}도 빗나감: 이긴 판 {100 * win / G}%, 세 개 먼저 따기로 치면 {100 * z * z * z * (1 + 3 * (1 - z) + 6 * (1 - z) * (1 - z)):0}%, 한 번 겨루는 데 {shots / (float)G:0.0}번, 한 번에 끝낸 것 나 {100 * hit / Mathf.Max(1, hop)}% 덕배 {100 * hisHit / Mathf.Max(1, his)}%, 올라탐 {top} 밀어냄 {off} 제가 떨어짐 {self} 안 끝남 {stuck}");
-            }
-            for (int way = 0; way < 2; way++) { var s = new string[6]; for (int k = 0; k < 6; k++) { int o = 0, f = 0, m = 0, c = 0; for (int g = 0; g < 30; g++) { r.Lay(k, (k + 1 + g % 5) % 6); var d3 = r.put[1].p - r.put[0].p; var d = new Vector2(d3.x, d3.z); var p = r.Play(0, d, d.magnitude + (way == 1 ? .20f : 0), way, r.Next()); if (p.top == 0) o++; if (p.lean >= 0) c++; if (p.off[1]) f++; if (p.off[0]) m++; } s[k] = $"{JiuRule.Names[k]} {100 * o / 30}/걸침{100 * c / 30}/{100 * f / 30}/{100 * m / 30}"; } b.AppendLine((way == 0 ? "  눌러 튕기기" : "  밀어 치기") + " 올라탐/밀어냄/제가 떨어짐 %: " + string.Join("  ", s)); }
-            r.Lay(0, 3); var u = r.Try(0, new Vector2(1, .1f), .2f, 0, 9); var v = r.Try(0, new Vector2(1, .1f), .2f, 0, 9); b.AppendLine($"  같은 씨앗 같은 결과: {u.p[0].Count == v.p[0].Count && u.p[0].Last() == v.p[0].Last() && u.q[1].Last() == v.q[1].Last()}, 무릎으로 치기 {string.Join(" ", Enumerable.Range(0, 8).Select(i => { r.Lay(i % 6, (i + 2) % 6); var p = r.Play(0, Vector2.right, .1f, 2, (uint)(i + 5)); return p.off[1] ? "떨어짐" : (r.put[1].p.x * 100).ToString("0"); }))}");
-        }
-        finally { r.Dispose(); UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(sc); }
     }
 }

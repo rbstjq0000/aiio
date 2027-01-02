@@ -19,7 +19,7 @@ public partial class Iyagi
         Jeonseon.Deutgi[60] = (from, r) => { if (Ddak.nam != null && from == Ddak.nam.foe) Ddak.nam.Bada(r); else if (Duel.nam != null && from == Duel.nam.foe) Duel.nam.Bada(r); }; NamPan.bonae = (to, f) => Jeonseon.Bonae(60, f, to);
         void Gam(int id) { namOechim.Remove(id); namJari.Remove(id); if (id == namDae) geolKkeut = true; if (Ddak.nam != null && Ddak.nam.foe == id) Ddak.nam.gatda = true; if (Duel.nam != null && Duel.nam.foe == id) Duel.nam.gatda = true; } Jeonseon.Gasseo += Gam; Jeonseon.Kkeunkim += () => { namOechim.Clear(); namJari.Clear(); geolKkeut = true; if (Ddak.nam != null) Ddak.nam.gatda = true; if (Duel.nam != null) Duel.nam.gatda = true; };
     }
-    static bool NamDoe(Nori1 x) => x != null && x.cls is "Ddak" or "Hak" or "Jiu" or "Omok" or "Alkka" or "Chuk" or "Paeng" or "Gomu";      // 사람끼리 되는 놀이
+    static bool NamDoe(Nori1 x) => x != null && x.cls is "Ddak" or "Hak" or "Omok" or "Alkka" or "Chuk" or "Paeng" or "Gomu";      // 사람끼리 되는 놀이
 
     // ── 내가 외침 ── 누가 붙을 때까지 엄지를 내밀고 있음
     IEnumerator NamOechim(Jari j)
