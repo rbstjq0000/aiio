@@ -32,6 +32,8 @@ Shader "Makcha/Cartoon"
         [HideInInspector] _UyuA ("", Vector) = (0,0,0,0)
         [HideInInspector] _UyuB ("", Vector) = (0,1,0,0)
         [HideInInspector] _UyuC ("", Vector) = (0,0,1,0)
+        [HideInInspector] _BagA ("", Vector) = (0,0,0,0)
+        [HideInInspector] _BagB ("", Vector) = (0,1,0,1.2)
         [Toggle(_CROWD)] _Crowd ("응원석", Float) = 0
         [HideInInspector] _Dari0 ("", Vector) = (0,0,0,0)
         [HideInInspector] _Dari1 ("", Vector) = (0,0,0,0)
@@ -62,7 +64,7 @@ Shader "Makcha/Cartoon"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ShadeMap); TEXTURE2D(_FaceMap); SAMPLER(sampler_FaceMap); TEXTURE2D(_BlinkMap); TEXTURE2D(_PaintMap); TEXTURE2D(_OtM); TEXTURE2D(_OtP); SAMPLER(sampler_OtM);
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd, _Ga; float4 _Dari0, _Dari1, _DariD0, _DariD1, _DariN0, _DariN1, _MadiA0, _MadiA1, _MadiA2, _MadiA3, _MadiD0, _MadiD1, _MadiD2, _MadiD3, _MadiN0, _MadiN1, _MadiN2, _MadiN3, _Jeop; half4 _OtA, _OtB, _OtC, _OtH; float _OtHb; float4 _UyuA, _UyuB, _UyuC;      // 허벅지 둘(Otjarak): 엉덩이 자리랑 든 정도, 뻗은 쪽이랑 길이, 윗면이 보는 쪽이랑 사람 크기
+            float4 _BaseMap_ST; half4 _LitTint, _ShadeTint, _FaceShade, _LineColor; float _LineWidth, _LinePixels, _Gain, _Vivid, _Blink, _Flush, _Powder, _Paint, _Crowd, _Ga; float4 _Dari0, _Dari1, _DariD0, _DariD1, _DariN0, _DariN1, _MadiA0, _MadiA1, _MadiA2, _MadiA3, _MadiD0, _MadiD1, _MadiD2, _MadiD3, _MadiN0, _MadiN1, _MadiN2, _MadiN3, _Jeop; half4 _OtA, _OtB, _OtC, _OtH; float _OtHb; float4 _UyuA, _UyuB, _UyuC, _BagA, _BagB;      // 허벅지 둘(Otjarak): 엉덩이 자리랑 든 정도, 뻗은 쪽이랑 길이, 윗면이 보는 쪽이랑 사람 크기
         CBUFFER_END
         // 온 장면에 같이 쓰는 것. ChJip이 넣음. _Wind 머리 한가운데랑 세기, _WindDir 바람 쪽이랑 시간. _Dark 곱하는 색이랑 정도, _Torch 손전등 자리랑 세기, _TorchDir 비추는 쪽이랑 좁은 정도
         float4 _Wind, _WindDir, _Dark, _Torch, _TorchDir; float _Flat, _OtKkeum;      // _Flat 흐린 날. 해 그늘 대신 위가 밝고 아래가 살짝 어둡게
@@ -141,11 +143,17 @@ Shader "Makcha/Cartoon"
             return i.p.xyz;
             #endif
         }
+        // 바가지를 쓰면 삐죽한 머리가 그 안으로 눌림(Iyagi/DongGun.cs). _BagA 테두리 한가운데랑 안쪽 반지름, _BagB 위쪽이랑 높이 몫. 양갈래처럼 옆으로 나간 머리는 그대로
+        float3 Nulleo(float3 w)
+        {
+            if (_BagA.w <= 0) return w; float3 q = w - _BagA.xyz; float h = dot(q, _BagB.xyz), r = length(q - _BagB.xyz * h), R = _BagA.w; if (h <= 0 || r > R * 1.4 || h > R * 2.2) return w;
+            float k = length(float2(r, h * _BagB.w)); return k > R ? _BagA.xyz + q * lerp(1, R / k, smoothstep(0, .012, h)) : w;
+        }
         float3 Seda(A i)
         {
             float3 w = TransformObjectToWorld(Where(i));
             #if !defined(_CROWD)
-            w = Mil(w, i.hem, i.jeop);
+            w = Nulleo(Mil(w, i.hem, i.jeop));
             #endif
             return w;
         }
@@ -153,7 +161,7 @@ Shader "Makcha/Cartoon"
         {
             float3 w = TransformObjectToWorld(Where(i)); n = TransformObjectToWorldNormal(i.n);
             #if !defined(_CROWD)
-            float3 p = Mil(w, i.hem, i.jeop); n = Gyeol(w, p, n, i.hem, i.jeop); w = p;
+            float3 p = Mil(w, i.hem, i.jeop); n = Gyeol(w, p, n, i.hem, i.jeop); w = Nulleo(p);
             #endif
             return w;
         }

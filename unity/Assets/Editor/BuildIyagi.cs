@@ -15,10 +15,15 @@ public static class BuildIyagi
 
     public static void Ready()
     {
-        Directory.CreateDirectory(To); AssetDatabase.ImportAsset("Assets/Resources/Iyagi", ImportAssetOptions.ImportRecursive); foreach (var n in new[] { "ajeo11", "ajeo12", "ajeo13", "ajeo14", "ajeo15", "ajeo16", "ajeo17", "boy_gin", "bora_ti", "dong_ti", "eun_ti", "ajeo12_ti", "boy_ti", "deok_ti", "ajeo18", "ajeo19", "jun", "jipox", "jipoh", "jipou", "deok_yang", "jna", "jnb", "jnc", "rcx", "rbx", "dlx" }) AssetDatabase.ImportAsset("Assets/Art/" + n, ImportAssetOptions.ImportRecursive); BuildSuper.Letters(); BuildPlaces.Pack();
+        Directory.CreateDirectory(To); AssetDatabase.ImportAsset("Assets/Resources/Iyagi", ImportAssetOptions.ImportRecursive); foreach (var n in new[] { "ajeo11", "ajeo12", "ajeo13", "ajeo14", "ajeo15", "ajeo16", "ajeo17", "boy_gin", "bora_ti", "dong_ti", "eun_ti", "ajeo12_ti", "boy_ti", "deok_ti", "ajeo18", "ajeo19", "jun", "jipox", "jipoh", "jipou", "deok_yang", "jna", "jnb", "jnc", "rcx", "rbx", "dlx", "gnx" }) AssetDatabase.ImportAsset("Assets/Art/" + n, ImportAssetOptions.ImportRecursive); BuildSuper.Letters(); BuildPlaces.Pack();
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); yang.Clear();
         foreach (var n in new[] { "boy", "deok", "hyun", "eun", "bora", "dong", "soon", "lady", "min", "yun", "chul", "jun" }) Kid(n); foreach (var (n, face) in new[] { ("ajeo5", "ajeo5"), ("ajeo7", "ajeo7"), ("ajeo8", "ajeo8"), ("ajeo9", "ajeo9"), ("ajeo10", "ajeo10"), ("ajeo11", "ajeo11"), ("ajeo12", "ajeo11"), ("ajeo13", "ajeo7"), ("ajeo14", "ajeo11"), ("ajeo15", "ajeo11"), ("ajeo16", "ajeo16"), ("ajeo17", "ajeo17"), ("ajeo18", "ajeo11"), ("ajeo19", "ajeo7") }) Big(n, face); Anj("ajeo3", "ajeo"); foreach (var n in new[] { "jipox", "jipoh", "jipou" }) Mul(n);
-        Art(); Dogamjaryo(); AssetDatabase.SaveAssets(); Debug.Log("[Build] 이야기 사람 " + Directory.GetFiles(To, "*.prefab").Length);
+        KeunSon(); Art(); Dogamjaryo(); AssetDatabase.SaveAssets(); Debug.Log("[Build] 이야기 사람 " + Directory.GetFiles(To, "*.prefab").Length);
+    }
+    // 내 눈으로 볼 때 쓰는 큰 손. 장면에 안 놓인 데(단지)에서 꺼내 씀(Matdae/GunSon.cs). 꺼 둔 채로 넣어서 왼손인지 정한 다음 켬
+    static void KeunSon()
+    {
+        var s = BuildSuper.Fist(BuildSuper.LitTint, BuildSuper.ShadeTint); var rs = s.GetComponentsInChildren<SkinnedMeshRenderer>(true); const string p = To + "keunson.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(rs[0].sharedMaterial); AssetDatabase.CreateAsset(m, p); } else m.CopyPropertiesFromMaterial(rs[0].sharedMaterial); foreach (var r in rs) { r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; } s.gameObject.SetActive(false); s.gameObject.name = "keunson"; Save(s.gameObject, "keunson");
     }
     static void Save(GameObject g, string n) { PrefabUtility.SaveAsPrefabAsset(g, To + n + ".prefab"); Object.DestroyImmediate(g); }
 

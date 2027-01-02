@@ -11,8 +11,9 @@ public class SongLoop : MonoBehaviour
     AudioSource a; float wait;
 
     public static bool iyagi;      // 이야기에서는 노래를 대본이 고름(IyNorae). 여기선 장소 소리만
-    public static float Keugi => (one ? one.a.volume : .5f) * Seoljeong.Norae;
-    float Vol => a.volume * Seoljeong.Norae;
+    public static float jam = 1;      // 군대놀이에서는 노래 대신 행진 북이 깔려서 잦아듦(GunSori)
+    public static float Keugi => (one ? one.a.volume : .5f) * Seoljeong.Norae * jam;
+    float Vol => a.volume * Seoljeong.Norae * jam;
     public static bool maemi;      // 7월부터 켜면 바깥 장면에 매미가 겹침
     AudioSource jari, bug;
 

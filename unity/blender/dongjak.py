@@ -9,8 +9,8 @@ def N1(p): return lambda n: f'DEF-{p}.{n}'
 def N2(p): return lambda n: f'{p}_{n.lower()}'
 NM1 = dict(hips='DEF-hips', spine='DEF-spine.002', chest='DEF-spine.003', head='DEF-head', upper_arm=N1('upper_arm'), forearm=N1('forearm'), hand=N1('hand'), foot=N1('foot'), thigh=N1('thigh'), shin=N1('shin'))
 NM2 = dict(hips='pelvis', spine='spine_02', chest='spine_03', head='Head', upper_arm=N2('upperarm'), forearm=N2('lowerarm'), hand=N2('hand'), foot=N2('foot'), thigh=N2('thigh'), shin=N2('calf'))
-SETS = [('ual.glb', NM1, 'Idle_Loop Idle_Talking_Loop Walk_Loop Jog_Fwd_Loop Sprint_Loop Jump_Start Jump_Loop Jump_Land Roll Crouch_Idle_Loop Crouch_Fwd_Loop Push_Loop Hit_Chest Dance_Loop Sitting_Enter Sitting_Idle_Loop Sitting_Exit Interact PickUp_Table Sitting_Talking_Loop Idle_Torch_Loop Spell_Simple_Enter Spell_Simple_Idle_Loop Spell_Simple_Exit Punch_Jab Hit_Head Sword_Idle Sword_Attack'.split()),
-        ('ual2.glb', NM2, 'Idle_No_Loop Idle_FoldArms_Loop Idle_Rail_Call Idle_Rail_Loop Idle_TalkingPhone_Loop Yes Walk_Carry_Loop Consume Chest_Open OverhandThrow LayToIdle ClimbUp_1m Farm_PlantSeed Hit_Knockback Sword_Block Sword_Dash Sword_Regular_A Sword_Regular_A_Rec Sword_Regular_B Sword_Regular_B_Rec Sword_Regular_C Sword_Heavy_Combo'.split())]
+SETS = [('ual.glb', NM1, 'Idle_Loop Idle_Talking_Loop Walk_Loop Jog_Fwd_Loop Sprint_Loop Jump_Start Jump_Loop Jump_Land Roll Crouch_Idle_Loop Crouch_Fwd_Loop Push_Loop Hit_Chest Dance_Loop Sitting_Enter Sitting_Idle_Loop Sitting_Exit Interact PickUp_Table Sitting_Talking_Loop Idle_Torch_Loop Spell_Simple_Enter Spell_Simple_Idle_Loop Spell_Simple_Exit Punch_Jab Hit_Head Sword_Idle Sword_Attack Death01 Fixing_Kneeling'.split()),
+        ('ual2.glb', NM2, 'Idle_No_Loop Idle_FoldArms_Loop Idle_Rail_Call Idle_Rail_Loop Idle_TalkingPhone_Loop Yes Walk_Carry_Loop Consume Chest_Open OverhandThrow LayToIdle ClimbUp_1m Farm_PlantSeed Hit_Knockback Sword_Block Sword_Dash Sword_Regular_A Sword_Regular_A_Rec Sword_Regular_B Sword_Regular_B_Rec Sword_Regular_C Sword_Heavy_Combo Slide_Start Slide_Loop Slide_Exit'.split())]
 out = []
 for GLB, NM, CLIPS in SETS:
     bpy.ops.wm.read_factory_settings(use_empty=True)

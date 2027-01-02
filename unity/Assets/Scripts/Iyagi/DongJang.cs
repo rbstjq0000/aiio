@@ -31,7 +31,7 @@ public partial class Iyagi
     }
     void JangBalba(Vector3 p, Vector3 f)
     {
-        if (dnGo || !free || boy.jigeum || mol != null || JulNa || Jikjeop && (me.tt.tam != null || !me.tt.ground) || TteHaneun && (han.Na.sang != 0 && han.n != TteN.Uyu || han.n is TteN.Ieo or TteN.Oj or TteN.Chuk or TteN.Mu)) return;
+        if (dnGo || !free || boy.jigeum || mol != null || JulNa || Jikjeop && (me.tt.tam != null || !me.tt.ground) || TteHaneun && (han.Na.sang != 0 && han.n != TteN.Uyu || han.n is TteN.Ieo or TteN.Oj or TteN.Chuk or TteN.Mu or TteN.Gun)) return;
         foreach (var o in gongDa)
         {
             if (o.deun || o.g == null || !o.g.b || o.won > 0 || o.g.V.magnitude > 1.2f) continue; var j = GongPan.Of(o.m.k); bool dung = j.r > .006f && j.r < .05f; if (!dung && !(o.m.k == -2 || Jageun(o) && j.box.y > .012f)) continue;

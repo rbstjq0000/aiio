@@ -12,7 +12,7 @@ using UnityEngine;
 // 방장은 손님끼리 보내는 것도 받아서 넘겨줌. 온 것은 본줄기에서 Doligi를 부를 때 한꺼번에 처리하니 받는 함수에서 유니티 것을 마음대로 써도 됨
 public static class Jeonseon
 {
-    public const int Pan = 20, Mun = 47213, Maks = 8;      // Pan은 주고받는 꼴이 바뀔 때마다 올림. 다르면 못 들어감
+    public const int Pan = 21, Mun = 47213, Maks = 8;      // Pan은 주고받는 꼴이 바뀔 때마다 올림. 다르면 못 들어감
     public static int Na = -1; public static bool Itda => Na >= 0; public static int Jang = -1; public static bool Bang => Na >= 0 && Na == Jang; public static bool Itneun => olT >= 0; public static string Wae = "";      // 내 번호. 안 이어졌으면 -1. Jang은 방장 번호(나가면 남은 사람 가운데 제일 작은 번호가 이어받음). Itneun은 새 방장한테 다시 잇는 중. Wae는 끊긴 까닭
     public static readonly Dictionary<byte, Action<int, BinaryReader>> Deutgi = new Dictionary<byte, Action<int, BinaryReader>>();      // (보낸 사람 번호, 내용)
     public static event Action<int> Wasseo, Gasseo; public static event Action Kkeunkim, Jangdoem;      // 누가 들어옴, 나감, 방이 없어짐, 내가 방장을 이어받고 남은 사람이 다 붙음

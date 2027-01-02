@@ -33,7 +33,7 @@ public static class Pad
     public static bool Back { get { asked = Time.frameCount; return geuman || K(Key.Escape) || P != null && G(P.buttonEast.wasPressedThisFrame); } }
     public static bool Click { get { var m = M; return m != null && m.leftButton.wasPressedThisFrame || K(Key.Space) || P != null && G(P.buttonSouth.wasPressedThisFrame); } }
     public static bool Noki => K(Key.Q);      // 든 것 내려놓기
-    public static bool Bag => K(Key.G) || P != null && G(P.dpad.down.wasPressedThisFrame);
+    public static bool bagMak; public static bool Bag => !bagMak && (K(Key.G) || P != null && G(P.dpad.down.wasPressedThisFrame));
     // 옆에 있는 애한테 하는 짓. 톡이랑 꾹
     public static bool Jit => K(Key.F) || P != null && G(P.rightStickButton.wasPressedThisFrame); public static bool JitNul => B != null && B.fKey.isPressed || P != null && P.rightStickButton.isPressed;
     // 감정표현. 누르고 있는 동안 골라서 떼면 함
