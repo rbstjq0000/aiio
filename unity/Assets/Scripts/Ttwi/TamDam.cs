@@ -20,7 +20,7 @@ public partial class Ttwigi
         gip = .06f; for (float x = .12f; x < 1.5f; x += .08f) { if (!Sae(g + n * x + Vector3.up * .3f, Vector3.down, .5f, out var q) || q.point.y > g.y + .24f) break; gip = x; }
         if (gip < .62f && h < NeomH)
         {
-            var at = g + n * (gip + .55f); if (Sae(at + Vector3.up * .1f, Vector3.down, h + 1.5f, out var e) && e.point.y < g.y - .15f) { at.y = e.point.y; neom = Bieo(at + Vector3.up * .30f, at + Vector3.up * 1.0f, .17f) && Bieo(g + n * (gip / 2) + Vector3.up * .26f, g + n * (gip / 2) + Vector3.up * .80f, .13f); }
+            var at = g + n * (gip + .55f); if (Sae(at + Vector3.up * .1f, Vector3.down, h + 1.5f, out var e) && e.point.y < g.y - .15f && !Andwae(e.collider)) { at.y = e.point.y; neom = Bieo(at + Vector3.up * .30f, at + Vector3.up * 1.0f, .17f) && Bieo(g + n * (gip / 2) + Vector3.up * .26f, g + n * (gip / 2) + Vector3.up * .80f, .13f); }
         }
         if (neom) return true;
         // 바로 위에 화분 같은 것이 있으면 반 미터까지 옆으로 비켜서 오름. 그리로 비키는 길도 비어 있어야 함

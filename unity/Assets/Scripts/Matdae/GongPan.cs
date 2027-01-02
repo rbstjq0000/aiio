@@ -26,25 +26,27 @@ public class GongPan
     public readonly List<Gong> gong = new List<Gong>(); readonly List<Sa> sa = new List<Sa>(); public int tto, dol;      // 시험에서 봄. 벽을 뚫어서 되돌린 번수, 못 가는 데서 되돌아온 번수
     public readonly List<(Gong g, float kk, Vector3 p, Vector3 v)> bak = new List<(Gong, float, Vector3, Vector3)>();      // 이번 장에 부딪힌 것. 세기, 자리, 부딪히기 바로 앞 빠르기
     public System.Action<Gong, float> kung; public System.Func<Vector3, bool> gal;      // gal은 걸어서 갈 수 있는 자리인가
-    Scene s; PhysicsScene ps; float nam; Bounds teul; bool moreae; static int beon; readonly PhysicsMaterial mak = new PhysicsMaterial { bounciness = .25f, dynamicFriction = .5f, staticFriction = .5f }, ttang_ = new PhysicsMaterial { bounciness = 1, dynamicFriction = .6f, staticFriction = .6f };      // 튐은 곱하기로 섞음. 바닥이 1이라 공 값이 그대로 나고 사람 다리는 덜 튐
+    Scene s; PhysicsScene ps; float nam; Bounds teul; bool moreae; Vector3 mw; static int beon; readonly PhysicsMaterial mak = new PhysicsMaterial { bounciness = .25f, dynamicFriction = .5f, staticFriction = .5f }, ttang_ = new PhysicsMaterial { bounciness = 1, dynamicFriction = .6f, staticFriction = .6f };      // 튐은 곱하기로 섞음. 바닥이 1이라 공 값이 그대로 나고 사람 다리는 덜 튐
 
     // 맵 모양은 처음 쓸 때 셈하는 데 몇 초 걸려서 딴 줄기에서 미리 해 둠. 한번 하면 켜져 있는 동안 그대로
     static readonly Dictionary<string, Mesh> mo = new Dictionary<string, Mesh>(); static readonly Dictionary<string, System.Threading.Tasks.Task> gup = new Dictionary<string, System.Threading.Tasks.Task>();
     static Mesh Mo(string map) { if (!mo.TryGetValue(map, out var m) || !m) mo[map] = m = Resources.Load<Mesh>("Buditchim/" + map); return m; }
-    public static void Miri(string map) { if (gup.ContainsKey(map)) return; var m = Mo(map); if (!m) return; var id = m.GetEntityId(); gup[map] = System.Threading.Tasks.Task.Run(() => { float a = System.Environment.TickCount; Physics.BakeMesh(id, false); gupT = (System.Environment.TickCount - a) / 1000; }); }
-    public static bool Miri_(string map) => !gup.TryGetValue(map, out var t) || t.IsCompleted; public static float gupT;
+    static string[] Mos(string map) => map == "Danji" ? new[] { "Danji", "DanjiGi" } : new[] { map };      // 단지는 놀이터 기구가 따로(몸은 기구를 안 쓰고 공만 씀)
+    public static void Miri(string map) { foreach (var q in Mos(map)) Miri1(q); }
+    static void Miri1(string map) { if (gup.ContainsKey(map)) return; var m = Mo(map); if (!m) return; var id = m.GetEntityId(); gup[map] = System.Threading.Tasks.Task.Run(() => { float a = System.Environment.TickCount; Physics.BakeMesh(id, false); gupT = (System.Environment.TickCount - a) / 1000; }); }
+    public static bool Miri_(string map) => System.Array.TrueForAll(Mos(map), q => !gup.TryGetValue(q, out var t) || t.IsCompleted); public static float gupT;
     public static GongPan Make(string map)
     {
-        var o = new GongPan(); o.s = SceneManager.CreateScene("공판" + beon++, new CreateSceneParameters(LocalPhysicsMode.Physics3D)); o.ps = o.s.GetPhysicsScene(); var mesh = Mo(map); if (mesh && gup.TryGetValue(map, out var il)) il.Wait(); bool first = true; o.moreae = map == "Nori";
-        if (mesh) { var g = o.New("맵"); var q = g.AddComponent<MeshCollider>(); q.sharedMesh = mesh; q.sharedMaterial = o.ttang_; q.contactOffset = .002f; }
+        var o = new GongPan(); o.s = SceneManager.CreateScene("공판" + beon++, new CreateSceneParameters(LocalPhysicsMode.Physics3D)); o.ps = o.s.GetPhysicsScene(); var das = new List<Mesh>(); foreach (var n in Mos(map)) { var m = Mo(n); if (!m) continue; das.Add(m); if (gup.TryGetValue(n, out var il)) il.Wait(); } var mesh = das.Count > 0 ? das[0] : null; bool first = true; o.moreae = map is "Nori" or "Danji"; o.mw = map == "Danji" ? new Vector3(-2.5f, 0, 31.9f) : Vector3.zero;
+        foreach (var m in das) { var g = o.New("맵"); var q = g.AddComponent<MeshCollider>(); q.sharedMesh = m; q.sharedMaterial = o.ttang_; q.contactOffset = .002f; }
         foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
         {
-            if (!c.enabled || c.isTrigger || c.name == "맵 밖" || c is CharacterController || c is MeshCollider || c.gameObject.scene == o.s || c.GetComponentInParent<FolkAnim>() || c.attachedRigidbody) continue; if (mesh && Mosam(mesh, c.bounds)) continue;
+            if (!c.enabled || c.isTrigger || c.name == "맵 밖" || c is CharacterController || c is MeshCollider || c.gameObject.scene == o.s || c.GetComponentInParent<FolkAnim>() || c.attachedRigidbody) continue; if (das.Exists(m => Mosam(m, c.bounds))) continue;
             var g = o.New(c.name); g.transform.SetPositionAndRotation(c.transform.position, c.transform.rotation); g.transform.localScale = c.transform.lossyScale; if (c is BoxCollider b) { var q = g.AddComponent<BoxCollider>(); q.center = b.center; q.size = b.size; } else if (c is CapsuleCollider k) { var q = g.AddComponent<CapsuleCollider>(); q.center = k.center; q.radius = k.radius; q.height = k.height; q.direction = k.direction; } else if (c is SphereCollider p) { var q = g.AddComponent<SphereCollider>(); q.center = p.center; q.radius = p.radius; } else { Object.Destroy(g); continue; } { var q = g.GetComponent<Collider>(); q.sharedMaterial = o.ttang_; q.contactOffset = .002f; }
             if (first) { o.teul = c.bounds; first = false; } else o.teul.Encapsulate(c.bounds);
         }
         // 노는 자리. 놀이터 바닥 상자는 60미터 밖까지 있어서 그걸로 재면 나간 공을 못 찾음
-        if (o.moreae) o.teul = new Bounds(new Vector3(2.5f, 3, -.6f), new Vector3(25.5f, 14, 23.4f)); else if (mesh) { if (first) o.teul = mesh.bounds; else o.teul.Encapsulate(mesh.bounds); } Matmap.ps = o.ps; Matmap.on = true; return o;
+        if (map == "Nori") o.teul = new Bounds(new Vector3(2.5f, 3, -.6f), new Vector3(25.5f, 14, 23.4f)); else if (mesh) { if (first) o.teul = mesh.bounds; else o.teul.Encapsulate(mesh.bounds); } Matmap.ps = o.ps; Matmap.on = true; return o;
     }
     // 진짜 모양이 있는 자리에서는 어림잡은 상자를 버림. 바닥이랑 큰 벽은 그대로
     static readonly Dictionary<Mesh, HashSet<Vector3Int>> kan = new Dictionary<Mesh, HashSet<Vector3Int>>();
@@ -87,7 +89,7 @@ public class GongPan
                 g.ttang = ps.Raycast(g.p1, Vector3.down, out var h, g.Nopi + .025f); if (g.ttang && h.rigidbody) g.ttang = h.rigidbody != g.b && h.rigidbody.isKinematic == false;
                 // 네모난 것도 미끄럼틀이나 천막처럼 가파른 데서는 안 멈추고 미끄러져 내려옴
                 if (g.j.r <= 0 && g.j.ga is not (1 or 2)) { bool bi = ps.Raycast(g.p1, Vector3.down, out var hb, g.j.box.magnitude * .7f + .03f) && !hb.rigidbody && hb.normal.y < .94f; if (bi != g.bital) { g.bital = bi; g.mt.dynamicFriction = bi ? .08f : .55f; g.mt.staticFriction = bi ? .08f : .6f; g.mt.frictionCombine = bi ? PhysicsMaterialCombine.Minimum : PhysicsMaterialCombine.Average; } }
-                bool mo = moreae && (Mathf.Abs(g.p1.x - .6f) < 4.35f && Mathf.Abs(g.p1.z - 1.2f) < 3.15f || Mathf.Abs(g.p1.x - 10.4f) < 3 && Mathf.Abs(g.p1.z - 1.6f) < 3) && g.p1.y < g.Nopi + .06f; g.mt.bounciness = g.j.twim * (mo ? .4f : 1);
+                var mp = g.p1 - mw; bool mo = moreae && (Mathf.Abs(mp.x - .6f) < 4.35f && Mathf.Abs(mp.z - 1.2f) < 3.15f || Mathf.Abs(mp.x - 10.4f) < 3 && Mathf.Abs(mp.z - 1.6f) < 3) && g.p1.y < g.Nopi + .06f; g.mt.bounciness = g.j.twim * (mo ? .4f : 1);
                 if (g.ttang && g.j.r > 0) { var f = Vector3.ProjectOnPlane(v, h.normal); float m = f.magnitude, ne = g.j.neurim * (mo ? 4 : 1); if (m > .001f) { float u = Mathf.Max(0, m - ne * H) / m; g.b.linearVelocity = v - f * (1 - u); g.b.angularVelocity *= u; } if (m < .06f && Mathf.Abs(v.y) < .06f && 1 - h.normal.y < .008f) { g.b.linearVelocity = g.b.angularVelocity = Vector3.zero; g.b.Sleep(); } }
                 g.meom = v.sqrMagnitude < .02f ? g.meom + H : 0; if (g.p1.y < teul.min.y - 1 || g.p1.y < g.swim.y - 5 || g.p1.x < teul.min.x || g.p1.x > teul.max.x || g.p1.z < teul.min.z || g.p1.z > teul.max.z) Dora(g);
             }

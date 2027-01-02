@@ -8,6 +8,7 @@ public partial class EolMap
 {
     public Vector2 mid, mil; public string jang = ""; public (float x0, float x1, float z0, float z1, float h)[] pits = { };      // mil은 마당이 옮겨 간 만큼, jang은 이 장면 안에서만 되는 맵, pits는 꺼진 데(찻길)
     public static Vector3 Madang_ => new Vector3(0, 0, 26.8f);
+    public static readonly Vector3 NolJa = new Vector3(-2.5f, 0, 31.9f);      // 단지에 이어 붙인 놀이터가 옮겨 앉은 만큼(장면 Danji, 짜는 건 Editor/HapDanji.cs)
     static EolMap Geo()
     {
         var s = Sang(); float dz = Madang_.z; var o = new List<(K k, float x, float z, float w, float d, float h)>(); foreach (var q in s.obs) o.Add((q.k, q.x, q.z + dz, q.w, q.d, q.h));

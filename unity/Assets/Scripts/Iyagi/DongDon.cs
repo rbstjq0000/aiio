@@ -9,7 +9,7 @@ using UnityEngine;
 public partial class Iyagi
 {
     class Don1 { public string s; public int i, kind, beon, id; public Vector3 p; public Vector3? nal; public float t; public Transform mo; }      // kind 0 소주병, 1 맥주병, 2 팔 자리. t는 다시 나올 때까지 남은 초
-    static readonly List<Don1> donDa = new List<Don1>(); static readonly Dictionary<string, (int byeong, int pa)> DonMyeot = new Dictionary<string, (int, int)> { { "Sangga", (6, 0) }, { "Dan", (4, 0) }, { "Nol", (1, 3) }, { "Un", (2, 4) } };
+    static readonly List<Don1> donDa = new List<Don1>(); static readonly Dictionary<string, (int byeong, int pa)> DonMyeot = new Dictionary<string, (int, int)> { { "Sangga", (6, 0) }, { "Danji", (5, 3) }, { "Un", (2, 4) } };
     static void DonGeolgi()
     {
         Jeonseon.Deutgi[49] = (from, r) => { var s = r.ReadString(); int i = r.ReadByte(), k = r.ReadByte(), beon = r.ReadInt32(); var p = r.V3(); float t = r.ReadSingle(); if (se == null) return; var d = donDa.Find(q => q.s == s && q.i == i); if (d == null) donDa.Add(d = new Don1 { s = s, i = i, beon = -1 }); if (beon < d.beon || beon == d.beon && from >= d.id) return; if (d == donNae && beon == d.beon) donJim = true; d.kind = k; d.beon = beon; d.id = from; d.p = p; d.t = t; DonChiwo(d); };
@@ -24,7 +24,7 @@ public partial class Iyagi
     {
         Vector3 q = default; for (int n = 0; n < 160; n++)
         {
-            var p = scene == "Nol" ? new Vector3(Random.Range(-8f, 13f), Here_, Random.Range(-6.6f, 8.6f)) : scene == "Un" ? new Vector3(Random.Range(-19f, 19f), 0, Random.Range(-10f, 10f)) : scene == "Dan" ? new Vector3(Random.Range(-15f, 15f), 0, Random.Range(-10f, 12f)) : Random.value < .3f ? new Vector3(Random.Range(-14f, 14f), 0, Random.Range(3f, 34f)) : new Vector3(Random.Range(-42f, 12f), 0, Random.Range(-1f, 7f)); if (!Gil.Open(p)) continue; q = p; bool mak = false; for (int a = 0; a < 8; a++) mak |= !Gil.Open(p + Quaternion.Euler(0, a * 45, 0) * Vector3.forward * (kind == 2 ? .6f : .75f));
+            var p = scene == "Danji" && kind == 2 ? new Vector3(Random.Range(-8f, 13f), Here_, Random.Range(-6.6f, 8.6f)) + EolMap.NolJa : scene == "Un" ? new Vector3(Random.Range(-19f, 19f), 0, Random.Range(-10f, 10f)) : scene == "Danji" ? new Vector3(Random.Range(-19f, 19f), 0, Random.Range(1f, 44f)) : Random.value < .3f ? new Vector3(Random.Range(-14f, 14f), 0, Random.Range(3f, 34f)) : new Vector3(Random.Range(-42f, 12f), 0, Random.Range(-1f, 7f)); if (!Gil.Open(p)) continue; q = p; bool mak = false; for (int a = 0; a < 8; a++) mak |= !Gil.Open(p + Quaternion.Euler(0, a * 45, 0) * Vector3.forward * (kind == 2 ? .6f : .75f));
             if (mak == (kind == 2)) continue; bool ap = false; foreach (var d in donDa) ap |= d.s == scene && d.t <= 0 && Ground(d.p - p).magnitude < 3; foreach (var m in munDa) ap |= Ground(m.at - p).magnitude < 1.8f; if (ap) continue; if (Matmap.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var h, 2.5f, ~0, QueryTriggerInteraction.Ignore)) { if (Mathf.Abs(h.point.y - p.y) > .25f) continue; p.y = h.point.y; } return p;
         } return q;
     }

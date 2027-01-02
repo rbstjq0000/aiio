@@ -18,7 +18,7 @@ public partial class Iyagi
     {
         bel = null; belN = 0; belJi = -99; Jit.bel = () => one ? one.BelNul() : false; Jeonseon.Deutgi[69] = (from, r) =>
         {
-            byte k = r.ReadByte(); if (k == 0) { int s = r.ReadInt32(); float d = r.ReadSingle(); if (one && one.scene == "Dan" && bel == null) one.BelSijak(from, s, d); return; }
+            byte k = r.ReadByte(); if (k == 0) { int s = r.ReadInt32(); float d = r.ReadSingle(); if (one && one.scene == "Danji" && bel == null) one.BelSijak(from, s, d); return; }
             if (bel == null || !one) return; if (k == 1) bel.geol.Add(from); else if (k == 2) bel.kkeut.Add(from); else if (k == 3) one.BelHon(from); else if (k == 4) one.BelDing();
         };
     }
@@ -26,7 +26,7 @@ public partial class Iyagi
     // 초인종 단추에 손이 닿은 때. 연달아 누를수록 언제 나올지 모름
     bool BelNul()
     {
-        if (!dong || scene != "Dan") return false; if (bel != null) { if (bel.dan == 0) { BelDing(); BelBonae(4); } return true; } belN = Time.time - belJi < 80 ? belN + 1 : 0; float d = belN == 0 ? Random.Range(2.7f, 3.4f) : Random.Range(1.3f, 5.2f); int s = Random.Range(1, 1 << 30); if (MulBo_) Jeonseon.Bonae(69, w => { w.Write((byte)0); w.Write(s); w.Write(d); }); BelSijak(NaB, s, d);
+        if (!dong || scene != "Danji") return false; if (bel != null) { if (bel.dan == 0) { BelDing(); BelBonae(4); } return true; } belN = Time.time - belJi < 80 ? belN + 1 : 0; float d = belN == 0 ? Random.Range(2.7f, 3.4f) : Random.Range(1.3f, 5.2f); int s = Random.Range(1, 1 << 30); if (MulBo_) Jeonseon.Bonae(69, w => { w.Write((byte)0); w.Write(s); w.Write(d); }); BelSijak(NaB, s, d);
         if (Random.value < .6f) StartCoroutine(After(.5f, () => DnMalhae(me, Malssi.Get("나", "벨튀", "Dongne")))); return true;
     }
     void BelDing() { var p = new GameObject("띵동").AddComponent<AudioSource>(); p.transform.position = new Vector3(-7.77f, 1.26f, -2.9f); p.spatialBlend = .8f; p.minDistance = 2.5f; p.maxDistance = 24; p.rolloffMode = AudioRolloffMode.Linear; Sfx.Bip(p, 1320, 1320, .3f, .12f); StartCoroutine(After(.3f, () => { if (p) Sfx.Bip(p, 1050, 1050, .5f, .12f); })); Destroy(p.gameObject, 2); }
@@ -54,7 +54,7 @@ public partial class Iyagi
 
     IEnumerator BelHaeng(BelPan b)
     {
-        bool Is() => dong && bel == b && scene == "Dan" && b.hal; var mun = b.mun = BelMun_(); var gy = mun.Find("경첩"); var deung = mun.GetComponentInChildren<Light>(true); var h = b.hal = Spawn("ajeo9", "할아버지"); if (!h) { bel = null; yield break; } Enlist(h); h.big = true; h.Put(BelBal, 270, true); h.gameObject.SetActive(false);
+        bool Is() => dong && bel == b && scene == "Danji" && b.hal; var mun = b.mun = BelMun_(); var gy = mun.Find("경첩"); var deung = mun.GetComponentInChildren<Light>(true); var h = b.hal = Spawn("ajeo9", "할아버지"); if (!h) { bel = null; yield break; } Enlist(h); h.big = true; h.Put(BelBal, 270, true); h.gameObject.SetActive(false);
         IEnumerator Yeo(float a, float c, float sec) { for (float t = 0; t < sec && mun; t += Time.deltaTime) { float u = 1 - Mathf.Pow(1 - t / sec, 3); gy.localRotation = Quaternion.Euler(0, Mathf.Lerp(a, c, u), 0); deung.intensity = Mathf.InverseLerp(0, 70, Mathf.Lerp(a, c, u)) * 1.5f; yield return null; } if (mun) gy.localRotation = Quaternion.Euler(0, c, 0); }
         yield return new WaitForSeconds(b.dwi); if (!Is()) goto kkeut; mun.gameObject.SetActive(true); h.gameObject.SetActive(true); Sfx.Play(h.ear, "tagak", .8f, .7f); b.dan = 1; StartCoroutine(Yeo(0, 104, .34f)); Sfx.Play(h.ear, "creak", .5f, .8f); yield return null; if (!Is()) goto kkeut; h.GoGil(0, 1.5f, new Vector3(-8.3f, .18f, -3.5f), BelSeo); DnMalhae(h, BelMal(b, "벨튀 문", 1)); h.Face(5);
         // 이 동안 보이는 애는 걸림. 문이 열리자마자는 봐줌
@@ -74,7 +74,7 @@ public partial class Iyagi
     // 걸린 애. 왼쪽 단추를 누르고 있으면 팔을 듦. 오래 들면 팔이 떨리다가 툭 떨어짐. 할아버지가 딴 애를 볼 때 몰래 내리고 쉬어야 함
     IEnumerator BelBeol(BelPan b)
     {
-        bool Is() => dong && bel == b && scene == "Dan" && me; dnGo = true; if (Jikjeop) DnBom(false); DnSonbiugi(); if (JulTta) JulNoha(); else JulHaesan(); Lock(); me.folk.speed = 0; if (me.jit) me.jit.Play("움찔"); NamEol(3, 1.2f); yield return new WaitForSeconds(.5f); if (Is()) { me.Look(b.hal); DnMalhae(me, Malssi.Get("나", b.nu == NaB ? "벨튀 내가" : "벨튀 억울", "Dongne")); } yield return new WaitForSeconds(.8f);
+        bool Is() => dong && bel == b && scene == "Danji" && me; dnGo = true; if (Jikjeop) DnBom(false); DnSonbiugi(); if (JulTta) JulNoha(); else JulHaesan(); Lock(); me.folk.speed = 0; if (me.jit) me.jit.Play("움찔"); NamEol(3, 1.2f); yield return new WaitForSeconds(.5f); if (Is()) { me.Look(b.hal); DnMalhae(me, Malssi.Get("나", b.nu == NaB ? "벨튀 내가" : "벨튀 억울", "Dongne")); } yield return new WaitForSeconds(.8f);
         if (!Is()) goto kkeut; int n = b.geol.Count, k = b.geol.ToList().IndexOf(NaB); var at = new Vector3(-9 + (k - (n - 1) * .5f) * .66f, 0, 1.75f); at.y = Gil.Floor(at, .1f); if (at.y < -50) at.y = 0; me.Look((Baeu)null); me.Go(at, 0, true); for (float t = 0; t < 4.5f && Is() && me.Going; t += Time.deltaTime) yield return null; if (!Is()) goto kkeut; if (Ground(me.transform.position - at).magnitude > .3f) me.Put(at, 0); else me.Turn(0); yield return new WaitForSeconds(.3f);
         {
             var e = new Vector3(-8.35f, 1.30f, 5.3f); var m = new Vector3(-9, .88f, 1.2f); boy.cam.shot = new Pose(e, Quaternion.LookRotation(m - e)); boy.cam.shotFov = 34 + n * 2.2f; boy.cam.shooting = true; boy.talk.Hint("왼쪽 단추 꾹", "팔 들기"); me.act.Go(BelNae, 4); Sfx.Play(me.ear, "kung", .2f, 1.5f); bool deul = false; float him = 0, nam_ = 9, bomT = 0, ttuk = 0, mok = 0, s = 0; belPal = false;

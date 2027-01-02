@@ -19,7 +19,7 @@ public partial class Iyagi
         Jeonseon.Gasseo += id => inraDa.Remove(id); Jeonseon.Wasseo += id => { if (inraBo) Jeonseon.Bonae(85, w => w.Write((byte)1), id); };
     }
     // 신은 것이 보이는 때. 놀이를 하거나 어디 앉거나 안에 들어가면 벗은 것으로 침
-    bool InraBoim => inraNa && dong && me && boy && scene is "Dan" or "Sangga" or "Un" or "Nol" && inraNa && !Jikjeop && !JulNa && !TteHaneun && !game && !boy.jigeum && gaS == null && !Pocket.Open && !(Meok.one && Meok.one.Busy);
+    bool InraBoim => inraNa && dong && me && boy && scene is "Danji" or "Sangga" or "Un" && inraNa && !Jikjeop && !JulNa && !TteHaneun && !game && !boy.jigeum && gaS == null && !Pocket.Open && !(Meok.one && Meok.one.Busy);
     bool InraDoe => InraBoim && free && !dnGo && !black && !SimJung && !boy.walk.busy && me.cc && me.cc.enabled;
 
     // ── 매 장 ── 신은 것 보이기랑 발에 붙이기
@@ -30,7 +30,7 @@ public partial class Iyagi
         if (inEar) { float v = inTta && inS != null ? inS.v : 0; inSori = Mathf.Lerp(inSori, inFall > -1.5f && inGong > .05f ? 0 : Mathf.Clamp01(v / 5), 1 - Mathf.Exp(-10 * dt)); inEar.volume = inSori * .9f * (Morae ? .5f : 1); inEar.pitch = .75f + v * .07f; }
         if (!bo) return; if (Pad.Kb != null && !Pad.mute && Pad.Kb.rKey.wasPressedThisFrame && InraDoe) StartCoroutine(InraBeot());
     }
-    bool Morae => scene is "Un" or "Nol";
+    bool Morae => scene == "Un" || scene == "Danji" && me && NolAn(me.transform.position);
     static void Sin_(Baeu b, bool on)
     {
         var s = b.GetComponent<InraBal>(); if (!s) { if (!on) return; s = b.gameObject.AddComponent<InraBal>(); s.b = b; } s.on = on;
@@ -86,9 +86,9 @@ public partial class Iyagi
     // 시험: dongS=inra;dongSi=Dan. 0번은 신고 달리다가 벽이랑 친구한테 박고, 1번은 서서 봄
     IEnumerator InraSiheom()
     {
-        yield return new WaitForSeconds(2); InraSin(); bool na = NaB == 0; if (scene == "Dan") me.Put(Ch.V(na ? -2 : 9, -12.7f), 270); yield return new WaitForSeconds(1); if (!na) { for (float t = 0; t < 40; t += Time.deltaTime) yield return null; yield break; }
+        yield return new WaitForSeconds(2); InraSin(); bool na = NaB == 0; if (scene == "Danji") me.Put(Ch.V(na ? -2 : 9, -12.7f), 270); yield return new WaitForSeconds(1); if (!na) { for (float t = 0; t < 40; t += Time.deltaTime) yield return null; yield break; }
         boy.cam.pitch = 14; IEnumerator Ta(float yaw, float sec, int b) { boy.cam.yaw = yaw; inBot = b; float mx = 0; for (float t = 0; t < sec; t += Time.deltaTime) { IyTest.Keys(UnityEngine.InputSystem.Key.W); mx = Mathf.Max(mx, inS?.v ?? 0); yield return null; } IyTest.Keys(); Note($"인라인 쪽 {yaw} 제일 빠름 {mx:0.0} 자리 {me.transform.position} 탐 {inTta}"); }
-        if (scene != "Dan") { foreach (float y in new[] { 0f, 90, 180, 270, 45, 225, 135, 315 }) yield return Ta(y, 3, 2); inBot = 0; Note("인라인 끝"); yield break; }
+        if (scene != "Danji") { foreach (float y in new[] { 0f, 90, 180, 270, 45, 225, 135, 315 }) yield return Ta(y, 3, 2); inBot = 0; Note("인라인 끝"); yield break; }
         yield return Ta(270, 2.6f, 1); yield return Ta(90, 3.4f, 1); inBot = 3; yield return Ta(90, 1.2f, 3); yield return Ta(200, 1.5f, 1); yield return Ta(20, 2, 1); me.Put(Ch.V(-2, -12.7f), 270); inBot = 0; yield return new WaitForSeconds(1);
         foreach (var n in nam.Values) if (n.b) { for (float t = 0; t < 6; t += Time.deltaTime) { var q = Ground(n.b.transform.position - me.transform.position); if (dnGo) break; boy.cam.yaw = Yaw_(q); inBot = 2; IyTest.Keys(UnityEngine.InputSystem.Key.W); yield return null; } IyTest.Keys(); break; } yield return new WaitForSeconds(2.5f); inBot = 0; yield return InraBeot(); Note("인라인 끝");
     }

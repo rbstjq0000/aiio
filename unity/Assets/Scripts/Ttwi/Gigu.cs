@@ -64,9 +64,10 @@ public static class Gigu
     public static void Tick(float dt) { foreach (var b in baengs) b.Tick(dt); foreach (var g in geunes) g.Tick(dt); }
 
     // 얼음땡 놀이터(Resources/Eol/Nori.prefab). root는 세워 둔 모양
+    public static Vector3 Wonjeom;      // 놀이터가 옮겨 앉은 만큼
     public static void Nori(Transform root)
     {
-        Clear(); var O = root ? root.position : Vector3.zero; Vector3 V(float x, float y, float z) => O + new Vector3(x, y, z);      // 단지랑 이어 붙인 데서는 놀이터가 통째로 옮겨 앉음
+        Clear(); var O = Wonjeom = root ? root.position : Vector3.zero; Vector3 V(float x, float y, float z) => O + new Vector3(x, y, z);      // 단지랑 이어 붙인 데서는 놀이터가 통째로 옮겨 앉음
         // 구름사다리. 끝 사다리는 아래 살 셋뿐이고 위가 트여 있음
         var k = new Sal { o = V(6.125f, 1.72f, -.875f), f = Vector3.forward, n = 10, gap = .35f, half = .35f, r = .0165f }; sals.Add(k); var kw = new Wi { o = V(6.125f, 1.737f, .70f), hx = .33f, hz = 1.575f, az = .35f }; wis.Add(kw);
         foreach (float s in new[] { -1f, 1f }) { byeoks.Add(new Byeok { o = V(6.125f, 0, .70f + s * 1.575f), n = new Vector3(0, 0, s), half = .30f, r = .018f, ys = new[] { .32f, .62f, .92f }, wi = kw, sal = k }); bars.Add(new Bar { a = V(6.125f + s * .35f, 1.72f, -.875f), b = V(6.125f + s * .35f, 1.72f, 2.275f), r = .031f, wi = kw }); }
@@ -77,8 +78,8 @@ public static class Gigu
         // 층층 정글짐. 일곱 칸 두 층, 다섯 칸 두 층, 세 칸 한 층, 꼭대기 한 칸. KkokRule의 Ban, An, Nopi랑 같아야 함
         var c = V(10.4f, 0, 1.6f); Wi was = null; float y0 = 0; foreach (var (half, ys, hole) in new[] { (1.68f, new[] { .05f, .45f, .90f }, 1.20f), (1.20f, new[] { 1.35f, 1.80f }, .72f), (.72f, new[] { 2.25f }, .24f), (.24f, new[] { 2.70f }, 0f) })
         {
-            float t = ys[ys.Length - 1]; was = new Wi { o = c + V(0, t + .017f, 0), hx = half, hz = half, ax = .48f, az = .48f, hole = hole }; wis.Add(was);
-            foreach (var n in new[] { Vector3.forward, Vector3.back, Vector3.right, Vector3.left }) byeoks.Add(new Byeok { o = c + n * half + V(0, y0, 0), n = n, half = half - .10f, r = .0175f, ys = System.Array.ConvertAll(ys, q => q - y0), wi = was }); y0 = t;
+            float t = ys[ys.Length - 1]; was = new Wi { o = c + Vector3.up * (t + .017f), hx = half, hz = half, ax = .48f, az = .48f, hole = hole }; wis.Add(was);
+            foreach (var n in new[] { Vector3.forward, Vector3.back, Vector3.right, Vector3.left }) byeoks.Add(new Byeok { o = c + n * half + Vector3.up * y0, n = n, half = half - .10f, r = .0175f, ys = System.Array.ConvertAll(ys, q => q - y0), wi = was }); y0 = t;
         }
         if (root)
         {
