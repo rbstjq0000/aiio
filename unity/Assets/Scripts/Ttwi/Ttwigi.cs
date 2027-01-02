@@ -17,7 +17,7 @@ public partial class Ttwigi : MonoBehaviour
     // 놀이에서 얹는 것. 다 0이면 뛰기 판이랑 똑같음
     public bool low; const float LowV = 1.35f; float lowK, lowP; Dongjak crawl;      // low는 쪼그려 앉기. 움직이면 숙이고 살금살금
     public bool ice, tired, hold; public float wind, lunge, tap, pant, cover; public Vector3 tapAt, push; public float mud = 1;      // 얼음(그 자세 그대로), 숨차서 질주 안 됨, 덮치기 전에 팔 젖힘, 덮침, 한 손 뻗기, 헐떡임, 손 갈 자리. hold는 못 움직이게, cover는 눈 가리기, push는 몸 날리기
-    [System.NonSerialized] public float wiV = 1, hwi; [System.NonSerialized] public bool dallim; public static System.Func<Ttwigi, Gigu.Wi, bool> maka; public static System.Func<Ttwigi, Vector3, Vector3, Vector3> milchi;      // 기구 위에서 걷는 빠르기 몫, 헛손질하고 휘청(0~1), 늘 뛰기. maka는 거기 못 올라감(자리가 참), milchi는 기구 위에서 서로 막기
+    [System.NonSerialized] public float hwi; [System.NonSerialized] public float? bom; [System.NonSerialized] public Vector2? ppa; /* 떼 놀이 중에는 놀이가 정한 빠르기(걷기, 뛰기) */ public static System.Func<Ttwigi, Gigu.Wi, bool> maka; public static System.Func<Ttwigi, Vector3, Vector3, Vector3> milchi;      // 기구 위에서 떠밀려 휘청(0~1), 그동안 볼 쪽. maka는 거기 못 올라감(자리가 참), milchi는 기구 위에서 서로 막기
     public void Face(Texture f, Texture shut) { block.SetTexture("_FaceMap", f); block.SetTexture("_BlinkMap", shut ? shut : f); }
     public void Around(float far) { ear.spatialBlend = 1; ear.rolloffMode = AudioRolloffMode.Linear; ear.minDistance = 1.2f; ear.maxDistance = far; }      // 멀면 작게, 온 쪽에서 들리게
     public void Put(Vector3 at, float yaw) { if (tam != null) { tam.End(); tam = null; foreach (var l in limb) { l.want = l.w = l.grip = 0; } ieoT = 9; } eoji = hoe = ssol = bibi = chak = 0; cc.enabled = false; transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0)); cc.enabled = true; vel = Vector3.zero; vy = 0; lastY = at.y; lastYaw = yaw; lead = false; Calm(); ice = tired = false; push = Vector3.zero; low = false; wind = lunge = tap = pant = cover = 0; stop = airK = 0; braking = turning = false; }
@@ -82,8 +82,8 @@ public partial class Ttwigi : MonoBehaviour
             m = Pad.Move; var k = Pad.Kb; var g = Pad.Gm; run = k != null && k.shiftKey.isPressed || g != null && g.rightTrigger.isPressed; slow = k != null && k.ctrlKey.isPressed;
             press = k != null && k.spaceKey.wasPressedThisFrame || g != null && g.buttonSouth.wasPressedThisFrame; held = k != null && k.spaceKey.isPressed || g != null && g.buttonSouth.isPressed;
         }
-        if (mijjik > 0) { mijjik = 0; press = held = true; } if (ice) { m = Vector2.zero; press = held = false; vel = Vector3.zero; } if (hold) { m = Vector2.zero; press = held = false; } if (tired) run = false; if (dallim && tam != null) run = true;
-        var f = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward; var dir = f * m.y + Vector3.Cross(Vector3.up, f) * m.x; bool go = m.sqrMagnitude > .04f; var want = dir * (run ? Dash : slow ? Walk : Run) * mud; if (low) want = dir.normalized * (go ? LowV : 0); Eojil(dt, ref want, ref go, ref dir); if (push.sqrMagnitude > .1f) { go = true; want = push; dir = push.normalized; }
+        if (mijjik > 0) { mijjik = 0; press = held = true; } if (ice) { m = Vector2.zero; press = held = false; vel = Vector3.zero; } if (hold) { m = Vector2.zero; press = held = false; } if (tired) run = false;
+        var f = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward; var dir = f * m.y + Vector3.Cross(Vector3.up, f) * m.x; bool go = m.sqrMagnitude > .04f; var want = dir * (ppa is { } pp ? run ? pp.y : slow ? Mathf.Min(Walk, pp.x) : pp.x : run ? Dash : slow ? Walk : Run) * mud; if (low) want = dir.normalized * (go ? LowV : 0); Eojil(dt, ref want, ref go, ref dir); if (push.sqrMagnitude > .1f) { go = true; want = push; dir = push.normalized; }
         float s = vel.magnitude, face = go ? Vector3.Dot(vel, dir.normalized) : 0;
 
         // 놀이터 기구. 붙어 있는 동안은 그쪽이 몸을 옮김
@@ -104,9 +104,9 @@ public partial class Ttwigi : MonoBehaviour
         // 점프. 떨어진 직후에도 되고, 닿기 조금 전에 눌러도 됨. 오래 누르면 높이 뜸
         asked = press ? 0 : asked + dt; offGround = ground ? 0 : offGround + dt;
         if (asked < Early && (ground || offGround < Late && !rising)) { v0 = vy = Mathf.Sqrt(2 * Up * High); asked = 9; ground = false; rising = true; offGround = Late; took = 0; squash.v += 1.6f; foot = Mathf.Repeat(phase, 1) < .5f ? 0 : 1; Puff(6); Sound(.30f, 1.25f); turning = braking = false; }
-        took += dt; if (!ground) { float g = tteoG > 0 ? tteoG : vy > 1.1f ? held || !rising ? Up : Up * 2.4f : vy > -1.1f && held ? Top : Down; vy -= g * dt; if (vy < 0) rising = false; } else vy = -3;
+        took += dt; if (!ground) { float g = vy > 1.1f ? held || !rising ? Up : Up * 2.4f : vy > -1.1f && held ? Top : Down; vy -= g * dt; if (vy < 0) rising = false; } else vy = -3;
         var at = transform.position; cc.Move((vel + Vector3.up * vy) * dt); bool hit = cc.isGrounded && vy <= 0; if (!ground && vy < 0 && Gigu.Any && !ice && Dasi(at.y, gi)) return; if ((cc.collisionFlags & CollisionFlags.Above) != 0 && vy > 0) vy = 0;
-        if (hit && !ground) { tteoG = 0; dasiY = 99; landHit = Mathf.Clamp01(-vy / 6f); landAt = 0; if (-vy > 6.6f) Nopi(gi, -vy); if (tam != null) return; if (landHit > .35f) { Puff((int)(4 + 10 * landHit)); Sound(.25f + .4f * landHit, .85f); squash.v -= 2.2f * landHit; } }
+        if (hit && !ground) { landHit = Mathf.Clamp01(-vy / 6f); landAt = 0; if (-vy > 6.6f) Nopi(gi, -vy); if (tam != null) return; if (landHit > .35f) { Puff((int)(4 + 10 * landHit)); Sound(.25f + .4f * landHit, .85f); squash.v -= 2.2f * landHit; } }
         if (!hit && ground && vy <= 0) vy = 0;      // 턱에서 걸어 내려감
         ground = hit; landAt += dt; var moved = Vector3.ProjectOnPlane(transform.position - at, Vector3.up) / dt; if (moved.magnitude < vel.magnitude * .7f) vel = Vector3.Lerp(vel, moved, 1 - Mathf.Exp(-20 * dt));      // 벽에 막히면 발도 멈춤
 
@@ -179,7 +179,7 @@ public partial class Ttwigi : MonoBehaviour
         if (ground && landAt < .55f) { float n = 1 + landAt * 46; land.At(n, t0); if (foot == 1) { t1.Flip(t0); t0.Set(t1); } Straight(t0, .3f, .55f); p.To(t0, landHit * Mathf.Lerp(.72f, .18f, speed / 2.2f) * (1 - Ease((landAt - .09f) / .30f)) * Ease(landAt / .05f + .3f)); }
 
         lowK = Mathf.MoveTowards(lowK, low && ground ? 1 : 0, dt / .20f); if (lowK > 0) { lowP += speed / (crawl.pace * crawl.time * L) * dt; Jjogeu(t0); crawl.Loop(lowP, t1); Straight(t1, .1f, .35f); t1.hip.y -= .10f; t0.To(t1, Ease(speed / .6f)); p.To(t0, Ease(lowK)); }
-        Oj_(dt); Deot(); EojiPose(dt); tam?.Pose(p, dt); SonPose(p); Body(dt, fwd, kr); Bogi_(dt); Sonbal(dt); Blink();
+        Oj_(dt); Deot(); EojiPose(dt); tam?.Pose(p, dt); Body(dt, fwd, kr); Bogi_(dt); Sonbal(dt); Blink();
     }
 
     // 가만히 서기. 발은 조금만 벌리고 팔은 툭 늘어뜨리고, 가끔 짝다리를 바꿈

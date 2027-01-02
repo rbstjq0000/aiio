@@ -221,7 +221,7 @@ public class Jeonhwa : Ch
     // ── 친구가 받은 다음 ──
     public static readonly (string n, string sc, string sp, string pl)[][] Play_ = {
         new[] { ("딱지치기", "Super", "딱지", "샛별 슈퍼 앞"), ("팽이 싸움", "Mun", "팽이", "새싹문구 앞"), ("모래 뺏기", "Nol", "모래", "은하 놀이터"), ("요요", "Nol", "요요", "은하 놀이터"), ("승부차기", "Nol", "승부차기", "은하 놀이터"), ("알까기", "Super", "알까기", "샛별 슈퍼 앞"), ("미니카 경주", "Mun", "미니카", "새싹문구 앞") },
-        new[] { ("긴 줄넘기", "Nol", "줄넘기", "은하 놀이터"), ("얼음땡", "Nol", "얼음땡", "은하 놀이터"), ("수건돌리기", "Nol", "수건", "은하 놀이터"), ("끝말잇기", "Nol", "끝말", "은하 놀이터"), ("무궁화 꽃", "Nol", "무궁화", "은하 놀이터") },
+        new[] { ("긴 줄넘기", "Nol", "줄넘기", "은하 놀이터"), ("얼음땡", "Nol", "얼음땡", "은하 놀이터"), ("끝말잇기", "Nol", "끝말", "은하 놀이터"), ("무궁화 꽃", "Nol", "무궁화", "은하 놀이터") },
         new[] { ("말뚝박기", "Nol", "말뚝박기", "은하 놀이터"), ("닭싸움", "Nol", "닭싸움", "은하 놀이터"), ("경찰과 도둑", "Nol", "경찰", "은하 놀이터"), ("물총 싸움", "Nol", "물총", "은하 놀이터"), ("오징어 놀이", "Nol", "오징어", "은하 놀이터"), ("피구", "Nol", "피구", "은하 놀이터") } };
     public static int[] Three(int f) { var l = new List<int>(); for (int i = 0; i < Play_[f].Length; i++) l.Add(i); for (int i = l.Count - 1; i > 0; i--) { int j = UnityEngine.Random.Range(0, i + 1); (l[i], l[j]) = (l[j], l[i]); } return l.GetRange(0, 3).ToArray(); }
     static string F_(int f, string a, string b, string c) => f == 0 ? a : f == 1 ? b : c;

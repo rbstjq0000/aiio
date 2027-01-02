@@ -13,7 +13,7 @@ public partial class EolPan
 {
     public static string nori = "", goteo = "상가", jangmyeon = "Nol"; public static bool geori, igim; public static int deungsu;      // nori는 "", "술래잡기", "경도". geori는 얼음땡을 점수랑 2분 그대로 이야기 틀에서
     public static void NoriKkeum() { nori = ""; goteo = "상가"; jangmyeon = "Nol"; geori = false; if (Iyagi.one && Iyagi.one.ui != null) Iyagi.one.ui.high = 0; }
-    static bool Jab => nori != "" && !Kk; static bool Gd => nori == "경도"; static bool Dora => Jab || geori || Kk;
+    static bool Jab => nori != ""; static bool Gd => nori == "경도"; static bool Dora => Jab || geori;
     // 만지면서 맞출 숫자
     const float SulT = 90, GyT = 100, Kan = 1.05f, Tal = 2.2f;      // 술래잡기 초, 경찰과 도둑 초, 감옥 반쪽, 풀려나서 안 잡히는 초
     static float JLen => Gd ? GyT : SulT; float Joim => Jab ? (Gd ? -.20f : .40f) + Mathf.InverseLerp(JLen - 30, JLen, heat) * .45f : 0;      // 끝 30초는 술래가 더 빨라짐
@@ -33,7 +33,7 @@ public partial class EolPan
     static float Chai(Kid a, Kid b) => Mathf.Abs(a.t.transform.position.y - b.t.transform.position.y);
 
     // ── 판 짜기 ──
-    public static void SiMap() { if (siM != "") { goteo = siM; jangmyeon = "Nol"; } } void JSet() { int i = System.Array.FindIndex(EolMap.All, m => m.name == goteo); place = i < 0 ? 0 : i; if (!Jab && !Kk) return; lv = fair ? .5f : Boot.Test ? .35f : PlayerPrefs.GetFloat(nori + "세기", .30f); fixed_ = true; }
+    public static void SiMap() { if (siM != "") { goteo = siM; jangmyeon = "Nol"; } } void JSet() { int i = System.Array.FindIndex(EolMap.All, m => m.name == goteo); place = i < 0 ? 0 : i; if (!Jab) return; lv = fair ? .5f : Boot.Test ? .35f : PlayerPrefs.GetFloat(nori + "세기", .30f); fixed_ = true; }
     IEnumerator JSijak()
     {
         if (siK > 0) { Real.Cap(siK); Application.targetFrameRate = -1; } tries++; score = 0; heat = t = 0; kk = null; igim = false; deungsu = 0; neD = null; Iyagi.one.ui.high = 150; foreach (var k in All) k.j.Biugi(); fc.enabled = true; if (Gd) { gam = Gam(M); Gamok(); } Rps(); counted = -1; yield return null; fc.Jump(); yield return null; yield return Iyagi.one.ui.Dark(false, .4f);

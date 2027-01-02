@@ -36,7 +36,7 @@ public partial class Iyagi
         var e = new int[4]; bool igim = N("이김") > 0, bigim = N("비김") > 0; int deung = (int)N("등수");
         if (x.jong == 2) { e[0] = bigim ? 2 : igim ? 3 : 1; e[foe] = bigim ? 2 : igim ? 1 : 3; var l = new List<int>(); for (int i = 1; i < 4; i++) if (i != foe) l.Add(i); bool q = Random.value < .5f; e[l[0]] = q ? 3 : 1; e[l[1]] = q ? 1 : 3; }
 #if EOL
-        else if (x.cls is "EolSul" or "Kkok" && EolPan.neD != null) for (int i = 0; i < 4; i++) e[i] = 3 - EolPan.neD[i];      // 놀이 끝에 뜬 등수 그대로
+        else if (x.cls == "EolSul" && EolPan.neD != null) for (int i = 0; i < 4; i++) e[i] = 3 - EolPan.neD[i];      // 놀이 끝에 뜬 등수 그대로
 #endif
         else if (deung > 0) { int[] j = { 3, 2, 1, 0 }; int my = Mathf.Clamp(deung, 1, 4) - 1; e[0] = j[my]; var l = new List<int>(); for (int i = 0; i < 4; i++) if (i != my) l.Add(j[i]); for (int i = 1; i < 4; i++) { int k = Random.Range(0, l.Count); e[i] = l[k]; l.RemoveAt(k); } }
         else { int u = bigim ? 2 : igim ? 3 : 1, t = bigim ? 2 : igim ? 1 : 3; e[0] = e[2] = u; e[1] = e[3] = t; }

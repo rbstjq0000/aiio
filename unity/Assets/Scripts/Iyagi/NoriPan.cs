@@ -18,7 +18,7 @@ public partial class Iyagi
         {
             if (noriDa != null) return noriDa; noriDa = new List<Nori1>(); void N(string jang, string sc, int jong, string cls, string img, string name, bool pati = true, string ka = "") => noriDa.Add(new Nori1 { jang = jang, sc = sc, jong = jong, cls = cls, img = img, name = name, pati = pati, ka = ka == "" ? cls : ka });
             const string A = "놀이터", C = "교실", D = "문방구랑 상가", F = "오락실", G = "장난감";
-            N(A, "Nol", 4, "EolPan", "eoreum", "얼음땡", false); N(A, "Nol", 4, "Mugunghwa", "mugung", "무궁화 꽃이 피었습니다"); N(A, "Nol", 4, "Gyeong", "gyeong", "경찰과 도둑"); N(A, "Nol", 4, "Pigu", "pigu", "피구"); N(A, "Nol", 4, "Multong", "multong", "물총 싸움"); N(A, "Nol", 4, "Jiok", "jiok", "지옥탈출"); N(A, "Nol", 4, "Kkok", "jeong", "꼭대기 대장"); N(A, "Maeul", 4, "Gun", "gun", "군대놀이", false); N(A, "Nol", 4, "Malttuk", "malttuk", "말뚝박기"); N(A, "Nol", 4, "Jul", "jul", "긴 줄넘기"); N(A, "Nol", 4, "Ojing", "ojing", "오징어 놀이"); N(A, "Nol", 4, "Kkeut", "kkeut", "세 글자 끝말잇기");
+            N(A, "Nol", 4, "EolPan", "eoreum", "얼음땡", false); N(A, "Nol", 4, "Mugunghwa", "mugung", "무궁화 꽃이 피었습니다"); N(A, "Nol", 4, "Gyeong", "gyeong", "경찰과 도둑"); N(A, "Nol", 4, "Pigu", "pigu", "피구"); N(A, "Nol", 4, "Multong", "multong", "물총 싸움"); N(A, "Nol", 4, "Jiok", "jiok", "지옥탈출"); N(A, "Maeul", 4, "Gun", "gun", "군대놀이", false); N(A, "Nol", 4, "Malttuk", "malttuk", "말뚝박기"); N(A, "Nol", 4, "Jul", "jul", "긴 줄넘기"); N(A, "Nol", 4, "Ojing", "ojing", "오징어 놀이"); N(A, "Nol", 4, "Kkeut", "kkeut", "세 글자 끝말잇기");
             N(A, "Nol", 4, "Dak", "dak", "닭싸움"); N(A, "Nol", 2, "Cha", "cha", "승부차기"); N(A, "Nol", 4, "Myeong", "myeong", "명장면 따라 하기"); N(A, "Nol", 2, "Bi", "bi", "종이비행기"); N(A, "Nol", 2, "Yoyo", "yoyo", "요요"); N(A, "Nol", 2, "Morae", "morae", "모래 뺏기");
             N(C, "Gyo", 2, "Hak", "hak", "학종이 따먹기"); N(C, "Gyo", 2, "Jiu", "jiu", "지우개 따먹기"); N(C, "Gyo", 2, "Gong", "gonggi", "공기놀이"); N(C, "Gyo", 2, "Kkeun", "kkeun", "끈끈이 손"); N(C, "Gyo", 2, "Kadeu", "kadeu", "카드 대결"); N(C, "Gyo", 2, "Omok", "omok", "공책 오목"); N(C, "Gyo", 2, "Chuk", "chuk", "손가락 축구"); N(C, "Gyo", 2, "Ssal", "ssal", "쌀보리"); N(C, "Gyo", 2, "Milchi", "milchi", "손바닥 밀치기"); N(C, "Gyo", 2, "Uteum", "uteum", "웃음 참기"); N(C, "Gyo", 1, "Gongchaek", "gongchaek", "공책 RPG", false);
             N(D, "Super", 2, "Ddak", "ddak", "딱지치기", true, "딱지"); N(D, "Mun", 2, "Gomu", "gomu", "고무 딱지", true, "고무 딱지"); N(D, "Mun", 2, "Paeng", "paeng", "팽이 싸움"); N(D, "Mun", 2, "Mini", "mini", "미니카 경주"); N(D, "Super", 2, "Alkka", "alkka", "알까기"); N(D, "Mun", 2, "Dalgo", "dalgona", "달고나 떼기"); N(D, "Mun", 1, "Muk", "muk", "묵찌빠 기계", false); N(D, "Mun", 1, "Ppop", "ppop", "뽑기 기계", false, "뽑기"); N(D, "Super", 1, "Dolju", "dolju", "주먹 기계", false); N(D, "Super", 4, "EolSul", "eolsul", "술래잡기"); N(D, "Super", 4, "EolGyeong", "eolgyeong", "경찰과 도둑"); N(D, "Super", 4, "EolGeori", "eolgeori", "얼음땡", false);
@@ -37,6 +37,12 @@ public partial class Iyagi
         }
     }
 
+    static void Nolteo_()      // 놀이터 얼음땡도 점수랑 2분 그대로
+    {
+#if EOL
+        EolPan.goteo = "놀이터"; EolPan.jangmyeon = "Nol";
+#endif
+    }
     static void Geori_()
     {
 #if EOL
@@ -79,16 +85,8 @@ public partial class Iyagi
 #endif
         }
         else if (x.mul >= 0) { global::Jangnan.only = x.mul; yield return JangN(); global::Jangnan.only = -1; }
-        else if (x.cls == "EolPan") { yield return Eol_("놀이터"); Set("이김", N("덕배술래")); }
+        else if (x.cls == "EolPan") { Nolteo_(); yield return Japgi_(""); }
         else if (x.cls is "EolSul" or "EolGyeong" or "EolGeori") { Geori_(); yield return Japgi_(x.cls == "EolSul" ? "술래잡기" : x.cls == "EolGyeong" ? "경도" : ""); if (x.cls == "EolGyeong") Set("등수", 0); }
-        else if (x.cls == "Kkok")
-        {
-#if EOL
-            EolPan.goteo = "놀이터"; EolPan.jangmyeon = "Nol"; yield return Japgi_("정글짐");
-#else
-            yield break;
-#endif
-        }
         else if (x.cls == "Ddak") { yield return Go("Super", -2.6f, 3.7f, 150); if (foe != "" && foe != "덕배") Come(new[] { foe, "-1.4", "3.4", "210" }); yield return Ddakji(foe == "" ? "덕배" : foe); }
         else if (x.cls == "Gomu") { yield return Go("Mun", 0, 2, 180); var d = Nol<Ddak>(q => q.rubber); if (d) { int a = Random.Range(0, 4), b = (a + Random.Range(1, 4)) % 4; int P(int i) => i < 2 ? i + 6 : i + 7; int hu = Random.Range(0, 7); Card C(int i, int h) => new Card(P(i % 4), 0) { hue = h % 7 }; d.mine_ = C(a, hu); d.his_ = C(b, hu + 1); /* 석 장씩. 여섯 장이 모양이나 빛깔이 다 다르게 */ d.mineD = new[] { C(a, hu), C(a + 1, hu + 2), C(a + 2, hu + 4) }; d.hisD = new[] { C(b, hu + 1), C(b + 1, hu + 3), C(b + 2, hu + 5) }; } yield return Nol_(d, foe == "" ? "덕배" : foe); }
         else if (x.cls == "Jiu") yield return JiuN(foe); else if (x.cls == "Ppop") yield return PpopN(); else if (x.cls == "Deung") yield return DeungN();

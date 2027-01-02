@@ -75,7 +75,7 @@ public static class Gigu
         var top = new Bar { a = V(-1.225f, 2.45f, 4.725f), b = V(2.275f, 2.45f, 4.725f), r = .036f }; bars.Add(top); for (int i = 0; i < 4; i++) bongs.Add(new Bong { at = V(-.525f + .7f * i, 0, 4.725f), top = 2.45f, r = i is 1 or 2 ? .027f : .019f, bar = top });
         // 철봉 셋
         foreach (var (h, z) in new[] { (1.62f, -1.4f), (1.28f, -2.8f), (.96f, -4.2f) }) bars.Add(new Bar { a = V(-7, h, z), b = V(-7, h, z - 1.4f), r = .0165f });
-        // 층층 정글짐. 일곱 칸 두 층, 다섯 칸 두 층, 세 칸 한 층, 꼭대기 한 칸. KkokRule의 Ban, An, Nopi랑 같아야 함
+        // 층층 정글짐. 일곱 칸 두 층, 다섯 칸 두 층, 세 칸 한 층, 꼭대기 한 칸. 바깥 반 폭 1.66, 1.18, .70, .22에 발 디디는 높이 .917, 1.817, 2.267, 2.717
         var c = V(10.4f, 0, 1.6f); Wi was = null; float y0 = 0; foreach (var (half, ys, hole) in new[] { (1.68f, new[] { .05f, .45f, .90f }, 1.20f), (1.20f, new[] { 1.35f, 1.80f }, .72f), (.72f, new[] { 2.25f }, .24f), (.24f, new[] { 2.70f }, 0f) })
         {
             float t = ys[ys.Length - 1]; was = new Wi { o = c + Vector3.up * (t + .017f), hx = half, hz = half, ax = .48f, az = .48f, hole = hole }; wis.Add(was);

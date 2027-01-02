@@ -34,7 +34,7 @@ public partial class Iyagi
     }
     IEnumerator Millida(Vector3 d, float far) { for (float t = 0; t < .26f && me && me.cc && me.cc.enabled && !dnGo; t += Time.deltaTime) { float u = 1 - t / .26f; me.cc.Move(d * far * 2 * u / .26f * Time.deltaTime); yield return null; } }
 
-    Baeu NamApae(float r) { Baeu q = null; var p = me.transform.position; foreach (var n in nam.Values) { if (!n.b || GuHana(n.id)) continue; var d = Ground(n.b.transform.position - p); float far = d.magnitude * (1 + Vector3.Angle(d, me.transform.forward) / 260); if (far < r) { r = far; q = n.b; } } return q; }
+    Baeu NamApae(float r) { Baeu q = null; var p = me.transform.position; foreach (var n in nam.Values) { if (!n.b || GuHana(n.id) || Mathf.Abs(n.b.transform.position.y - p.y) > .9f) continue; var d = Ground(n.b.transform.position - p); float far = d.magnitude * (1 + Vector3.Angle(d, me.transform.forward) / 260); if (far < r) { r = far; q = n.b; } } return q; }
     // 옆에 사람이 있으면 true
     bool NamJitF(float dt)
     {

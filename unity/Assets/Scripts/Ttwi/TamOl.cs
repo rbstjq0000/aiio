@@ -23,23 +23,17 @@ public partial class Ttwigi
             new[] { 0, -.10f, -.72f, -8, -6, -8, -16, 12, 30, 12, 30, 0 }, new[] { .20f, -.17f, -.75f, 4, 6, 4, -14, -16, 62, -8, 70, 0 }, new[] { .46f, -.20f, -.36f, 18, 20, 18, -8, 62, 88, 14, 40, 5 },
             new[] { .70f, -.13f, .03f, 44, 52, 54, 12, -22, 22, -30, 34, 0 }, new[] { .92f, -.05f, .20f, 50, 58, 60, 14, 70, 110, -26, 40, -8 }, new[] { 1.14f, .06f, .24f, 46, 54, 56, 12, 96, 130, 60, 100, 4 }, new[] { 1.40f, .14f, .36f, 22, 26, 28, 8, 60, 100, 60, 100, 0 });
         public static float When(float v) => Y.When(2, v);
-        public Vector3 g, n; public float rad = .02f, from; public Gigu.Wi w; public bool back; public Gigu.Byeok by; public Gigu.Bar bar; float u, yaw, kkaji = -1, apt, ppa; float[] v; readonly bool[] put = new bool[2], hop = new bool[2]; Vector3 d; bool shoved;
+        public Vector3 g, n; public float rad = .02f, from; public Gigu.Wi w; public bool back; public Gigu.Byeok by; public Gigu.Bar bar; float u, yaw; float[] v; readonly bool[] put = new bool[2], hop = new bool[2]; Vector3 d; bool shoved;
 
         public override void Begin()
         {
             d = Vector3.Cross(Up1, n); u = back ? Y.End : from; yaw = T.eulerAngles.y; for (int i = 0; i < 2; i++) { var h = H(i); h.rad = rad; h.pole = Vector3.zero; h.speed = 9; F(i).speed = 8; if (!back) { h.bar = d; if (h.w < .5f || (h.at - Hold(i)).magnitude > .12f) h.Go(Hold(i), .16f, Vector3.zero); put[i] = false; } else put[i] = true; } if (!back && from < .2f) Sfx.Play(t.Ear, "hwik", .12f, .9f);
         }
-        // 손 한 번에 반씩. 무릎 하나 걸친 데서 한 번 쉼. 미끄러지면 그 앞으로
-        bool Jip(In i, float dt)
-        {
-            if (kkaji < 0) { kkaji = apt = u; ppa = 0; } if (t.sonMi > 0) { t.sonQ = 0; u = Mathf.MoveTowards(u, kkaji = apt, dt * 2.4f); } else if (u >= kkaji - .002f) { u = kkaji; if (kkaji >= Y.End) return true; if (t.sonQ > 0) { t.sonQ--; apt = kkaji; kkaji = kkaji < 1 ? 1.04f : Y.End; ppa = (kkaji - apt) / t.sonD; } else if (i.press || i.down) { t.Naeri(-n * .9f + Up1 * .8f); t.japT = .4f; return false; } } u = Mathf.MoveTowards(u, kkaji, dt * ppa); return true;
-        }
-        public string Mal => $"u {u:0.000} 까지 {kkaji:0.00} 앞 {apt:0.00} 빠 {ppa:0.0} 뒤 {back}";
         Vector3 Hold(int i) => g + d * (Sd(i) * .145f); Vector3 Foot(int i) => w.Snap(g + n * .17f + d * (Sd(i) * .15f), out _);
 
         public override void Tick(In i, float dt)
         {
-            if (t.son && !back) { if (!Jip(i, dt)) return; } else u += dt * (i.run ? 1.55f : 1.18f) * (back ? -1 : 1); v = Y.At(u); yaw = Mathf.MoveTowardsAngle(yaw, Flat(n), dt * 520); Hips(g + n * v[1] + Up1 * v[2], Quaternion.Euler(0, yaw, 0)); t.vel = Vector3.zero;
+            u += dt * (i.run ? 1.55f : 1.18f) * (back ? -1 : 1); v = Y.At(u); yaw = Mathf.MoveTowardsAngle(yaw, Flat(n), dt * 520); Hips(g + n * v[1] + Up1 * v[2], Quaternion.Euler(0, yaw, 0)); t.vel = Vector3.zero;
             if (!shoved && !back && u > .30f) { shoved = true; Tong(4, .16f); }
             for (int k = 0; k < 2; k++)
             {
@@ -71,13 +65,13 @@ public partial class Ttwigi
 
         public override void Tick(In i, float dt)
         {
-            if (sitting) { Sit(i, dt); return; } bool go = i.dir.sqrMagnitude > .1f; float sp = (i.run ? 2.0f : 1.15f) * t.wiV; v = Vector3.MoveTowards(v, go ? i.dir.normalized * sp : Vector3.zero, dt * 6.5f); if (t.push.sqrMagnitude > .1f) { v = t.push; yaw = Mathf.MoveTowardsAngle(yaw, Flat(t.push), dt * 900); go = false; } else if (milchi != null) v = milchi(t, pos, v); if (t.japS >= 0) { var j = t.japAt - pos; j.y = 0; yaw = Mathf.MoveTowardsAngle(yaw, Flat(j), dt * 560); var q = t.japAt - j.normalized * .22f; q.y = pos.y; v = Vector3.ClampMagnitude((q - pos) * 7, 1.3f); } if (go) yaw = Mathf.MoveTowardsAngle(yaw, Flat(i.dir), dt * 330);
+            if (sitting) { Sit(i, dt); return; } bool go = i.dir.sqrMagnitude > .1f; float sp = i.run ? 2.0f : 1.15f; v = Vector3.MoveTowards(v, go ? i.dir.normalized * sp : Vector3.zero, dt * 6.5f); if (milchi != null) v = milchi(t, pos, v); if (t.bom is { } bo) yaw = Mathf.MoveTowardsAngle(yaw, bo, dt * 900); else if (go) yaw = Mathf.MoveTowardsAngle(yaw, Flat(i.dir), dt * 330);
             var was = pos; pos += v * dt; var free = pos; Keep(); float over = (new Vector3(free.x - pos.x, 0, free.z - pos.z)).magnitude; push = over > .0005f && go ? push + dt : 0; edge = Mathf.MoveTowards(edge, push > .04f ? 1 : 0, dt * (push > 0 ? 4 : 2.2f)); if (t.hwi > 0) edge = Mathf.Max(edge, t.hwi); if (over > .0005f) v = Vector3.Lerp(v, (pos - was) / dt, .5f);
             float far = w.Edge(pos, out var e, out var n);
             if (i.press) { var d = go ? i.dir.normalized : Vector3.zero; t.Naeri(go ? d * (i.run ? 3.3f : 2.5f) + Up1 * 2.5f : Up1 * 2.9f + v); t.japT = .45f; return; }
             if (i.downP && age > .1f) { if (far < .36f && go && Vector3.Dot(i.dir, n) < -.2f) { Down(e, n); return; } if (!go) { SitAt(); return; } }
             // 더 높은 단에 막히면 그 벽을 탐
-            if (go && !t.son && w.hole > 0 && over > .0005f && push > .10f && far > .2f) { foreach (var b in Gigu.byeoks) if (b.wi != w && Mathf.Abs(b.o.y - w.o.y) < .06f && Vector3.Dot(b.n, i.dir.normalized) < -.6f && Vector3.Dot(pos - b.o, b.n) > 0 && Vector3.Dot(pos - b.o, b.n) < .4f && Mathf.Abs(Vector3.Dot(pos - b.o, b.R)) < b.half + .2f) { t.Ta(new TamByeok { y = b }); return; } }
+            if (go && w.hole > 0 && over > .0005f && push > .10f && far > .2f) { foreach (var b in Gigu.byeoks) if (b.wi != w && Mathf.Abs(b.o.y - w.o.y) < .06f && Vector3.Dot(b.n, i.dir.normalized) < -.6f && Vector3.Dot(pos - b.o, b.n) > 0 && Vector3.Dot(pos - b.o, b.n) < .4f && Mathf.Abs(Vector3.Dot(pos - b.o, b.R)) < b.half + .2f) { t.Ta(new TamByeok { y = b }); return; } }
             // 발. 더 뒤처진 발부터 다음 줄로
             var f0 = F(0); var f1 = F(1); if (!f0.Busy && !f1.Busy) { float s = v.magnitude; int k = -1; float most = s > .2f ? .13f : .07f; for (int j = 0; j < 2; j++) { var a = Want(j, s > .2f ? .24f : 0); float d = (a - F(j).at).magnitude; if (d > most) { most = d; k = j; } } if (k >= 0) { var a = Want(k, s > .2f ? .24f : 0); F(k).Go(a, Mathf.Lerp(.30f, .19f, s / 2), Up1 * Mathf.Lerp(.05f, .10f, s)); foot = k; Tong(6 + k * 2, .07f); rol.v += (k == 0 ? -1 : 1) * 34; } }
             for (int j = 0; j < 2; j++) F(j).foot = Quaternion.Slerp(F(j).foot, Quaternion.Euler(F(j).Busy ? 14 : 0, yaw + 13 * Sd(j), 0), 1 - Mathf.Exp(-14 * dt));
@@ -115,7 +109,7 @@ public partial class Ttwigi
     // ── 옆면 타기 ── 발 하나를 다음 살에 올리고, 손으로 당기며 일어서고, 남은 발이 따라옴. W S로 오르내리고 A D로 옆으로
     public class TamByeok : Tam
     {
-        public Gigu.Byeok y; public int k = -1; float u, x, sway; int lead; float[] fs; readonly float[] lx = new float[4], lt = { 1, 1, 1, 1 }, l0 = new float[4]; Spr tw; bool rest; float up, kkaji, apt, ppa, sT; readonly bool[] jj = new bool[2];
+        public Gigu.Byeok y; public int k = -1; float u, x, sway; int lead; float[] fs; readonly float[] lx = new float[4], lt = { 1, 1, 1, 1 }, l0 = new float[4]; Spr tw; bool rest; float up;
         public const float Stand = .43f; public static float[] Feet(Gigu.Byeok y) => System.Array.FindAll(y.ys, q => q > .2f && q < y.Top - .2f); public static float TopHip(Gigu.Byeok y) { var f = Feet(y); return y.o.y + (f.Length > 0 ? f[f.Length - 1] + Stand : .47f); }
         float FY(int n) => n < 0 ? 0 : fs[n]; float HY(int n) => n < 0 ? .47f : fs[n] + Stand; float Grab(int n) { float r = y.ys[0]; foreach (float q in y.ys) if (q <= HY(n) + .72f) r = q; return r; }
         Vector3 P(float a, float h, float outd) => y.o + y.R * a + y.up * h + y.n * outd; public override Vector3 Nun => P(x, Mathf.Lerp(HY(k), HY(Mathf.Min(k + 1, fs.Length - 1)), Ease(u)) - .47f, .2f);
@@ -130,30 +124,20 @@ public partial class Ttwigi
             int nk = Mathf.Min(k + 1, fs.Length - 1); for (int i = 0; i < 2; i++)
             {
                 float a = i == lead ? .06f : .58f, b = i == lead ? .40f : .92f, h = Mathf.Lerp(FY(k), FY(nk), Win(u, a, b)), o = Arc(u, a, b), g = k < 0 ? (1 - Win(u, a, b)) * .20f : 0, sx = Mathf.Lerp(l0[2 + i], lx[2 + i], Ease(lt[2 + i])); var at = P(sx, h + .05f * o, g + .11f * o + .05f * Mathf.Sin(lt[2 + i] * Mathf.PI)); var f = F(i); f.toe = true; f.foot = Look(-y.n) * Quaternion.Euler(-6 + 26 * o, 10 * Sd(i), 0); f.pole = -y.n + y.R * (Sd(i) * Mathf.Lerp(.5f, 1.5f, o)) + Up1 * .4f; f.Set(at);
-                float ga = Grab(k), gb = Grab(nk); bool late = gb > HY(k) + .66f; int hn = i == lead ? 1 : 0; a = hn == 0 ? (late ? .66f : 0) : (late ? .82f : .42f); b = a + (hn == 0 ? .26f : .22f); if (b > 1) b = 1; o = ga == gb ? 0 : Arc(u, a, b); h = Mathf.Lerp(ga, gb, Win(u, a, b)); sx = Mathf.Lerp(l0[i], lx[i], Ease(lt[i])); at = P(sx, h, .10f * o + .06f * Mathf.Sin(lt[i] * Mathf.PI)); var q = H(i); if (t.son) { if (!jj[i]) { q.Off(); continue; } q.rad = y.r; q.bar = y.R; q.palm = -y.n; q.lay = 0; q.pole = Vector3.zero; if (gb == ga) { ga = gb - (k < 0 ? .42f : .2f); a = hn == 0 ? 0 : .42f; b = hn == 0 ? .36f : .86f; h = Mathf.Lerp(ga, gb, k < 0 ? Win(u, a, b) : 1); o = k < 0 ? Arc(u, a, b) : 0; at = P(sx, h, .10f * o + .06f * Mathf.Sin(lt[i] * Mathf.PI)); } } q.Set(q.w < .9f && age < .3f ? Vector3.Lerp(q.at, at, .4f) : at, o > .1f);
+                float ga = Grab(k), gb = Grab(nk); bool late = gb > HY(k) + .66f; int hn = i == lead ? 1 : 0; a = hn == 0 ? (late ? .66f : 0) : (late ? .82f : .42f); b = a + (hn == 0 ? .26f : .22f); if (b > 1) b = 1; o = ga == gb ? 0 : Arc(u, a, b); h = Mathf.Lerp(ga, gb, Win(u, a, b)); sx = Mathf.Lerp(l0[i], lx[i], Ease(lt[i])); at = P(sx, h, .10f * o + .06f * Mathf.Sin(lt[i] * Mathf.PI)); var q = H(i); q.Set(q.w < .9f && age < .3f ? Vector3.Lerp(q.at, at, .4f) : at, o > .1f);
             }
         }
         public override void Tick(In i, float dt)
         {
-            float fwd = Vector3.Dot(i.dir, -y.n), sd = Vector3.Dot(i.dir, y.R); if (Mathf.Abs(fwd) < Mathf.Abs(sd) * .8f) fwd = 0; else sd = 0; if (t.son) { if (!Jip(fwd, dt)) return; fwd = 0; } float gap = k + 1 < fs.Length ? fs[k + 1] - FY(k) : .4f, D = Mathf.Lerp(.58f, .92f, gap / .45f) * (i.run ? .64f : 1);
+            float fwd = Vector3.Dot(i.dir, -y.n), sd = Vector3.Dot(i.dir, y.R); if (Mathf.Abs(fwd) < Mathf.Abs(sd) * .8f) fwd = 0; else sd = 0; float gap = k + 1 < fs.Length ? fs[k + 1] - FY(k) : .4f, D = Mathf.Lerp(.58f, .92f, gap / .45f) * (i.run ? .64f : 1);
             if (i.press) { if (y.sal != null && HY(k) > .8f) { t.Ta(new TamGureum { s = y.sal, dn = Vector3.Dot(y.sal.f, -y.n) > 0 ? 1 : -1, fromSadari = true }); return; } t.Naeri(y.n * 1.7f + Up1 * 1.9f); t.japT = .4f; T.rotation = Look(-y.n); return; } if (i.down) { t.Naeri(y.n * .5f, false); t.japT = .4f; return; }
             if (fwd > .3f) { if (k >= fs.Length - 1 && u <= 0) { if (y.wi != null && age > .12f && (maka == null || !maka(t, y.wi))) { var g = P(x, y.Top, 0); t.Ta(new TamOlla { g = g, n = -y.n, w = y.wi, rad = y.r, from = TamOlla.When(HY(k) + y.o.y - g.y) }); return; } } else { if (u <= 0) { Tong(5 + k * 2, .16f); } u += dt / D; if (u >= 1) { u = 0; k++; lead = 1 - lead; } } }
             else if (fwd < -.3f) { if (u > 0) { u -= dt / D; if (u < 0) u = 0; } else if (k >= 0) { k--; lead = 1 - lead; u = .999f; Tong(4 + k * 2, .12f); } else if (age > .3f) { var a = P(x, 0, .30f); t.Naeri(y.n * .6f, true); if (y.o.y > .5f) { foreach (var w in Gigu.wis) if (Mathf.Abs(w.o.y - y.o.y) < .06f) { t.Ta(new TamWi { w = w }); break; } } return; } }
-            else if (u > 0 && !t.son) { u = u > .45f ? u + dt / D : u - dt / D; if (u >= 1) { u = 0; k++; lead = 1 - lead; } if (u < 0) u = 0; }
+            else if (u > 0) { u = u > .45f ? u + dt / D : u - dt / D; if (u >= 1) { u = 0; k++; lead = 1 - lead; } if (u < 0) u = 0; }
             // 옆으로
-            if ((u <= 0 || t.son && u >= kkaji - .001f) && Mathf.Abs(sd) > .3f) { x += Mathf.Sign(sd) * dt * (i.run ? .85f : .55f); if (Mathf.Abs(x) > y.half) { float s = Mathf.Sign(x); x = y.half * s; foreach (var b in Gigu.byeoks) if (b != y && b.wi == y.wi && y.sal == null && Vector3.Dot(b.n, y.R * s) > .9f) { var c = P(y.half * s, 0, 0); int kk = k; t.Ieo(.4f); t.Ta(new TamByeok { y = b, k = kk }); if (t.tam is TamByeok m) { m.x = Mathf.Clamp(Vector3.Dot(c - b.o, b.R), -b.half, b.half); if (t.son) { m.u = u; m.kkaji = kkaji; m.apt = apt; m.lead = lead; jj.CopyTo(m.jj, 0); } } return; } } }
-            bool busy = false; for (int j = 0; j < 4; j++) { if (lt[j] < 1) { lt[j] = Mathf.Min(1, lt[j] + dt / .20f); busy |= lt[j] < .6f; } } if (!busy && (u <= 0 || t.son && u >= kkaji - .001f)) { int far = -1; float most = .085f; for (int j = 0; j < 4; j++) { float want = x + Mathf.Sign(sd) * (Mathf.Abs(sd) > .3f ? .07f : 0) + Sd(j % 2) * (j < 2 ? .15f : .095f), q = Mathf.Abs(want - lx[j]) * (j < 2 ? 1.05f : 1); if (q > most) { most = q; far = j; } } if (far >= 0) { l0[far] = lx[far]; lx[far] = x + Mathf.Sign(sd) * (Mathf.Abs(sd) > .3f ? .07f : 0) + Sd(far % 2) * (far < 2 ? .15f : .095f); lt[far] = 0; if (far < 2) Tong(6, .10f); } }
+            if (u <= 0 && Mathf.Abs(sd) > .3f) { x += Mathf.Sign(sd) * dt * (i.run ? .85f : .55f); if (Mathf.Abs(x) > y.half) { float s = Mathf.Sign(x); x = y.half * s; foreach (var b in Gigu.byeoks) if (b != y && b.wi == y.wi && y.sal == null && Vector3.Dot(b.n, y.R * s) > .9f) { var c = P(y.half * s, 0, 0); int kk = k; t.Ieo(.4f); t.Ta(new TamByeok { y = b, k = kk }); if (t.tam is TamByeok m) m.x = Mathf.Clamp(Vector3.Dot(c - b.o, b.R), -b.half, b.half); return; } } }
+            bool busy = false; for (int j = 0; j < 4; j++) { if (lt[j] < 1) { lt[j] = Mathf.Min(1, lt[j] + dt / .20f); busy |= lt[j] < .6f; } } if (!busy && u <= 0) { int far = -1; float most = .085f; for (int j = 0; j < 4; j++) { float want = x + Mathf.Sign(sd) * (Mathf.Abs(sd) > .3f ? .07f : 0) + Sd(j % 2) * (j < 2 ? .15f : .095f), q = Mathf.Abs(want - lx[j]) * (j < 2 ? 1.05f : 1); if (q > most) { most = q; far = j; } } if (far >= 0) { l0[far] = lx[far]; lx[far] = x + Mathf.Sign(sd) * (Mathf.Abs(sd) > .3f ? .07f : 0) + Sd(far % 2) * (far < 2 ? .15f : .095f); lt[far] = 0; if (far < 2) Tong(6, .10f); } }
             Limbs(0); int nk = Mathf.Min(k + 1, fs.Length - 1); float s0 = lead == 0 ? 1 : -1; sway = -s0 * .055f * Arc(u, 0, .46f) + s0 * .045f * Arc(u, .46f, 1); float hy = Mathf.Lerp(HY(k), HY(nk), Win(u, .30f, .88f)) - .03f * Arc(u, .05f, .40f), od = .225f - .035f * Arc(u, .25f, .75f); Hips(P(x + sway, hy, od), Look(-y.n)); t.vel = Vector3.zero;
-        }
-        // 손 한 번에 반 칸. 맨 위 살에서는 올라타기로 넘어감. 거기 누가 있으면 못 감. 미끄러지면 그 앞 자리로
-        bool Jip(float fwd, float dt)
-        {
-            if (t.sonMi > 0) { t.sonQ = 0; if (kkaji > apt) { kkaji = apt; jj[t.sonH] = apt > 0 || k >= 0; } u = Mathf.MoveTowards(u, kkaji, dt * 2.2f); return true; } sT = fwd < -.3f ? sT + dt : 0; if (sT > .14f) { t.Naeri(y.n * .9f + Up1 * .3f); t.japT = .4f; return false; } if (u >= kkaji - .002f) u = kkaji; if (u >= kkaji && u < 1 && t.sonQ > 0)
-            {
-                if (k >= fs.Length - 1) { if (y.wi == null || maka != null && maka(t, y.wi)) { t.sonQ = 0; return true; } var g = P(x, y.Top, 0); t.Ta(new TamOlla { g = g, n = -y.n, w = y.wi, rad = y.r, from = TamOlla.When(HY(k) + y.o.y - g.y) }); return false; }
-                t.sonQ--; if (kkaji <= 0) { lead = 1 - t.sonH; } jj[t.sonH] = true; apt = kkaji; kkaji = kkaji <= 0 ? .41f : 1; ppa = (kkaji - apt) / t.sonD;
-            }
-            u = Mathf.MoveTowards(u, kkaji, dt * ppa); if (u >= 1) { u = kkaji = apt = 0; k++; } return true;
         }
         public override void Pose(Jase p, float dt)
         {

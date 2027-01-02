@@ -92,16 +92,20 @@ public partial class Iyagi
         }
         else { boy.cam.aim = aim0; boy.cam.roll = 0; me.tt.Kkeugi(); me.folk.hold = false; var p = me.transform.position; float y = Gil.Floor(p, Here_); if (y > -50) p.y = y; me.transform.position = p; }
     }
+#if EOL
+    bool GiguMi => giguNu && Time.time - giguB < .1f;
+#else
+    bool GiguMi => false;
+#endif
     void NolSon(float dt)
     {
         boy.cam.aim = aim0 + me.tt.Nun - me.transform.position; float e = me.tt.eoji * me.tt.eoji; jukT += dt; boy.cam.roll = Mathf.Lerp(boy.cam.roll, e <= 0 ? 0 : Mathf.Sin(jukT * 3.1f) * 5 * e, 1 - Mathf.Exp(-6 * dt)); if (!free) return;
         string[] k = me.tt.tam switch
         {
-            null => me.tt.Mwo is { } m ? new[] { "Space", m } : new string[0], Ttwigi.TamGureum => new[] { "W", "건너기", "Space", "위로", "Ctrl", "놓기" }, Ttwigi.TamWi w => w.Sitting ? new[] { "Ctrl", "내려가기" } : new[] { "Ctrl", "앉기", "Space", "뛰기" }, Ttwigi.TamKkok => new[] { "W A S D", "내려가기", "Space", "뛰어내리기" }, Ttwigi.TamByeok => new[] { "W S", "오르내리기", "A D", "옆으로", "Space", "뛰어내리기" },
+            null => me.tt.Mwo is { } m ? new[] { "Space", m } : new string[0], Ttwigi.TamGureum => new[] { "W", "건너기", "Space", "위로", "Ctrl", "놓기" }, Ttwigi.TamWi w => w.Sitting ? new[] { "Ctrl", "내려가기" } : GiguMi ? new[] { "F", "밀기", "Ctrl", "앉기", "Space", "뛰기" } : new[] { "Ctrl", "앉기", "Space", "뛰기" }, Ttwigi.TamKkok when GiguMi => new[] { "F", "밀기", "Space", "뛰어내리기" }, Ttwigi.TamKkok => new[] { "W A S D", "내려가기", "Space", "뛰어내리기" }, Ttwigi.TamByeok => new[] { "W S", "오르내리기", "A D", "옆으로", "Space", "뛰어내리기" },
             Ttwigi.TamBar => new[] { "W S", "흔들기", "A D", "옆으로", "Space", "앞으로 뛰기" }, Ttwigi.TamBong => new[] { "W", "오르기", "A D", "돌기", "Ctrl", "미끄러지기" }, Ttwigi.TamMilgi => new[] { "W", "밀기", "Shift", "세게", "Space", "올라타기", "Ctrl", "놓기" }, Ttwigi.TamTagi => new[] { "W", "가운데로", "S", "끝으로", "Space", "뛰어내리기" },
             Ttwigi.TamGeune q => q.Dol ? new[] { "W", "다리 뻗기", "Space", "내리기" } : new[] { "W S", "구르기", "Shift", "서서 타기", "A D", "줄 꼬기", "Space", "뛰어내리기" }, Ttwigi.TamDul => new[] { "W S", "구르기", "Space", "내리기" }, Ttwigi.TamEop => new[] { "W S", "발로 차기", "Space", "내리기" }, Ttwigi.TamDeung => new[] { "W", "세게 밀기", "Ctrl", "그만" }, _ => new string[0]
         };
-        if (KkHaneun) k = KkAn();
         var s = string.Join("|", k); if (s != "") { tipBom.TryGetValue(s, out float seen); tipBom[s] = seen + dt; if (seen > 14) { s = ""; k = new string[0]; } } if (s != tipWas) { tipWas = s; ui.Keys(k); }
     }
     IEnumerator Nolja(Baeu b)
