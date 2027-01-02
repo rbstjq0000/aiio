@@ -19,7 +19,7 @@ public partial class Iyagi
         Jeonseon.Deutgi[60] = (from, r) => { if (Ddak.nam != null && from == Ddak.nam.foe) Ddak.nam.Bada(r); else if (Duel.nam != null && from == Duel.nam.foe) Duel.nam.Bada(r); }; NamPan.bonae = (to, f) => Jeonseon.Bonae(60, f, to);
         void Gam(int id) { namOechim.Remove(id); namJari.Remove(id); if (id == namDae) geolKkeut = true; if (Ddak.nam != null && Ddak.nam.foe == id) Ddak.nam.gatda = true; if (Duel.nam != null && Duel.nam.foe == id) Duel.nam.gatda = true; } Jeonseon.Gasseo += Gam; Jeonseon.Kkeunkim += () => { namOechim.Clear(); namJari.Clear(); geolKkeut = true; if (Ddak.nam != null) Ddak.nam.gatda = true; if (Duel.nam != null) Duel.nam.gatda = true; };
     }
-    static bool NamDoe(Nori1 x) => x != null && x.cls is "Ddak" or "Hak" or "Jiu" or "Omok" or "Alkka" or "Chuk" or "Paeng";      // 사람끼리 되는 놀이
+    static bool NamDoe(Nori1 x) => x != null && x.cls is "Ddak" or "Hak" or "Jiu" or "Omok" or "Alkka" or "Chuk" or "Paeng" or "Gomu";      // 사람끼리 되는 놀이
 
     // ── 내가 외침 ── 누가 붙을 때까지 엄지를 내밀고 있음
     IEnumerator NamOechim(Jari j)
@@ -57,7 +57,7 @@ public partial class Iyagi
         }
         // 건 것은 주머니에서 먼저 나감. 하다 나가면 못 돌려받음
         var na = pan.nae; var ne = geolNe; na.Jumeoni(-1); DnJeojang(); Note($"건 것 나 {na} / 친구 {ne}"); yield return new WaitForSeconds(.7f); pan.Datgi(); int hp = haruPan; if (!b || geolKkeut) { na.Jumeoni(1); DnJeojang(); yield break; } float cy = boy.cam.yaw; var nm = b.GetComponent<NamMom>(); nm.Nolgi(true); dnNolda = true; string who = b.who;
-        bool dk = j.d is Ddak; int sun = (ssi & 1) == (jang ? 0 : 1) ? 0 : 1; if (dk) Ddak.nam = new Ddak.DdakNam { foe = foe, ssi = ssi, geoul = !jang, sun = sun }; else Duel.nam = new NamPan { foe = foe, ssi = ssi, geoul = !jang, sun = sun }; var st = GuStage(j);
+        bool dk = j.d is Ddak { rubber: false }; int sun = (ssi & 1) == (jang ? 0 : 1) ? 0 : 1; if (dk) Ddak.nam = new Ddak.DdakNam { foe = foe, ssi = ssi, geoul = !jang, sun = sun }; else Duel.nam = new NamPan { foe = foe, ssi = ssi, geoul = !jang, sun = sun }; var st = GuStage(j);
         if (!jang) NamBonaeM.bakkum = q => { var p = st.InverseTransformPoint(q.position); p.x = -p.x; if (!dk) p.z = -p.z; else p.x -= 2 * ((Ddak)j.d).SonX(); return new Pose(st.TransformPoint(p), Quaternion.Euler(0, dk ? 2 * st.eulerAngles.y - q.rotation.eulerAngles.y : q.rotation.eulerAngles.y + 180, 0)); };      // 딱지는 좌우로 뒤집고, 나머지는 반 바퀴 돌림
         if (jang) GuSijak(j, foe); yield return dk ? Ddakji(who) : Nol_(j.d, who); GuKkeut(N("이김") > 0 ? 0 : N("비김") > 0 || (dk ? Ddak.nam?.nagam : Duel.nam?.nagam) == true ? -1 : 1); var dn = Ddak.nam; var dp = Duel.nam; if (N("이김") == 0 && (dk ? dn.nagam : dp.nagam)) { Jeonseon.Bonae(60, w => w.Write((byte)9), foe); for (float t = 0; t < 1 && !(dk ? dn.gatda : dp.gatda); t += Time.unscaledDeltaTime) yield return null; } Ddak.nam = null;      // 둘이 같이 그만뒀나 잠깐 봄
         Duel.nam = null; NamBonaeM.bakkum = null; dnNolda = false; bool nagam = N("이김") == 0 && (dk ? dn.nagam : dp.nagam); if (nm) nm.Nolgi(false); bool gat = hp == haruPan, igim = N("이김") > 0 && Jeonseon.Itda && gat, bigim = !igim && (N("비김") > 0 || !Jeonseon.Itda || nagam && (dk ? dn.gatda : dp.gatda));

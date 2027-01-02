@@ -38,7 +38,7 @@ public partial class IyTest
         else if (d is IceBox) { if (inp > 2.5f && Mathf.Repeat(inp, .8f) < .1f) Keys(Key.E); else Keys(); }
         else if (d is Ddak z)
         {
-            if (p == "0깔기") { mv = new Vector2(Mathf.Sin(inp * 4) * 9, Mathf.Cos(inp * 3) * 5); press = inp > 2.0f && Mathf.Repeat(inp, .4f) < .12f; }
+            if (p == "1겨누기" && z.rubber && Duel.nam != null && z.rule != null) Keys(inp > .9f && inp < 1.1f && z.rule.hits % 2 == 0 ? new[] { Key.E } : new Key[0]); if (p == "0깔기") { mv = new Vector2(Mathf.Sin(inp * 4) * 9, Mathf.Cos(inp * 3) * 5); press = inp > 2.0f && Mathf.Repeat(inp, .4f) < .12f; }
             else if (p == "0겨누기" && z.rule != null && z.rule.ground >= 0 && z.seat[0] is Human h) { if (inp < .05f) { slant = Bell() * Mathf.Lerp(.35f, .05f, skill); hold = Mathf.Clamp(1.0f - Mathf.Abs(Bell()) * Mathf.Lerp(.5f, .08f, skill), .15f, 1); pressed = false; } var to = z.rule.Best + errD - h.aim; if (!z.wound) { pressed = false; mv = Vector2.ClampMagnitude(new Vector2(-to.y, to.x) / .0004f * .12f, 40); press = inp > 1.5f && (to.magnitude < .008f || down); } else { press = true; if (z.draw >= .9f) pressed = true; if (pressed) mv = Flick.Hand(hold, slant, Vector2.down); } }
         }
         // 한 자리에서 오래 못 넘어가면 손을 떼고 처음부터. 왜 그랬는지 적어 둠

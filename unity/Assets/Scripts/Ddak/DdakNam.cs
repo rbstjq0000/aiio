@@ -7,10 +7,10 @@ using UnityEngine;
 public partial class Ddak : IGugyeong
 {
     // ── 옆에서 구경하는 사람한테 보일 것 ──
-    public void Gwan(List<GwanJeom> l) { if (!saeng) return; foreach (var q in jang) if (q.Value && q.Value.gameObject.activeSelf) l.Add(Jeom_(q.Value, -1)); foreach (var s in sa) if (s != null && s.t && s.t.gameObject.activeSelf) l.Add(Jeom_(s.t, (sbyte)(s.t.transform.parent == stage ? -1 : s.w))); }
+    public void Gwan(List<GwanJeom> l) { if (rubber) { foreach (var c in card.Values) if (c && c.gameObject.activeSelf) l.Add(Jeom_(c, (sbyte)(c.transform.parent == stage ? -1 : c.transform.parent == me.folk.palm ? 0 : 1))); return; } if (!saeng) return; foreach (var q in jang) if (q.Value && q.Value.gameObject.activeSelf) l.Add(Jeom_(q.Value, -1)); foreach (var s in sa) if (s != null && s.t && s.t.gameObject.activeSelf) l.Add(Jeom_(s.t, (sbyte)(s.t.transform.parent == stage ? -1 : s.w))); }
     static GwanJeom Jeom_(Ttakji t, sbyte son) => new GwanJeom { t = t.transform, son = son, mo = t.Mo, kind = t.card.paper | t.card.stuff << 4 | t.card.flat << 8 | t.card.hue << 12 | (t.card.wet ? 1 << 20 : 0) };
     public GameObject GwanMal(int k) { var t = Ttakji.Make(this, new Card(k & 15, k >> 4 & 15, k >> 8 & 15, (k >> 20 & 1) > 0) { hue = k >> 12 & 15 }, shapes[k & 15], cardMat); t.transform.SetParent(stage, false); return t.gameObject; }
-    public void GwanMat(GameObject g, Vector2 mo) => g.GetComponent<Ttakji>().Mo_(mo); public int GwanSu(int w) => ssu == null ? 0 : ssu.Meok(w); public float GwanBan => 1.35f;
+    public void GwanMat(GameObject g, Vector2 mo) => g.GetComponent<Ttakji>().Mo_(mo); public int GwanSu(int w) => rubber ? rule == null ? 0 : rule.hand[w].Count : ssu == null ? 0 : ssu.Meok(w); public float GwanBan => 1.35f;
 
     public static DdakNam nam;
     public class DdakNam

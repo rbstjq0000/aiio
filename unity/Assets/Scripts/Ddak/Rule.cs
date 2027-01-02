@@ -38,6 +38,12 @@ public class Rule
 
     public Rule(uint seed, IEnumerable<Card> a, IEnumerable<Card> b) { this.seed = seed == 0 ? 1 : seed; foreach (var c in a) { hand[0].Add(all.Count); all.Add(c); } foreach (var c in b) { hand[1].Add(all.Count); all.Add(c); } }
     Rule(uint s) { seed = s; }
+    // 사람끼리 할 때 들어온 쪽이 쓰는 것. 셈은 방장 쪽 자리 그대로 안에서 하고(bon) 밖에는 반 바퀴 돌려서 보여 줌. 돌려서 셈하면 끝자리가 달라져 둘이 어긋남. a는 방장 것
+    Rule bon; public static Rule Dollin(uint seed, IEnumerable<Card> a, IEnumerable<Card> b, int turn) { var n = new Rule(seed, a, b) { turn = turn }; var r = new Rule(1u) { bon = n }; r.all.AddRange(n.all); r.hand[0] = n.hand[1]; r.hand[1] = n.hand[0]; r.Bada(); return r; }
+    void Bada() { turn = 1 - bon.turn; ground = bon.ground; owner = 1 - bon.owner; at = -bon.at; mid = -bon.mid; yaw = bon.yaw + 180; gap = bon.gap; lift = bon.lift; face = bon.face; stomps = bon.stomps; hits = bon.hits; }
+    static void Dol(Track t) { if (t == null) return; var h = Quaternion.Euler(0, 180, 0); for (int i = 0; i < t.p.Count; i++) { t.p[i] = new Vector3(-t.p[i].x, t.p[i].y, -t.p[i].z); t.r[i] = h * t.r[i]; } }
+    // 둘이 같은 판을 보고 있나 견주는 수
+    public int Hap { get { var r = bon ?? this; return r.hits * 131 + r.ground * 17 + r.turn * 7 + r.stomps * 3 + Mathf.RoundToInt((r.at.x + r.at.y * 3) * 2000) + r.hand[0].Count * 5077 + r.hand[1].Count * 9001; } }
     public Rule Copy() { var r = new Rule(seed) { turn = turn, ground = ground, owner = owner, at = at, mid = mid, yaw = yaw, gap = gap, lift = lift, face = face, stomps = stomps, hits = hits }; r.all.AddRange(all); for (int i = 0; i < 2; i++) r.hand[i].AddRange(hand[i]); return r; }
 
     float Rnd() { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return (seed & 0xffffff) / 16777216f; }
@@ -61,12 +67,12 @@ public class Rule
         return x < h && y < h ? f * .60f : f;
     }
 
-    public void Lay(int who, int card) { stomps = 0; ground = card; owner = who; at = mid * .5f + new Vector2(Rnd(-.035f, .035f), Rnd(-.030f, .030f)); mid = at; yaw = Rnd(-28, 28); face = true; gap = Mathf.Min(1.3f, Rnd(.50f, 1) * all[card].Loose); lift = (int)(Rnd() * 3.999f); }
+    public void Lay(int who, int card) { if (bon != null) { bon.Lay(1 - who, card); Bada(); return; } stomps = 0; ground = card; owner = who; at = mid * .5f + new Vector2(Rnd(-.035f, .035f), Rnd(-.030f, .030f)); mid = at; yaw = Rnd(-28, 28); face = true; gap = Mathf.Min(1.3f, Rnd(.50f, 1) * all[card].Loose); lift = (int)(Rnd() * 3.999f); }
 
     // 깔린 내 딱지 밟기. 한 번 깔린 동안 몇 번째인지 돌려줌. 세 번째는 반칙이라 상대가 도로 벌려 놓음
     public int Stomp()
     {
-        stomps++; var c = all[ground]; if (stomps < Foul) { c.flat++; gap = c.flat > 3 ? Mathf.Max(gap, 1) : gap * .62f; } else gap = 1.15f; return stomps;
+        if (bon != null) { int n = bon.Stomp(); Bada(); return n; } stomps++; var c = all[ground]; if (stomps < Foul) { c.flat++; gap = c.flat > 3 ? Mathf.Max(gap, 1) : gap * .62f; } else gap = 1.15f; return stomps;
     }
     // 물 묻히다 걸림. 말려서 돌려주고, 치지도 못하고 그 자리에 벌어진 채로 깖
     public void Caught(int card) { int me = turn; all[card].wet = false; Lay(me, card); gap = 1.15f; turn = 1 - me; }
@@ -86,7 +92,7 @@ public class Rule
 
     public Hit Play(int card, Vector2 aim, float sec)
     {
-        var h = Struck(card, aim, sec); int me = turn; bool all_ = Last; hits++; Quaternion end = Quaternion.identity;
+        if (bon != null) { var g = bon.Play(card, -aim, sec); g.aim = aim; g.stop = -g.stop; g.yaw += 180; Dol(g.a); Dol(g.b); Bada(); return g; } var h = Struck(card, aim, sec); int me = turn; bool all_ = Last; hits++; Quaternion end = Quaternion.identity;
         // 친 딱지는 옆으로 튐. 맞은 딱지랑 겹치거나 친 사람 발밑이거나 놀 자리 밖이면 다시. 네 번 안 되면 설 만한 데를 골라 그쪽으로 튀게 하고, 끝까지 안 되면 제일 덜 어긋난 걸로 함
         var o = h.a.p[h.a.p.Count - 1]; var hit = new Vector2(o.x, o.z); float gapTo = (all[card].Half + all[ground].Half) * 1.12f, least = 1e9f;
         float Bad(Vector2 q) => (h.flip ? 0 : Mathf.Max(0, gapTo - (q - hit).magnitude)) + Mathf.Max(0, (q.x - mid.x) * (me == 0 ? -1 : 1) - .24f) + (Room(q) ? 0 : .05f + (q - Heart).magnitude);
