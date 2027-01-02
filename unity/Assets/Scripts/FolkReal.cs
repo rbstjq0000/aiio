@@ -69,15 +69,17 @@ public partial class FolkAnim
             if (big) for (int i = 0; i < 2; i++) for (int j = 0; j < 3; j++) ra.q[4 + 3 * i + j] = Quaternion.Euler(0, 0, i == 0 ? 9 : -9) * ra.q[4 + 3 * i + j]; rp.To(ra, kw);
             for (int i = 0; i < 2; i++) { var q = rp.q[4 + 3 * i]; var bend = q * Quaternion.Euler(-16 * kr, 0, 0) * Quaternion.Inverse(q); rp.q[5 + 3 * i] = bend * rp.q[5 + 3 * i]; rp.q[6 + 3 * i] = bend * rp.q[6 + 3 * i]; }      // 애들은 뛸 때 팔꿈치를 더 접음
         }
+        Ko_(rp, kw, step);
         // 숙임, 굽은 등, 손 뻗을 때 따라가는 몸
         float b = (stoop + lean) * .5f; if (b != 0 || pull.sqrMagnitude > .01f) { Gup(rp, 1, Quaternion.Euler(b + pull.x * .45f, pull.y * .45f, pull.z * .4f)); Gup(rp, 2, Quaternion.Euler(b + pull.x * .55f, pull.y * .55f, pull.z * .6f)); }
-        var body = transform.rotation; var tilt = Quaternion.Euler(surgeX * .45f, 0, bankX * Mathf.Clamp01(v / 2.2f)); var hip = tilt * (rHip + rp.hip * rL) + Vector3.up * climb; for (int i = 0; i < Jase.Foot; i++) rp.q[i] = tilt * rp.q[i];
+        if (bitulW > 0) { float y = Mathf.Clamp(bitul, -66, 66) * bitulW, p_ = bitulP * bitulW; Gup(rp, 1, Quaternion.Euler(p_ * .5f, y * .48f, 0)); Gup(rp, 2, Quaternion.Euler(p_ * .5f, y * .52f, 0)); }      // 허리 반, 가슴 반
+        var body = transform.rotation; var tilt = Quaternion.Euler(surgeX * .45f, 0, bankX * Mathf.Clamp01(v / 2.2f)); var hip = tilt * (rHip + rp.hip * rL) + Vector3.up * climb; for (int i = 0; i < Jase.Foot; i++) rp.q[i] = tilt * rp.q[i]; sonQ = body * rp.q[6]; sonF = Time.frameCount;
         // 달릴 때 두 발이 다 뜨는 높이를 반으로
         float Low(int i, Quaternion f) => Mathf.Min((f * new Vector3(0, -rAnkle[i].y, .125f)).y, (f * new Vector3(0, -rAnkle[i].y, -.035f)).y); float air = 9; for (int i = 0; i < 2; i++) air = Mathf.Min(air, rAnkle[i].y + rp.ankle[i].y * rL + Low(i, rp.q[Jase.Foot + i])); air = Mathf.Max(0, air) * .55f; hip.y -= air; rp.ankle[0].y -= air / rL; rp.ankle[1].y -= air / rL;
 
         for (int i = 0; i < rAll.Length; i++) rWas[i] = rAll[i].t.localRotation; var hipWas = hips.t.localPosition; for (int i = 0; i < 2; i++) { rFw[i] = foot[i].t.position; rFr[i] = foot[i].t.rotation; } var up = Vector3.up * hop;
         hips.t.SetPositionAndRotation(transform.TransformPoint(hip + up), body * rp.q[0] * hips.rest); spine.t.rotation = body * rp.q[1] * spine.rest; chest.t.rotation = body * rp.q[2] * chest.rest;
-        head.t.rotation = body * Quaternion.Euler(gaze.y + (stoop + lean) * .12f + 1.6f * Mathf.Sin(rPh * 12.566f + 1.2f) * kr, gaze.x + Mathf.Clamp(rate * .05f, -18, 18), gaze.x * .05f + stance * 1.2f + 2 * Mathf.Sin(rPh * 6.283f) * kr) * head.rest;
+        head.t.rotation = body * Quaternion.Euler(gaze.y + (stoop + lean) * .12f + 1.6f * Mathf.Sin(rPh * 12.566f + 1.2f) * kr, gaze.x + Mathf.Clamp(rate * .05f, -18, 18), gaze.x * .05f + stance * 1.2f + 2 * Mathf.Sin(rPh * 6.283f) * kr) * head.rest; if (bitulW > 0) head.t.rotation = Quaternion.Slerp(head.t.rotation, body * Quaternion.Euler(bitulP * -.6f, Mathf.Clamp(bitulH, -92, 92), 0) * head.rest, bitulW);
         for (int i = 0; i < 2; i++)
         {
             armU[i].t.rotation = body * rp.q[4 + 3 * i] * armU[i].rest; armL[i].t.rotation = body * rp.q[5 + 3 * i] * armL[i].rest;

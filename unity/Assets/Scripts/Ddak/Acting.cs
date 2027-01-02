@@ -109,7 +109,7 @@ public class Acting : MonoBehaviour
     }
     void Notda(int i, float dt)
     {
-        float r = i == 0 ? reachW : reachW2; if (r <= 0) { dwi[i] = 1; return; } var q = Quaternion.Inverse(transform.rotation) * ((i == 0 ? reach : reach2) - au[i].t.position); q.x *= i == 0 ? 1 : -1; float k = Ap(q); dwi[i] = Mathf.MoveTowards(dwi[i], k, dt * 5); if (dwi[i] > .995f) return;
+        float r = i == 0 ? reachW : reachW2; if (r <= 0) { dwi[i] = 1; return; } var q = Quaternion.Inverse(transform.rotation * Quaternion.Euler(0, folk.bitul * folk.bitulW, 0)) * ((i == 0 ? reach : reach2) - au[i].t.position); q.x *= i == 0 ? 1 : -1; float k = Ap(q); dwi[i] = Mathf.MoveTowards(dwi[i], k, dt * 5); if (dwi[i] > .995f) return;
         if (i == 0) { reachW = r * dwi[i]; float now = reachW; SonmatAp.Dwitda(() => { if (this && reachW == now) reachW = r; }); } else { reachW2 = r * dwi[i]; float now = reachW2; SonmatAp.Dwitda(() => { if (this && reachW2 == now) reachW2 = r; }); }
     }
     static float Top(int i) => i < 3 ? .9f : i < 15 ? 150 : 1.5f;

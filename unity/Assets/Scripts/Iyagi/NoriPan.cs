@@ -31,6 +31,7 @@ public partial class Iyagi
             K(H, "Jip", "Heun", "흰머리 뽑기"); K(H, "Jip", "Jorip", "로보 조립"); K(H, "Jip", "Dungji", "병아리"); K(H, "Jip", "Byeol", "야광별 붙이기"); K(H, "Jip", "Ibul", "이불 집"); K(H, "Jip", "Nok", "라디오 녹음"); K(H, "Jip", "Jangrong", "장롱 스티커"); K(H, "Jip", "Seorap", "책상 서랍"); K(I, "Pc", "Mausu", "마우스 닦기"); K(I, "Pc", "Keomna", "컵라면");
             noriDa.Add(new Nori1 { jang = G, name = Purse.Names[46], img = "", cls = "Rc", sc = "Un", ka = Purse.Names[46], jong = 1, mul = 46 });
             noriDa.Add(new Nori1 { jang = G, name = Purse.Names[47], img = "", cls = "", sc = "Nol", ka = Purse.Names[47], jong = 1, mul = 47 });
+            foreach (int k in new[] { DeulMo.Chong, DeulMo.Kal, DeulMo.Bi }) noriDa.Add(new Nori1 { jang = G, name = Purse.Names[k], img = "", cls = "Deul", sc = "Un", ka = Purse.Names[k], jong = 1, mul = k });
             foreach (int k in new[] { 22, 13, 27, 28, 41, 42, 43 }) noriDa.Add(new Nori1 { jang = G, name = Purse.Names[k], img = "", cls = "Meok", sc = "Mun", ka = "", jong = 1, mul = k }); foreach (int k in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 18, 19, 44, 45 }) noriDa.Add(new Nori1 { jang = J, name = Purse.Names[k], img = "", cls = "Meok", sc = "Mun", ka = "", jong = 1, mul = k });
             return noriDa;
         }
@@ -57,6 +58,14 @@ public partial class Iyagi
         {
 #if EOL
             yield return RcN();
+#else
+            yield break;
+#endif
+        }
+        else if (x.cls == "Deul")
+        {
+#if EOL
+            yield return DeulN(x.mul);
 #else
             yield break;
 #endif

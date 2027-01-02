@@ -31,7 +31,7 @@ public class DogamMul
             case "놀이:Paeng": if (A) foreach (var n in new[] { "bs", "dk", "rg" }) { var p = Paengi.Of(2); string w = n + (n == "bs" ? p.tip : n == "dk" ? p.disk : p.ring); var g = System.Array.Find(A.top, x => x && x.name == w); if (g) Deo(g, 0, A.topMat, Matrix4x4.identity); } pit0 = 38; break;
             default:
                 if (int.TryParse(key, out int st)) { Dongeul(st); yaw0 = -14; pit0 = 6; break; }
-                int k = System.Array.IndexOf(Purse.Names, key); if (k < 0) break; var me = Meok.Look_(k, out var ms); for (int i = 0; i < me.subMeshCount && i < ms.Length; i++) Deo(me, i, ms[i], Matrix4x4.identity); break;
+                int k = key == "변신 로봇" ? 48 : System.Array.IndexOf(Purse.Names, key); if (k < 0) break; var me = Meok.Look_(k, out var ms); for (int i = 0; i < me.subMeshCount && i < ms.Length; i++) Deo(me, i, ms[i], Matrix4x4.identity); break;
         }
         var e = box.size; if (gibon == Quaternion.identity && e.y < e.z * .6f && e.y < e.x * .6f) gibon = Quaternion.Euler(-90, 0, 0);      // 납작하게 누운 것은 세워서 앞을 보게
         if (Gak.TryGetValue(key, out var ga)) { gibon = Quaternion.Euler(0, 0, ga.z) * Quaternion.Euler(ga.r); yaw0 = ga.y; pit0 = ga.p; }

@@ -33,7 +33,7 @@ public partial class Iyagi
         {
             int id = r.ReadInt32(), bn = r.ReadInt32(); bool deul = r.ReadBoolean(); var p = r.V3(); var q = r.Qt(); var v = deul ? default : r.V3(); float hw = deul ? 0 : r.ReadSingle(), dd = deul ? 0 : r.ReadSingle(); MulMukhim(() =>
             {
-                var m = MulOf(id); if (m == null || !MulMatna(m, from, bn)) return; m.jansu = from; m.beon = bn; if (deul) { if (NamB(from) is { } hb && hb) m.p = hb.transform.TransformPoint(p); if (NamNum(m.deun) != from) { m.deun = NamI(from); one?.MulMat(m); } } else { m.p = p; m.q = q; if (m.deun != "") { m.deun = ""; one?.MulNoham(m, from, v, 0, false, hw, dd); return; } } one?.MulJari(m, deul, p, q, v, hw, dd);
+                var m = MulOf(id); if (m == null || !MulMatna(m, from, bn)) return; m.jansu = from; m.beon = bn; if (deul) { if (NamB(from) is { } hb && hb) m.p = DeulMo.Da(m.k) ? hb.transform.position + Vector3.up * .6f : hb.transform.TransformPoint(p); if (NamNum(m.deun) != from) { m.deun = NamI(from); one?.MulMat(m); } } else { m.p = p; m.q = q; if (m.deun != "") { m.deun = ""; one?.MulNoham(m, from, v, 0, false, hw, dd); return; } } one?.MulJari(m, deul, p, q, v, hw, dd);
             });
         };
         Jeonseon.Deutgi[31] = (from, r) => { var s = r.ReadString(); int kind = r.ReadByte(); var b = NamB(from); if (b && one) one.DnMalhae(b, s, kind); };
@@ -58,7 +58,7 @@ public partial class Iyagi
     }
     void MulJari(Mul m, bool deul, Vector3 p, Quaternion q, Vector3 v, float hwi, float ddeu)
     {
-        var o = gongDa.Find(x => x.m == m); if (o == null) return; if (deul) { o.namP = p; o.namQ = q; return; } if (o.g == null || o.deun || !o.g.b) return; bool seo = v.sqrMagnitude < .0004f; if (seo && (p - o.g.b.position).magnitude < .03f) return; o.g.hwi = hwi; o.g.ddeu = ddeu; gpan.Olgim(o.g, p); o.g.V = v; o.g.b.rotation = seo ? q : Quaternion.Slerp(o.g.b.rotation, q, .35f);
+        var o = gongDa.Find(x => x.m == m); if (o == null) return; if (deul) { o.namP = p; o.namQ = q; return; } if (o.g == null || o.deun || !o.g.b) return; bool seo = v.sqrMagnitude < .0004f; if (seo && (p - o.g.b.position).magnitude < .03f) return; o.g.hwi = hwi; o.g.ddeu = ddeu; gpan.Olgim(o.g, p); o.g.V = v; if (o.g.j.bi) gpan.OlgimQ(o.g, q); else o.g.b.rotation = seo ? q : Quaternion.Slerp(o.g.b.rotation, q, .35f);
     }
     void MulNota(Gong1 o) { if (o.g == null) return; MulGajim(o.m); if (!MulBo_) return; o.m.p = o.g.b.position; o.m.q = o.g.b.rotation; Jeonseon.Bonae(23, w => { w.Write(o.m.id); w.Write(o.m.beon); w.Sseu(o.m.p); w.Sseu(o.m.q); w.Sseu(o.g.V); w.Write(o.g.him); w.Write(o.g.hwi); w.Write(o.g.ddeu); w.Write(o.nal); }); }
     void MulJip(Gong1 o) { o.m.deun = "나"; MulGajim(o.m, true); if (MulBo_) Jeonseon.Bonae(22, w => { w.Write(o.m.id); w.Write(o.m.beon); }); }
@@ -69,12 +69,12 @@ public partial class Iyagi
         foreach (var o in gongDa)
         {
             var m = o.m; o.jabT -= 1 / 28f; if (m.k == Rc && o == rcO && o.g == null) { RcBonae(o); continue; } if (!ban && (o.deun || o.g == null || o != mol && o != rcO && o.g.V.sqrMagnitude < 9)) continue;      // 몰고 가는 공이랑 빠른 공만 두 배로 자주
-            if (o.deun == me) { var t = me.transform; var p = t.InverseTransformPoint(o.t.position); var q = Quaternion.Inverse(t.rotation) * o.t.rotation; Jeonseon.Bonae(24, w => { w.Write(m.id); w.Write(m.beon); w.Write(true); w.Sseu(p); w.Sseu(q); }); continue; } if (o.deun || o.g == null || !o.g.b) continue;
+            if (o.deun == me) { var t = me.transform; var p = t.InverseTransformPoint(o.t.position); var q = Quaternion.Inverse(t.rotation) * o.t.rotation; if (o.dl != null) { if (!o.dl.rok) continue; p = o.dl.rp; q = o.dl.rq; } Jeonseon.Bonae(24, w => { w.Write(m.id); w.Write(m.beon); w.Write(true); w.Sseu(p); w.Sseu(q); }); continue; } if (o.deun || o.g == null || !o.g.b) continue;
             if (m.jansu != na && o.jabT <= 0 && RcJu(m) < 0) { var j = NamB(m.jansu); float d = Ground(o.g.P - me.transform.position).magnitude; if (!j && cheot || d < .42f && o.g.V.magnitude > .15f && (!j || Ground(o.g.P - j.transform.position).magnitude > d + .3f)) { MulGajim(m); o.jabT = .7f; } } if (m.jansu != na) continue;
             bool gan = o.g.meom < .25f; if (!gan && o.meotT > 2) continue; o.meotT = gan ? 0 : o.meotT + 1; if (o.g.rc != null) { RcBonae(o); continue; } var v = gan ? o.g.V : Vector3.zero; m.p = o.g.P; m.q = o.g.b.rotation; Jeonseon.Bonae(24, w => { w.Write(m.id); w.Write(m.beon); w.Write(false); w.Sseu(m.p); w.Sseu(m.q); w.Sseu(v); w.Write(o.g.hwi); w.Write(o.g.ddeu); });
         }
     }
     // 남이 든 것. 그 사람 화면에서 든 자리 그대로
-    void MulNamDeum(Gong1 o, float dt) { var b = o.deun; var t = b.transform; var to = o.namP.HasValue ? t.TransformPoint(o.namP.Value) : SimDa(o.m.k) ? SimJari(b) : DnSonjari(b, Du(o)); var q = o.namP.HasValue ? t.rotation * o.namQ : t.rotation; float u = 1 - Mathf.Exp(-22 * dt); o.t.position = (o.t.position - to).sqrMagnitude > 1 ? to : Vector3.Lerp(o.t.position, to, u); o.t.rotation = Quaternion.Slerp(o.t.rotation, q, u); }
+    void MulNamDeum(Gong1 o, float dt) { if (o.dl != null && o.namP.HasValue) return; /* 손뼈에 붙는 것은 DeulKkeut가 */ var b = o.deun; var t = b.transform; var to = o.namP.HasValue ? t.TransformPoint(o.namP.Value) : SimDa(o.m.k) ? SimJari(b) : DnSonjari(b, Du(o)); var q = o.namP.HasValue ? t.rotation * o.namQ : t.rotation; float u = 1 - Mathf.Exp(-22 * dt); o.t.position = (o.t.position - to).sqrMagnitude > 1 ? to : Vector3.Lerp(o.t.position, to, u); o.t.rotation = Quaternion.Slerp(o.t.rotation, q, u); }
 }
 #endif

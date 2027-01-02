@@ -23,6 +23,7 @@ public partial class Iyagi
     // 공을 몰 땐 앞이랑 옆을 더 보여 줌. 벽 앞이라 카메라가 바짝 붙었으면 내가 화면 밖으로 밀려나니 그만큼 도로 가운데로
     void ChKam(FollowCam c, float e, float dt)
     {
+        if (gyCam) return;      // 물총을 겨눈 동안은 그쪽이 카메라를 봄
         var h = me.transform.position + Vector3.up * 1.2f; var o = Quaternion.Euler(0, c.yaw, 0) * new Vector3(.50f, 0, .55f); float L = o.magnitude, to = 1, far = Mathf.Min(3.2f, c.dist); if (e > 0) { to = Mathf.Clamp01((c.Jari(h, o / L, L + .1f) - .1f) / L); var back = Quaternion.Euler(c.pitch, c.yaw, 0) * Vector3.back; h.y += .07f; while (to > .05f && c.Jari(h + o * to, back, far) < far - .05f) to -= .2f; to = Mathf.Max(0, to); }
         chNeol = Mathf.MoveTowards(chNeol, to, dt * (to < chNeol ? 5 : 1.2f)); e *= Mathf.SmoothStep(0, 1, chNeol); c.aim = new Vector3(0, 1.05f + .22f * e, 0) + o * e;
     }

@@ -6,6 +6,16 @@ public partial class FolkAnim
     [System.NonSerialized] public Vector3 jHip, jTilt;                                             // 골반 자리(다리 길이를 1로), 골반 각도
     [System.NonSerialized] public readonly Vector3[] jAnk = new Vector3[2], jTip = new Vector3[2];  // 발목 자리, 발끝 각도(위아래, 안팎)
     [System.NonSerialized] public float jDig, jDigW; [System.NonSerialized] public int jDigF;       // 발끝으로 땅 파기. 뛰기 판에서 쓰던 것
+    [System.NonSerialized] public float bitul, bitulP, bitulH, bitulW;      // 윗몸만 비틀기(도, 오른쪽이 +), 젖히기, 고개가 볼 쪽, 세기 0~1. 겨누는 몸(Walker.gyeo)이 씀
+    // 사람이 만든 동작 하나를 온몸에 얹음. 부르는 쪽이 매 장 이름이랑 몇 초째인지를 적음. 걷는 중이면 다리는 걸음 그대로. 이름이 바뀌면 koS초 동안 섞임
+    [System.NonSerialized] public string ko = ""; [System.NonSerialized] public float koU, koW, koS = .09f; [System.NonSerialized] public Quaternion sonQ = Quaternion.identity; [System.NonSerialized] public int sonF = -9;      // sonQ는 걸음이랑 동작이 시킨 오른손 방향
+    string koWas = ""; Jase koA, koZ; float koT = 1; Dongjak koD; public Vector3 SonF => sonQ * foreDir[0];
+    void Ko_(Jase a, float kw, float dt)
+    {
+        if (koW <= 0 || ko == "") { koWas = ""; return; } koA ??= new Jase(); koZ ??= new Jase(); if (ko != koWas) { koT = koWas == "" ? 1 : 0; koZ.Set(koA); koD = Dongjak.Get(ko); koWas = ko; } if (koD == null) return;
+        koD.At(Mathf.Clamp01(koU / koD.time) * koD.Jang, ra); Pyeo(ra, .15f, .35f); ra.hip = new Vector3(ra.hip.x * .8f, ra.hip.y * .62f, ra.hip.z * .7f); for (int i = 0; i < 2; i++) { ra.ankle[i].x *= .8f; ra.ankle[i].z *= .8f; } if (koT < 1) { koT = Mathf.Min(1, koT + dt / Mathf.Max(.01f, koS)); rq.Set(koZ); rq.To(ra, E01(koT)); ra.Set(rq); } koA.Set(ra);
+        float w = E01(koW), lw = w * (1 - kw); for (int i = 1; i < Jase.Foot; i++) a.q[i] = Quaternion.Slerp(a.q[i], ra.q[i], w); a.q[0] = Quaternion.Slerp(a.q[0], ra.q[0], w * (1 - kw * .75f)); a.hip = Vector3.Lerp(a.hip, ra.hip, lw); for (int i = 0; i < 2; i++) { a.ankle[i] = Vector3.Lerp(a.ankle[i], ra.ankle[i], lw); a.pole[i] = Vector3.Slerp(a.pole[i], ra.pole[i], lw); a.q[Jase.Foot + i] = Quaternion.Slerp(a.q[Jase.Foot + i], ra.q[Jase.Foot + i], lw); }
+    }
     [System.NonSerialized] public bool backward;                                                    // 뒤로 걷기
 
     void Jit_(Jase a, float k)
