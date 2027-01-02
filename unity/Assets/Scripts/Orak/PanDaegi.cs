@@ -22,7 +22,7 @@ public class PanDaegi : Pan
 #if MAKCHA_TEST
         if ((sihT -= dt) < 0) { sihT = 4; object F(string f) => nori.GetType().GetField(f, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)?.GetValue(nori); Iyagi.Note($"피시방 판 {System.DateTime.Now:mm:ss} 돌림 {np.dori} 방장 {b.jang} 시계 {F("clock")} 차례 {F("turnN")} 끝 {nn.NamKkeut} 이긴 {nn.NamIgin} 사람 {string.Join("", np.jong)}"); }
 #endif
-        if (np.dori && nn.NamKkeut) { if ((kkT += dt) > 3.2f) { kkT = -99; Iyagi.PcButak(12, nn.NamIgin, b.pan); } } if ((bonT -= dt) > 0) return; bonT = np.dori ? .04f : .03f;
+        if (np.dori && nn.NamKkeut) { if ((kkT += dt) > 3.2f) { kkT = 0; Iyagi.PcButak(12, nn.NamIgin, b.pan); } } if ((bonT -= dt) > 0) return; bonT = np.dori ? .04f : .03f;
         if (np.dori) { byte[] d = null; foreach (var j in b.ja) if (j.id >= 0 && j.id != Iyagi.PcNa) { if (d == null) { var s = new MemoryStream(); nn.PanSseu(new BinaryWriter(s)); d = s.ToArray(); } Iyagi.PcPan(73, b, w => w.Write(d), j.id); } } else Iyagi.PcPan(74, b, nn.NaeSseu, b.jang);
     }
     public void PanWatda(BinaryReader r) { if (nn != null && nori != null && !np.dori) nn.PanIlgi(r); } public void NaeWatda(int k, BinaryReader r) { if (nn != null && nori != null && np.dori && k >= 0) nn.NaeIlgi(k, r); }

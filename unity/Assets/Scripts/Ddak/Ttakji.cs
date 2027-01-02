@@ -5,7 +5,7 @@ public class Ttakji : MonoBehaviour
 {
     [HideInInspector] public Card card; [HideInInspector] public float gap, flutter; Vector3 lift = Vector3.forward;   // 들뜬 쪽(판 기준)
     public static readonly Color[] Jelly = { new Color(.36f, .86f, .16f), new Color(1, .46f, .06f), new Color(1, .28f, .58f), new Color(.52f, .30f, .92f), new Color(.12f, .50f, 1), new Color(.94f, .12f, .14f), new Color(1, .84f, .08f), new Color(.86f, .93f, .95f) }; public static readonly string[] Hues = { "형광 초록", "주황", "분홍", "보라", "파랑", "빨강", "노랑", "투명" };
-    Mesh mesh; Vector3[] src, now, nor, nn; float curl, shown = -1, fat, soak; float restU = 1, restT, time, spin; Vector3 shownDir, p0, p1; Quaternion q0, q1; Rule.Track track; Vector3 up0; Transform stage; Ddak game;
+    Mesh mesh; Vector3[] src, now, nor, nn; float curl, curl0, shown = -1, fat, soak; float restU = 1, restT, time, spin; Vector3 shownDir, p0, p1; Quaternion q0, q1; Rule.Track track; Vector3 up0; Transform stage; Ddak game;
     public Vector2 Mo => new Vector2(shown, Mathf.Atan2(lift.x, lift.z)); public void Mo_(Vector2 m) { curl = m.x; lift = new Vector3(Mathf.Sin(m.y), 0, Mathf.Cos(m.y)); gap = flutter = 0; restU = 1; holdT = 1; track = null; }      // 구경하는 화면에서 종이 휜 모양 따라 하기
     public bool Flying => track != null; public float Turned => Vector3.Angle(up0, transform.localRotation * Vector3.up); public float Clock => time;
 
@@ -39,7 +39,7 @@ public class Ttakji : MonoBehaviour
     // 손이나 바닥에서 딴 데로 포물선을 그리며 옮겨 감
     public System.Collections.IEnumerator Fly(Vector3 to, Quaternion r, float sec, float high)
     {
-        ToStage(); track = null; restU = 1; gap = curl = flutter = 0; Vector3 a = transform.localPosition; var q = transform.localRotation;
+        ToStage(); track = null; restU = 1; gap = flutter = 0; Vector3 a = transform.localPosition; var q = transform.localRotation;
         for (float t = 0; t < sec; t += Time.deltaTime) { if (!this) yield break; float u = t / sec; transform.localPosition = Vector3.Lerp(a, to, u) + Vector3.up * high * 4 * u * (1 - u); transform.localRotation = Quaternion.Slerp(q, r, Mathf.SmoothStep(0, 1, u)); yield return null; }
         if (!this) yield break; transform.localPosition = to; transform.localRotation = r;
     }
@@ -51,7 +51,7 @@ public class Ttakji : MonoBehaviour
     {
         ToStage(); track = null; this.gap = gap; float a = (yaw + side * 90) * Mathf.Deg2Rad; lift = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)); p0 = transform.localPosition; q0 = transform.localRotation; p1 = new Vector3(at.x, Rule.Lie(card, gap) + game.Floor(at.x, at.y), at.y);
         q1 = Quaternion.AngleAxis(Rule.Tilt(gap), Vector3.Cross(lift, Vector3.up)) * Quaternion.Euler(0, yaw, 0) * (face ? Quaternion.identity : Quaternion.Euler(0, 0, 180)); if (!face) { var alt = Quaternion.AngleAxis(Rule.Tilt(gap), Vector3.Cross(lift, Vector3.up)) * Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(180, 0, 0); if (Quaternion.Angle(q0, alt) < Quaternion.Angle(q0, q1)) q1 = alt; }
-        restT = Mathf.Max(.01f, sec); restU = 0; if (sec <= 0) { restU = .999f; }
+        restT = Mathf.Max(.01f, sec); restU = 0; curl0 = curl; if (sec <= 0) { restU = 1; transform.localPosition = p1; transform.localRotation = q1; curl = .0040f + .0065f * gap; }      // 0이면 그 장에 바로 바닥에 붙음. 소리랑 딱 맞아야 친 것 같음
     }
 
     void Update()
@@ -60,8 +60,8 @@ public class Ttakji : MonoBehaviour
         if (track != null) { time += dt; Follow(); curl = Mathf.MoveTowards(curl, 0, dt * .06f); c = curl + Mathf.Sin(time * 70) * .0045f * Mathf.Clamp01(spin / 500); }
         else
         {
-            if (restU < 1) { restU = Mathf.Min(1, restU + dt / restT); float u = 1 - Mathf.Pow(1 - restU, 3); transform.localPosition = Vector3.Lerp(p0, p1, u); transform.localRotation = Quaternion.Slerp(q0, q1, u); curl = Mathf.Lerp(0, .0040f + .0065f * gap, u); }
-            c = curl; if (gap > 0 && restU >= 1) c += Mathf.Max(0, Mathf.PerlinNoise(Time.time * 1.7f, card.paper * 3.1f) - .55f) * .012f * gap + flutter * (.0050f + .0042f * Mathf.Sin(Time.time * 47));
+            if (restU < 1) { restU = Mathf.Min(1, restU + dt / restT); float u = 1 - Mathf.Pow(1 - restU, 3); transform.localPosition = Vector3.Lerp(p0, p1, u); transform.localRotation = Quaternion.Slerp(q0, q1, u); curl = Mathf.Lerp(curl0, .0040f + .0065f * gap, u); } else if (gap <= 0) curl = Mathf.MoveTowards(curl, 0, dt * .30f);
+            c = curl; if (gap > 0 && restU >= 1) c += flutter * .0025f;      // 접은 딱지는 빳빳함. 가만히 있을 땐 안 움직임(2027-01-02 사용자: "펄럭거리는게 너무 과한거같음")
         }
         if (card.Rubber) { squashV += (-squash * 1700 - squashV * 16) * Mathf.Min(dt, .02f); squash = Mathf.Clamp(squash + squashV * Mathf.Min(dt, .02f), -.35f, .35f); if (track != null) c = 0; var up = Mathf.Abs(transform.up.y); transform.localScale = new Vector3(1 + squash * .5f, 1 - squash * up, 1 + squash * .5f); Bend(c * .7f); return; }
         Bend(c); float want = card.wet ? 1 : 0; if (soak != want) { soak = Mathf.MoveTowards(soak, want, dt * 1.5f); var b = new MaterialPropertyBlock(); b.SetColor("_BaseColor", Color.Lerp(Color.white, new Color(.56f, .55f, .60f), soak)); GetComponent<Renderer>().SetPropertyBlock(b); }

@@ -93,29 +93,10 @@ public partial class Gongchaek
         now = ""; talk.Hint(); son.Hide(); Bed(); if (escaped) { gold = Don(gold + 2); G.gold += gold; hud.Big(Uk(gold), 1.1f, Gold); Snd("yay", .6f); door.punch = 1.5f; er.leanTo = -.4f; Malhae(1, "미로나옴", true); last = $"미로 나옴 {T:0}초, 잡힌 것 {3 - life}"; } else { Malhae(1, "미로못나옴", true); Snd("lose", .5f); last = "미로 못 나옴"; } yield return new WaitForSeconds(1.3f); fading = true;
     }
 
-    // ── 광산 ── 연필 나온 만큼 칸을 긁어서 팜. 깊을수록 비싼 게 묻힘
-    const int MW = 11, MH = 6; int[,] vein; bool[,] dug; float[,] left_; Vector2 Hole(int x, int y) => new Vector2((x - (MW - 1) / 2f) * .0285f, .058f - y * .0285f); int digs; bool Can(int x, int y) => x >= 0 && y >= 0 && x < MW && y < MH && !dug[x, y] && (y == 0 || dug[x, y - 1] || x > 0 && dug[x - 1, y] || x < MW - 1 && dug[x + 1, y] || y < MH - 1 && dug[x, y + 1]);
-    static readonly string[] Ore = { "흙", "나무", "돌", "철", "금", "다이아" }; static readonly int[] OreG = { 0, 1, 2, 3, 6, 15 }; static readonly float[] kaen = { 1, .8f, .6f, .40f, .28f, .22f, .20f }; int Kaen(int n) => Don(Mathf.CeilToInt(n * kaen[Dn]));      // 뒤로 갈수록 연필이 세서 많이 파니 값을 덜 침
-    IEnumerator Mine_dig()
-    {
-        phase = "광산"; where = "광산"; fading = false; vein = new int[MW, MH]; dug = new bool[MW, MH]; left_ = new float[MW, MH]; for (int x = 0; x < MW; x++) for (int y = 0; y < MH; y++) { float r = Random.value; vein[x, y] = r < .10f && y > 0 ? -1 : r < .52f - y * .05f ? 0 : Mathf.Clamp((int)(Random.value * 2.2f + y * .72f), 1, 5); left_[x, y] = 1; } int sum = 0; Low(.1f);
-        yield return Flip(() => { Word("광산", new Vector2(-.13f, .107f), .14f, Red); for (int x = 0; x < MW; x++) for (int y = 0; y < MH; y++) { var c = Hole(x, y); var col = Color.Lerp(new Color32(176, 128, 78, 255), new Color32(84, 60, 52, 255), y / 5f); for (int i = 0; i < 7; i++) over.Line(c + new Vector2(-.0135f, -.012f + i * .004f), c + new Vector2(.0135f, -.010f + i * .004f), .0046f, col, .95f, false); } }); Read_(.4f); var total = Word(Uk(0), new Vector2(.12f, .107f), .14f, Red); Malhae(1, "광산", true); yield return new WaitForSeconds(.8f);
-        for (int r = 0; r < 4; r++)
-        {
-            ink = 0; int wp = G.own; overT.gameObject.SetActive(true); yield return Roll_(); if (special) special = false; digs = Mathf.Max(face_ == 0 ? 0 : 1, face_ < 20 ? face_ : 4); phase = "캐기"; Read_(.3f); if (digs == 0) { Malhae(1, "광산꽝", true); yield return new WaitForSeconds(.9f); continue; } talk.Hint("왼쪽 단추", "누른 채 긁기"); now = "캐기"; cur = new Vector2(cur.x, Mathf.Clamp(cur.y, -.09f, .06f)); hud.Tag($"{digs}칸", $"{4 - r - 1}번 더 굴림"); bool bat = false; float idle = 0; Vector2 was = cur;
-            while (digs > 0 && !bat)
-            {
-                Move_(); Nib(Held); idle += Time.deltaTime; if (Held) { int x = Mathf.RoundToInt(cur.x / .0285f + (MW - 1) / 2f), y = Mathf.RoundToInt((.058f - cur.y) / .0285f); float d = (cur - was).magnitude; if (Can(x, y) && d > 0) { left_[x, y] -= d / (.050f + .012f * y); over.Rub(cur + Random.insideUnitCircle * .003f, .0062f); if (Random.value < .3f) Snd("sabak", .4f, Random.Range(.8f, 1.2f)); if (left_[x, y] <= 0) { dug[x, y] = true; digs--; for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) over.Rub(Hole(x, y) + new Vector2(i, j) * .0056f, .0044f); int k = vein[x, y]; cam.Shake(.12f); Snd("tok", .6f, .8f); var c = Hole(x, y); if (k < 0) { bat = true; var b = Draw_("bat", c + new Vector2(0, -.012f), .032f); b.Up(.8f); b.walk = 1.5f; Snd("flap", .7f); Malhae(1, "광산박쥐", true); StartCoroutine(Dash(b, b.p, b.p + new Vector2(.12f, .14f), .8f)); b.Out(1.2f); yield return new WaitForSeconds(.8f); } else { var o = Draw_("r" + (k + 1), c + new Vector2(0, -.0125f), .025f); o.Up(.35f); o.punch = 1.2f; if (OreG[k] > 0) { sum += OreG[k]; Text(total, Uk(Kaen(sum))); Snd(k > 3 ? "ting" : "tak", .7f, 1 + k * .08f); if (k > 3) { cam.Punch(.4f); if (k == 5) { hud.Big(Ore[k] + "!", .7f, Gold); Malhae(1, "다이아", true); } } } } hud.Tag($"{digs}칸", $"{4 - r - 1}번 더 굴림"); } } } was = cur; yield return null;
-            }
-            now = ""; talk.Hint(); hud.Tag(); son.Hide(); yield return new WaitForSeconds(.35f);
-        }
-        sum = Kaen(sum); G.gold += sum; hud.Big(Uk(sum), 1.2f, Gold); Snd("coin", .8f); last = $"광산 {sum}억"; yield return new WaitForSeconds(1.2f); fading = true; if (sum >= 200) yield return Done("mine");
-    }
-
     // ── 몰래 하트 ── 덕배가 딴 데 볼 때 R. 걸리면 도로 지움
     bool eyes = true; float lookT, look = 1, sneak; int caught; bool Peek(float dt)
     {
-        if ((lookT -= dt) < 0) { eyes = !eyes; lookT = eyes ? Random.Range(1.8f, 3.2f) : Random.Range(1.2f, 2f); if (!eyes) Snd("creak", .13f, 1.5f); } look = Mathf.MoveTowards(look, eyes ? 1 : 0, dt * 5); him.See(Vector3.Lerp(W(new Vector3(.3f, .5f, 1.2f)), page.position, look), 1); if (phase != "굴리기" || where == "광산" || foe == null) return false;
+        if ((lookT -= dt) < 0) { eyes = !eyes; lookT = eyes ? Random.Range(1.8f, 3.2f) : Random.Range(1.2f, 2f); if (!eyes) Snd("creak", .13f, 1.5f); } look = Mathf.MoveTowards(look, eyes ? 1 : 0, dt * 5); him.See(Vector3.Lerp(W(new Vector3(.3f, .5f, 1.2f)), page.position, look), 1); if (phase != "굴리기" || foe == null) return false;
         if (sneak > 0) { sneak -= dt; if (Time.frameCount % 7 == 0) Snd("sagak", .10f, 1.8f); if (hp < Cap && hearts.Count > hp && hearts[hp] != null) hearts[hp].fadeTo = Mathf.Lerp(1, .16f, sneak / 1.1f); if (look > .7f && sneak < .8f) { sneak = 0; caught++; Lives(); Snd("aww", .4f); if (caught > 1 && hp > 1) { hp--; Lives(); Malhae(1, "하트또걸림", true); } else { Malhae(1, "하트걸림", true); StartCoroutine(After(1.5f, () => Malhae(0, "하트걸림", true))); } } else if (sneak <= 0) { hp = Mathf.Min(Cap, hp + 1); Lives(); Snd("ting", .3f, 1.6f); hud.Tag(); } } else if (Pad.Sneak && hp < Cap) { sneak = 1.1f; hud.Tag("몰래 하트"); }
         return sneak > 0;
     }
@@ -145,7 +126,7 @@ public partial class Gongchaek
             case "규칙": press = s > .8f; break;
             case "다시": case "값": if (Mathf.Repeat(s, .6f) > .4f) k = UnityEngine.InputSystem.Key.E; break;
             case "칠하기": press = true; { float y = -.095f + Mathf.Repeat(s * .060f, .17f), x = Mathf.PingPong(s * .9f, .13f) - .065f; mv = M_(cur, new Vector2(x, y), .5f, 90); } break;
-            case "캐기": { if (botI < 0 || dug[botI % MW, botI / MW]) { int bestI = -1; float bs = -9; for (int x = 0; x < MW; x++) for (int y = 0; y < MH; y++) if (Can(x, y)) { float v = y + Random.value; if (v > bs) { bs = v; bestI = y * MW + x; } } botI = bestI; } if (botI >= 0) { var h = Hole(botI % MW, botI / MW); mv = M_(cur, h + new Vector2(Mathf.Sin(s * 26), Mathf.Cos(s * 17)) * .009f, .5f); press = (cur - h).magnitude < .013f; } break; }
+            case "캐기": Kaegi(skill, ref mv, ref press); break;
             case "미로": { var o = CellAt(0, 0) - Vector2.one * CW / 2; int cx = Mathf.Clamp((int)((cur.x - o.x) / CW), 0, GW - 1), cy = Mathf.Clamp((int)((cur.y - o.y) / CW), 0, GH - 1); var from = new Dictionary<(int, int), (int, int)>(); var qu = new Queue<(int x, int y)>(); qu.Enqueue(goal); from[goal] = goal; while (qu.Count > 0) { var (x, y) = qu.Dequeue(); foreach (var (a, b, w) in new[] { (x + 1, y, x < GW - 1 && !wallR[x, y]), (x - 1, y, x > 0 && !wallR[x - 1, y]), (x, y + 1, y < GH - 1 && !wallU[x, y]), (x, y - 1, y > 0 && !wallU[x, y - 1]) }) if (w && !from.ContainsKey((a, b))) { from[(a, b)] = (x, y); qu.Enqueue((a, b)); } } if (from.TryGetValue((cx, cy), out var nx)) { var here = CellAt(cx, cy); var to = CellAt(nx.Item1, nx.Item2); bool mid = Mathf.Abs(nx.Item1 - cx) > 0 ? Mathf.Abs(cur.y - here.y) < .004f : Mathf.Abs(cur.x - here.x) < .004f; mv = M_(cur, mid ? to : here, .12f + .16f * skill, 14 + 20 * skill); } press = (eater - cur).magnitude < .03f && Mathf.Repeat(s, .3f) > .15f; break; }
             case "피하기": Flee(skill, ref mv, ref press, ref k); break;
         }

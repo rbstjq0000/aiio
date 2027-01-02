@@ -46,7 +46,7 @@ public class Rule
     public int Winner => hand[1].Count == 0 ? 0 : hand[0].Count == 0 ? 1 : -1;
     static Vector2 Dir(float deg) => new Vector2(Mathf.Sin(deg * Mathf.Deg2Rad), Mathf.Cos(deg * Mathf.Deg2Rad));
     public Vector2 Lift => Dir(yaw + lift * 90);
-    public Vector2 Best => at + Lift * (all[ground].Half + .026f * Mathf.Sqrt(all[ground].Size));
+    public Vector2 Best => at + Lift * (all[ground].Half * 2.04f);      // 친 딱지가 들린 변에 딱 붙는 자리
 
     // 모은 시간이 세기가 됨. 다 모인 순간에 놓으면 조금 더 세고, 너무 끌면 팔에 힘이 빠짐
     public const float Full = .85f, Late = 1.12f;
@@ -57,7 +57,7 @@ public class Rule
     // 들뜬 모서리 바로 바깥 바닥이 제일 좋음. 딱지 위를 치면 눌러 버려서 반 토막
     public float Fit(Vector2 aim)
     {
-        if (ground < 0) return 0; float d = (aim - Best).magnitude, s = .072f * Mathf.Pow(all[ground].Size, .4f), f = Mathf.Exp(-(d / s) * (d / s)); var v = aim - at; float x = Mathf.Abs(Vector2.Dot(v, Dir(yaw))), y = Mathf.Abs(Vector2.Dot(v, Dir(yaw + 90))), h = all[ground].Half;
+        if (ground < 0) return 0; float d = (aim - Best).magnitude, s = .045f * Mathf.Pow(all[ground].Size, .4f), f = Mathf.Exp(-(d / s) * (d / s)); var v = aim - at; float x = Mathf.Abs(Vector2.Dot(v, Dir(yaw))), y = Mathf.Abs(Vector2.Dot(v, Dir(yaw + 90))), h = all[ground].Half;
         return x < h && y < h ? f * .60f : f;
     }
 
@@ -81,7 +81,7 @@ public class Rule
     Hit Struck(int card, Vector2 aim, float sec)
     {
         var h = new Hit { card = card, target = ground, aim = aim, power = Power(sec), fit = Fit(aim) }; float wf = Mathf.Clamp(Mathf.Pow(all[card].Swing / all[ground].Heavy, .28f), .62f, 1.22f);
-        h.q = Mathf.Pow(h.power, 1.15f) * (.28f + .72f * h.fit) * wf * Mathf.LerpUnclamped(.78f, 1.14f, gap) + Rnd(-.03f, .03f); h.a = Blow(ground, h); return h;
+        h.q = 1.22f * Mathf.Pow(h.power, .40f) * (.10f + .90f * h.fit) * wf * Mathf.LerpUnclamped(.78f, 1.14f, gap) + Rnd(-.03f, .03f);      /* 자리가 먼저, 힘은 그다음. 전에는 딱 맞는 자리라도 있는 힘껏 안 치면 꿈쩍도 안 했음 */ h.a = Blow(ground, h); return h;
     }
 
     public Hit Play(int card, Vector2 aim, float sec)
@@ -165,7 +165,7 @@ public class Bot : Seat
     public System.Random dice; float R() => dice != null ? (float)dice.NextDouble() : Random.value; float R(float a, float b) => a + (b - a) * R(); float Bell() => (R() + R() + R() - 1.5f) / .87f;   // dice를 주면 거기서만 뽑음
     public override void Begin(Rule r, int me)
     {
-        base.Begin(r, me); card = r.hand[me][Mathf.Min((int)(R() * r.hand[me].Count), r.hand[me].Count - 1)]; if (r.hand[me].Count > 1 && r.all[card].King) card = r.hand[me].Find(c => !r.all[c].King); from = aim; t = 0; think = R(.9f, 1.5f); float e = Mathf.Lerp(.055f, .018f, sure);
+        base.Begin(r, me); card = r.hand[me][Mathf.Min((int)(R() * r.hand[me].Count), r.hand[me].Count - 1)]; if (r.hand[me].Count > 1 && r.all[card].King) card = r.hand[me].Find(c => !r.all[c].King); from = aim; t = 0; think = R(.9f, 1.5f); float e = Mathf.Lerp(.048f, .012f, sure);
         goal = r.Best + new Vector2(Bell(), Bell()) * e; until = Mathf.Clamp(Rule.Full + .10f + Bell() * Mathf.Lerp(.24f, .07f, sure), .45f, 1.5f);
         if (!show) return; show = false; float best = 1e9f;
         for (int i = 0; i < 40; i++) { var g = r.Best + new Vector2(Bell(), Bell()) * .05f; float s = R(.55f, 1.1f); var h = r.Guess(card, g, s); float d = h.flip ? 1e6f : Mathf.Abs(h.peak - 78); if (d < best) { best = d; goal = g; until = s; } }

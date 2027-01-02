@@ -135,7 +135,7 @@ public class Gong : Noli
         switch (now)
         {
             case "뿌리기": press = t > .5f; if (t > .8f) mv = new Vector2(0, v); break;
-            case "고르기": var pick = dan >= 3 ? st.OrderByDescending(s => st.Sum(o => (o.p - s.p).magnitude)).First() : dan == 2 ? Odd() : st.OrderBy(s => (F(s.p) - F(Home)).magnitude).First(); mv = To(F(pick.p)); press = t > .5f && (F(pick.p) - h).magnitude < .006f; break;
+            case "고르기": var pick = dan >= 3 ? st.OrderByDescending(s => st.Sum(o => (o.p - s.p).magnitude)).First() : dan == 2 ? Odd() : st.OrderBy(s => (F(s.p) - F(Home)).magnitude).First(); mv = To(F(pick.p)); press = t > .5f && ((F(pick.p) - h).magnitude < .006f || t > 2.4f); break;
             case "던지기": case "꺾기": case "올리기": if (t > (who == 1 ? .75f : .6f)) mv = new Vector2(0, v); break;
             case "공중":
                 plan.RemoveAll(s => s.at != 0); float rest = up.v.y < 0 || up.v.y > 0 ? (up.v.y + Mathf.Sqrt(Mathf.Max(0, up.v.y * up.v.y + 2 * G * (up.p.y - Low)))) / G : 0; if (t < .10f + Mathf.Abs(slip) * .4f) break; if (plan.Count > 0 && rest > .16f) { var a = plan.OrderBy(s => (F(s.p) - h).magnitude).First(); mv = To(F(a.p) + off_ * .5f, .5f, 90); press = (F(a.p) - h).magnitude < .030f || pressing && !Floor.Any(s => !plan.Contains(s) && (F(s.p) - h).magnitude < .034f); pressing = press; } else mv = To(new Vector2(up.p.x + up.v.x * rest, up.p.z + up.v.z * rest) + off_, .5f, 90); break;

@@ -13,7 +13,7 @@
 - **캐쉬샵**: 게임 돈을 캐쉬로 바꾸는 데가 따로 있음. 모자, 바지, 가면. 할인 카드도 그려 줌
 - **상점 주인**도 그려 놓음
 - **미로**: 옆 장에 연필 미로. 깨면 돈을 줌
-- **광산**: 주사위를 굴려서 흙, 나무, 돌, 철, 금, 다이아를 캠. 곡괭이도 등급이 있음
+- **광산**: 땅속에 철, 금, 다이아 광맥이 다 보임. 세 개만 골라 지우개로 지움. 끝이 뚝 끊긴 광맥은 흙 밑으로 더 이어짐. 박힌 돌은 흔들어 빼고, 자는 박쥐를 건드리면 한 덩어리 물고 감(2027-01-02에 새로 짬. `GongGwang.cs`)
 - **사냥터**: 동굴 그림에 몬스터. 직업은 검사, 궁수, 법사 같은 것
 - **진화표**: 아기 1레벨에서 시작해 화살표로 쭉 이어짐. 레벨마다 막대 인간 모습이 바뀌고 중간에 갈래가 갈림
 
@@ -53,7 +53,7 @@
 이야기 안에서는 늘 짧은 판(그리기, 하나 잡기, 대장)임. 다 하는 판은 부르기 전에 `Gongchaek.da = true`, 끝나면 `false`. 진행은 싱글이 `공책RPG`, `Purse.memo`가 켜진 멀티가 `공책RPG멀티`에 따로 적힘. 시험일 때는 안 적음.
 
 ### 파일
-`Matdae/Gongchaek.cs`(하루 순서), `GongMun.cs`(지도, 내 캐릭터, 사냥터, 상점 셋, 직업, 전직, 레벨), `GongSsa.cs`(싸움이랑 기술), `GongGil.cs`(캐쉬샵, 미로, 광산, 그리기, 시험 손), `GongJang.cs`(종이, 낙서, 글씨), `GongGi.cs`(적어 두는 것, 물건이랑 값), 셰이더 `Shaders/Gong.shader`, 말 `Resources/Malssi/놀이/Gongchaek.txt`.
+`Matdae/Gongchaek.cs`(하루 순서), `GongMun.cs`(지도, 내 캐릭터, 사냥터, 상점 셋, 직업, 전직, 레벨), `GongSsa.cs`(싸움이랑 기술), `GongGil.cs`(캐쉬샵, 미로, 그리기, 시험 손), `GongGwang.cs`(광산), `GongJang.cs`(종이, 낙서, 글씨), `GongGi.cs`(적어 두는 것, 물건이랑 값), 셰이더 `Shaders/Gong.shader`, 말 `Resources/Malssi/놀이/Gongchaek.txt`.
 그림은 `blender/nakseo.py`. 옷이랑 새 무기 스물다섯 장은 `nakseo.py ot` → `Resources/Gong/otL.png`, `otC.png`(장면을 안 짜도 바로 보임). 색만 바꾼 몬스터는 `Hue_`.
 시험: `./hot.sh g 100 -pan "공책 RPG" -skill .6 -every 1 -jeong "Gongchaek.da=1;Gongchaek.testDay=3;Gongchaek.testJob=2"`. `testDay` 0~6, `testJob` 1 검사 2 법사 3 도둑 4 궁수, `testArm` 무기 번호, `rush=1` 바로 대장, `first=무기점|나가기` 처음 갈 데. 창 없이 빨리는 `-ppalli -batchmode -nographics`(싸움마다 한 줄씩 남음)
 

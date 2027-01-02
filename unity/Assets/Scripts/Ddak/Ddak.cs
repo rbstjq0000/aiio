@@ -61,7 +61,7 @@ public partial class Ddak : Thing
     // 큰 손으로 딱지 윗면을 잡음. 엄지는 밑으로
     void Pinch(Ttakji t, Vector3 p, Quaternion q) { t.transform.localPosition = p; t.transform.localRotation = q; float h = t.card.Half; son.bend = 14; son.Put(stage.TransformPoint(p + q * new Vector3(-h * .30f, t.card.Thick * .5f + .004f, -h * .25f)), Wd(q * new Vector3(1, 0, .22f)), Son.Pinch, -8, 12, Son.Pinch); }
     // 친 뒤 손은 오른쪽 아래로 뺌. 화면이 바닥으로 내려갈 때 눈앞을 지나가지 않게
-    IEnumerator Drop_(Vector3 p, Quaternion q) { var out_ = stage.InverseTransformDirection(cam.transform.right * .30f - cam.transform.up * .16f); for (float t = 0; t < .24f; t += Real.Dt) { if (!fp) yield break; float u = Mathf.Clamp01(t / .05f), o = Mathf.SmoothStep(0, 1, (t - .05f) / .19f); son.Put(stage.TransformPoint(p + new Vector3(-.03f, .012f + .03f * u, -.02f) + out_ * o), Wd(q * new Vector3(1, 0, .22f)), Son.Pose.Mix(Son.Pinch, Son.Flat, u), -8, 12, Son.Pinch); if (son.Far < .24f) break; yield return null; } son.Hide(); }
+    IEnumerator Drop_(Vector3 p, Quaternion q, float mem = 0) { /* 멈칫하는 동안은 바닥을 누른 채로. 맞자마자 손이 물러나면 힘이 빠져 보임 */ for (float t = 0; t < mem; t += Real.Dt) { if (!fp) yield break; son.Put(stage.TransformPoint(p + new Vector3(-.03f, .004f, -.02f)), Wd(q * new Vector3(1, 0, .22f)), Son.Pose.Mix(Son.Pinch, Son.Flat, .5f + .5f * Mathf.Clamp01(t / .03f)), -8, 12, Son.Pinch); yield return null; } var out_ = stage.InverseTransformDirection(cam.transform.right * .30f - cam.transform.up * .16f); for (float t = 0; t < .24f; t += Real.Dt) { if (!fp) yield break; float u = Mathf.Clamp01(t / .05f), o = Mathf.SmoothStep(0, 1, (t - .05f) / .19f); son.Put(stage.TransformPoint(p + new Vector3(-.03f, .012f + .03f * u, -.02f) + out_ * o), Wd(q * new Vector3(1, 0, .22f)), Son.Pose.Mix(Son.Pinch, Son.Flat, u), -8, 12, Son.Pinch); if (son.Far < .24f) break; yield return null; } son.Hide(); }
 
     void Keep()
     {
@@ -101,14 +101,14 @@ public partial class Ddak : Thing
         idle.gameObject.SetActive(!Duel.story); foreach (var s in stack) s.gameObject.SetActive(!Duel.story); idle.Hold(him.folk.palm); stepTo[0] = stepTo[1] = 0; Home(); wound = false; Eye(false);
         cam.enabled = false; var c = cam.transform; walkCam.Back(c.position, c.rotation, cam.GetComponent<Camera>().fieldOfView); while (me.w > 0) yield return null;
     }
-    [System.NonSerialized] public int winner = -2; [System.NonSerialized] public Card mine_, his_; public Pose Seat0 => new Pose(stage.TransformPoint(new Vector3(-Stand, 0, 0)), Quaternion.Euler(0, stage.eulerAngles.y + 90, 0));
+    [System.NonSerialized] public int winner = -2; [System.NonSerialized] public Card mine_, his_; /* 놀이만 할 때 여러 장씩. 비었으면 한 장씩 */ [System.NonSerialized] public Card[] mineD, hisD; public Pose Seat0 => new Pose(stage.TransformPoint(new Vector3(-Stand, 0, 0)), Quaternion.Euler(0, stage.eulerAngles.y + 90, 0));
     // 이야기에서. 한 장씩만 걸고 덕배 것부터 깖
     IEnumerator IyMatch()
     {
-        rule = new Rule((uint)Random.Range(1, int.MaxValue), new[] { mine_ }, new[] { his_ }) { turn = 0 }; seat[0] = new Human(); var bot = new Bot { sure = .02f, show = false }; seat[1] = bot; held[0] = held[1] = -1; wetTold = false; Home(); met = true;
-        for (int i = 0; i < 2; i++) { var t = card[i] = Ttakji.Make(this, rule.all[i], shapes[rule.all[i].paper], cardMat); Heap(i, 0, out var p, out var q); t.ToStage(); t.transform.localPosition = p; t.transform.localRotation = q; }
+        rule = new Rule((uint)Random.Range(1, int.MaxValue), mineD ?? new[] { mine_ }, hisD ?? new[] { his_ }) { turn = 0 }; float sure0 = mineD != null ? .16f : .02f; mineD = hisD = null; seat[0] = new Human(); var bot = new Bot { sure = sure0, show = false }; seat[1] = bot; held[0] = held[1] = -1; wetTold = false; Home(); met = true;
+        for (int i = 0; i < rule.all.Count; i++) { int na = rule.hand[0].Count; var t = card[i] = Ttakji.Make(this, rule.all[i], shapes[rule.all[i].paper], cardMat); Heap(i < na ? 0 : 1, i < na ? i : i - na, out var p, out var q); t.ToStage(); t.transform.localPosition = p; t.transform.localRotation = q; }
         hud.Hands(rule); me.Face(0); him.Face(0); me.See(him.Head.position); him.See(me.Head.position); cam.To(new Vector3(0, .98f, -3.15f), new Vector3(0, .74f, 0), 35, 0); phase = "인사"; yield return new WaitForSeconds(.3f);
-        while (rule.Winner < 0) { if (rule.ground < 0) yield return Lay(1 - rule.turn); bot.sure = .02f + .03f * rule.hits; yield return Turn(rule.turn); } yield return Finish(rule.Winner);
+        while (rule.Winner < 0) { if (rule.ground < 0) yield return Lay(1 - rule.turn); bot.sure = sure0 + .03f * rule.hits; yield return Turn(rule.turn); } yield return Finish(rule.Winner);
     }
     bool done; public static int Began;   // 시험할 때 마지막 판부터 보려고
 
@@ -247,7 +247,7 @@ public partial class Ddak : Thing
         phase = w + "겨누기"; var b = Body(w); var o = Body(1 - w); var s = seat[w]; var t = card[rule.ground]; s.Begin(rule, w); o.Go(Acting.Watch, 2.2f); o.Face(0); b.Face(5); Look(w, At(rule.at)); View(w, .7f); if (w == 0) hud.pick = s.card; yield return new WaitForSeconds(.1f); yield return Take(w, s.card); b.Go(Acting.Aim, 2.8f, .78f);
         // 덕배도 가끔 자기 딱지를 밟아 놓음
         if (w == 0 && rule.stomps == 0 && Random.value < .30f && rule.gap > .5f) { yield return new WaitForSeconds(.5f); yield return Stomp(1); }
-        float ringR = 0, rustle = 0, still = 0; int want = s.card; away = false; awayT = Random.Range(3.0f, 4.5f); dip = 0; bool sweet = false; if (w == 0) talk.Hint(rule.hand[0].Count > 1 ? new[] { "마우스", "겨누기", "왼쪽 단추", "꾹 눌렀다 떼서 치기", "휠", "딱지 바꾸기" } : new[] { "마우스", "겨누기", "왼쪽 단추", "꾹 눌렀다 떼서 치기" });
+        float ringR = 0, still = 0; int want = s.card; away = false; awayT = Random.Range(3.0f, 4.5f); dip = 0; bool sweet = false; if (w == 0) talk.Hint(rule.hand[0].Count > 1 ? new[] { "마우스", "겨누기", "왼쪽 단추", "꾹 눌렀다 떼서 치기", "휠", "딱지 바꾸기" } : new[] { "마우스", "겨누기", "왼쪽 단추", "꾹 눌렀다 떼서 치기" });
         while (!s.fire)
         {
             float dt = Time.deltaTime;
@@ -256,12 +256,12 @@ public partial class Ddak : Thing
             s.Tick(rule, w, dt); if (s.card != want) { want = s.card; still = 0; hud.pick = want; Snd("fold", .22f, 1.4f); } else still += dt;
             // 휠이 멈추면 더미로 손을 내려 바꿔 듦. 그동안은 못 침
             if (s.card != held[w] && !swap && (still > .16f || s.hold > 0)) StartCoroutine(Take(w, s.card)); if (swap || s.card != held[w]) s.hold = 0;
-            float p = Mathf.Clamp01(s.hold / Rule.Full), fit = rule.Fit(s.aim); bool late = s.hold > Rule.Late; t.flutter = Mathf.MoveTowards(t.flutter, fit * (.35f + .65f * p), dt * 5);
+            float p = Mathf.Clamp01(s.hold / Rule.Full), fit = rule.Fit(s.aim); bool late = s.hold > Rule.Late;
             // 힘 모으기. 팔이 등 뒤로 넘어가고, 다 모이면 땡 하고, 너무 끌면 부들부들
             if (s.hold > 0) { b.Go(p < .5f ? Acting.Pose.Mix(Acting.Aim, Acting.Wind1, p * 2) : Acting.Pose.Mix(Acting.Wind1, Acting.Wind2, p * 2 - 1), 4.2f, .72f); b.Face(6); b.shake = late ? Mathf.Min(.06f, (s.hold - Rule.Late) * .10f) : 0; cam.Near(p); if (Rule.Sweet(s.hold) != sweet) { sweet = !sweet; if (sweet) Snd("ting", w == 0 ? .55f : .25f); } if (pull == 0) Snd("pull", .45f); pull = 1; }
             else { if (!swap) b.Go(Acting.Aim); b.shake = 0; cam.Near(0); b.Face(5); pull = 0; sweet = false; }
             ringR = Mathf.Lerp(.074f, .040f, p); ring.Set(s.aim, ringR + (late ? .003f * Mathf.Sin(Time.time * 50) : 0), sweet ? new Color(1, .86f, .25f, 1) : Color.Lerp(new Color(1, 1, 1, w == 0 ? .75f : .35f), new Color(1, .95f, .75f, .95f), p)); if (!swap) b.See(At(s.aim, .02f)); cam.Focus(new Vector3(rule.at.x, .02f, rule.at.y));
-            rustle -= dt; if (w == 0 && fit > .72f && rustle < 0) { rustle = .5f; Snd("flap", .16f + .2f * p, Random.Range(.9f, 1.2f)); } if (w == 0) { if (s.hold <= 0) Name(s.card); else hud.Tag(); }
+            if (w == 0) { if (s.hold <= 0) Name(s.card); else hud.Tag(); }
             yield return null;
         }
         pull = 0; talk.Hint(); hud.Tag(); yield return Strike(w, s.card, s.aim, s.hold); Eye(false);
@@ -273,7 +273,7 @@ public partial class Ddak : Thing
     {
         phase = "0겨누기"; var s = seat[0]; var t = card[rule.ground]; s.Begin(rule, 0); s.aim = rule.at + new Vector2(-.10f, -.02f); him.Go(Acting.Watch, 2.2f); him.Face(0); me.Go(Acting.Watch); him.See(At(rule.at)); wound = false; draw = 0; swap = false;
         if (rule.stomps == 0 && Random.value < .30f && rule.gap > .5f) { yield return new WaitForSeconds(.3f); yield return Stomp(1); phase = "0겨누기"; }
-        View(0, .5f); var fl = new Flick { dir = Vector2.down }; float bring = 0, wob = 0, rustle = 0; bool armed = false; held[0] = s.card; card[s.card].ToStage(); hud.pick = s.card; int shown = -1; away = false; awayT = Random.Range(3.0f, 4.5f); dip = 0; var spin = Quaternion.Euler(0, Random.Range(-14, 14), 0);
+        View(0, .5f); var fl = new Flick { dir = Vector2.down }; float bring = 0, wob = 0; bool armed = false; held[0] = s.card; card[s.card].ToStage(); hud.pick = s.card; int shown = -1; away = false; awayT = Random.Range(3.0f, 4.5f); dip = 0; var spin = Quaternion.Euler(0, Random.Range(-14, 14), 0);
         void Tell() { if (rule.hand[0].Count > 1) talk.Hint("마우스", "겨누기", "왼쪽 단추", "누른 채 아래로 탁 내려치기", "휠", "딱지 바꾸기"); else talk.Hint("마우스", "겨누기", "왼쪽 단추", "누른 채 아래로 탁 내려치기"); } Tell();
         while (true)
         {
@@ -286,15 +286,15 @@ public partial class Ddak : Thing
                 if (armed && hitNow && !hitWas && bring >= 1) { wound = true; fl.Begin(); hud.Tag(); Snd("pull", .35f); }
             }
             else { int q = fl.Step(hitNow, dt); draw = fl.draw; if (q > 0) break; if (q < 0) { wound = armed = false; draw = 0; shown = -1; } }
-            wob = wound ? fl.Wobble() : 0; var at = s.aim + new Vector2(0, wob * .003f); float fit = rule.Fit(at), up = Mathf.SmoothStep(0, 1, bring), d = draw * fl.Release; t.flutter = Mathf.MoveTowards(t.flutter, fit * (.45f + .55f * draw), dt * 5);
+            wob = wound ? fl.Wobble() : 0; var at = s.aim + new Vector2(0, wob * .003f); float up = Mathf.SmoothStep(0, 1, bring), d = draw * (fl.go >= 0 ? 1 - .22f * Mathf.Clamp01(fl.go / .05f) : fl.Release);      /* 휘두르는 걸 알아보는 .05초 동안 딱지가 다 내려와 버려서 정작 내려칠 높이가 없었음. 든 채로 조금만 내려옴 */
             // 든 딱지는 겨눈 데 조금 앞에 떠 있고, 당기면 어깨 너머로 올라감
-            var c0 = new Vector3(at.x - .105f - .06f * d, .115f + .25f * d + Floor(at.x, at.y), at.y - .060f - .06f * d) + (wound ? fl.Shake() * 2 : Vector3.zero) + new Vector3(-.10f, -.12f, -.10f) * (1 - up); Pinch(card[s.card], c0, Quaternion.Euler(0, 0, 14 + 62 * d) * spin);
-            ring.Set(at, .030f, new Color(1, 1, 1, wound ? .45f : .85f)); cam.Near(d * .5f); cam.Focus(new Vector3(rule.at.x, .02f, rule.at.y)); me.See(At(at)); rustle -= dt; if (fit > .72f && rustle < 0) { rustle = .5f; Snd("flap", .16f + .2f * d, Random.Range(.9f, 1.2f)); } yield return null;
+            var c0 = (rubber ? new Vector3(at.x - .095f - .030f * d, .095f + .165f * d + Floor(at.x, at.y), at.y - .050f - .035f * d) : new Vector3(at.x - .105f - .06f * d, .115f + .25f * d + Floor(at.x, at.y), at.y - .060f - .06f * d)) + (wound ? fl.Shake() * 2 : Vector3.zero) + new Vector3(-.10f, -.12f, -.10f) * (1 - up); Pinch(card[s.card], c0, Quaternion.Euler(0, 0, 14 + 62 * d) * spin);
+            ring.Set(at, .030f, new Color(1, 1, 1, wound ? .45f : .85f)); cam.Near(d * .5f); cam.Focus(new Vector3(rule.at.x, .02f, rule.at.y)); me.See(At(at)); yield return null;
         }
         // 비스듬히 밀면 그쪽으로 빗나가고, 당긴 만큼 x 민 빠르기가 세기
-        cam.Near(0); talk.Hint(); wound = false; float pw = fl.Power(.66f); var hit = s.aim + new Vector2(0, wob * .003f - fl.off * .0040f); hit = rule.at + Vector2.ClampMagnitude(hit - rule.at, Rule.Reach); float good = rule.Fit(hit); string a = Flick.Strong(pw), b2 = Mathf.Abs(fl.off) > .8f ? fl.Bias(wob) : good > .75f ? "들린 데 옆에 딱 맞음" : good > .35f ? "들린 데서 조금 벗어남" : "들린 데가 아님"; StartCoroutine(After(.45f, () => { hud.Tag(a, b2); StartCoroutine(After(1.2f, () => hud.Tag())); })); yield return Strike(0, s.card, hit, Rule.Hold(pw)); Eye(false);
+        cam.Near(0); talk.Hint(); wound = false; float pw = fl.Power(.66f); var hit = s.aim + new Vector2(0, wob * .003f - fl.off * .0040f); hit = rule.at + Vector2.ClampMagnitude(hit - rule.at, Rule.Reach); float good = rule.Fit(hit); string a = Flick.Strong(pw), b2 = Mathf.Abs(fl.off) > .8f ? fl.Bias(wob) : good > .75f ? "" : good > .35f ? "살짝 비낌" : "많이 비낌"; StartCoroutine(After(.45f, () => { hud.Tag(a, b2); StartCoroutine(After(1.2f, () => hud.Tag())); })); yield return Strike(0, s.card, hit, Rule.Hold(pw)); Eye(false);
     }
-    void View(int w, float sec) { bool was = fp; Eye(true); if (w == 0) cam.To(new Vector3(-.36f, .47f, 0), new Vector3(.03f, .0f, 0), 50, was ? sec : 0, .10f); else cam.To(new Vector3(-.74f, .88f, 0), new Vector3(.22f, .36f, 0), 58, was ? sec : 0, .15f); }
+    void View(int w, float sec) { bool was = fp; Eye(true); if (w == 0 && rubber) cam.To(new Vector3(-.31f, .40f, 0), new Vector3(.015f, 0, 0), 44, was ? sec : 0, .10f); else if (w == 0) cam.To(new Vector3(-.36f, .47f, 0), new Vector3(.03f, .0f, 0), 50, was ? sec : 0, .10f); else cam.To(new Vector3(-.74f, .88f, 0), new Vector3(.22f, .36f, 0), 58, was ? sec : 0, .15f); }
     int pull; bool caught;
 
     // 덕배가 딴 데 볼 때 대야에 몰래 적시기
@@ -349,7 +349,8 @@ public partial class Ddak : Thing
     {
         phase = w + "치기"; var b = Body(w); var o = Body(1 - w); float side = w == 0 ? -1 : 1, power = Rule.Power(sec); b.shake = 0; int foe = rule.ground; eyeA = foe; eyeB = id; zoom = false; hud.pick = -1; b.grip++; var t = card[foe]; var m = card[id]; bool wet = rule.all[id].wet;
         // 휘두름
-        b.Go(Acting.Slam, 6.2f, .78f); b.Face(6); Root(w, .10f, .07f); Snd("gust", .55f, 1.15f); cam.Near(0); if (w == 0) cam.To(new Vector3(-.40f, .44f, 0), new Vector3(.04f, .02f, 0), 52, .12f, .05f); else cam.To(new Vector3(-.62f, .66f, 0), new Vector3(.04f, .10f, 0), 56, .24f, .10f); b.reach = At(aim, .10f); float swing = w == 0 ? .070f : .115f; bool let = false; Vector3 from = default; Quaternion fr = default, flat = Quaternion.Euler(0, Random.Range(-20, 20), 0);
+        b.Go(Acting.Slam, 6.2f, .78f); b.Face(6); Root(w, .10f, .07f); cam.Near(0); if (w == 0 && rubber) cam.To(new Vector3(-.28f, .33f, 0), new Vector3(.02f, .01f, 0), 44, .10f, .05f); else if (w == 0) cam.To(new Vector3(-.40f, .44f, 0), new Vector3(.04f, .02f, 0), 52, .12f, .05f); else cam.To(new Vector3(-.62f, .66f, 0), new Vector3(.04f, .10f, 0), 56, .24f, .10f); b.reach = At(aim, .10f); float swing = w == 0 ? Mathf.Lerp(.072f, .050f, power) : .100f; Sfx.Play(ear, Sfx.Jin("whoosh"), .30f + .25f * Mathf.Min(1, power), 1.15f); bool let = false; Vector3 from = default; Quaternion fr = default, flat = Quaternion.Euler(0, Random.Range(-20, 20), 0);
+        var ko = KkoriT(m.transform, rule.all[id].Half * 1.3f); ko.emitting = true; Destroy(ko.gameObject, 2);
         for (float x = 0; x < swing; x += Time.deltaTime)
         {
             float u = x / swing; b.reachW = u * u; ring.Set(aim, .040f, new Color(1, 1, 1, .5f * (1 - u)));
@@ -359,8 +360,8 @@ public partial class Ddak : Thing
         }
         if (!let) { held[w] = -1; m.ToStage(); }
         // 딱
-        if (w == 0) StartCoroutine(Drop_(new Vector3(aim.x, Floor(aim.x, aim.y) + .02f, aim.y), flat)); ring.Hide(); var h = rule.Play(id, aim, sec); last = h; b.reachW = 1; m.Play(h.b); t.Play(h.a); bool big = power > .8f; if (rubber) Snd("slap", .35f + .4f * power, .9f); Snd(big ? "ttakbig" : "ttak", (rubber ? .30f : .55f) + .45f * Mathf.Min(1, power), Random.Range(.96f, 1.05f) * (rule.all[id].King ? .82f : 1)); if (wet) { Snd("dip", .5f, 1.4f); puffs.Water(new Vector3(aim.x, .02f, aim.y), 16); }
-        puffs.Ring(aim, power); if (!rubber) puffs.Bits(aim, big ? 12 : 4); cam.Shake(.30f + .50f * power); cam.Punch(1.4f + 1.6f * power); o.Kick(1, -.5f * power); o.Kick(3, -70 * power); pace = .04f; StartCoroutine(Shock(aim, power)); yield return new RealWait(.04f + .075f * power); pace = 1; StartCoroutine(Let(b, .30f)); b.Go(Acting.Low, 3, .7f);
+        ko.emitting = false; float mem = .05f + .085f * Mathf.Min(1, power); if (w == 0) StartCoroutine(Drop_(new Vector3(aim.x, Floor(aim.x, aim.y) + .02f, aim.y), flat, mem)); ring.Hide(); var h = rule.Play(id, aim, sec); last = h; b.reachW = 1; m.Play(h.b); t.Play(h.a); bool big = power > .8f; Snd(power > .45f ? "jjakbig" : "jjak", .70f + .30f * Mathf.Min(1, power), Random.Range(.96f, 1.05f) * (rule.all[id].King ? .82f : 1)); Sfx.Play(ear, Sfx.Jin("kung"), .15f + .30f * Mathf.Min(1, power), .9f); if (wet) { Snd("dip", .5f, 1.4f); puffs.Water(new Vector3(aim.x, .02f, aim.y), 16); }
+        puffs.Ring(aim, power); puffs.Bits(aim, rubber ? 2 + (int)(5 * power) : big ? 12 : 4); cam.Shake(.28f + .42f * power); cam.Kung(.35f + .65f * power); cam.Punch(1.4f + 1.6f * power); o.Kick(1, -.5f * power); o.Kick(3, -70 * power); pace = .04f; if (!Pad.mute) Time.timeScale = pace; StartCoroutine(Shock(aim, power)); yield return new RealWait(mem); pace = 1; StartCoroutine(Let(b, .30f)); b.Go(Acting.Low, 3, .7f);
         // 섰다가 넘어가나 마나
         bool close = h.peak > 42, tight = h.q < .98f || rule.Winner >= 0, shout = false, gone = false; float slowT = 0, end = Mathf.Max(h.a.Sec, h.b.Sec), slow = 1; if (close) { zoom = true; if (fp) cam.To(new Vector3(w == 0 ? -.25f : -.30f, rubber ? .20f : .25f, w == 0 ? -.10f : .10f), new Vector3(.02f, .05f, 0), 46, .22f, .10f); else if (rubber) cam.To(new Vector3(.22f * -side, .21f, -.50f), new Vector3(.01f * -side, .045f, .01f), 33, .22f, .5f); else cam.To(new Vector3(.36f * -side, .31f, -.74f), new Vector3(.02f * -side, .055f, .02f), 36, .26f, .5f); Snd("flap", .5f); }
         o.Go(Acting.Coil, 3); o.Face(3); b.Face(3); Look(w, t.transform.position);
@@ -377,7 +378,7 @@ public partial class Ddak : Thing
     // 친 자리에서 동그라미가 확 퍼지고 패드가 덜컥 울림
     IEnumerator Shock(Vector2 at, float k)
     {
-        var g = Pad.Gm; g?.SetMotorSpeeds(.5f * k, .9f * k); for (float t = 0; t < .20f; t += Real.Dt) { float u = t / .20f, e = 1 - (1 - u) * (1 - u); ring.Set(at, Mathf.Lerp(.05f, .16f + .16f * k, e), new Color(1, 1, 1, .95f * (1 - u))); yield return null; } ring.Hide(); g?.SetMotorSpeeds(0, 0);
+        var g = Pad.Gm; g?.SetMotorSpeeds(.5f * k, .9f * k); for (float t = 0; t < .20f; t += Real.Dt) { float u = t / .20f, e = 1 - (1 - u) * (1 - u); ring.Set(at, Mathf.Lerp(.04f, .09f + .09f * k, e), new Color(1, 1, 1, .55f * (1 - u))); yield return null; } ring.Hide(); g?.SetMotorSpeeds(0, 0);
     }
     public Rule.Hit last;
 

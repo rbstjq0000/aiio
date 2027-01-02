@@ -28,6 +28,7 @@ public partial class Gongchaek
                 }
         }
         public int Rub(Vector2 at, float r) { var p = T(at); r = r / (hw * 2) * w; int R = Mathf.CeilToInt(r), n = 0; for (int y = -R; y <= R; y++) for (int x = -R; x <= R; x++) { int X = (int)p.x + x, Y = (int)p.y + y; if (X < 0 || Y < 0 || X >= w || Y >= h || x * x + y * y > r * r) continue; ref var o = ref px[Y * w + X]; if (open && o.a > 0) n++; o = clean[Y * w + X]; } dirty = true; return n; }
+        public void Jjik() => dirty = live = true;
         public void Wipe() { System.Array.Copy(clean, px, px.Length); dirty = true; live = false; }
         public void Fade(int by) { if (!live) return; live = false; for (int i = 0; i < px.Length; i++) if (px[i].a > 0) { px[i].a = (byte)Mathf.Max(0, px[i].a - by); live = true; } dirty = true; }
         public void Send() { if (!dirty) return; dirty = false; tex.SetPixels32(px); tex.Apply(true); }

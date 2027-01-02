@@ -111,7 +111,7 @@ public partial class Jangnan
                 var m = v * h; float l = m.magnitude; if (l < 1e-6f) continue;
                 if (Matmap.Raycast(p, m / l, out var c, l + Rb, Mak, QueryTriggerInteraction.Ignore) && Vector3.Dot(c.normal, m) < 0) { p = c.point + c.normal * (Rb + .0004f); Twim(c.normal); } else p += m; if (nal > .12f) Momdae();
             }
-            if (p.y < floor - 3 || (p - na.P).magnitude > 9) { p = na.P - j.CamF * .8f + Vector3.up * .6f; v = Vector3.zero; gul = false; jul.Clear(); }      // 딴 데로 빠졌을 때
+            if (p.y < floor - 3 || (p - na.P).magnitude > 9 || rest > 9 && (p - na.P).magnitude > 1.3f) { p = na.P - j.CamF * .8f + Vector3.up * .6f; v = Vector3.zero; gul = false; jul.Clear(); }      // 딴 데로 빠졌을 때
         }
         static int Mak => ~(1 << 2 | 1 << 4);
         void Twim(Vector3 n)

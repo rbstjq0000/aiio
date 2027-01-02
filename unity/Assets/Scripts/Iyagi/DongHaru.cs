@@ -15,10 +15,10 @@ public partial class Iyagi
     static void HaruGeolgi()
     {
         Jeonseon.Deutgi[59] = (from, r) => { float t = r.ReadSingle(), l = r.ReadSingle(); int d = r.ReadByte(); if (from != Jeonseon.Jang) return; int was = haruDan; haruT = t; haruLen = l; haruDan = d; if (one) one.HaruBakkwim(was); };
-        Jeonseon.Deutgi[61] = (from, r) => haruP[from] = new HaruP { won = r.ReadInt32(), igim = r.ReadByte(), gong = r.ReadByte(), n = r.ReadString() }; Jeonseon.Gasseo += id => haruP.Remove(id); Jeonseon.Wasseo += id => { if (HaruJang && dong) HaruAl(id); }; Jeonseon.Jangdoem += () => { if (dong) HaruAl(); };
+        Jeonseon.Deutgi[61] = (from, r) => haruP[from] = new HaruP { won = r.ReadInt32(), igim = r.ReadByte(), gong = r.ReadByte(), n = r.ReadString() }; Jeonseon.Gasseo += id => haruP.Remove(id); Jeonseon.Wasseo += id => { if (HaruJang && dong) HaruAl(id); }; Jeonseon.Jangdoem += () => { if (!dong) return; if (haruDan == 2 && !haruDo) { haruDan = 0; haruKkeutna = false; if (one) one.ChilSseugi(true); } HaruAl(); };      /* 순위를 본 다음 방장이 고르다가 나가면 다 같이 멈춰 있던 것 */
     }
     static void HaruAl(int to = -1) => Jeonseon.Bonae(59, w => { w.Write(haruT); w.Write(haruLen); w.Write((byte)haruDan); }, to);
-    static void HaruSijak() { haruPan++; haruP.Clear(); haruIgim = haruGong = 0; haruKkeutna = false; npcDon.Clear(); haruLen = haruLen_; haruT = haruLen; haruDan = haruLen > 0 ? 1 : 0; }
+    static void HaruSijak() { haruPan++; haruP.Clear(); haruIgim = haruGong = 0; haruKkeutna = haruDo = false; npcDon.Clear(); haruLen = haruLen_; haruT = haruLen; haruDan = haruLen > 0 ? 1 : 0; }
     /* 별명이 겹치면 늦게 온 쪽에 번호가 붙음 */ static string HaruI(int id) { string s = HaruI_(id); if (id <= 0) return s; int n = 1; for (int k = 0; k < id; k++) if ((k == NaB || nam.ContainsKey(k)) && HaruI_(k) == s) n++; return n > 1 ? s + n : s; }
     static string HaruI_(int id) => id == NaB ? Moseup.Nae.Byeol : nam.TryGetValue(id, out var n) && n.mos != null ? n.mos.Byeol : "손님" + id;
 
@@ -34,11 +34,12 @@ public partial class Iyagi
     void HaruHaneul() { if (haruDan == 0 || haruLen <= 0 || game || scene is "Gyo" or "Oh" or "Pc" or "Geori") return; float u = 1 - haruT / haruLen; Jeonyeok(haruDan == 2 ? .49f : Mathf.Lerp(.10f, .47f, u * u)); }
     // 칠판 앞에서 방장이 E. 다 같이 모여서 순위를 봄
     bool chilBot; bool ChilE(Vector3 p) { if (!HaruJang || haruDan != 0 || haruKkeutna || scene != "Sangga" || Ground(ChilJari - p).magnitude > 1.7f && !chilBot) return false; dnWi = true; boy.talk.Mark(p + Vector3.up * 1.55f, "E", "순위 보기"); if (!Pad.Use && !chilBot) return false; chilBot = false; haruDan = 2; HaruAl(); HaruBakkwim(0); return true; }
-    void HaruBakkwim(int was) { if (haruDan == 2 && was != 2 && !haruKkeutna) { haruKkeutna = true; StartCoroutine(HaruKkeut()); } else if (haruDan == 1 && was == 2) HaruSaero(); else if (haruDan == 0 && was == 2) { haruKkeutna = false; ChilSseugi(true); } }
+    void HaruBakkwim(int was) { if (haruDan == 2 && was != 2 && !haruKkeutna) { haruKkeutna = true; StartCoroutine(HaruKkeut_()); } else if (haruDan == 1 && was == 2) HaruSaero(); else if (haruDan == 0 && was == 2) { haruKkeutna = false; ChilSseugi(true); } }
     // 새 하루. 돈이랑 물건을 처음으로
     void HaruSaero() { HaruSijak(); if (HaruJang) Ppopgi.Saepan(); Purse.Biugi(); foreach (var m in se.mul.ToArray()) if (m.juin == "나") { int mi = m.id; if (MulBo_) Jeonseon.Bonae(21, w => w.Write(mi)); MulEops(mi); } Purse.Money(HaruDon - Purse.Won); DnJeojang(); Sfx.Play(boy.ear, Undong.Whistle, .4f); DnMalhae(me, "또 놀자!", 3); HaruHaneul(); ChilSseugi(true); }
 
     // ── 끝 ── 하던 것을 마치면 거리 칠판 앞으로. 꼴찌부터 한 줄씩 적히고 일등은 만세
+    /* 시험: 몇 초 고르는 척하다가 방장이 꺼짐 */ public static int haruJuk; static bool haruDo; IEnumerator HaruKkeut_() { haruDo = true; yield return HaruKkeut(); haruDo = false; }
     IEnumerator HaruKkeut()
     {
         int bu = ++haruBu; foreach (var h in new List<Han>(hanDa.Values)) if (h.Jang && h.dan < 3) TteBakkum(h, () => h.dan = 9); if (haruLen > 0) DnMalhae(me, "아, 밥 먹으러 오래.", 3); else if (HaruJang) DnMalhae(me, "야! 칠판 앞으로 다 모여!", 3); Sfx.Play(boy.ear, "ting", .5f, .7f); yield return new WaitForSeconds(2.2f); while (dong && (dnGo || dnNolda || game || !free)) yield return null; if (!dong || haruDan != 2 || bu != haruBu) yield break;      // 놀다 와 보니 벌써 지나감
@@ -46,6 +47,9 @@ public partial class Iyagi
         if (Jikjeop) DnBom(false); dnGo = true; Lock(); DnKeys(); yield return Fade(true, .3f); int i = 0; foreach (var id in haruP.Keys) { if (id < NaB) i++; } var f = Quaternion.Euler(0, ChilYaw, 0) * Vector3.forward; var o = Vector3.Cross(Vector3.up, f); me.Put(Gil.Near(ChilJari + f * (1.9f + i / 4 * .6f) + o * ((i % 4 - 1.5f) * .62f)), ChilYaw + 180); eye.Free(ChilYaw + 180); boy.cam.yaw = ChilYaw + 180; boy.cam.pitch = 8; boy.cam.Jump(); ChilBiugi("오늘 끝"); Note($"순위 보기 {bu} 돈 {Purse.Won} 물건 {Purse.All}"); yield return Fade(false, .3f); eye.Free(ChilYaw + 180); yield return new WaitForSeconds(1.2f); for (float t = 0; t < 14 && dong; t += Time.deltaTime) { bool da = true; foreach (var n_ in nam.Values) da &= n_.jangso == "Sangga"; if (da) break; yield return null; } yield return new WaitForSeconds(1);      // 다 올 때까지
         var l = new List<KeyValuePair<int, HaruP>>(haruP); l.Sort((a, b) => b.Value.won.CompareTo(a.Value.won)); int n = Mathf.Min(l.Count, 8); for (int k = n - 1; k >= 0 && haruDan == 2; k--) { ChilJul(k, $"{k + 1}등  {l[k].Value.n}", $"{l[k].Value.won}원"); Sfx.Play(boy.ear, "tok", .5f, 1.5f); yield return new WaitForSeconds(.35f); Sfx.Play(boy.ear, "sabak", .35f, 1.6f); yield return new WaitForSeconds(k == 0 ? .3f : k == 1 ? 1.5f : .7f); }
         bool na = l.Count > 0 && l[0].Key == NaB; if (na) { NamEol(2, 5); StartCoroutine(Hwanho(3.5f)); Sfx.Play(boy.ear, "win", .5f); } else if (l.Count > 0 && NamB(l[0].Key) is { } wb) { me.Look(wb); Sfx.Play(boy.ear, Sfx.Jjak(), .6f); } yield return new WaitForSeconds(HaruJang ? 7 : 5); me.Look((Baeu)null);
+#if MAKCHA_TEST
+        if (HaruJang && haruJuk > 0) { yield return new WaitForSeconds(haruJuk); Note("순위 고르다가 꺼짐"); System.Diagnostics.Process.GetCurrentProcess().Kill(); }
+#endif
         if (HaruJang) { int p = 0; if (!bot) { yield return Gol("한 판 더", "그냥 돌아다니기"); p = ui.picked; } haruDan = p == 0 ? 1 : 0; haruT = haruLen; HaruAl(); if (p == 0) HaruSaero(); else { haruKkeutna = false; ChilSseugi(true); } } Note($"순위 끝 {bu} 판 {haruPan} 돈 {Purse.Won} 물건 {Purse.All}"); Free(); dnGo = false;
     }
 

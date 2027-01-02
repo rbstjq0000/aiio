@@ -55,7 +55,7 @@ public partial class Iyagi
         else if (x.cls == "EolPan") { yield return Eol_("놀이터"); Set("이김", N("덕배술래")); }
         else if (x.cls is "EolSul" or "EolGyeong" or "EolGeori") { Geori_(); yield return Japgi_(x.cls == "EolSul" ? "술래잡기" : x.cls == "EolGyeong" ? "경도" : ""); if (x.cls == "EolGyeong") Set("등수", 0); }
         else if (x.cls == "Ddak") { yield return Go("Super", -2.6f, 3.7f, 150); if (foe != "" && foe != "덕배") Come(new[] { foe, "-1.4", "3.4", "210" }); yield return Ddakji(foe == "" ? "덕배" : foe); }
-        else if (x.cls == "Gomu") { yield return Go("Mun", 0, 2, 180); var d = Nol<Ddak>(q => q.rubber); if (d) { int a = Random.Range(0, 4), b = (a + Random.Range(1, 4)) % 4; int P(int i) => i < 2 ? i + 6 : i + 7; d.mine_ = new Card(P(a), 0) { hue = Random.Range(0, 7) }; d.his_ = new Card(P(b), 0) { hue = Random.Range(0, 7) }; } yield return Nol_(d, foe == "" ? "덕배" : foe); }
+        else if (x.cls == "Gomu") { yield return Go("Mun", 0, 2, 180); var d = Nol<Ddak>(q => q.rubber); if (d) { int a = Random.Range(0, 4), b = (a + Random.Range(1, 4)) % 4; int P(int i) => i < 2 ? i + 6 : i + 7; int hu = Random.Range(0, 7); Card C(int i, int h) => new Card(P(i % 4), 0) { hue = h % 7 }; d.mine_ = C(a, hu); d.his_ = C(b, hu + 1); /* 석 장씩. 여섯 장이 모양이나 빛깔이 다 다르게 */ d.mineD = new[] { C(a, hu), C(a + 1, hu + 2), C(a + 2, hu + 4) }; d.hisD = new[] { C(b, hu + 1), C(b + 1, hu + 3), C(b + 2, hu + 5) }; } yield return Nol_(d, foe == "" ? "덕배" : foe); }
         else if (x.cls == "Ppop") yield return PpopN(); else if (x.cls == "Deung") yield return DeungN();
         else if (x.sc == "Un") yield return Undong_(x.cls);
         else if (x.jong == 1 && x.cls is not ("Gongchaek" or "Muk")) yield return Gigye(x);

@@ -160,7 +160,7 @@ public partial class Jangnan
             {
                 Dora(1); int n = Mathf.Max(1, Mathf.CeilToInt(dt * 60)); float h = dt / n; bool dat = false; for (int i = 0; i < n; i++) dat |= Naagi(h); makW = Mathf.MoveTowards(makW, dat ? 1 : 0, dt * (dat ? 8 : 4)); if (dat && v > .3f) { makT += dt; if (makT > .12f && makT - dt <= .12f) { makN++; j.Hae(j.Malae(), 0, "병아리막음"); } if (makT > 2.4f && R(0, 1) < dt * 1.2f) Nemeo(-Ap); } else makT = Mathf.Max(0, makT - dt * .5f); if (nemA > 0 && g > 0 && g < nemA && makW <= 0) { nemA = -1; Nemeo(R(0, 1) < .6f ? -Ap : Quaternion.Euler(0, hd, 0) * Vector3.right); } if (g <= 0) seon += dt;
             }
-            if (g <= 0 && seon > .95f && jjo > .95f && l < .06f && wT < 0 && na.b.Vel.magnitude < .08f) { K_(K.Jup); seon = 0; sw = 0; }
+            if (g <= 0 && wT < 0 && (seon > 3.2f || seon > .95f && jjo > .95f && l < .06f && na.b.Vel.magnitude < .08f)) { K_(K.Jup); seon = 0; sw = 0; }
         }
         static float Far2(Vector3 a, Vector3 b) { a -= b; a.y = 0; return a.magnitude; }
         // 조금씩 나아감. 벽, 울타리, 손에 닿았나 봄

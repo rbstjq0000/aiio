@@ -8,7 +8,7 @@ public class DdakCam : MonoBehaviour
 {
     public Transform stage; public Volume blur; Camera cam; Vector3 p0, l0, p1, l1, fp, lp; float f0, f1, t = 1, sec = 1, shake, push, pushV, want, focus = 2, clock, drift = 1; Vector3 at; DepthOfField dof;
 
-    void OnEnable() { hard = false; cam = GetComponent<Camera>(); if (blur && blur.profile.TryGet(out dof)) { } p0 = p1 = fp = stage.InverseTransformPoint(transform.position); l0 = l1 = lp = stage.InverseTransformPoint(transform.position + transform.forward * 2.5f); f0 = f1 = cam.fieldOfView; t = 1; shake = push = pushV = back = sx = sy = 0; keep.Clear(); o = off = ov = Vector3.zero; at = l1; focus = 2.5f; }
+    void OnEnable() { hard = false; cam = GetComponent<Camera>(); if (blur && blur.profile.TryGet(out dof)) { } p0 = p1 = fp = stage.InverseTransformPoint(transform.position); l0 = l1 = lp = stage.InverseTransformPoint(transform.position + transform.forward * 2.5f); f0 = f1 = cam.fieldOfView; t = 1; ku = kuV = shake = push = pushV = back = sx = sy = 0; keep.Clear(); o = off = ov = Vector3.zero; at = l1; focus = 2.5f; }
 
     [System.NonSerialized] public bool fp1; [System.NonSerialized] public float roll;      // 몸이 기운 만큼 화면도 기움
     [System.NonSerialized] public bool clear;      // 뒤 흐림 끄기. 홀로그램은 깊이를 안 남겨서 같이 흐려짐
@@ -18,6 +18,7 @@ public class DdakCam : MonoBehaviour
     [System.NonSerialized] public Vector3 off; Vector3 o, ov;   // 노는 자리가 옮겨 간 만큼 카메라도 따라감
     public void Shake(float k) { shake = Mathf.Min(1.2f, shake + k); }
     public void Punch(float k) { pushV -= k; }             // 화면이 확 당겨졌다 돌아옴
+    float ku, kuV; public void Kung(float k) { kuV -= k; }      // 바닥이 쿵. 화면이 아래로 뚝 떨어졌다 튀어 오름
     public void Near(float k) { want = k; }                // 힘 모으는 동안 조금씩 다가감
     public void Focus(Vector3 p) { at = p; }
     // 화면 안에 꼭 들어와야 하는 자리들(세계). w는 화면 한가운데서 아래로 어디까지 내려가도 되는지(0~1). 벗어나려고 하면 옆으로 비키고, 그래도 안 되면 뒤로 물러남
@@ -41,9 +42,9 @@ public class DdakCam : MonoBehaviour
     void LateUpdate()
     {
         float dt = Mathf.Min(Real.Dt, .05f); clock += dt; t = Mathf.Min(1, t + dt / sec); float u = S(t); fp = Vector3.Lerp(p0, p1, u); lp = Vector3.Lerp(l0, l1, u); shake = Mathf.Max(0, shake - dt * 2.6f);
-        pushV += ((want - push) * 90 - pushV * 13) * dt; push += pushV * dt;
+        pushV += ((want - push) * 90 - pushV * 13) * dt; push += pushV * dt; for (int i = 0; i < 3; i++) { kuV += (-ku * 1100 - kuV * 24) * dt / 3; ku += kuV * dt / 3; }
         float N(float a, float s) => Mathf.PerlinNoise(clock * s, a) - .5f;
-        var p = Vector3.Lerp(fp, lp, push * .16f) + new Vector3(N(1, .35f), N(2, .3f) * .6f, N(3, .33f)) * .045f * drift; o = cut ? off : Vector3.SmoothDamp(o, off, ref ov, .38f, 99, dt); var q = stage.rotation * Quaternion.LookRotation(lp - p); float k = shake * shake, view = Mathf.Lerp(f0, f1, u) * (1 - push * .05f); p += o; Frame(ref p, q, view, dt, cut); if (cut) { focus = Vector3.Dot(stage.TransformPoint(at) - stage.TransformPoint(p), q * Vector3.forward); cut = false; }
+        var p = Vector3.Lerp(fp, lp, push * .16f) + new Vector3(N(1, .35f), N(2, .3f) * .6f, N(3, .33f)) * .045f * drift; p.y += ku; o = cut ? off : Vector3.SmoothDamp(o, off, ref ov, .38f, 99, dt); var q = stage.rotation * Quaternion.LookRotation(lp - p); float k = shake * shake, view = Mathf.Lerp(f0, f1, u) * (1 - push * .05f); p += o; Frame(ref p, q, view, dt, cut); if (cut) { focus = Vector3.Dot(stage.TransformPoint(at) - stage.TransformPoint(p), q * Vector3.forward); cut = false; }
         // 마우스로 손을 쓰는 동안이 아니면 제자리에서 둘러봄. 손을 쓰는 중에는 휠이나 왼쪽 Alt를 누르고 있을 때만. 손을 다시 쓰거나 한참 가만두면 돌아옴
         bool free = !Pad.Busy || Pad.Peek; open_ = free ? open_ + dt : 0; var look = free && (open_ > .55f || Pad.Peek) ? Pad.Look(dt) : Pad.LookStick(dt);      // 치던 손이 덜 멎은 걸로 화면이 휙 돌지 않게 잠깐 뒤에
         idle = look == Vector2.zero ? idle + dt : 0; if (look != Vector2.zero) turn += look; else if (!free || idle > 1.4f) turn = Vector2.Lerp(turn, Vector2.zero, 1 - Mathf.Exp(-(free ? 3 : 9) * dt)); if (Mathf.Abs(turn.x) > 180) turn.x -= 360 * Mathf.Sign(turn.x);
