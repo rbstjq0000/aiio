@@ -61,7 +61,7 @@ public class Meomchum : MonoBehaviour
 
     void MainPage()
     {
-        var l = new List<(string, System.Action)> { ("계속하기", () => Open(false)) }; if (Iya) { l.Add(("저장", () => Page("저장"))); l.Add(("불러오기", () => Page("불러오기"))); } if (Iyagi.one) l.Add(("도감", () => Page("도감"))); l.Add(("설정", () => Page("설정"))); if (Iyagi.one && !Iyagi.one.Pyoji) l.Add(("첫 화면", () => Sure("첫 화면", () => StartCoroutine(Ganda(-1))))); l.Add(("게임 끄기", Application.Quit));
+        var l = new List<(string, System.Action)> { ("계속하기", () => Open(false)) }; if (Iya) { l.Add(("저장", () => Page("저장"))); l.Add(("불러오기", () => Page("불러오기"))); } if (Iyagi.one && Iyagi.one.KkumiDoe) l.Add(("꾸미기", () => { Open(false); Iyagi.one.StartCoroutine(Iyagi.one.KkumiAn()); })); if (Iyagi.one) l.Add(("도감", () => Page("도감"))); l.Add(("설정", () => Page("설정"))); if (Iyagi.one && !Iyagi.one.Pyoji) l.Add(("첫 화면", () => Sure("첫 화면", () => StartCoroutine(Ganda(-1))))); l.Add(("게임 끄기", Application.Quit));
         var gy = Sibeom.Pyo(Sibeom.jigeum); float h = 170 + l.Count * 92 + (gy != null ? 130 : 0); Panel(620, h, Dongne_ ? "메뉴" : "잠깐 멈춤"); float y = h / 2 - 158;
         if (gy != null) { var t = Word(pan, gy[0] + "\n" + System.Text.RegularExpressions.Regex.Replace(gy[1], @"(\S+!)$", "<color=#D9402A>$1</color>"), 32, Ink, new Vector2(0, y - 12), TextAlignmentOptions.Center, 580); t.rectTransform.sizeDelta = new Vector2(580, 110); y -= 130; }      // 놀이 하다 멈추면 하는 법 두 줄을 다시 보여 줌
         foreach (var (s, a) in l) { Button(s, new Vector2(0, y), new Vector2(400, 78), a); y -= 92; }

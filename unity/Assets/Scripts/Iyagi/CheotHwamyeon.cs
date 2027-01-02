@@ -97,7 +97,7 @@ public partial class Iyagi
     static float cheotT, cheotV = 1; static string keotE = "";      // 시험. 몇 초부터, 몇 배로, 카메라 자리
     void Hwamyeon(Camera c, float t)
     {
-        if (kkumi) { var o = kkumiAt + new Vector3(-.62f, 1.02f, -2.15f); c.transform.SetPositionAndRotation(o, Quaternion.LookRotation(kkumiAt + new Vector3(-.62f, .68f, 0) - o)); c.fieldOfView = 42; return; }
+        if (kkumi) { var (o, l0, f0) = KkumiCam(); c.transform.SetPositionAndRotation(o, Quaternion.LookRotation(l0 - o)); c.fieldOfView = f0; return; }
         var a = keotE != "" ? System.Array.ConvertAll(keotE.Split('/'), F) : new[] { 7.05f, 1.15f, 2.15f, 4.45f, 2.6f, 9, 62 }; float u = Mathf.Sin(t * .035f); var p = new Vector3(a[0] - .30f * u, a[1] + .10f * u, a[2]); var to = new Vector3(a[3] - .12f * u, a[4], a[5]); c.transform.SetPositionAndRotation(p, Quaternion.LookRotation(to - p)); c.fieldOfView = a[6];
     }
     // 놀이터를 둘러싼 집들 창. 자리는 blender/danji.py, 세운 데는 BuildEol.Nori랑 같은 숫자. 묶음마다 켜지는 때가 달라서 하나씩 들어옴
@@ -120,11 +120,11 @@ public partial class Iyagi
         while (true)
         {
             pyoji = true; Meomchum.maus = true; if (!cheot && !dwiC) StartCoroutine(Dwipan()); Geuneul(true); if (kkumiS) { while (!cheot) yield return null; yield return new WaitForSeconds(1); kkumiS = false; yield return Kkumigi(); continue; }
-            yield return Charim("", "멀티플레이", "놀이 모음", "싱글플레이", "도감", "설정", "만든 사람들", "나가기"); int q = golla; if (q == -2) continue; if (q == 1) { yield return NoriPan_(); continue; } if (q > 1) q--;
+            yield return Charim("", "멀티플레이", "꾸미기", "놀이 모음", "싱글플레이", "도감", "설정", "만든 사람들", "나가기"); int q = golla; if (q == -2) continue; if (q == 1) { Geuneul(false); yield return Kkumigi(); continue; } if (q > 1) q--; if (q == 1) { yield return NoriPan_(); continue; } if (q > 1) q--;
             if (q == 5) { Application.Quit(); yield break; } if (q is 2 or 3) { Meomchum.Show(q == 2 ? "도감" : "설정"); yield return null; while (Meomchum.On) yield return null; continue; } if (q == 4) { yield return Mandeun(); continue; }
             if (q == 0)
             {
-                yield return Charim("멀티플레이", "동네", "꾸미기", "파티", "친구 초대|준비 중", "뒤로"); if (golla is 4 or -2) continue; if (golla == 1) { yield return Kkumigi(); continue; } if (golla == 0) { yield return DongneGo(); continue; }
+                yield return Charim("멀티플레이", "동네", "파티", "친구 초대|준비 중", "뒤로"); if (golla is 3 or -2) continue; if (golla == 0) { if (KkumiAnhaebom) { Geuneul(false); yield return Kkumigi(); } yield return DongneGo(); continue; }
                 yield return Charim("파티", "세 판", "다섯 판", "여덟 판", "뒤로"); if (golla is 3 or -2) continue; yield return Pati(new[] { 3, 5, 8 }[golla]); continue;
             }
             if (q == 1)

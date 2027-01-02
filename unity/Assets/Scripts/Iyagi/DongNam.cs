@@ -81,7 +81,7 @@ public partial class Iyagi
     public static string[] Ireum(Baeu b) => System.Array.ConvertAll(Ppyeo(b), t => t.name);
     // 관절이 원래 있는 자리. 여기서 얼마나 옮겨졌나만 보냄(엉덩이 높이, 으쓱한 어깨). 몸마다 키가 조금씩 달라서 자리를 통째로 보내면 안 맞음
     // 전에는 맨 위 두 마디만 자리를 보내서 엉덩이 높이가 안 넘어갔음. 친구가 앉거나 쪼그리면 그만큼 떠 보이던 까닭
-    public static Vector3[] Swim(Transform[] a, params string[] mo) { var d = new Dictionary<string, Vector3>(); foreach (var m in mo) { var g = m == null ? null : Resources.Load<GameObject>("Baeu/" + m); if (g) foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t != g.transform && !d.ContainsKey(t.name)) d[t.name] = t.localPosition; } return System.Array.ConvertAll(a, t => !t ? default : d.TryGetValue(t.name, out var p) ? p : t.localPosition); }
+    public static Vector3[] Swim(Transform[] a, params string[] mo) { var d = new Dictionary<string, Vector3>(); foreach (var m in mo) { var g = m == null ? null : Resources.Load<GameObject>("Baeu/" + m); if (g) foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t != g.transform && !d.ContainsKey(t.name)) d[t.name] = t.localPosition; } return System.Array.ConvertAll(a, t => !t ? default : t.name != "Tuft" && d.TryGetValue(t.name, out var p) ? p : t.localPosition); }      // 묶은 머리 자리는 저마다 제 것
     string eol = "", mo; readonly List<MonoBehaviour> kkeun = new List<MonoBehaviour>();
     // 같이 놀 땐 이 컴퓨터가 그 몸을 움직임(on). 끝나면 도로 따라 하기
     public void Nolgi(bool on) { if (on) { foreach (var m in kkeun) if (m) m.enabled = true; kkeun.Clear(); enabled = false; if (b.folk) b.folk.Over(null); eol = ""; b.frozen = false; } else { Kkeum(); enabled = true; l.Clear(); cheo = true; b.frozen = true; } }
@@ -127,7 +127,7 @@ public partial class Iyagi
         var w8 = new WaitForEndOfFrame(); while (true)
         {
             yield return w8; if (!Jeonseon.Itda || Jeonseon.Saram.Count == 0 || !Iyagi.me || (t -= Time.unscaledDeltaTime) > 0) continue; t = Mathf.Max(t + 1 / 30f, 0); var b = Iyagi.me; if (na != b || ppyeo == null) { na = b; ppyeo = NamMom.Ppyeo(b); swi = NamMom.Swim(ppyeo, "boy", Moseup.Nae?.Model); }
-            float si = Time.realtimeSinceStartup; Jeonseon.Bonae(10, w => { w.Write(si); var at = new Pose(b.transform.position, b.transform.rotation); if (bakkum != null) at = bakkum(at); w.Sseu(at.position); w.Write(at.rotation.eulerAngles.y); w.Write(b.folk ? b.folk.speed : 0); w.Write((byte)(b.act ? Mathf.Clamp(b.act.Mood, 0, 255) : 0)); w.Write(Eol(b)); w.Write((byte)ppyeo.Length); for (int i = 0; i < ppyeo.Length; i++) { var om = ppyeo[i].localPosition - swi[i]; bool mi = om.sqrMagnitude > 1e-6f; w.Write(mi); if (mi) w.Sseu(om); w.Sseu(ppyeo[i].localRotation); } }); try { Bichum.Bonaegi(si, Iyagi.BiHane, ppyeo); } catch (System.Exception e) { Debug.LogException(e); }
+            float si = Time.realtimeSinceStartup; Jeonseon.Bonae(10, w => { w.Write(si); var at = new Pose(b.transform.position, b.transform.rotation); if (bakkum != null) at = bakkum(at); w.Sseu(at.position); w.Write(at.rotation.eulerAngles.y); w.Write(b.folk ? b.folk.speed : 0); w.Write((byte)(b.act ? Mathf.Clamp(b.act.Mood, 0, 255) : 0)); w.Write(Eol(b)); w.Write((byte)ppyeo.Length); for (int i = 0; i < ppyeo.Length; i++) { var om = ppyeo[i].localPosition - swi[i]; bool mi = om.sqrMagnitude > 1e-6f && ppyeo[i].name != "Tuft"; w.Write(mi); if (mi) w.Sseu(om); w.Sseu(ppyeo[i].localRotation); } }); try { Bichum.Bonaegi(si, Iyagi.BiHane, ppyeo); } catch (System.Exception e) { Debug.LogException(e); }
         }
     }
 }

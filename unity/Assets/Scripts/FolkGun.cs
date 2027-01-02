@@ -7,7 +7,7 @@ public partial class FolkAnim
     [System.NonSerialized] public float eop, gide, nuwoB;      // 엎드린 만큼 0~1, 옆으로 내민 만큼 -1~1(자기 오른쪽이 +), 누운 채로 들썩이는 만큼
     static readonly int BagA_ = Shader.PropertyToID("_BagA"), BagB_ = Shader.PropertyToID("_BagB");
     // 바가지 안으로 머리를 누름. 자리는 테두리 한가운데, 반지름 0이면 벗은 것. 매 장 맨 뒤에
-    public void Bagaji(Vector3 p, Vector3 up, float r) { Bind(); block.SetVector(BagA_, new Vector4(p.x, p.y, p.z, r)); block.SetVector(BagB_, new Vector4(up.x, up.y, up.z, 1.21f)); skin.SetPropertyBlock(block); }
+    public void Bagaji(Vector3 p, Vector3 up, float r, float h = 1.21f) { Bind(); block.SetVector(BagA_, new Vector4(p.x, p.y, p.z, r)); block.SetVector(BagB_, new Vector4(up.x, up.y, up.z, h)); skin.SetPropertyBlock(block); }
     float eopPh; Jase eo; public float EopPh => eopPh;
     void Gun_(Jase a, float dt)
     {

@@ -146,7 +146,7 @@ Shader "Makcha/Cartoon"
         // 바가지를 쓰면 삐죽한 머리가 그 안으로 눌림(Iyagi/DongGun.cs). _BagA 테두리 한가운데랑 안쪽 반지름, _BagB 위쪽이랑 높이 몫. 양갈래처럼 옆으로 나간 머리는 그대로
         float3 Nulleo(float3 w)
         {
-            if (_BagA.w <= 0) return w; float3 q = w - _BagA.xyz; float h = dot(q, _BagB.xyz), r = length(q - _BagB.xyz * h), R = _BagA.w; if (h <= 0 || r > R * 1.4 || h > R * 2.2) return w;
+            if (_BagA.w <= 0) return w; float3 q = w - _BagA.xyz; float h = dot(q, _BagB.xyz), r = length(q - _BagB.xyz * h), R = _BagA.w; if (h <= 0 || r > R * (_BagB.w < 0 ? 2 : 1.4) || h > R * 2.2) return w;
             float k = length(float2(r, h * _BagB.w)); return k > R ? _BagA.xyz + q * lerp(1, R / k, smoothstep(0, .012, h)) : w;
         }
         float3 Seda(A i)
